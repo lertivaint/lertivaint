@@ -13,4 +13,4 @@ Kabul — capability flag + CPU fallback.
 
 ## Sonraki
 
-CEF accelerated paint fd → wgpu external texture.
+Memfd fd stand-in (ADR-046); CEF accelerated paint fd → wgpu external texture.

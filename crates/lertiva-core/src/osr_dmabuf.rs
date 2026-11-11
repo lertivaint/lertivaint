@@ -37,6 +37,23 @@ pub fn zero_copy_enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// Treat exported memfd as DRM PRIME fd stand-in until CEF provides a real dma-buf fd.
+pub fn fd_stand_in_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_DMABUF_FD")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+fn import_status_for_export() -> String {
+    if zero_copy_enabled() && fd_stand_in_enabled() {
+        "prime_fd_zero_copy_stand_in".into()
+    } else if zero_copy_enabled() {
+        "prime_fd_zero_copy_pending_cef".into()
+    } else {
+        "memfd_prime_ready".into()
+    }
+}
+
 /// Map sealed memfd LVOS export and extract BGRA payload (Linux).
 pub fn bgra_from_memfd_export(export: &DmaBufMemfdExport) -> io::Result<(u32, u32, Vec<u8>)> {
     #[cfg(target_os = "linux")]
@@ -120,7 +137,7 @@ mod linux {
             stride,
             memfd,
             byte_len: payload.len() as u64,
-            import_status: "memfd_prime_ready".into(),
+            import_status: super::import_status_for_export(),
         })
     }
 
@@ -186,5 +203,15 @@ mod tests {
         }
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
         let _ = std::fs::remove_dir_all(tmp);
+    }
+
+    #[test]
+    fn zero_copy_stand_in_import_status() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY", "1");
+        env::set_var("LERTIVAINT_OSR_DMABUF_FD", "1");
+        assert_eq!(import_status_for_export(), "prime_fd_zero_copy_stand_in");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_FD");
     }
 }

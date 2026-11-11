@@ -6,6 +6,7 @@ mod data_root;
 mod host;
 mod http_service;
 mod integration;
+mod object_store;
 mod osr_fd_gateway;
 mod protocol;
 mod renderer_env;
@@ -15,9 +16,12 @@ pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
-pub use http_service::{object_store_get, service_get};
+pub use http_service::service_get;
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
+};
+pub use object_store::{
+    object_store_get, object_url, resolve_object_store_base, s3_compat_enabled,
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

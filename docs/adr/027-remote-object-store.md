@@ -13,4 +13,4 @@ Kabul — HTTP object GET.
 
 ## Sonraki
 
-S3 imzalı URL, etag cache, çok bölgeli replika.
+Path-style `s3://` + etag cache (ADR-047); S3 presign, çok bölgeli replika.

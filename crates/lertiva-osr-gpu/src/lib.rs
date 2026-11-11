@@ -37,8 +37,12 @@ pub fn upload_from_memfd_export(
         lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
     let mut stage = upload_bgra(width, height, &bgra)?;
     stage.status = "wgpu_texture_uploaded_from_memfd".into();
-    if zero_copy {
-        stage.import_path = "dma_buf_zero_copy_unavailable_cpu_fallback".into();
+    if zero_copy && lertiva_core::osr_dmabuf::fd_stand_in_enabled() {
+        stage.zero_copy = true;
+        stage.import_path = "drm_prime_memfd_fd_stand_in".into();
+        stage.status = "zero_copy_fd_stand_in_wgpu_cpu_bridge".into();
+    } else if zero_copy {
+        stage.import_path = "dma_buf_zero_copy_pending_cef_fd".into();
         stage.zero_copy = false;
     } else {
         stage.import_path = "memfd_mmap_cpu_write_texture".into();
@@ -123,10 +127,22 @@ async fn upload_bgra_async(
     drop(queue);
     drop(device);
 
-    let import_path = if lertiva_core::osr_dmabuf::zero_copy_enabled() {
-        "dma_buf_zero_copy_unavailable_cpu_fallback".into()
+    let zero_copy = lertiva_core::osr_dmabuf::zero_copy_enabled();
+    let fd_stand_in = lertiva_core::osr_dmabuf::fd_stand_in_enabled();
+    let (zero_copy, import_path, status) = if zero_copy && fd_stand_in {
+        (
+            true,
+            "drm_prime_memfd_fd_stand_in",
+            "zero_copy_fd_stand_in_wgpu_cpu_bridge",
+        )
+    } else if zero_copy {
+        (
+            false,
+            "dma_buf_zero_copy_pending_cef_fd",
+            "wgpu_texture_uploaded",
+        )
     } else {
-        "cpu_write_texture".into()
+        (false, "cpu_write_texture", "wgpu_texture_uploaded")
     };
     Ok(GpuTextureStage {
         width,
@@ -134,9 +150,9 @@ async fn upload_bgra_async(
         backend: adapter.get_info().backend.to_str().to_string(),
         texture_format: "Bgra8Unorm".into(),
         byte_len: bgra.len() as u64,
-        status: "wgpu_texture_uploaded".into(),
-        zero_copy: false,
-        import_path,
+        status: status.into(),
+        zero_copy,
+        import_path: import_path.into(),
     })
 }
 

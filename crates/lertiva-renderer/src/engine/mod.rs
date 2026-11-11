@@ -5,6 +5,8 @@ mod osr;
 
 #[cfg(feature = "cef-ffi")]
 mod cef;
+#[cfg(feature = "cef-ffi")]
+mod cef_osr;
 
 use lertiva_net::Url;
 use std::sync::OnceLock;

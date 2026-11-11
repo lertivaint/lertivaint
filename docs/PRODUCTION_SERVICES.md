@@ -23,3 +23,5 @@ node scripts/run-integration-mock-server.mjs
 Varsayılan dinleme: `127.0.0.1:9765` (`LERTIVAINT_MOCK_SERVER_PORT` ile değişir). Sunucu sürecinde servis URL env’leri **ayarlamayın** — istekler doğrudan Zip/Arc/Page adaptörlerinin dosya backend’ine gider; masaüstü veya test ise yukarıdaki `export` satırlarıyla bu mock’a yönlendirilir.
 
 Ek uç: `GET /health` → `{"ok":true}`.
+
+Konteyner / küme: `docs/DEPLOY_SERVICES.md` (`LERTIVAINT_MOCK_SERVER_BIND=0.0.0.0`).

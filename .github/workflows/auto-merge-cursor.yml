@@ -131,7 +131,7 @@ jobs:
           echo "Checks not green yet"
           exit 1
 
-      - name: Merge (squash) or enable auto-merge
+      - name: Merge stacked PR (async squash)
         if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -139,9 +139,28 @@ jobs:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          if gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash 2>/dev/null; then
-            echo "Auto-merge queued"
-          else
-            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --delete-branch
-            echo "Merged directly (auto-merge not available)"
+          SHA=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json headRefOid --jq .headRefOid)
+          RESP=$(gh api -X PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
+            -f merge_method=squash -f merge_action=direct_merge -f sha="$SHA")
+          STATUS=$(echo "$RESP" | jq -r .status)
+          if [ "$STATUS" = "merged" ]; then
+            echo "Pull request already merged"
+            exit 0
           fi
+          UUID=$(echo "$RESP" | jq -r '.details.uuid // empty')
+          if [ -z "$UUID" ]; then
+            echo "$RESP"
+            exit 1
+          fi
+          for _ in $(seq 1 60); do
+            R=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async/$UUID")
+            STATUS=$(echo "$R" | jq -r .status)
+            echo "merge-async status=$STATUS"
+            case "$STATUS" in
+              merged) exit 0 ;;
+              failed) echo "$R" | jq .; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo "Timed out waiting for async merge"
+          exit 1

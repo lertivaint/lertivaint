@@ -1,0 +1,11 @@
+services:
+  integration-mock:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.integration-mock
+    ports:
+      - "9765:9765"
+    environment:
+      LERTIVAINT_MOCK_SERVER_BIND: "0.0.0.0"
+      LERTIVAINT_MOCK_SERVER_PORT: "9765"
+      LERTIVAINT_DATA_ROOT: /data/integrations

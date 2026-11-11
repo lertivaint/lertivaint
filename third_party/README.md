@@ -15,7 +15,8 @@ Kurulum (geliştirici makinesi):
 1. CEF binary distribution indir (platforma göre).
 2. `third_party/cef/` altına yerleştir (**git’e commit edilmez** — `.gitignore`).
 3. `node scripts/verify-cef.mjs` ile doğrula.
-4. Renderer: `cargo build -p explorer-renderer --features cef-ffi` — ADR-007, `docs/CEF_BUILD.md`.
+4. Renderer: `cargo build -p explorer-renderer --features cef-ffi` — ADR-007.
+5. OSR embed: `node scripts/build-cef-osr-shim.mjs` + `cef-embed` — ADR-012, `docs/CEF_BUILD.md`.
 
 Ortam: `LERTIVAINT_CEF_ROOT`, `LERTIVAINT_RENDERER_BIN`.
 

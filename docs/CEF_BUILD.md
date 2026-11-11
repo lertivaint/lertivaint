@@ -1,11 +1,19 @@
-# CEF geliştirici kurulumu (FFI spike)
+# CEF geliştirici kurulumu
 
-CI CEF binary içermez. Yerel spike:
+CI CEF binary içermez. İki backend:
+
+| `LERTIVAINT_PAINT_BACKEND` | Feature | Davranış |
+|---------------------------|---------|----------|
+| `cef` | `cef-ffi` | dlopen `cef_api_hash` (ADR-007) |
+| `cef-embed` | `cef-embed` | OSR `OnPaint` → IPC (`bgra8_cef_onpaint`) |
+
+## Kurulum
 
 1. [CEF builds](https://cef-builds.spotifycdn.com/index.html) — Linux 64 **Standard** distribution.
 2. Çıkart: `third_party/cef/` (`libcef.so`, `Resources/`, …).
 3. `node scripts/verify-cef.mjs`
-4. Derle renderer:
+
+### dlopen probe
 
 ```bash
 cargo build -p explorer-renderer --features cef-ffi
@@ -13,15 +21,24 @@ LERTIVAINT_PAINT_BACKEND=cef LERTIVAINT_CEF_ROOT=third_party/cef \
   target/debug/explorer-renderer
 ```
 
-Omnibox yerine IPC: `navigate` JSON satırı; yanıtta `cef_api_hash` dolu olmalı.
+### Gerçek OSR (CefBrowserHost + OnPaint)
 
-Tam embed (pencere, mesaj döngüsü) sonraki faz.
+```bash
+node scripts/build-cef-osr-shim.mjs
+export LERTIVAINT_CEF_SHIM_PATH=$PWD/target/cef-shim/build/liblertiva_cef_osr.so
+cargo build -p explorer-renderer --features cef-embed
+LERTIVAINT_PAINT_BACKEND=cef-embed \
+LERTIVAINT_CEF_ROOT=third_party/cef \
+LD_LIBRARY_PATH=third_party/cef/Release \
+  target/debug/explorer-renderer
+```
 
-## OSR OnPaint (spike)
+IPC `navigate` yanıtında `paint_backend=cef-embed:…`, `osr_pixel_format=bgra8_cef_onpaint`.
 
-`crates/lertiva-renderer/src/engine/cef_osr.rs`:
+## Kod
 
-- `ingest_on_paint_bgra` — gelecekteki `CefRenderHandler::on_paint` → IPC `osr_preview_*`.
-- `synthetic_paint_from_api_hash` — dlopen probe yolu (şu an `cef-dlopen` navigate).
+- `native/cef_osr_shim/` — CEF C API, `lertiva_cef_osr_navigate` + `on_paint`
+- `lertiva-cef-shim` — Rust dlopen
+- `cef_osr::ingest_on_paint_bgra` — BGRA → base64 preview
 
-`cargo test -p lertiva-renderer` OSR downscale/metadata testlerini default feature ile çalıştırır.
+ADR-012.

@@ -1,0 +1,144 @@
+//! dlopen `liblertiva_cef_osr` (built via `scripts/build-cef-osr-shim.mjs` when CEF is installed).
+
+mod ffi;
+
+use std::ffi::{c_char, c_int, CStr};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
+
+pub use ffi::LertivaCefStatus;
+
+static INIT: AtomicBool = AtomicBool::new(false);
+static LIB: OnceLock<Result<ffi::CefOsrLib, CefShimError>> = OnceLock::new();
+
+#[derive(Clone, Debug, thiserror::Error)]
+pub enum CefShimError {
+    #[error("CEF OSR shim not found ({0})")]
+    MissingShim(String),
+    #[error("CEF shim: {0}")]
+    ShimFailed(String),
+}
+
+/// Path to `liblertiva_cef_osr.so` / `.dll`.
+pub fn shim_path_from_env() -> PathBuf {
+    std::env::var("LERTIVAINT_CEF_SHIM_PATH")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("target/cef-shim/liblertiva_cef_osr.so"))
+}
+
+fn lib() -> Result<&'static ffi::CefOsrLib, CefShimError> {
+    match LIB.get_or_init(|| ffi::CefOsrLib::load(&shim_path_from_env())) {
+        Ok(lib) => Ok(lib),
+        Err(err) => Err(err.clone()),
+    }
+}
+
+/// Initialize CEF via native shim (idempotent).
+pub fn init(cef_root: &str) -> Result<(), CefShimError> {
+    if INIT.load(Ordering::Acquire) {
+        return Ok(());
+    }
+    let l = lib()?;
+    let status = l.init(cef_root);
+    if status.ok == 0 {
+        let msg = cstr_lossy(&status.message);
+        return Err(CefShimError::ShimFailed(msg));
+    }
+    INIT.store(true, Ordering::Release);
+    Ok(())
+}
+
+/// Navigate and capture the first `OnPaint` view buffer (BGRA).
+pub fn navigate_osr_paint(
+    url: &str,
+    timeout_ms: c_int,
+) -> Result<(u32, u32, Vec<u8>), CefShimError> {
+    let capture = Mutex::new(PaintCapture::default());
+    let l = lib()?;
+    let status = l.navigate(
+        url,
+        Some(paint_trampoline),
+        &capture as *const _ as *mut std::ffi::c_void,
+        timeout_ms,
+    );
+    if status.ok == 0 {
+        let msg = cstr_lossy(&status.message);
+        return Err(CefShimError::ShimFailed(msg));
+    }
+    let guard = capture
+        .lock()
+        .map_err(|_| CefShimError::ShimFailed("lock poison".into()))?;
+    let width = guard.width;
+    let height = guard.height;
+    let bytes = guard
+        .bytes
+        .clone()
+        .ok_or_else(|| CefShimError::ShimFailed("paint callback missing".into()))?;
+    Ok((width, height, bytes))
+}
+
+#[derive(Default)]
+struct PaintCapture {
+    width: u32,
+    height: u32,
+    bytes: Option<Vec<u8>>,
+}
+
+unsafe extern "C" fn paint_trampoline(
+    user: *mut std::ffi::c_void,
+    bgra: *const u8,
+    width: c_int,
+    height: c_int,
+) {
+    if user.is_null() || bgra.is_null() || width <= 0 || height <= 0 {
+        return;
+    }
+    let cap = unsafe { &*(user as *const Mutex<PaintCapture>) };
+    if let Ok(mut guard) = cap.lock() {
+        let w = width as u32;
+        let h = height as u32;
+        let len = usize::try_from(w)
+            .unwrap_or(0)
+            .saturating_mul(usize::try_from(h).unwrap_or(0))
+            .saturating_mul(4);
+        if len == 0 {
+            return;
+        }
+        let slice = unsafe { std::slice::from_raw_parts(bgra, len) };
+        guard.width = w;
+        guard.height = h;
+        guard.bytes = Some(slice.to_vec());
+    }
+}
+
+pub fn shutdown() {
+    if !INIT.load(Ordering::Acquire) {
+        return;
+    }
+    if let Ok(l) = lib() {
+        l.shutdown();
+    }
+    INIT.store(false, Ordering::Release);
+}
+
+fn cstr_lossy(buf: &[c_char]) -> String {
+    let ptr = buf.as_ptr();
+    if ptr.is_null() {
+        return "unknown".into();
+    }
+    unsafe { CStr::from_ptr(ptr) }
+        .to_string_lossy()
+        .into_owned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn missing_shim_is_err() {
+        let err = ffi::CefOsrLib::load(std::path::Path::new("/nonexistent/liblertiva_cef_osr.so"));
+        assert!(matches!(err, Err(CefShimError::MissingShim(_))));
+    }
+}

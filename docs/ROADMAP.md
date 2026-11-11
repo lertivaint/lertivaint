@@ -102,7 +102,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] Integration stub Docker + örnek k8s (`deploy/`, ADR-011)
 - [x] CEF OSR ingest API spike (`cef_osr::ingest_on_paint_bgra`)
 
-**Kalan:** Gerçek CEF OSR buffer (OnPaint bağlantısı), üretim servis sertleştirmesi.
+- [x] CEF embed OSR spike (`cef-embed`, `liblertiva_cef_osr`, ADR-012)
+
+**Kalan:** Tauri’ye tam çözünürlük texture, CEF subprocess sağlamlaştırma, üretim servis sertleştirmesi.
 
 ---
 

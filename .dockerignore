@@ -1,0 +1,7 @@
+target
+.git
+.github
+node_modules
+**/*.rs.bk
+apps/explorer-desktop
+third_party

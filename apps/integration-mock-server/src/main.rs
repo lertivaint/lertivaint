@@ -6,12 +6,18 @@ use std::env;
 
 fn main() {
     let port = env::var("LERTIVAINT_MOCK_SERVER_PORT").unwrap_or_else(|_| "9765".into());
-    let addr = format!("127.0.0.1:{port}");
+    let bind = env::var("LERTIVAINT_MOCK_SERVER_BIND").unwrap_or_else(|_| "127.0.0.1".into());
+    let addr = format!("{bind}:{port}");
     let server = tiny_http::Server::http(&addr).expect("bind mock server");
-    eprintln!("[mock-server] http://{addr}");
-    eprintln!("[mock-server] export LERTIVAINT_ZIP_SERVICE_URL=http://{addr}");
-    eprintln!("[mock-server] export LERTIVAINT_ARC_SERVICE_URL=http://{addr}");
-    eprintln!("[mock-server] export LERTIVAINT_PAGE_SERVICE_URL=http://{addr}");
+    let public_base = if bind == "0.0.0.0" || bind == "::" {
+        format!("http://127.0.0.1:{port}")
+    } else {
+        format!("http://{addr}")
+    };
+    eprintln!("[mock-server] listening on {addr}");
+    eprintln!("[mock-server] export LERTIVAINT_ZIP_SERVICE_URL={public_base}");
+    eprintln!("[mock-server] export LERTIVAINT_ARC_SERVICE_URL={public_base}");
+    eprintln!("[mock-server] export LERTIVAINT_PAGE_SERVICE_URL={public_base}");
     for request in server.incoming_requests() {
         let (status, body) = routes::handle(request.url(), request.method().as_str());
         let header =

@@ -99,7 +99,10 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] BGRA preview → Tauri canvas (mock OSR), HTTP servis env (ADR-010)
 
-**Kalan:** Gerçek CEF OSR buffer, üretim servis deploy.
+- [x] Integration stub Docker + örnek k8s (`deploy/`, ADR-011)
+- [x] CEF OSR ingest API spike (`cef_osr::ingest_on_paint_bgra`)
+
+**Kalan:** Gerçek CEF OSR buffer (OnPaint bağlantısı), üretim servis sertleştirmesi.
 
 ---
 

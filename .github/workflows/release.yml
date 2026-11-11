@@ -45,6 +45,12 @@ jobs:
         run: |
           mkdir -p dist
           cp target/release/explorer-desktop.exe "dist/explorer-desktop-win-${GITHUB_SHA}.exe"
+      - name: Sign Windows binary (optional)
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: ./scripts/sign-windows-artifact.ps1 -Path "dist/explorer-desktop-win-${env:GITHUB_SHA}.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: explorer-desktop-win
@@ -63,6 +69,12 @@ jobs:
         run: |
           mkdir -p dist
           cp target/release/explorer-desktop "dist/explorer-desktop-macos-${GITHUB_SHA}"
+      - name: Sign macOS binary (optional)
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+        run: ./scripts/sign-macos-artifact.sh "dist/explorer-desktop-macos-${GITHUB_SHA}"
       - uses: actions/upload-artifact@v4
         with:
           name: explorer-desktop-macos
@@ -121,6 +133,17 @@ jobs:
         run: |
           TAG="${GITHUB_REF#refs/tags/}"
           TAG="$TAG" node scripts/render-updater-manifest.mjs > updater.json
+
+      - name: SHA256 checksums
+        run: node scripts/hash-release-artifacts.mjs dist
+
+      - name: Finalize updater signatures (optional)
+        env:
+          UPDATER_SIGNING_PRIVATE_KEY: ${{ secrets.UPDATER_SIGNING_PRIVATE_KEY }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y minisign
+          node scripts/finalize-updater-manifest.mjs updater.json dist
 
       - uses: softprops/action-gh-release@v2
         with:

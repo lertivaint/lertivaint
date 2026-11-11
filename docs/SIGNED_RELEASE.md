@@ -23,13 +23,28 @@ Linux artefaktı bugün **imzasız**; Windows ve macOS için aynı `explorer-des
 
 Secret yoksa workflow yalnızca unsigned binary yükler (`release.yml`).
 
+| Secret | Kullanım |
+|--------|----------|
+| `UPDATER_SIGNING_PRIVATE_KEY` | Base64 minisign **private** key → `updater.json` imzaları |
+
+## CI adımları
+
+| Aşama | Script |
+|-------|--------|
+| Windows imza | `scripts/sign-windows-artifact.ps1` |
+| macOS imza | `scripts/sign-macos-artifact.sh` |
+| Checksum | `scripts/hash-release-artifacts.mjs` |
+| Updater imzaları | `scripts/finalize-updater-manifest.mjs` |
+
 ## Yerel doğrulama
 
 ```bash
 node scripts/verify-signed-release-docs.mjs
+node scripts/hash-release-artifacts.mjs dist   # örnek dist klasörü
 ```
 
 ## Referans
 
 - [RELEASE_CHANNEL.md](RELEASE_CHANNEL.md)
 - [ADR-033](adr/033-signed-win-mac-release.md)
+- [ADR-035](adr/035-release-signing-pipeline.md)

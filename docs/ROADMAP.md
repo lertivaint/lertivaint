@@ -156,7 +156,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Tauri updater spike (ADR-034, `UPDATER.md`, opt-in `check_for_update`)
 
-**Faz 5 devam:** gerçek kod imzalama + imzalı bundle, tam i18n; ikinci forge taşıması.
+- [x] Release imzalama pipeline (opt-in secrets, SHA256SUMS, updater minisign — ADR-035)
+
+**Faz 5 devam:** notarization + Tauri bundle, tam i18n; ikinci forge taşıması.
 
 ---
 

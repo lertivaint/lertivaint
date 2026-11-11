@@ -79,3 +79,44 @@ body {
   width: 100%;
   background: #fff;
 }
+
+#content.hidden {
+  display: none;
+}
+
+.render-status {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 6px 12px;
+  background: #141824;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.render-status.hidden,
+.integration-panel.hidden {
+  display: none;
+}
+
+.integration-panel {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 20px;
+  background: #12151f;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.integration-panel .panel-title {
+  margin: 0 0 12px;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+#integration-json {
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #0f1117;
+  border: 1px solid #2a2f3f;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}

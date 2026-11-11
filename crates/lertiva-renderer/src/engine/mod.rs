@@ -13,11 +13,22 @@ pub struct NavigateOutcome {
     pub title: String,
     pub paint_backend: String,
     pub cef_api_hash: Option<i32>,
+    pub frame_width: u32,
+    pub frame_height: u32,
 }
 
 pub trait PaintEngine: Send + Sync {
     fn name(&self) -> &'static str;
     fn navigate(&self, url: &Url) -> NavigateOutcome;
+}
+
+/// One idle tick before paint (CEF: `CefDoMessageLoopWork` yerine stub).
+pub fn message_loop_tick(backend_label: &str) {
+    let _ = backend_label;
+    #[cfg(feature = "cef-ffi")]
+    if backend_label == "cef-dlopen" {
+        cef::CefMessagePump::tick();
+    }
 }
 
 static ENGINE: OnceLock<Box<dyn PaintEngine>> = OnceLock::new();

@@ -741,6 +741,7 @@ dependencies = [
 name = "explorer-desktop"
 version = "0.0.1"
 dependencies = [
+ "lertiva-bridge",
  "lertiva-integration-bootstrap",
  "lertiva-shell",
  "serde",

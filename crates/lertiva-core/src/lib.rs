@@ -61,6 +61,9 @@ pub enum IpcPayload {
         /// Set when CEF `cef_api_hash` probe succeeds.
         #[serde(default)]
         cef_api_hash: Option<i32>,
+        /// Mock/CEF paint surface (message-loop tick sonrası).
+        frame_width: u32,
+        frame_height: u32,
     },
     Shutdown,
 }

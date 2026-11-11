@@ -1,0 +1,13 @@
+---
+description: Lertivaint depo düzeni, arşiv ve GitHub otomasyonu
+alwaysApply: true
+---
+
+# Proje yönetişimi
+
+- Kod **modüler**: `packages/<alan>/` altında; entegrasyonlar `integrations/`.
+- Kullanımdan kalkan dosyaları silme — `archive/YYYY-MM-DD/...` altına taşı ve gerekçeyi not et.
+- Her görev: `cursor/<açıklayıcı-isim>-7ba5` dalı, commit, push, PR. Kullanıcıdan “merge et” bekleme.
+- CI (`check`) yeşil olmadan işi bitmiş sayma.
+- `main` birleşince deploy workflow tetiklenir; deploy adımlarını bozma.
+- Yeni paket eklerken `package.json` workspaces ve `scripts/` girişlerini güncelle.

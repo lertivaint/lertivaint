@@ -1,0 +1,28 @@
+name: Özellik isteği
+description: Yeni davranış veya modül
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Lütfen `docs/ROADMAP.md` içindeki faz ile uyumu belirtin.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / ihtiyaç
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Faz
+      options:
+        - Faz 0 — DevEx
+        - Faz 1 — Çekirdek
+        - Faz 2 — MVP shell
+        - Faz 3 — Sertlik
+        - Faz 4 — Lertiva entegrasyon
+        - Faz 5 — Açık kaynak dağıtım
+    validations:
+      required: true

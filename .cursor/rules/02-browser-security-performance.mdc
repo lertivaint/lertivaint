@@ -1,0 +1,13 @@
+---
+description: Tarayıcı güvenliği, izolasyon, performans
+globs: packages/**,integrations/**
+alwaysApply: false
+---
+
+# Tarayıcı katmanı
+
+- Ziyaret edilen içerik **sandbox** ve süreç izolasyonu ile ayrılmalı; ayrıcalık yükseltme yok.
+- **CORS**, mixed content, TLS ve indirme politikalarına uy; varsayılan güvenli.
+- `dangerouslySetInnerHTML` ve benzeri ham HTML enjeksiyonundan kaçın.
+- Ana thread’de uzun senkron iş yok; DNS, TLS, HTTP ve disk IO asenkron.
+- Üçüncü parti içerik ile chrome UI aynı güven sınırında olmamalı.

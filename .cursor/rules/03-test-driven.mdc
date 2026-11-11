@@ -1,0 +1,10 @@
+---
+description: Test-önce, goal-driven execution
+alwaysApply: true
+---
+
+# Test odaklılık
+
+- Yeni davranış: mümkünse önce başarısız (veya eksik) test, sonra implementasyon.
+- `npm run check` (lint + test + build) yerel ve CI ile aynı kapıdır.
+- Regresyon için paket düzeyinde test dosyası ekle (`packages/<pkg>/test/` veya diline uygun yapı).

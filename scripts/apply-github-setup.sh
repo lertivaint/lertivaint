@@ -10,16 +10,25 @@ fi
 
 echo "Applying GITHUB_SETUP to ${REPO}"
 
-gh api -X PATCH "repos/${REPO}" \
-  -f allow_auto_merge=true \
-  -f delete_branch_on_merge=true \
-  && echo "OK: allow_auto_merge, delete_branch_on_merge" \
-  || echo "WARN: repo PATCH (need admin or REPO_ADMIN_PAT)"
+REPO_PATCH="$(mktemp)"
+cat > "$REPO_PATCH" <<'EOF'
+{
+  "allow_auto_merge": true,
+  "delete_branch_on_merge": true
+}
+EOF
 
-gh api -X PUT "repos/${REPO}/environments/production" \
-  -f wait_timer=0 \
+gh api -X PATCH "repos/${REPO}" --input "$REPO_PATCH" \
+  && echo "OK: repo flags (allow_auto_merge, delete_branch_on_merge)" \
+  || echo "WARN: repo PATCH"
+rm -f "$REPO_PATCH"
+
+ENV_JSON="$(mktemp)"
+echo '{"wait_timer":0}' > "$ENV_JSON"
+gh api -X PUT "repos/${REPO}/environments/production" --input "$ENV_JSON" \
   && echo "OK: production environment" \
   || echo "WARN: production environment"
+rm -f "$ENV_JSON"
 
 for spec in "cursor-agent:7057ff:Cursor cloud agent automation" "dependencies:0366d6:Dependency updates"; do
   IFS=':' read -r name color desc <<< "$spec"
@@ -46,18 +55,28 @@ cat > "$PROTECTION_JSON" <<'EOF'
 }
 EOF
 
-gh api -X PUT "repos/${REPO}/branches/main/protection" --input "$PROTECTION_JSON" \
-  && echo "OK: main branch protection" \
-  || echo "WARN: branch protection (optional until admin token)"
-
+if gh api -X PUT "repos/${REPO}/branches/main/protection" --input "$PROTECTION_JSON" 2>/dev/null; then
+  echo "OK: main branch protection"
+else
+  echo "WARN: branch protection — ücretsiz *private* repoda GitHub Pro gerekebilir; CI + auto-merge-cursor yine çalışır"
+fi
 rm -f "$PROTECTION_JSON"
 
 VERIFY="$(gh api "repos/${REPO}" --jq '{allow_auto_merge, delete_branch_on_merge}')"
 echo "$VERIFY"
-if echo "$VERIFY" | jq -e '.allow_auto_merge == true and .delete_branch_on_merge == true' >/dev/null; then
-  echo "SUCCESS: core repo flags enabled"
+
+DELETE="$(echo "$VERIFY" | jq -r '.delete_branch_on_merge')"
+AUTO="$(echo "$VERIFY" | jq -r '.allow_auto_merge')"
+
+if [ "$DELETE" = "true" ]; then
+  if [ "$AUTO" = "true" ]; then
+    echo "SUCCESS: tüm repo bayrakları açık"
+    exit 0
+  fi
+  echo "::warning::delete_branch_on_merge=true ama allow_auto_merge=false — Settings → General → Allow auto-merge'i elle açın"
+  echo "PARTIAL_SUCCESS"
   exit 0
 fi
 
-echo "::error::Admin ayarlar uygulanamadı. Repo secret REPO_ADMIN_PAT ekleyip apply-github-setup workflow'unu çalıştırın (docs/GITHUB_SETUP.md)."
+echo "::error::delete_branch_on_merge uygulanamadı — REPO_ADMIN_PAT izinlerini kontrol edin (Administration)"
 exit 1

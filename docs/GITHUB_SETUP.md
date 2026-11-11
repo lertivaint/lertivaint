@@ -4,7 +4,11 @@
 
 Cursor Cloud token’ı admin değilse workflow `GITHUB_TOKEN` ile kısmen yetkilidir; tam yetki için repo secret: **`REPO_ADMIN_PAT`** (fine-grained PAT: *Administration* read/write, *Contents*, *Pull requests*, *Actions*).
 
-Elle yapılacak kalan tek şey: canlı deploy için `DEPLOY_WEBHOOK_URL` secret (varsa).
+Elle yapılacak kalan (gerekirse):
+
+- **Allow auto-merge** hâlâ kapalıysa: Settings → General → **Allow auto-merge**
+- **Branch protection** (ücretsiz *private* repo): GitHub Pro veya repo public — yoksa `check` + `auto-merge-cursor` yeterli
+- Canlı deploy: `DEPLOY_WEBHOOK_URL` secret (varsa)
 
 ## Repo → General
 

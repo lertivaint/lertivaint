@@ -1,0 +1,11 @@
+[package]
+name = "lertiva-net"
+description = "Network layer contracts (HTTP, DNS) — Faz 1 stubs"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lertiva-core = { path = "../lertiva-core" }
+thiserror = { workspace = true }

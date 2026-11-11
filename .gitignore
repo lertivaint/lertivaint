@@ -55,7 +55,7 @@ test-results/
 playwright-report/
 blob-report/
 
-# Rust / Go (future native modules)
+# Rust
 /target/
 vendor/
 

@@ -1,0 +1,11 @@
+---
+description: STRIDE ve IPC değişikliklerinde threat model
+globs: crates/**,apps/**
+alwaysApply: false
+---
+
+# Threat model
+
+- IPC, ağ veya süreç sınırı değişiyorsa `docs/threat-models/` güncelle veya PR’da STRIDE satırı yaz.
+- Renderer’a güvenilmez veri; Browser process yetkisi minimal capability.
+- Yeni scheme handler (`lertiva://`) → policy crate’te onay ve kullanıcı prompt.

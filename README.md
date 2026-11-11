@@ -1,10 +1,14 @@
 # Lertivaint
 
-**Lertivaint Explorer** — modüler, Firefox benzeri tarayıcı altyapısı. Gelecekte **Lertiva Zip**, **Lertica Arc** ve **Lertiva Page** ile entegre çalışacak şekilde evrilecek.
+<p align="center">
+  <img src="branding/logo.svg" alt="Lertivaint Explorer" width="120" height="120"/>
+</p>
+
+**Lertivaint Explorer** — kurumsal ölçekte modüler tarayıcı (Rust çekirdek + embed motor MVP). **Lertiva Zip**, **Lertica Arc**, **Lertiva Page** entegrasyonları planlı.
 
 ## Lisans
 
-[MIT](LICENSE) — açık kaynak yayın için hazır.
+[MIT](LICENSE)
 
 ## Hızlı başlangıç
 
@@ -12,46 +16,31 @@
 git clone https://github.com/lertivaint/lertivaint.git
 cd lertivaint
 npm install
-npm run check
+rustup toolchain install 1.83.0   # bir kez
+npm run check                     # fmt, clippy, test, build
 ```
 
-Gereksinim: **Node.js 20+** (şimdilik altyapı/CI; native tarayıcı kodu Faz 1+).
+Gereksinim: **Node.js 20+**, **Rust 1.83+** ([rust-toolchain.toml](rust-toolchain.toml)).
 
 ## Depo yapısı
 
 | Dizin | Açıklama |
 |-------|----------|
-| `packages/` | Çekirdek modüller (`core`, `network`, `renderer`, `shell`) |
-| `integrations/` | Lertiva ürün adaptörleri |
-| `archive/` | Kullanımdan kalkan dosyalar |
-| `docs/` | [Yol haritası](docs/ROADMAP.md), [mimari](docs/ARCHITECTURE.md) |
-| `.cursor/rules/` | Cursor ajanı kalıcı kuralları |
-| `AGENTS.md` | Ajan playbook özeti |
+| `crates/lertiva-*` | Rust çekirdek (IPC, policy, net) |
+| `packages/` | Legacy placeholder |
+| `integrations/` | Lertiva adaptörleri |
+| `branding/` | Logo ve ikon |
+| `docs/` | [Strateji](docs/STRATEGY.md), [Faz planı](docs/ROADMAP.md), ADR, threat models |
+| `.cursor/rules/` | Cursor ajan kuralları |
 
-## Cursor ajanları
+## Cursor
 
-`AGENTS.md` ve `.cursor/rules/` her görevde geçerlidir: modüler yapı, arşivleme, test-önce, tarayıcı güvenliği, otomatik PR/merge/deploy beklentisi.
+[AGENTS.md](AGENTS.md) ve `.cursor/rules/00–08`.
 
-## GitHub otomasyonu
+## GitHub Actions
 
-| Workflow | Tetikleyici | Amaç |
-|----------|------------|------|
-| **check** | PR + `main` push | lint, test, build, layout doğrulama |
-| **auto-merge-cursor** | `cursor/*` PR + CI yeşil | Squash merge (Cursor agent PR) |
-| **deploy** | `main` push | Production doğrulama, tarball artifact, isteğe bağlı webhook |
-
-### İsteğe bağlı secret
-
-| Secret | Açıklama |
-|--------|----------|
-| `DEPLOY_WEBHOOK_URL` | `main` merge sonrası hosting sağlayıcınıza POST (Vercel/Fly/custom) |
-
-İlk kurulumda repo admin ayarları: [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md) (auto-merge, dal silme, `production` ortamı, isteğe bağlı branch protection).
-
-## Güvenlik
-
-[Güvenlik politikası](SECURITY.md)
+`check`, `rust`, `auto-merge-cursor`, `deploy`, `apply-github-setup`. Kurulum: [docs/GITHUB_SETUP.md](docs/GITHUB_SETUP.md).
 
 ## Yol haritası
 
-Fazlar ve rakip analizi: [docs/ROADMAP.md](docs/ROADMAP.md)
+**Faz 1 (aktif):** Rust crate’ler ve testler. **Faz 2:** Tauri kabuk + motor spike. Detay: [docs/ROADMAP.md](docs/ROADMAP.md).

@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/lertiva-core",
+  "crates/lertiva-policy",
+  "crates/lertiva-net",
+]
+[workspace.package]
+version = "0.0.1"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/lertivaint/lertivaint"
+
+[workspace.dependencies]
+thiserror = "2"

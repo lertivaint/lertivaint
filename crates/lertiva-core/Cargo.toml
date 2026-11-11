@@ -1,0 +1,10 @@
+[package]
+name = "lertiva-core"
+description = "Process roles, IPC messages, shared errors"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror = { workspace = true }

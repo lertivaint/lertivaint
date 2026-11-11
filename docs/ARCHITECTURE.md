@@ -1,26 +1,28 @@
-# Mimari Taslak
+# Mimari (güncel)
+
+Strateji: [STRATEGY.md](STRATEGY.md) · ADR-001: Rust çekirdek + embed motor.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  packages/shell          (UI: sekmeler, chrome)          │
+│  apps/explorer-desktop   (Faz 2 — Tauri chrome)         │
 ├─────────────────────────────────────────────────────────┤
-│  packages/renderer       (layout/paint pipeline iface)  │
+│  crates/lertiva-policy   │  site isolation, CSP stub   │
 ├─────────────────────────────────────────────────────────┤
-│  packages/network        (HTTP, DNS, cache, cookies)    │
+│  crates/lertiva-net      │  HTTP/DNS contracts         │
 ├─────────────────────────────────────────────────────────┤
-│  packages/core           (IPC, processes, config)       │
+│  crates/lertiva-core     │  IPC, ProcessRole, errors    │
 └─────────────────────────────────────────────────────────┘
          ▲                          ▲
          │                          │
-  integrations/lertiva-*     (gelecek adaptörler)
+  integrations/lertiva-*     engine embed (Faz 2, third_party/)
 ```
 
 ## İlkeler
 
-1. **Süreç ayrımı**: UI ≠ içerik ≠ ağ (mümkün olan en erken noktada).
-2. **Arayüz önce**: `renderer` ve `network` başlangıçta trait/interface + mock.
-3. **Tek yönlü bağımlılık**: `shell` → `renderer` → `network` → `core` (ters yok).
+1. **Süreç ayrımı** — Browser / Network / GPU / Renderer (`ProcessRole`).
+2. **Tek yön** — `apps` → `policy` → `net` → `core`.
+3. **Legacy** — `packages/*` yeni koda kapalı; taşınanlar `archive/`.
 
-## Teknoloji (henüz bağlanmadı)
+## Threat model
 
-Dil ve framework Faz 1 başında karar verilecek (adaylar: Rust çekirdek + platform UI, veya Electron geçici kabuk). Karar `docs/adr/` altında ADR olarak yazılacak.
+[threat-models/v0-browser-process.md](threat-models/v0-browser-process.md)

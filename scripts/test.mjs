@@ -1,6 +1,11 @@
 #!/usr/bin/env node
-/**
- * Placeholder test runner. Replace with real tests per package.
- */
-console.log("[test] no package tests yet — infrastructure smoke OK");
+import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
+
+if (existsSync("Cargo.toml")) {
+  execSync("cargo test --workspace", { stdio: "inherit" });
+  console.log("[test] Rust workspace tests OK");
+} else {
+  console.log("[test] no package tests yet — infrastructure smoke OK");
+}
 process.exit(0);

@@ -1,0 +1,10 @@
+[package]
+name = "lertiva-policy"
+description = "Site isolation and security policy types"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lertiva-core = { path = "../lertiva-core" }

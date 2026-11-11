@@ -1,0 +1,11 @@
+---
+description: Performans bütçeleri — main thread ve bellek
+globs: crates/**,apps/**
+alwaysApply: false
+---
+
+# Performans
+
+- UI/main thread: uzun senkron iş yok; >16ms iş parçala veya arka plan.
+- Hedef (Faz 3+): sekme başına bellek bütçesi dokümante; regresyon PR’da not.
+- Ağ: timeouts varsayılan; sınırsız redirect yok (max zincir sabiti).

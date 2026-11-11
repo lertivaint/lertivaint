@@ -1,0 +1,89 @@
+//! Lertivaint Explorer — trusted browser process contracts.
+
+use std::fmt;
+
+/// Privilege boundary for multi-process browser architecture.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum ProcessRole {
+    Browser,
+    Network,
+    Gpu,
+    Renderer,
+}
+
+impl fmt::Display for ProcessRole {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name = match self {
+            Self::Browser => "browser",
+            Self::Network => "network",
+            Self::Gpu => "gpu",
+            Self::Renderer => "renderer",
+        };
+        write!(f, "{name}")
+    }
+}
+
+/// Versioned envelope for cross-process messages (schema evolves via `version`).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct IpcEnvelope {
+    pub version: u16,
+    pub from: ProcessRole,
+    pub payload: IpcPayload,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum IpcPayload {
+    Ping { nonce: u64 },
+    Pong { nonce: u64 },
+    Shutdown,
+}
+
+impl IpcEnvelope {
+    pub const PROTOCOL_VERSION: u16 = 1;
+
+    pub fn ping(from: ProcessRole, nonce: u64) -> Self {
+        Self {
+            version: Self::PROTOCOL_VERSION,
+            from,
+            payload: IpcPayload::Ping { nonce },
+        }
+    }
+
+    pub fn validate_version(&self) -> Result<(), BrowserError> {
+        if self.version != Self::PROTOCOL_VERSION {
+            return Err(BrowserError::UnsupportedProtocol {
+                got: self.version,
+                expected: Self::PROTOCOL_VERSION,
+            });
+        }
+        Ok(())
+    }
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum BrowserError {
+    #[error("unsupported IPC protocol version {got}, expected {expected}")]
+    UnsupportedProtocol { got: u16, expected: u16 },
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ping_pong_nonce_roundtrip() {
+        let ping = IpcEnvelope::ping(ProcessRole::Browser, 42);
+        ping.validate_version().unwrap();
+        assert!(matches!(ping.payload, IpcPayload::Ping { nonce: 42 }));
+    }
+
+    #[test]
+    fn rejects_unknown_protocol_version() {
+        let bad = IpcEnvelope {
+            version: 999,
+            from: ProcessRole::Renderer,
+            payload: IpcPayload::Shutdown,
+        };
+        assert!(bad.validate_version().is_err());
+    }
+}

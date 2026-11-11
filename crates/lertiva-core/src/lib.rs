@@ -6,10 +6,10 @@ pub mod ipc_codec;
 pub mod osr_fd;
 pub mod osr_shm;
 
-#[cfg(test)]
-mod test_util;
 pub mod perf_budget;
 pub mod process_model;
+#[cfg(test)]
+mod test_util;
 
 /// Privilege boundary for multi-process browser architecture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]

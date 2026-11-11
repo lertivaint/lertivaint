@@ -35,6 +35,8 @@ jobs:
         run: |
           test -f AGENTS.md
           test -d .cursor/rules
+          test -d crates/lertiva-shell
+          test -d apps/explorer-desktop/src-tauri
           test -d crates/lertiva-core
           test -f docs/STRATEGY.md
           test -f branding/logo.svg

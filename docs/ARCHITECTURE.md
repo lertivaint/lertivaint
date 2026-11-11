@@ -4,7 +4,8 @@ Strateji: [STRATEGY.md](STRATEGY.md) · ADR-001: Rust çekirdek + embed motor.
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  apps/explorer-desktop   (Faz 2 — Tauri chrome)         │
+│  apps/explorer-desktop   (Tauri + ui/ chrome)          │
+│  crates/lertiva-shell    (tabs, omnibox state)         │
 ├─────────────────────────────────────────────────────────┤
 │  crates/lertiva-policy   │  site isolation, CSP stub   │
 ├─────────────────────────────────────────────────────────┤

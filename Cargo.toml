@@ -4,6 +4,14 @@ members = [
   "crates/lertiva-core",
   "crates/lertiva-policy",
   "crates/lertiva-net",
+  "crates/lertiva-shell",
+  "apps/explorer-desktop/src-tauri",
+]
+default-members = [
+  "crates/lertiva-core",
+  "crates/lertiva-policy",
+  "crates/lertiva-net",
+  "crates/lertiva-shell",
 ]
 [workspace.package]
 version = "0.0.1"

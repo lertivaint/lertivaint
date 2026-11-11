@@ -4,7 +4,9 @@ import { existsSync } from "node:fs";
 
 if (existsSync("Cargo.toml")) {
   execSync("cargo fmt --all -- --check", { stdio: "inherit" });
-  execSync("cargo clippy --workspace --all-targets -- -D warnings", {
+  execSync(
+    "cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings",
+    {
     stdio: "inherit",
   });
   console.log("[lint] Rust fmt + clippy OK");

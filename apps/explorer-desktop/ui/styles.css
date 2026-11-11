@@ -1,0 +1,81 @@
+:root {
+  --bg: #0f1117;
+  --chrome: #1a1d29;
+  --accent: #6366f1;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.chrome {
+  background: var(--chrome);
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tab {
+  background: #252a3a;
+  color: var(--text);
+  border: none;
+  padding: 6px 14px;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--accent);
+}
+
+.tab.new {
+  width: 36px;
+  font-size: 1.1rem;
+}
+
+.omnibox-row {
+  display: flex;
+  gap: 8px;
+}
+
+#omnibox {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #3b4258;
+  background: #0f1117;
+  color: var(--text);
+}
+
+#nav-form button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+
+#content {
+  flex: 1;
+  border: none;
+  width: 100%;
+  background: #fff;
+}

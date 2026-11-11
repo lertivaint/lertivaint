@@ -127,11 +127,14 @@ pub fn validate_shm_path(path: &Path) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::test_util::ENV_LOCK;
     use std::env;
 
     #[test]
     fn roundtrip_under_tmp() {
-        let tmp = env::temp_dir();
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let tmp = env::temp_dir().join(format!("lertivaint-shm-test-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
         env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
         let bgra = vec![0u8, 1, 2, 255];
         let path = write_bgra(99, 1, 1, &bgra).expect("write");
@@ -139,5 +142,6 @@ mod tests {
         assert_eq!((w, h), (1, 1));
         assert_eq!(got, bgra);
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        let _ = std::fs::remove_dir_all(tmp);
     }
 }

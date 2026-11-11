@@ -106,11 +106,13 @@ pub fn accept_materialize(
 mod tests {
     use super::*;
     use crate::osr_shm;
+    use crate::test_util::ENV_LOCK;
     use std::env;
     use std::thread;
 
     #[test]
     fn unix_socket_roundtrip() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
         let tmp = env::temp_dir().join(format!("lertivaint-fd-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
         let sock = tmp.join("fd.sock");
@@ -127,5 +129,6 @@ mod tests {
         assert_eq!(got, bgra);
         env::remove_var("LERTIVAINT_OSR_FD_SOCK");
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        let _ = std::fs::remove_dir_all(tmp);
     }
 }

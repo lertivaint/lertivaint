@@ -114,7 +114,11 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Integration HTTP stub staging hardening (Bearer, limits, ADR-017)
 
-**Kalan:** GPU texture / DMA-BUF handle; tam üretim Zip/Arc/Page servisleri.
+- [x] OSR memfd + SCM_RIGHTS (Linux, ADR-018)
+
+- [x] OSR DMA-BUF metadata spike (ADR-019)
+
+**Kalan:** DRM PRIME import + Tauri GPU texture; tam üretim Zip/Arc/Page servisleri.
 
 ---
 

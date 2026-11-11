@@ -1,0 +1,189 @@
+//! SCM_RIGHTS + memfd transfer for OSR LVOS payloads (Linux).
+
+use std::io::{self, Read, Write};
+use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+use std::os::unix::net::UnixStream;
+
+use crate::osr_shm;
+
+/// `LERTIVAINT_OSR_FD_MEMFD=0` disables memfd and uses length-prefixed stream (ADR-016 phase-1).
+pub fn memfd_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_FD_MEMFD")
+        .map(|v| v != "0" && !v.eq_ignore_ascii_case("false"))
+        .unwrap_or(true)
+}
+
+#[cfg(target_os = "linux")]
+mod linux {
+    use super::*;
+    use std::os::unix::net::UnixListener;
+    use std::slice;
+
+    fn memfd_create(name: &str) -> io::Result<RawFd> {
+        let cname = std::ffi::CString::new(name)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e.to_string()))?;
+        let fd = unsafe { libc::memfd_create(cname.as_ptr(), libc::MFD_CLOEXEC) };
+        if fd < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(fd)
+    }
+
+    fn send_fd(stream: &UnixStream, fd: RawFd) -> io::Result<()> {
+        let dummy = [0u8; 1];
+        let mut iov = libc::iovec {
+            iov_base: dummy.as_ptr() as *mut libc::c_void,
+            iov_len: dummy.len(),
+        };
+        let mut msg: libc::msghdr = unsafe { std::mem::zeroed() };
+        msg.msg_iov = &mut iov as *mut libc::iovec;
+        msg.msg_iovlen = 1;
+        let fd_i = fd as libc::c_int;
+        let fd_sz = std::mem::size_of::<libc::c_int>() as libc::c_uint;
+        let len = unsafe { libc::CMSG_SPACE(fd_sz) as usize };
+        let mut buf = vec![0u8; len];
+        msg.msg_control = buf.as_mut_ptr() as *mut libc::c_void;
+        msg.msg_controllen = len as _;
+        let cmsg = unsafe { libc::CMSG_FIRSTHDR(&msg) };
+        if cmsg.is_null() {
+            return Err(io::Error::other("CMSG_FIRSTHDR missing"));
+        }
+        unsafe {
+            (*cmsg).cmsg_level = libc::SOL_SOCKET;
+            (*cmsg).cmsg_type = libc::SCM_RIGHTS;
+            (*cmsg).cmsg_len = libc::CMSG_LEN(fd_sz) as _;
+            let data = libc::CMSG_DATA(cmsg) as *mut libc::c_int;
+            data.write(fd_i);
+        }
+        let sent = unsafe { libc::sendmsg(stream.as_raw_fd(), &msg, 0) };
+        if sent < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(())
+    }
+
+    fn recv_fd(stream: &mut UnixStream) -> io::Result<RawFd> {
+        let mut dummy = [0u8; 1];
+        let mut iov = libc::iovec {
+            iov_base: dummy.as_mut_ptr() as *mut libc::c_void,
+            iov_len: dummy.len(),
+        };
+        let fd_sz = std::mem::size_of::<libc::c_int>() as libc::c_uint;
+        let len = unsafe { libc::CMSG_SPACE(fd_sz) as usize };
+        let mut buf = vec![0u8; len];
+        let mut msg: libc::msghdr = unsafe { std::mem::zeroed() };
+        msg.msg_iov = &mut iov;
+        msg.msg_iovlen = 1;
+        msg.msg_control = buf.as_mut_ptr() as *mut libc::c_void;
+        msg.msg_controllen = len as _;
+        let got = unsafe { libc::recvmsg(stream.as_raw_fd(), &mut msg, 0) };
+        if got < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        let cmsg = unsafe { libc::CMSG_FIRSTHDR(&msg) };
+        if cmsg.is_null() {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "missing SCM_RIGHTS",
+            ));
+        }
+        let data = unsafe { libc::CMSG_DATA(cmsg) as *const libc::c_int };
+        let fd = unsafe { data.read() };
+        if fd < 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                "invalid memfd fd",
+            ));
+        }
+        Ok(fd as RawFd)
+    }
+
+    fn mmap_ro(fd: RawFd, len: usize) -> io::Result<*const u8> {
+        let ptr = unsafe {
+            libc::mmap(
+                std::ptr::null_mut(),
+                len,
+                libc::PROT_READ,
+                libc::MAP_SHARED,
+                fd as libc::c_int,
+                0,
+            )
+        };
+        if ptr == libc::MAP_FAILED {
+            return Err(io::Error::last_os_error());
+        }
+        Ok(ptr as *const u8)
+    }
+
+    fn munmap(ptr: *const u8, len: usize) {
+        unsafe {
+            libc::munmap(ptr as *mut libc::c_void, len);
+        }
+    }
+
+    pub fn send_frame_memfd(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> io::Result<()> {
+        let payload = osr_shm::pack_lvos(width, height, bgra)?;
+        let memfd = memfd_create("lertivaint-osr")?;
+        let mut file = unsafe { std::fs::File::from_raw_fd(memfd) };
+        file.set_len(payload.len() as u64)?;
+        file.write_all(&payload)?;
+        let memfd = file.into_raw_fd();
+        let mut stream = UnixStream::connect(crate::osr_fd::socket_path())?;
+        let meta = tab_id
+            .to_le_bytes()
+            .into_iter()
+            .chain(width.to_le_bytes())
+            .chain(height.to_le_bytes())
+            .collect::<Vec<u8>>();
+        stream.write_all(&meta)?;
+        send_fd(&stream, memfd)?;
+        stream.flush()?;
+        unsafe {
+            libc::close(memfd);
+        }
+        Ok(())
+    }
+
+    pub fn accept_materialize_memfd(listener: &UnixListener) -> io::Result<(u32, String)> {
+        let (mut stream, _) = listener.accept()?;
+        let mut meta = [0u8; crate::osr_fd::META_LEN];
+        stream.read_exact(&mut meta)?;
+        let tab_id = u32::from_le_bytes(meta[0..4].try_into().unwrap());
+        let width = u32::from_le_bytes(meta[4..8].try_into().unwrap());
+        let height = u32::from_le_bytes(meta[8..12].try_into().unwrap());
+        let body_len =
+            13 + usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
+        let memfd = recv_fd(&mut stream)?;
+        let ptr = mmap_ro(memfd, body_len)?;
+        let slice = unsafe { slice::from_raw_parts(ptr, body_len) };
+        let (w, h, bgra) = osr_shm::unpack_lvos(slice)?;
+        debug_assert_eq!((w, h), (width, height));
+        munmap(ptr, body_len);
+        unsafe {
+            libc::close(memfd);
+        }
+        let path = osr_shm::write_bgra(tab_id, w, h, &bgra)?;
+        Ok((tab_id, path))
+    }
+}
+
+#[cfg(target_os = "linux")]
+pub use linux::{accept_materialize_memfd, send_frame_memfd};
+
+#[cfg(not(target_os = "linux"))]
+pub fn send_frame_memfd(_tab_id: u32, _width: u32, _height: u32, _bgra: &[u8]) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "memfd OSR is Linux-only",
+    ))
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn accept_materialize_memfd(
+    _listener: &std::os::unix::net::UnixListener,
+) -> io::Result<(u32, String)> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "memfd OSR is Linux-only",
+    ))
+}

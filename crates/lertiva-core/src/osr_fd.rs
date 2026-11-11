@@ -1,8 +1,10 @@
-//! Cross-process OSR BGRA via Unix socket (Linux). Phase-1: length-prefixed LVOS; memfd fd TBD.
+//! Cross-process OSR BGRA via Unix socket (Linux). Memfd + SCM_RIGHTS or length-prefixed LVOS.
 
 use std::path::PathBuf;
 
-const META_LEN: usize = 12;
+pub(crate) const META_LEN: usize = 12;
+
+pub use crate::osr_fd_memfd::memfd_enabled;
 
 pub fn enabled() -> bool {
     std::env::var("LERTIVAINT_OSR_FD")
@@ -32,6 +34,9 @@ mod linux {
     use std::path::Path;
 
     pub fn send_frame(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> std::io::Result<()> {
+        if crate::osr_fd_memfd::memfd_enabled() {
+            return crate::osr_fd_memfd::send_frame_memfd(tab_id, width, height, bgra);
+        }
         let payload = osr_shm::pack_lvos(width, height, bgra)?;
         let sock = super::socket_path();
         let mut stream = UnixStream::connect(&sock)?;
@@ -55,6 +60,9 @@ mod linux {
     }
 
     pub fn accept_materialize(listener: &UnixListener) -> std::io::Result<(u32, String)> {
+        if crate::osr_fd_memfd::memfd_enabled() {
+            return crate::osr_fd_memfd::accept_materialize_memfd(listener);
+        }
         let (mut stream, _) = listener.accept()?;
         let mut meta = [0u8; META_LEN];
         stream.read_exact(&mut meta)?;
@@ -118,6 +126,7 @@ mod tests {
         let sock = tmp.join("fd.sock");
         env::set_var("LERTIVAINT_OSR_FD_SOCK", sock.to_string_lossy().to_string());
         env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.to_string_lossy().to_string());
+        env::remove_var("LERTIVAINT_OSR_FD_MEMFD");
         let listener = bind_listener(&sock).expect("bind");
         let handle = thread::spawn(move || accept_materialize(&listener).expect("accept"));
         let bgra = vec![10u8, 20, 30, 255];

@@ -1,3 +1,7 @@
+import { initI18n, t } from "./i18n.js";
+
+await initI18n();
+
 const { invoke } = window.__TAURI__.core;
 
 const omnibox = document.getElementById("omnibox");
@@ -51,9 +55,19 @@ function renderArcGraph(preview, onOpen) {
     circle.setAttribute("cy", String(y));
     circle.setAttribute("r", "14");
     circle.setAttribute("class", preview.archive_links?.some((l) => l.label === label) ? "arc-node archive" : "arc-node");
-    circle.addEventListener("click", () => {
+    circle.setAttribute("tabindex", "0");
+    circle.setAttribute("role", "button");
+    circle.setAttribute("aria-label", t("arc-node-label", { label }));
+    const activate = () => {
       const link = preview.archive_links?.find((l) => l.label === label);
       if (link?.open_url) onOpen(link.open_url);
+    };
+    circle.addEventListener("click", activate);
+    circle.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        activate();
+      }
     });
     arcGraph.appendChild(circle);
     const text = document.createElementNS(ns, "text");
@@ -78,12 +92,15 @@ function showLertivaIntegration(view) {
   integrationJson.textContent = pretty;
 
   if (view.lertiva_product === "lertiva-arc") {
-    integrationTitle.textContent = "Lertiva Arc";
+    integrationTitle.textContent = t("integration-title-arc");
     integrationArc.classList.remove("hidden");
     integrationJsonWrap.classList.add("arc-json-collapsed");
     const product = preview.product ?? {};
     if (product.product_url) arcProductLink.href = product.product_url;
-    arcFormats.textContent = (product.archive_formats ?? ["7z", "rar", "zip"]).join(" · ");
+    const formats = (product.archive_formats ?? ["7z", "rar", "zip"]).join(" · ");
+    arcFormats.textContent = formats;
+    const blurbSuffix = document.getElementById("arc-blurb-suffix");
+    if (blurbSuffix) blurbSuffix.textContent = t("arc-blurb-suffix", { formats });
     renderArcGraph(preview, (url) => navigate(url));
     arcArchives.replaceChildren();
     for (const link of preview.archive_links ?? []) {
@@ -91,12 +108,13 @@ function showLertivaIntegration(view) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.textContent = `${link.label} (${link.format})`;
+      btn.setAttribute("aria-label", `${link.label} (${link.format})`);
       btn.addEventListener("click", () => link.open_url && navigate(link.open_url));
       li.appendChild(btn);
       arcArchives.appendChild(li);
     }
   } else {
-    integrationTitle.textContent = "Entegrasyon";
+    integrationTitle.textContent = t("integration-title");
     integrationArc.classList.add("hidden");
     integrationJsonWrap.classList.remove("arc-json-collapsed");
   }
@@ -112,7 +130,13 @@ function layoutOsrStage(render) {
   const stageH = Math.max(1, Math.round(fh * scale));
   osrStage.style.width = `${stageW}px`;
   osrStage.style.height = `${stageH}px`;
-  osrCaption.textContent = `Çerçeve ${fw}×${fh} · önizleme ${render.osr_preview_width}×${render.osr_preview_height} · ${render.osr_pixel_format}`;
+  osrCaption.textContent = t("osr-caption-frame", {
+    fw,
+    fh,
+    pw: render.osr_preview_width,
+    ph: render.osr_preview_height,
+    fmt: render.osr_pixel_format,
+  });
 }
 
 function blitBgraToCanvas(canvas, raw, width, height) {
@@ -162,7 +186,7 @@ async function applyNavigateView(view) {
         frame_height: frame.height,
       };
       layoutOsrStage(staged);
-      osrCaption.textContent += " · tam çözünürlük (osr)";
+      osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
       blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");

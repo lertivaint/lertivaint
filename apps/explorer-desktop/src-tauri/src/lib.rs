@@ -166,6 +166,22 @@ fn stage_osr_gpu_from_memfd(
     lertiva_osr_gpu::upload_from_memfd_export(&export)
 }
 
+fn normalize_ui_locale(raw: &str) -> &'static str {
+    match raw {
+        "en" | "en-US" | "en_GB" => "en",
+        "tr" | "tr-TR" => "tr",
+        _ if raw.starts_with("en") => "en",
+        _ if raw.starts_with("tr") => "tr",
+        _ => "tr",
+    }
+}
+
+#[tauri::command]
+fn ui_locale() -> String {
+    let raw = std::env::var("LERTIVAINT_LOCALE").unwrap_or_else(|_| "tr".into());
+    normalize_ui_locale(raw.trim()).to_string()
+}
+
 #[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -184,6 +200,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             navigate,
             new_tab,
+            ui_locale,
             tab_titles,
             read_osr_shm,
             stage_osr_dmabuf,
@@ -192,4 +209,20 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");
+}
+
+#[cfg(test)]
+mod ui_locale_tests {
+    use super::normalize_ui_locale;
+
+    #[test]
+    fn locale_defaults_tr() {
+        assert_eq!(normalize_ui_locale("fr"), "tr");
+    }
+
+    #[test]
+    fn locale_en_variants() {
+        assert_eq!(normalize_ui_locale("en-US"), "en");
+        assert_eq!(normalize_ui_locale("en_GB"), "en");
+    }
 }

@@ -166,7 +166,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Tauri bundle aktif + tag Linux AppImage (ADR-039)
 
-**Faz 5 devam:** macOS `.app`/win NSIS bundle; fiziksel ikinci remote push.
+- [x] İkinci remote push runbook (ADR-040)
+
+**Faz 5 devam:** macOS `.app`/win NSIS bundle. **Faz 5 plan maddeleri tamamlandı** — sırada Faz 6 / üretim split uygulaması.
 
 ---
 

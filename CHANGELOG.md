@@ -15,6 +15,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - macOS notarytool step (opt-in) + Tauri `createUpdaterArtifacts` (ADR-037).
 - `git filter-repo` split shell plans from `split-manifest.json` (ADR-038).
 - Tauri `bundle.active` + Linux AppImage on tag release (ADR-039).
+- Second-remote split push runbook (ADR-040).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

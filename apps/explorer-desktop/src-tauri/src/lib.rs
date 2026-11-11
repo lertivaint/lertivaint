@@ -39,9 +39,18 @@ struct OsrShmFrame {
 struct NavigateView {
     location: String,
     tab_kind: String,
+    lertiva_product: Option<String>,
     use_iframe: bool,
     preview_json: Option<String>,
     render: Option<RenderView>,
+}
+
+fn lertiva_product_from_preview(preview: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(preview).ok()?;
+    v.get("product")
+        .and_then(|p| p.get("product_id"))
+        .and_then(|id| id.as_str())
+        .map(String::from)
 }
 
 fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
@@ -52,6 +61,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         TabKind::Web(_) => Ok(NavigateView {
             location: tab.display_location(),
             tab_kind: "web".into(),
+            lertiva_product: None,
             use_iframe: true,
             preview_json: None,
             render: tab.render_meta.as_ref().map(|m| RenderView {
@@ -72,6 +82,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
             tab_kind: "lertiva".into(),
+            lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
             preview_json: Some(preview_json.clone()),
             render: None,

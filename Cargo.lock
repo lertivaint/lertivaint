@@ -886,6 +886,7 @@ dependencies = [
  "lertiva-integration-bootstrap",
  "lertiva-shell",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
 ]

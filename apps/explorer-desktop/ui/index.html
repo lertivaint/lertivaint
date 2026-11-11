@@ -19,8 +19,22 @@
     </header>
     <div id="render-status" class="render-status hidden" aria-live="polite"></div>
     <aside id="integration-panel" class="integration-panel hidden" aria-label="Lertiva entegrasyon önizleme">
-      <h2 class="panel-title">Entegrasyon</h2>
-      <pre id="integration-json"></pre>
+      <h2 id="integration-title" class="panel-title">Entegrasyon</h2>
+      <section id="integration-arc" class="integration-arc hidden" aria-label="Lertiva Arc çalışma alanı">
+        <p class="arc-blurb">
+          <a id="arc-product-link" href="https://winlrt.com.tr/urunler/lertiva-arc/" rel="noopener">
+            Lertiva Arc
+          </a>
+          — arşiv grafı (7z, RAR, zip · lertiva-archive 1.0.1).
+        </p>
+        <div id="arc-formats" class="arc-formats"></div>
+        <svg id="arc-graph" class="arc-graph" viewBox="0 0 420 260" role="img" aria-label="Arc graf"></svg>
+        <ul id="arc-archives" class="arc-archives"></ul>
+      </section>
+      <details id="integration-json-wrap" class="integration-json-wrap">
+        <summary>JSON</summary>
+        <pre id="integration-json"></pre>
+      </details>
     </aside>
     <div class="viewport">
       <figure id="osr-stage" class="osr-stage hidden">

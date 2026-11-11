@@ -3,6 +3,8 @@
 use std::fmt;
 
 pub mod ipc_codec;
+pub mod perf_budget;
+pub mod process_model;
 
 /// Privilege boundary for multi-process browser architecture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]

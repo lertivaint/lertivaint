@@ -1,0 +1,55 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  crates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Build workspace crates
+        run: cargo build --release --workspace --exclude explorer-desktop
+      - name: Package source tarball
+        run: |
+          mkdir -p dist
+          tar -czf dist/lertivaint-crates-${GITHUB_SHA}.tar.gz \
+            Cargo.toml Cargo.lock crates docs LICENSE README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lertivaint-crates-release
+          path: dist/
+
+  desktop-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: WebKit deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Build explorer-desktop (unsigned)
+        run: cargo build --release -p explorer-desktop
+      - name: Upload binary
+        run: |
+          mkdir -p dist
+          cp target/release/explorer-desktop dist/explorer-desktop-linux-${GITHUB_SHA}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explorer-desktop-linux
+          path: dist/

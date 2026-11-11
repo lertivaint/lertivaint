@@ -1,5 +1,6 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -41,6 +42,9 @@ impl ShellState {
     }
 
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
+        if self.tabs.len() >= MAX_TABS_DEFAULT {
+            return Err(ShellError::TabLimitReached);
+        }
         let url = normalize_navigation_url(raw_url)?;
         let id = self.next_id;
         self.next_id += 1;
@@ -102,6 +106,8 @@ pub enum ShellError {
     NoActiveTab,
     #[error("insecure top-level navigation blocked in strict mode")]
     InsecureNavigationBlocked,
+    #[error("maximum tab count reached")]
+    TabLimitReached,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
 }

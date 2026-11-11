@@ -179,7 +179,7 @@ Sonraki: **Faz 6** — üretim split uygulaması + CEF/OSR üretim sertliği.
 ## Faz 6 — Üretim (plan)
 
 - [x] Split plan artefakt CI (`split-dry-run.yml`, ADR-042)
-- [ ] Monorepo → `lertivaint-core` / integrations remote push (ADR-040 runbook)
+- [x] Split filter rehearsal + secret-gated push workflow (ADR-043/044)
 - [ ] Gerçek CEF embed + OSR texture üretim yolu (Faz 2.5 kalan)
 - [ ] dma-buf fd zero-copy + S3-compat object store (Faz 4 kalan)
 

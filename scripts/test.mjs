@@ -10,6 +10,7 @@ if (existsSync("Cargo.toml")) {
   );
   console.log("[test] Rust workspace tests OK");
   execSync("node scripts/smoke-integration-mock.mjs", { stdio: "inherit" });
+  execSync("node scripts/smoke-integration-production.mjs", { stdio: "inherit" });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

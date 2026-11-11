@@ -1,4 +1,4 @@
-//! Staging hardening for the integration mock HTTP API.
+//! Staging hardening for integration HTTP APIs.
 
 use std::env;
 
@@ -16,6 +16,11 @@ fn bearer_token() -> Option<String> {
     env::var("LERTIVAINT_MOCK_SERVER_TOKEN")
         .ok()
         .filter(|t| !t.is_empty())
+        .or_else(|| {
+            env::var("LERTIVAINT_INTEGRATION_SERVER_TOKEN")
+                .ok()
+                .filter(|t| !t.is_empty())
+        })
 }
 
 /// `/health` is public; `/v1/*` requires Bearer when token env is set.
@@ -56,6 +61,7 @@ mod tests {
     #[test]
     fn bearer_optional_when_token_unset() {
         env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+        env::remove_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN");
         assert!(authorize("/v1/graph", None).is_none());
     }
 
@@ -66,5 +72,13 @@ mod tests {
         assert!(authorize("/v1/graph", Some("Bearer staging-secret")).is_none());
         assert!(authorize("/health", None).is_none());
         env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+    }
+
+    #[test]
+    fn integration_server_token_alias() {
+        env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+        env::set_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN", "prod-secret");
+        assert!(authorize("/v1/doc", Some("Bearer prod-secret")).is_none());
+        env::remove_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN");
     }
 }

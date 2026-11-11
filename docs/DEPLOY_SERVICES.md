@@ -1,6 +1,6 @@
 # Integration servisleri — Docker / Kubernetes
 
-`integration-mock-server` yerel geliştirme ile aynı HTTP sözleşmesini (`docs/PRODUCTION_SERVICES.md`) konteynerde sunar. Üretim için sertleştirme gerekir; bu şablonlar **stub/staging** içindir.
+`integration-mock-server` yerel geliştirme; `integration-production-server` staging/üretim (Bearer zorunlu). Aynı HTTP sözleşmesi: `docs/PRODUCTION_SERVICES.md`.
 
 Staging Bearer: `LERTIVAINT_MOCK_SERVER_TOKEN` (sunucu) ve `LERTIVAINT_SERVICE_TOKEN` (istemci) — ADR-017.
 
@@ -13,7 +13,16 @@ docker run --rm -p 9765:9765 \
   lertivaint/integration-mock:local
 ```
 
-Compose:
+Üretim imajı:
+
+```bash
+docker build -f deploy/docker/Dockerfile.integration-production -t lertivaint/integration-prod:local .
+docker run --rm -p 9765:9765 \
+  -e LERTIVAINT_INTEGRATION_SERVER_TOKEN="$TOKEN" \
+  lertivaint/integration-prod:local
+```
+
+Compose (mock):
 
 ```bash
 docker compose -f deploy/docker/docker-compose.integration-mock.yml up --build

@@ -1,0 +1,15 @@
+[package]
+name = "integration-production-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Production HTTP server for Zip / Arc / Page (file-backed LERTIVAINT_DATA_ROOT)"
+
+[[bin]]
+name = "integration-production-server"
+path = "src/main.rs"
+
+[dependencies]
+lertiva-bridge = { path = "../../crates/lertiva-bridge" }
+lertiva-integration-http = { path = "../../crates/lertiva-integration-http" }

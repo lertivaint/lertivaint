@@ -12,9 +12,26 @@ Yanıt: adaptörün ürettiği ile aynı JSON şema + `"source":"service"`.
 
 Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 
+## Üretim HTTP sunucusu
+
+Dosya backend + zorunlu Bearer: `apps/integration-production-server`.
+
+| Env | Açıklama |
+|-----|----------|
+| `LERTIVAINT_DATA_ROOT` | Zip/Arc/Page fixture kökü (zorunlu) |
+| `LERTIVAINT_INTEGRATION_SERVER_TOKEN` | `/v1/*` Bearer (zorunlu) |
+| `LERTIVAINT_PRODUCTION_SERVER_BIND` | varsayılan `0.0.0.0` |
+| `LERTIVAINT_PRODUCTION_SERVER_PORT` | varsayılan `9765` |
+
+```bash
+node scripts/run-integration-production-server.mjs
+```
+
+Docker: `deploy/docker/Dockerfile.integration-production` (runtime’da token secret ile verilir).
+
 ## Yerel mock HTTP sunucusu
 
-Geliştirme için aynı uç noktaları sunan ikili: `apps/integration-mock-server`.
+Geliştirme için aynı uç noktaları sunan ikili: `apps/integration-mock-server` (token opsiyonel).
 
 ```bash
 node scripts/run-integration-mock-server.mjs
@@ -28,7 +45,8 @@ Ek uç: `GET /health` → `{"ok":true}`.
 
 | Env | Açıklama |
 |-----|----------|
-| `LERTIVAINT_MOCK_SERVER_TOKEN` | Mock sunucuda `/v1/*` için Bearer zorunlu |
+| `LERTIVAINT_MOCK_SERVER_TOKEN` | Mock’ta `/v1/*` için Bearer (ayarlıysa) |
+| `LERTIVAINT_INTEGRATION_SERVER_TOKEN` | Üretim sunucuda Bearer (mock ile aynı guard) |
 | `LERTIVAINT_SERVICE_TOKEN` | İstemci (`service_get`) Bearer gönderir |
 | `LERTIVAINT_MOCK_SERVER_MAX_URL` | İstek URL üst sınırı (varsayılan 4096) |
 

@@ -118,7 +118,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] OSR DMA-BUF metadata spike (ADR-019)
 
-**Kalan:** DRM PRIME import + Tauri GPU texture; tam üretim Zip/Arc/Page servisleri.
+- [x] Üretim Zip/Arc/Page HTTP sunucusu (`integration-production-server`, ADR-020)
+
+**Kalan:** DRM PRIME import + Tauri GPU texture; ölçeklenebilir Arc/Zip backend’leri.
 
 ---
 

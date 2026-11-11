@@ -11,8 +11,4 @@ name = "integration-mock-server"
 path = "src/main.rs"
 
 [dependencies]
-lertiva-bridge = { path = "../../crates/lertiva-bridge" }
-lertiva-integration-arc = { path = "../../integrations/lertica-arc" }
-lertiva-integration-page = { path = "../../integrations/lertiva-page" }
-lertiva-integration-zip = { path = "../../integrations/lertiva-zip" }
-tiny_http = "0.12"
+lertiva-integration-http = { path = "../../crates/lertiva-integration-http" }

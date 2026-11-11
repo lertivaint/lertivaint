@@ -1,6 +1,14 @@
 #!/usr/bin/env node
-/**
- * Placeholder lint gate. Add ESLint/Rust fmt when packages exist.
- */
-console.log("[lint] no linters configured yet — skipping");
+import { execSync } from "node:child_process";
+import { existsSync } from "node:fs";
+
+if (existsSync("Cargo.toml")) {
+  execSync("cargo fmt --all -- --check", { stdio: "inherit" });
+  execSync("cargo clippy --workspace --all-targets -- -D warnings", {
+    stdio: "inherit",
+  });
+  console.log("[lint] Rust fmt + clippy OK");
+} else {
+  console.log("[lint] no linters configured yet — skipping");
+}
 process.exit(0);

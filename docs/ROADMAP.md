@@ -1,56 +1,92 @@
-# Lertivaint Explorer — Yol Haritası
+# Lertivaint Explorer — Faz planı
 
-## Rakip referansları (analiz eksenleri)
+Strateji: [STRATEGY.md](STRATEGY.md) · ADR: [adr/001-tech-stack.md](adr/001-tech-stack.md)
 
-| Ürün | Güçlü yön | Öğrenilecek risk |
-|------|-----------|------------------|
-| Firefox (Gecko) | XPCOM modülerliği, uzantı API, gizlilik | Eski mimari borcu |
-| Chromium | Performans, DevTools, ekosistem | Bellek, tek vendor eğilimi |
-| Safari (WebKit) | Enerji, platform entegrasyonu | Kapalı bileşenler |
-| Ladybird | Sıfırdan, açık kaynak disiplini | Olgunluk |
-| Servo | Paralel layout (Rust) | Üretim hazırlığı |
+## Faz 0 — DevEx (tamamlandı)
 
-Detaylı notlar: `COMPETITIVE_ANALYSIS.md`.
+- [x] GitHub CI, Cursor rules, `REPO_ADMIN_PAT`, modüler iskelet
+- [x] Marka: `branding/logo.svg`, ikon
 
 ---
 
-## Faz 0 — DevEx ve GitHub (şu an)
+## Faz 1 — Rust çekirdek ve sözleşmeler (aktif)
 
-- [x] LICENSE (MIT), README, `.gitignore`
-- [x] `AGENTS.md` + `.cursor/rules/`
-- [x] CI, Cursor PR auto-merge, `main` deploy iskeleti
-- [x] Modüler klasör iskeleti + `archive/` politikası
+**Hedef:** Test edilebilir crate’ler; gerçek `cargo test` + Clippy CI.
 
-## Faz 1 — Çekirdek sözleşmeler (4–8 hafta teknik kapsam)
+### 1.1 — Workspace (bu dal)
 
-- `packages/core`: süreç modeli, mesajlaşma, hata türleri
-- `packages/network`: HTTP(S), DNS, önbellek arayüzü (mock → gerçek)
-- `packages/renderer`: doküman yaşam döngüsü arayüzü (başlangıç: stub)
-- Birim testleri + `npm run check` gerçek testlerle
+- [x] `Cargo.toml`, `crates/lertiva-core`, `lertiva-policy`, `lertiva-net`
+- [x] IPC envelope, `ProcessRole`, URL parse testleri
+- [ ] `.github/workflows/rust.yml` yeşil
+- [ ] `npm run check` → `cargo test` + `clippy`
 
-## Faz 2 — Minimal tarayıcı kabuğu (MVP)
+### 1.2 — Politika ve hatalar
 
-- Sekme + adres çubuğu + gezinme
-- Tek renderer süreci, sandbox sınırları
-- İlk duman testi (entegrasyon)
+- [ ] `lertiva-policy`: mixed content enum, CSP stub
+- [ ] `lertiva-core`: `capnp` veya serde IPC serialize (ADR-002 beklemeden serde_json MVP)
+- [ ] Fuzz hedefi: `parse_url` (cargo-fuzz stub dizini)
+
+### 1.3 — Ağ arayüzü
+
+- [ ] `lertiva-net`: `HttpRequest` trait, mock client
+- [ ] DNS resolve trait (mock)
+- [ ] Entegrasyon testi: policy + net birlikte
+
+**Çıkış kriteri:** `cargo test --workspace`, `clippy -D warnings`, dokümantasyon güncel.
+
+---
+
+## Faz 2 — MVP kabuk + motor spike
+
+**Hedef:** Kullanıcı tek pencerede HTTPS sayfa açar.
+
+- [ ] `apps/explorer-desktop` (Tauri iskelet)
+- [ ] CEF/Chromium embed spike (`third_party/` + lisans notu)
+- [ ] Sekme listesi + omnibox (UI mock)
+- [ ] Tek renderer süreci (henüz tam sandbox değil, dokümante risk)
+- [ ] E2E: “open example.com” duman testi
+
+**Çıkış kriteri:** İmzasız dev build; threat model v1.
+
+---
 
 ## Faz 3 — Üretim sertliği
 
-- Güvenlik incelemesi, fuzz hedefleri (URL, HTML parser)
-- Performans bütçeleri (TTI, bellek/sekme)
-- Paket imzalama ve güncelleme kanalı
+- [ ] Site-per-process hedefi
+- [ ] Fuzz: URL, redirect zinciri
+- [ ] Performans bütçesi: bellek/sekme (docs + CI uyarı)
+- [ ] CodeQL, `cargo deny`, `cargo audit`
+- [ ] İmzalı release pipeline (Windows/macOS/Linux)
 
-## Faz 4 — Lertiva ürün entegrasyonları
+---
 
-| Ürün | Entegrasyon |
+## Faz 4 — Lertiva entegrasyonları
+
+| Ürün | Teslim | Klasör |
+|------|--------|--------|
+| Lertiva Zip | `lertiva://` zip önizleme | `integrations/lertiva-zip/` |
+| Lertica Arc | Yer imi/graf köprüsü | `integrations/lertica-arc/` |
+| Lertiva Page | Editör ↔ gezgin | `integrations/lertiva-page/` |
+
+Her entegrasyon: yalnızca `lertiva-bridge` capability API (Faz 2.5 crate).
+
+---
+
+## Faz 5 — Global dağıtım
+
+- [ ] Public repo veya split (core public, integrations private)
+- [ ] Çoklu platform CI matrisi
+- [ ] Bug bounty + güncelleme kanalı
+- [ ] i18n (fluent), erişilebilirlik WCAG chrome
+
+---
+
+## Rakip referansları
+
+| Ürün | Öğrenilecek |
 |------|-------------|
-| Lertiva Zip | Arşiv önizleme, doğrudan açma |
-| Lertica Arc | Yer imi / graf önbellek paylaşımı |
-| Lertiva Page | Sayfa düzenleyici ↔ gezgin köprüsü |
+| Firefox | Uzantı/gizlilik modeli |
+| Chromium | Süreç modeli, DevTools |
+| Ladybird | Sıfırdan disiplin (R&D dalı) |
 
-Adaptörler: `integrations/<ürün>/`.
-
-## Faz 5 — Açık kaynak ve dağıtım
-
-- Repo public (isteğe bağlı), imzalı release, çoklu platform CI matrisi
-- Topluluk güvenlik politikası (`SECURITY.md`)
+Detay: [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md).

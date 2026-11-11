@@ -1,46 +1,33 @@
 # Lertivaint — Agent Playbook
 
-Bu dosya, Cursor / Cloud Agent ve diğer otomasyonların **her oturumda** okuması gereken üst düzey kuralları özetler. Ayrıntılar `.cursor/rules/` altındadır.
+Kalıcı kurallar: `.cursor/rules/` (00–08). Strateji: `docs/STRATEGY.md`, fazlar: `docs/ROADMAP.md`, ADR: `docs/adr/`.
 
 ## Ürün vizyonu
 
-**Lertivaint Explorer**: global ölçekte, Firefox benzeri, modüler bir tarayıcı. İlk hedef sağlam çekirdek; sonrasında **Lertiva Zip**, **Lertica Arc**, **Lertiva Page** ile entegrasyon (`integrations/`).
+**Lertivaint Explorer** — global, kurumsal ölçekte modüler tarayıcı. **Rust çekirdek** (`crates/lertiva-*`), MVP motor embed (Faz 2), **Lertiva Zip / Arc / Page** entegrasyonları (Faz 4).
 
 ## Depo düzeni (zorunlu)
 
 | Yol | Amaç |
 |-----|------|
-| `packages/` | Aktif, modüler kod (core, network, renderer, shell, …) |
-| `integrations/` | Harici Lertiva ürünleri için adaptörler (ileride) |
-| `archive/` | Kullanımdan kalkan dosyalar — **silme**, taşı + README notu |
-| `docs/` | Yol haritası, mimari, rakip analizi |
-| `scripts/` | CI ile uyumlu build/test/lint girişleri |
-| `.github/` | CI, otomatik merge, deploy |
+| `crates/` | **Birincil** — Rust: core, policy, net, … |
+| `apps/` | Masaüstü kabuk (Faz 2+) |
+| `packages/` | Legacy/placeholder; yeni kod buraya değil |
+| `integrations/` | Lertiva adaptörleri |
+| `branding/` | Logo ve ikon |
+| `archive/` | Eski dosyalar — silme, taşı |
+| `docs/{adr,threat-models,rfc}/` | Kararlar ve güvenlik |
+| `scripts/` | `npm run check` = fmt/clippy/test/build |
 
-Yeni özellik: mümkünse **yeni paket** veya alt modül; devasa tek dosyadan kaçın.
+## GitHub
 
-## GitHub otomasyonu (ajanın yapması gerekenler)
+1. Dal: `cursor/<isim>-7ba5` → push → PR → CI (`check` + `rust`) → auto-merge-cursor.
+2. Threat/IPC değişikliği → `docs/threat-models/` veya PR notu.
 
-1. Çalışmayı `cursor/<açıklayıcı-isim>-7ba5` dalında yap.
-2. Değişiklikleri commit + `git push -u origin <branch>`.
-3. PR aç / güncelle; **merge kullanıcıya bırakılmaz** — CI yeşil olunca `auto-merge-cursor` devreye girer.
-4. `main` birleşince **Deploy** workflow production ortamına işaret eder (şimdilik doğrulama + artifact; hosting secret’ları sonra eklenir).
+## İlkeler (özet)
 
-## Mühendislik ilkeleri (özet)
+Karpathy + test-önce + sandbox/CORS + performans bütçesi + Rust clippy temiz. Ayrıntı: kurallar 01–08.
 
-- Önce düşün, varsayımları yaz; belirsiz kritik tasarımda (rendering, networking) kullanıcıya sor.
-- Basitlik: gereksiz abstraction ve “ileride lazım olur” kodu yok.
-- Cerrahi diff: sadece istenen davranış; çalışan kodu keyfi refactor etme.
-- Güvenlik: sandbox, site izolasyonu, CORS; ham HTML enjeksiyonu yok.
-- Performans: main thread’i bloke etme; ağ IO asenkron.
-- Test: mümkünse **önce kırmızı test**, sonra yeşile çeviren kod.
+## Arşiv
 
-## Belgeler
-
-- Faz planı: `docs/ROADMAP.md`
-- Mimari: `docs/ARCHITECTURE.md`
-- Rakipler: `docs/COMPETITIVE_ANALYSIS.md`
-
-## Arşiv kuralı
-
-Dosya “eski” ise: `archive/YYYY-MM-DD/<eski-yol>/` altına taşı, yerine kısa bir `README.md` veya yönlendirme bırak; git geçmişi korunur.
+`archive/YYYY-MM-DD/<eski-yol>/`

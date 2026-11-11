@@ -1,0 +1,12 @@
+---
+description: Rust crate kalitesi — clippy, test, deny
+globs: crates/**,Cargo.toml,rust-toolchain.toml
+alwaysApply: true
+---
+
+# Rust
+
+- Yeni mantık `crates/` altında; `packages/` legacy — taşınırken `archive/` kullan.
+- Her public API: test; `cargo clippy -- -D warnings` temiz.
+- `unsafe` yasak varsayılan; gerekirse ADR + safety yorumu.
+- Bağımlılık: workspace `Cargo.toml`; yeni crate ADR veya ROADMAP fazına uygun.

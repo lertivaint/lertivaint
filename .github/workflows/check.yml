@@ -35,5 +35,7 @@ jobs:
         run: |
           test -f AGENTS.md
           test -d .cursor/rules
-          test -d packages/core
+          test -d crates/lertiva-core
+          test -f docs/STRATEGY.md
+          test -f branding/logo.svg
           test -d archive

@@ -1,0 +1,11 @@
+---
+description: Gelecek uzantı ve entegrasyon sınırları
+globs: integrations/**,crates/**
+alwaysApply: false
+---
+
+# Uzantı ve entegrasyon
+
+- `integrations/*` core’u fork etmez; capability API üzerinden konuşur.
+- Üçüncü parti kod renderer sürecinde; asla ham dosya sistemi veya ağ bypass.
+- Lertiva ürünleri: `integrations/<ürün>/` altında ayrı crate/paket.

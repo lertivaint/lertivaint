@@ -7,6 +7,10 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+lertiva-bridge = { path = "../lertiva-bridge" }
 lertiva-core = { path = "../lertiva-core" }
 lertiva-net = { path = "../lertiva-net" }
 thiserror = { workspace = true }
+
+[dev-dependencies]
+lertiva-integration-bootstrap = { path = "../../integrations/lertiva-bootstrap" }

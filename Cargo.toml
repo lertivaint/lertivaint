@@ -9,6 +9,10 @@ members = [
   "crates/lertiva-renderer",
   "apps/explorer-renderer",
   "apps/explorer-desktop/src-tauri",
+  "integrations/lertiva-zip",
+  "integrations/lertica-arc",
+  "integrations/lertiva-page",
+  "integrations/lertiva-bootstrap",
 ]
 default-members = [
   "crates/lertiva-core",

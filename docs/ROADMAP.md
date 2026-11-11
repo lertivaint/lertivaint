@@ -148,7 +148,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Çoklu platform CI smoke (`rust-matrix.yml`, ADR-029)
 - [x] Bug bounty + güncelleme kanalı (`BUG_BOUNTY.md`, `RELEASE_CHANNEL.md`, ADR-030)
-- [ ] i18n (fluent), erişilebilirlik WCAG chrome
+- [x] i18n (Fluent) + erişilebilirlik WCAG chrome (ADR-031, `ACCESSIBILITY.md`)
+
+**Faz 5 spike tamamlandı.** Kalan: fiziksel repo split, imzalı win/mac release, Tauri updater, tam i18n kapsamı.
 
 ---
 

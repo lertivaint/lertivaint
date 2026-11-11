@@ -7,47 +7,126 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header class="chrome">
-      <div class="tabs" id="tabs">
-        <button class="tab active" data-tab="1">Example</button>
-        <button class="tab new" id="new-tab" title="Yeni sekme">+</button>
+    <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
+      >İçeriğe atla</a
+    >
+    <header
+      class="chrome"
+      role="navigation"
+      data-i18n="chrome-navigation-label"
+      data-i18n-attr="aria-label"
+      aria-label="Tarayıcı araç çubuğu"
+    >
+      <div class="tabs" id="tabs" role="tablist" aria-label="Sekmeler">
+        <button
+          type="button"
+          class="tab active"
+          data-tab="1"
+          role="tab"
+          aria-selected="true"
+          data-i18n="tab-example"
+        >
+          Example
+        </button>
+        <button
+          type="button"
+          class="tab new"
+          id="new-tab"
+          data-i18n="new-tab-label"
+          data-i18n-attr="aria-label"
+          aria-label="Yeni sekme"
+        >
+          +
+        </button>
       </div>
-      <form id="nav-form" class="omnibox-row">
-        <input id="omnibox" type="text" value="https://example.com/" spellcheck="false" />
-        <button type="submit">Git</button>
+      <form id="nav-form" class="omnibox-row" aria-labelledby="omnibox-label">
+        <label id="omnibox-label" class="visually-hidden" for="omnibox" data-i18n="omnibox-label"
+          >Adres veya arama</label
+        >
+        <input
+          id="omnibox"
+          name="url"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          value="https://example.com/"
+          spellcheck="false"
+          data-i18n="omnibox-label"
+          data-i18n-attr="aria-label"
+          aria-label="Adres veya arama"
+        />
+        <button type="submit" data-i18n="nav-go">Git</button>
       </form>
     </header>
-    <div id="render-status" class="render-status hidden" aria-live="polite"></div>
-    <aside id="integration-panel" class="integration-panel hidden" aria-label="Lertiva entegrasyon önizleme">
+    <div
+      id="render-status"
+      class="render-status hidden"
+      role="status"
+      data-i18n="render-status-label"
+      data-i18n-attr="aria-label"
+      aria-live="polite"
+      aria-label="Renderer durumu"
+    ></div>
+    <aside
+      id="integration-panel"
+      class="integration-panel hidden"
+      data-i18n="integration-panel-label"
+      data-i18n-attr="aria-label"
+      aria-label="Lertiva entegrasyon önizleme"
+    >
       <h2 id="integration-title" class="panel-title">Entegrasyon</h2>
-      <section id="integration-arc" class="integration-arc hidden" aria-label="Lertiva Arc çalışma alanı">
+      <section
+        id="integration-arc"
+        class="integration-arc hidden"
+        data-i18n="integration-arc-section"
+        data-i18n-attr="aria-label"
+        aria-label="Lertiva Arc çalışma alanı"
+      >
         <p class="arc-blurb">
           <a id="arc-product-link" href="https://winlrt.com.tr/urunler/lertiva-arc/" rel="noopener">
-            Lertiva Arc
+            <span data-i18n="arc-product-name">Lertiva Arc</span>
           </a>
-          — arşiv grafı (7z, RAR, zip · lertiva-archive 1.0.1).
+          <span id="arc-blurb-suffix"></span>
         </p>
-        <div id="arc-formats" class="arc-formats"></div>
-        <svg id="arc-graph" class="arc-graph" viewBox="0 0 420 260" role="img" aria-label="Arc graf"></svg>
+        <div id="arc-formats" class="arc-formats" aria-hidden="true"></div>
+        <svg
+          id="arc-graph"
+          class="arc-graph"
+          viewBox="0 0 420 260"
+          role="img"
+          data-i18n="arc-graph-label"
+          data-i18n-attr="aria-label"
+          aria-label="Arc graf"
+        ></svg>
         <ul id="arc-archives" class="arc-archives"></ul>
       </section>
       <details id="integration-json-wrap" class="integration-json-wrap">
-        <summary>JSON</summary>
+        <summary data-i18n="json-summary">JSON</summary>
         <pre id="integration-json"></pre>
       </details>
     </aside>
-    <div class="viewport">
+    <main class="viewport">
       <figure id="osr-stage" class="osr-stage hidden">
-        <canvas id="osr-canvas" class="osr-canvas" width="160" height="120"></canvas>
+        <canvas
+          id="osr-canvas"
+          class="osr-canvas"
+          width="160"
+          height="120"
+          data-i18n="osr-caption-label"
+          data-i18n-attr="aria-label"
+          aria-label="Off-screen render önizleme"
+        ></canvas>
         <figcaption id="osr-caption" class="osr-caption"></figcaption>
       </figure>
       <iframe
         id="content"
         title="page"
+        data-i18n="content-frame-title"
+        data-i18n-attr="title"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
         src="https://example.com/"
       ></iframe>
-    </div>
+    </main>
     <script type="module" src="main.js"></script>
   </body>
 </html>

@@ -17,7 +17,7 @@ Explorer masaüstü kabuğu (`apps/explorer-desktop/ui`) önceden sabit Türkçe
 
 ## Sonuçlar
 
-- Tam sayfa içeriği (iframe) ve teknik renderer şeridi henüz çevrilmedi (bilerek).
+- iframe içeriği çevrilmez; renderer şeridi ADR-036 ile Fluent’e alındı.
 - Gelecek: `@fluent/bundle` + plural/select, RTL, sistem locale senkronu, otomatik axe/lighthouse gate.
 
 ## Referans

@@ -11,6 +11,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - Win/mac unsigned desktop release jobs + signing doc stub (ADR-033).
 - Tauri updater plugin, `updater.json` release asset, opt-in `LERTIVAINT_UPDATER` (ADR-034).
 - Opt-in win/mac codesign + updater minisign + SHA256SUMS (ADR-035).
+- Fluent strings for renderer status strip and OSR captions (ADR-036).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

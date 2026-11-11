@@ -158,7 +158,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Release imzalama pipeline (opt-in secrets, SHA256SUMS, updater minisign — ADR-035)
 
-**Faz 5 devam:** notarization + Tauri bundle, tam i18n; ikinci forge taşıması.
+- [x] Render şeridi Fluent i18n (ADR-036)
+
+**Faz 5 devam:** notarization + Tauri bundle; ikinci forge taşıması.
 
 ---
 

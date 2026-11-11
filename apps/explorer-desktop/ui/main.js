@@ -250,26 +250,47 @@ async function applyNavigateView(view) {
   }
 
   if (r) {
-    const hash =
-      r.cef_api_hash != null ? ` · cef_hash=${r.cef_api_hash}` : "";
-    const osr = `OSR ${r.osr_pixel_format} ${r.osr_byte_len}B #${r.osr_checksum_hex.slice(0, 8)}`;
-    let dmabuf = r.osr_dma_buf_hint ? ` · DMABUF ${r.osr_dma_buf_hint}` : "";
+    let extra = "";
+    if (r.cef_api_hash != null) {
+      extra += t("render-status-cef-hash", { hash: r.cef_api_hash });
+    }
+    if (r.osr_dma_buf_hint) {
+      extra += t("render-status-dmabuf", { hint: r.osr_dma_buf_hint });
+    }
     if (r.osr_dma_buf_prime) {
       const p = r.osr_dma_buf_prime;
-      dmabuf += ` · PRIME fd=${p.memfd} ${p.import_status} stride=${p.stride}`;
+      extra += t("render-status-prime", {
+        fd: p.memfd,
+        status: p.import_status,
+        stride: p.stride,
+      });
     }
     if (r.osr_gpu_texture) {
       const g = r.osr_gpu_texture;
-      dmabuf += ` · GPU ${g.backend} ${g.texture_format} ${g.status}`;
-      if (g.import_path) dmabuf += ` · ${g.import_path}`;
+      extra += t("render-status-gpu", {
+        backend: g.backend,
+        format: g.texture_format,
+        status: g.status,
+      });
+      if (g.import_path) {
+        extra += t("render-status-gpu-path", { path: g.import_path });
+      }
     }
-    renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}${dmabuf}`;
+    renderStatus.textContent = t("render-status-line", {
+      backend: r.paint_backend,
+      fw: r.frame_width,
+      fh: r.frame_height,
+      osr_fmt: r.osr_pixel_format,
+      osr_bytes: r.osr_byte_len,
+      osr_hash: r.osr_checksum_hex.slice(0, 8),
+      pid: r.renderer_id,
+      extra,
+    });
     renderStatus.classList.remove("hidden");
     if (r.osr_dma_buf_hint && paintedOsr) {
-      const prime = r.osr_dma_buf_prime
-        ? ` · PRIME memfd=${r.osr_dma_buf_prime.memfd}`
-        : ` · GPU staging: ${r.osr_dma_buf_hint}`;
-      osrCaption.textContent += prime;
+      osrCaption.textContent += r.osr_dma_buf_prime
+        ? t("osr-caption-prime", { memfd: r.osr_dma_buf_prime.memfd })
+        : t("osr-caption-gpu-staging", { hint: r.osr_dma_buf_hint });
     }
   } else {
     renderStatus.classList.add("hidden");

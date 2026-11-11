@@ -150,7 +150,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 - [x] Bug bounty + güncelleme kanalı (`BUG_BOUNTY.md`, `RELEASE_CHANNEL.md`, ADR-030)
 - [x] i18n (Fluent) + erişilebilirlik WCAG chrome (ADR-031, `ACCESSIBILITY.md`)
 
-**Faz 5 spike tamamlandı.** Kalan: fiziksel repo split, imzalı win/mac release, Tauri updater, tam i18n kapsamı.
+- [x] Fiziksel split dry-run (`split-manifest.json`, ADR-032)
+
+**Faz 5 devam:** imzalı win/mac release, Tauri updater, tam i18n; gerçek ikinci forge taşıması.
 
 ---
 

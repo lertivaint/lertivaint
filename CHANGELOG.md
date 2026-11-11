@@ -7,6 +7,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 ### Added
 
 - Fluent `tr`/`en` chrome locales, `LERTIVAINT_LOCALE`, WCAG skip link + focus chrome (ADR-031).
+- Split export manifest + dry-run plan (ADR-032, `split-manifest.json`).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

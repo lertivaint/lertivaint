@@ -6,8 +6,7 @@ use lertiva_bridge::{
 };
 use lertiva_integration_store::PageMeta;
 use serde::{Deserialize, Serialize};
-use std::fs::File;
-use std::io::BufReader;
+use std::io::Cursor;
 use zip::read::ZipArchive;
 
 #[derive(Clone, Debug, Default)]
@@ -105,11 +104,20 @@ fn urlencoding_simple(s: &str) -> String {
 }
 
 fn read_zip_preview(archive_rel: &str, query: Option<&str>) -> Result<ZipPreview, String> {
-    let root = integration_data_root();
-    let path = resolve_under_root(&root, archive_rel)?;
-    let file = File::open(&path).map_err(|e| e.to_string())?;
-    let reader = BufReader::new(file);
-    let mut archive = ZipArchive::new(reader).map_err(|e| e.to_string())?;
+    let (preview_source, bytes) = if std::env::var("LERTIVAINT_OBJECT_STORE_URL")
+        .map(|v| !v.is_empty())
+        .unwrap_or(false)
+    {
+        (
+            "object_store",
+            lertiva_bridge::object_store_get(archive_rel).map_err(|e| e.to_string())?,
+        )
+    } else {
+        let root = integration_data_root();
+        let path = resolve_under_root(&root, archive_rel)?;
+        ("file", std::fs::read(&path).map_err(|e| e.to_string())?)
+    };
+    let mut archive = ZipArchive::new(Cursor::new(bytes)).map_err(|e| e.to_string())?;
     let entry_count = archive.len() as u32;
     let mut entries = Vec::new();
     let mut total_uncompressed = 0u64;
@@ -126,7 +134,7 @@ fn read_zip_preview(archive_rel: &str, query: Option<&str>) -> Result<ZipPreview
     }
     let paging = PageMeta::new(page.offset, page.limit, archive.len(), entries.len());
     Ok(ZipPreview {
-        source: "file".into(),
+        source: preview_source.to_string(),
         archive_path: archive_rel.to_string(),
         entry_count,
         entries,

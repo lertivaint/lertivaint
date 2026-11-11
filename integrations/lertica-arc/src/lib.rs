@@ -172,9 +172,25 @@ fn load_graph(route: &str, query: Option<&str>) -> Result<ArcGraphPreview, Strin
     } else {
         format!("arc/{route}.json")
     };
-    let root = integration_data_root();
-    let path = resolve_under_root(&root, &rel)?;
-    let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    let text = if std::env::var("LERTIVAINT_OBJECT_STORE_URL")
+        .map(|v| !v.is_empty())
+        .unwrap_or(false)
+    {
+        let bytes = lertiva_bridge::object_store_get(&rel).map_err(|e| e.to_string())?;
+        String::from_utf8(bytes).map_err(|e| e.to_string())?
+    } else {
+        let root = integration_data_root();
+        let path = resolve_under_root(&root, &rel)?;
+        fs::read_to_string(&path).map_err(|e| e.to_string())?
+    };
+    let preview_source = if std::env::var("LERTIVAINT_OBJECT_STORE_URL")
+        .map(|v| !v.is_empty())
+        .unwrap_or(false)
+    {
+        "object_store"
+    } else {
+        "file"
+    };
     let graph: ArcGraphFile = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     let total_nodes = graph.nodes.len();
     let total_edges = graph.edges.len();
@@ -188,7 +204,7 @@ fn load_graph(route: &str, query: Option<&str>) -> Result<ArcGraphPreview, Strin
         .collect();
     let archive_links = build_archive_links(&labels);
     Ok(ArcGraphPreview {
-        source: "file".into(),
+        source: preview_source.into(),
         route: format!("/{route}"),
         nodes: total_nodes as u32,
         edges: total_edges as u32,

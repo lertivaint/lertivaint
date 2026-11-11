@@ -130,7 +130,15 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Arc / Zip HTTP paging (`lertiva-integration-store`, ADR-025)
 
-**Kalan:** DRM zero-copy DMA-BUF import; uzak Arc/Zip object store.
+- [x] OSR DMA-BUF zero-copy capability + CPU fallback (ADR-026)
+
+- [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
+
+**Kalan:** Gerçek dma-buf fd zero-copy; S3-compat object store.
+
+## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
+
+Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 ---
 

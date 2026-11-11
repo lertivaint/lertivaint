@@ -2,8 +2,11 @@
 
 use std::fmt;
 
+pub mod ipc_codec;
+
 /// Privilege boundary for multi-process browser architecture.
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ProcessRole {
     Browser,
     Network,
@@ -24,14 +27,15 @@ impl fmt::Display for ProcessRole {
 }
 
 /// Versioned envelope for cross-process messages (schema evolves via `version`).
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct IpcEnvelope {
     pub version: u16,
     pub from: ProcessRole,
     pub payload: IpcPayload,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
 pub enum IpcPayload {
     Ping { nonce: u64 },
     Pong { nonce: u64 },
@@ -64,6 +68,8 @@ impl IpcEnvelope {
 pub enum BrowserError {
     #[error("unsupported IPC protocol version {got}, expected {expected}")]
     UnsupportedProtocol { got: u16, expected: u16 },
+    #[error("IPC codec error: {message}")]
+    Codec { message: String },
 }
 
 #[cfg(test)]

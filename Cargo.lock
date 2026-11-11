@@ -882,6 +882,7 @@ name = "explorer-desktop"
 version = "0.0.1"
 dependencies = [
  "lertiva-bridge",
+ "lertiva-core",
  "lertiva-integration-bootstrap",
  "lertiva-shell",
  "serde",

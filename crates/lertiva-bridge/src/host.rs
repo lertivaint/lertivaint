@@ -138,6 +138,7 @@ pub struct NavigationResult {
     pub osr_preview_width: u32,
     pub osr_preview_height: u32,
     pub osr_preview_bgra_base64: String,
+    pub osr_full_shm_path: Option<String>,
 }
 
 fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
@@ -155,6 +156,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_preview_width,
         osr_preview_height,
         osr_preview_bgra_base64,
+        osr_full_shm_path,
         ..
     } = payload
     else {
@@ -174,6 +176,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_preview_width,
         osr_preview_height,
         osr_preview_bgra_base64,
+        osr_full_shm_path,
     })
 }
 

@@ -26,6 +26,17 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             let site = SiteKey::from_host(&parsed.host);
             let renderer_id = site.0.len() as u32 % 10_000 + 1;
             let paint = navigate_with_global(&parsed);
+            let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
+                lertiva_core::osr_shm::write_bgra(
+                    *tab_id,
+                    paint.frame_width,
+                    paint.frame_height,
+                    bgra,
+                )
+                .ok()
+            } else {
+                None
+            };
             out.push(IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
                 from: ProcessRole::Renderer,
@@ -44,6 +55,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_preview_width: paint.osr.preview_width,
                     osr_preview_height: paint.osr.preview_height,
                     osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
+                    osr_full_shm_path,
                 },
             });
         }

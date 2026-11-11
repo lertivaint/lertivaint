@@ -24,8 +24,7 @@ function layoutOsrStage(render) {
   osrCaption.textContent = `Çerçeve ${fw}×${fh} · önizleme ${render.osr_preview_width}×${render.osr_preview_height} · ${render.osr_pixel_format}`;
 }
 
-function paintBgraPreview(canvas, base64, width, height) {
-  const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+function blitBgraToCanvas(canvas, raw, width, height) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
@@ -41,7 +40,12 @@ function paintBgraPreview(canvas, base64, width, height) {
   ctx.putImageData(imageData, 0, 0);
 }
 
-function applyNavigateView(view) {
+function paintBgraPreview(canvas, base64, width, height) {
+  const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  blitBgraToCanvas(canvas, raw, width, height);
+}
+
+async function applyNavigateView(view) {
   omnibox.value = view.location;
 
   if (view.tab_kind === "lertiva") {
@@ -62,7 +66,31 @@ function applyNavigateView(view) {
   integrationPanel.classList.add("hidden");
 
   const r = view.render;
+  let paintedOsr = false;
+
+  if (r?.osr_full_shm_path) {
+    try {
+      const frame = await invoke("read_osr_shm", { path: r.osr_full_shm_path });
+      const raw = Uint8Array.from(frame.bgra);
+      const staged = {
+        ...r,
+        frame_width: frame.width,
+        frame_height: frame.height,
+      };
+      layoutOsrStage(staged);
+      osrCaption.textContent += " · tam çözünürlük (shm)";
+      blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
+      osrStage.classList.remove("hidden");
+      osrCanvas.classList.remove("hidden");
+      frame.classList.add("hidden");
+      paintedOsr = true;
+    } catch (err) {
+      console.warn("read_osr_shm failed", err);
+    }
+  }
+
   const hasOsr =
+    !paintedOsr &&
     r &&
     r.osr_preview_bgra_base64 &&
     r.osr_preview_width > 0 &&
@@ -79,7 +107,8 @@ function applyNavigateView(view) {
     osrStage.classList.remove("hidden");
     osrCanvas.classList.remove("hidden");
     frame.classList.add("hidden");
-  } else {
+    paintedOsr = true;
+  } else if (!paintedOsr) {
     osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
     frame.classList.remove("hidden");
@@ -101,7 +130,7 @@ function applyNavigateView(view) {
 
 async function navigate(raw) {
   const view = await invoke("navigate", { url: raw });
-  applyNavigateView(view);
+  await applyNavigateView(view);
 }
 
 form.addEventListener("submit", (e) => {
@@ -111,5 +140,5 @@ form.addEventListener("submit", (e) => {
 
 newTab.addEventListener("click", async () => {
   const view = await invoke("new_tab", { url: "https://example.com/" });
-  applyNavigateView(view);
+  await applyNavigateView(view);
 });

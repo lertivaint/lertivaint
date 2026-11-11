@@ -72,6 +72,7 @@ impl PaintEngine for CefDlopenEngine {
                 frame_height,
                 hash,
             ),
+            osr_full_bgra: None,
         }
     }
 }

@@ -110,7 +110,7 @@ pub fn downscale_bgra_nearest(
     Some(out)
 }
 
-fn generate_bgra_preview(url: &str, width: u32, height: u32) -> Vec<u8> {
+pub(crate) fn generate_bgra_preview(url: &str, width: u32, height: u32) -> Vec<u8> {
     let mut seed = 0u32;
     for b in url.as_bytes() {
         seed = seed.wrapping_mul(31).wrapping_add(u32::from(*b));

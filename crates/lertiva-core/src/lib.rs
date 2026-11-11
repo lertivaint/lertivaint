@@ -45,6 +45,7 @@ pub struct IpcEnvelope {
 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
+#[allow(clippy::large_enum_variant)] // NavigationCommitted carries OSR preview + paths
 pub enum IpcPayload {
     Ping {
         nonce: u64,
@@ -83,6 +84,9 @@ pub enum IpcPayload {
         /// Renderer sent full BGRA via memfd + SCM_RIGHTS (browser materializes to shm path).
         #[serde(default)]
         osr_full_fd_sent: bool,
+        /// DRM PRIME / GPU texture staging hint (`LERTIVAINT_OSR_DMABUF=1`).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        osr_dma_buf_hint: Option<String>,
     },
     Shutdown,
 }

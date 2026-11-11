@@ -57,9 +57,13 @@ pub fn safe_query_value(value: &str) -> bool {
 mod tests {
     use super::*;
     use std::env;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn bearer_optional_when_token_unset() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
         env::remove_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN");
         assert!(authorize("/v1/graph", None).is_none());
@@ -67,6 +71,7 @@ mod tests {
 
     #[test]
     fn bearer_required_when_token_set() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         env::set_var("LERTIVAINT_MOCK_SERVER_TOKEN", "staging-secret");
         assert_eq!(authorize("/v1/graph", None).map(|(c, _)| c), Some(401));
         assert!(authorize("/v1/graph", Some("Bearer staging-secret")).is_none());
@@ -76,6 +81,7 @@ mod tests {
 
     #[test]
     fn integration_server_token_alias() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
         env::set_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN", "prod-secret");
         assert!(authorize("/v1/doc", Some("Bearer prod-secret")).is_none());

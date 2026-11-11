@@ -51,6 +51,16 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             } else {
                 None
             };
+            let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
+                && (osr_full_fd_sent || osr_full_shm_path.is_some())
+            {
+                Some(lertiva_core::osr_dmabuf::handle_hint(
+                    paint.frame_width,
+                    paint.frame_height,
+                ))
+            } else {
+                None
+            };
             out.push(IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
                 from: ProcessRole::Renderer,
@@ -71,6 +81,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
                     osr_full_shm_path,
                     osr_full_fd_sent,
+                    osr_dma_buf_hint,
                 },
             });
         }
@@ -155,5 +166,34 @@ mod tests {
         assert_eq!(*tab_id, 1);
         assert!(paint_backend.contains("mock"));
         assert!(cef_api_hash.is_none());
+    }
+
+    #[test]
+    fn dmabuf_hint_when_enabled_and_full_frame() {
+        std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
+        std::env::set_var("LERTIVAINT_OSR_SHM", "1");
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 9,
+                url: "https://example.com/".into(),
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        let IpcPayload::NavigationCommitted {
+            osr_dma_buf_hint,
+            osr_full_shm_path,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(osr_full_shm_path.is_some());
+        assert!(osr_dma_buf_hint
+            .as_deref()
+            .is_some_and(|h| h.contains("dmabuf:abgr8888")));
+        std::env::remove_var("LERTIVAINT_OSR_DMABUF");
+        std::env::remove_var("LERTIVAINT_OSR_SHM");
     }
 }

@@ -39,3 +39,12 @@ export LERTIVAINT_OSR_FD=1
 ```
 
 Renderer dosya shm yerine memfd gönderir; browser Tauri için shm path üretir (ADR-016, ADR-018).
+
+## DMA-BUF staging (metadata)
+
+```bash
+export LERTIVAINT_OSR_DMABUF=1
+# tam çözünürlük için ayrıca LERTIVAINT_OSR_SHM=1 veya LERTIVAINT_OSR_FD=1
+```
+
+Masaüstü render şeridinde GPU staging hint görünür; gerçek texture import ADR-021 sonrası.

@@ -104,6 +104,11 @@ jobs:
         run: |
           mkdir -p dist
           cp target/release/explorer-desktop dist/explorer-desktop-linux-${GITHUB_SHA}
+      - name: Tauri AppImage bundle (tag releases)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAURI_BUNDLES: appimage
+        run: ./scripts/build-tauri-bundle.sh
       - uses: actions/upload-artifact@v4
         with:
           name: explorer-desktop-linux

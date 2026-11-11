@@ -10,5 +10,9 @@ description = "Out-of-process renderer (mock engine; CEF Faz 2.5+)"
 name = "explorer-renderer"
 path = "src/main.rs"
 
+[features]
+default = []
+cef-ffi = ["lertiva-renderer/cef-ffi"]
+
 [dependencies]
 lertiva-renderer = { path = "../../crates/lertiva-renderer" }

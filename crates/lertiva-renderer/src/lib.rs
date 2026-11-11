@@ -1,4 +1,8 @@
-//! Renderer process message handling (Faz 2.5 — mock paint until CEF).
+//! Renderer process message handling (mock paint; optional CEF dlopen spike).
+
+mod engine;
+
+pub use engine::{global_engine, navigate_with_global, NavigateOutcome};
 
 use lertiva_core::ipc_codec::{decode_json, encode_json};
 use lertiva_core::process_model::SiteKey;
@@ -21,14 +25,17 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             })?;
             let site = SiteKey::from_host(&parsed.host);
             let renderer_id = site.0.len() as u32 % 10_000 + 1;
+            let paint = navigate_with_global(&parsed);
             out.push(IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
                 from: ProcessRole::Renderer,
                 payload: IpcPayload::NavigationCommitted {
                     tab_id: *tab_id,
                     url: url.clone(),
-                    title: parsed.host.clone(),
+                    title: paint.title,
                     renderer_id,
+                    paint_backend: paint.paint_backend,
+                    cef_api_hash: paint.cef_api_hash,
                 },
             });
         }
@@ -93,9 +100,17 @@ mod tests {
         };
         let replies = handle_envelope(&msg).unwrap();
         assert_eq!(replies.len(), 1);
-        assert!(matches!(
-            replies[0].payload,
-            IpcPayload::NavigationCommitted { tab_id: 1, .. }
-        ));
+        let IpcPayload::NavigationCommitted {
+            tab_id,
+            paint_backend,
+            cef_api_hash,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert_eq!(*tab_id, 1);
+        assert!(paint_backend.contains("mock"));
+        assert!(cef_api_hash.is_none());
     }
 }

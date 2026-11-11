@@ -27,7 +27,12 @@ for (const script of [
 }
 
 const release = readFileSync(".github/workflows/release.yml", "utf8");
-for (const needle of ["notarize-macos-artifact", "build-tauri-bundle"]) {
+for (const needle of [
+  "notarize-macos-artifact",
+  "build-tauri-bundle",
+  "TAURI_BUNDLES: nsis",
+  "TAURI_BUNDLES: app,dmg",
+]) {
   if (!release.includes(needle)) {
     console.error(`[tauri-bundle] release.yml missing ${needle}`);
     process.exit(1);

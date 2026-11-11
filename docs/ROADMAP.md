@@ -168,7 +168,19 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] İkinci remote push runbook (ADR-040)
 
-**Faz 5 devam:** macOS `.app`/win NSIS bundle. **Faz 5 plan maddeleri tamamlandı** — sırada Faz 6 / üretim split uygulaması.
+- [x] macOS `.app`/dmg + Windows NSIS tag bundle (ADR-041)
+
+## Faz 5 tamamlandı (dağıtım planı)
+
+Sonraki: **Faz 6** — üretim split uygulaması + CEF/OSR üretim sertliği.
+
+---
+
+## Faz 6 — Üretim (plan)
+
+- [ ] Monorepo → `lertivaint-core` / integrations remote push (ADR-040 runbook)
+- [ ] Gerçek CEF embed + OSR texture üretim yolu (Faz 2.5 kalan)
+- [ ] dma-buf fd zero-copy + S3-compat object store (Faz 4 kalan)
 
 ---
 

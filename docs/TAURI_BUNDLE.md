@@ -13,7 +13,11 @@ TAURI_BUNDLES=appimage ./scripts/build-tauri-bundle.sh
 
 Tag `v*.*.*` push’unda `desktop-linux` job `build-tauri-bundle.sh` çalıştırır; artefakt `dist/bundle/`.
 
-macOS `.app` / Windows NSIS sonraki adım (`TAURI_BUNDLES=dmg` / `nsis`).
+| Platform | Tag release `TAURI_BUNDLES` |
+|----------|------------------------------|
+| Linux | `appimage` |
+| macOS | `app,dmg` → imza/notarize `.app` |
+| Windows | `nsis` → opsiyonel setup imzası |
 
 ## Referans
 

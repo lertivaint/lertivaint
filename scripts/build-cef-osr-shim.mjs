@@ -29,5 +29,8 @@ execSync(
 execSync(`cmake --build "${buildDir}" -j`, { stdio: "inherit" });
 
 const so = path.join(buildDir, "liblertiva_cef_osr.so");
+const helper = path.join(buildDir, "cef_subprocess_helper");
 console.log(`[cef-osr-shim] built ${so}`);
+console.log(`[cef-osr-shim] built ${helper}`);
 console.log(`export LERTIVAINT_CEF_SHIM_PATH=${so}`);
+console.log(`export LERTIVAINT_CEF_SUBPROCESS_PATH=${helper}`);

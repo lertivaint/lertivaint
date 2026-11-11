@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cstdlib>
 #include <cstring>
 #include <string>
 #include <thread>
@@ -101,9 +102,42 @@ lertiva_cef_status_t ok_status() {
     return st;
 }
 
+void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
+    std::string root(cef_root);
+    std::string resources = root + "/Resources";
+    std::string locales = resources + "/locales";
+    cef_string_utf8_set(resources.c_str(), resources.length(), &settings->resources_dir_path, 1);
+    cef_string_utf8_set(locales.c_str(), locales.length(), &settings->locales_dir_path, 1);
+}
+
+void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) {
+    const char* path = subprocess_path;
+    if (path == nullptr || path[0] == '\0') {
+        path = std::getenv("LERTIVAINT_CEF_SUBPROCESS_PATH");
+    }
+    if (path != nullptr && path[0] != '\0') {
+        cef_string_utf8_set(path, std::strlen(path), &settings->browser_subprocess_path, 1);
+    }
+}
+
 } // namespace
 
+extern "C" int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv) {
+    cef_main_args_t main_args{};
+    main_args.argc = argc;
+    main_args.argv = argv;
+    return cef_execute_process(&main_args, nullptr, nullptr);
+}
+
 extern "C" lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root) {
+    return lertiva_cef_osr_init2(cef_root, nullptr, 0, nullptr);
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
+    const char* cef_root,
+    const char* subprocess_path,
+    int argc,
+    char** argv) {
     if (cef_root == nullptr || cef_root[0] == '\0') {
         return fail("missing cef_root");
     }
@@ -111,22 +145,21 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root) {
         return ok_status();
     }
 
-    std::string root(cef_root);
-    std::string resources = root + "/Resources";
-    std::string locales = resources + "/locales";
-
     cef_main_args_t main_args{};
+    main_args.argc = argc;
+    main_args.argv = argv;
+
     cef_settings_t settings{};
     settings.size = sizeof(settings);
     settings.no_sandbox = 1;
     settings.multi_threaded_message_loop = 0;
     settings.windowless_rendering_enabled = 1;
-    cef_string_utf8_set(resources.c_str(), resources.length(), &settings.resources_dir_path, 1);
-    cef_string_utf8_set(locales.c_str(), locales.length(), &settings.locales_dir_path, 1);
+    configure_settings_paths(&settings, cef_root);
+    set_subprocess_path(&settings, subprocess_path);
 
-    int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
+    const int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
     if (exit_code >= 0) {
-        return fail("cef_execute_process child exit");
+        return fail("cef_execute_process child exit in browser init");
     }
 
     if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {

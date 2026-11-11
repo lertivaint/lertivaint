@@ -13,8 +13,18 @@ typedef struct {
 extern "C" {
 #endif
 
+/// If this PID is a CEF subprocess, returns exit code >= 0; otherwise -1 (browser continues).
+int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv);
+
 /// Initialize CEF in this process (browser). Requires unpacked Standard distribution.
 lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root);
+
+/// Browser init with subprocess helper path + real argc/argv (from `main`).
+lertiva_cef_status_t lertiva_cef_osr_init2(
+    const char* cef_root,
+    const char* subprocess_path,
+    int argc,
+    char** argv);
 
 /// Load `url`, invoke `on_paint` at least once before timeout (ms). Blocks the calling thread.
 lertiva_cef_status_t lertiva_cef_osr_navigate(

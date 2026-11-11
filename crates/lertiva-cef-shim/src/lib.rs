@@ -24,7 +24,26 @@ pub enum CefShimError {
 pub fn shim_path_from_env() -> PathBuf {
     std::env::var("LERTIVAINT_CEF_SHIM_PATH")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("target/cef-shim/liblertiva_cef_osr.so"))
+        .unwrap_or_else(|_| PathBuf::from("target/cef-shim/build/liblertiva_cef_osr.so"))
+}
+
+/// CEF `browser_subprocess_path` helper built by `scripts/build-cef-osr-shim.mjs`.
+pub fn subprocess_helper_path_from_env() -> PathBuf {
+    std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH")
+        .map(PathBuf::from)
+        .unwrap_or_else(|_| PathBuf::from("target/cef-shim/build/cef_subprocess_helper"))
+}
+
+fn process_argv() -> Vec<std::ffi::CString> {
+    std::env::args()
+        .filter_map(|a| std::ffi::CString::new(a).ok())
+        .collect()
+}
+
+fn wants_cef_embed_backend() -> bool {
+    std::env::var("LERTIVAINT_PAINT_BACKEND")
+        .map(|v| v.eq_ignore_ascii_case("cef-embed"))
+        .unwrap_or(false)
 }
 
 fn lib() -> Result<&'static ffi::CefOsrLib, CefShimError> {
@@ -34,13 +53,33 @@ fn lib() -> Result<&'static ffi::CefOsrLib, CefShimError> {
     }
 }
 
+/// Call at process start when `LERTIVAINT_PAINT_BACKEND=cef-embed`; exits if CEF child role.
+pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
+    if !wants_cef_embed_backend() {
+        return Ok(());
+    }
+    let path = shim_path_from_env();
+    if !path.is_file() {
+        return Ok(());
+    }
+    let lib = ffi::CefOsrLib::load(&path)?;
+    let argv = process_argv();
+    if let Some(code) = lib.try_execute_subprocess(&argv) {
+        std::process::exit(code);
+    }
+    Ok(())
+}
+
 /// Initialize CEF via native shim (idempotent).
 pub fn init(cef_root: &str) -> Result<(), CefShimError> {
     if INIT.load(Ordering::Acquire) {
         return Ok(());
     }
     let l = lib()?;
-    let status = l.init(cef_root);
+    let argv = process_argv();
+    let sub = subprocess_helper_path_from_env();
+    let sub = sub.to_str().filter(|s| !s.is_empty());
+    let status = l.init2(cef_root, sub, &argv);
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));

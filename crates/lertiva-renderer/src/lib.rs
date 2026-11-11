@@ -86,6 +86,14 @@ where
 
 /// Entry used by the `explorer-renderer` binary.
 pub fn run_main() -> Result<(), BrowserError> {
+    #[cfg(feature = "cef-embed")]
+    {
+        if let Err(e) = lertiva_cef_shim::cef_subprocess_early_exit_if_needed() {
+            return Err(BrowserError::Codec {
+                message: e.to_string(),
+            });
+        }
+    }
     let stdin = std::io::stdin();
     let stdout = std::io::stdout();
     run_stdio_loop(BufReader::new(stdin.lock()), stdout.lock())

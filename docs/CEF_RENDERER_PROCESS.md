@@ -8,8 +8,8 @@
 
 ## `cef-embed` renderer süreci
 
-- `explorer-renderer` **browser süreci** olmalı: `lertiva_cef_osr_init` bu PID’de çalışır.
-- `cef_execute_process` alt süreç döndürürse ayrı helper binary gerekir (henüz yok); masaüstü şimdilik mock veya dlopen `cef` ile test edilebilir.
+- `explorer-renderer` **browser süreci** olmalı: `cef_subprocess_early_exit_if_needed` + `lertiva_cef_osr_init2`.
+- Alt süreçler: `cef_subprocess_helper` (`LERTIVAINT_CEF_SUBPROCESS_PATH`) — ADR-014.
 - `LD_LIBRARY_PATH` = `third_party/cef/Release`.
 
 ## OSR önizleme boyutu

@@ -14,6 +14,9 @@ pub struct LertivaCefStatus {
 }
 
 type InitFn = unsafe extern "C" fn(*const c_char) -> LertivaCefStatus;
+type Init2Fn =
+    unsafe extern "C" fn(*const c_char, *const c_char, c_int, *mut *mut c_char) -> LertivaCefStatus;
+type TryExecuteFn = unsafe extern "C" fn(c_int, *mut *mut c_char) -> c_int;
 type NavigateFn =
     unsafe extern "C" fn(*const c_char, OnPaintFn, *mut c_void, c_int) -> LertivaCefStatus;
 type PumpFn = unsafe extern "C" fn();
@@ -22,6 +25,8 @@ type ShutdownFn = unsafe extern "C" fn();
 pub struct CefOsrLib {
     _lib: Library,
     init: InitFn,
+    init2: Option<Init2Fn>,
+    try_execute: Option<TryExecuteFn>,
     navigate: NavigateFn,
     #[allow(dead_code)]
     pump: PumpFn,
@@ -40,6 +45,14 @@ impl CefOsrLib {
                 init: *lib
                     .get::<InitFn>(b"lertiva_cef_osr_init")
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
+                init2: lib
+                    .get::<Init2Fn>(b"lertiva_cef_osr_init2")
+                    .ok()
+                    .map(|s| *s),
+                try_execute: lib
+                    .get::<TryExecuteFn>(b"lertiva_cef_osr_try_execute_subprocess")
+                    .ok()
+                    .map(|s| *s),
                 navigate: *lib
                     .get::<NavigateFn>(b"lertiva_cef_osr_navigate")
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
@@ -58,6 +71,40 @@ impl CefOsrLib {
         let c_root = CString::new(cef_root).expect("cef_root");
         // SAFETY: C ABI.
         unsafe { (self.init)(c_root.as_ptr()) }
+    }
+
+    pub fn init2(
+        &self,
+        cef_root: &str,
+        subprocess_path: Option<&str>,
+        argv: &[CString],
+    ) -> LertivaCefStatus {
+        let c_root = CString::new(cef_root).expect("cef_root");
+        let c_sub = subprocess_path.map(|p| CString::new(p).expect("subprocess_path"));
+        let sub_ptr = c_sub
+            .as_ref()
+            .map(|s| s.as_ptr())
+            .unwrap_or(std::ptr::null());
+        let mut ptrs: Vec<*mut c_char> = argv.iter().map(|s| s.as_ptr() as *mut c_char).collect();
+        let argc = ptrs.len() as c_int;
+        if let Some(init2) = self.init2 {
+            // SAFETY: C ABI; argv pointers valid for call.
+            return unsafe { init2(c_root.as_ptr(), sub_ptr, argc, ptrs.as_mut_ptr()) };
+        }
+        self.init(cef_root)
+    }
+
+    pub fn try_execute_subprocess(&self, argv: &[CString]) -> Option<i32> {
+        let try_execute = self.try_execute?;
+        let mut ptrs: Vec<*mut c_char> = argv.iter().map(|s| s.as_ptr() as *mut c_char).collect();
+        let argc = ptrs.len() as c_int;
+        // SAFETY: C ABI.
+        let code = unsafe { try_execute(argc, ptrs.as_mut_ptr()) };
+        if code >= 0 {
+            Some(code)
+        } else {
+            None
+        }
     }
 
     pub fn navigate(

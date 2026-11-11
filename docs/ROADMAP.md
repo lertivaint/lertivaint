@@ -106,7 +106,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Tauri OSR stage + yapılandırılabilir preview (ADR-013)
 
-**Kalan:** Paylaşımlı bellek / tam çözünürlük texture, CEF helper subprocess, üretim servis sertleştirmesi.
+- [x] CEF `cef_subprocess_helper` + explorer-renderer early exit (ADR-014)
+
+**Kalan:** Paylaşımlı bellek / tam çözünürlük texture, üretim servis sertleştirmesi.
 
 ---
 

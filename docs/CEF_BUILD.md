@@ -26,12 +26,15 @@ LERTIVAINT_PAINT_BACKEND=cef LERTIVAINT_CEF_ROOT=third_party/cef \
 ```bash
 node scripts/build-cef-osr-shim.mjs
 export LERTIVAINT_CEF_SHIM_PATH=$PWD/target/cef-shim/build/liblertiva_cef_osr.so
+export LERTIVAINT_CEF_SUBPROCESS_PATH=$PWD/target/cef-shim/build/cef_subprocess_helper
 cargo build -p explorer-renderer --features cef-embed
 LERTIVAINT_PAINT_BACKEND=cef-embed \
 LERTIVAINT_CEF_ROOT=third_party/cef \
 LD_LIBRARY_PATH=third_party/cef/Release \
   target/debug/explorer-renderer
 ```
+
+`explorer-renderer` başında CEF alt süreç rolündeyse erken çıkar; browser rolünde `init2` helper yolunu kullanır (ADR-014).
 
 IPC `navigate` yanıtında `paint_backend=cef-embed:…`, `osr_pixel_format=bgra8_cef_onpaint`.
 

@@ -18,3 +18,13 @@ set_target_properties(lertiva_cef_osr PROPERTIES
   BUILD_RPATH "${CEF_ROOT}/Release"
   INSTALL_RPATH "${CEF_ROOT}/Release"
 )
+
+add_executable(cef_subprocess_helper cef_subprocess_main.cpp)
+target_include_directories(cef_subprocess_helper PRIVATE "${CEF_ROOT}")
+target_link_directories(cef_subprocess_helper PRIVATE "${CEF_ROOT}/Release")
+target_link_libraries(cef_subprocess_helper PRIVATE cef)
+set_target_properties(cef_subprocess_helper PROPERTIES
+  BUILD_RPATH "${CEF_ROOT}/Release"
+  INSTALL_RPATH "${CEF_ROOT}/Release"
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+)

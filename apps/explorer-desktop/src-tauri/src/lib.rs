@@ -157,6 +157,16 @@ fn stage_osr_gpu_texture(path: String) -> Result<lertiva_osr_gpu::GpuTextureStag
 }
 
 #[tauri::command]
+fn stage_osr_gpu_from_memfd(
+    export: lertiva_core::osr_dmabuf::DmaBufMemfdExport,
+) -> Result<lertiva_osr_gpu::GpuTextureStage, String> {
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    lertiva_osr_gpu::upload_from_memfd_export(&export)
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -177,7 +187,8 @@ pub fn run() {
             tab_titles,
             read_osr_shm,
             stage_osr_dmabuf,
-            stage_osr_gpu_texture
+            stage_osr_gpu_texture,
+            stage_osr_gpu_from_memfd
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

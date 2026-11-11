@@ -1,0 +1,10 @@
+[package]
+name = "lertiva-integration-store"
+description = "Paging helpers for scalable Arc / Zip integration backends"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }

@@ -4,7 +4,9 @@ use lertiva_bridge::{
     integration_data_root, resolve_under_root, service_get, BridgeCapability, IntegrationError,
     LertivaIntegration, LertivaRequest, LertivaResponse,
 };
+use lertiva_integration_store::{slice_page, PageMeta};
 use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 use std::fs;
 
 #[derive(Clone, Debug, Default)]
@@ -45,6 +47,8 @@ struct ArcGraphPreview {
     product: ArcProductMeta,
     #[serde(default)]
     archive_links: Vec<ArcArchiveLink>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    paging: Option<PageMeta>,
     stub_fallback: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
@@ -101,7 +105,7 @@ impl LertivaIntegration for ArcIntegration {
 
     fn handle(&self, req: &LertivaRequest) -> Result<LertivaResponse, IntegrationError> {
         let route = req.url.path.trim_start_matches('/');
-        let preview = fetch_graph(route, &req.url.path);
+        let preview = fetch_graph(route, &req.url.path, req.url.query.as_deref());
         let preview_json =
             serde_json::to_string(&preview).map_err(|e| IntegrationError::Failed {
                 message: e.to_string(),
@@ -114,16 +118,16 @@ impl LertivaIntegration for ArcIntegration {
     }
 }
 
-fn fetch_graph(route: &str, full_path: &str) -> ArcGraphPreview {
+fn fetch_graph(route: &str, full_path: &str, query: Option<&str>) -> ArcGraphPreview {
     let q = if route.is_empty() || route == "/" {
         "graph".to_string()
     } else {
         route.to_string()
     };
-    if let Some(p) = try_service_graph(&q) {
+    if let Some(p) = try_service_graph(&q, query) {
         return p;
     }
-    match load_graph(route) {
+    match load_graph(route, query) {
         Ok(mut p) => {
             p.source = "file".into();
             p
@@ -137,14 +141,21 @@ fn fetch_graph(route: &str, full_path: &str) -> ArcGraphPreview {
             edges_detail: vec![],
             product: default_product_meta(),
             archive_links: vec![],
+            paging: None,
             stub_fallback: true,
             error: Some(err),
         },
     }
 }
 
-fn try_service_graph(route: &str) -> Option<ArcGraphPreview> {
-    let path = format!("v1/graph?route={route}");
+fn try_service_graph(route: &str, query: Option<&str>) -> Option<ArcGraphPreview> {
+    let mut path = format!("v1/graph?route={route}");
+    if let Some(q) = query {
+        if !q.is_empty() {
+            path.push('&');
+            path.push_str(q);
+        }
+    }
     let body = service_get("LERTIVAINT_ARC_SERVICE_URL", &path).ok()?;
     serde_json::from_str::<ArcGraphPreview>(&body)
         .ok()
@@ -155,7 +166,7 @@ fn try_service_graph(route: &str) -> Option<ArcGraphPreview> {
         })
 }
 
-fn load_graph(route: &str) -> Result<ArcGraphPreview, String> {
+fn load_graph(route: &str, query: Option<&str>) -> Result<ArcGraphPreview, String> {
     let rel = if route.is_empty() || route == "/" {
         "arc/graph.json".to_string()
     } else {
@@ -165,16 +176,27 @@ fn load_graph(route: &str) -> Result<ArcGraphPreview, String> {
     let path = resolve_under_root(&root, &rel)?;
     let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let graph: ArcGraphFile = serde_json::from_str(&text).map_err(|e| e.to_string())?;
-    let archive_links = build_archive_links(&graph.nodes);
+    let total_nodes = graph.nodes.len();
+    let total_edges = graph.edges.len();
+    let page = lertiva_integration_store::parse_page_query(query);
+    let (labels, paging) = slice_page(&graph.nodes, page);
+    let visible: HashSet<_> = labels.iter().cloned().collect();
+    let edges_detail: Vec<_> = graph
+        .edges
+        .into_iter()
+        .filter(|e| visible.contains(&e[0]) && visible.contains(&e[1]))
+        .collect();
+    let archive_links = build_archive_links(&labels);
     Ok(ArcGraphPreview {
         source: "file".into(),
         route: format!("/{route}"),
-        nodes: graph.nodes.len() as u32,
-        edges: graph.edges.len() as u32,
-        labels: graph.nodes.clone(),
-        edges_detail: graph.edges,
+        nodes: total_nodes as u32,
+        edges: total_edges as u32,
+        labels,
+        edges_detail,
         product: default_product_meta(),
         archive_links,
+        paging: Some(paging),
         stub_fallback: false,
         error: None,
     })

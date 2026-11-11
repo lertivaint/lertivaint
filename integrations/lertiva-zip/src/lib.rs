@@ -4,6 +4,7 @@ use lertiva_bridge::{
     integration_data_root, resolve_under_root, service_get, BridgeCapability, IntegrationError,
     LertivaIntegration, LertivaRequest, LertivaResponse,
 };
+use lertiva_integration_store::PageMeta;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
 use std::io::BufReader;
@@ -20,6 +21,8 @@ struct ZipPreview {
     entry_count: u32,
     entries: Vec<String>,
     total_uncompressed: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    paging: Option<PageMeta>,
     stub_fallback: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
@@ -41,7 +44,7 @@ impl LertivaIntegration for ZipIntegration {
             });
         }
         let archive_rel = req.url.path.trim_start_matches("/preview/");
-        let preview = fetch_zip_preview(archive_rel);
+        let preview = fetch_zip_preview(archive_rel, req.url.query.as_deref());
         let preview_json =
             serde_json::to_string(&preview).map_err(|e| IntegrationError::Failed {
                 message: e.to_string(),
@@ -54,11 +57,11 @@ impl LertivaIntegration for ZipIntegration {
     }
 }
 
-fn fetch_zip_preview(archive_rel: &str) -> ZipPreview {
-    if let Some(p) = try_service_preview(archive_rel) {
+fn fetch_zip_preview(archive_rel: &str, query: Option<&str>) -> ZipPreview {
+    if let Some(p) = try_service_preview(archive_rel, query) {
         return p;
     }
-    match read_zip_preview(archive_rel) {
+    match read_zip_preview(archive_rel, query) {
         Ok(mut p) => {
             p.source = "file".into();
             p
@@ -69,14 +72,21 @@ fn fetch_zip_preview(archive_rel: &str) -> ZipPreview {
             entry_count: 0,
             entries: vec![],
             total_uncompressed: 0,
+            paging: None,
             stub_fallback: true,
             error: Some(err),
         },
     }
 }
 
-fn try_service_preview(archive_rel: &str) -> Option<ZipPreview> {
-    let path = format!("v1/preview?archive={}", urlencoding_simple(archive_rel));
+fn try_service_preview(archive_rel: &str, query: Option<&str>) -> Option<ZipPreview> {
+    let mut path = format!("v1/preview?archive={}", urlencoding_simple(archive_rel));
+    if let Some(q) = query {
+        if !q.is_empty() {
+            path.push('&');
+            path.push_str(q);
+        }
+    }
     let body = service_get("LERTIVAINT_ZIP_SERVICE_URL", &path).ok()?;
     serde_json::from_str::<ZipPreview>(&body).ok().map(|mut p| {
         p.source = "service".into();
@@ -94,7 +104,7 @@ fn urlencoding_simple(s: &str) -> String {
         .collect()
 }
 
-fn read_zip_preview(archive_rel: &str) -> Result<ZipPreview, String> {
+fn read_zip_preview(archive_rel: &str, query: Option<&str>) -> Result<ZipPreview, String> {
     let root = integration_data_root();
     let path = resolve_under_root(&root, archive_rel)?;
     let file = File::open(&path).map_err(|e| e.to_string())?;
@@ -103,18 +113,25 @@ fn read_zip_preview(archive_rel: &str) -> Result<ZipPreview, String> {
     let entry_count = archive.len() as u32;
     let mut entries = Vec::new();
     let mut total_uncompressed = 0u64;
-    let limit = 32usize;
-    for i in 0..archive.len().min(limit) {
+    for i in 0..archive.len() {
         let file = archive.by_index(i).map_err(|e| e.to_string())?;
-        total_uncompressed += file.size();
+        total_uncompressed = total_uncompressed.saturating_add(file.size());
+    }
+    let page = lertiva_integration_store::parse_page_query(query);
+    let start = page.offset.min(archive.len());
+    let end = page.offset.saturating_add(page.limit).min(archive.len());
+    for i in start..end {
+        let file = archive.by_index(i).map_err(|e| e.to_string())?;
         entries.push(file.name().map_err(|e| e.to_string())?.to_string());
     }
+    let paging = PageMeta::new(page.offset, page.limit, archive.len(), entries.len());
     Ok(ZipPreview {
         source: "file".into(),
         archive_path: archive_rel.to_string(),
         entry_count,
         entries,
         total_uncompressed,
+        paging: Some(paging),
         stub_fallback: false,
         error: None,
     })

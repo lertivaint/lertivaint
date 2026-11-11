@@ -173,11 +173,20 @@ async function applyNavigateView(view) {
           const prime = await invoke("stage_osr_dmabuf", { path: r.osr_full_shm_path });
           r.osr_dma_buf_prime = prime;
           try {
-            r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
-              path: r.osr_full_shm_path,
+            r.osr_gpu_texture = await invoke("stage_osr_gpu_from_memfd", {
+              export: prime,
             });
           } catch (gpuErr) {
-            console.warn("stage_osr_gpu_texture skipped", gpuErr);
+            try {
+              r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (fallbackErr) {
+              console.warn("stage_osr_gpu_texture skipped", fallbackErr);
+            }
+            if (gpuErr.message?.includes("LERTIVAINT_OSR_GPU_MEMFD")) {
+              console.warn("memfd GPU path disabled", gpuErr);
+            }
           }
         } catch (err) {
           console.warn("stage_osr_dmabuf failed", err);

@@ -9,6 +9,7 @@ members = [
   "crates/lertiva-renderer",
   "crates/lertiva-cef-shim",
   "crates/lertiva-integration-http",
+  "crates/lertiva-integration-store",
   "crates/lertiva-osr-gpu",
   "apps/explorer-renderer",
   "apps/integration-mock-server",

@@ -23,6 +23,29 @@ pub fn enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// GPU upload reads BGRA via memfd mmap (external to shm file path).
+pub fn external_memfd_gpu_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_GPU_MEMFD")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// Map sealed memfd LVOS export and extract BGRA payload (Linux).
+pub fn bgra_from_memfd_export(export: &DmaBufMemfdExport) -> io::Result<(u32, u32, Vec<u8>)> {
+    #[cfg(target_os = "linux")]
+    {
+        linux::bgra_from_memfd_export(export)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = export;
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "memfd mmap is Linux-only",
+        ))
+    }
+}
+
 /// Hint string for logs / IPC when `LERTIVAINT_OSR_DMABUF=1`.
 pub fn handle_hint(width: u32, height: u32) -> String {
     format!(
@@ -93,6 +116,34 @@ mod linux {
             import_status: "memfd_prime_ready".into(),
         })
     }
+
+    pub fn bgra_from_memfd_export(
+        export: &DmaBufMemfdExport,
+    ) -> std::io::Result<(u32, u32, Vec<u8>)> {
+        use std::slice;
+        let len = usize::try_from(export.byte_len).map_err(|_| {
+            std::io::Error::new(std::io::ErrorKind::InvalidInput, "byte_len overflow")
+        })?;
+        let ptr = unsafe {
+            libc::mmap(
+                std::ptr::null_mut(),
+                len,
+                libc::PROT_READ,
+                libc::MAP_SHARED,
+                export.memfd,
+                0,
+            )
+        };
+        if ptr == libc::MAP_FAILED {
+            return Err(std::io::Error::last_os_error());
+        }
+        let data = unsafe { slice::from_raw_parts(ptr as *const u8, len) };
+        let result = osr_shm::unpack_lvos(data);
+        unsafe {
+            libc::munmap(ptr, len);
+        }
+        result
+    }
 }
 
 #[cfg(test)]
@@ -120,6 +171,9 @@ mod tests {
         assert_eq!(export.import_status, "memfd_prime_ready");
         assert_eq!((export.width, export.height), (2, 1));
         assert!(export.memfd >= 0);
+        let (w, h, got) = bgra_from_memfd_export(&export).expect("mmap export");
+        assert_eq!((w, h), (2, 1));
+        assert_eq!(got, bgra);
         unsafe {
             libc::close(export.memfd);
         }

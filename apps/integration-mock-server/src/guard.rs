@@ -1,0 +1,70 @@
+//! Staging hardening for the integration mock HTTP API.
+
+use std::env;
+
+const DEFAULT_MAX_URL: usize = 4096;
+const DEFAULT_MAX_PARAM: usize = 256;
+
+pub fn max_url_bytes() -> usize {
+    env::var("LERTIVAINT_MOCK_SERVER_MAX_URL")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(DEFAULT_MAX_URL)
+}
+
+fn bearer_token() -> Option<String> {
+    env::var("LERTIVAINT_MOCK_SERVER_TOKEN")
+        .ok()
+        .filter(|t| !t.is_empty())
+}
+
+/// `/health` is public; `/v1/*` requires Bearer when token env is set.
+pub fn authorize(path: &str, auth_header: Option<&str>) -> Option<(u16, String)> {
+    if path == "/health" {
+        return None;
+    }
+    let expected = match bearer_token() {
+        Some(t) => t,
+        None => return None,
+    };
+    let authorized =
+        auth_header.is_some_and(|h| h.strip_prefix("Bearer ").is_some_and(|t| t == expected));
+    if authorized {
+        None
+    } else {
+        Some((401, r#"{"error":"unauthorized"}"#.into()))
+    }
+}
+
+pub fn url_allowed(url: &str) -> bool {
+    url.len() <= max_url_bytes()
+}
+
+pub fn safe_query_value(value: &str) -> bool {
+    !value.is_empty()
+        && value.len() <= DEFAULT_MAX_PARAM
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '/'))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::env;
+
+    #[test]
+    fn bearer_optional_when_token_unset() {
+        env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+        assert!(authorize("/v1/graph", None).is_none());
+    }
+
+    #[test]
+    fn bearer_required_when_token_set() {
+        env::set_var("LERTIVAINT_MOCK_SERVER_TOKEN", "staging-secret");
+        assert_eq!(authorize("/v1/graph", None).map(|(c, _)| c), Some(401));
+        assert!(authorize("/v1/graph", Some("Bearer staging-secret")).is_none());
+        assert!(authorize("/health", None).is_none());
+        env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+    }
+}

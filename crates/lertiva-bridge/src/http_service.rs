@@ -11,7 +11,13 @@ pub fn service_get(env_var: &str, path: &str) -> Result<String, String> {
         base.trim_end_matches('/'),
         path.trim_start_matches('/')
     );
-    let response = ureq::get(&url)
+    let mut req = ureq::get(&url);
+    if let Ok(token) = std::env::var("LERTIVAINT_SERVICE_TOKEN") {
+        if !token.is_empty() {
+            req = req.set("Authorization", &format!("Bearer {token}"));
+        }
+    }
+    let response = req
         .call()
         .map_err(|e| format!("http request failed: {e}"))?;
     if response.status() != 200 {

@@ -24,4 +24,12 @@ Varsayılan dinleme: `127.0.0.1:9765` (`LERTIVAINT_MOCK_SERVER_PORT` ile değiş
 
 Ek uç: `GET /health` → `{"ok":true}`.
 
+## Staging güvenliği (ADR-017)
+
+| Env | Açıklama |
+|-----|----------|
+| `LERTIVAINT_MOCK_SERVER_TOKEN` | Mock sunucuda `/v1/*` için Bearer zorunlu |
+| `LERTIVAINT_SERVICE_TOKEN` | İstemci (`service_get`) Bearer gönderir |
+| `LERTIVAINT_MOCK_SERVER_MAX_URL` | İstek URL üst sınırı (varsayılan 4096) |
+
 Konteyner / küme: `docs/DEPLOY_SERVICES.md` (`LERTIVAINT_MOCK_SERVER_BIND=0.0.0.0`).

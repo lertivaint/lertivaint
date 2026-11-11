@@ -110,9 +110,11 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] OSR POSIX shm tam çözünürlük (ADR-015)
 
-- [x] OSR memfd + SCM_RIGHTS (Linux, ADR-016)
+- [x] OSR cross-process Unix socket (Linux, ADR-016)
 
-**Kalan:** GPU texture / DMA-BUF handle, üretim servis sertleştirmesi.
+- [x] Integration HTTP stub staging hardening (Bearer, limits, ADR-017)
+
+**Kalan:** GPU texture / DMA-BUF handle; tam üretim Zip/Arc/Page servisleri.
 
 ---
 

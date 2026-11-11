@@ -1,3 +1,4 @@
+use crate::guard;
 use lertiva_bridge::{parse_lertiva_url, LertivaIntegration, LertivaRequest};
 use lertiva_integration_arc::ArcIntegration;
 use lertiva_integration_page::PageIntegration;
@@ -6,6 +7,9 @@ use lertiva_integration_zip::ZipIntegration;
 pub fn handle(url: &str, method: &str) -> (u16, String) {
     if method != "GET" {
         return (405, r#"{"error":"method not allowed"}"#.into());
+    }
+    if !guard::url_allowed(url) {
+        return (414, r#"{"error":"uri too long"}"#.into());
     }
     let path = url.split('?').next().unwrap_or(url);
     match path {
@@ -32,6 +36,9 @@ fn zip_preview(archive: Option<String>) -> (u16, String) {
     let Some(archive) = archive else {
         return (400, r#"{"error":"missing archive"}"#.into());
     };
+    if !guard::safe_query_value(&archive) {
+        return (400, r#"{"error":"invalid archive"}"#.into());
+    }
     let raw = format!("lertiva://zip/preview/{archive}");
     let Ok(parsed) = parse_lertiva_url(&raw) else {
         return (400, r#"{"error":"bad archive"}"#.into());
@@ -44,6 +51,9 @@ fn zip_preview(archive: Option<String>) -> (u16, String) {
 
 fn arc_preview(route: Option<String>) -> (u16, String) {
     let route = route.unwrap_or_else(|| "graph".into());
+    if !guard::safe_query_value(&route) {
+        return (400, r#"{"error":"invalid route"}"#.into());
+    }
     let raw = format!("lertiva://arc/{route}");
     let Ok(parsed) = parse_lertiva_url(&raw) else {
         return (400, r#"{"error":"bad route"}"#.into());
@@ -56,6 +66,9 @@ fn arc_preview(route: Option<String>) -> (u16, String) {
 
 fn page_preview(doc: Option<String>) -> (u16, String) {
     let doc = doc.unwrap_or_else(|| "42".into());
+    if !guard::safe_query_value(&doc) {
+        return (400, r#"{"error":"invalid doc"}"#.into());
+    }
     let raw = format!("lertiva://page/edit?doc={doc}");
     let Ok(parsed) = parse_lertiva_url(&raw) else {
         return (400, r#"{"error":"bad doc"}"#.into());
@@ -88,5 +101,11 @@ mod tests {
         let (code, body) = handle("/v1/graph?route=graph", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("lertiva-arc"));
+    }
+
+    #[test]
+    fn rejects_bad_archive_param() {
+        let (code, _) = handle("/v1/preview?archive=..%2Fetc", "GET");
+        assert_eq!(code, 400);
     }
 }

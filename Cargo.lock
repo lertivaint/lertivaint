@@ -1700,6 +1700,7 @@ dependencies = [
 name = "lertiva-shell"
 version = "0.0.1"
 dependencies = [
+ "lertiva-core",
  "lertiva-net",
  "thiserror 2.0.21",
 ]

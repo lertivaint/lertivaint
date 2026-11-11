@@ -16,3 +16,9 @@ name = "parse_url"
 path = "fuzz_targets/parse_url.rs"
 test = false
 doc = false
+
+[[bin]]
+name = "redirect_chain"
+path = "fuzz_targets/redirect_chain.rs"
+test = false
+doc = false

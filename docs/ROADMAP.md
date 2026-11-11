@@ -57,13 +57,15 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 ---
 
-## Faz 3 — Üretim sertliği
+## Faz 3 — Üretim sertliği (aktif)
 
-- [ ] Site-per-process hedefi
-- [ ] Fuzz: URL, redirect zinciri
-- [ ] Performans bütçesi: bellek/sekme (docs + CI uyarı)
-- [ ] CodeQL, `cargo deny`, `cargo audit`
-- [ ] İmzalı release pipeline (Windows/macOS/Linux)
+- [x] Site-per-process modeli (`ProcessSupervisor`, ADR-004)
+- [x] Redirect zinciri + `MAX_REDIRECTS`, fuzz `redirect_chain`
+- [x] Performans bütçesi: `PERFORMANCE_BUDGET.md` + CI gate
+- [x] CodeQL workflow, `deny.toml`, `cargo audit` (CI)
+- [x] Release workflow (`v*.*.*` tag, unsigned Linux desktop artifact)
+
+**Kalan:** Gerçek süreç izolasyonu (CEF), kod imzalama (secrets), Windows/macOS matrisi.
 
 ---
 

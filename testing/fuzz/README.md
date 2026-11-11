@@ -14,3 +14,4 @@ Hedefler:
 | Hedef | Crate | Fonksiyon |
 |-------|-------|-----------|
 | `parse_url` | `lertiva-net` | `parse_url` |
+| `redirect_chain` | `lertiva-net` | `follow_redirects` |

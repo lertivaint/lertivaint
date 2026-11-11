@@ -22,6 +22,8 @@ integrations/lertiva-*
 third_party/             (CEF, Faz 2)
 ```
 
+Faz 5 forge bölünmesi: [SPLIT.md](SPLIT.md), ADR-028.
+
 ## Güvenlik
 
 STRIDE tabanlı threat model: [threat-models/v0-browser-process.md](threat-models/v0-browser-process.md)

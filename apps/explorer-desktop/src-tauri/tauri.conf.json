@@ -21,7 +21,8 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": false,
+    "createUpdaterArtifacts": true
   },
   "plugins": {
     "updater": {

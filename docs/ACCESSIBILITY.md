@@ -29,5 +29,5 @@ Tarayıcıda `localStorage.setItem('lertivaint.locale','en')` ile override.
 
 ## Dışarıda kalan
 
-- iframe içi sayfalar, DevTools, tam Fluent plural/rules.
+- iframe içi sayfalar, DevTools, tam Fluent plural/rules (renderer şeridi çevrildi — ADR-036).
 - Otomatik CI axe/Lighthouse (planlanan).

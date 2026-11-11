@@ -1,8 +1,7 @@
 //! CEF off-screen rendering hook (spike): OnPaint → IPC preview fields.
 
 use super::osr::{
-    self, frame_meta_from_bgra_preview, OsrFrameMeta, OsrPipeline, OSR_PREVIEW_HEIGHT,
-    OSR_PREVIEW_WIDTH,
+    self, frame_meta_from_bgra_preview, preview_dimensions, OsrFrameMeta, OsrPipeline,
 };
 
 /// Called from CEF `OnPaint` with full-frame BGRA.
@@ -28,24 +27,19 @@ pub fn ingest_on_paint_bgra_with_pipeline(
     full_bgra: &[u8],
     pipeline: OsrPipeline,
 ) -> OsrFrameMeta {
-    let preview = osr::downscale_bgra_nearest(
-        full_bgra,
-        logical_width,
-        logical_height,
-        OSR_PREVIEW_WIDTH,
-        OSR_PREVIEW_HEIGHT,
-    )
-    .unwrap_or_else(|| {
-        osr::downscale_bgra_nearest(full_bgra, logical_width, logical_height, 1, 1)
-            .unwrap_or_default()
-    });
+    let (pw, ph) = preview_dimensions();
+    let preview = osr::downscale_bgra_nearest(full_bgra, logical_width, logical_height, pw, ph)
+        .unwrap_or_else(|| {
+            osr::downscale_bgra_nearest(full_bgra, logical_width, logical_height, 1, 1)
+                .unwrap_or_default()
+        });
     frame_meta_from_bgra_preview(
         url,
         logical_width,
         logical_height,
         &preview,
-        OSR_PREVIEW_WIDTH,
-        OSR_PREVIEW_HEIGHT,
+        pw,
+        ph,
         pipeline,
     )
 }

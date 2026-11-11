@@ -3,11 +3,26 @@ const { invoke } = window.__TAURI__.core;
 const omnibox = document.getElementById("omnibox");
 const frame = document.getElementById("content");
 const osrCanvas = document.getElementById("osr-canvas");
+const osrStage = document.getElementById("osr-stage");
+const osrCaption = document.getElementById("osr-caption");
 const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
 const integrationPanel = document.getElementById("integration-panel");
 const integrationJson = document.getElementById("integration-json");
+
+function layoutOsrStage(render) {
+  const maxW = 960;
+  const maxH = 540;
+  const fw = render.frame_width || 1;
+  const fh = render.frame_height || 1;
+  const scale = Math.min(1, maxW / fw, maxH / fh);
+  const stageW = Math.max(1, Math.round(fw * scale));
+  const stageH = Math.max(1, Math.round(fh * scale));
+  osrStage.style.width = `${stageW}px`;
+  osrStage.style.height = `${stageH}px`;
+  osrCaption.textContent = `Çerçeve ${fw}×${fh} · önizleme ${render.osr_preview_width}×${render.osr_preview_height} · ${render.osr_pixel_format}`;
+}
 
 function paintBgraPreview(canvas, base64, width, height) {
   const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -31,6 +46,7 @@ function applyNavigateView(view) {
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
+    osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
     integrationPanel.classList.remove("hidden");
     renderStatus.classList.add("hidden");
@@ -53,15 +69,18 @@ function applyNavigateView(view) {
     r.osr_preview_height > 0;
 
   if (hasOsr) {
+    layoutOsrStage(r);
     paintBgraPreview(
       osrCanvas,
       r.osr_preview_bgra_base64,
       r.osr_preview_width,
       r.osr_preview_height
     );
+    osrStage.classList.remove("hidden");
     osrCanvas.classList.remove("hidden");
     frame.classList.add("hidden");
   } else {
+    osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
     frame.classList.remove("hidden");
     if (view.use_iframe) {

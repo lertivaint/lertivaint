@@ -71,7 +71,7 @@ fn read_zip_preview(archive_rel: &str) -> Result<ZipPreview, String> {
     for i in 0..archive.len().min(limit) {
         let file = archive.by_index(i).map_err(|e| e.to_string())?;
         total_uncompressed += file.size();
-        entries.push(file.name().to_string());
+        entries.push(file.name().map_err(|e| e.to_string())?.to_string());
     }
     Ok(ZipPreview {
         archive_path: archive_rel.to_string(),

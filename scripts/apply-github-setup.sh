@@ -52,4 +52,12 @@ gh api -X PUT "repos/${REPO}/branches/main/protection" --input "$PROTECTION_JSON
 
 rm -f "$PROTECTION_JSON"
 
-gh api "repos/${REPO}" --jq '{allow_auto_merge, delete_branch_on_merge}'
+VERIFY="$(gh api "repos/${REPO}" --jq '{allow_auto_merge, delete_branch_on_merge}')"
+echo "$VERIFY"
+if echo "$VERIFY" | jq -e '.allow_auto_merge == true and .delete_branch_on_merge == true' >/dev/null; then
+  echo "SUCCESS: core repo flags enabled"
+  exit 0
+fi
+
+echo "::error::Admin ayarlar uygulanamadı. Repo secret REPO_ADMIN_PAT ekleyip apply-github-setup workflow'unu çalıştırın (docs/GITHUB_SETUP.md)."
+exit 1

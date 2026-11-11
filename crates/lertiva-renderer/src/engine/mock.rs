@@ -30,13 +30,18 @@ impl PaintEngine for MockEngine {
         let frame_width = 800;
         let frame_height = 600;
         let url_str = url.to_string();
+        let pipeline = if self.label.contains("cef") {
+            super::osr::OsrPipeline::CefStub
+        } else {
+            super::osr::OsrPipeline::Mock
+        };
         NavigateOutcome {
             title: url.host.clone(),
             paint_backend: self.label.to_string(),
             cef_api_hash: None,
             frame_width,
             frame_height,
-            osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height),
+            osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height, pipeline),
         }
     }
 }

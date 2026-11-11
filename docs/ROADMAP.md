@@ -152,7 +152,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Fiziksel split dry-run (`split-manifest.json`, ADR-032)
 
-**Faz 5 devam:** imzalı win/mac release, Tauri updater, tam i18n; gerçek ikinci forge taşıması.
+- [x] Win/mac unsigned release artefakt + imza sözleşmesi (ADR-033, `SIGNED_RELEASE.md`)
+
+**Faz 5 devam:** gerçek kod imzalama, Tauri updater, tam i18n; ikinci forge taşıması.
 
 ---
 

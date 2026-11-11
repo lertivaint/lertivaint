@@ -16,7 +16,7 @@
 2. Tag oluştur ve push: `git tag v0.1.0 && git push origin v0.1.0`  
 3. Workflow [`.github/workflows/release.yml`](../.github/workflows/release.yml) çalışır:
    - Crate kaynak tarball  
-   - Linux `explorer-desktop` binary (unsigned)  
+   - Linux / Windows / macOS `explorer-desktop` binary (unsigned; imza için bkz. [SIGNED_RELEASE.md](SIGNED_RELEASE.md))  
    - GitHub Release + otomatik not taslağı  
 4. Güvenlik yamaları: `docs/BUG_BOUNTY.md` triyaj sonrası aynı akış, **patch** bump.
 

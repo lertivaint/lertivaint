@@ -34,7 +34,18 @@ for (let i = 0; i < 60 && !ready; i += 1) {
   await sleep(250);
 }
 
-const res = await fetch(`${base}/v1/graph?route=graph`);
+const headers = {};
+if (process.env.LERTIVAINT_MOCK_SERVER_TOKEN) {
+  headers.Authorization = `Bearer ${process.env.LERTIVAINT_MOCK_SERVER_TOKEN}`;
+}
+
+const zipRes = await fetch(`${base}/v1/preview?archive=demo.zip`, { headers });
+if (!zipRes.ok) {
+  child.kill("SIGTERM");
+  throw new Error(`mock /v1/preview HTTP ${zipRes.status}`);
+}
+
+const res = await fetch(`${base}/v1/graph?route=graph`, { headers });
 if (!res.ok) {
   child.kill("SIGTERM");
   throw new Error(`mock /v1/graph HTTP ${res.status}`);
@@ -49,6 +60,12 @@ if (!Array.isArray(body.archive_links) || body.archive_links.length < 1) {
   throw new Error("mock graph missing archive_links");
 }
 
+const pageRes = await fetch(`${base}/v1/doc?doc=42`, { headers });
+if (!pageRes.ok) {
+  child.kill("SIGTERM");
+  throw new Error(`mock /v1/doc HTTP ${pageRes.status}`);
+}
+
 child.kill("SIGTERM");
 await sleep(300);
-console.log("[smoke] integration-mock-server Arc graph OK");
+console.log("[smoke] integration-mock-server Zip/Arc/Page OK");

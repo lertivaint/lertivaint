@@ -1,5 +1,6 @@
 //! Dev HTTP server matching `docs/PRODUCTION_SERVICES.md`.
 
+mod guard;
 mod routes;
 
 use std::env;
@@ -19,7 +20,16 @@ fn main() {
     eprintln!("[mock-server] export LERTIVAINT_ARC_SERVICE_URL={public_base}");
     eprintln!("[mock-server] export LERTIVAINT_PAGE_SERVICE_URL={public_base}");
     for request in server.incoming_requests() {
-        let (status, body) = routes::handle(request.url(), request.method().as_str());
+        let path = request.url().split('?').next().unwrap_or(request.url());
+        let auth = request
+            .headers()
+            .iter()
+            .find(|h| h.field.equiv("Authorization"))
+            .map(|h| h.value.as_str());
+        let (status, body) = match guard::authorize(path, auth) {
+            Some(deny) => deny,
+            None => routes::handle(request.url(), request.method().as_str()),
+        };
         let header =
             tiny_http::Header::from_bytes(&b"Content-Type"[..], &b"application/json"[..]).unwrap();
         let response = tiny_http::Response::from_string(body)

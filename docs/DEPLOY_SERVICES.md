@@ -2,6 +2,8 @@
 
 `integration-mock-server` yerel geliştirme ile aynı HTTP sözleşmesini (`docs/PRODUCTION_SERVICES.md`) konteynerde sunar. Üretim için sertleştirme gerekir; bu şablonlar **stub/staging** içindir.
 
+Staging Bearer: `LERTIVAINT_MOCK_SERVER_TOKEN` (sunucu) ve `LERTIVAINT_SERVICE_TOKEN` (istemci) — ADR-017.
+
 ## Docker
 
 ```bash

@@ -11,7 +11,10 @@ pub fn enabled() -> bool {
 
 /// Hint string for logs / future IPC when `LERTIVAINT_OSR_DMABUF=1`.
 pub fn handle_hint(width: u32, height: u32) -> String {
-    format!("dmabuf:abgr8888:{width}x{height}:pending")
+    format!(
+        "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending",
+        DRM_FORMAT_ABGR8888
+    )
 }
 
 #[cfg(test)]

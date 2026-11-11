@@ -205,8 +205,12 @@ async function applyNavigateView(view) {
     const hash =
       r.cef_api_hash != null ? ` · cef_hash=${r.cef_api_hash}` : "";
     const osr = `OSR ${r.osr_pixel_format} ${r.osr_byte_len}B #${r.osr_checksum_hex.slice(0, 8)}`;
-    renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}`;
+    const dmabuf = r.osr_dma_buf_hint ? ` · DMABUF ${r.osr_dma_buf_hint}` : "";
+    renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}${dmabuf}`;
     renderStatus.classList.remove("hidden");
+    if (r.osr_dma_buf_hint && paintedOsr) {
+      osrCaption.textContent += ` · GPU staging: ${r.osr_dma_buf_hint}`;
+    }
   } else {
     renderStatus.classList.add("hidden");
   }

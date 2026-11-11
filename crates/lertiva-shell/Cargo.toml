@@ -1,0 +1,11 @@
+[package]
+name = "lertiva-shell"
+description = "Browser chrome: tabs, omnibox, navigation state"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+lertiva-net = { path = "../lertiva-net" }
+thiserror = { workspace = true }

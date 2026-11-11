@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lertivaint Explorer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="chrome">
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="1">Example</button>
+        <button class="tab new" id="new-tab" title="Yeni sekme">+</button>
+      </div>
+      <form id="nav-form" class="omnibox-row">
+        <input id="omnibox" type="text" value="https://example.com/" spellcheck="false" />
+        <button type="submit">Git</button>
+      </form>
+    </header>
+    <iframe
+      id="content"
+      title="page"
+      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+      src="https://example.com/"
+    ></iframe>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

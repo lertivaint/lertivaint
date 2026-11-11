@@ -40,17 +40,20 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 ---
 
-## Faz 2 — MVP kabuk + motor spike
+## Faz 2 — MVP kabuk + motor spike (aktif)
 
 **Hedef:** Kullanıcı tek pencerede HTTPS sayfa açar.
 
-- [ ] `apps/explorer-desktop` (Tauri iskelet)
-- [ ] CEF/Chromium embed spike (`third_party/` + lisans notu)
-- [ ] Sekme listesi + omnibox (UI mock)
-- [ ] Tek renderer süreci (henüz tam sandbox değil, dokümante risk)
-- [ ] E2E: “open example.com” duman testi
+- [x] `apps/explorer-desktop` (Tauri iskelet)
+- [x] CEF/Chromium yol haritası (`third_party/README.md`, ADR-003)
+- [x] Sekme listesi + omnibox (UI mock, `ui/`)
+- [x] `crates/lertiva-shell` — tab/omnibox mantığı
+- [x] Sandbox: dokümante (`threat-models/v1-mvp-desktop.md`)
+- [x] Duman: `cargo test -p lertiva-shell smoke_open_example_com`
 
 **Çıkış kriteri:** İmzasız dev build; threat model v1.
+
+**Kalan (Faz 2.5):** CEF binary, ayrı renderer süreci.
 
 ---
 

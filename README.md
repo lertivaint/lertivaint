@@ -16,7 +16,7 @@
 git clone https://github.com/lertivaint/lertivaint.git
 cd lertivaint
 npm install
-rustup toolchain install 1.83.0   # bir kez
+rustup toolchain install stable   # bir kez
 npm run check                     # fmt, clippy, test, build
 ```
 

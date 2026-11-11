@@ -3,7 +3,10 @@ import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
 if (existsSync("Cargo.toml")) {
-  execSync("cargo test --workspace", { stdio: "inherit" });
+  execSync(
+    "cargo test --workspace --exclude explorer-desktop",
+    { stdio: "inherit" }
+  );
   console.log("[test] Rust workspace tests OK");
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");

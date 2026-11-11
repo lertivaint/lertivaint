@@ -13,4 +13,4 @@ Kabul — Linux spike.
 
 ## Sonraki
 
-`SCM_RIGHTS` / memfd duplicate, DMA-BUF / GPU texture handle.
+Bkz. ADR-018 (memfd + SCM_RIGHTS), ADR-019 (DMA-BUF stub).

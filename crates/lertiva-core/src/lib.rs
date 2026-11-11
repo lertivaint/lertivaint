@@ -3,7 +3,9 @@
 use std::fmt;
 
 pub mod ipc_codec;
+pub mod osr_dmabuf;
 pub mod osr_fd;
+pub mod osr_fd_memfd;
 pub mod osr_shm;
 
 pub mod perf_budget;

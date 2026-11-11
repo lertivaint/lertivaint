@@ -13,18 +13,18 @@ Strateji: [STRATEGY.md](STRATEGY.md) · ADR: [adr/001-tech-stack.md](adr/001-tec
 
 **Hedef:** Test edilebilir crate’ler; gerçek `cargo test` + Clippy CI.
 
-### 1.1 — Workspace (bu dal)
+### 1.1 — Workspace
 
 - [x] `Cargo.toml`, `crates/lertiva-core`, `lertiva-policy`, `lertiva-net`
 - [x] IPC envelope, `ProcessRole`, URL parse testleri
-- [ ] `.github/workflows/rust.yml` yeşil
-- [ ] `npm run check` → `cargo test` + `clippy`
+- [x] `.github/workflows/rust.yml` yeşil
+- [x] `npm run check` → `cargo test` + `clippy`
 
 ### 1.2 — Politika ve hatalar
 
-- [ ] `lertiva-policy`: mixed content enum, CSP stub
-- [ ] `lertiva-core`: `capnp` veya serde IPC serialize (ADR-002 beklemeden serde_json MVP)
-- [ ] Fuzz hedefi: `parse_url` (cargo-fuzz stub dizini)
+- [x] `lertiva-policy`: mixed content enum, CSP stub
+- [x] `lertiva-core`: serde IPC JSON (`ipc_codec`, ADR-002)
+- [x] Fuzz hedefi: `parse_url` (`crates/lertiva-net/fuzz/`, `testing/fuzz/README.md`)
 
 ### 1.3 — Ağ arayüzü
 

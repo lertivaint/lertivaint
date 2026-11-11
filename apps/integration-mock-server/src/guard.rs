@@ -23,16 +23,16 @@ pub fn authorize(path: &str, auth_header: Option<&str>) -> Option<(u16, String)>
     if path == "/health" {
         return None;
     }
-    let expected = match bearer_token() {
-        Some(t) => t,
-        None => return None,
-    };
-    let authorized =
-        auth_header.is_some_and(|h| h.strip_prefix("Bearer ").is_some_and(|t| t == expected));
-    if authorized {
-        None
+    if let Some(expected) = bearer_token() {
+        let authorized =
+            auth_header.is_some_and(|h| h.strip_prefix("Bearer ").is_some_and(|t| t == expected));
+        if authorized {
+            None
+        } else {
+            Some((401, r#"{"error":"unauthorized"}"#.into()))
+        }
     } else {
-        Some((401, r#"{"error":"unauthorized"}"#.into()))
+        None
     }
 }
 

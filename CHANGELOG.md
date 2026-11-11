@@ -13,6 +13,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - Opt-in win/mac codesign + updater minisign + SHA256SUMS (ADR-035).
 - Fluent strings for renderer status strip and OSR captions (ADR-036).
 - macOS notarytool step (opt-in) + Tauri `createUpdaterArtifacts` (ADR-037).
+- `git filter-repo` split shell plans from `split-manifest.json` (ADR-038).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

@@ -162,7 +162,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] macOS notarization gate + `createUpdaterArtifacts` (ADR-037)
 
-**Faz 5 devam:** Tauri `.app` bundle; ikinci forge taşıması (`filter-repo`).
+- [x] `git filter-repo` shell planı (ADR-038)
+
+**Faz 5 devam:** Tauri `.app` bundle; fiziksel ikinci remote push.
 
 ---
 

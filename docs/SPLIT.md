@@ -42,3 +42,4 @@ Doğrulama:
 - `node scripts/verify-split-layout.mjs` — SPLIT.md tablo yolları
 - `node scripts/verify-split-manifest.mjs` — tüm tracked dosyalar sınıflı (`docs/split-manifest.json`)
 - `node scripts/split-export-plan.mjs` — dry-run: `dist/split-export-plan.json`
+- `node scripts/split-filter-repo-plan.mjs` — `dist/split-*-filter-repo.sh` (ADR-038)

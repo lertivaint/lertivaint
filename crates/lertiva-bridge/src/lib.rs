@@ -8,6 +8,7 @@ mod http_service;
 mod integration;
 mod osr_fd_gateway;
 mod protocol;
+mod renderer_env;
 mod transport;
 
 pub use capability::{BridgeCapability, CapabilityRegistry};

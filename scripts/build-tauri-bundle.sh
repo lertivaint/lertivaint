@@ -20,13 +20,8 @@ if [[ ! -d "$BUNDLE_ROOT" ]]; then
   BUNDLE_ROOT="$APP_DIR/src-tauri/target/release/bundle"
 fi
 
-mkdir -p "$ROOT/dist/bundle"
 if [[ -d "$BUNDLE_ROOT" ]]; then
-  find "$BUNDLE_ROOT" -type f \( -name '*.AppImage' -o -name '*.deb' -o -name '*.dmg' -o -name '*.app' -o -name '*.msi' -o -name '*.exe' \) -print0 |
-    while IFS= read -r -d '' f; do
-      cp "$f" "$ROOT/dist/bundle/"
-      echo "[tauri-bundle] staged $(basename "$f")"
-    done
+  "$ROOT/scripts/stage-tauri-bundle-artifacts.sh"
 else
   echo "[tauri-bundle] warning: no bundle output at $BUNDLE_ROOT"
 fi

@@ -16,6 +16,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - `git filter-repo` split shell plans from `split-manifest.json` (ADR-038).
 - Tauri `bundle.active` + Linux AppImage on tag release (ADR-039).
 - Second-remote split push runbook (ADR-040).
+- Tag release macOS app/dmg + Windows NSIS bundles (ADR-041).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

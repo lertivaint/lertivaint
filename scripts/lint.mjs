@@ -16,6 +16,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-split-filter-repo-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-remote-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-dry-run-workflow.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-split-push-gate.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });

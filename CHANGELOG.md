@@ -18,6 +18,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - Second-remote split push runbook (ADR-040).
 - Tag release macOS app/dmg + Windows NSIS bundles (ADR-041).
 - Faz 6: `split-dry-run` workflow_dispatch for split plan artifacts (ADR-042).
+- Split filter rehearsal tarball + gated remote push workflow (ADR-043/044).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

@@ -44,3 +44,4 @@ Doğrulama:
 - `node scripts/split-export-plan.mjs` — dry-run: `dist/split-export-plan.json`
 - `node scripts/split-filter-repo-plan.mjs` — `dist/split-*-filter-repo.sh` (ADR-038)
 - `node scripts/split-push-remote-plan.mjs` — push runbook under dist/ (ADR-040, gitignored)
+- CI: `split-filter-rehearsal`, `split-push-remote` workflows (ADR-043/044)

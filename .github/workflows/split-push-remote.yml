@@ -1,0 +1,60 @@
+name: split-push-remote
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Push target after filter-repo
+        required: true
+        type: choice
+        options:
+          - core
+          - integrations
+      confirm:
+        description: Type the target name again to allow push
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  push:
+    if: inputs.confirm == inputs.target
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install git-filter-repo
+        run: pip install --user git-filter-repo
+
+      - name: Require push secrets
+        run: |
+          if [ -z "${{ secrets.SPLIT_PUSH_TOKEN }}" ]; then
+            echo "SPLIT_PUSH_TOKEN not configured" >&2
+            exit 1
+          fi
+          if [ "${{ inputs.target }}" = "core" ] && [ -z "${{ secrets.SPLIT_CORE_REMOTE }}" ]; then
+            echo "SPLIT_CORE_REMOTE not configured" >&2
+            exit 1
+          fi
+          if [ "${{ inputs.target }}" = "integrations" ] && [ -z "${{ secrets.SPLIT_INTEGRATIONS_REMOTE }}" ]; then
+            echo "SPLIT_INTEGRATIONS_REMOTE not configured" >&2
+            exit 1
+          fi
+
+      - name: Filter and push
+        env:
+          PATH: /home/runner/.local/bin:$PATH
+          SPLIT_PUSH_TOKEN: ${{ secrets.SPLIT_PUSH_TOKEN }}
+          SPLIT_CORE_REMOTE: ${{ secrets.SPLIT_CORE_REMOTE }}
+          SPLIT_INTEGRATIONS_REMOTE: ${{ secrets.SPLIT_INTEGRATIONS_REMOTE }}
+          SPLIT_PUSH_CONFIRM: ${{ inputs.confirm }}
+        run: ./scripts/split-push-execute.sh "${{ inputs.target }}"

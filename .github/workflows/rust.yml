@@ -36,7 +36,9 @@ jobs:
         run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings
 
       - name: Test (crates)
-        run: cargo test --workspace --exclude explorer-desktop
+        run: |
+          cargo build -p explorer-renderer
+          cargo test --workspace --exclude explorer-desktop
 
       - name: Performance budget gate
         run: node scripts/check-perf-budget.mjs

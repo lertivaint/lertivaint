@@ -1,5 +1,6 @@
 //! Spawns `explorer-renderer` and exchanges IPC (one subprocess per site, Faz 2.5 spike).
 
+use crate::osr_fd_gateway::OsrFdGateway;
 use crate::transport::{read_frame, write_frame};
 use lertiva_core::ipc_codec::decode_json;
 use lertiva_core::process_model::{ProcessSupervisor, SiteKey};
@@ -37,14 +38,17 @@ pub struct RendererHost {
     config: RendererHostConfig,
     supervisor: ProcessSupervisor,
     children: HashMap<SiteKey, RendererChild>,
+    fd_gateway: Option<OsrFdGateway>,
 }
 
 impl RendererHost {
     pub fn new(config: RendererHostConfig) -> Self {
+        let fd_gateway = OsrFdGateway::try_start().ok().flatten();
         Self {
             config,
             supervisor: ProcessSupervisor::new(),
             children: HashMap::new(),
+            fd_gateway,
         }
     }
 
@@ -75,7 +79,15 @@ impl RendererHost {
             },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        self.read_until_committed(&site, tab_id)
+        let mut result = self.read_until_committed(&site, tab_id)?;
+        if result.osr_full_fd_sent {
+            if let Some(ref gw) = self.fd_gateway {
+                if let Some(path) = gw.take_path_for_tab(tab_id) {
+                    result.osr_full_shm_path = Some(path);
+                }
+            }
+        }
+        Ok(result)
     }
 
     pub fn shutdown_all(&mut self) {
@@ -93,7 +105,8 @@ impl RendererHost {
 
     fn ensure_child_for_site(&mut self, site: &SiteKey) -> Result<&mut RendererChild, BridgeError> {
         if !self.children.contains_key(site) {
-            let child = spawn_renderer(&self.config)?;
+            let fd_sock = self.fd_gateway.as_ref().map(|g| g.socket_path.as_path());
+            let child = spawn_renderer(&self.config, fd_sock)?;
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
@@ -139,6 +152,7 @@ pub struct NavigationResult {
     pub osr_preview_height: u32,
     pub osr_preview_bgra_base64: String,
     pub osr_full_shm_path: Option<String>,
+    pub osr_full_fd_sent: bool,
 }
 
 fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
@@ -157,6 +171,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_preview_height,
         osr_preview_bgra_base64,
         osr_full_shm_path,
+        osr_full_fd_sent,
         ..
     } = payload
     else {
@@ -177,6 +192,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_preview_height,
         osr_preview_bgra_base64,
         osr_full_shm_path,
+        osr_full_fd_sent,
     })
 }
 
@@ -192,13 +208,21 @@ pub enum BridgeError {
     NoReply,
 }
 
-fn spawn_renderer(config: &RendererHostConfig) -> Result<RendererChild, BridgeError> {
-    let mut child = Command::new(&config.renderer_bin)
-        .stdin(Stdio::piped())
+fn spawn_renderer(
+    config: &RendererHostConfig,
+    fd_sock: Option<&std::path::Path>,
+) -> Result<RendererChild, BridgeError> {
+    let mut cmd = Command::new(&config.renderer_bin);
+    cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
-        .stderr(Stdio::inherit())
-        .spawn()
-        .map_err(|_| BridgeError::SpawnFailed)?;
+        .stderr(Stdio::inherit());
+    if let Some(sock) = fd_sock {
+        cmd.env(
+            "LERTIVAINT_OSR_FD_SOCK",
+            sock.to_string_lossy().into_owned(),
+        );
+    }
+    let mut child = cmd.spawn().map_err(|_| BridgeError::SpawnFailed)?;
     let stdin = child.stdin.take().ok_or(BridgeError::SpawnFailed)?;
     let stdout = child.stdout.take().ok_or(BridgeError::SpawnFailed)?;
     Ok(RendererChild {

@@ -29,3 +29,12 @@ export LERTIVAINT_OSR_SHM=1
 ```
 
 Renderer + masaüstü aynı host’ta çalışmalıdır (ADR-015).
+
+## Tam çözünürlük (memfd fd — Linux)
+
+```bash
+export LERTIVAINT_OSR_FD=1
+# opsiyonel: LERTIVAINT_OSR_FD_SOCK=$XDG_RUNTIME_DIR/lertivaint-osr-fd.sock
+```
+
+Renderer dosya shm yerine memfd gönderir; browser Tauri için shm path üretir (ADR-016).

@@ -48,7 +48,9 @@ impl PaintEngine for CefEmbedEngine {
                 frame_width: width,
                 frame_height: height,
                 osr: super::cef_osr::ingest_on_paint_bgra(&url_str, width, height, &bgra),
-                osr_full_bgra: lertiva_core::osr_shm::enabled().then(|| bgra.clone()),
+                osr_full_bgra: (lertiva_core::osr_shm::enabled()
+                    || lertiva_core::osr_fd::enabled())
+                .then(|| bgra.clone()),
             },
             Err(e) => {
                 let label = format!("cef-embed-error:{e}");

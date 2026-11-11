@@ -35,7 +35,7 @@ impl PaintEngine for MockEngine {
         } else {
             super::osr::OsrPipeline::Mock
         };
-        let full_bgra = lertiva_core::osr_shm::enabled()
+        let full_bgra = (lertiva_core::osr_shm::enabled() || lertiva_core::osr_fd::enabled())
             .then(|| super::osr::generate_bgra_preview(&url_str, frame_width, frame_height));
         NavigateOutcome {
             title: url.host.clone(),

@@ -14,4 +14,4 @@ Limit: `LERTIVAINT_OSR_SHM_MAX_BYTES` (varsayılan 16 MiB).
 
 ## Sonraki
 
-fd/ashmem veya texture handle; renderer→browser aynı makine varsayımı.
+Bkz. ADR-016 (memfd fd); ashmem / DMA-BUF.

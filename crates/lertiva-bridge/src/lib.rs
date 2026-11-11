@@ -6,6 +6,7 @@ mod data_root;
 mod host;
 mod http_service;
 mod integration;
+mod osr_fd_gateway;
 mod protocol;
 mod transport;
 

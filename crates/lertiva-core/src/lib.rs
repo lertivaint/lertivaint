@@ -3,9 +3,13 @@
 use std::fmt;
 
 pub mod ipc_codec;
+pub mod osr_fd;
 pub mod osr_shm;
+
 pub mod perf_budget;
 pub mod process_model;
+#[cfg(test)]
+mod test_util;
 
 /// Privilege boundary for multi-process browser architecture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
@@ -74,6 +78,9 @@ pub enum IpcPayload {
         osr_preview_bgra_base64: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         osr_full_shm_path: Option<String>,
+        /// Renderer sent full BGRA via memfd + SCM_RIGHTS (browser materializes to shm path).
+        #[serde(default)]
+        osr_full_fd_sent: bool,
     },
     Shutdown,
 }

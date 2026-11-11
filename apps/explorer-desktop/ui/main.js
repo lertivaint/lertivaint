@@ -162,7 +162,7 @@ async function applyNavigateView(view) {
         frame_height: frame.height,
       };
       layoutOsrStage(staged);
-      osrCaption.textContent += " · tam çözünürlük (shm)";
+      osrCaption.textContent += " · tam çözünürlük (osr)";
       blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");

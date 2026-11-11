@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "repositories": {
+    "lertivaint-core": {
+      "visibility": "public",
+      "description": "OSS çekirdek, kabuk, CI ve dokümantasyon",
+      "roots": [
+        "crates/",
+        "apps/explorer-renderer",
+        "apps/explorer-desktop",
+        "apps/integration-mock-server",
+        "apps/integration-production-server",
+        "docs/",
+        "scripts/",
+        ".github/",
+        "packages/",
+        "third_party/",
+        "testing/",
+        "threat-models/",
+        "branding/",
+        "integrations/README.md",
+        "deploy/",
+        "native/",
+        "archive/"
+      ]
+    },
+    "lertivaint-integrations": {
+      "visibility": "private",
+      "description": "WinLRT ürün adaptörleri ve entegrasyon fixture'ları",
+      "roots": [
+        "integrations/lertiva-zip",
+        "integrations/lertica-arc",
+        "integrations/lertiva-page",
+        "integrations/lertiva-bootstrap",
+        "testdata/integrations/"
+      ]
+    }
+  },
+  "shared_roots": [
+    "Cargo.toml",
+    "Cargo.lock",
+    "package.json",
+    "package-lock.json",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "deny.toml",
+    "rust-toolchain.toml",
+    ".cursor/",
+    ".cursorrules",
+    ".dockerignore",
+    ".env.example",
+    ".gitignore",
+    "AGENTS.md",
+    "CHANGELOG.md"
+  ]
+}

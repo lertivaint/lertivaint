@@ -37,4 +37,8 @@ Bu depo bugün tek parça; üretimda **çekirdek public**, **entegrasyonlar priv
 2. Public crate’leri semver yayınla; private repo `git` veya registry pin kullanır.
 3. CI: public repo tam matris; private repo ürün smoke + staging servisleri.
 
-Doğrulama: `node scripts/verify-split-layout.mjs`
+Doğrulama:
+
+- `node scripts/verify-split-layout.mjs` — SPLIT.md tablo yolları
+- `node scripts/verify-split-manifest.mjs` — tüm tracked dosyalar sınıflı (`docs/split-manifest.json`)
+- `node scripts/split-export-plan.mjs` — dry-run: `dist/split-export-plan.json`

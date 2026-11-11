@@ -12,4 +12,4 @@ Kabul — planlama (henüz split yok).
 
 ## Sonraki
 
-İkinci repo açılışı, `lertiva-bootstrap` binary dağıtımı, imzalı release kanalları.
+ADR-032 manifest + export plan tamamlandı. Kalan: ikinci remote, `git filter-repo`, imzalı release kanalları.

@@ -104,7 +104,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] CEF embed OSR spike (`cef-embed`, `liblertiva_cef_osr`, ADR-012)
 
-**Kalan:** Tauri’ye tam çözünürlük texture, CEF subprocess sağlamlaştırma, üretim servis sertleştirmesi.
+- [x] Tauri OSR stage + yapılandırılabilir preview (ADR-013)
+
+**Kalan:** Paylaşımlı bellek / tam çözünürlük texture, CEF helper subprocess, üretim servis sertleştirmesi.
 
 ---
 

@@ -5,6 +5,23 @@ use std::hash::{Hash, Hasher};
 
 pub const OSR_PREVIEW_WIDTH: u32 = 160;
 pub const OSR_PREVIEW_HEIGHT: u32 = 120;
+pub const OSR_PREVIEW_MAX_DIM: u32 = 512;
+
+/// IPC preview texture size (downscale target). Override for dev; capped for base64 budget.
+pub fn preview_dimensions() -> (u32, u32) {
+    (
+        parse_preview_env("LERTIVAINT_OSR_PREVIEW_WIDTH", OSR_PREVIEW_WIDTH),
+        parse_preview_env("LERTIVAINT_OSR_PREVIEW_HEIGHT", OSR_PREVIEW_HEIGHT),
+    )
+}
+
+fn parse_preview_env(key: &str, default: u32) -> u32 {
+    std::env::var(key)
+        .ok()
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(default)
+        .clamp(1, OSR_PREVIEW_MAX_DIM)
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub enum OsrPipeline {
@@ -113,16 +130,9 @@ fn generate_bgra_preview(url: &str, width: u32, height: u32) -> Vec<u8> {
 
 /// Stub frame: logical full size + downscaled BGRA preview for Tauri canvas.
 pub fn mock_osr_for_url(url: &str, width: u32, height: u32, pipeline: OsrPipeline) -> OsrFrameMeta {
-    let preview = generate_bgra_preview(url, OSR_PREVIEW_WIDTH, OSR_PREVIEW_HEIGHT);
-    frame_meta_from_bgra_preview(
-        url,
-        width,
-        height,
-        &preview,
-        OSR_PREVIEW_WIDTH,
-        OSR_PREVIEW_HEIGHT,
-        pipeline,
-    )
+    let (pw, ph) = preview_dimensions();
+    let preview = generate_bgra_preview(url, pw, ph);
+    frame_meta_from_bgra_preview(url, width, height, &preview, pw, ph, pipeline)
 }
 
 #[cfg(test)]
@@ -153,6 +163,14 @@ mod tests {
         );
         assert_eq!(meta.pixel_format, "bgra8_cef_pipeline");
         assert_eq!(meta.byte_len, 800 * 600 * 4);
+    }
+
+    #[test]
+    fn preview_dimensions_respects_cap() {
+        std::env::set_var("LERTIVAINT_OSR_PREVIEW_WIDTH", "9999");
+        let (w, _) = preview_dimensions();
+        assert_eq!(w, OSR_PREVIEW_MAX_DIM);
+        std::env::remove_var("LERTIVAINT_OSR_PREVIEW_WIDTH");
     }
 
     #[test]

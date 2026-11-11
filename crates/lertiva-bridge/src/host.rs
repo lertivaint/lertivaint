@@ -1,0 +1,235 @@
+//! Spawns `explorer-renderer` and exchanges IPC (one subprocess per site, Faz 2.5 spike).
+
+use crate::transport::{read_frame, write_frame};
+use lertiva_core::ipc_codec::decode_json;
+use lertiva_core::process_model::{ProcessSupervisor, SiteKey};
+use lertiva_core::{BrowserError, IpcEnvelope, IpcPayload, ProcessRole};
+use lertiva_net::parse_url;
+use std::collections::HashMap;
+use std::io::BufReader;
+use std::path::PathBuf;
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug)]
+pub struct RendererHostConfig {
+    pub renderer_bin: PathBuf,
+}
+
+impl Default for RendererHostConfig {
+    fn default() -> Self {
+        let bin = std::env::var("LERTIVAINT_RENDERER_BIN")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| PathBuf::from("target/debug/explorer-renderer"));
+        Self { renderer_bin: bin }
+    }
+}
+
+struct RendererChild {
+    #[allow(dead_code)]
+    child: Child,
+    stdin: ChildStdin,
+    reader: Arc<Mutex<BufReader<std::process::ChildStdout>>>,
+}
+
+/// Browser-side supervisor: logical site map + subprocess per site.
+pub struct RendererHost {
+    config: RendererHostConfig,
+    supervisor: ProcessSupervisor,
+    children: HashMap<SiteKey, RendererChild>,
+}
+
+impl RendererHost {
+    pub fn new(config: RendererHostConfig) -> Self {
+        Self {
+            config,
+            supervisor: ProcessSupervisor::new(),
+            children: HashMap::new(),
+        }
+    }
+
+    pub fn with_defaults() -> Self {
+        Self::new(RendererHostConfig::default())
+    }
+
+    pub fn process_count(&self) -> usize {
+        self.supervisor.process_count()
+    }
+
+    /// Navigate via out-of-process renderer; blocks until `navigation_committed` or error.
+    pub fn navigate_tab(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+    ) -> Result<NavigationResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let _rid = self.supervisor.ensure_renderer_for_site(&site);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id,
+                url: url.to_string(),
+            },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        self.read_until_committed(&site, tab_id)
+    }
+
+    pub fn shutdown_all(&mut self) {
+        for (_, mut child) in self.children.drain() {
+            let shutdown = IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Browser,
+                payload: IpcPayload::Shutdown,
+            };
+            let _ = write_frame(&mut child.stdin, &shutdown);
+            let _ = child.child.kill();
+            let _ = child.child.wait();
+        }
+    }
+
+    fn ensure_child_for_site(&mut self, site: &SiteKey) -> Result<&mut RendererChild, BridgeError> {
+        if !self.children.contains_key(site) {
+            let child = spawn_renderer(&self.config)?;
+            self.children.insert(site.clone(), child);
+        }
+        self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
+    }
+
+    fn read_until_committed(
+        &mut self,
+        site: &SiteKey,
+        tab_id: u32,
+    ) -> Result<NavigationResult, BridgeError> {
+        let child = self.children.get(site).ok_or(BridgeError::SpawnFailed)?;
+        let mut guard = child.reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
+        loop {
+            match read_frame(&mut *guard)? {
+                Some(env) => {
+                    if let IpcPayload::NavigationCommitted {
+                        tab_id: got,
+                        url,
+                        title,
+                        renderer_id,
+                    } = env.payload
+                    {
+                        if got == tab_id {
+                            return Ok(NavigationResult {
+                                url,
+                                title,
+                                renderer_id,
+                            });
+                        }
+                    }
+                }
+                None => return Err(BridgeError::NoReply),
+            }
+        }
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NavigationResult {
+    pub url: String,
+    pub title: String,
+    pub renderer_id: u32,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum BridgeError {
+    #[error(transparent)]
+    Core(#[from] BrowserError),
+    #[error(transparent)]
+    Net(#[from] lertiva_net::ParseError),
+    #[error("failed to spawn renderer subprocess")]
+    SpawnFailed,
+    #[error("renderer exited without navigation_committed")]
+    NoReply,
+}
+
+fn spawn_renderer(config: &RendererHostConfig) -> Result<RendererChild, BridgeError> {
+    let mut child = Command::new(&config.renderer_bin)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .map_err(|_| BridgeError::SpawnFailed)?;
+    let stdin = child.stdin.take().ok_or(BridgeError::SpawnFailed)?;
+    let stdout = child.stdout.take().ok_or(BridgeError::SpawnFailed)?;
+    Ok(RendererChild {
+        child,
+        stdin,
+        reader: Arc::new(Mutex::new(BufReader::new(stdout))),
+    })
+}
+
+/// In-memory navigate (dev / CI without subprocess).
+#[allow(dead_code)]
+pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, BridgeError> {
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::Navigate {
+            tab_id,
+            url: url.to_string(),
+        },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let IpcPayload::NavigationCommitted {
+            url,
+            title,
+            renderer_id,
+            ..
+        } = reply.payload
+        {
+            return Ok(NavigationResult {
+                url,
+                title,
+                renderer_id,
+            });
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn in_memory_navigate_example() {
+        let r = navigate_in_memory(1, "https://example.com/").unwrap();
+        assert_eq!(r.title, "example.com");
+        assert!(r.url.starts_with("https://"));
+    }
+
+    #[test]
+    fn subprocess_navigate_roundtrip() {
+        let path = std::env::var("LERTIVAINT_RENDERER_BIN").unwrap_or_else(|_| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+                .join("../../target/debug/explorer-renderer")
+                .into_os_string()
+                .into_string()
+                .unwrap()
+        });
+        if !PathBuf::from(&path).is_file() {
+            panic!("build explorer-renderer first (cargo build -p explorer-renderer)");
+        }
+        let mut host = RendererHost::new(RendererHostConfig {
+            renderer_bin: PathBuf::from(path),
+        });
+        let r = host.navigate_tab(2, "https://example.org/").unwrap();
+        assert_eq!(r.title, "example.org");
+        assert_eq!(host.process_count(), 1);
+        let _ = host.navigate_tab(3, "https://other.example/");
+        assert_eq!(host.process_count(), 2);
+        host.shutdown_all();
+    }
+}

@@ -59,5 +59,9 @@ blob-report/
 /target/
 vendor/
 
+# CEF binary distribution (Faz 2.5+)
+third_party/cef/**
+!third_party/cef/README.md
+
 # Local tooling
 *.local

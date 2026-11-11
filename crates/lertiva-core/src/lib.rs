@@ -39,8 +39,24 @@ pub struct IpcEnvelope {
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum IpcPayload {
-    Ping { nonce: u64 },
-    Pong { nonce: u64 },
+    Ping {
+        nonce: u64,
+    },
+    Pong {
+        nonce: u64,
+    },
+    /// Browser → renderer: load URL in a tab slot.
+    Navigate {
+        tab_id: u32,
+        url: String,
+    },
+    /// Renderer → browser: navigation finished (mock until CEF).
+    NavigationCommitted {
+        tab_id: u32,
+        url: String,
+        title: String,
+        renderer_id: u32,
+    },
     Shutdown,
 }
 

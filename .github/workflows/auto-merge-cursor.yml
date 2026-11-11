@@ -11,17 +11,21 @@ permissions:
   pull-requests: write
 
 jobs:
-  auto-merge:
+  auto-merge-cursor:
+    name: auto-merge
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: >-
       (github.event_name == 'pull_request' && startsWith(github.head_ref, 'cursor/')) ||
       (github.event_name == 'check_suite' && github.event.check_suite.conclusion == 'success')
     steps:
+      - uses: actions/checkout@v4
+
       - name: Resolve PR number
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -45,20 +49,21 @@ jobs:
         if: steps.pr.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          HEAD_REF=$(gh pr view "$PR_NUMBER" --json headRefName --jq '.headRefName')
+          HEAD_REF=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json headRefName --jq '.headRefName')
           if [[ ! "$HEAD_REF" == cursor/* ]]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Not a cursor/* branch"
             exit 0
           fi
-          BODY=$(gh pr view "$PR_NUMBER" --json body --jq '.body')
+          BODY=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json body --jq '.body')
           if echo "$BODY" | grep -qE 'CURSOR_AGENT_PR_BODY_BEGIN|cursor\.com/agents/'; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
           else
-            LABELS=$(gh pr view "$PR_NUMBER" --json labels --jq '[.labels[].name] | join(",")')
+            LABELS=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json labels --jq '[.labels[].name] | join(",")')
             if echo "$LABELS" | grep -q 'cursor-agent'; then
               echo "skip=false" >> "$GITHUB_OUTPUT"
             else
@@ -71,22 +76,24 @@ jobs:
         if: steps.validate.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
-          IS_DRAFT=$(gh pr view "$PR_NUMBER" --json isDraft --jq '.isDraft')
+          IS_DRAFT=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json isDraft --jq '.isDraft')
           if [ "$IS_DRAFT" = "true" ]; then
-            gh pr ready "$PR_NUMBER"
+            gh pr ready "$PR_NUMBER" --repo "$GH_REPO"
           fi
 
       - name: Wait for required check
         if: steps.validate.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
-            FAILING=$(gh pr checks "$PR_NUMBER" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge-cursor")] | length' 2>/dev/null || echo "1")
+            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge")] | length' 2>/dev/null || echo "1")
             if [ "$FAILING" = "0" ]; then
               echo "All checks passed"
               exit 0
@@ -100,12 +107,13 @@ jobs:
         if: steps.validate.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          if gh pr merge "$PR_NUMBER" --auto --squash 2>/dev/null; then
+          if gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --auto --squash 2>/dev/null; then
             echo "Auto-merge queued"
           else
-            gh pr merge "$PR_NUMBER" --squash --delete-branch
+            gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --delete-branch
             echo "Merged directly (auto-merge not available)"
           fi

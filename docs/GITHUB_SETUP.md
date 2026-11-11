@@ -1,6 +1,10 @@
 # GitHub ayarları (tek seferlik)
 
-Cloud Agent’ın kullandığı token depo **admin** ayarlarını değiştiremeyebilir. Aşağıdakileri repo **Settings** üzerinden (veya sahip hesap ile `gh`) bir kez yapın.
+**Otomatik:** `apply-github-setup` workflow’u bu adımların çoğunu API ile uygular (`main` push veya **Actions → apply-github-setup → Run workflow**).
+
+Cursor Cloud token’ı admin değilse workflow `GITHUB_TOKEN` ile kısmen yetkilidir; tam yetki için repo secret: **`REPO_ADMIN_PAT`** (fine-grained PAT: *Administration* read/write, *Contents*, *Pull requests*, *Actions*).
+
+Elle yapılacak kalan tek şey: canlı deploy için `DEPLOY_WEBHOOK_URL` secret (varsa).
 
 ## Repo → General
 

@@ -1,0 +1,37 @@
+name: apply-github-setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/apply-github-setup.yml
+      - scripts/apply-github-setup.sh
+
+permissions:
+  administration: write
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select token
+        id: token
+        run: |
+          if [ -n "${{ secrets.REPO_ADMIN_PAT }}" ]; then
+            echo "use_pat=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "use_pat=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Apply repository settings
+        env:
+          GH_TOKEN: ${{ secrets.REPO_ADMIN_PAT != '' && secrets.REPO_ADMIN_PAT || secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: bash scripts/apply-github-setup.sh

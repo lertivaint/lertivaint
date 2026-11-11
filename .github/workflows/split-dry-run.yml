@@ -1,0 +1,33 @@
+name: split-dry-run
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  split-artifacts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Generate split plans
+        run: |
+          node scripts/split-export-plan.mjs
+          node scripts/split-filter-repo-plan.mjs
+          node scripts/split-push-remote-plan.mjs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-dry-run-plans
+          path: |
+            dist/split-export-plan.json
+            dist/split-core-filter-repo.sh
+            dist/split-integrations-filter-repo.sh
+            dist/split-push-remote.md

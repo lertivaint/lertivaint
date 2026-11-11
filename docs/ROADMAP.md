@@ -142,10 +142,11 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 ---
 
-## Faz 5 — Global dağıtım
+## Faz 5 — Global dağıtım (başladı)
 
-- [ ] Public repo veya split (core public, integrations private)
-- [ ] Çoklu platform CI matrisi
+- [x] Public / private split planı (`docs/SPLIT.md`, ADR-028)
+
+- [x] Çoklu platform CI smoke (`rust-matrix.yml`, ADR-029)
 - [ ] Bug bounty + güncelleme kanalı
 - [ ] i18n (fluent), erişilebilirlik WCAG chrome
 

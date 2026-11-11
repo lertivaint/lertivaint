@@ -10,6 +10,7 @@ if (existsSync("Cargo.toml")) {
     stdio: "inherit",
   });
   execSync("node scripts/check-perf-budget.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-split-layout.mjs", { stdio: "inherit" });
   console.log("[lint] Rust fmt + clippy OK");
 } else {
   console.log("[lint] no linters configured yet — skipping");

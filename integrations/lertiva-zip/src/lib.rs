@@ -1,10 +1,10 @@
 //! Lertiva Zip — archive preview via `lertiva://zip/...`.
 
 use lertiva_bridge::{
-    integration_data_root, resolve_under_root, BridgeCapability, IntegrationError,
+    integration_data_root, resolve_under_root, service_get, BridgeCapability, IntegrationError,
     LertivaIntegration, LertivaRequest, LertivaResponse,
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::fs::File;
 use std::io::BufReader;
 use zip::read::ZipArchive;
@@ -12,8 +12,10 @@ use zip::read::ZipArchive;
 #[derive(Clone, Debug, Default)]
 pub struct ZipIntegration;
 
-#[derive(Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 struct ZipPreview {
+    #[serde(default = "default_source_file")]
+    source: String,
     archive_path: String,
     entry_count: u32,
     entries: Vec<String>,
@@ -21,6 +23,10 @@ struct ZipPreview {
     stub_fallback: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     error: Option<String>,
+}
+
+fn default_source_file() -> String {
+    "file".into()
 }
 
 impl LertivaIntegration for ZipIntegration {
@@ -35,17 +41,7 @@ impl LertivaIntegration for ZipIntegration {
             });
         }
         let archive_rel = req.url.path.trim_start_matches("/preview/");
-        let preview = match read_zip_preview(archive_rel) {
-            Ok(p) => p,
-            Err(err) => ZipPreview {
-                archive_path: archive_rel.to_string(),
-                entry_count: 0,
-                entries: vec![],
-                total_uncompressed: 0,
-                stub_fallback: true,
-                error: Some(err),
-            },
-        };
+        let preview = fetch_zip_preview(archive_rel);
         let preview_json =
             serde_json::to_string(&preview).map_err(|e| IntegrationError::Failed {
                 message: e.to_string(),
@@ -56,6 +52,46 @@ impl LertivaIntegration for ZipIntegration {
             preview_json,
         })
     }
+}
+
+fn fetch_zip_preview(archive_rel: &str) -> ZipPreview {
+    if let Some(p) = try_service_preview(archive_rel) {
+        return p;
+    }
+    match read_zip_preview(archive_rel) {
+        Ok(mut p) => {
+            p.source = "file".into();
+            p
+        }
+        Err(err) => ZipPreview {
+            source: "file".into(),
+            archive_path: archive_rel.to_string(),
+            entry_count: 0,
+            entries: vec![],
+            total_uncompressed: 0,
+            stub_fallback: true,
+            error: Some(err),
+        },
+    }
+}
+
+fn try_service_preview(archive_rel: &str) -> Option<ZipPreview> {
+    let path = format!("v1/preview?archive={}", urlencoding_simple(archive_rel));
+    let body = service_get("LERTIVAINT_ZIP_SERVICE_URL", &path).ok()?;
+    serde_json::from_str::<ZipPreview>(&body).ok().map(|mut p| {
+        p.source = "service".into();
+        p.stub_fallback = false;
+        p
+    })
+}
+
+fn urlencoding_simple(s: &str) -> String {
+    s.chars()
+        .map(|c| match c {
+            'a'..='z' | 'A'..='Z' | '0'..='9' | '-' | '_' | '.' | '/' => c.to_string(),
+            _ => format!("%{:02X}", c as u8),
+        })
+        .collect()
 }
 
 fn read_zip_preview(archive_rel: &str) -> Result<ZipPreview, String> {
@@ -74,6 +110,7 @@ fn read_zip_preview(archive_rel: &str) -> Result<ZipPreview, String> {
         entries.push(file.name().map_err(|e| e.to_string())?.to_string());
     }
     Ok(ZipPreview {
+        source: "file".into(),
         archive_path: archive_rel.to_string(),
         entry_count,
         entries,

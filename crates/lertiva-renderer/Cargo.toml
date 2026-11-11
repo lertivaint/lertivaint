@@ -13,4 +13,5 @@ cef-ffi = ["dep:libloading"]
 [dependencies]
 lertiva-core = { path = "../lertiva-core" }
 lertiva-net = { path = "../lertiva-net" }
+base64 = "0.22"
 libloading = { version = "0.8", optional = true }

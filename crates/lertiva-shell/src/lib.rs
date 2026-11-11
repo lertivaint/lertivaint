@@ -1,32 +1,54 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+use lertiva_bridge::{parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Tab {
-    pub id: u32,
-    pub url: Url,
-    pub title: String,
+pub enum TabKind {
+    Web(Url),
+    Lertiva {
+        link: LertivaUrl,
+        preview_json: String,
+    },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Tab {
+    pub id: u32,
+    pub kind: TabKind,
+    pub title: String,
+}
+
+impl Tab {
+    pub fn display_location(&self) -> String {
+        match &self.kind {
+            TabKind::Web(u) => u.to_string(),
+            TabKind::Lertiva { link, .. } => link.to_string(),
+        }
+    }
+}
+
+#[derive(Debug)]
 pub struct ShellState {
     pub tabs: Vec<Tab>,
     pub active_tab_id: u32,
+    pub integrations: IntegrationHub,
     next_id: u32,
 }
 
 impl Default for ShellState {
     fn default() -> Self {
+        let url = parse_url("https://example.com/").expect("static url");
         let tab = Tab {
             id: 1,
-            url: parse_url("https://example.com/").expect("static url"),
+            kind: TabKind::Web(url),
             title: "Example".into(),
         };
         Self {
             tabs: vec![tab],
             active_tab_id: 1,
+            integrations: IntegrationHub::new(),
             next_id: 2,
         }
     }
@@ -35,6 +57,12 @@ impl Default for ShellState {
 impl ShellState {
     pub fn new() -> Self {
         Self::default()
+    }
+
+    pub fn with_integrations(hub: IntegrationHub) -> Self {
+        let mut s = Self::new();
+        s.integrations = hub;
+        s
     }
 
     pub fn active_tab(&self) -> Option<&Tab> {
@@ -49,13 +77,21 @@ impl ShellState {
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
-        self.tabs.push(Tab { id, url, title });
+        self.tabs.push(Tab {
+            id,
+            kind: TabKind::Web(url),
+            title,
+        });
         self.active_tab_id = id;
         Ok(id)
     }
 
     pub fn navigate_active(&mut self, raw_url: &str) -> Result<(), ShellError> {
-        let url = normalize_navigation_url(raw_url)?;
+        let trimmed = raw_url.trim();
+        if trimmed.to_ascii_lowercase().starts_with("lertiva://") {
+            return self.navigate_lertiva(trimmed);
+        }
+        let url = normalize_navigation_url(trimmed)?;
         policy_check_top_level(&url)?;
         let tab = self
             .tabs
@@ -63,7 +99,26 @@ impl ShellState {
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
         tab.title = url.host.clone();
-        tab.url = url;
+        tab.kind = TabKind::Web(url);
+        Ok(())
+    }
+
+    fn navigate_lertiva(&mut self, raw: &str) -> Result<(), ShellError> {
+        let link = parse_lertiva_url(raw).map_err(ShellError::Lertiva)?;
+        let response: LertivaResponse = self
+            .integrations
+            .dispatch_str(raw)
+            .map_err(ShellError::Integration)?;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.title = response.title;
+        tab.kind = TabKind::Lertiva {
+            link,
+            preview_json: response.preview_json,
+        };
         Ok(())
     }
 }
@@ -110,6 +165,10 @@ pub enum ShellError {
     TabLimitReached,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
+    #[error(transparent)]
+    Lertiva(#[from] lertiva_bridge::LertivaParseError),
+    #[error(transparent)]
+    Integration(#[from] lertiva_bridge::IntegrationError),
 }
 
 #[cfg(test)]
@@ -121,13 +180,30 @@ mod tests {
         let mut shell = ShellState::new();
         shell.navigate_active("example.com").unwrap();
         let tab = shell.active_tab().unwrap();
-        assert_eq!(tab.url.host, "example.com");
-        assert_eq!(tab.url.to_string(), "https://example.com/");
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web tab");
+        };
+        assert_eq!(url.host, "example.com");
+        assert_eq!(url.to_string(), "https://example.com/");
     }
 
     #[test]
     fn normalizes_bare_host() {
         let u = normalize_navigation_url("example.org").unwrap();
         assert!(u.to_string().starts_with("https://"));
+    }
+
+    #[test]
+    fn lertiva_zip_navigation() {
+        let hub = lertiva_integration_bootstrap::default_hub();
+        let mut shell = ShellState::with_integrations(hub);
+        shell
+            .navigate_active("lertiva://zip/preview/bundle.zip")
+            .unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Lertiva { preview_json, .. } = &tab.kind else {
+            panic!("expected lertiva tab");
+        };
+        assert!(preview_json.contains("bundle.zip"));
     }
 }

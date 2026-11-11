@@ -15,7 +15,9 @@ Strateji: [STRATEGY.md](STRATEGY.md) · ADR-001: Rust çekirdek + embed motor.
 └─────────────────────────────────────────────────────────┘
          ▲                          ▲
          │                          │
-  integrations/lertiva-*     engine embed (Faz 2, third_party/)
+  integrations/lertiva-*     lertiva:// handlers (Faz 4)
+  lertiva-bridge             IntegrationHub + renderer host
+  third_party/               CEF slot (FFI sonra)
 ```
 
 ## İlkeler

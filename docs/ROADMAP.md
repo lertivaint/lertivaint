@@ -77,15 +77,19 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 ---
 
-## Faz 4 — Lertiva entegrasyonları
+## Faz 4 — Lertiva entegrasyonları (tamamlandı — stub)
 
 | Ürün | Teslim | Klasör |
 |------|--------|--------|
-| Lertiva Zip | `lertiva://` zip önizleme | `integrations/lertiva-zip/` |
-| Lertica Arc | Yer imi/graf köprüsü | `integrations/lertica-arc/` |
-| Lertiva Page | Editör ↔ gezgin | `integrations/lertiva-page/` |
+| Lertiva Zip | `lertiva://zip/preview/...` | `integrations/lertiva-zip/` |
+| Lertica Arc | `lertiva://arc/...` | `integrations/lertica-arc/` |
+| Lertiva Page | `lertiva://page/...` | `integrations/lertiva-page/` |
 
-Her entegrasyon: yalnızca `lertiva-bridge` capability API (Faz 2.5 crate).
+- [x] `lertiva-bridge`: `IntegrationHub`, `lertiva://` parse (ADR-006)
+- [x] `lertiva-shell`: `TabKind::Lertiva`, omnibox dispatch
+- [x] `integrations/lertiva-bootstrap` — tüm handler’lar
+
+**Kalan:** Gerçek Zip/Arc/Page backend, Tauri UI önizleme paneli, CEF FFI (sonra).
 
 ---
 

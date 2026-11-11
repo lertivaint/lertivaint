@@ -3,9 +3,15 @@
 mod capability;
 mod cef;
 mod host;
+mod integration;
+mod protocol;
 mod transport;
 
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use host::{RendererHost, RendererHostConfig};
+pub use integration::{
+    IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
+};
+pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

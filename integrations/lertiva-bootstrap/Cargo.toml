@@ -1,0 +1,13 @@
+[package]
+name = "lertiva-integration-bootstrap"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Registers all Lertiva product integrations on IntegrationHub"
+
+[dependencies]
+lertiva-bridge = { path = "../../crates/lertiva-bridge" }
+lertiva-integration-arc = { path = "../lertica-arc" }
+lertiva-integration-page = { path = "../lertiva-page" }
+lertiva-integration-zip = { path = "../lertiva-zip" }

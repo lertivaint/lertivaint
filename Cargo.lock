@@ -741,6 +741,7 @@ dependencies = [
 name = "explorer-desktop"
 version = "0.0.1"
 dependencies = [
+ "lertiva-integration-bootstrap",
  "lertiva-shell",
  "serde",
  "tauri",
@@ -1700,6 +1701,43 @@ dependencies = [
 ]
 
 [[package]]
+name = "lertiva-integration-arc"
+version = "0.0.1"
+dependencies = [
+ "lertiva-bridge",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "lertiva-integration-bootstrap"
+version = "0.0.1"
+dependencies = [
+ "lertiva-bridge",
+ "lertiva-integration-arc",
+ "lertiva-integration-page",
+ "lertiva-integration-zip",
+]
+
+[[package]]
+name = "lertiva-integration-page"
+version = "0.0.1"
+dependencies = [
+ "lertiva-bridge",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "lertiva-integration-zip"
+version = "0.0.1"
+dependencies = [
+ "lertiva-bridge",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "lertiva-net"
 version = "0.0.1"
 dependencies = [
@@ -1727,7 +1765,9 @@ dependencies = [
 name = "lertiva-shell"
 version = "0.0.1"
 dependencies = [
+ "lertiva-bridge",
  "lertiva-core",
+ "lertiva-integration-bootstrap",
  "lertiva-net",
  "thiserror 2.0.21",
 ]

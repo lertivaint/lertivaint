@@ -172,6 +172,13 @@ async function applyNavigateView(view) {
         try {
           const prime = await invoke("stage_osr_dmabuf", { path: r.osr_full_shm_path });
           r.osr_dma_buf_prime = prime;
+          try {
+            r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
+              path: r.osr_full_shm_path,
+            });
+          } catch (gpuErr) {
+            console.warn("stage_osr_gpu_texture skipped", gpuErr);
+          }
         } catch (err) {
           console.warn("stage_osr_dmabuf failed", err);
         }
@@ -217,6 +224,10 @@ async function applyNavigateView(view) {
     if (r.osr_dma_buf_prime) {
       const p = r.osr_dma_buf_prime;
       dmabuf += ` · PRIME fd=${p.memfd} ${p.import_status} stride=${p.stride}`;
+    }
+    if (r.osr_gpu_texture) {
+      const g = r.osr_gpu_texture;
+      dmabuf += ` · GPU ${g.backend} ${g.texture_format} ${g.status}`;
     }
     renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}${dmabuf}`;
     renderStatus.classList.remove("hidden");

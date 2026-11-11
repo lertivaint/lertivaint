@@ -48,3 +48,4 @@ node scripts/hash-release-artifacts.mjs dist   # örnek dist klasörü
 - [RELEASE_CHANNEL.md](RELEASE_CHANNEL.md)
 - [ADR-033](adr/033-signed-win-mac-release.md)
 - [ADR-035](adr/035-release-signing-pipeline.md)
+- [NOTARIZATION.md](NOTARIZATION.md)

@@ -36,6 +36,8 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     renderer_id,
                     paint_backend: paint.paint_backend,
                     cef_api_hash: paint.cef_api_hash,
+                    frame_width: paint.frame_width,
+                    frame_height: paint.frame_height,
                 },
             });
         }

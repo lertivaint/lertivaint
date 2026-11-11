@@ -63,7 +63,10 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] CEF FFI spike (`cef-ffi` feature, `cef_api_hash` dlopen) — bkz. ADR-007, `docs/CEF_BUILD.md`
 
-**Kalan:** Tam CEF embed + paint, Tauri → `RendererHost` kablo.
+- [x] Paint frame boyutu + message-loop tick stub (ADR-008 öncesi)
+- [x] Tauri → `RendererHost`, render şeridi + entegrasyon paneli
+
+**Kalan:** Tam CEF embed + texture, Zip/Arc/Page backend.
 
 ---
 

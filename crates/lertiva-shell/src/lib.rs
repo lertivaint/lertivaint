@@ -1,6 +1,8 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
-use lertiva_bridge::{parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl};
+use lertiva_bridge::{
+    parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl, NavigationResult,
+};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 
@@ -13,11 +15,33 @@ pub enum TabKind {
     },
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Default)]
+pub struct TabRenderMeta {
+    pub paint_backend: String,
+    pub cef_api_hash: Option<i32>,
+    pub renderer_id: u32,
+    pub frame_width: u32,
+    pub frame_height: u32,
+}
+
+impl TabRenderMeta {
+    pub fn from_navigation(n: &NavigationResult) -> Self {
+        Self {
+            paint_backend: n.paint_backend.clone(),
+            cef_api_hash: n.cef_api_hash,
+            renderer_id: n.renderer_id,
+            frame_width: n.frame_width,
+            frame_height: n.frame_height,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
+    pub render_meta: Option<TabRenderMeta>,
 }
 
 impl Tab {
@@ -44,6 +68,7 @@ impl Default for ShellState {
             id: 1,
             kind: TabKind::Web(url),
             title: "Example".into(),
+            render_meta: None,
         };
         Self {
             tabs: vec![tab],
@@ -81,6 +106,7 @@ impl ShellState {
             id,
             kind: TabKind::Web(url),
             title,
+            render_meta: None,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -100,6 +126,17 @@ impl ShellState {
             .ok_or(ShellError::NoActiveTab)?;
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
+        tab.render_meta = None;
+        Ok(())
+    }
+
+    pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.render_meta = Some(meta);
         Ok(())
     }
 
@@ -119,6 +156,7 @@ impl ShellState {
             link,
             preview_json: response.preview_json,
         };
+        tab.render_meta = None;
         Ok(())
     }
 }

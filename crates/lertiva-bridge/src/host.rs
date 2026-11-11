@@ -109,20 +109,11 @@ impl RendererHost {
         loop {
             match read_frame(&mut *guard)? {
                 Some(env) => {
-                    if let IpcPayload::NavigationCommitted {
-                        tab_id: got,
-                        url,
-                        title,
-                        renderer_id,
-                        ..
-                    } = env.payload
-                    {
-                        if got == tab_id {
-                            return Ok(NavigationResult {
-                                url,
-                                title,
-                                renderer_id,
-                            });
+                    if let IpcPayload::NavigationCommitted { tab_id: got, .. } = &env.payload {
+                        if *got == tab_id {
+                            if let Some(result) = navigation_from_payload(env.payload) {
+                                return Ok(result);
+                            }
                         }
                     }
                 }
@@ -137,6 +128,35 @@ pub struct NavigationResult {
     pub url: String,
     pub title: String,
     pub renderer_id: u32,
+    pub paint_backend: String,
+    pub cef_api_hash: Option<i32>,
+    pub frame_width: u32,
+    pub frame_height: u32,
+}
+
+fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
+    let IpcPayload::NavigationCommitted {
+        url,
+        title,
+        renderer_id,
+        paint_backend,
+        cef_api_hash,
+        frame_width,
+        frame_height,
+        ..
+    } = payload
+    else {
+        return None;
+    };
+    Some(NavigationResult {
+        url,
+        title,
+        renderer_id,
+        paint_backend,
+        cef_api_hash,
+        frame_width,
+        frame_height,
+    })
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -183,18 +203,8 @@ pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, Br
         lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
             .map_err(BridgeError::Core)?;
     for reply in replies {
-        if let IpcPayload::NavigationCommitted {
-            url,
-            title,
-            renderer_id,
-            ..
-        } = reply.payload
-        {
-            return Ok(NavigationResult {
-                url,
-                title,
-                renderer_id,
-            });
+        if let Some(result) = navigation_from_payload(reply.payload) {
+            return Ok(result);
         }
     }
     Err(BridgeError::NoReply)

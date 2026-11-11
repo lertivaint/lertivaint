@@ -26,10 +26,13 @@ impl PaintEngine for MockEngine {
     }
 
     fn navigate(&self, url: &Url) -> NavigateOutcome {
+        super::message_loop_tick(self.label);
         NavigateOutcome {
             title: url.host.clone(),
             paint_backend: self.label.to_string(),
             cef_api_hash: None,
+            frame_width: 800,
+            frame_height: 600,
         }
     }
 }

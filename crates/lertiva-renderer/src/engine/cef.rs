@@ -40,17 +40,29 @@ impl CefDlopenEngine {
     }
 }
 
+/// Placeholder for embedded CEF message loop.
+pub struct CefMessagePump;
+
+impl CefMessagePump {
+    pub fn tick() {
+        // Full embed: CefDoMessageLoopWork() / platform runloop integration.
+    }
+}
+
 impl PaintEngine for CefDlopenEngine {
     fn name(&self) -> &'static str {
         "cef-dlopen"
     }
 
     fn navigate(&self, url: &Url) -> NavigateOutcome {
+        CefMessagePump::tick();
         let hash = self.probe_hash();
         NavigateOutcome {
             title: format!("{} [CEF]", url.host),
             paint_backend: format!("cef:{}", self.lib_path.display()),
             cef_api_hash: Some(hash),
+            frame_width: 1280,
+            frame_height: 720,
         }
     }
 }

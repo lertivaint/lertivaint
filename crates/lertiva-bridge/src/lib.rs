@@ -9,7 +9,7 @@ mod transport;
 
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
-pub use host::{RendererHost, RendererHostConfig};
+pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
 };

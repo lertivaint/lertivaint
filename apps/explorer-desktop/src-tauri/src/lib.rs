@@ -1,41 +1,112 @@
-use lertiva_shell::ShellState;
+use lertiva_bridge::{RendererHost, RendererHostConfig};
+use lertiva_shell::{ShellState, TabKind, TabRenderMeta};
+use serde::Serialize;
 use std::sync::Mutex;
 use tauri::State;
 
-struct AppState(Mutex<ShellState>);
+struct AppState {
+    shell: Mutex<ShellState>,
+    renderer: Mutex<RendererHost>,
+}
 
-#[tauri::command]
-fn navigate(state: State<AppState>, url: String) -> Result<String, String> {
-    let mut shell = state.0.lock().map_err(|e| e.to_string())?;
-    shell.navigate_active(&url).map_err(|e| e.to_string())?;
-    Ok(shell
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct RenderView {
+    paint_backend: String,
+    cef_api_hash: Option<i32>,
+    renderer_id: u32,
+    frame_width: u32,
+    frame_height: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct NavigateView {
+    location: String,
+    tab_kind: String,
+    use_iframe: bool,
+    preview_json: Option<String>,
+    render: Option<RenderView>,
+}
+
+fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
+    let tab = shell
         .active_tab()
-        .map(|t| t.display_location())
-        .ok_or_else(|| "no active tab".to_string())?)
+        .ok_or_else(|| "no active tab".to_string())?;
+    match &tab.kind {
+        TabKind::Web(_) => Ok(NavigateView {
+            location: tab.display_location(),
+            tab_kind: "web".into(),
+            use_iframe: true,
+            preview_json: None,
+            render: tab.render_meta.as_ref().map(|m| RenderView {
+                paint_backend: m.paint_backend.clone(),
+                cef_api_hash: m.cef_api_hash,
+                renderer_id: m.renderer_id,
+                frame_width: m.frame_width,
+                frame_height: m.frame_height,
+            }),
+        }),
+        TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
+            location: tab.display_location(),
+            tab_kind: "lertiva".into(),
+            use_iframe: false,
+            preview_json: Some(preview_json.clone()),
+            render: None,
+        }),
+    }
+}
+
+fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost) {
+    let Some(tab) = shell.active_tab() else {
+        return;
+    };
+    let TabKind::Web(url) = &tab.kind else {
+        return;
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    if let Ok(nav) = host.navigate_tab(tab_id, &url) {
+        let _ = shell.set_active_render_meta(TabRenderMeta::from_navigation(&nav));
+        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
+            t.title = nav.title;
+        }
+    }
 }
 
 #[tauri::command]
-fn new_tab(state: State<AppState>, url: String) -> Result<String, String> {
-    let mut shell = state.0.lock().map_err(|e| e.to_string())?;
+fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.navigate_active(&url).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.new_tab(&url).map_err(|e| e.to_string())?;
-    Ok(shell
-        .active_tab()
-        .map(|t| t.display_location())
-        .ok_or_else(|| "no active tab".to_string())?)
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    build_navigate_view(&shell)
 }
 
 #[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
-    let shell = state.0.lock().map_err(|e| e.to_string())?;
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
-        .manage(AppState(Mutex::new(ShellState::with_integrations(
-            lertiva_integration_bootstrap::default_hub(),
-        ))))
+        .manage(AppState {
+            shell: Mutex::new(ShellState::with_integrations(
+                lertiva_integration_bootstrap::default_hub(),
+            )),
+            renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
+        })
         .invoke_handler(tauri::generate_handler![navigate, new_tab, tab_titles])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

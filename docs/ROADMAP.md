@@ -66,7 +66,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] Paint frame boyutu + message-loop tick stub (ADR-008 öncesi)
 - [x] Tauri → `RendererHost`, render şeridi + entegrasyon paneli
 
-**Kalan:** Tam CEF embed + texture, Zip/Arc/Page backend.
+**Kalan:** Tam CEF embed + texture Tauri’ye.
 
 ---
 
@@ -94,7 +94,10 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] `lertiva-shell`: `TabKind::Lertiva`, omnibox dispatch
 - [x] `integrations/lertiva-bootstrap` — tüm handler’lar
 
-**Kalan:** Gerçek Zip/Arc/Page backend, Tauri UI önizleme paneli.
+- [x] Zip/Arc/Page dosya backend (`LERTIVAINT_DATA_ROOT`, ADR-009)
+- [x] OSR metadata IPC (`osr_checksum_hex` stub)
+
+**Kalan:** Gerçek CEF texture → Tauri, üretim data backend.
 
 ---
 

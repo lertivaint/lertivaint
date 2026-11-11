@@ -10,3 +10,4 @@ description = "Lertiva Zip — lertiva://zip adapter (stub)"
 lertiva-bridge = { path = "../../crates/lertiva-bridge" }
 serde = { workspace = true }
 serde_json = { workspace = true }
+zip = { workspace = true }

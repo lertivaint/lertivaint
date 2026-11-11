@@ -17,6 +17,9 @@ struct RenderView {
     renderer_id: u32,
     frame_width: u32,
     frame_height: u32,
+    osr_pixel_format: String,
+    osr_byte_len: u64,
+    osr_checksum_hex: String,
 }
 
 #[derive(Serialize)]
@@ -45,6 +48,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 renderer_id: m.renderer_id,
                 frame_width: m.frame_width,
                 frame_height: m.frame_height,
+                osr_pixel_format: m.osr_pixel_format.clone(),
+                osr_byte_len: m.osr_byte_len,
+                osr_checksum_hex: m.osr_checksum_hex.clone(),
             }),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {

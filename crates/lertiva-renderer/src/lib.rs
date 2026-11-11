@@ -38,6 +38,9 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     cef_api_hash: paint.cef_api_hash,
                     frame_width: paint.frame_width,
                     frame_height: paint.frame_height,
+                    osr_pixel_format: paint.osr.pixel_format.clone(),
+                    osr_byte_len: paint.osr.byte_len,
+                    osr_checksum_hex: paint.osr.checksum_hex.clone(),
                 },
             });
         }

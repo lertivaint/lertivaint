@@ -22,6 +22,9 @@ pub struct TabRenderMeta {
     pub renderer_id: u32,
     pub frame_width: u32,
     pub frame_height: u32,
+    pub osr_pixel_format: String,
+    pub osr_byte_len: u64,
+    pub osr_checksum_hex: String,
 }
 
 impl TabRenderMeta {
@@ -32,6 +35,9 @@ impl TabRenderMeta {
             renderer_id: n.renderer_id,
             frame_width: n.frame_width,
             frame_height: n.frame_height,
+            osr_pixel_format: n.osr_pixel_format.clone(),
+            osr_byte_len: n.osr_byte_len,
+            osr_checksum_hex: n.osr_checksum_hex.clone(),
         }
     }
 }

@@ -27,12 +27,16 @@ impl PaintEngine for MockEngine {
 
     fn navigate(&self, url: &Url) -> NavigateOutcome {
         super::message_loop_tick(self.label);
+        let frame_width = 800;
+        let frame_height = 600;
+        let url_str = url.to_string();
         NavigateOutcome {
             title: url.host.clone(),
             paint_backend: self.label.to_string(),
             cef_api_hash: None,
-            frame_width: 800,
-            frame_height: 600,
+            frame_width,
+            frame_height,
+            osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height),
         }
     }
 }

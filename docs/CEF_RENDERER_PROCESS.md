@@ -47,4 +47,4 @@ export LERTIVAINT_OSR_DMABUF=1
 # tam çözünürlük için ayrıca LERTIVAINT_OSR_SHM=1 veya LERTIVAINT_OSR_FD=1
 ```
 
-Masaüstü render şeridinde GPU staging hint görünür; tam çözünürlükten sonra `stage_osr_dmabuf` memfd PRIME fd üretir (ADR-022). `LERTIVAINT_OSR_GPU=1` ile `stage_osr_gpu_texture` wgpu upload (ADR-023).
+Masaüstü render şeridinde GPU staging hint görünür; tam çözünürlükten sonra `stage_osr_dmabuf` memfd PRIME fd üretir (ADR-022). `LERTIVAINT_OSR_GPU=1` ile wgpu upload (ADR-023); `LERTIVAINT_OSR_GPU_MEMFD=1` ile memfd mmap yolu (ADR-024).

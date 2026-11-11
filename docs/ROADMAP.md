@@ -126,7 +126,11 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] OSR wgpu texture upload spike (ADR-023)
 
-**Kalan:** DMA-BUF external memory import; ölçeklenebilir Arc/Zip backend’leri.
+- [x] OSR GPU upload from PRIME memfd mmap (ADR-024)
+
+- [x] Arc / Zip HTTP paging (`lertiva-integration-store`, ADR-025)
+
+**Kalan:** DRM zero-copy DMA-BUF import; uzak Arc/Zip object store.
 
 ---
 

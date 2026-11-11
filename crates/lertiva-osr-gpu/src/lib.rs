@@ -16,6 +16,21 @@ pub fn enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn external_memfd_enabled() -> bool {
+    lertiva_core::osr_dmabuf::external_memfd_gpu_enabled()
+}
+
+/// Import BGRA from PRIME memfd (mmap) then upload — avoids re-reading shm path.
+pub fn upload_from_memfd_export(
+    export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
+) -> Result<GpuTextureStage, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
+    let mut stage = upload_bgra(width, height, &bgra)?;
+    stage.status = "wgpu_texture_uploaded_from_memfd".into();
+    Ok(stage)
+}
+
 /// Upload BGRA bytes to a transient wgpu texture; proves GPU pipeline readiness.
 pub fn upload_bgra(width: u32, height: u32, bgra: &[u8]) -> Result<GpuTextureStage, String> {
     let expected = u64::from(width) * u64::from(height) * 4;

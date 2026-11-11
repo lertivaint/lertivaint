@@ -14,8 +14,8 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
     let path = url.split('?').next().unwrap_or(url);
     match path {
         "/health" => (200, r#"{"ok":true}"#.into()),
-        "/v1/preview" => zip_preview(query_param(url, "archive")),
-        "/v1/graph" => arc_preview(query_param(url, "route")),
+        "/v1/preview" => zip_preview(url),
+        "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
@@ -32,14 +32,31 @@ fn query_param(url: &str, key: &str) -> Option<String> {
     None
 }
 
-fn zip_preview(archive: Option<String>) -> (u16, String) {
+fn append_paging_query(base: &str, url: &str) -> String {
+    let extra: Vec<String> = ["offset", "limit"]
+        .iter()
+        .filter_map(|k| query_param(url, k).map(|v| format!("{k}={v}")))
+        .collect();
+    if extra.is_empty() {
+        return base.into();
+    }
+    let q = extra.join("&");
+    if base.contains('?') {
+        format!("{base}&{q}")
+    } else {
+        format!("{base}?{q}")
+    }
+}
+
+fn zip_preview(url: &str) -> (u16, String) {
+    let archive = query_param(url, "archive");
     let Some(archive) = archive else {
         return (400, r#"{"error":"missing archive"}"#.into());
     };
     if !guard::safe_query_value(&archive) {
         return (400, r#"{"error":"invalid archive"}"#.into());
     }
-    let raw = format!("lertiva://zip/preview/{archive}");
+    let raw = append_paging_query(&format!("lertiva://zip/preview/{archive}"), url);
     let Ok(parsed) = parse_lertiva_url(&raw) else {
         return (400, r#"{"error":"bad archive"}"#.into());
     };
@@ -49,12 +66,12 @@ fn zip_preview(archive: Option<String>) -> (u16, String) {
     }
 }
 
-fn arc_preview(route: Option<String>) -> (u16, String) {
-    let route = route.unwrap_or_else(|| "graph".into());
+fn arc_preview(url: &str) -> (u16, String) {
+    let route = query_param(url, "route").unwrap_or_else(|| "graph".into());
     if !guard::safe_query_value(&route) {
         return (400, r#"{"error":"invalid route"}"#.into());
     }
-    let raw = format!("lertiva://arc/{route}");
+    let raw = append_paging_query(&format!("lertiva://arc/{route}"), url);
     let Ok(parsed) = parse_lertiva_url(&raw) else {
         return (400, r#"{"error":"bad route"}"#.into());
     };
@@ -107,5 +124,12 @@ mod tests {
     fn rejects_bad_archive_param() {
         let (code, _) = handle("/v1/preview?archive=..%2Fetc", "GET");
         assert_eq!(code, 400);
+    }
+
+    #[test]
+    fn graph_paging_query_propagates() {
+        let (code, body) = handle("/v1/graph?route=graph&offset=0&limit=2", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("\"paging\""));
     }
 }

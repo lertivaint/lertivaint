@@ -8,6 +8,7 @@ description = "Lertiva Zip — lertiva://zip adapter (stub)"
 
 [dependencies]
 lertiva-bridge = { path = "../../crates/lertiva-bridge" }
+lertiva-integration-store = { path = "../../crates/lertiva-integration-store" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 zip = { workspace = true }

@@ -132,6 +132,9 @@ pub struct NavigationResult {
     pub cef_api_hash: Option<i32>,
     pub frame_width: u32,
     pub frame_height: u32,
+    pub osr_pixel_format: String,
+    pub osr_byte_len: u64,
+    pub osr_checksum_hex: String,
 }
 
 fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
@@ -143,6 +146,9 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         cef_api_hash,
         frame_width,
         frame_height,
+        osr_pixel_format,
+        osr_byte_len,
+        osr_checksum_hex,
         ..
     } = payload
     else {
@@ -156,6 +162,9 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         cef_api_hash,
         frame_width,
         frame_height,
+        osr_pixel_format,
+        osr_byte_len,
+        osr_checksum_hex,
     })
 }
 

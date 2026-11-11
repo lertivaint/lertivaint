@@ -2,6 +2,7 @@
 
 mod capability;
 mod cef;
+mod data_root;
 mod host;
 mod integration;
 mod protocol;
@@ -9,6 +10,7 @@ mod transport;
 
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
+pub use data_root::{integration_data_root, resolve_under_root};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,

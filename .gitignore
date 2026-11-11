@@ -63,5 +63,8 @@ vendor/
 third_party/cef/**
 !third_party/cef/README.md
 
+# Generated zip fixtures
+testdata/integrations/demo.zip
+
 # Local tooling
 *.local

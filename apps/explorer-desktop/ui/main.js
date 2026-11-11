@@ -35,7 +35,8 @@ function applyNavigateView(view) {
     const r = view.render;
     const hash =
       r.cef_api_hash != null ? ` · cef_hash=${r.cef_api_hash}` : "";
-    renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · pid#${r.renderer_id}${hash}`;
+    const osr = `OSR ${r.osr_pixel_format} ${r.osr_byte_len}B #${r.osr_checksum_hex.slice(0, 8)}`;
+    renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}`;
     renderStatus.classList.remove("hidden");
   } else {
     renderStatus.classList.add("hidden");

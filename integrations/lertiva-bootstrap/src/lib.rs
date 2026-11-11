@@ -33,5 +33,9 @@ mod tests {
             .dispatch_str("lertiva://page/edit?doc=42")
             .expect("page");
         assert!(page.preview_json.contains("42"));
+        assert!(!page.preview_json.contains("\"stub_fallback\":true"));
+
+        let arc = hub.dispatch_str("lertiva://arc/graph").expect("arc");
+        assert!(arc.preview_json.contains("example.com"));
     }
 }

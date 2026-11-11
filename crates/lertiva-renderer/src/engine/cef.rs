@@ -57,12 +57,16 @@ impl PaintEngine for CefDlopenEngine {
     fn navigate(&self, url: &Url) -> NavigateOutcome {
         CefMessagePump::tick();
         let hash = self.probe_hash();
+        let frame_width = 1280;
+        let frame_height = 720;
+        let url_str = url.to_string();
         NavigateOutcome {
             title: format!("{} [CEF]", url.host),
             paint_backend: format!("cef:{}", self.lib_path.display()),
             cef_api_hash: Some(hash),
-            frame_width: 1280,
-            frame_height: 720,
+            frame_width,
+            frame_height,
+            osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height),
         }
     }
 }

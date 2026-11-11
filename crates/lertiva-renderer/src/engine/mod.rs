@@ -1,6 +1,7 @@
 //! Paint backends: mock (default) and optional CEF dlopen spike.
 
 mod mock;
+mod osr;
 
 #[cfg(feature = "cef-ffi")]
 mod cef;
@@ -15,6 +16,7 @@ pub struct NavigateOutcome {
     pub cef_api_hash: Option<i32>,
     pub frame_width: u32,
     pub frame_height: u32,
+    pub osr: osr::OsrFrameMeta,
 }
 
 pub trait PaintEngine: Send + Sync {

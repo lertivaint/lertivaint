@@ -64,6 +64,10 @@ pub enum IpcPayload {
         /// Mock/CEF paint surface (message-loop tick sonrası).
         frame_width: u32,
         frame_height: u32,
+        /// OSR stub (gerçek BGRA buffer sonraki faz).
+        osr_pixel_format: String,
+        osr_byte_len: u64,
+        osr_checksum_hex: String,
     },
     Shutdown,
 }

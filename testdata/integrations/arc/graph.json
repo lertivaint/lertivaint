@@ -1,0 +1,7 @@
+{
+  "nodes": ["example.com", "lertiva.zip", "lertiva.page"],
+  "edges": [
+    ["example.com", "lertiva.page"],
+    ["lertiva.zip", "lertiva.page"]
+  ]
+}

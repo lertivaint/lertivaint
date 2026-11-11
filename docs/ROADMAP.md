@@ -122,7 +122,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] DMA-BUF hint IPC + Tauri OSR stage UI (ADR-021)
 
-**Kalan:** DRM PRIME fd import + GPU texture; ölçeklenebilir Arc/Zip backend’leri.
+- [x] OSR DRM PRIME memfd staging (`stage_osr_dmabuf`, ADR-022)
+
+**Kalan:** GPU texture import (wgpu); ölçeklenebilir Arc/Zip backend’leri.
 
 ---
 

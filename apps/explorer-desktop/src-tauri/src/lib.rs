@@ -139,6 +139,14 @@ fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
 }
 
 #[tauri::command]
+fn stage_osr_dmabuf(path: String) -> Result<lertiva_core::osr_dmabuf::DmaBufMemfdExport, String> {
+    if !lertiva_core::osr_dmabuf::enabled() {
+        return Err("set LERTIVAINT_OSR_DMABUF=1 to stage DMA-BUF".into());
+    }
+    lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -157,7 +165,8 @@ pub fn run() {
             navigate,
             new_tab,
             tab_titles,
-            read_osr_shm
+            read_osr_shm,
+            stage_osr_dmabuf
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

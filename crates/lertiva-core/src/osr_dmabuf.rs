@@ -1,7 +1,21 @@
-//! DMA-BUF / GPU texture handle spike — metadata only until DRM PRIME import lands.
+//! DMA-BUF / GPU texture handle spike — memfd PRIME staging on Linux.
+
+use std::io;
 
 /// DRM fourcc `ABGR8888` (little-endian), matches BGRA byte order in LVOS.
 pub const DRM_FORMAT_ABGR8888: u32 = u32::from_le_bytes(*b"AR24");
+
+#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct DmaBufMemfdExport {
+    pub width: u32,
+    pub height: u32,
+    pub drm_fourcc: u32,
+    pub stride: u32,
+    pub memfd: i32,
+    pub byte_len: u64,
+    /// Dev spike: memfd holds LVOS bytes until GPU importer lands.
+    pub import_status: String,
+}
 
 pub fn enabled() -> bool {
     std::env::var("LERTIVAINT_OSR_DMABUF")
@@ -9,7 +23,7 @@ pub fn enabled() -> bool {
         .unwrap_or(false)
 }
 
-/// Hint string for logs / future IPC when `LERTIVAINT_OSR_DMABUF=1`.
+/// Hint string for logs / IPC when `LERTIVAINT_OSR_DMABUF=1`.
 pub fn handle_hint(width: u32, height: u32) -> String {
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending",
@@ -17,12 +31,99 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     )
 }
 
+/// Read LVOS shm and duplicate into a sealed memfd for PRIME-style import (Linux).
+pub fn export_from_shm_path(path: &str) -> io::Result<DmaBufMemfdExport> {
+    let (width, height, bgra) = crate::osr_shm::read_bgra(path)?;
+    export_bgra_memfd(width, height, &bgra)
+}
+
+pub fn export_bgra_memfd(width: u32, height: u32, bgra: &[u8]) -> io::Result<DmaBufMemfdExport> {
+    let stride = width
+        .checked_mul(4)
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "stride overflow"))?;
+    #[cfg(target_os = "linux")]
+    {
+        linux::export_bgra_memfd(width, height, stride, bgra)
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (width, height, stride, bgra);
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "DMA-BUF memfd export is Linux-only",
+        ))
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod linux {
+    use super::{DmaBufMemfdExport, DRM_FORMAT_ABGR8888};
+    use crate::osr_shm;
+    use std::ffi::CString;
+    use std::io::Write;
+    use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd};
+
+    pub fn export_bgra_memfd(
+        width: u32,
+        height: u32,
+        stride: u32,
+        bgra: &[u8],
+    ) -> std::io::Result<DmaBufMemfdExport> {
+        let payload = osr_shm::pack_lvos(width, height, bgra)?;
+        let name = CString::new("lertivaint-osr-dmabuf")
+            .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidInput, e.to_string()))?;
+        let raw = unsafe {
+            libc::memfd_create(name.as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING)
+        };
+        if raw < 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let mut file = unsafe { std::fs::File::from_raw_fd(raw) };
+        file.set_len(payload.len() as u64)?;
+        file.write_all(&payload)?;
+        let _ = unsafe { libc::fcntl(file.as_raw_fd(), libc::F_ADD_SEALS, libc::F_SEAL_WRITE) };
+        let memfd = file.into_raw_fd();
+        Ok(DmaBufMemfdExport {
+            width,
+            height,
+            drm_fourcc: DRM_FORMAT_ABGR8888,
+            stride,
+            memfd,
+            byte_len: payload.len() as u64,
+            import_status: "memfd_prime_ready".into(),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::osr_shm;
+    use crate::test_util::ENV_LOCK;
+    use std::env;
 
     #[test]
     fn drm_fourcc_matches_abgr() {
         assert_eq!(DRM_FORMAT_ABGR8888, 0x34325241); // 'AR24'
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn export_memfd_from_shm_roundtrip() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let tmp = env::temp_dir().join(format!("lertivaint-dmabuf-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
+        env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.to_string_lossy().to_string());
+        let bgra = vec![1u8, 2, 3, 255, 4, 5, 6, 255];
+        let path = osr_shm::write_bgra(7, 2, 1, &bgra).expect("write");
+        let export = export_from_shm_path(&path).expect("export");
+        assert_eq!(export.import_status, "memfd_prime_ready");
+        assert_eq!((export.width, export.height), (2, 1));
+        assert!(export.memfd >= 0);
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        let _ = std::fs::remove_dir_all(tmp);
     }
 }

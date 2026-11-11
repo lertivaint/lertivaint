@@ -168,6 +168,14 @@ async function applyNavigateView(view) {
       osrCanvas.classList.remove("hidden");
       frame.classList.add("hidden");
       paintedOsr = true;
+      if (r.osr_dma_buf_hint) {
+        try {
+          const prime = await invoke("stage_osr_dmabuf", { path: r.osr_full_shm_path });
+          r.osr_dma_buf_prime = prime;
+        } catch (err) {
+          console.warn("stage_osr_dmabuf failed", err);
+        }
+      }
     } catch (err) {
       console.warn("read_osr_shm failed", err);
     }
@@ -205,11 +213,18 @@ async function applyNavigateView(view) {
     const hash =
       r.cef_api_hash != null ? ` · cef_hash=${r.cef_api_hash}` : "";
     const osr = `OSR ${r.osr_pixel_format} ${r.osr_byte_len}B #${r.osr_checksum_hex.slice(0, 8)}`;
-    const dmabuf = r.osr_dma_buf_hint ? ` · DMABUF ${r.osr_dma_buf_hint}` : "";
+    let dmabuf = r.osr_dma_buf_hint ? ` · DMABUF ${r.osr_dma_buf_hint}` : "";
+    if (r.osr_dma_buf_prime) {
+      const p = r.osr_dma_buf_prime;
+      dmabuf += ` · PRIME fd=${p.memfd} ${p.import_status} stride=${p.stride}`;
+    }
     renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}${dmabuf}`;
     renderStatus.classList.remove("hidden");
     if (r.osr_dma_buf_hint && paintedOsr) {
-      osrCaption.textContent += ` · GPU staging: ${r.osr_dma_buf_hint}`;
+      const prime = r.osr_dma_buf_prime
+        ? ` · PRIME memfd=${r.osr_dma_buf_prime.memfd}`
+        : ` · GPU staging: ${r.osr_dma_buf_hint}`;
+      osrCaption.textContent += prime;
     }
   } else {
     renderStatus.classList.add("hidden");

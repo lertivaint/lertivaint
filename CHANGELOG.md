@@ -9,6 +9,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - Fluent `tr`/`en` chrome locales, `LERTIVAINT_LOCALE`, WCAG skip link + focus chrome (ADR-031).
 - Split export manifest + dry-run plan (ADR-032, `split-manifest.json`).
 - Win/mac unsigned desktop release jobs + signing doc stub (ADR-033).
+- Tauri updater plugin, `updater.json` release asset, opt-in `LERTIVAINT_UPDATER` (ADR-034).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

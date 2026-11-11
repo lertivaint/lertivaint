@@ -1,0 +1,70 @@
+//! Production renderer subprocess environment (`LERTIVAINT_PRODUCTION_RENDERER`).
+
+use std::process::Command;
+
+const PASSTHROUGH: &[&str] = &[
+    "LERTIVAINT_CEF_ROOT",
+    "LERTIVAINT_CEF_SHIM_PATH",
+    "LERTIVAINT_CEF_SUBPROCESS_PATH",
+    "LD_LIBRARY_PATH",
+    "LERTIVAINT_OSR_PREVIEW_WIDTH",
+    "LERTIVAINT_OSR_PREVIEW_HEIGHT",
+    "LERTIVAINT_OSR_FD",
+    "LERTIVAINT_OSR_DMABUF",
+];
+
+pub fn production_renderer_enabled() -> bool {
+    std::env::var("LERTIVAINT_PRODUCTION_RENDERER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn resolve_production_paint_backend() -> String {
+    if let Ok(v) = std::env::var("LERTIVAINT_PRODUCTION_PAINT_BACKEND") {
+        return v;
+    }
+    if std::env::var("LERTIVAINT_CEF_SHIM_PATH").is_ok() {
+        return "cef-embed".into();
+    }
+    if std::env::var("LERTIVAINT_CEF_ROOT").is_ok() {
+        return "cef".into();
+    }
+    "mock".into()
+}
+
+/// Apply production paint + OSR defaults to an explorer-renderer child.
+pub fn apply_production_renderer_env(cmd: &mut Command) {
+    if !production_renderer_enabled() {
+        return;
+    }
+    for key in PASSTHROUGH {
+        if let Ok(v) = std::env::var(key) {
+            cmd.env(key, v);
+        }
+    }
+    let paint = resolve_production_paint_backend();
+    cmd.env("LERTIVAINT_PAINT_BACKEND", &paint);
+    if std::env::var("LERTIVAINT_OSR_SHM").is_err() {
+        cmd.env("LERTIVAINT_OSR_SHM", "1");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn production_selects_cef_embed_when_shim_set() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
+        std::env::set_var("LERTIVAINT_CEF_SHIM_PATH", "/tmp/liblertiva_cef_osr.so");
+        std::env::remove_var("LERTIVAINT_PRODUCTION_PAINT_BACKEND");
+        std::env::remove_var("LERTIVAINT_CEF_ROOT");
+        assert_eq!(resolve_production_paint_backend(), "cef-embed");
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+        std::env::remove_var("LERTIVAINT_CEF_SHIM_PATH");
+    }
+}

@@ -1,0 +1,39 @@
+# CEF + OSR üretim yolu (Faz 6)
+
+Kabuk (`explorer-desktop`) subprocess renderer’a üretim ortamını `RendererHost` üzerinden iletir.
+
+## Aktifleştirme
+
+```bash
+export LERTIVAINT_PRODUCTION_RENDERER=1
+export LERTIVAINT_CEF_ROOT=third_party/cef
+export LERTIVAINT_CEF_SHIM_PATH=target/cef-shim/build/liblertiva_cef_osr.so
+export LERTIVAINT_CEF_SUBPROCESS_PATH=target/cef-shim/build/cef_subprocess_helper
+export LD_LIBRARY_PATH=third_party/cef/Release:$LD_LIBRARY_PATH
+
+# Masaüstü texture pipeline (opsiyonel)
+export LERTIVAINT_OSR_GPU=1
+export LERTIVAINT_OSR_DMABUF=1
+```
+
+## Paint backend seçimi
+
+| Koşul | `LERTIVAINT_PAINT_BACKEND` (child) |
+|-------|-------------------------------------|
+| `LERTIVAINT_PRODUCTION_PAINT_BACKEND` set | aynen |
+| `LERTIVAINT_CEF_SHIM_PATH` set | `cef-embed` |
+| yalnız `LERTIVAINT_CEF_ROOT` | `cef` |
+| aksi | `mock` |
+
+Üretim modu ayrıca child’ta `LERTIVAINT_OSR_SHM=1` varsayılan (üstünde override edilebilir).
+
+## Texture zinciri (desktop)
+
+1. Renderer: `bgra8_cef_onpaint` → tam çözünürlük SHM (`read_osr_shm`)
+2. Desktop: `stage_osr_dmabuf` / `stage_osr_gpu_texture` (mevcut Tauri komutları)
+3. CEF binary yoksa mock backend — CI değişmez
+
+## Referans
+
+- [CEF_BUILD.md](CEF_BUILD.md)
+- [ADR-045](adr/045-cef-production-renderer-env.md)

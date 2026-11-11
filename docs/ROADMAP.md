@@ -180,7 +180,7 @@ Sonraki: **Faz 6** — üretim split uygulaması + CEF/OSR üretim sertliği.
 
 - [x] Split plan artefakt CI (`split-dry-run.yml`, ADR-042)
 - [x] Split filter rehearsal + secret-gated push workflow (ADR-043/044)
-- [ ] Gerçek CEF embed + OSR texture üretim yolu (Faz 2.5 kalan)
+- [x] CEF embed üretim env + OSR SHM→GPU zinciri dokümantasyonu (ADR-045)
 - [ ] dma-buf fd zero-copy + S3-compat object store (Faz 4 kalan)
 
 ---

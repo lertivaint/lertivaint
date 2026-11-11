@@ -225,6 +225,7 @@ fn spawn_renderer(
             sock.to_string_lossy().into_owned(),
         );
     }
+    crate::renderer_env::apply_production_renderer_env(&mut cmd);
     let mut child = cmd.spawn().map_err(|_| BridgeError::SpawnFailed)?;
     let stdin = child.stdin.take().ok_or(BridgeError::SpawnFailed)?;
     let stdout = child.stdout.take().ok_or(BridgeError::SpawnFailed)?;

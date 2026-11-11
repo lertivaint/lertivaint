@@ -38,6 +38,8 @@ LD_LIBRARY_PATH=third_party/cef/Release \
 
 IPC `navigate` yanıtında `paint_backend=cef-embed:…`, `osr_pixel_format=bgra8_cef_onpaint`.
 
+Üretim ortamı: [CEF_PRODUCTION.md](CEF_PRODUCTION.md).
+
 ## Kod
 
 - `native/cef_osr_shim/` — CEF C API, `lertiva_cef_osr_navigate` + `on_paint`

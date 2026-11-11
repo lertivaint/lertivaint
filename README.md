@@ -30,7 +30,7 @@ Gereksinim: **Node.js 20+**, **Rust 1.83+** ([rust-toolchain.toml](rust-toolchai
 | `packages/` | Legacy placeholder |
 | `integrations/` | Lertiva adaptörleri |
 | `branding/` | Logo ve ikon |
-| `docs/` | [Strateji](docs/STRATEGY.md), [Faz planı](docs/ROADMAP.md), ADR, threat models |
+| `docs/` | [Strateji](docs/STRATEGY.md), [Faz planı](docs/ROADMAP.md), ADR, [güvenlik bildirimi](docs/BUG_BOUNTY.md), [sürüm kanalı](docs/RELEASE_CHANNEL.md) |
 | `.cursor/rules/` | Cursor ajan kuralları |
 
 ## Cursor

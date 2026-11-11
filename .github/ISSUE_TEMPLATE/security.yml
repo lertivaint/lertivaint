@@ -1,0 +1,20 @@
+name: Security (do not use for vulnerabilities)
+description: Bilinen açık için public issue açmayın — özel bildirim kullanın.
+title: "[security] "
+labels: ["security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Güvenlik açığı bildirimi için bu şablonu kullanmayın.**
+
+        GitHub **Report a vulnerability** (Security → Advisories) veya [SECURITY.md](../../SECURITY.md).
+
+        Genel güvenlik *süreç* önerileri için aşağıyı doldurun.
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Öneri
+      description: Politika, bounty kapsamı, süreç iyileştirmesi
+    validations:
+      required: true

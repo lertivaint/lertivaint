@@ -1,0 +1,24 @@
+# Changelog
+
+Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
+
+### Security
+
+- Entegrasyon HTTP Bearer (ADR-017), production server token zorunluluğu.
+
+## [0.0.1] - 2026-11-11
+
+### Added
+
+- Rust workspace: core, policy, net, bridge, renderer, desktop shell.
+- Lertiva Zip / Arc / Page adaptörleri ve HTTP servis stub’ları.
+- OSR pipeline: shm, memfd, wgpu texture spike (Linux).
+
+[Unreleased]: https://github.com/lertivaint/lertivaint/compare/v0.0.1...main
+[0.0.1]: https://github.com/lertivaint/lertivaint/releases/tag/v0.0.1

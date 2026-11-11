@@ -26,14 +26,28 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             let site = SiteKey::from_host(&parsed.host);
             let renderer_id = site.0.len() as u32 % 10_000 + 1;
             let paint = navigate_with_global(&parsed);
+            let mut osr_full_fd_sent = false;
             let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
-                lertiva_core::osr_shm::write_bgra(
-                    *tab_id,
-                    paint.frame_width,
-                    paint.frame_height,
-                    bgra,
-                )
-                .ok()
+                if lertiva_core::osr_fd::enabled() {
+                    osr_full_fd_sent = lertiva_core::osr_fd::send_frame(
+                        *tab_id,
+                        paint.frame_width,
+                        paint.frame_height,
+                        bgra,
+                    )
+                    .is_ok();
+                }
+                if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
+                    None
+                } else {
+                    lertiva_core::osr_shm::write_bgra(
+                        *tab_id,
+                        paint.frame_width,
+                        paint.frame_height,
+                        bgra,
+                    )
+                    .ok()
+                }
             } else {
                 None
             };
@@ -56,6 +70,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_preview_height: paint.osr.preview_height,
                     osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
                     osr_full_shm_path,
+                    osr_full_fd_sent,
                 },
             });
         }

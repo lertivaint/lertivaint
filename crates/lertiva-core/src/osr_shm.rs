@@ -6,6 +6,63 @@ use std::path::{Path, PathBuf};
 
 const MAGIC: &[u8; 4] = b"LVOS";
 const VERSION: u8 = 1;
+const HEADER_LEN: usize = 13;
+
+/// LVOS header + BGRA bytes (shm, memfd spike).
+pub fn pack_lvos(width: u32, height: u32, bgra: &[u8]) -> std::io::Result<Vec<u8>> {
+    let expected = u64::from(width) * u64::from(height) * 4;
+    if u64::try_from(bgra.len()).unwrap_or(0) != expected {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "bgra length mismatch",
+        ));
+    }
+    if expected > max_bytes() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "frame exceeds LERTIVAINT_OSR_SHM_MAX_BYTES",
+        ));
+    }
+    let mut out = Vec::with_capacity(HEADER_LEN + bgra.len());
+    out.extend_from_slice(MAGIC);
+    out.push(VERSION);
+    out.extend_from_slice(&width.to_le_bytes());
+    out.extend_from_slice(&height.to_le_bytes());
+    out.extend_from_slice(bgra);
+    Ok(out)
+}
+
+pub fn unpack_lvos(data: &[u8]) -> std::io::Result<(u32, u32, Vec<u8>)> {
+    if data.len() < HEADER_LEN {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "truncated shm header",
+        ));
+    }
+    if &data[0..4] != MAGIC {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "bad magic",
+        ));
+    }
+    if data[4] != VERSION {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "unsupported version",
+        ));
+    }
+    let width = u32::from_le_bytes(data[5..9].try_into().unwrap());
+    let height = u32::from_le_bytes(data[9..13].try_into().unwrap());
+    let expected =
+        HEADER_LEN + usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
+    if data.len() != expected {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "size mismatch",
+        ));
+    }
+    Ok((width, height, data[HEADER_LEN..].to_vec()))
+}
 
 pub fn enabled() -> bool {
     std::env::var("LERTIVAINT_OSR_SHM")
@@ -28,27 +85,11 @@ fn max_bytes() -> u64 {
 
 /// Write BGRA frame; returns absolute path.
 pub fn write_bgra(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> std::io::Result<String> {
-    let expected = u64::from(width) * u64::from(height) * 4;
-    if u64::try_from(bgra.len()).unwrap_or(0) != expected {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "bgra length mismatch",
-        ));
-    }
-    if expected > max_bytes() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "frame exceeds LERTIVAINT_OSR_SHM_MAX_BYTES",
-        ));
-    }
+    let packed = pack_lvos(width, height, bgra)?;
     fs::create_dir_all(shm_dir())?;
     let path = shm_dir().join(format!("lertivaint-osr-{tab_id}.bgra"));
     let mut file = File::create(&path)?;
-    file.write_all(MAGIC)?;
-    file.write_all(&[VERSION])?;
-    file.write_all(&width.to_le_bytes())?;
-    file.write_all(&height.to_le_bytes())?;
-    file.write_all(bgra)?;
+    file.write_all(&packed)?;
     file.flush()?;
     Ok(path.display().to_string())
 }
@@ -58,35 +99,7 @@ pub fn read_bgra(path: &str) -> std::io::Result<(u32, u32, Vec<u8>)> {
     let path = Path::new(path);
     validate_shm_path(path)?;
     let data = fs::read(path)?;
-    if data.len() < 13 {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "truncated shm header",
-        ));
-    }
-    if &data[0..4] != MAGIC {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "bad magic",
-        ));
-    }
-    if data[4] != VERSION {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "unsupported version",
-        ));
-    }
-    let width = u32::from_le_bytes(data[5..9].try_into().unwrap());
-    let height = u32::from_le_bytes(data[9..13].try_into().unwrap());
-    let expected =
-        13 + usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
-    if data.len() != expected {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "size mismatch",
-        ));
-    }
-    Ok((width, height, data[13..].to_vec()))
+    unpack_lvos(&data)
 }
 
 pub fn validate_shm_path(path: &Path) -> std::io::Result<()> {

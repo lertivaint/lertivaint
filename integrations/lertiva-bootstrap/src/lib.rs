@@ -37,5 +37,7 @@ mod tests {
 
         let arc = hub.dispatch_str("lertiva://arc/graph").expect("arc");
         assert!(arc.preview_json.contains("example.com"));
+        assert!(arc.preview_json.contains("lertiva-arc"));
+        assert!(arc.preview_json.contains("releases.7z"));
     }
 }

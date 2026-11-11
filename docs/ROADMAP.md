@@ -87,7 +87,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 | Ürün | Teslim | Klasör |
 |------|--------|--------|
 | Lertiva Zip | `lertiva://zip/preview/...` | `integrations/lertiva-zip/` |
-| Lertica Arc | `lertiva://arc/...` | `integrations/lertica-arc/` |
+| Lertica Arc | `lertiva://arc/...` (7z/RAR/zip graf) | `integrations/lertica-arc/` · `docs/products/LERTIVA_ARC.md` |
 | Lertiva Page | `lertiva://page/...` | `integrations/lertiva-page/` |
 
 - [x] `lertiva-bridge`: `IntegrationHub`, `lertiva://` parse (ADR-006)

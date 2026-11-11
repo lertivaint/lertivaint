@@ -9,7 +9,98 @@ const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
 const integrationPanel = document.getElementById("integration-panel");
+const integrationTitle = document.getElementById("integration-title");
+const integrationArc = document.getElementById("integration-arc");
+const arcProductLink = document.getElementById("arc-product-link");
+const arcFormats = document.getElementById("arc-formats");
+const arcGraph = document.getElementById("arc-graph");
+const arcArchives = document.getElementById("arc-archives");
 const integrationJson = document.getElementById("integration-json");
+const integrationJsonWrap = document.getElementById("integration-json-wrap");
+
+function renderArcGraph(preview, onOpen) {
+  const nodes = preview.labels ?? [];
+  const edges = preview.edges_detail ?? [];
+  const cx = 210;
+  const cy = 130;
+  const r = Math.min(100, 40 + nodes.length * 8);
+  arcGraph.replaceChildren();
+  const ns = "http://www.w3.org/2000/svg";
+
+  for (const [a, b] of edges) {
+    const i = nodes.indexOf(a);
+    const j = nodes.indexOf(b);
+    if (i < 0 || j < 0) continue;
+    const a1 = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    const a2 = (j / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    const line = document.createElementNS(ns, "line");
+    line.setAttribute("x1", String(cx + Math.cos(a1) * r));
+    line.setAttribute("y1", String(cy + Math.sin(a1) * r));
+    line.setAttribute("x2", String(cx + Math.cos(a2) * r));
+    line.setAttribute("y2", String(cy + Math.sin(a2) * r));
+    line.setAttribute("class", "arc-edge");
+    arcGraph.appendChild(line);
+  }
+
+  nodes.forEach((label, i) => {
+    const angle = (i / nodes.length) * Math.PI * 2 - Math.PI / 2;
+    const x = cx + Math.cos(angle) * r;
+    const y = cy + Math.sin(angle) * r;
+    const circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", String(x));
+    circle.setAttribute("cy", String(y));
+    circle.setAttribute("r", "14");
+    circle.setAttribute("class", preview.archive_links?.some((l) => l.label === label) ? "arc-node archive" : "arc-node");
+    circle.addEventListener("click", () => {
+      const link = preview.archive_links?.find((l) => l.label === label);
+      if (link?.open_url) onOpen(link.open_url);
+    });
+    arcGraph.appendChild(circle);
+    const text = document.createElementNS(ns, "text");
+    text.setAttribute("x", String(x));
+    text.setAttribute("y", String(y + 28));
+    text.setAttribute("class", "arc-label");
+    text.textContent = label.length > 14 ? `${label.slice(0, 12)}…` : label;
+    arcGraph.appendChild(text);
+  });
+}
+
+function showLertivaIntegration(view) {
+  integrationPanel.classList.remove("hidden");
+  renderStatus.classList.add("hidden");
+  let preview = {};
+  try {
+    preview = JSON.parse(view.preview_json ?? "{}");
+  } catch {
+    preview = {};
+  }
+  const pretty = JSON.stringify(preview, null, 2);
+  integrationJson.textContent = pretty;
+
+  if (view.lertiva_product === "lertiva-arc") {
+    integrationTitle.textContent = "Lertiva Arc";
+    integrationArc.classList.remove("hidden");
+    integrationJsonWrap.classList.add("arc-json-collapsed");
+    const product = preview.product ?? {};
+    if (product.product_url) arcProductLink.href = product.product_url;
+    arcFormats.textContent = (product.archive_formats ?? ["7z", "rar", "zip"]).join(" · ");
+    renderArcGraph(preview, (url) => navigate(url));
+    arcArchives.replaceChildren();
+    for (const link of preview.archive_links ?? []) {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = `${link.label} (${link.format})`;
+      btn.addEventListener("click", () => link.open_url && navigate(link.open_url));
+      li.appendChild(btn);
+      arcArchives.appendChild(li);
+    }
+  } else {
+    integrationTitle.textContent = "Entegrasyon";
+    integrationArc.classList.add("hidden");
+    integrationJsonWrap.classList.remove("arc-json-collapsed");
+  }
+}
 
 function layoutOsrStage(render) {
   const maxW = 960;
@@ -52,14 +143,7 @@ async function applyNavigateView(view) {
     frame.classList.add("hidden");
     osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
-    integrationPanel.classList.remove("hidden");
-    renderStatus.classList.add("hidden");
-    try {
-      const pretty = JSON.stringify(JSON.parse(view.preview_json ?? "{}"), null, 2);
-      integrationJson.textContent = pretty;
-    } catch {
-      integrationJson.textContent = view.preview_json ?? "";
-    }
+    showLertivaIntegration(view);
     return;
   }
 

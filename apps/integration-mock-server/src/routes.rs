@@ -82,4 +82,11 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("doc 42") || body.contains("\"doc_id\":\"42\""));
     }
+
+    #[test]
+    fn arc_graph_product() {
+        let (code, body) = handle("/v1/graph?route=graph", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("lertiva-arc"));
+    }
 }

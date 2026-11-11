@@ -150,6 +150,87 @@ body {
   color: var(--accent);
 }
 
+.integration-arc.hidden {
+  display: none;
+}
+
+.arc-blurb {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.arc-blurb a {
+  color: var(--accent);
+}
+
+.arc-formats {
+  font-size: 0.8rem;
+  color: #a5b4fc;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.arc-graph {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto 16px;
+  display: block;
+  background: #0f1117;
+  border: 1px solid #2a2f3f;
+  border-radius: 8px;
+}
+
+.arc-graph .arc-edge {
+  stroke: #4b5563;
+  stroke-width: 1.5;
+}
+
+.arc-graph .arc-node {
+  fill: #6366f1;
+  cursor: pointer;
+}
+
+.arc-graph .arc-node.archive {
+  fill: #22d3ee;
+}
+
+.arc-graph .arc-label {
+  fill: #94a3b8;
+  font-size: 9px;
+  text-anchor: middle;
+}
+
+.arc-archives {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arc-archives button {
+  background: #252a3a;
+  border: 1px solid #3b4258;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.arc-archives button:hover {
+  border-color: var(--accent);
+}
+
+.integration-json-wrap.arc-json-collapsed summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 #integration-json {
   margin: 0;
   padding: 12px;

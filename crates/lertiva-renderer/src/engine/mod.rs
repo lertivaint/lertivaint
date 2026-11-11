@@ -21,6 +21,8 @@ pub struct NavigateOutcome {
     pub frame_width: u32,
     pub frame_height: u32,
     pub osr: osr::OsrFrameMeta,
+    /// Full-resolution BGRA when SHM export is enabled.
+    pub osr_full_bgra: Option<Vec<u8>>,
 }
 
 pub trait PaintEngine: Send + Sync {

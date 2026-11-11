@@ -28,6 +28,7 @@ pub struct TabRenderMeta {
     pub osr_preview_width: u32,
     pub osr_preview_height: u32,
     pub osr_preview_bgra_base64: String,
+    pub osr_full_shm_path: Option<String>,
 }
 
 impl TabRenderMeta {
@@ -44,6 +45,7 @@ impl TabRenderMeta {
             osr_preview_width: n.osr_preview_width,
             osr_preview_height: n.osr_preview_height,
             osr_preview_bgra_base64: n.osr_preview_bgra_base64.clone(),
+            osr_full_shm_path: n.osr_full_shm_path.clone(),
         }
     }
 }

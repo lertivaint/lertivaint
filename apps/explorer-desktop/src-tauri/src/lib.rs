@@ -23,6 +23,15 @@ struct RenderView {
     osr_preview_width: u32,
     osr_preview_height: u32,
     osr_preview_bgra_base64: String,
+    osr_full_shm_path: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrShmFrame {
+    width: u32,
+    height: u32,
+    bgra: Vec<u8>,
 }
 
 #[derive(Serialize)]
@@ -57,6 +66,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 osr_preview_width: m.osr_preview_width,
                 osr_preview_height: m.osr_preview_height,
                 osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
+                osr_full_shm_path: m.osr_full_shm_path.clone(),
             }),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
@@ -105,6 +115,17 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
 }
 
 #[tauri::command]
+fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    Ok(OsrShmFrame {
+        width,
+        height,
+        bgra,
+    })
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -119,7 +140,12 @@ pub fn run() {
             )),
             renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
         })
-        .invoke_handler(tauri::generate_handler![navigate, new_tab, tab_titles])
+        .invoke_handler(tauri::generate_handler![
+            navigate,
+            new_tab,
+            tab_titles,
+            read_osr_shm
+        ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");
 }

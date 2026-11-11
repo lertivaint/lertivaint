@@ -20,3 +20,12 @@ export LERTIVAINT_OSR_PREVIEW_HEIGHT=240
 ```
 
 Tauri başlığında mantıksal çerçeve boyutu ayrı gösterilir (`frame_width` × `frame_height`).
+
+## Tam çözünürlük (shm)
+
+```bash
+export LERTIVAINT_OSR_SHM=1
+# opsiyonel: LERTIVAINT_OSR_SHM_DIR=/dev/shm
+```
+
+Renderer + masaüstü aynı host’ta çalışmalıdır (ADR-015).

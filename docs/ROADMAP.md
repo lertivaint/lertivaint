@@ -108,7 +108,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] CEF `cef_subprocess_helper` + explorer-renderer early exit (ADR-014)
 
-**Kalan:** Paylaşımlı bellek / tam çözünürlük texture, üretim servis sertleştirmesi.
+- [x] OSR POSIX shm tam çözünürlük (ADR-015)
+
+**Kalan:** Cross-process fd/texture handle, üretim servis sertleştirmesi.
 
 ---
 

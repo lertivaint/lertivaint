@@ -3,6 +3,7 @@
 use std::fmt;
 
 pub mod ipc_codec;
+pub mod osr_shm;
 pub mod perf_budget;
 pub mod process_model;
 
@@ -71,6 +72,8 @@ pub enum IpcPayload {
         osr_preview_width: u32,
         osr_preview_height: u32,
         osr_preview_bgra_base64: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        osr_full_shm_path: Option<String>,
     },
     Shutdown,
 }

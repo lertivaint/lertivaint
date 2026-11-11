@@ -1,0 +1,76 @@
+use std::fmt;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Url {
+    pub scheme: Scheme,
+    pub host: String,
+    pub path: String,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Scheme {
+    Http,
+    Https,
+}
+
+impl fmt::Display for Url {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let s = match self.scheme {
+            Scheme::Http => "http",
+            Scheme::Https => "https",
+        };
+        write!(f, "{s}://{}{}", self.host, self.path)
+    }
+}
+
+/// Parses a minimal subset for tests; full WHATWG parser later.
+pub fn parse_url(input: &str) -> Result<Url, ParseError> {
+    let rest = input
+        .strip_prefix("https://")
+        .map(|r| (Scheme::Https, r))
+        .or_else(|| input.strip_prefix("http://").map(|r| (Scheme::Http, r)))
+        .ok_or(ParseError::MissingScheme)?;
+
+    let (host, path) = match rest.1.split_once('/') {
+        Some((h, p)) => (h.to_string(), format!("/{p}")),
+        None => (rest.1.to_string(), "/".into()),
+    };
+
+    if host.is_empty() {
+        return Err(ParseError::EmptyHost);
+    }
+
+    Ok(Url {
+        scheme: rest.0,
+        host,
+        path,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_https_root() {
+        let u = parse_url("https://example.com/").unwrap();
+        assert_eq!(u.host, "example.com");
+        assert_eq!(u.scheme, Scheme::Https);
+    }
+
+    #[test]
+    fn rejects_missing_scheme() {
+        assert_eq!(
+            parse_url("example.com").unwrap_err(),
+            ParseError::MissingScheme
+        );
+    }
+}
+
+#[derive(Debug, Eq, PartialEq, thiserror::Error)]
+pub enum ParseError {
+    #[error("URL must start with http:// or https://")]
+    MissingScheme,
+    #[error("host is empty")]
+    EmptyHost,
+}

@@ -28,11 +28,15 @@ Strateji: [STRATEGY.md](STRATEGY.md) · ADR: [adr/001-tech-stack.md](adr/001-tec
 
 ### 1.3 — Ağ arayüzü
 
-- [ ] `lertiva-net`: `HttpRequest` trait, mock client
-- [ ] DNS resolve trait (mock)
-- [ ] Entegrasyon testi: policy + net birlikte
+- [x] `lertiva-net`: `HttpRequest` + `HttpClient` trait, `MockHttpClient`
+- [x] `DnsResolver` trait, `MockDnsResolver`
+- [x] Entegrasyon: `crates/lertiva-net/tests/policy_integration.rs`
 
 **Çıkış kriteri:** `cargo test --workspace`, `clippy -D warnings`, dokümantasyon güncel.
+
+### Faz 1 tamamlandı (çekirdek sözleşmeler)
+
+Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 ---
 

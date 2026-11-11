@@ -1,0 +1,49 @@
+//! Paint backends: mock (default) and optional CEF dlopen spike.
+
+mod mock;
+
+#[cfg(feature = "cef-ffi")]
+mod cef;
+
+use lertiva_net::Url;
+use std::sync::OnceLock;
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct NavigateOutcome {
+    pub title: String,
+    pub paint_backend: String,
+    pub cef_api_hash: Option<i32>,
+}
+
+pub trait PaintEngine: Send + Sync {
+    fn name(&self) -> &'static str;
+    fn navigate(&self, url: &Url) -> NavigateOutcome;
+}
+
+static ENGINE: OnceLock<Box<dyn PaintEngine>> = OnceLock::new();
+
+/// Select backend from env once per process (`LERTIVAINT_PAINT_BACKEND=mock|cef`).
+pub fn global_engine() -> &'static dyn PaintEngine {
+    ENGINE.get_or_init(resolve_engine).as_ref()
+}
+
+fn resolve_engine() -> Box<dyn PaintEngine> {
+    let want_cef = std::env::var("LERTIVAINT_PAINT_BACKEND")
+        .map(|v| v.eq_ignore_ascii_case("cef"))
+        .unwrap_or(false);
+    if want_cef {
+        #[cfg(feature = "cef-ffi")]
+        {
+            if let Ok(engine) = cef::CefDlopenEngine::try_new() {
+                return Box::new(engine);
+            }
+        }
+        Box::new(mock::MockEngine::unavailable_cef())
+    } else {
+        Box::new(mock::MockEngine::default())
+    }
+}
+
+pub fn navigate_with_global(url: &Url) -> NavigateOutcome {
+    global_engine().navigate(url)
+}

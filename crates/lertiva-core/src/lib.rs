@@ -56,6 +56,11 @@ pub enum IpcPayload {
         url: String,
         title: String,
         renderer_id: u32,
+        /// e.g. `mock`, `cef-dlopen`, `mock-unavailable-cef`
+        paint_backend: String,
+        /// Set when CEF `cef_api_hash` probe succeeds.
+        #[serde(default)]
+        cef_api_hash: Option<i32>,
     },
     Shutdown,
 }

@@ -61,7 +61,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] `third_party/cef/` slot, `scripts/verify-cef.mjs`, ADR-005
 - [x] Site başına subprocess (supervisor ile)
 
-**Kalan:** CEF FFI + gerçek paint, Tauri → `RendererHost` kablo (Faz 3/4).
+- [x] CEF FFI spike (`cef-ffi` feature, `cef_api_hash` dlopen) — bkz. ADR-007, `docs/CEF_BUILD.md`
+
+**Kalan:** Tam CEF embed + paint, Tauri → `RendererHost` kablo.
 
 ---
 
@@ -89,7 +91,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] `lertiva-shell`: `TabKind::Lertiva`, omnibox dispatch
 - [x] `integrations/lertiva-bootstrap` — tüm handler’lar
 
-**Kalan:** Gerçek Zip/Arc/Page backend, Tauri UI önizleme paneli, CEF FFI (sonra).
+**Kalan:** Gerçek Zip/Arc/Page backend, Tauri UI önizleme paneli.
 
 ---
 

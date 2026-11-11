@@ -114,6 +114,7 @@ impl RendererHost {
                         url,
                         title,
                         renderer_id,
+                        ..
                     } = env.payload
                     {
                         if got == tab_id {

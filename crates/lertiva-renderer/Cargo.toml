@@ -6,6 +6,11 @@ license.workspace = true
 repository.workspace = true
 description = "Renderer-side IPC loop (CEF embed plugs in here)"
 
+[features]
+default = []
+cef-ffi = ["dep:libloading"]
+
 [dependencies]
 lertiva-core = { path = "../lertiva-core" }
 lertiva-net = { path = "../lertiva-net" }
+libloading = { version = "0.8", optional = true }

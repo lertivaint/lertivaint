@@ -147,7 +147,7 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 - [x] Public / private split planı (`docs/SPLIT.md`, ADR-028)
 
 - [x] Çoklu platform CI smoke (`rust-matrix.yml`, ADR-029)
-- [ ] Bug bounty + güncelleme kanalı
+- [x] Bug bounty + güncelleme kanalı (`BUG_BOUNTY.md`, `RELEASE_CHANNEL.md`, ADR-030)
 - [ ] i18n (fluent), erişilebilirlik WCAG chrome
 
 ---

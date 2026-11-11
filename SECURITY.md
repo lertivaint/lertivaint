@@ -12,6 +12,8 @@ Güvenlik açığı bildirimi için GitHub **Private vulnerability report** kull
 
 Lütfen kamuya açık issue açmayın.
 
+Kapsam ve süreç: [docs/BUG_BOUNTY.md](docs/BUG_BOUNTY.md). Güncelleme kanalı: [docs/RELEASE_CHANNEL.md](docs/RELEASE_CHANNEL.md).
+
 ## Kapsam (ileride)
 
 - Sandbox kaçışı

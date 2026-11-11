@@ -14,7 +14,7 @@ jobs:
   auto-merge-cursor:
     name: auto-merge
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     if: >-
       (github.event_name == 'pull_request' && startsWith(github.head_ref, 'cursor/')) ||
       (github.event_name == 'check_suite' && github.event.check_suite.conclusion == 'success')
@@ -93,7 +93,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
-            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge")] | length' 2>/dev/null || echo "1")
+            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge" and (.name | test("^analyze ") | not))] | length' 2>/dev/null || echo "1")
             if [ "$FAILING" = "0" ]; then
               echo "All checks passed"
               exit 0

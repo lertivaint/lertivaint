@@ -31,6 +31,43 @@ jobs:
           name: lertivaint-crates-release
           path: dist/
 
+  desktop-windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build explorer-desktop (unsigned)
+        run: cargo build --release -p explorer-desktop
+      - name: Package binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/explorer-desktop.exe "dist/explorer-desktop-win-${GITHUB_SHA}.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explorer-desktop-win
+          path: dist/
+
+  desktop-macos:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build explorer-desktop (unsigned)
+        run: cargo build --release -p explorer-desktop
+      - name: Package binary
+        run: |
+          mkdir -p dist
+          cp target/release/explorer-desktop "dist/explorer-desktop-macos-${GITHUB_SHA}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explorer-desktop-macos
+          path: dist/
+
   desktop-linux:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -55,7 +92,7 @@ jobs:
           path: dist/
 
   publish:
-    needs: [crates, desktop-linux]
+    needs: [crates, desktop-linux, desktop-windows, desktop-macos]
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:

@@ -13,6 +13,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-split-layout.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-i18n.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-manifest.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   console.log("[lint] Rust fmt + clippy OK");
 } else {
   console.log("[lint] no linters configured yet — skipping");

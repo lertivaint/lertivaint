@@ -1,0 +1,14 @@
+[package]
+name = "explorer-renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Out-of-process renderer (mock engine; CEF Faz 2.5+)"
+
+[[bin]]
+name = "explorer-renderer"
+path = "src/main.rs"
+
+[dependencies]
+lertiva-renderer = { path = "../../crates/lertiva-renderer" }

@@ -19,4 +19,4 @@ Omnibox’a `example.com` yazıp **Git** ile yükleyin.
 - `lertiva-shell` — tab/omnibox durumu (testli)
 - UI — `ui/` (sekmeler mock, iframe içerik)
 
-Motor: bkz. `third_party/README.md`, ADR-003.
+Motor: bkz. `third_party/README.md`, ADR-003. Ayrı süreç: `apps/explorer-renderer` + `lertiva-bridge` (Faz 2.5).

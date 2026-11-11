@@ -53,11 +53,19 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 **Çıkış kriteri:** İmzasız dev build; threat model v1.
 
-**Kalan (Faz 2.5):** CEF binary, ayrı renderer süreci.
+## Faz 2.5 — CEF hazırlığı + ayrı renderer (tamamlandı)
+
+- [x] `crates/lertiva-bridge` — `RendererHost`, capability registry
+- [x] `crates/lertiva-renderer` + `apps/explorer-renderer` subprocess IPC
+- [x] IPC: `navigate` / `navigation_committed` (mock motor)
+- [x] `third_party/cef/` slot, `scripts/verify-cef.mjs`, ADR-005
+- [x] Site başına subprocess (supervisor ile)
+
+**Kalan:** CEF FFI + gerçek paint, Tauri → `RendererHost` kablo (Faz 3/4).
 
 ---
 
-## Faz 3 — Üretim sertliği (aktif)
+## Faz 3 — Üretim sertliği (tamamlandı)
 
 - [x] Site-per-process modeli (`ProcessSupervisor`, ADR-004)
 - [x] Redirect zinciri + `MAX_REDIRECTS`, fuzz `redirect_chain`

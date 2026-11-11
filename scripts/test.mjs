@@ -3,6 +3,7 @@ import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 
 if (existsSync("Cargo.toml")) {
+  execSync("cargo build -p explorer-renderer", { stdio: "inherit" });
   execSync(
     "cargo test --workspace --exclude explorer-desktop",
     { stdio: "inherit" }

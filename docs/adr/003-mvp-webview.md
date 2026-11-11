@@ -18,4 +18,4 @@ Faz 2 kullanıcı demosu **Tauri 2 + sistem WebView** ile yapılır. **CEF spike
 
 ## Sonraki adım
 
-Faz 2.5+: CEF `third_party/cef`, `lertiva-bridge` crate, renderer ayrı süreç.
+Faz 2.5: `lertiva-bridge`, `explorer-renderer`, CEF slot — bkz. ADR-005.

@@ -1,0 +1,11 @@
+[package]
+name = "lertiva-renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Renderer-side IPC loop (CEF embed plugs in here)"
+
+[dependencies]
+lertiva-core = { path = "../lertiva-core" }
+lertiva-net = { path = "../lertiva-net" }

@@ -10,11 +10,14 @@ MVP **`apps/explorer-desktop`** şimdilik **Tauri + sistem WebView** (Wry) kulla
 |---------|------|--------|
 | **CEF** (Chromium Embedded Framework) | Tam HTML/CSS/JS uyumluluğu | BSD-style + `THIRD_PARTY_NOTICES` |
 
-Kurulum (ileride, geliştirici makinesi):
+Kurulum (geliştirici makinesi):
 
 1. CEF binary distribution indir (platforma göre).
 2. `third_party/cef/` altına yerleştir (**git’e commit edilmez** — `.gitignore`).
-3. `docs/adr/003-mvp-webview.md` geçiş planını izle.
+3. `node scripts/verify-cef.mjs` ile doğrula.
+4. Renderer: `apps/explorer-renderer` (mock); FFI sonraki adım — ADR-005.
+
+Ortam: `LERTIVAINT_CEF_ROOT`, `LERTIVAINT_RENDERER_BIN`.
 
 ## Yasal
 

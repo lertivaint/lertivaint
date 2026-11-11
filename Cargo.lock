@@ -748,6 +748,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "explorer-renderer"
+version = "0.0.1"
+dependencies = [
+ "lertiva-renderer",
+]
+
+[[package]]
 name = "fastrand"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1672,6 +1679,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "lertiva-bridge"
+version = "0.0.1"
+dependencies = [
+ "lertiva-core",
+ "lertiva-net",
+ "lertiva-renderer",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "lertiva-core"
 version = "0.0.1"
 dependencies = [
@@ -1694,6 +1713,14 @@ name = "lertiva-policy"
 version = "0.0.1"
 dependencies = [
  "lertiva-core",
+]
+
+[[package]]
+name = "lertiva-renderer"
+version = "0.0.1"
+dependencies = [
+ "lertiva-core",
+ "lertiva-net",
 ]
 
 [[package]]

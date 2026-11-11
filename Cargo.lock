@@ -1698,11 +1698,15 @@ dependencies = [
 name = "integration-mock-server"
 version = "0.0.1"
 dependencies = [
+ "lertiva-integration-http",
+]
+
+[[package]]
+name = "integration-production-server"
+version = "0.0.1"
+dependencies = [
  "lertiva-bridge",
- "lertiva-integration-arc",
- "lertiva-integration-page",
- "lertiva-integration-zip",
- "tiny_http",
+ "lertiva-integration-http",
 ]
 
 [[package]]
@@ -1937,6 +1941,17 @@ dependencies = [
  "lertiva-integration-arc",
  "lertiva-integration-page",
  "lertiva-integration-zip",
+]
+
+[[package]]
+name = "lertiva-integration-http"
+version = "0.0.1"
+dependencies = [
+ "lertiva-bridge",
+ "lertiva-integration-arc",
+ "lertiva-integration-page",
+ "lertiva-integration-zip",
+ "tiny_http",
 ]
 
 [[package]]

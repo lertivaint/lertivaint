@@ -1,78 +1,65 @@
-//! Network contracts. Real HTTP/TLS in Faz 1.2+.
+//! Network contracts. Real HTTP/TLS in Faz 2+.
 
-use std::fmt;
+mod dns;
+mod http;
+mod url;
 
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Url {
-    pub scheme: Scheme,
-    pub host: String,
-    pub path: String,
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Scheme {
-    Http,
-    Https,
-}
-
-impl fmt::Display for Url {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let s = match self.scheme {
-            Scheme::Http => "http",
-            Scheme::Https => "https",
-        };
-        write!(f, "{s}://{}{}", self.host, self.path)
-    }
-}
-
-/// Parses a minimal subset for tests; full WHATWG parser later.
-pub fn parse_url(input: &str) -> Result<Url, ParseError> {
-    let rest = input
-        .strip_prefix("https://")
-        .map(|r| (Scheme::Https, r))
-        .or_else(|| input.strip_prefix("http://").map(|r| (Scheme::Http, r)))
-        .ok_or(ParseError::MissingScheme)?;
-
-    let (host, path) = match rest.1.split_once('/') {
-        Some((h, p)) => (h.to_string(), format!("/{p}")),
-        None => (rest.1.to_string(), "/".into()),
-    };
-
-    if host.is_empty() {
-        return Err(ParseError::EmptyHost);
-    }
-
-    Ok(Url {
-        scheme: rest.0,
-        host,
-        path,
-    })
-}
+pub use dns::{DnsResolver, MockDnsResolver};
+pub use http::{HttpClient, HttpMethod, HttpRequest, HttpResponse, MockHttpClient, ResourceKind};
+pub use url::{parse_url, ParseError, Scheme, Url};
 
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
-pub enum ParseError {
-    #[error("URL must start with http:// or https://")]
-    MissingScheme,
-    #[error("host is empty")]
-    EmptyHost,
+pub enum NetError {
+    #[error("URL parse: {0}")]
+    Parse(#[from] ParseError),
+    #[error("no mock HTTP response for {url}")]
+    NoMockResponse { url: String },
+    #[error("DNS name not found: {host}")]
+    DnsNotFound { host: String },
+    #[error("blocked by security policy")]
+    PolicyBlocked,
+}
+
+/// Resolves host then fetches (mock path).
+pub fn resolve_and_fetch<C: HttpClient, D: DnsResolver>(
+    dns: &D,
+    client: &C,
+    request: &HttpRequest,
+) -> Result<HttpResponse, NetError> {
+    let _addrs = dns.resolve(&request.url.host)?;
+    client.send(request)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::net::{IpAddr, Ipv4Addr};
 
     #[test]
-    fn parses_https_root() {
-        let u = parse_url("https://example.com/").unwrap();
-        assert_eq!(u.host, "example.com");
-        assert_eq!(u.scheme, Scheme::Https);
-    }
-
-    #[test]
-    fn rejects_missing_scheme() {
-        assert_eq!(
-            parse_url("example.com").unwrap_err(),
-            ParseError::MissingScheme
+    fn mock_dns_then_http() {
+        let mut dns = MockDnsResolver::new();
+        dns.insert(
+            "example.com",
+            vec![IpAddr::V4(Ipv4Addr::new(93, 184, 216, 34))],
         );
+
+        let mut http = MockHttpClient::new();
+        http.insert(
+            "https://example.com/",
+            HttpResponse {
+                status: 200,
+                body: b"ok".to_vec(),
+            },
+        )
+        .unwrap();
+
+        let req = HttpRequest {
+            method: HttpMethod::Get,
+            url: parse_url("https://example.com/").unwrap(),
+            resource_kind: ResourceKind::Document,
+        };
+
+        let resp = resolve_and_fetch(&dns, &http, &req).unwrap();
+        assert_eq!(resp.status, 200);
     }
 }

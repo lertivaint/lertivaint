@@ -8,7 +8,7 @@ Strateji: [STRATEGY.md](STRATEGY.md) · ADR-001: Rust çekirdek + embed motor.
 ├─────────────────────────────────────────────────────────┤
 │  crates/lertiva-policy   │  site isolation, CSP stub   │
 ├─────────────────────────────────────────────────────────┤
-│  crates/lertiva-net      │  HTTP/DNS contracts         │
+│  crates/lertiva-net      │  HttpClient, DnsResolver    │
 ├─────────────────────────────────────────────────────────┤
 │  crates/lertiva-core     │  IPC, ProcessRole, errors    │
 └─────────────────────────────────────────────────────────┘

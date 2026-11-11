@@ -12,6 +12,15 @@ Yanıt: adaptörün ürettiği ile aynı JSON şema + `"source":"service"`.
 
 Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 
+### Uzak object store (ADR-027)
+
+| Env | Örnek |
+|-----|--------|
+| `LERTIVAINT_OBJECT_STORE_URL` | `https://objects.example/lertivaint` → `GET …/arc/graph.json`, `GET …/demo.zip` |
+| `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
+
+`LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.
+
 ## Üretim HTTP sunucusu
 
 Dosya backend + zorunlu Bearer: `apps/integration-production-server`.

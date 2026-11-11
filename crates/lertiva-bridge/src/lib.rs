@@ -14,7 +14,7 @@ pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
-pub use http_service::service_get;
+pub use http_service::{object_store_get, service_get};
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
 };

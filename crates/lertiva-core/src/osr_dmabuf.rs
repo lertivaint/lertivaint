@@ -30,6 +30,13 @@ pub fn external_memfd_gpu_enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// Request DRM PRIME zero-copy path when a real dma-buf fd is available (memfd falls back).
+pub fn zero_copy_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_DMABUF_ZERO_COPY")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 /// Map sealed memfd LVOS export and extract BGRA payload (Linux).
 pub fn bgra_from_memfd_export(export: &DmaBufMemfdExport) -> io::Result<(u32, u32, Vec<u8>)> {
     #[cfg(target_os = "linux")]

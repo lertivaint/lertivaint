@@ -237,6 +237,7 @@ async function applyNavigateView(view) {
     if (r.osr_gpu_texture) {
       const g = r.osr_gpu_texture;
       dmabuf += ` · GPU ${g.backend} ${g.texture_format} ${g.status}`;
+      if (g.import_path) dmabuf += ` · ${g.import_path}`;
     }
     renderStatus.textContent = `Renderer: ${r.paint_backend} · ${r.frame_width}×${r.frame_height} · ${osr} · pid#${r.renderer_id}${hash}${dmabuf}`;
     renderStatus.classList.remove("hidden");

@@ -1,5 +1,9 @@
 //! Upload OSR BGRA into a wgpu texture (CPU path; DMA-BUF import later).
 
+fn default_import_path() -> String {
+    "cpu_write_texture".into()
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct GpuTextureStage {
     pub width: u32,
@@ -8,6 +12,10 @@ pub struct GpuTextureStage {
     pub texture_format: String,
     pub byte_len: u64,
     pub status: String,
+    #[serde(default)]
+    pub zero_copy: bool,
+    #[serde(default = "default_import_path")]
+    pub import_path: String,
 }
 
 pub fn enabled() -> bool {
@@ -24,10 +32,17 @@ pub fn external_memfd_enabled() -> bool {
 pub fn upload_from_memfd_export(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
+    let zero_copy = lertiva_core::osr_dmabuf::zero_copy_enabled();
     let (width, height, bgra) =
         lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
     let mut stage = upload_bgra(width, height, &bgra)?;
     stage.status = "wgpu_texture_uploaded_from_memfd".into();
+    if zero_copy {
+        stage.import_path = "dma_buf_zero_copy_unavailable_cpu_fallback".into();
+        stage.zero_copy = false;
+    } else {
+        stage.import_path = "memfd_mmap_cpu_write_texture".into();
+    }
     Ok(stage)
 }
 
@@ -108,6 +123,11 @@ async fn upload_bgra_async(
     drop(queue);
     drop(device);
 
+    let import_path = if lertiva_core::osr_dmabuf::zero_copy_enabled() {
+        "dma_buf_zero_copy_unavailable_cpu_fallback".into()
+    } else {
+        "cpu_write_texture".into()
+    };
     Ok(GpuTextureStage {
         width,
         height,
@@ -115,6 +135,8 @@ async fn upload_bgra_async(
         texture_format: "Bgra8Unorm".into(),
         byte_len: bgra.len() as u64,
         status: "wgpu_texture_uploaded".into(),
+        zero_copy: false,
+        import_path,
     })
 }
 

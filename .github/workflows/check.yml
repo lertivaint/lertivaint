@@ -1,0 +1,39 @@
+name: check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install
+        run: npm ci 2>/dev/null || npm install --ignore-scripts
+
+      - name: Lint, test, build
+        run: npm run check
+
+      - name: Verify repo layout
+        run: |
+          test -f AGENTS.md
+          test -d .cursor/rules
+          test -d packages/core
+          test -d archive

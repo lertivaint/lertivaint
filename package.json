@@ -1,0 +1,19 @@
+{
+  "name": "lertivaint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lertivaint Explorer — modüler, Firefox-benzeri tarayıcı altyapısı",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test.mjs",
+    "lint": "node scripts/lint.mjs",
+    "check": "npm run lint && npm run test && npm run build"
+  }
+}

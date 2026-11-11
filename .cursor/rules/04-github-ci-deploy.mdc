@@ -1,0 +1,10 @@
+---
+description: CI, auto-merge ve deploy beklentileri
+alwaysApply: true
+---
+
+# GitHub pipeline
+
+- Workflow adları: `check`, `auto-merge-cursor`, `deploy` — bunları yeniden adlandırma veya zorunlu adımları kaldırma.
+- Cursor PR’ları: dal `cursor/*`, gövdede Cursor agent işaretçisi; merge squash, dal silinsin.
+- Deploy: `main` push sonrası; gerçek hosting için repo secret’ları (`DEPLOY_*`) dokümante edilir — secret değerlerini koda yazma.

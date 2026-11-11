@@ -1,0 +1,11 @@
+---
+description: Düşün-önce, basitlik, cerrahi müdahale
+alwaysApply: true
+---
+
+# Mühendislik disiplini
+
+- Kodlamadan önce varsayımları ve kapsamı kısaca yaz; rendering engine veya networking gibi belirsiz alanlarda tahminle ilerleme.
+- En küçük doğru çözüm: gereksiz özellik, soyutlama ve spekülatif esneklik ekleme.
+- Sadece istenen davranışı değiştir; stil, yorum ve çalışan kodu “temizlik” adına değiştirme.
+- Mevcut isimlendirme, dosya yapısı ve test stiline uy.

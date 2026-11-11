@@ -1,0 +1,66 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci 2>/dev/null || npm install --ignore-scripts
+      - run: npm run check
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://github.com/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build release artifact
+        run: |
+          npm ci 2>/dev/null || npm install --ignore-scripts
+          npm run build
+          mkdir -p dist-artifact
+          tar -czf dist-artifact/lertivaint-${{ github.sha }}.tar.gz \
+            package.json AGENTS.md docs packages scripts LICENSE README.md
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lertivaint-dist-${{ github.sha }}
+          path: dist-artifact/
+          retention-days: 30
+
+      - name: Optional external deploy
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -n "${DEPLOY_WEBHOOK_URL:-}" ]; then
+            curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
+              -H "Content-Type: application/json" \
+              -d "{\"sha\":\"${{ github.sha }}\",\"ref\":\"${{ github.ref }}\",\"repo\":\"${{ github.repository }}\"}"
+          else
+            echo "DEPLOY_WEBHOOK_URL not set — artifact-only deploy (add secret for live hosting)"
+          fi

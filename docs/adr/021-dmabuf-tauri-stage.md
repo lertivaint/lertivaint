@@ -13,4 +13,4 @@ Kabul — IPC + UI spike.
 
 ## Sonraki
 
-Linux `dma_buf` ioctl + Tauri texture backend; CEF `OnAcceleratedPaint`.
+Bkz. ADR-022 (memfd PRIME staging); ardından GPU texture import.

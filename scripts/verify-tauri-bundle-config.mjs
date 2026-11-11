@@ -9,9 +9,16 @@ if (conf.bundle?.createUpdaterArtifacts !== true) {
   process.exit(1);
 }
 
+if (conf.bundle?.active !== true) {
+  console.error("[tauri-bundle] expected bundle.active === true");
+  process.exit(1);
+}
+
 for (const script of [
   "scripts/notarize-macos-artifact.sh",
+  "scripts/build-tauri-bundle.sh",
   "docs/NOTARIZATION.md",
+  "docs/TAURI_BUNDLE.md",
 ]) {
   if (!existsSync(script)) {
     console.error(`[tauri-bundle] missing ${script}`);
@@ -20,9 +27,11 @@ for (const script of [
 }
 
 const release = readFileSync(".github/workflows/release.yml", "utf8");
-if (!release.includes("notarize-macos-artifact")) {
-  console.error("[tauri-bundle] release.yml missing notarize step");
-  process.exit(1);
+for (const needle of ["notarize-macos-artifact", "build-tauri-bundle"]) {
+  if (!release.includes(needle)) {
+    console.error(`[tauri-bundle] release.yml missing ${needle}`);
+    process.exit(1);
+  }
 }
 
 console.log("[tauri-bundle] config OK");

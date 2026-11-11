@@ -21,8 +21,9 @@
     }
   },
   "bundle": {
-    "active": false,
-    "createUpdaterArtifacts": true
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "icon": ["icons/icon.png"]
   },
   "plugins": {
     "updater": {

@@ -164,7 +164,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] `git filter-repo` shell planı (ADR-038)
 
-**Faz 5 devam:** Tauri `.app` bundle; fiziksel ikinci remote push.
+- [x] Tauri bundle aktif + tag Linux AppImage (ADR-039)
+
+**Faz 5 devam:** macOS `.app`/win NSIS bundle; fiziksel ikinci remote push.
 
 ---
 

@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+/**
+ * Build native/cef_osr_shim when LERTIVAINT_CEF_ROOT is set (links libcef).
+ */
+import { execSync } from "node:child_process";
+import { existsSync, mkdirSync } from "node:fs";
+import path from "node:path";
+
+const root = process.env.LERTIVAINT_CEF_ROOT ?? path.resolve("third_party/cef");
+if (!existsSync(root)) {
+  console.error(`[cef-osr-shim] missing CEF root: ${root}`);
+  console.error("[cef-osr-shim] See docs/CEF_BUILD.md");
+  process.exit(1);
+}
+
+const outDir = path.resolve("target/cef-shim");
+mkdirSync(outDir, { recursive: true });
+
+const buildDir = path.join(outDir, "build");
+mkdirSync(buildDir, { recursive: true });
+
+execSync(
+  `cmake -S native/cef_osr_shim -B "${buildDir}" -DCMAKE_BUILD_TYPE=Release`,
+  {
+    stdio: "inherit",
+    env: { ...process.env, LERTIVAINT_CEF_ROOT: root },
+  }
+);
+execSync(`cmake --build "${buildDir}" -j`, { stdio: "inherit" });
+
+const so = path.join(buildDir, "liblertiva_cef_osr.so");
+console.log(`[cef-osr-shim] built ${so}`);
+console.log(`export LERTIVAINT_CEF_SHIM_PATH=${so}`);

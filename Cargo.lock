@@ -1901,6 +1901,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lertiva-cef-shim"
+version = "0.0.1"
+dependencies = [
+ "libloading 0.8.9",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "lertiva-core"
 version = "0.0.1"
 dependencies = [
@@ -1968,6 +1976,7 @@ name = "lertiva-renderer"
 version = "0.0.1"
 dependencies = [
  "base64 0.22.1",
+ "lertiva-cef-shim",
  "lertiva-core",
  "lertiva-net",
  "libloading 0.8.9",

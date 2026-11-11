@@ -5,6 +5,8 @@ mod osr;
 
 #[cfg(feature = "cef-ffi")]
 mod cef;
+#[cfg(feature = "cef-embed")]
+mod cef_embed;
 #[cfg(feature = "cef-ffi")]
 mod cef_osr;
 
@@ -43,20 +45,26 @@ pub fn global_engine() -> &'static dyn PaintEngine {
 }
 
 fn resolve_engine() -> Box<dyn PaintEngine> {
-    let want_cef = std::env::var("LERTIVAINT_PAINT_BACKEND")
-        .map(|v| v.eq_ignore_ascii_case("cef"))
-        .unwrap_or(false);
-    if want_cef {
+    let backend = std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_default();
+    if backend.eq_ignore_ascii_case("cef-embed") {
+        #[cfg(feature = "cef-embed")]
+        {
+            if let Ok(engine) = cef_embed::CefEmbedEngine::try_new() {
+                return Box::new(engine);
+            }
+        }
+        return Box::new(mock::MockEngine::unavailable_cef());
+    }
+    if backend.eq_ignore_ascii_case("cef") {
         #[cfg(feature = "cef-ffi")]
         {
             if let Ok(engine) = cef::CefDlopenEngine::try_new() {
                 return Box::new(engine);
             }
         }
-        Box::new(mock::MockEngine::unavailable_cef())
-    } else {
-        Box::new(mock::MockEngine::default())
+        return Box::new(mock::MockEngine::unavailable_cef());
     }
+    Box::new(mock::MockEngine::default())
 }
 
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {

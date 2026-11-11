@@ -1,0 +1,220 @@
+#include "lertiva_cef_osr.h"
+
+#include <atomic>
+#include <chrono>
+#include <cstring>
+#include <string>
+#include <thread>
+
+#include "include/cef_capi.h"
+
+namespace {
+
+constexpr int kRefCount = 1;
+
+void CEF_CALLBACK dummy_add_ref(cef_base_ref_counted_t* self) {
+    (void)self;
+}
+
+int CEF_CALLBACK dummy_release(cef_base_ref_counted_t* self) {
+    (void)self;
+    return kRefCount;
+}
+
+int CEF_CALLBACK dummy_has_one_ref(cef_base_ref_counted_t* self) {
+    (void)self;
+    return 1;
+}
+
+int CEF_CALLBACK dummy_has_at_least_one_ref(cef_base_ref_counted_t* self) {
+    (void)self;
+    return 1;
+}
+
+std::atomic<bool> g_initialized{false};
+lertiva_on_paint_t g_paint_cb = nullptr;
+void* g_paint_user = nullptr;
+std::atomic<bool> g_got_paint{false};
+cef_browser_t* g_browser = nullptr;
+
+void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
+                           struct _cef_browser_t* browser,
+                           cef_paint_element_type_t type,
+                           size_t dirtyRectsCount,
+                           cef_rect_t const* dirtyRects,
+                           const void* buffer,
+                           int width,
+                           int height) {
+    (void)self;
+    (void)browser;
+    (void)dirtyRectsCount;
+    (void)dirtyRects;
+    if (type != PET_VIEW || buffer == nullptr || width <= 0 || height <= 0) {
+        return;
+    }
+  if (g_paint_cb) {
+    g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
+    }
+    g_got_paint.store(true, std::memory_order_release);
+}
+
+struct _cef_render_handler_t* CEF_CALLBACK get_render_handler(
+    struct _cef_client_t* self) {
+    (void)self;
+    static cef_render_handler_t handler{};
+    if (handler.base.size == 0) {
+        handler.base.size = sizeof(cef_render_handler_t);
+        handler.base.add_ref = dummy_add_ref;
+        handler.base.release = dummy_release;
+        handler.base.has_one_ref = dummy_has_one_ref;
+        handler.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        handler.on_paint = on_paint;
+    }
+    return &handler;
+}
+
+cef_client_t g_client{};
+
+cef_client_t* client_instance() {
+    if (g_client.base.size == 0) {
+        g_client.base.size = sizeof(cef_client_t);
+        g_client.base.add_ref = dummy_add_ref;
+        g_client.base.release = dummy_release;
+        g_client.base.has_one_ref = dummy_has_one_ref;
+        g_client.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        g_client.get_render_handler = get_render_handler;
+    }
+    return &g_client;
+}
+
+lertiva_cef_status_t fail(const char* msg) {
+    lertiva_cef_status_t st{};
+    st.ok = 0;
+    std::strncpy(st.message, msg, sizeof(st.message) - 1);
+    return st;
+}
+
+lertiva_cef_status_t ok_status() {
+    lertiva_cef_status_t st{};
+    st.ok = 1;
+    std::strncpy(st.message, "ok", sizeof(st.message));
+    return st;
+}
+
+} // namespace
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root) {
+    if (cef_root == nullptr || cef_root[0] == '\0') {
+        return fail("missing cef_root");
+    }
+    if (g_initialized.load()) {
+        return ok_status();
+    }
+
+    std::string root(cef_root);
+    std::string resources = root + "/Resources";
+    std::string locales = resources + "/locales";
+
+    cef_main_args_t main_args{};
+    cef_settings_t settings{};
+    settings.size = sizeof(settings);
+    settings.no_sandbox = 1;
+    settings.multi_threaded_message_loop = 0;
+    settings.windowless_rendering_enabled = 1;
+    cef_string_utf8_set(resources.c_str(), resources.length(), &settings.resources_dir_path, 1);
+    cef_string_utf8_set(locales.c_str(), locales.length(), &settings.locales_dir_path, 1);
+
+    int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
+    if (exit_code >= 0) {
+        return fail("cef_execute_process child exit");
+    }
+
+    if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {
+        return fail("cef_initialize failed");
+    }
+
+    g_initialized.store(true);
+    return ok_status();
+}
+
+extern "C" void lertiva_cef_osr_do_message_loop_work(void) {
+    if (g_initialized.load()) {
+        cef_do_message_loop_work();
+    }
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate(
+    const char* url,
+    lertiva_on_paint_t on_paint,
+    void* user,
+    int timeout_ms) {
+    if (!g_initialized.load()) {
+        return fail("call lertiva_cef_osr_init first");
+    }
+    if (url == nullptr || on_paint == nullptr) {
+        return fail("missing url or callback");
+    }
+    if (timeout_ms <= 0) {
+        timeout_ms = 15_000;
+    }
+
+    g_paint_cb = on_paint;
+    g_paint_user = user;
+    g_got_paint.store(false, std::memory_order_release);
+
+    if (g_browser != nullptr) {
+        auto* host = g_browser->get_host(g_browser);
+        if (host != nullptr) {
+            cef_string_t cef_url{};
+            cef_string_utf8_set(url, std::strlen(url), &cef_url, 1);
+            host->load_url(host, &cef_url);
+            cef_string_clear(&cef_url);
+        }
+    } else {
+        cef_window_info_t window_info{};
+        window_info.size = sizeof(window_info);
+        window_info.windowless_rendering_enabled = 1;
+
+        cef_browser_settings_t browser_settings{};
+        browser_settings.size = sizeof(browser_settings);
+
+        cef_string_t cef_url{};
+        cef_string_utf8_set(url, std::strlen(url), &cef_url, 1);
+
+        g_browser = cef_browser_host_create_browser_sync(
+            &window_info,
+            client_instance(),
+            &cef_url,
+            &browser_settings,
+            nullptr,
+            nullptr);
+        cef_string_clear(&cef_url);
+
+        if (g_browser == nullptr) {
+            return fail("create_browser_sync failed");
+        }
+    }
+
+    const auto deadline = std::chrono::steady_clock::now() +
+                          std::chrono::milliseconds(timeout_ms);
+    while (!g_got_paint.load(std::memory_order_acquire) &&
+           std::chrono::steady_clock::now() < deadline) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        lertiva_cef_osr_do_message_loop_work();
+    }
+
+    if (!g_got_paint.load(std::memory_order_acquire)) {
+        return fail("OnPaint timeout");
+    }
+
+    return ok_status();
+}
+
+extern "C" void lertiva_cef_osr_shutdown(void) {
+    if (!g_initialized.load()) {
+        return;
+    }
+    g_browser = nullptr;
+    cef_shutdown();
+    g_initialized.store(false);
+}

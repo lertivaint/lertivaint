@@ -1,0 +1,11 @@
+[package]
+name = "lertiva-cef-shim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Optional dlopen bridge to libcef for windowless OSR (developer machine only)"
+
+[dependencies]
+libloading = "0.8"
+thiserror = "2"

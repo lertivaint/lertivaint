@@ -12,6 +12,9 @@ pub enum OsrPipeline {
     Mock,
     /// CEF loaded; preview still gradient until real OnPaint.
     CefStub,
+    /// CEF embed OSR — buffer from real `OnPaint`.
+    #[cfg_attr(not(feature = "cef-embed"), allow(dead_code))]
+    CefOnpaint,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -28,6 +31,7 @@ fn pixel_format_for(pipeline: OsrPipeline) -> String {
     match pipeline {
         OsrPipeline::Mock => "bgra8".into(),
         OsrPipeline::CefStub => "bgra8_cef_pipeline".into(),
+        OsrPipeline::CefOnpaint => "bgra8_cef_onpaint".into(),
     }
 }
 
@@ -149,5 +153,20 @@ mod tests {
         );
         assert_eq!(meta.pixel_format, "bgra8_cef_pipeline");
         assert_eq!(meta.byte_len, 800 * 600 * 4);
+    }
+
+    #[test]
+    fn onpaint_pixel_format() {
+        let preview = vec![1u8; 4];
+        let meta = frame_meta_from_bgra_preview(
+            "https://example.com",
+            10,
+            10,
+            &preview,
+            1,
+            1,
+            OsrPipeline::CefOnpaint,
+        );
+        assert_eq!(meta.pixel_format, "bgra8_cef_onpaint");
     }
 }

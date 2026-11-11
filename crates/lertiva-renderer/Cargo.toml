@@ -9,9 +9,11 @@ description = "Renderer-side IPC loop (CEF embed plugs in here)"
 [features]
 default = []
 cef-ffi = ["dep:libloading"]
+cef-embed = ["cef-ffi", "dep:lertiva-cef-shim"]
 
 [dependencies]
 lertiva-core = { path = "../lertiva-core" }
 lertiva-net = { path = "../lertiva-net" }
+lertiva-cef-shim = { path = "../lertiva-cef-shim", optional = true }
 base64 = "0.22"
 libloading = { version = "0.8", optional = true }

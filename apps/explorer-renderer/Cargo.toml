@@ -13,6 +13,7 @@ path = "src/main.rs"
 [features]
 default = []
 cef-ffi = ["lertiva-renderer/cef-ffi"]
+cef-embed = ["lertiva-renderer/cef-embed"]
 
 [dependencies]
 lertiva-renderer = { path = "../../crates/lertiva-renderer" }

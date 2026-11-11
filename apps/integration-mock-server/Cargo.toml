@@ -1,0 +1,18 @@
+[package]
+name = "integration-mock-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Local HTTP mock for Zip / Arc / Page production APIs"
+
+[[bin]]
+name = "integration-mock-server"
+path = "src/main.rs"
+
+[dependencies]
+lertiva-bridge = { path = "../../crates/lertiva-bridge" }
+lertiva-integration-arc = { path = "../../integrations/lertica-arc" }
+lertiva-integration-page = { path = "../../integrations/lertiva-page" }
+lertiva-integration-zip = { path = "../../integrations/lertiva-zip" }
+tiny_http = "0.12"

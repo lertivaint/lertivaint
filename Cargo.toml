@@ -8,6 +8,7 @@ members = [
   "crates/lertiva-bridge",
   "crates/lertiva-renderer",
   "apps/explorer-renderer",
+  "apps/integration-mock-server",
   "apps/explorer-desktop/src-tauri",
   "integrations/lertiva-zip",
   "integrations/lertica-arc",

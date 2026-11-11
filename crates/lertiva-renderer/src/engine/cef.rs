@@ -66,7 +66,12 @@ impl PaintEngine for CefDlopenEngine {
             cef_api_hash: Some(hash),
             frame_width,
             frame_height,
-            osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height),
+            osr: super::osr::mock_osr_for_url(
+                &url_str,
+                frame_width,
+                frame_height,
+                super::osr::OsrPipeline::CefStub,
+            ),
         }
     }
 }

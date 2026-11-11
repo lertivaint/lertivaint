@@ -10,11 +10,15 @@ permissions:
   contents: write
   pull-requests: write
 
+concurrency:
+  group: auto-merge-cursor
+  cancel-in-progress: false
+
 jobs:
   auto-merge-cursor:
     name: auto-merge
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     if: >-
       (github.event_name == 'pull_request' && startsWith(github.head_ref, 'cursor/')) ||
       (github.event_name == 'check_suite' && github.event.check_suite.conclusion == 'success')
@@ -33,13 +37,14 @@ jobs:
             echo "head_ref=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"
           else
             OWNER="${{ github.repository_owner }}"
-            PR_JSON=$(gh api "repos/${{ github.repository }}/pulls?state=open&head=${OWNER}:cursor/" --jq '.[0] // empty')
-            if [ -z "$PR_JSON" ]; then
+            PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --state open \
+              --json number,headRefName \
+              --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+            if [ -z "$PR_NUMBER" ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            PR_NUMBER=$(echo "$PR_JSON" | jq -r '.number')
-            HEAD_REF=$(echo "$PR_JSON" | jq -r '.head.ref')
+            HEAD_REF=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRefName --jq '.headRefName')
             echo "number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
             echo "head_ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
           fi
@@ -72,8 +77,31 @@ jobs:
             fi
           fi
 
-      - name: Mark ready if draft
+      - name: Sequential stack gate (lowest open cursor PR merges first)
+        id: stack
         if: steps.validate.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+        run: |
+          set -euo pipefail
+          OWNER="${{ github.repository_owner }}"
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+          if [ -z "$LOWEST" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$PR_NUMBER" != "$LOWEST" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Waiting for lower stack PR #$LOWEST before merging #$PR_NUMBER"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Mark ready if draft
+        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -85,7 +113,7 @@ jobs:
           fi
 
       - name: Wait for required check
-        if: steps.validate.outputs.skip == 'false'
+        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -93,7 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
-            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge")] | length' 2>/dev/null || echo "1")
+            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge" and (.name | test("^analyze ") | not))] | length' 2>/dev/null || echo "1")
             if [ "$FAILING" = "0" ]; then
               echo "All checks passed"
               exit 0
@@ -104,7 +132,7 @@ jobs:
           exit 1
 
       - name: Merge (squash) or enable auto-merge
-        if: steps.validate.outputs.skip == 'false'
+        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

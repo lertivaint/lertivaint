@@ -6,6 +6,14 @@ use std::hash::{Hash, Hasher};
 pub const OSR_PREVIEW_WIDTH: u32 = 160;
 pub const OSR_PREVIEW_HEIGHT: u32 = 120;
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub enum OsrPipeline {
+    /// Default mock renderer.
+    Mock,
+    /// CEF loaded; preview still gradient until real OnPaint.
+    CefStub,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OsrFrameMeta {
     pub pixel_format: String,
@@ -16,19 +24,27 @@ pub struct OsrFrameMeta {
     pub preview_bgra_base64: String,
 }
 
+fn pixel_format_for(pipeline: OsrPipeline) -> String {
+    match pipeline {
+        OsrPipeline::Mock => "bgra8".into(),
+        OsrPipeline::CefStub => "bgra8_cef_pipeline".into(),
+    }
+}
+
 /// Stub frame: logical full size + downscaled BGRA preview for Tauri canvas.
-pub fn mock_osr_for_url(url: &str, width: u32, height: u32) -> OsrFrameMeta {
+pub fn mock_osr_for_url(url: &str, width: u32, height: u32, pipeline: OsrPipeline) -> OsrFrameMeta {
     let byte_len = u64::from(width) * u64::from(height) * 4;
     let preview = generate_bgra_preview(url, OSR_PREVIEW_WIDTH, OSR_PREVIEW_HEIGHT);
     let preview_bgra_base64 = STANDARD.encode(&preview);
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     preview.hash(&mut hasher);
     url.hash(&mut hasher);
+    pipeline.hash(&mut hasher);
     OsrFrameMeta {
         pixel_format: if preview_bgra_base64.is_empty() {
             "none".into()
         } else {
-            "bgra8".into()
+            pixel_format_for(pipeline)
         },
         byte_len,
         checksum_hex: format!("{:016x}", hasher.finish()),

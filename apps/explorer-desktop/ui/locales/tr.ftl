@@ -20,3 +20,12 @@ osr-caption-frame =
     Çerçeve { $fw }×{ $fh } · önizleme { $pw }×{ $ph } · { $fmt }
 osr-caption-fullres = tam çözünürlük (osr)
 arc-node-label = Düğüm: { $label }
+render-status-line =
+    Renderer: { $backend } · { $fw }×{ $fh } · OSR { $osr_fmt } { $osr_bytes }B #{ $osr_hash } · pid#{ $pid }{ $extra }
+render-status-cef-hash = · cef_hash={ $hash }
+render-status-dmabuf = · DMABUF { $hint }
+render-status-prime = · PRIME fd={ $fd } { $status } stride={ $stride }
+render-status-gpu = · GPU { $backend } { $format } { $status }
+render-status-gpu-path = · { $path }
+osr-caption-prime = · PRIME memfd={ $memfd }
+osr-caption-gpu-staging = · GPU staging: { $hint }

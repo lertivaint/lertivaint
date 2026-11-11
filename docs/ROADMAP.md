@@ -97,7 +97,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 - [x] Zip/Arc/Page dosya backend (`LERTIVAINT_DATA_ROOT`, ADR-009)
 - [x] OSR metadata IPC (`osr_checksum_hex` stub)
 
-**Kalan:** Gerçek CEF texture → Tauri, üretim data backend.
+- [x] BGRA preview → Tauri canvas (mock OSR), HTTP servis env (ADR-010)
+
+**Kalan:** Gerçek CEF OSR buffer, üretim servis deploy.
 
 ---
 

@@ -2,17 +2,36 @@ const { invoke } = window.__TAURI__.core;
 
 const omnibox = document.getElementById("omnibox");
 const frame = document.getElementById("content");
+const osrCanvas = document.getElementById("osr-canvas");
 const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
 const integrationPanel = document.getElementById("integration-panel");
 const integrationJson = document.getElementById("integration-json");
 
+function paintBgraPreview(canvas, base64, width, height) {
+  const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const imageData = ctx.createImageData(width, height);
+  const pixels = width * height;
+  for (let i = 0; i < pixels; i++) {
+    const s = i * 4;
+    imageData.data[s] = raw[s + 2];
+    imageData.data[s + 1] = raw[s + 1];
+    imageData.data[s + 2] = raw[s];
+    imageData.data[s + 3] = raw[s + 3];
+  }
+  ctx.putImageData(imageData, 0, 0);
+}
+
 function applyNavigateView(view) {
   omnibox.value = view.location;
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
+    osrCanvas.classList.add("hidden");
     integrationPanel.classList.remove("hidden");
     renderStatus.classList.add("hidden");
     try {
@@ -25,14 +44,32 @@ function applyNavigateView(view) {
   }
 
   integrationPanel.classList.add("hidden");
-  frame.classList.remove("hidden");
 
-  if (view.use_iframe) {
-    frame.src = view.location;
+  const r = view.render;
+  const hasOsr =
+    r &&
+    r.osr_preview_bgra_base64 &&
+    r.osr_preview_width > 0 &&
+    r.osr_preview_height > 0;
+
+  if (hasOsr) {
+    paintBgraPreview(
+      osrCanvas,
+      r.osr_preview_bgra_base64,
+      r.osr_preview_width,
+      r.osr_preview_height
+    );
+    osrCanvas.classList.remove("hidden");
+    frame.classList.add("hidden");
+  } else {
+    osrCanvas.classList.add("hidden");
+    frame.classList.remove("hidden");
+    if (view.use_iframe) {
+      frame.src = view.location;
+    }
   }
 
-  if (view.render) {
-    const r = view.render;
+  if (r) {
     const hash =
       r.cef_api_hash != null ? ` · cef_hash=${r.cef_api_hash}` : "";
     const osr = `OSR ${r.osr_pixel_format} ${r.osr_byte_len}B #${r.osr_checksum_hex.slice(0, 8)}`;

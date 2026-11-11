@@ -20,6 +20,9 @@ struct RenderView {
     osr_pixel_format: String,
     osr_byte_len: u64,
     osr_checksum_hex: String,
+    osr_preview_width: u32,
+    osr_preview_height: u32,
+    osr_preview_bgra_base64: String,
 }
 
 #[derive(Serialize)]
@@ -51,6 +54,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 osr_pixel_format: m.osr_pixel_format.clone(),
                 osr_byte_len: m.osr_byte_len,
                 osr_checksum_hex: m.osr_checksum_hex.clone(),
+                osr_preview_width: m.osr_preview_width,
+                osr_preview_height: m.osr_preview_height,
+                osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
             }),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {

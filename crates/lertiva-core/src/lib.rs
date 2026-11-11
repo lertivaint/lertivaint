@@ -68,6 +68,9 @@ pub enum IpcPayload {
         osr_pixel_format: String,
         osr_byte_len: u64,
         osr_checksum_hex: String,
+        osr_preview_width: u32,
+        osr_preview_height: u32,
+        osr_preview_bgra_base64: String,
     },
     Shutdown,
 }

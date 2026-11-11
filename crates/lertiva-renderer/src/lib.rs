@@ -41,6 +41,9 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_pixel_format: paint.osr.pixel_format.clone(),
                     osr_byte_len: paint.osr.byte_len,
                     osr_checksum_hex: paint.osr.checksum_hex.clone(),
+                    osr_preview_width: paint.osr.preview_width,
+                    osr_preview_height: paint.osr.preview_height,
+                    osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
                 },
             });
         }

@@ -22,12 +22,15 @@
       <h2 class="panel-title">Entegrasyon</h2>
       <pre id="integration-json"></pre>
     </aside>
-    <iframe
-      id="content"
-      title="page"
-      sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-      src="https://example.com/"
-    ></iframe>
+    <div class="viewport">
+      <canvas id="osr-canvas" class="osr-canvas hidden" width="160" height="120"></canvas>
+      <iframe
+        id="content"
+        title="page"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+        src="https://example.com/"
+      ></iframe>
+    </div>
     <script type="module" src="main.js"></script>
   </body>
 </html>

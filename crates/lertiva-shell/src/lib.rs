@@ -25,6 +25,9 @@ pub struct TabRenderMeta {
     pub osr_pixel_format: String,
     pub osr_byte_len: u64,
     pub osr_checksum_hex: String,
+    pub osr_preview_width: u32,
+    pub osr_preview_height: u32,
+    pub osr_preview_bgra_base64: String,
 }
 
 impl TabRenderMeta {
@@ -38,6 +41,9 @@ impl TabRenderMeta {
             osr_pixel_format: n.osr_pixel_format.clone(),
             osr_byte_len: n.osr_byte_len,
             osr_checksum_hex: n.osr_checksum_hex.clone(),
+            osr_preview_width: n.osr_preview_width,
+            osr_preview_height: n.osr_preview_height,
+            osr_preview_bgra_base64: n.osr_preview_bgra_base64.clone(),
         }
     }
 }

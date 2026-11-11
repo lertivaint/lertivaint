@@ -16,3 +16,5 @@ Her ürün için `integrations/<isim>/` altında ayrı adaptör paketi:
 | `lertiva-integration-bootstrap` | `default_hub()` |
 
 Kayıt yalnızca `lertiva-bridge::IntegrationHub` üzerinden.
+
+Üretim HTTP: `docs/PRODUCTION_SERVICES.md`.

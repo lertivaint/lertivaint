@@ -1,7 +1,7 @@
 //! Lertica Arc — bookmarks / graph bridge via `lertiva://arc/...`.
 
 use lertiva_bridge::{
-    integration_data_root, resolve_under_root, BridgeCapability, IntegrationError,
+    integration_data_root, resolve_under_root, service_get, BridgeCapability, IntegrationError,
     LertivaIntegration, LertivaRequest, LertivaResponse,
 };
 use serde::{Deserialize, Serialize};
@@ -16,8 +16,10 @@ struct ArcGraphFile {
     edges: Vec<[String; 2]>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 struct ArcGraphPreview {
+    #[serde(default = "default_source_file")]
+    source: String,
     route: String,
     nodes: u32,
     edges: u32,
@@ -27,6 +29,10 @@ struct ArcGraphPreview {
     error: Option<String>,
 }
 
+fn default_source_file() -> String {
+    "file".into()
+}
+
 impl LertivaIntegration for ArcIntegration {
     fn capability(&self) -> BridgeCapability {
         BridgeCapability::ArcBookmarks
@@ -34,17 +40,7 @@ impl LertivaIntegration for ArcIntegration {
 
     fn handle(&self, req: &LertivaRequest) -> Result<LertivaResponse, IntegrationError> {
         let route = req.url.path.trim_start_matches('/');
-        let preview = match load_graph(route) {
-            Ok(p) => p,
-            Err(err) => ArcGraphPreview {
-                route: req.url.path.clone(),
-                nodes: 0,
-                edges: 0,
-                labels: vec![],
-                stub_fallback: true,
-                error: Some(err),
-            },
-        };
+        let preview = fetch_graph(route, &req.url.path);
         let preview_json =
             serde_json::to_string(&preview).map_err(|e| IntegrationError::Failed {
                 message: e.to_string(),
@@ -55,6 +51,44 @@ impl LertivaIntegration for ArcIntegration {
             preview_json,
         })
     }
+}
+
+fn fetch_graph(route: &str, full_path: &str) -> ArcGraphPreview {
+    let q = if route.is_empty() || route == "/" {
+        "graph".to_string()
+    } else {
+        route.to_string()
+    };
+    if let Some(p) = try_service_graph(&q) {
+        return p;
+    }
+    match load_graph(route) {
+        Ok(mut p) => {
+            p.source = "file".into();
+            p
+        }
+        Err(err) => ArcGraphPreview {
+            source: "file".into(),
+            route: full_path.to_string(),
+            nodes: 0,
+            edges: 0,
+            labels: vec![],
+            stub_fallback: true,
+            error: Some(err),
+        },
+    }
+}
+
+fn try_service_graph(route: &str) -> Option<ArcGraphPreview> {
+    let path = format!("v1/graph?route={route}");
+    let body = service_get("LERTIVAINT_ARC_SERVICE_URL", &path).ok()?;
+    serde_json::from_str::<ArcGraphPreview>(&body)
+        .ok()
+        .map(|mut p| {
+            p.source = "service".into();
+            p.stub_fallback = false;
+            p
+        })
 }
 
 fn load_graph(route: &str) -> Result<ArcGraphPreview, String> {
@@ -68,6 +102,7 @@ fn load_graph(route: &str) -> Result<ArcGraphPreview, String> {
     let text = fs::read_to_string(&path).map_err(|e| e.to_string())?;
     let graph: ArcGraphFile = serde_json::from_str(&text).map_err(|e| e.to_string())?;
     Ok(ArcGraphPreview {
+        source: "file".into(),
         route: format!("/{route}"),
         nodes: graph.nodes.len() as u32,
         edges: graph.edges.len() as u32,

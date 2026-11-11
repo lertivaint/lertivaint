@@ -8,11 +8,11 @@ on:
       - .github/workflows/apply-github-setup.yml
       - scripts/apply-github-setup.sh
 
+# Repo admin API: prefer secret REPO_ADMIN_PAT (owner PAT). Else try GITHUB_TOKEN.
 permissions:
-  administration: write
   contents: write
   pull-requests: write
-  actions: write
+  actions: read
 
 jobs:
   setup:
@@ -21,17 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select token
-        id: token
-        run: |
-          if [ -n "${{ secrets.REPO_ADMIN_PAT }}" ]; then
-            echo "use_pat=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "use_pat=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Apply repository settings
         env:
-          GH_TOKEN: ${{ secrets.REPO_ADMIN_PAT != '' && secrets.REPO_ADMIN_PAT || secrets.GITHUB_TOKEN }}
+          REPO_ADMIN_PAT: ${{ secrets.REPO_ADMIN_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-        run: bash scripts/apply-github-setup.sh
+        run: |
+          export GH_TOKEN="${REPO_ADMIN_PAT:-$GITHUB_TOKEN}"
+          bash scripts/apply-github-setup.sh

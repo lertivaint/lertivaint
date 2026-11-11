@@ -20,6 +20,7 @@ Format [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); sürümler [Sem
 - Faz 6: `split-dry-run` workflow_dispatch for split plan artifacts (ADR-042).
 - Split filter rehearsal tarball + gated remote push workflow (ADR-043/044).
 - Production renderer env propagation for CEF embed + OSR (ADR-045).
+- DMA-BUF fd zero-copy stand-in + S3-compat object store client (ADR-046/047).
 - Faz 5: split planı, çoklu platform CI, bug bounty + release kanalı dokümantasyonu.
 
 ### Security

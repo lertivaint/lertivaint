@@ -182,6 +182,51 @@ fn ui_locale() -> String {
     normalize_ui_locale(raw.trim()).to_string()
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct UpdaterConfigView {
+    enabled: bool,
+    endpoints: Vec<String>,
+    app_version: String,
+}
+
+fn updater_enabled_from_env() -> bool {
+    std::env::var("LERTIVAINT_UPDATER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+#[tauri::command]
+fn updater_config() -> UpdaterConfigView {
+    let extra = std::env::var("LERTIVAINT_UPDATER_ENDPOINT")
+        .ok()
+        .into_iter()
+        .collect::<Vec<_>>();
+    UpdaterConfigView {
+        enabled: updater_enabled_from_env(),
+        endpoints: extra,
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+    }
+}
+
+#[tauri::command]
+async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
+    if !updater_enabled_from_env() {
+        return Err("set LERTIVAINT_UPDATER=1 to check for updates".into());
+    }
+    use tauri_plugin_updater::UpdaterExt;
+    let update = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(match update {
+        Some(u) => format!("update_available:{}", u.version),
+        None => "up_to_date".into(),
+    })
+}
+
 #[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -191,6 +236,7 @@ fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {
             shell: Mutex::new(ShellState::with_integrations(
                 lertiva_integration_bootstrap::default_hub(),
@@ -201,6 +247,8 @@ pub fn run() {
             navigate,
             new_tab,
             ui_locale,
+            updater_config,
+            check_for_update,
             tab_titles,
             read_osr_shm,
             stage_osr_dmabuf,

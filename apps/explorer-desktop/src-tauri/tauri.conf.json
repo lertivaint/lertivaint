@@ -22,5 +22,15 @@
   },
   "bundle": {
     "active": false
+  },
+  "plugins": {
+    "updater": {
+      "active": true,
+      "dialog": false,
+      "endpoints": [
+        "https://github.com/lertivaint/lertivaint/releases/latest/download/updater.json"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXkgKGRldiBzcGlrZSDigJQgcHJvZHVjdGlvbiBrZXlzIGluIGZvcmdlKQpSV1M2RDQ5Vlp0ZXNTQ0gxbjF0eU9iZEVVS1FEeitaVUVudmtCV2JlN21OUWI2M3NoOVJlREN5Uwo="
+    }
   }
 }

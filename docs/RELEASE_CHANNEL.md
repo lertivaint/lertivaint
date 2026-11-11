@@ -28,6 +28,6 @@ node scripts/render-release-notes.mjs v0.1.0
 
 Çıktı GitHub Release gövdesi veya PR özeti için kullanılır.
 
-## Otomatik güncelleme (ileride)
+## Otomatik güncelleme
 
-Tauri updater + imzalı manifest; bugün yalnızca manuel indirme / paket yöneticisi hedeflenir.
+Tauri updater spike: bkz. [UPDATER.md](UPDATER.md). Release asset **`updater.json`**; runtime `LERTIVAINT_UPDATER=1` ile opt-in kontrol.

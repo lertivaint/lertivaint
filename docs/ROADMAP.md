@@ -154,7 +154,9 @@ Sonraki: **Faz 5** — dağıtım, CI matrisi, i18n.
 
 - [x] Win/mac unsigned release artefakt + imza sözleşmesi (ADR-033, `SIGNED_RELEASE.md`)
 
-**Faz 5 devam:** gerçek kod imzalama, Tauri updater, tam i18n; ikinci forge taşıması.
+- [x] Tauri updater spike (ADR-034, `UPDATER.md`, opt-in `check_for_update`)
+
+**Faz 5 devam:** gerçek kod imzalama + imzalı bundle, tam i18n; ikinci forge taşıması.
 
 ---
 

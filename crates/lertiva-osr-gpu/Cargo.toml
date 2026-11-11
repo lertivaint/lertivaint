@@ -1,0 +1,12 @@
+[package]
+name = "lertiva-osr-gpu"
+description = "wgpu texture upload spike for OSR BGRA frames"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+pollster = { workspace = true }
+wgpu = { workspace = true }
+serde = { workspace = true }

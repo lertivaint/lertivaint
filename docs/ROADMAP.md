@@ -124,7 +124,9 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] OSR DRM PRIME memfd staging (`stage_osr_dmabuf`, ADR-022)
 
-**Kalan:** GPU texture import (wgpu); ölçeklenebilir Arc/Zip backend’leri.
+- [x] OSR wgpu texture upload spike (ADR-023)
+
+**Kalan:** DMA-BUF external memory import; ölçeklenebilir Arc/Zip backend’leri.
 
 ---
 

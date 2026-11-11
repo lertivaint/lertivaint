@@ -9,6 +9,7 @@ members = [
   "crates/lertiva-renderer",
   "crates/lertiva-cef-shim",
   "crates/lertiva-integration-http",
+  "crates/lertiva-osr-gpu",
   "apps/explorer-renderer",
   "apps/integration-mock-server",
   "apps/integration-production-server",
@@ -36,4 +37,6 @@ repository = "https://github.com/lertivaint/lertivaint"
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+pollster = "0.4"
+wgpu = "22"
 zip = "9"

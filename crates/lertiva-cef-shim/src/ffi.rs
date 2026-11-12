@@ -7,6 +7,14 @@ use crate::CefShimError;
 pub type OnPaintFn =
     unsafe extern "C" fn(user: *mut c_void, bgra: *const u8, width: c_int, height: c_int);
 
+pub type OnAcceleratedPaintFn = unsafe extern "C" fn(
+    user: *mut c_void,
+    dma_buf_fd: c_int,
+    width: c_int,
+    height: c_int,
+    drm_fourcc: u32,
+);
+
 #[repr(C)]
 pub struct LertivaCefStatus {
     pub ok: i32,
@@ -19,6 +27,13 @@ type Init2Fn =
 type TryExecuteFn = unsafe extern "C" fn(c_int, *mut *mut c_char) -> c_int;
 type NavigateFn =
     unsafe extern "C" fn(*const c_char, OnPaintFn, *mut c_void, c_int) -> LertivaCefStatus;
+type Navigate2Fn = unsafe extern "C" fn(
+    *const c_char,
+    OnPaintFn,
+    OnAcceleratedPaintFn,
+    *mut c_void,
+    c_int,
+) -> LertivaCefStatus;
 type PumpFn = unsafe extern "C" fn();
 type ShutdownFn = unsafe extern "C" fn();
 
@@ -28,6 +43,7 @@ pub struct CefOsrLib {
     init2: Option<Init2Fn>,
     try_execute: Option<TryExecuteFn>,
     navigate: NavigateFn,
+    navigate2: Option<Navigate2Fn>,
     #[allow(dead_code)]
     pump: PumpFn,
     shutdown: ShutdownFn,
@@ -56,6 +72,10 @@ impl CefOsrLib {
                 navigate: *lib
                     .get::<NavigateFn>(b"lertiva_cef_osr_navigate")
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
+                navigate2: lib
+                    .get::<Navigate2Fn>(b"lertiva_cef_osr_navigate2")
+                    .ok()
+                    .map(|s| *s),
                 pump: *lib
                     .get::<PumpFn>(b"lertiva_cef_osr_do_message_loop_work")
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
@@ -120,6 +140,24 @@ impl CefOsrLib {
         unsafe { (self.navigate)(c_url.as_ptr(), cb, user, timeout_ms) }
     }
 
+    pub fn navigate2(
+        &self,
+        url: &str,
+        on_paint: Option<OnPaintFn>,
+        on_accelerated: Option<OnAcceleratedPaintFn>,
+        user: *mut c_void,
+        timeout_ms: c_int,
+    ) -> LertivaCefStatus {
+        let c_url = CString::new(url).expect("url");
+        let paint = on_paint.unwrap_or(paint_noop as OnPaintFn);
+        let Some(navigate2) = self.navigate2 else {
+            return self.navigate(url, on_paint, user, timeout_ms);
+        };
+        let accel = on_accelerated.unwrap_or(accel_noop as OnAcceleratedPaintFn);
+        // SAFETY: C ABI.
+        unsafe { navigate2(c_url.as_ptr(), paint, accel, user, timeout_ms) }
+    }
+
     pub fn shutdown(&self) {
         // SAFETY: C ABI.
         unsafe { (self.shutdown)() };
@@ -127,3 +165,12 @@ impl CefOsrLib {
 }
 
 unsafe extern "C" fn paint_noop(_user: *mut c_void, _bgra: *const u8, _w: c_int, _h: c_int) {}
+
+unsafe extern "C" fn accel_noop(
+    _user: *mut c_void,
+    _fd: c_int,
+    _w: c_int,
+    _h: c_int,
+    _fourcc: u32,
+) {
+}

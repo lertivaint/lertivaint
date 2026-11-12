@@ -7,6 +7,21 @@
 #include <string>
 #include <thread>
 
+#if defined(__linux__)
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/syscall.h>
+#include <unistd.h>
+#ifndef MFD_CLOEXEC
+#define MFD_CLOEXEC 0x0001U
+#endif
+#ifndef SYS_memfd_create
+#ifdef __NR_memfd_create
+#define SYS_memfd_create __NR_memfd_create
+#endif
+#endif
+#endif
+
 #include "include/cef_capi.h"
 
 namespace {
@@ -34,6 +49,7 @@ int CEF_CALLBACK dummy_has_at_least_one_ref(cef_base_ref_counted_t* self) {
 
 std::atomic<bool> g_initialized{false};
 lertiva_on_paint_t g_paint_cb = nullptr;
+lertiva_on_accelerated_paint_t g_accel_cb = nullptr;
 void* g_paint_user = nullptr;
 std::atomic<bool> g_got_paint{false};
 cef_browser_t* g_browser = nullptr;
@@ -53,9 +69,34 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
     if (type != PET_VIEW || buffer == nullptr || width <= 0 || height <= 0) {
         return;
     }
-  if (g_paint_cb) {
-    g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
+    if (g_paint_cb) {
+        g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
     }
+#if defined(__linux__)
+    if (g_accel_cb != nullptr) {
+        const char* env = std::getenv("LERTIVAINT_CEF_ACCELERATED_SHIM");
+        if (env != nullptr && env[0] == '1') {
+            const size_t byte_len = static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
+            int memfd = static_cast<int>(::syscall(SYS_memfd_create, "lertiva-cef-accel", MFD_CLOEXEC));
+            if (memfd >= 0) {
+                if (::ftruncate(memfd, static_cast<off_t>(byte_len)) == 0) {
+                    void* map = ::mmap(nullptr, byte_len, PROT_READ | PROT_WRITE, MAP_SHARED, memfd, 0);
+                    if (map != MAP_FAILED) {
+                        std::memcpy(map, buffer, byte_len);
+                        ::munmap(map, byte_len);
+                        constexpr uint32_t kFourccAbgr8888 = 0x34325241u; // DRM_FORMAT_ABGR8888
+                        g_accel_cb(g_paint_user, memfd, width, height, kFourccAbgr8888);
+                        ::close(memfd);
+                    } else {
+                        ::close(memfd);
+                    }
+                } else {
+                    ::close(memfd);
+                }
+            }
+        }
+    }
+#endif
     g_got_paint.store(true, std::memory_order_release);
 }
 
@@ -176,9 +217,10 @@ extern "C" void lertiva_cef_osr_do_message_loop_work(void) {
     }
 }
 
-extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate(
+static lertiva_cef_status_t navigate_impl(
     const char* url,
     lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
     void* user,
     int timeout_ms) {
     if (!g_initialized.load()) {
@@ -192,6 +234,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate(
     }
 
     g_paint_cb = on_paint;
+    g_accel_cb = on_accelerated;
     g_paint_user = user;
     g_got_paint.store(false, std::memory_order_release);
 
@@ -241,6 +284,23 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate(
     }
 
     return ok_status();
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate(
+    const char* url,
+    lertiva_on_paint_t on_paint,
+    void* user,
+    int timeout_ms) {
+    return navigate_impl(url, on_paint, nullptr, user, timeout_ms);
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_navigate2(
+    const char* url,
+    lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
+    void* user,
+    int timeout_ms) {
+    return navigate_impl(url, on_paint, on_accelerated, user, timeout_ms);
 }
 
 extern "C" void lertiva_cef_osr_shutdown(void) {

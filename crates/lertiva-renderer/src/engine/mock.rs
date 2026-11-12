@@ -45,6 +45,7 @@ impl PaintEngine for MockEngine {
             frame_height,
             osr: super::osr::mock_osr_for_url(&url_str, frame_width, frame_height, pipeline),
             osr_full_bgra: full_bgra,
+            osr_shim_accelerated_fd: None,
         }
     }
 }

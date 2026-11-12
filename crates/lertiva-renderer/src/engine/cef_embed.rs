@@ -1,7 +1,7 @@
 //! Windowless CEF via `liblertiva_cef_osr` → real `OnPaint` → IPC.
 
 use super::{NavigateOutcome, PaintEngine};
-use lertiva_cef_shim::{init, navigate_osr_paint, CefShimError};
+use lertiva_cef_shim::{init, navigate_osr_paint_with_accel, CefShimError};
 use lertiva_net::Url;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -40,8 +40,8 @@ impl PaintEngine for CefEmbedEngine {
             .ok()
             .and_then(|v| v.parse().ok())
             .unwrap_or(15_000);
-        match navigate_osr_paint(&url_str, timeout) {
-            Ok((width, height, bgra)) => NavigateOutcome {
+        match navigate_osr_paint_with_accel(&url_str, timeout) {
+            Ok((width, height, bgra, accel_fd)) => NavigateOutcome {
                 title: format!("{} [CEF OSR]", url.host),
                 paint_backend: format!("cef-embed:{}", self.shim_path.display()),
                 cef_api_hash: None,
@@ -51,6 +51,7 @@ impl PaintEngine for CefEmbedEngine {
                 osr_full_bgra: (lertiva_core::osr_shm::enabled()
                     || lertiva_core::osr_fd::enabled())
                 .then(|| bgra.clone()),
+                osr_shim_accelerated_fd: accel_fd,
             },
             Err(e) => {
                 let label = format!("cef-embed-error:{e}");
@@ -62,6 +63,7 @@ impl PaintEngine for CefEmbedEngine {
                     frame_height: 720,
                     osr: super::cef_osr::synthetic_paint_from_api_hash(&url_str, 1280, 720, -1),
                     osr_full_bgra: None,
+                    osr_shim_accelerated_fd: None,
                 }
             }
         }

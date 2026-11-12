@@ -88,19 +88,39 @@ pub fn init(cef_root: &str) -> Result<(), CefShimError> {
     Ok(())
 }
 
+pub fn cef_accelerated_shim_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_ACCELERATED_SHIM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 /// Navigate and capture the first `OnPaint` view buffer (BGRA).
 pub fn navigate_osr_paint(
     url: &str,
     timeout_ms: c_int,
 ) -> Result<(u32, u32, Vec<u8>), CefShimError> {
+    navigate_osr_paint_with_accel(url, timeout_ms).map(|(w, h, b, _)| (w, h, b))
+}
+
+/// Optional dup'd dma-buf fd from shim `OnAcceleratedPaint` spike (Linux).
+pub fn navigate_osr_paint_with_accel(
+    url: &str,
+    timeout_ms: c_int,
+) -> Result<(u32, u32, Vec<u8>, Option<i32>), CefShimError> {
     let capture = Mutex::new(PaintCapture::default());
     let l = lib()?;
-    let status = l.navigate(
-        url,
-        Some(paint_trampoline),
-        &capture as *const _ as *mut std::ffi::c_void,
-        timeout_ms,
-    );
+    let user = &capture as *const _ as *mut std::ffi::c_void;
+    let status = if cef_accelerated_shim_enabled() {
+        l.navigate2(
+            url,
+            Some(paint_trampoline),
+            Some(accel_trampoline),
+            user,
+            timeout_ms,
+        )
+    } else {
+        l.navigate(url, Some(paint_trampoline), user, timeout_ms)
+    };
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));
@@ -114,7 +134,7 @@ pub fn navigate_osr_paint(
         .bytes
         .clone()
         .ok_or_else(|| CefShimError::ShimFailed("paint callback missing".into()))?;
-    Ok((width, height, bytes))
+    Ok((width, height, bytes, guard.accel_fd))
 }
 
 #[derive(Default)]
@@ -122,6 +142,7 @@ struct PaintCapture {
     width: u32,
     height: u32,
     bytes: Option<Vec<u8>>,
+    accel_fd: Option<i32>,
 }
 
 unsafe extern "C" fn paint_trampoline(
@@ -148,6 +169,32 @@ unsafe extern "C" fn paint_trampoline(
         guard.width = w;
         guard.height = h;
         guard.bytes = Some(slice.to_vec());
+    }
+}
+
+unsafe extern "C" fn accel_trampoline(
+    user: *mut std::ffi::c_void,
+    dma_buf_fd: c_int,
+    _width: c_int,
+    _height: c_int,
+    _fourcc: u32,
+) {
+    if user.is_null() || dma_buf_fd < 0 {
+        return;
+    }
+    let cap = unsafe { &*(user as *const Mutex<PaintCapture>) };
+    if let Ok(mut guard) = cap.lock() {
+        #[cfg(target_os = "linux")]
+        {
+            let dup_fd = unsafe { libc::dup(dma_buf_fd) };
+            if dup_fd >= 0 {
+                guard.accel_fd = Some(dup_fd);
+            }
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            let _ = dma_buf_fd;
+        }
     }
 }
 

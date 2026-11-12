@@ -20,6 +20,9 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 | `LERTIVAINT_OBJECT_STORE_S3_COMPAT` | `1` + `s3://bucket` + `LERTIVAINT_S3_ENDPOINT` (path-style, ADR-047) |
 | `LERTIVAINT_OBJECT_STORE_PRESIGN` | `1` + `LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE` (`{key}` placeholder, ADR-048) |
 | `LERTIVAINT_CEF_ACCELERATED_FD` | `1` — CEF accelerated paint fd stand-in (dup memfd, ADR-048) |
+| `LERTIVAINT_CEF_ACCELERATED_SHIM` | `1` — shim `navigate2` memfd accelerated callback (ADR-049) |
+| `LERTIVAINT_OSR_FD_PRIME_SCM` | `1` + `LERTIVAINT_OSR_FD_RAW_BGRA=1` — SCM_RIGHTS shim fd (ADR-049) |
+| `LERTIVAINT_OBJECT_STORE_SIGV4` | `1` + `LERTIVAINT_S3_ACCESS_KEY_ID` / `SECRET` / `REGION` / endpoint (ADR-049) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

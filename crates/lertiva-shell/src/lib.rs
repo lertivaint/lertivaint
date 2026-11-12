@@ -31,6 +31,7 @@ pub struct TabRenderMeta {
     pub osr_full_shm_path: Option<String>,
     pub osr_dma_buf_hint: Option<String>,
     pub osr_cef_accelerated_stub: bool,
+    pub osr_accelerated_fd: Option<i32>,
 }
 
 impl TabRenderMeta {
@@ -50,6 +51,7 @@ impl TabRenderMeta {
             osr_full_shm_path: n.osr_full_shm_path.clone(),
             osr_dma_buf_hint: n.osr_dma_buf_hint.clone(),
             osr_cef_accelerated_stub: n.osr_cef_accelerated_stub,
+            osr_accelerated_fd: n.osr_accelerated_fd,
         }
     }
 }

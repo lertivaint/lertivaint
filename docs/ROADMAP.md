@@ -1318,6 +1318,18 @@ Sonraki: **Faz 101** — present queue completion stretch; audit ship completion
 
 ---
 
+## Faz 101 — completion stretch + ship completion stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_completion_stretch_spike` + Tauri command (ADR-142)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-142 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-142 verify bundle)
+
+## Faz 101 tamamlandı (spike)
+
+Sonraki: **Faz 102** — present queue signal stretch; audit replicate notify stale; drift Jira component tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

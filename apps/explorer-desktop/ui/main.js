@@ -680,6 +680,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_shared_image_handoff = await invoke(
+                "stage_osr_gpu_vk_present_shared_image_handoff_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (handoffErr) {
+              if (!String(handoffErr).includes("SHARED_IMAGE_HANDOFF")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_shared_image_handoff_view skipped",
+                  handoffErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -949,6 +962,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_semaphore_pool_warmup,
         });
       }
+      if (g.vk_present_shared_image_handoff) {
+        extra += t("render-status-vk-present-shared-image-handoff", {
+          label: g.vk_present_shared_image_handoff,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_shared_image_handoff?.shared_image_handoff_outcome) {
+      extra += t("render-status-vk-present-shared-image-handoff-outcome", {
+        label: r.osr_gpu_vk_present_shared_image_handoff.shared_image_handoff_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_semaphore_pool_warmup?.semaphore_pool_warmup_outcome) {
       extra += t("render-status-vk-present-semaphore-pool-warmup-outcome", {

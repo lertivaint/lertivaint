@@ -76,6 +76,8 @@ jobs:
         run: node scripts/bridge-branch-drift-linear.mjs --dry-run
       - name: Branch drift Linear label sync (dry-run)
         run: node scripts/bridge-branch-drift-linear-label-sync.mjs --dry-run
+      - name: Branch drift Jira component sync (dry-run)
+        run: node scripts/bridge-branch-drift-jira-component-sync.mjs --dry-run
       - name: Branch drift GitLab (dry-run)
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)

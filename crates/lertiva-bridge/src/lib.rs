@@ -10,6 +10,7 @@ mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_incidentio_timeline_note;
 mod branch_drift_jira;
+mod branch_drift_jira_component_sync;
 mod branch_drift_linear;
 mod branch_drift_linear_label_sync;
 mod branch_drift_newrelic;
@@ -63,6 +64,7 @@ mod grafana_audit_legal_hold_release_notify;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
 mod grafana_audit_mfa_delete_complete_notify;
+mod grafana_audit_mfa_delete_pending_notify;
 mod grafana_audit_multipart;
 mod grafana_audit_presign_expiry_notify;
 mod grafana_audit_presign_get;
@@ -141,6 +143,10 @@ pub use branch_drift_incidentio_timeline_note::{
 };
 pub use branch_drift_jira::{
     branch_drift_jira_issue_enabled, branch_drift_jira_status, BranchDriftJiraStatus,
+};
+pub use branch_drift_jira_component_sync::{
+    branch_drift_jira_component_sync_enabled, branch_drift_jira_component_sync_status,
+    BranchDriftJiraComponentSyncStatus,
 };
 pub use branch_drift_linear::{
     branch_drift_linear_status, branch_drift_linear_webhook_enabled, BranchDriftLinearStatus,
@@ -331,6 +337,10 @@ pub use grafana_audit_mfa_delete::{
 pub use grafana_audit_mfa_delete_complete_notify::{
     grafana_audit_mfa_delete_complete_notify_enabled,
     grafana_audit_mfa_delete_complete_notify_status, GrafanaAuditMfaDeleteCompleteNotifyStatus,
+};
+pub use grafana_audit_mfa_delete_pending_notify::{
+    grafana_audit_mfa_delete_pending_notify_enabled,
+    grafana_audit_mfa_delete_pending_notify_status, GrafanaAuditMfaDeletePendingNotifyStatus,
 };
 pub use grafana_audit_multipart::{
     grafana_audit_multipart_upload_enabled, grafana_audit_multipart_upload_status,

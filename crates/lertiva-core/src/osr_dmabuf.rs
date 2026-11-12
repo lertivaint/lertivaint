@@ -36,6 +36,8 @@ pub struct DmaBufMemfdExport {
     pub dma_buf_exporter_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub kms_export_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dumb_buffer_ioctl_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -83,6 +85,12 @@ pub const DRM_MODIFIER_LINEAR: u64 = 0;
 
 pub fn kms_dmabuf_export_enabled() -> bool {
     std::env::var("LERTIVAINT_KMS_DMABUF_EXPORT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn kms_dumb_buffer_ioctl_enabled() -> bool {
+    std::env::var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
@@ -149,6 +157,23 @@ fn annotate_kms_dmabuf_export(export: &mut DmaBufMemfdExport) {
     #[cfg(not(target_os = "linux"))]
     {
         export.kms_export_status = Some("kms_export_linux_only".into());
+    }
+}
+
+fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
+    if !kms_dumb_buffer_ioctl_enabled() {
+        return;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        export.dumb_buffer_ioctl_status = match linux::probe_dumb_buffer_ioctl() {
+            Ok(label) => Some(label),
+            Err(err) => Some(format!("dumb_ioctl_err:{err}")),
+        };
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
 }
 
@@ -296,6 +321,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if kms_dmabuf_export_enabled() {
         extras.push_str(":kms=spike");
     }
+    if kms_dumb_buffer_ioctl_enabled() {
+        extras.push_str(":dumb=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -340,6 +368,58 @@ mod linux {
         let file = OpenOptions::new().read(true).write(true).open(&path)?;
         let _fd = file.as_raw_fd();
         Ok(format!("kms_device_opened:{path}"))
+    }
+
+    #[repr(C)]
+    struct DrmModeCreateDumb {
+        height: u32,
+        width: u32,
+        bpp: u32,
+        flags: u32,
+        handle: u32,
+        pitch: u32,
+        size: u64,
+    }
+
+    #[repr(C)]
+    struct DrmModeDestroyDumb {
+        handle: u32,
+    }
+
+    // linux/drm/drm_mode.h: DRM_IOCTL_MODE_CREATE_DUMB / DESTROY_DUMB (amd64).
+    const DRM_IOCTL_MODE_CREATE_DUMB: libc::c_ulong = 0xC0_20_64_B2;
+    const DRM_IOCTL_MODE_DESTROY_DUMB: libc::c_ulong = 0xC0_10_64_B4;
+
+    /// Spike: CREATE_DUMB on render node, destroy handle if allocator accepts.
+    pub fn probe_dumb_buffer_ioctl() -> std::io::Result<String> {
+        let path = super::drm_device_path();
+        let file = OpenOptions::new().read(true).write(true).open(&path)?;
+        let drm_fd = file.as_raw_fd();
+        let mut create = DrmModeCreateDumb {
+            height: 4,
+            width: 4,
+            bpp: 32,
+            flags: 0,
+            handle: 0,
+            pitch: 0,
+            size: 0,
+        };
+        let ret = unsafe { libc::ioctl(drm_fd, DRM_IOCTL_MODE_CREATE_DUMB, &mut create) };
+        if ret < 0 {
+            let err = std::io::Error::last_os_error();
+            return Ok(format!(
+                "DRM_IOCTL_MODE_CREATE_DUMB:{:?}",
+                err.raw_os_error().unwrap_or(0)
+            ));
+        }
+        let destroy = DrmModeDestroyDumb {
+            handle: create.handle,
+        };
+        let _ = unsafe { libc::ioctl(drm_fd, DRM_IOCTL_MODE_DESTROY_DUMB, &destroy) };
+        Ok(format!(
+            "dumb_buffer_ioctl_export_spike:pitch={}:size={}",
+            create.pitch, create.size
+        ))
     }
 
     #[repr(C)]
@@ -405,6 +485,7 @@ mod linux {
             plane_pitch: 0,
             dma_buf_exporter_status: None,
             kms_export_status: None,
+            dumb_buffer_ioctl_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -413,6 +494,7 @@ mod linux {
         }
         super::annotate_dma_buf_exporter(&mut export);
         super::annotate_kms_dmabuf_export(&mut export);
+        super::annotate_dumb_buffer_ioctl(&mut export);
         Ok(export)
     }
 
@@ -502,6 +584,20 @@ mod tests {
             libc::close(export.memfd);
         }
         env::remove_var("LERTIVAINT_KMS_DMABUF_EXPORT");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn dumb_buffer_ioctl_status_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.dumb_buffer_ioctl_status.is_some());
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL");
     }
 
     #[cfg(target_os = "linux")]

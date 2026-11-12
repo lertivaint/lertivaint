@@ -25,6 +25,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz10-ioctl-wgpu-sts.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz11-exporter-external-sts.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz12-kms-wgpu-sts-live.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz13-dumb-wgpu-sts-sigv4.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });

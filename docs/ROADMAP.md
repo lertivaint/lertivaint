@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** dumb buffer + ExternalTexture create; AWS SigV4 AssumeRole (spike: ADR-053).
+**Kalan:** PRIME fd from dumb buffer; gerçek wgpu external texture create (spike: ADR-054).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -258,7 +258,19 @@ Sonraki: **Faz 12** — KMS export, wgpu external API, live STS.
 
 ## Faz 12 tamamlandı (spike)
 
-Sonraki: dumb buffer ioctl export, wgpu ExternalTexture create, AWS SigV4 AssumeRole.
+Sonraki: **Faz 13** — dumb buffer ioctl, external texture create, SigV4 AssumeRole.
+
+---
+
+## Faz 13 — dumb buffer + SigV4 STS (plan)
+
+- [x] `DRM_IOCTL_MODE_CREATE_DUMB` ioctl probe (ADR-054)
+- [x] wgpu external texture create metadata (ADR-054)
+- [x] SigV4 STS AssumeRole POST spike (ADR-054)
+
+## Faz 13 tamamlandı (spike)
+
+Sonraki: dumb buffer PRIME fd export, wgpu `create_external_texture`, STS credential refresh.
 
 ---
 

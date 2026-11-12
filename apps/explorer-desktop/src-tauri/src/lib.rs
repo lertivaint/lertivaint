@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentContrastReserveView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    contrast_plan: String,
+    contrast_outcome: Option<String>,
+    vk_present_contrast_reserve: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_contrast_reserve_view(
+    path: String,
+) -> Result<OsrGpuVkPresentContrastReserveView, String> {
+    if !lertiva_osr_gpu::vulkan_present_contrast_reserve_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_CONTRAST_RESERVE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let contrast_outcome = lertiva_osr_gpu::vulkan_present_contrast_reserve_label(&stage);
+    Ok(OsrGpuVkPresentContrastReserveView {
+        vk_present_contrast_reserve: stage.vk_present_contrast_reserve.clone(),
+        contrast_plan: lertiva_osr_gpu::vulkan_present_contrast_reserve_plan().into(),
+        contrast_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentWhitePointTrimView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     white_point_plan: String,
@@ -1259,7 +1290,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_tonemap_lut_view,
             stage_osr_gpu_vk_present_wide_gamut_matrix_view,
             stage_osr_gpu_vk_present_chromatic_adaptation_view,
-            stage_osr_gpu_vk_present_white_point_trim_view
+            stage_osr_gpu_vk_present_white_point_trim_view,
+            stage_osr_gpu_vk_present_contrast_reserve_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

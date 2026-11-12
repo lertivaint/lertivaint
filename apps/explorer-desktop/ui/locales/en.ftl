@@ -94,5 +94,7 @@ render-status-vk-present-chromatic-adaptation = · chromatic { $label }
 render-status-vk-present-chromatic-adaptation-outcome = · Bradford { $label }
 render-status-vk-present-white-point-trim = · white-point { $label }
 render-status-vk-present-white-point-trim-outcome = · D65 trim { $label }
+render-status-vk-present-contrast-reserve = · contrast { $label }
+render-status-vk-present-contrast-reserve-outcome = · HDR headroom { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

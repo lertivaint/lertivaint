@@ -11,6 +11,7 @@ mod branch_drift_jira;
 mod branch_drift_linear;
 mod branch_drift_newrelic;
 mod branch_drift_opsgenie;
+mod branch_drift_opsgenie_escalation;
 mod branch_drift_pagerduty;
 mod branch_drift_servicenow;
 mod branch_drift_slack;
@@ -39,6 +40,7 @@ mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
 mod grafana_audit_glacier_restore_notify;
 mod grafana_audit_inventory;
+mod grafana_audit_inventory_delivery_notify;
 mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
 mod grafana_audit_lifecycle;
@@ -117,6 +119,10 @@ pub use branch_drift_newrelic::{
 };
 pub use branch_drift_opsgenie::{
     branch_drift_opsgenie_bridge_enabled, branch_drift_opsgenie_status, BranchDriftOpsgenieStatus,
+};
+pub use branch_drift_opsgenie_escalation::{
+    branch_drift_opsgenie_escalation_enabled, branch_drift_opsgenie_escalation_status,
+    BranchDriftOpsgenieEscalationStatus,
 };
 pub use branch_drift_pagerduty::{
     branch_drift_pagerduty_route_enabled, branch_drift_pagerduty_status, BranchDriftPagerDutyStatus,
@@ -210,6 +216,10 @@ pub use grafana_audit_glacier_restore_notify::{
 pub use grafana_audit_inventory::{
     grafana_audit_inventory_manifest_enabled, grafana_audit_inventory_manifest_status,
     GrafanaAuditInventoryManifestStatus,
+};
+pub use grafana_audit_inventory_delivery_notify::{
+    grafana_audit_inventory_delivery_notify_enabled,
+    grafana_audit_inventory_delivery_notify_status, GrafanaAuditInventoryDeliveryNotifyStatus,
 };
 pub use grafana_audit_inventory_verify::{
     grafana_audit_inventory_verify_enabled, grafana_audit_inventory_verify_status,

@@ -1,0 +1,8 @@
+{
+  "name": "branch-protection-drift",
+  "rules": [
+    { "delay": 0, "notifyType": "default" },
+    { "delay": 5, "notifyType": "escalation" }
+  ],
+  "priority": "P2"
+}

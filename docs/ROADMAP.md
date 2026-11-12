@@ -786,7 +786,19 @@ Sonraki: **Faz 56** — white-point trim, replicate notify, Azure DevOps.
 
 ## Faz 56 tamamlandı (spike)
 
-Sonraki: Present contrast reserve; audit inventory delivery notify; drift Opsgenie escalation.
+Sonraki: **Faz 57** — contrast reserve, inventory delivery notify, Opsgenie escalation.
+
+---
+
+## Faz 57 — contrast + inventory delivery + Opsgenie (plan)
+
+- [x] `vulkan_present_contrast_reserve_spike` + Tauri command (ADR-098)
+- [x] `notify-grafana-audit-inventory-delivery.mjs` (ADR-098)
+- [x] `bridge-branch-drift-opsgenie-escalation.mjs` (ADR-098)
+
+## Faz 57 tamamlandı (spike)
+
+Sonraki: Present perceptual quantizer; audit legal-hold release notify; drift New Relic issue route.
 
 ---
 

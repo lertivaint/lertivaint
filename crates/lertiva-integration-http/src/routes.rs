@@ -16,11 +16,25 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/health" => (200, r#"{"ok":true}"#.into()),
         "/v1/metrics/osr-e2e" => osr_e2e_metrics_route(),
         "/v1/metrics/prometheus" => osr_e2e_prometheus_route(),
+        "/v1/status/renderer-profile" => renderer_profile_status_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
+}
+
+fn renderer_profile_status_route() -> (u16, String) {
+    let st = lertiva_bridge::production_renderer_profile_status();
+    (
+        200,
+        format!(
+            r#"{{"profile":"{}","catalog_match":{},"osr_e2e_metrics":{}}}"#,
+            st.profile.replace('\\', "\\\\").replace('"', "\\\""),
+            st.catalog_match,
+            st.osr_e2e_metrics
+        ),
+    )
 }
 
 fn osr_e2e_prometheus_route() -> (u16, String) {
@@ -152,6 +166,16 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("e2e_wired_spike_count"));
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
+    }
+
+    #[test]
+    fn renderer_profile_status_http() {
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "osr-e2e");
+        let (code, body) = handle("/v1/status/renderer-profile", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""profile":"osr-e2e""#));
+        assert!(body.contains(r#""catalog_match":true"#));
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
     }
 
     #[test]

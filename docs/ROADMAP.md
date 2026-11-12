@@ -402,7 +402,19 @@ Sonraki: **Faz 24** — swapchain present, profile CI matrix, Prometheus.
 
 ## Faz 24 tamamlandı (spike)
 
-Sonraki: Real Tauri wgpu surface; Grafana dashboard; profile-aware integration smoke.
+Sonraki: **Faz 25** — surface swapchain, Grafana, profile smoke.
+
+---
+
+## Faz 25 — surface + Grafana + profile smoke (plan)
+
+- [x] `tauri_wgpu_surface_swapchain_spike` (ADR-066)
+- [x] Grafana OSR E2E dashboard JSON (ADR-066)
+- [x] Profile-aware integration smoke + `/v1/status/renderer-profile` (ADR-066)
+
+## Faz 25 tamamlandı (spike)
+
+Sonraki: Live Tauri wgpu surface; Grafana Cloud; profile matrix in check workflow.
 
 ---
 

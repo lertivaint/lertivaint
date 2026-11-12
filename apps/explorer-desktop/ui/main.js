@@ -293,6 +293,9 @@ async function applyNavigateView(view) {
       if (g.tauri_swapchain_present) {
         extra += t("render-status-tauri-swapchain", { label: g.tauri_swapchain_present });
       }
+      if (g.tauri_surface_swapchain) {
+        extra += t("render-status-tauri-surface", { label: g.tauri_surface_swapchain });
+      }
     }
     if (r.osr_gpu_e2e_view?.metrics) {
       const m = r.osr_gpu_e2e_view.metrics;

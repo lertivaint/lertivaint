@@ -7,6 +7,7 @@ mod branch_drift_datadog;
 mod branch_drift_datadog_monitor_mute;
 mod branch_drift_datadog_monitor_tag_sync;
 mod branch_drift_dynatrace;
+mod branch_drift_dynatrace_deployment_marker_tag_sync;
 mod branch_drift_dynatrace_event_tag_sync;
 mod branch_drift_gitlab;
 mod branch_drift_gitlab_mr_label_sync;
@@ -162,6 +163,11 @@ pub use branch_drift_datadog_monitor_tag_sync::{
 pub use branch_drift_dynatrace::{
     branch_drift_dynatrace_events_enabled, branch_drift_dynatrace_events_status,
     BranchDriftDynatraceEventsStatus,
+};
+pub use branch_drift_dynatrace_deployment_marker_tag_sync::{
+    branch_drift_dynatrace_deployment_marker_tag_sync_enabled,
+    branch_drift_dynatrace_deployment_marker_tag_sync_status,
+    BranchDriftDynatraceDeploymentMarkerTagSyncStatus,
 };
 pub use branch_drift_dynatrace_event_tag_sync::{
     branch_drift_dynatrace_event_tag_sync_enabled, branch_drift_dynatrace_event_tag_sync_status,

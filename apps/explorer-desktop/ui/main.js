@@ -1288,6 +1288,21 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_present_resubmit_gate_stretch = await invoke(
+                "stage_osr_gpu_vk_present_queue_present_resubmit_gate_stretch_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (presentResubmitGateStretchErr) {
+              if (
+                !String(presentResubmitGateStretchErr).includes("PRESENT_RESUBMIT_GATE_STRETCH")
+              ) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_present_resubmit_gate_stretch_view skipped",
+                  presentResubmitGateStretchErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1792,6 +1807,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_vsync_rearm_latch_stretch,
         });
       }
+      if (g.vk_present_queue_present_resubmit_gate_stretch) {
+        extra += t("render-status-vk-present-queue-present-resubmit-gate-stretch", {
+          label: g.vk_present_queue_present_resubmit_gate_stretch,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -2030,6 +2050,16 @@ async function applyNavigateView(view) {
       extra += t("render-status-vk-present-queue-vsync-rearm-latch-stretch-outcome", {
         label:
           r.osr_gpu_vk_present_queue_vsync_rearm_latch_stretch.queue_vsync_rearm_latch_stretch_outcome,
+      });
+    }
+    if (
+      r.osr_gpu_vk_present_queue_present_resubmit_gate_stretch
+        ?.queue_present_resubmit_gate_stretch_outcome
+    ) {
+      extra += t("render-status-vk-present-queue-present-resubmit-gate-stretch-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_present_resubmit_gate_stretch
+            .queue_present_resubmit_gate_stretch_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

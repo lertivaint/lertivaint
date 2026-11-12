@@ -186,5 +186,7 @@ render-status-vk-present-queue-completion-stretch = · completion stretch { $lab
 render-status-vk-present-queue-completion-stretch-outcome = · completion stretch { $label }
 render-status-vk-present-queue-signal-stretch = · signal stretch { $label }
 render-status-vk-present-queue-signal-stretch-outcome = · signal stretch { $label }
+render-status-vk-present-queue-teardown-stretch = · teardown stretch { $label }
+render-status-vk-present-queue-teardown-stretch-outcome = · teardown stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

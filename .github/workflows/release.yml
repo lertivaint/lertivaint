@@ -26,7 +26,7 @@ jobs:
           mkdir -p dist
           tar -czf dist/lertivaint-crates-${GITHUB_SHA}.tar.gz \
             Cargo.toml Cargo.lock crates docs LICENSE README.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lertivaint-crates-release
           path: dist/
@@ -70,7 +70,7 @@ jobs:
           } else {
             Write-Host "[sign-win] no NSIS setup in dist/bundle"
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: explorer-desktop-win
           path: dist/
@@ -125,7 +125,7 @@ jobs:
           else
             echo "[notarize] no .app bundle"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: explorer-desktop-macos
           path: dist/
@@ -153,7 +153,7 @@ jobs:
         env:
           TAURI_BUNDLES: appimage
         run: ./scripts/build-tauri-bundle.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: explorer-desktop-linux
           path: dist/

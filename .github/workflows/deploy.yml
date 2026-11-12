@@ -119,6 +119,8 @@ jobs:
           node scripts/verify-branch-drift-dynatrace-event-tag-sync.mjs
           node scripts/verify-grafana-audit-replication-lag-stale-notify.mjs
           node scripts/verify-branch-drift-splunk-saved-search-tag-sync.mjs
+          node scripts/verify-grafana-audit-inventory-delivery-stale-notify.mjs
+          node scripts/verify-branch-drift-datadog-monitor-tag-sync.mjs
       - run: npm run check
 
   deploy:

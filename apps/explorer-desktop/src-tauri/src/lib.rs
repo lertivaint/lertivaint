@@ -221,6 +221,39 @@ fn stage_osr_gpu_vk_present_vsync_arm_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSwapchainRetireHandshakeView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    swapchain_retire_handshake_plan: String,
+    swapchain_retire_handshake_outcome: Option<String>,
+    vk_present_swapchain_retire_handshake: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_swapchain_retire_handshake_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSwapchainRetireHandshakeView, String> {
+    if !lertiva_osr_gpu::vulkan_present_swapchain_retire_handshake_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SWAPCHAIN_RETIRE_HANDSHAKE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let swapchain_retire_handshake_outcome =
+        lertiva_osr_gpu::vulkan_present_swapchain_retire_handshake_label(&stage);
+    Ok(OsrGpuVkPresentSwapchainRetireHandshakeView {
+        vk_present_swapchain_retire_handshake: stage.vk_present_swapchain_retire_handshake.clone(),
+        swapchain_retire_handshake_plan:
+            lertiva_osr_gpu::vulkan_present_swapchain_retire_handshake_plan().into(),
+        swapchain_retire_handshake_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -1847,7 +1880,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_compositor_layer_submit_view,
             stage_osr_gpu_vk_present_frame_latch_signal_view,
             stage_osr_gpu_vk_present_display_refresh_tick_view,
-            stage_osr_gpu_vk_present_vsync_arm_view
+            stage_osr_gpu_vk_present_vsync_arm_view,
+            stage_osr_gpu_vk_present_swapchain_retire_handshake_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

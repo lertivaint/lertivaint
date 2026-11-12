@@ -1006,6 +1006,18 @@ Sonraki: **Faz 75** — swapchain retire handshake; inventory delivery stale not
 
 ---
 
+## Faz 75 — swapchain retire + inventory stale + Datadog tags (plan)
+
+- [x] `vulkan_present_swapchain_retire_handshake_spike` + Tauri command (ADR-116)
+- [x] `notify-grafana-audit-inventory-delivery-stale.mjs` (ADR-116)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-116)
+
+## Faz 75 tamamlandı (spike)
+
+Sonraki: **Faz 76** — present queue drain fence; audit access log gap stale notify; drift Sumo Logic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

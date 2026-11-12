@@ -184,6 +184,9 @@ async function applyNavigateView(view) {
   integrationPanel.classList.add("hidden");
 
   const r = view.render;
+  if (r?.paint_backend?.startsWith("cef-embed-error:")) {
+    showNavError(t("nav-error-texture", { detail: r.paint_backend }));
+  }
   let paintedOsr = false;
 
   if (r?.osr_full_shm_path) {

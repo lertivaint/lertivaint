@@ -1,0 +1,4 @@
+{
+  "comment": "B3 production smoke — mock renderer ile commit doğrulama",
+  "urls": ["https://example.com/", "about:blank"]
+}

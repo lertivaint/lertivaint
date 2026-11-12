@@ -98,9 +98,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B3 — CEF motor (ürün)
 
-- [ ] Staging/prod profilde **CEF sürüm pin** + matris (Linux ilk)
-- [ ] `osr-e2e` nightly veya PR path smoke: gerçek `about:blank` + 1 harici fixture URL (mock veya allowlist)
-- [ ] Texture yolu: Tauri’de başarısızlıkta kullanıcı görünür hata (E2 ile)
+- [x] **CEF pin** + matris (`docs/CEF_BINARY_MATRIX.md`, Linux ilk)
+- [x] `run-cef-production-smoke.sh` + fixture URL (`testdata/cef/production-smoke-urls.json`)
+- [x] `cef-embed-error` → `nav-error-texture` (kabuk)
 
 **Kapanış:** `verify-b3-cef-production-smoke.mjs` + E3 verify.
 

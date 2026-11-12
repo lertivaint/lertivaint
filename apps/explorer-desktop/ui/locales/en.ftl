@@ -11,6 +11,8 @@ nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
 nav-error-renderer =
     Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
+nav-error-texture =
+    Renderer or texture pipeline failed ({ $detail }). Check CEF paths in docs/CEF_PRODUCTION.md or use iframe fallback.
 tab-example = Example
 integration-panel-label = Lertiva integration preview
 integration-title = Integration

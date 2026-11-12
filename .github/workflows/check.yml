@@ -93,3 +93,21 @@ jobs:
 
       - name: Profile-aware production server smoke
         run: node scripts/smoke-integration-production-profiles.mjs
+
+  cef-production-smoke:
+    name: cef production smoke (B3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B3 CEF production smoke
+        run: bash scripts/run-cef-production-smoke.sh

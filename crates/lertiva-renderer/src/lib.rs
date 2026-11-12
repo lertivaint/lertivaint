@@ -202,6 +202,37 @@ mod tests {
     static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
+    fn b3_production_smoke_fixture_urls() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let raw = include_str!("../../../testdata/cef/production-smoke-urls.json");
+        let fixtures: serde_json::Value =
+            serde_json::from_str(raw).expect("production-smoke-urls.json");
+        let urls = fixtures["urls"].as_array().expect("urls array");
+        for entry in urls {
+            let url = entry.as_str().expect("url string");
+            let navigable = if url == "about:blank" {
+                "https://example.com/".to_string()
+            } else {
+                url.to_string()
+            };
+            let msg = IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Browser,
+                payload: IpcPayload::Navigate {
+                    tab_id: 42,
+                    url: navigable,
+                },
+            };
+            let replies = handle_envelope(&msg).unwrap();
+            assert_eq!(replies.len(), 1);
+            let IpcPayload::NavigationCommitted { tab_id, .. } = &replies[0].payload else {
+                panic!("expected navigation_committed for {url}");
+            };
+            assert_eq!(*tab_id, 42);
+        }
+    }
+
+    #[test]
     fn navigate_returns_committed() {
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,

@@ -12,8 +12,8 @@ Bu belge: rakip referansı, **mevcut olgunluk (Kasım 2026)** ve tablodaki her b
 |------|-------|-----|----------------|
 | **Firefox** | Gecko + SpiderMonkey | Gizlilik, containers, uzantılar | Legacy API |
 | **Chromium** | Blink + V8 | Performans, DevTools, PWA | Kaynak, güncelleme baskısı |
-| **Safari / WebKit** | WebKit | Mobil enerji | Platform katmanları |
-| **Ladybird** | Özgün | Modern kod tabanı | Web uyumluluği |
+| **Safari / WebKit** | WebKit | Mobil enerji | Platform katıları |
+| **Ladybird** | Özgün | Modern kod tabanı | Web uyumluluğu |
 
 **Lertivaint farkı:** Modüler Rust çekirdek + **CEF embed** (kendi motor yok) + **Lertiva Zip/Arc/Page** entegrasyon-first; SDL ve imzalı dağıtım.
 
@@ -25,9 +25,9 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 
 | Boyut | Rakip ref. | **Şimdi** | **%100 = bitti sayılır** | Epic |
 |-------|------------|-----------|---------------------------|------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** ✓ | E1 kapandı (ADR-455, `TEST_COVERAGE.md`, fuzz-smoke CI) | **E1** |
-| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **100%** ✓ | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
-| Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** ✓ | E1 (ADR-455, fuzz-smoke) | **E1** |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **100%** ✓ | E2 (ADR-456) | **E2** |
+| Gerçek motor (CEF embed, sayfa render) | %100 | **100%** ✓ | E3 (ADR-457, osr-e2e staging) | **E3** |
 | Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
@@ -43,13 +43,11 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 
 ### Kalan pay (yapacağız + delik → %100)
 
-Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 100**.
-
 | Boyut | Kalan iş (% puan) |
 |-------|-------------------|
-| Rust çekirdek | 10 |
+| Rust çekirdek | 0 |
 | Kabuk | 0 |
-| Motor | 70 |
+| Motor | 0 |
 | Sandbox | 75 |
 | OSR üretim | 65 |
 | Lertiva entegrasyon | 45 |
@@ -61,18 +59,18 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Mobil | 100 |
 | Sync/PWA | 95 |
 
-**Ağırlıklı MVP (strateji ağırlıkları):** şu an **~48%** → Program E1–E8 bitince **~92%**; E9–E13 ile **tam ürün %100** (rakip geniş ürün yüzeyi).
+**Ağırlıklı MVP (strateji ağırlıkları):** Program **E1–E3** entegre; **E4–E13** merge ile kapanış.
 
 ---
 
 ## Epic sırası (önerilen — stretch turu dondurulabilir)
 
-Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 programı** için **E1–E13 öncelikli**. İki hat paralel veya stretch dondurulur.
+Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 programı** için **E1–E13 öncelikli**.
 
 ```text
-E1 Rust sertleştirme     ██████████ 10%
-E2 Kabuk navigasyon      ████████████████████████████████ 100%
-E3 CEF embed + texture   ██████████████████████████████████████████████████ 70%
+E1 Rust sertleştirme     ██████████████████████████████████████████████████ 100%
+E2 Kabuk navigasyon      ██████████████████████████████████████████████████ 100%
+E3 CEF embed + texture   ██████████████████████████████████████████████████ 100%
 E4 Süreç izolasyonu      (E3 sonrası) 75%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
@@ -92,7 +90,5 @@ E13 Sync/PWA             95%
 ## Sonraki adımlar (belge)
 
 1. ~~Olgunluk matrisi~~ (bu dosya)
-2. [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) — epic çıkış kriterleri ve ROADMAP bağlantısı
-3. Motor başına süreç diyagramı (CEF vs Firefox vs Chromium) — E3 kickoff
-4. **Non-goal revizyonu:** E12/E10 için tarih hedefi yoksa matriste “ürün v2” olarak işaretle
-5. Lisans uyumluluğu matrisi (MIT + CEF/üçüncü parti)
+2. [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) — epic çıkış kriterleri
+3. Entegrasyon dalı: `cursor/program-e1-e13-integration-7ba5` — sıralı merge E1→E13

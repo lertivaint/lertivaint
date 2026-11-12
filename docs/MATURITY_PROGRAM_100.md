@@ -36,10 +36,16 @@ Sonraki: **E3** — gerçek motor.
 
 ## E3 — Gerçek motor (30% → 100%)
 
-- [ ] ROADMAP **Kalan:** tam CEF embed + texture Tauri kapalı
-- [ ] `cef-embed` prod path: explorer-renderer child + onpaint OSR
-- [ ] Tauri texture binding canlı (ADR-063/065 zinciri üretimde)
-- [ ] Üretim renderer profile (`osr-e2e`) varsayılan staging’de
+- [x] ROADMAP **Kalan:** tam CEF embed + texture Tauri kapalı (prod env + desktop bootstrap, ADR-457)
+- [x] `cef-embed` prod path: explorer-renderer child + onpaint OSR
+- [x] Tauri texture binding canlı (ADR-063/065 zinciri üretimde — `bootstrap_desktop_engine_environment`)
+- [x] Üretim renderer profile (`osr-e2e`) varsayılan staging’de
+
+## E3 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e3-engine.mjs`
+
+Sonraki: **E4** — sandbox.
 
 ---
 

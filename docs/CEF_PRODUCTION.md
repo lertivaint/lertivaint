@@ -4,6 +4,8 @@ Kabuk (`explorer-desktop`) subprocess renderer’a üretim ortamını `RendererH
 
 ## Aktifleştirme
 
+`explorer-desktop` başlangıcında `bootstrap_desktop_engine_environment()` çağrılır: varsayılan `LERTIVAINT_PRODUCTION_RENDERER=1` ve `osr-e2e` profili için Tauri texture zinciri (ADR-063/065). Staging deploy: `LERTIVAINT_DEPLOY_ENV=staging` → profil `osr-e2e` (`docs/deploy/profile-by-env.json`).
+
 ```bash
 export LERTIVAINT_PRODUCTION_RENDERER=1
 export LERTIVAINT_CEF_ROOT=third_party/cef
@@ -33,8 +35,8 @@ export LERTIVAINT_OSR_DMABUF=1
 
 | Profile | Amaç |
 |---------|------|
-| *(boş)* | Varsayılan: paint backend heuristics + OSR shm |
-| `osr-e2e` | CEF SCM→wgpu E2E, Tauri surface/swapchain spikes, metrics |
+| *(boş)* | Paint backend heuristics + OSR shm; `LERTIVAINT_DEPLOY_ENV=staging\|production` → `osr-e2e` preset |
+| `osr-e2e` | CEF SCM→wgpu E2E, Tauri surface/swapchain spikes, metrics (staging varsayılan) |
 | `store-sigv4` | Object store SigV4, unified refresh, STS credential refresh, metrics |
 
 Child’ta `LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED` ile doğrulanır.

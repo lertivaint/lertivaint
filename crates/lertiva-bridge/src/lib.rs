@@ -16,6 +16,7 @@ mod branch_drift_opsgenie_escalation;
 mod branch_drift_pagerduty;
 mod branch_drift_pagerduty_schedule;
 mod branch_drift_servicenow;
+mod branch_drift_servicenow_catalog;
 mod branch_drift_slack;
 mod branch_drift_splunk;
 mod branch_drift_statuspage;
@@ -60,6 +61,7 @@ mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
 mod grafana_audit_restore;
 mod grafana_audit_ship;
+mod grafana_audit_ship_completion_notify;
 mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
 mod grafana_audit_worm;
@@ -148,6 +150,10 @@ pub use branch_drift_pagerduty_schedule::{
 pub use branch_drift_servicenow::{
     branch_drift_servicenow_status, branch_drift_servicenow_webhook_enabled,
     BranchDriftServicenowStatus,
+};
+pub use branch_drift_servicenow_catalog::{
+    branch_drift_servicenow_catalog_enabled, branch_drift_servicenow_catalog_status,
+    BranchDriftServicenowCatalogStatus,
 };
 pub use branch_drift_slack::{
     branch_drift_slack_webhook_enabled, branch_drift_slack_webhook_status,
@@ -305,6 +311,10 @@ pub use grafana_audit_restore::{
 pub use grafana_audit_ship::{
     grafana_audit_object_store_enabled, grafana_audit_object_store_status,
     GrafanaAuditObjectStoreStatus,
+};
+pub use grafana_audit_ship_completion_notify::{
+    grafana_audit_ship_completion_notify_enabled, grafana_audit_ship_completion_notify_status,
+    GrafanaAuditShipCompletionNotifyStatus,
 };
 pub use grafana_audit_sigv4::{
     grafana_audit_sigv4_put_enabled, grafana_audit_sigv4_put_status, GrafanaAuditSigv4PutStatus,

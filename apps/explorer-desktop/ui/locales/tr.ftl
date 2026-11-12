@@ -106,5 +106,7 @@ render-status-vk-present-display-mapping-lut = · display LUT { $label }
 render-status-vk-present-display-mapping-lut-outcome = · 3D LUT { $label }
 render-status-vk-present-metadata-embed-tag = · metadata { $label }
 render-status-vk-present-metadata-embed-tag-outcome = · SEI tag { $label }
+render-status-vk-present-frame-stamp-hash = · stamp { $label }
+render-status-vk-present-frame-stamp-hash-outcome = · kare hash { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

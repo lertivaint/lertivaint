@@ -3,6 +3,8 @@
 use std::process::Command;
 
 const PASSTHROUGH: &[&str] = &[
+    "LERTIVAINT_PRODUCTION_RENDERER_PROFILE",
+    "LERTIVAINT_OSR_E2E_METRICS",
     "LERTIVAINT_CEF_ROOT",
     "LERTIVAINT_CEF_SHIM_PATH",
     "LERTIVAINT_CEF_SUBPROCESS_PATH",
@@ -99,6 +101,32 @@ pub fn resolve_production_paint_backend() -> String {
     "mock".into()
 }
 
+fn apply_production_renderer_profile(cmd: &mut Command) {
+    let profile = std::env::var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE").unwrap_or_default();
+    let presets: &[(&str, &str)] = match profile.as_str() {
+        "osr-e2e" | "e2e" => &[
+            ("LERTIVAINT_OSR_DMABUF", "1"),
+            ("LERTIVAINT_OSR_FD", "1"),
+            ("LERTIVAINT_OSR_GPU", "1"),
+            ("LERTIVAINT_OSR_GPU_MEMFD", "1"),
+            ("LERTIVAINT_OSR_DMABUF_ZERO_COPY", "1"),
+            ("LERTIVAINT_CEF_SCM_WGPU_E2E", "1"),
+            ("LERTIVAINT_CEF_FD_PRIME_SCM", "1"),
+            ("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE", "1"),
+            ("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "1"),
+            ("LERTIVAINT_WGPU_VALIDATED_PRIME_IMPORT", "1"),
+            ("LERTIVAINT_OSR_E2E_METRICS", "1"),
+        ],
+        _ => return,
+    };
+    for (key, value) in presets {
+        if std::env::var(key).is_err() {
+            cmd.env(key, *value);
+        }
+    }
+    cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
+}
+
 /// Apply production paint + OSR defaults to an explorer-renderer child.
 pub fn apply_production_renderer_env(cmd: &mut Command) {
     if !production_renderer_enabled() {
@@ -114,6 +142,11 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_OSR_SHM").is_err() {
         cmd.env("LERTIVAINT_OSR_SHM", "1");
     }
+    apply_production_renderer_profile(cmd);
+}
+
+pub fn production_renderer_profile_applied() -> Option<String> {
+    std::env::var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED").ok()
 }
 
 #[cfg(test)]
@@ -133,5 +166,30 @@ mod tests {
         assert_eq!(resolve_production_paint_backend(), "cef-embed");
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
         std::env::remove_var("LERTIVAINT_CEF_SHIM_PATH");
+    }
+
+    #[test]
+    fn production_profile_osr_e2e_presets() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "osr-e2e");
+        let mut cmd = Command::new("echo");
+        apply_production_renderer_env(&mut cmd);
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_CEF_SCM_WGPU_E2E")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("1")
+        );
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("osr-e2e")
+        );
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
     }
 }

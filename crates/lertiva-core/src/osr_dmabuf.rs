@@ -321,11 +321,15 @@ fn annotate_cef_scm_wgpu_e2e(export: &mut DmaBufMemfdExport) {
                 .cef_real_dmabuf_fd_status
                 .as_deref()
                 .is_some_and(|s| s.contains("validated")));
-    export.cef_scm_wgpu_e2e_status = Some(if wired {
+    let status = if wired {
         format!("cef_scm_wgpu_e2e_wired_spike:hops={hops}")
     } else {
         format!("cef_scm_wgpu_e2e_pending_pipeline:hops={hops}")
-    });
+    };
+    if wired {
+        crate::osr_e2e_metrics::record_e2e_wired_spike(&status);
+    }
+    export.cef_scm_wgpu_e2e_status = Some(status);
 }
 
 fn annotate_cef_accelerated_paint_live(export: &mut DmaBufMemfdExport) {

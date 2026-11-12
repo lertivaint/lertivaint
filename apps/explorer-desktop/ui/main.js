@@ -200,6 +200,15 @@ async function applyNavigateView(view) {
             r.osr_gpu_texture = await invoke("stage_osr_gpu_from_memfd", {
               export: prime,
             });
+            try {
+              r.osr_gpu_e2e_view = await invoke("stage_osr_gpu_e2e_texture_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (e2eErr) {
+              if (!String(e2eErr).includes("CEF_SCM_WGPU_E2E")) {
+                console.warn("stage_osr_gpu_e2e_texture_view skipped", e2eErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -275,6 +284,16 @@ async function applyNavigateView(view) {
       if (g.import_path) {
         extra += t("render-status-gpu-path", { path: g.import_path });
       }
+      if (g.cef_scm_wgpu_e2e_bind) {
+        extra += t("render-status-e2e-bind", { bind: g.cef_scm_wgpu_e2e_bind });
+      }
+    }
+    if (r.osr_gpu_e2e_view?.metrics) {
+      const m = r.osr_gpu_e2e_view.metrics;
+      extra += t("render-status-e2e-metrics", {
+        sigv4: m.sigv4_presign_e2e_count,
+        wired: m.e2e_wired_spike_count,
+      });
     }
     renderStatus.textContent = t("render-status-line", {
       backend: r.paint_backend,

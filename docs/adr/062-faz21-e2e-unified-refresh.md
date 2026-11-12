@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Tauri texture view from E2E bind; production renderer env profile; SigV4 + E2E metrics.
+ADR-063 (Faz 22): Tauri E2E texture view, production profile, SigV4+E2E metrics.

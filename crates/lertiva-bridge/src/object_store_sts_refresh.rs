@@ -161,6 +161,14 @@ mod tests {
             let p = path_arc.clone();
             move || {
                 std::env::set_var(
+                    "LERTIVAINT_STS_ASSUME_ROLE_ARN",
+                    "arn:aws:iam::123:role/lertivaint",
+                );
+                std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE", "1");
+                std::env::set_var("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1");
+                std::env::set_var("LERTIVAINT_STS_REFRESH_COALESCE", "1");
+                std::env::set_var("LERTIVAINT_STS_SESSION_TTL_SECS", "0");
+                std::env::set_var(
                     "LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON",
                     p.to_string_lossy().to_string(),
                 );
@@ -170,6 +178,14 @@ mod tests {
         let b = thread::spawn({
             let p = path_arc;
             move || {
+                std::env::set_var(
+                    "LERTIVAINT_STS_ASSUME_ROLE_ARN",
+                    "arn:aws:iam::123:role/lertivaint",
+                );
+                std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE", "1");
+                std::env::set_var("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1");
+                std::env::set_var("LERTIVAINT_STS_REFRESH_COALESCE", "1");
+                std::env::set_var("LERTIVAINT_STS_SESSION_TTL_SECS", "0");
                 std::env::set_var(
                     "LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON",
                     p.to_string_lossy().to_string(),

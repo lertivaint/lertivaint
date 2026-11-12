@@ -366,7 +366,19 @@ Sonraki: **Faz 21** — CEF SCM→wgpu E2E bind, presign+STS unified refresh.
 
 ## Faz 21 tamamlandı (spike)
 
-Sonraki: Tauri texture view from E2E bind; production renderer profile; SigV4 + E2E metrics.
+Sonraki: **Faz 22** — Tauri E2E texture view, production profile, SigV4+E2E metrics.
+
+---
+
+## Faz 22 — Tauri view + profile + metrics (plan)
+
+- [x] `stage_osr_gpu_e2e_texture_view` Tauri command (ADR-063)
+- [x] `PRODUCTION_RENDERER_PROFILE=osr-e2e` preset (ADR-063)
+- [x] `OSR_E2E_METRICS` SigV4 + wired counters (ADR-063)
+
+## Faz 22 tamamlandı (spike)
+
+Sonraki: Real wgpu external texture in Tauri; CEF production profile matrix; metrics on integration HTTP.
 
 ---
 

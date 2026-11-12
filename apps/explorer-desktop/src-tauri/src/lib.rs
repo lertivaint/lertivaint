@@ -170,6 +170,36 @@ fn stage_osr_gpu_from_memfd(
     lertiva_osr_gpu::upload_from_memfd_export(&export)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrGpuE2eTextureView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    e2e_pipeline_status: Option<String>,
+    e2e_bind_label: Option<String>,
+    metrics: lertiva_core::osr_e2e_metrics::OsrE2eMetricsSnapshot,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_e2e_texture_view(path: String) -> Result<OsrGpuE2eTextureView, String> {
+    if !lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_enabled() {
+        return Err("set LERTIVAINT_CEF_SCM_WGPU_E2E=1 for E2E texture view".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let e2e_pipeline_status = export.cef_scm_wgpu_e2e_status.clone();
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let e2e_bind_label = stage.cef_scm_wgpu_e2e_bind.clone();
+    Ok(OsrGpuE2eTextureView {
+        stage,
+        e2e_pipeline_status,
+        e2e_bind_label,
+        metrics: lertiva_core::osr_e2e_metrics::snapshot(),
+    })
+}
+
 fn normalize_ui_locale(raw: &str) -> &'static str {
     match raw {
         "en" | "en-US" | "en_GB" => "en",
@@ -257,7 +287,8 @@ pub fn run() {
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
-            stage_osr_gpu_from_memfd
+            stage_osr_gpu_from_memfd,
+            stage_osr_gpu_e2e_texture_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

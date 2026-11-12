@@ -204,7 +204,7 @@ pub fn presign_get_for_key(key: &str) -> Result<String, String> {
         .ok_or_else(|| "could not resolve bucket for SigV4".to_string())?;
     let endpoint = std::env::var("LERTIVAINT_S3_ENDPOINT")
         .map_err(|_| "LERTIVAINT_S3_ENDPOINT required for SigV4".to_string())?;
-    presign_get_path_style(
+    let url = presign_get_path_style(
         &endpoint,
         &bucket,
         key,
@@ -213,7 +213,9 @@ pub fn presign_get_for_key(key: &str) -> Result<String, String> {
         &region,
         expires,
         session_token.as_deref(),
-    )
+    )?;
+    lertiva_core::osr_e2e_metrics::record_sigv4_presign_e2e(key);
+    Ok(url)
 }
 
 #[cfg(test)]

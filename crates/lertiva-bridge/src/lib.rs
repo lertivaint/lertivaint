@@ -24,6 +24,7 @@ mod branch_drift_sumo;
 mod branch_drift_victorops;
 mod branch_drift_victorops_timeline;
 mod branch_drift_xmatters;
+mod branch_drift_xmatters_note;
 mod branch_drift_zenduty;
 mod branch_protection_drift;
 mod branch_protection_link;
@@ -53,6 +54,7 @@ mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
 mod grafana_audit_mfa_delete_complete_notify;
 mod grafana_audit_multipart;
+mod grafana_audit_presign_expiry_notify;
 mod grafana_audit_presign_get;
 mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
@@ -175,6 +177,10 @@ pub use branch_drift_victorops_timeline::{
 pub use branch_drift_xmatters::{
     branch_drift_xmatters_route_enabled, branch_drift_xmatters_status, BranchDriftXmattersStatus,
 };
+pub use branch_drift_xmatters_note::{
+    branch_drift_xmatters_bridge_note_enabled, branch_drift_xmatters_note_status,
+    BranchDriftXmattersNoteStatus,
+};
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
@@ -275,6 +281,10 @@ pub use grafana_audit_mfa_delete_complete_notify::{
 pub use grafana_audit_multipart::{
     grafana_audit_multipart_upload_enabled, grafana_audit_multipart_upload_status,
     GrafanaAuditMultipartUploadStatus,
+};
+pub use grafana_audit_presign_expiry_notify::{
+    grafana_audit_presign_expiry_notify_enabled, grafana_audit_presign_expiry_notify_status,
+    GrafanaAuditPresignExpiryNotifyStatus,
 };
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,

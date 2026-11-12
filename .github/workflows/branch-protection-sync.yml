@@ -78,6 +78,8 @@ jobs:
         run: node scripts/bridge-branch-drift-statuspage-component.mjs --dry-run
       - name: Branch drift VictorOps timeline (dry-run)
         run: node scripts/bridge-branch-drift-victorops-timeline.mjs --dry-run
+      - name: Branch drift xMatters note (dry-run)
+        run: node scripts/bridge-branch-drift-xmatters-note.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

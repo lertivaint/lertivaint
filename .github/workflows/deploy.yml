@@ -93,6 +93,8 @@ jobs:
           node scripts/verify-branch-drift-statuspage-component.mjs
           node scripts/verify-grafana-audit-checksum-manifest-notify.mjs
           node scripts/verify-branch-drift-victorops-timeline.mjs
+          node scripts/verify-grafana-audit-presign-expiry-notify.mjs
+          node scripts/verify-branch-drift-xmatters-note.mjs
       - run: npm run check
 
   deploy:

@@ -104,5 +104,7 @@ render-status-vk-present-sdr-fallback-curve = · SDR fallback { $label }
 render-status-vk-present-sdr-fallback-curve-outcome = · gamma curve { $label }
 render-status-vk-present-display-mapping-lut = · display LUT { $label }
 render-status-vk-present-display-mapping-lut-outcome = · 3D LUT { $label }
+render-status-vk-present-metadata-embed-tag = · metadata { $label }
+render-status-vk-present-metadata-embed-tag-outcome = · SEI tag { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -110,6 +110,11 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
             grafana_audit_legal_hold_release_notify_route()
         }
         "/v1/status/branch-drift-newrelic-issue" => branch_drift_newrelic_issue_route(),
+        "/v1/status/vulkan-present-hlg-ootf" => vulkan_present_hlg_ootf_route(),
+        "/v1/status/grafana-audit-mfa-delete-complete-notify" => {
+            grafana_audit_mfa_delete_complete_notify_route()
+        }
+        "/v1/status/branch-drift-pagerduty-schedule" => branch_drift_pagerduty_schedule_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1343,6 +1348,54 @@ fn branch_drift_newrelic_issue_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_hlg_ootf_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_HLG_OOTF")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_HLG_OOTF","tauri_command":"stage_osr_gpu_vk_present_hlg_ootf_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_mfa_delete_complete_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_mfa_delete_complete_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_mfa_delete_complete_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_pagerduty_schedule_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_pagerduty_schedule_status();
+    let enabled = lertiva_bridge::branch_drift_pagerduty_schedule_override_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -2187,6 +2240,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-newrelic-issue", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-newrelic-issue.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_hlg_ootf_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_HLG_OOTF", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-hlg-ootf", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_HLG_OOTF");
+    }
+
+    #[test]
+    fn grafana_audit_mfa_delete_complete_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-mfa-delete-complete-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-mfa-delete-complete.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_pagerduty_schedule_http() {
+        let (code, body) = handle("/v1/status/branch-drift-pagerduty-schedule", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-pagerduty-schedule.mjs"));
     }
 
     #[test]

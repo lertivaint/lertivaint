@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentHlgOotfView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    hlg_plan: String,
+    hlg_outcome: Option<String>,
+    vk_present_hlg_ootf: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_hlg_ootf_view(
+    path: String,
+) -> Result<OsrGpuVkPresentHlgOotfView, String> {
+    if !lertiva_osr_gpu::vulkan_present_hlg_ootf_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_HLG_OOTF=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let hlg_outcome = lertiva_osr_gpu::vulkan_present_hlg_ootf_label(&stage);
+    Ok(OsrGpuVkPresentHlgOotfView {
+        vk_present_hlg_ootf: stage.vk_present_hlg_ootf.clone(),
+        hlg_plan: lertiva_osr_gpu::vulkan_present_hlg_ootf_plan().into(),
+        hlg_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentPerceptualQuantizerView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     pq_plan: String,
@@ -1323,7 +1354,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_chromatic_adaptation_view,
             stage_osr_gpu_vk_present_white_point_trim_view,
             stage_osr_gpu_vk_present_contrast_reserve_view,
-            stage_osr_gpu_vk_present_perceptual_quantizer_view
+            stage_osr_gpu_vk_present_perceptual_quantizer_view,
+            stage_osr_gpu_vk_present_hlg_ootf_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

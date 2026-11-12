@@ -14,6 +14,7 @@ mod branch_drift_newrelic_issue;
 mod branch_drift_opsgenie;
 mod branch_drift_opsgenie_escalation;
 mod branch_drift_pagerduty;
+mod branch_drift_pagerduty_schedule;
 mod branch_drift_servicenow;
 mod branch_drift_slack;
 mod branch_drift_splunk;
@@ -47,6 +48,7 @@ mod grafana_audit_legal_hold;
 mod grafana_audit_legal_hold_release_notify;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
+mod grafana_audit_mfa_delete_complete_notify;
 mod grafana_audit_multipart;
 mod grafana_audit_presign_get;
 mod grafana_audit_replicate_notify;
@@ -132,6 +134,10 @@ pub use branch_drift_opsgenie_escalation::{
 };
 pub use branch_drift_pagerduty::{
     branch_drift_pagerduty_route_enabled, branch_drift_pagerduty_status, BranchDriftPagerDutyStatus,
+};
+pub use branch_drift_pagerduty_schedule::{
+    branch_drift_pagerduty_schedule_override_enabled, branch_drift_pagerduty_schedule_status,
+    BranchDriftPagerdutyScheduleStatus,
 };
 pub use branch_drift_servicenow::{
     branch_drift_servicenow_status, branch_drift_servicenow_webhook_enabled,
@@ -245,6 +251,10 @@ pub use grafana_audit_lifecycle::{
 pub use grafana_audit_mfa_delete::{
     grafana_audit_mfa_delete_lock_enabled, grafana_audit_mfa_delete_lock_status,
     GrafanaAuditMfaDeleteLockStatus,
+};
+pub use grafana_audit_mfa_delete_complete_notify::{
+    grafana_audit_mfa_delete_complete_notify_enabled,
+    grafana_audit_mfa_delete_complete_notify_status, GrafanaAuditMfaDeleteCompleteNotifyStatus,
 };
 pub use grafana_audit_multipart::{
     grafana_audit_multipart_upload_enabled, grafana_audit_multipart_upload_status,

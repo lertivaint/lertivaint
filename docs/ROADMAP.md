@@ -1354,6 +1354,18 @@ Sonraki: **Faz 104** — present queue reset stretch; audit multipart upload sta
 
 ---
 
+## Faz 104 — reset stretch + multipart upload stale + Opsgenie tags (plan)
+
+- [x] `vulkan_present_queue_reset_stretch_spike` + Tauri command (ADR-145)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-145 verify bundle)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-145 verify bundle)
+
+## Faz 104 tamamlandı (spike)
+
+Sonraki: **Faz 105** — present queue reinit stretch; audit access log gap stale notify; drift Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

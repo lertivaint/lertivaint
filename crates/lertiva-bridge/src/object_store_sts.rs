@@ -29,6 +29,9 @@ pub fn resolve_sts_session() -> Result<Option<StsSession>, String> {
     if production_iam_strict_enabled() && !crate::object_store_presign_iam::presign_iam_enabled() {
         return Err("IAM policy strict requires LERTIVAINT_OBJECT_STORE_PRESIGN_IAM".into());
     }
+    if crate::object_store_sts_assume::assume_role_automation_enabled() {
+        return crate::object_store_sts_assume::resolve_assume_role_session().map(Some);
+    }
     let path = std::env::var("LERTIVAINT_STS_SESSION_JSON")
         .map_err(|_| "LERTIVAINT_STS_SESSION_JSON required when STS presign enabled".to_string())?;
     let raw = std::fs::read_to_string(&path).map_err(|e| format!("read sts session json: {e}"))?;

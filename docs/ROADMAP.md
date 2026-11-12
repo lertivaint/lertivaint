@@ -1966,6 +1966,18 @@ Sonraki: **Faz 155** — present queue swapchain tick align stretch; audit ship 
 
 ---
 
+## Faz 155 — swapchain tick align stretch (tur 4) + ship completion stale + Azure tags (plan)
+
+- [x] `vulkan_present_queue_swapchain_tick_align_stretch_spike` + Tauri command (ADR-196)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-196 verify bundle)
+- [x] `bridge-branch-drift-azure-devops-work-item-label-sync.mjs` (ADR-196 verify bundle)
+
+## Faz 155 tamamlandı (spike)
+
+Sonraki: **Faz 156** — present queue vsync rearm latch stretch; audit presign get stale notify; drift GitLab MR label tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

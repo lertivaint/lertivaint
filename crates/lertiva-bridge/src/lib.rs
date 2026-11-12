@@ -1,5 +1,6 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+mod branch_drift_datadog;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_opsgenie;
@@ -20,6 +21,7 @@ mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_audit_glacier;
+mod grafana_audit_inventory;
 mod grafana_audit_legal_hold;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
@@ -54,6 +56,10 @@ mod vulkan_dlsym;
 #[cfg(test)]
 mod test_sts_env;
 
+pub use branch_drift_datadog::{
+    branch_drift_datadog_events_enabled, branch_drift_datadog_events_status,
+    BranchDriftDatadogEventsStatus,
+};
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
     BranchDriftGrafanaAlertStatus,
@@ -116,6 +122,10 @@ pub use grafana_apply_gate::{
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,
     GrafanaAuditGlacierTransitionStatus,
+};
+pub use grafana_audit_inventory::{
+    grafana_audit_inventory_manifest_enabled, grafana_audit_inventory_manifest_status,
+    GrafanaAuditInventoryManifestStatus,
 };
 pub use grafana_audit_legal_hold::{
     grafana_audit_legal_hold_enabled, grafana_audit_legal_hold_status, GrafanaAuditLegalHoldStatus,

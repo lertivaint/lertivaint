@@ -70,5 +70,7 @@ render-status-vk-present-mode-fifo = · present FIFO { $label }
 render-status-vk-present-mode-fifo-outcome = · vsync FIFO { $label }
 render-status-vk-present-wait-idle = · wait idle { $label }
 render-status-vk-present-wait-idle-outcome = · device drain { $label }
+render-status-vk-present-fence-recycle = · fence recycle { $label }
+render-status-vk-present-fence-recycle-outcome = · fence pool { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -1,0 +1,6 @@
+{
+  "env_gate_key": "LERTIVAINT_GRAFANA_ORG_APPLY_GATE",
+  "requires_org_secrets_manifest": "docs/deploy/grafana-org-secrets.manifest.json",
+  "live_apply_env": "LERTIVAINT_GRAFANA_CONTACT_APPLY",
+  "allowed_triggers": ["workflow_dispatch.apply_live"]
+}

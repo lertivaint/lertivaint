@@ -31,6 +31,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.apply_live == true
         env:
           LERTIVAINT_GRAFANA_CONTACT_APPLY: "1"
+          LERTIVAINT_GRAFANA_ORG_APPLY_GATE: "1"
           LERTIVAINT_GRAFANA_CONTACT_API_URL: ${{ secrets.LERTIVAINT_GRAFANA_CONTACT_API_URL }}
           LERTIVAINT_GRAFANA_CONTACT_API_TOKEN: ${{ secrets.LERTIVAINT_GRAFANA_CONTACT_API_TOKEN }}
         run: node scripts/apply-grafana-contact.mjs

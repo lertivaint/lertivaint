@@ -19,3 +19,5 @@ jobs:
         run: node scripts/verify-branch-protection-environment-link.mjs
       - name: Dry-run GitHub branch protection API payload
         run: node scripts/apply-github-branch-protection.mjs --dry-run
+      - name: PAT scope audit (dry-run)
+        run: node scripts/audit-github-pat-scope.mjs --dry-run

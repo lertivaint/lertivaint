@@ -6,7 +6,9 @@ mod cef;
 mod data_root;
 mod deploy_profile;
 mod github_branch_protection;
+mod github_pat_scope;
 mod grafana_alerts;
+mod grafana_apply_gate;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -43,9 +45,15 @@ pub use github_branch_protection::{
     github_branch_protect_apply_enabled, github_branch_protection_api_status,
     GithubBranchProtectionApiStatus,
 };
+pub use github_pat_scope::{
+    github_pat_scope_audit_enabled, github_pat_scope_audit_status, GithubPatScopeAuditStatus,
+};
 pub use grafana_alerts::{
     grafana_alert_channels, grafana_alert_channels_enabled, grafana_alert_channels_status,
     GrafanaAlertChannelsStatus,
+};
+pub use grafana_apply_gate::{
+    grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

@@ -38,6 +38,8 @@ jobs:
           node scripts/verify-branch-protection-environment-link.mjs
           node scripts/verify-grafana-org-secrets.mjs
           node scripts/verify-github-branch-protection-api.mjs
+          node scripts/verify-grafana-org-apply-gate.mjs
+          node scripts/verify-github-pat-scope-audit.mjs
       - run: npm run check
 
   deploy:

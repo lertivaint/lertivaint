@@ -9,6 +9,7 @@ groups:
         labels:
           severity: warning
           team: explorer
+          notify: slack-explorer
         annotations:
           summary: E2E wired counter has not increased
           description: Check CEF SCM→wgpu pipeline and renderer profile env.
@@ -18,6 +19,7 @@ groups:
         labels:
           severity: info
           team: object-store
+          notify: email-oncall
         annotations:
           summary: SigV4 E2E presign counter flat
           description: Expected during idle; investigate if store-sigv4 profile is active.

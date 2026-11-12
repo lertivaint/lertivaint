@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Hardware-accelerated Tauri present hook; alert notification channels; deploy secret profile per environment.
+ADR-069 (Faz 28): HW present hook, alert channels, deploy env secrets.

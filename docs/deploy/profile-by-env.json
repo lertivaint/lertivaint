@@ -1,0 +1,4 @@
+{
+  "production": "osr-e2e",
+  "staging": "store-sigv4"
+}

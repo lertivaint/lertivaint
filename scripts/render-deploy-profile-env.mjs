@@ -2,11 +2,20 @@
 /**
  * Emit production deploy env lines for a renderer profile preset.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+
+const byEnv = existsSync("docs/deploy/profile-by-env.json")
+  ? JSON.parse(readFileSync("docs/deploy/profile-by-env.json", "utf8"))
+  : {};
+
+const deployEnv = process.env.LERTIVAINT_DEPLOY_ENV;
+const profileFromEnv = deployEnv ? byEnv[deployEnv] : undefined;
 
 const profile =
   process.argv[2] ||
   process.env.LERTIVAINT_DEPLOY_RENDERER_PROFILE ||
+  process.env.LERTIVAINT_DEPLOY_RENDERER_PROFILE_SECRET ||
+  profileFromEnv ||
   process.env.LERTIVAINT_PRODUCTION_RENDERER_PROFILE ||
   "osr-e2e";
 
@@ -21,5 +30,8 @@ const lines = [
   `LERTIVAINT_PRODUCTION_RENDERER_PROFILE=${profile}`,
   "LERTIVAINT_PRODUCTION_RENDERER=1",
 ];
+if (deployEnv) {
+  lines.push(`LERTIVAINT_DEPLOY_ENV=${deployEnv}`);
+}
 process.stdout.write(`${lines.join("\n")}\n`);
 console.error(`[deploy-profile] OK (${profile})`);

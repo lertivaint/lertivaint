@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import { resolveGrafanaApplyAuditPath } from "./grafana-apply-audit-path.mjs";
 
 const examplePath = "docs/deploy/grafana-audit-lifecycle-tags.example.json";
 const key =
@@ -20,8 +21,7 @@ if (!tags.lifecycle || !tags.compliance_class) {
   process.exit(1);
 }
 
-const auditPath =
-  process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_PATH ?? "dist/grafana-apply-audit.jsonl";
+const auditPath = resolveGrafanaApplyAuditPath({ dryRun });
 if (!existsSync(auditPath)) {
   console.error("[grafana-audit-lifecycle] missing audit file");
   process.exit(1);

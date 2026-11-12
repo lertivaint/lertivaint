@@ -94,6 +94,8 @@ pub fn cef_accelerated_shim_enabled() -> bool {
         .unwrap_or(false)
 }
 
+#[cfg(target_os = "linux")]
+#[cfg(target_os = "linux")]
 fn cef_real_dmabuf_fd_enabled() -> bool {
     std::env::var("LERTIVAINT_CEF_REAL_DMABUF_FD")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -188,10 +190,10 @@ unsafe extern "C" fn accel_trampoline(
     if user.is_null() || dma_buf_fd < 0 {
         return;
     }
-    let cap = unsafe { &*(user as *const Mutex<PaintCapture>) };
-    if let Ok(mut guard) = cap.lock() {
-        #[cfg(target_os = "linux")]
-        {
+    #[cfg(target_os = "linux")]
+    {
+        let cap = unsafe { &*(user as *const Mutex<PaintCapture>) };
+        if let Ok(mut guard) = cap.lock() {
             let dup_fd = unsafe { libc::dup(dma_buf_fd) };
             if dup_fd >= 0 {
                 if cef_real_dmabuf_fd_enabled() {
@@ -208,10 +210,10 @@ unsafe extern "C" fn accel_trampoline(
                 }
             }
         }
-        #[cfg(not(target_os = "linux"))]
-        {
-            let _ = dma_buf_fd;
-        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = (user, dma_buf_fd);
     }
 }
 

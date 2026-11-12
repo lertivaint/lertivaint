@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import { resolveGrafanaApplyAuditPath } from "./grafana-apply-audit-path.mjs";
 
 const key =
   process.env.LERTIVAINT_GRAFANA_AUDIT_OBJECT_KEY ??
@@ -14,8 +15,7 @@ const presign = process.env.LERTIVAINT_OBJECT_STORE_PRESIGN === "1";
 const sigv4 = process.env.LERTIVAINT_OBJECT_STORE_SIGV4 === "1";
 const storeUrl = process.env.LERTIVAINT_OBJECT_STORE_URL;
 
-const auditPath =
-  process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_PATH ?? "dist/grafana-apply-audit.jsonl";
+const auditPath = resolveGrafanaApplyAuditPath({ dryRun });
 if (!existsSync(auditPath)) {
   console.error("[grafana-audit-presign-get] missing audit file — export first");
   process.exit(1);

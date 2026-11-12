@@ -31,7 +31,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
-| Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
+| Dağıtım (imza, updater, Win/Mac) | %100 | **100%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** ✓ |
 | Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
 | Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
 | Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
@@ -53,7 +53,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Sandbox | 75 |
 | OSR üretim | 65 |
 | Lertiva entegrasyon | 45 |
-| Dağıtım | 45 |
+| Dağıtım | 0 |
 | SDL | 30 |
 | Web (CEF) | 95 |
 | Uzantılar | 100 |
@@ -76,7 +76,7 @@ E3 CEF embed + texture   ██████████████████�
 E4 Süreç izolasyonu      (E3 sonrası) 75%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
-E7 Dağıtım               45%
+E7 Dağıtım               ██████████████████████████████████████████████████ 100%
 E8 SDL                   30%
 E9 Web uyumluluk smoke   95% (E3 gerekir)
 E10 Uzantılar            100%

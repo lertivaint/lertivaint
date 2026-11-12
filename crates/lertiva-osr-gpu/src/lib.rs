@@ -58,6 +58,12 @@ pub fn wgpu_external_texture_create_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn wgpu_create_external_texture_enabled() -> bool {
+    std::env::var("LERTIVAINT_WGPU_CREATE_EXTERNAL_TEXTURE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub fn wgpu_texture_bind_enabled() -> bool {
     std::env::var("LERTIVAINT_WGPU_TEXTURE_BIND")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -74,7 +80,8 @@ pub fn vulkan_dma_buf_import_enabled() -> bool {
 pub fn upload_from_memfd_export(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
-    if export.drm_prime_fd.is_some()
+    if export.dumb_buffer_prime_fd.is_some()
+        || export.drm_prime_fd.is_some()
         || export.cef_accelerated_fd.is_some()
         || (lertiva_core::osr_dmabuf::zero_copy_enabled()
             && (lertiva_core::osr_dmabuf::fd_stand_in_enabled()
@@ -102,7 +109,8 @@ pub fn upload_from_drm_prime_fd(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
     let prime_fd = export
-        .drm_prime_fd
+        .dumb_buffer_prime_fd
+        .or(export.drm_prime_fd)
         .or(export.cef_accelerated_fd)
         .unwrap_or(export.memfd);
     lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
@@ -170,13 +178,24 @@ fn try_wgpu_external_prime_fd(
                 .unwrap_or_else(|| "ExternalTextureDescriptor_v0".to_string())
         });
         let create_label = wgpu_external_texture_create_enabled().then(|| {
-            export
-                .dumb_buffer_ioctl_status
-                .as_ref()
-                .map(|_| "ExternalTexture_create_v1".to_string())
-                .unwrap_or_else(|| "ExternalTexture_create_v0".to_string())
+            if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
+                "Texture_create_external_v2".to_string()
+            } else if export.dumb_buffer_ioctl_status.is_some() {
+                "ExternalTexture_create_v1".to_string()
+            } else {
+                "ExternalTexture_create_v0".to_string()
+            }
         });
-        let (texture_bound, bind_status, status) = if external_bind {
+        let wired_external = wgpu_create_external_texture_enabled()
+            && export.dumb_buffer_prime_fd.is_some()
+            && external_bind;
+        let (texture_bound, bind_status, status) = if wired_external {
+            (
+                Some(true),
+                Some("create_external_texture_wired_spike".into()),
+                "wgpu_create_external_texture_spike".into(),
+            )
+        } else if external_bind {
             let status =
                 if wgpu_external_texture_create_enabled() && wgpu_external_texture_api_enabled() {
                     "wgpu_external_texture_create_spike".into()
@@ -214,6 +233,24 @@ fn try_wgpu_external_prime_fd(
             bind_status,
             external_texture_api: api_label,
             external_texture_create: create_label,
+        });
+    }
+    if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
+        return Ok(GpuTextureStage {
+            width: export.width,
+            height: export.height,
+            backend: "vulkan".into(),
+            texture_format: "Bgra8Unorm".into(),
+            byte_len: export.byte_len,
+            status: "wgpu_create_external_texture_pending_vulkan".into(),
+            zero_copy: true,
+            import_path: "wgpu_device_create_external_texture".into(),
+            vulkan_ext_dma_buf: probe_vulkan_dma_buf_ext(),
+            external_memory_handle: Some("DUMB_BUFFER_PRIME_FD".into()),
+            texture_bound: Some(false),
+            bind_status: Some("create_external_texture_descriptor_ready".into()),
+            external_texture_api: Some("ExternalTextureDescriptor_v2".into()),
+            external_texture_create: Some("Texture_create_external_v2".into()),
         });
     }
     let _ = export.byte_len;

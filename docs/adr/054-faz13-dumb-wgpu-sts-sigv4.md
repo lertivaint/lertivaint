@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-PRIME fd from dumb buffer; wgpu real `create_external_texture`; credential refresh loop.
+ADR-055 (Faz 14): dumb buffer PRIME fd, wgpu external create, STS refresh.

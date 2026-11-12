@@ -19,6 +19,13 @@ pub fn assume_role_automation_enabled() -> bool {
 
 /// Load credentials from `LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON` after ARN check.
 pub fn resolve_assume_role_session() -> Result<StsSession, String> {
+    if crate::object_store_sts_refresh::sts_credential_refresh_enabled() {
+        return crate::object_store_sts_refresh::resolve_assume_role_session_cached();
+    }
+    fetch_assume_role_session_no_cache()
+}
+
+pub(crate) fn fetch_assume_role_session_no_cache() -> Result<StsSession, String> {
     if crate::object_store_sts_live::assume_role_live_enabled() {
         return crate::object_store_sts_live::fetch_assume_role_live();
     }

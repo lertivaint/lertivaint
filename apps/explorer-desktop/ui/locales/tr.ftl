@@ -128,5 +128,7 @@ render-status-vk-present-frame-latch-signal = · frame latch { $label }
 render-status-vk-present-frame-latch-signal-outcome = · acquire latch { $label }
 render-status-vk-present-display-refresh-tick = · refresh tick { $label }
 render-status-vk-present-display-refresh-tick-outcome = · display tick { $label }
+render-status-vk-present-vsync-arm = · vsync arm { $label }
+render-status-vk-present-vsync-arm-outcome = · FIFO arm { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

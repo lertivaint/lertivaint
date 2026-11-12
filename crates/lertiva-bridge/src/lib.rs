@@ -28,6 +28,7 @@ mod branch_drift_servicenow_catalog;
 mod branch_drift_slack;
 mod branch_drift_splunk;
 mod branch_drift_splunk_saved_search;
+mod branch_drift_splunk_saved_search_tag_sync;
 mod branch_drift_statuspage;
 mod branch_drift_statuspage_component;
 mod branch_drift_sumo;
@@ -76,6 +77,7 @@ mod grafana_audit_presign_get;
 mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
 mod grafana_audit_replication_lag_notify;
+mod grafana_audit_replication_lag_stale_notify;
 mod grafana_audit_restore;
 mod grafana_audit_restore_point_expiry_notify;
 mod grafana_audit_ship;
@@ -218,6 +220,10 @@ pub use branch_drift_splunk::{
 pub use branch_drift_splunk_saved_search::{
     branch_drift_splunk_saved_search_enabled, branch_drift_splunk_saved_search_status,
     BranchDriftSplunkSavedSearchStatus,
+};
+pub use branch_drift_splunk_saved_search_tag_sync::{
+    branch_drift_splunk_saved_search_tag_sync_enabled,
+    branch_drift_splunk_saved_search_tag_sync_status, BranchDriftSplunkSavedSearchTagSyncStatus,
 };
 pub use branch_drift_statuspage::{
     branch_drift_statuspage_status, branch_drift_statuspage_update_enabled,
@@ -393,6 +399,10 @@ pub use grafana_audit_replication::{
 pub use grafana_audit_replication_lag_notify::{
     grafana_audit_replication_lag_notify_enabled, grafana_audit_replication_lag_notify_status,
     GrafanaAuditReplicationLagNotifyStatus,
+};
+pub use grafana_audit_replication_lag_stale_notify::{
+    grafana_audit_replication_lag_stale_notify_enabled,
+    grafana_audit_replication_lag_stale_notify_status, GrafanaAuditReplicationLagStaleNotifyStatus,
 };
 pub use grafana_audit_restore::{
     grafana_audit_restore_point_enabled, grafana_audit_restore_point_status,

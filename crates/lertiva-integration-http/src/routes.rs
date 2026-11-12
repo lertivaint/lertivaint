@@ -209,6 +209,13 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/branch-drift-dynatrace-event-tag-sync" => {
             branch_drift_dynatrace_event_tag_sync_route()
         }
+        "/v1/status/vulkan-present-vsync-arm" => vulkan_present_vsync_arm_route(),
+        "/v1/status/grafana-audit-replication-lag-stale-notify" => {
+            grafana_audit_replication_lag_stale_notify_route()
+        }
+        "/v1/status/branch-drift-splunk-saved-search-tag-sync" => {
+            branch_drift_splunk_saved_search_tag_sync_route()
+        }
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -2162,6 +2169,54 @@ fn branch_drift_dynatrace_event_tag_sync_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_vsync_arm_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_VSYNC_ARM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_VSYNC_ARM","tauri_command":"stage_osr_gpu_vk_present_vsync_arm_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_replication_lag_stale_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_replication_lag_stale_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_replication_lag_stale_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_splunk_saved_search_tag_sync_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_splunk_saved_search_tag_sync_status();
+    let enabled = lertiva_bridge::branch_drift_splunk_saved_search_tag_sync_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -3353,7 +3408,10 @@ mod tests {
 
     #[test]
     fn grafana_audit_ship_completion_stale_notify_http() {
-        let (code, body) = handle("/v1/status/grafana-audit-ship-completion-stale-notify", "GET");
+        let (code, body) = handle(
+            "/v1/status/grafana-audit-ship-completion-stale-notify",
+            "GET",
+        );
         assert_eq!(code, 200);
         assert!(body.contains("notify-grafana-audit-ship-completion-stale.mjs"));
     }
@@ -3363,6 +3421,35 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-dynatrace-event-tag-sync", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-dynatrace-event-tag-sync.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_vsync_arm_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_VSYNC_ARM", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-vsync-arm", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_VSYNC_ARM");
+    }
+
+    #[test]
+    fn grafana_audit_replication_lag_stale_notify_http() {
+        let (code, body) = handle(
+            "/v1/status/grafana-audit-replication-lag-stale-notify",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-replication-lag-stale.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_splunk_saved_search_tag_sync_http() {
+        let (code, body) = handle(
+            "/v1/status/branch-drift-splunk-saved-search-tag-sync",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-splunk-saved-search-tag-sync.mjs"));
     }
 
     #[test]

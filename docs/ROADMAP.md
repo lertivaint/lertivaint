@@ -994,6 +994,18 @@ Sonraki: **Faz 74** — vsync arm; replication lag stale notify; Splunk saved se
 
 ---
 
+## Faz 74 — vsync arm + replication stale + Splunk tags (plan)
+
+- [x] `vulkan_present_vsync_arm_spike` + Tauri command (ADR-115)
+- [x] `notify-grafana-audit-replication-lag-stale.mjs` (ADR-115)
+- [x] `bridge-branch-drift-splunk-saved-search-tag-sync.mjs` (ADR-115)
+
+## Faz 74 tamamlandı (spike)
+
+Sonraki: **Faz 75** — swapchain retire handshake; inventory delivery stale notify; Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

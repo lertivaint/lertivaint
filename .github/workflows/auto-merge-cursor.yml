@@ -7,6 +7,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
@@ -31,15 +32,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           REF="${{ github.head_ref }}"
           if [ -z "$REF" ]; then
             REF=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
           fi
           BLOCKED="false"
           if [ -n "$REF" ]; then
+            set +e
             LOG=$(gh run list --repo "$GH_REPO" --branch "$REF" --limit 3 --json databaseId \
               -q '.[].databaseId' 2>/dev/null | head -1)
+            set -e
             if [ -n "$LOG" ]; then
               VIEW=$(gh run view "$LOG" --repo "$GH_REPO" 2>&1 || true)
               if echo "$VIEW" | grep -qiE 'spending limit|payments have failed'; then

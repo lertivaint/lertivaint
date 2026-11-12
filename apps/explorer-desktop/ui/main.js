@@ -311,6 +311,15 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_acquire_next_image_view skipped", acqErr);
               }
             }
+            try {
+              r.osr_gpu_vk_wsi_surface = await invoke("stage_osr_gpu_vk_wsi_surface_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (wsiErr) {
+              if (!String(wsiErr).includes("WSI_SURFACE")) {
+                console.warn("stage_osr_gpu_vk_wsi_surface_view skipped", wsiErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -431,6 +440,15 @@ async function applyNavigateView(view) {
       if (g.vk_acquire_next_image) {
         extra += t("render-status-vk-acquire-next-image", { label: g.vk_acquire_next_image });
       }
+      if (g.vk_wsi_surface) {
+        extra += t("render-status-vk-wsi-surface", { label: g.vk_wsi_surface });
+      }
+    }
+    if (r.osr_gpu_vk_wsi_surface?.wsi_outcome) {
+      extra += t("render-status-vk-wsi-outcome", {
+        label: r.osr_gpu_vk_wsi_surface.wsi_outcome,
+        platform: r.osr_gpu_vk_wsi_surface.wsi_platform ?? "",
+      });
     }
     if (r.osr_gpu_vk_acquire_next_image?.acquire_outcome) {
       extra += t("render-status-vk-acquire-outcome", {

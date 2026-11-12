@@ -1,0 +1,15 @@
+# Grafana alert rule group spike — branch protection drift (synthetic metric).
+groups:
+  - name: lertivaint_branch_protection
+    interval: 5m
+    rules:
+      - alert: LertivaintBranchProtectionDrift
+        expr: lertivaint_branch_protection_drift == 1
+        for: 5m
+        labels:
+          severity: critical
+          team: platform
+          notify: email-oncall
+        annotations:
+          summary: main branch protection drifted from manifest
+          description: Run branch-protection-sync and compare required status checks.

@@ -546,7 +546,19 @@ Sonraki: **Faz 36** — acquire image, audit ship, branch drift.
 
 ## Faz 36 tamamlandı (spike)
 
-Sonraki: Wsi platform surface; audit SigV4 PUT; drift Grafana alert.
+Sonraki: **Faz 37** — WSI surface, audit SigV4 PUT, drift Grafana alert.
+
+---
+
+## Faz 37 — WSI + audit SigV4 PUT + drift alert (plan)
+
+- [x] `vulkan_wsi_surface_spike` + Tauri command (ADR-078)
+- [x] `put-grafana-audit-sigv4.mjs` SigV4 PUT path (ADR-078)
+- [x] `apply-branch-drift-grafana-alert.mjs` (ADR-078)
+
+## Faz 37 tamamlandı (spike)
+
+Sonraki: Vulkan swapchain extent; audit object GET presign; drift Slack webhook.
 
 ---
 

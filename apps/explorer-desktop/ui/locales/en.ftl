@@ -54,5 +54,7 @@ render-status-vk-present-sync = · present sync { $label }
 render-status-vk-present-sync-outcome = · sync { $label }
 render-status-vk-acquire-next-image = · acquire { $label }
 render-status-vk-acquire-outcome = · acquire image { $label }
+render-status-vk-wsi-surface = · wsi { $label }
+render-status-vk-wsi-outcome = · wsi { $platform } { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -4954,6 +4954,18 @@ Sonraki: **Faz 404** — present queue vsync rearm latch stretch (tur 35); audit
 
 ---
 
+## Faz 404 — vsync rearm latch stretch (tur 35) + presign stale + GitLab (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_stretch_spike` + Tauri command (ADR-445)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-445 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-445 verify bundle)
+
+## Faz 404 tamamlandı (spike)
+
+Sonraki: **Faz 405** — present queue present resubmit gate stretch (tur 35 kapanış); audit multipart upload stale notify; drift Dynatrace deployment marker tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -1198,6 +1198,18 @@ Sonraki: **Faz 91** — present queue refresh cadence gate; audit ship completio
 
 ---
 
+## Faz 91 — refresh cadence gate + ship completion stale + PagerDuty tags (plan)
+
+- [x] `vulkan_present_queue_refresh_cadence_gate_spike` + Tauri command (ADR-132)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-132 verify bundle)
+- [x] `bridge-branch-drift-pagerduty-schedule-tag-sync.mjs` (ADR-132)
+
+## Faz 91 tamamlandı (spike)
+
+Sonraki: **Faz 92** — present queue compositor yield gate; audit checksum manifest stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

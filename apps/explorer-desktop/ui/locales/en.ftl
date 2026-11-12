@@ -162,5 +162,7 @@ render-status-vk-present-queue-frame-pacing-latch = · frame pacing latch { $lab
 render-status-vk-present-queue-frame-pacing-latch-outcome = · pacing latch { $label }
 render-status-vk-present-queue-display-phase-lock = · display phase lock { $label }
 render-status-vk-present-queue-display-phase-lock-outcome = · phase lock { $label }
+render-status-vk-present-queue-refresh-cadence-gate = · refresh cadence gate { $label }
+render-status-vk-present-queue-refresh-cadence-gate-outcome = · cadence gate { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

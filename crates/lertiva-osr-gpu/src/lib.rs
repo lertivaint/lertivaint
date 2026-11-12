@@ -20,6 +20,10 @@ pub struct GpuTextureStage {
     pub vulkan_ext_dma_buf: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub external_memory_handle: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub texture_bound: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bind_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -30,6 +34,12 @@ pub fn enabled() -> bool {
 
 pub fn external_memfd_enabled() -> bool {
     lertiva_core::osr_dmabuf::external_memfd_gpu_enabled()
+}
+
+pub fn wgpu_texture_bind_enabled() -> bool {
+    std::env::var("LERTIVAINT_WGPU_TEXTURE_BIND")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
 }
 
 pub fn vulkan_dma_buf_import_enabled() -> bool {
@@ -125,6 +135,11 @@ fn try_wgpu_external_prime_fd(
     }
     lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
     if vulkan_dma_buf_import_enabled() && probe_vulkan_dma_buf_ext() == Some(true) {
+        let (texture_bound, bind_status) = if wgpu_texture_bind_enabled() {
+            (Some(false), Some("external_dma_buf_bind_pending".into()))
+        } else {
+            (None, None)
+        };
         return Ok(GpuTextureStage {
             width: export.width,
             height: export.height,
@@ -136,6 +151,8 @@ fn try_wgpu_external_prime_fd(
             import_path: "VK_EXT_external_memory_dma_buf".into(),
             vulkan_ext_dma_buf: Some(true),
             external_memory_handle: Some("DMA_BUF_FD".into()),
+            texture_bound,
+            bind_status,
         });
     }
     let _ = export.byte_len;
@@ -215,6 +232,36 @@ async fn upload_bgra_async(
             depth_or_array_layers: 1,
         },
     );
+    let (texture_bound, bind_status) = if wgpu_texture_bind_enabled() {
+        let bind_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
+            label: Some("osr-bgra-bind-layout"),
+            entries: &[wgpu::BindGroupLayoutEntry {
+                binding: 0,
+                visibility: wgpu::ShaderStages::FRAGMENT,
+                ty: wgpu::BindingType::Texture {
+                    sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                    view_dimension: wgpu::TextureViewDimension::D2,
+                    multisampled: false,
+                },
+                count: None,
+            }],
+        });
+        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: Some("osr-bgra-bind"),
+            layout: &bind_layout,
+            entries: &[wgpu::BindGroupEntry {
+                binding: 0,
+                resource: wgpu::BindingResource::TextureView(&view),
+            }],
+        });
+        drop(bind_group);
+        drop(view);
+        drop(bind_layout);
+        (Some(true), Some("wgpu_texture_binding_created".into()))
+    } else {
+        (None, None)
+    };
     drop(texture);
     drop(queue);
     drop(device);
@@ -247,6 +294,8 @@ async fn upload_bgra_async(
         import_path: import_path.into(),
         vulkan_ext_dma_buf: None,
         external_memory_handle: None,
+        texture_bound,
+        bind_status,
     })
 }
 

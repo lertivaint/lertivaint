@@ -26,6 +26,10 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 | `LERTIVAINT_OSR_DMABUF_REAL_FD` | `1` — `drm_prime_fd` dup + linear modifier (ADR-050) |
 | `LERTIVAINT_VULKAN_DMABUF_IMPORT` | `1` — Vulkan dma-buf import spike stage (ADR-050) |
 | `LERTIVAINT_OBJECT_STORE_PRESIGN_IAM` | `1` + `PRESIGN_ALLOW_PREFIX`; optional `LERTIVAINT_S3_SESSION_TOKEN` (ADR-050) |
+| `LERTIVAINT_DMA_BUF_IOCTL` | `1` — `DMA_BUF_IOCTL_SYNC` probe on prime fd (ADR-051) |
+| `LERTIVAINT_WGPU_TEXTURE_BIND` | `1` — bind group on CPU upload path (ADR-051) |
+| `LERTIVAINT_OBJECT_STORE_STS` | `1` + `LERTIVAINT_STS_SESSION_JSON` (ADR-051) |
+| `LERTIVAINT_OBJECT_STORE_IAM_POLICY_STRICT` | `1` — IAM + STS zorunlu (ADR-051) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

@@ -25,6 +25,9 @@ pub struct DmaBufMemfdExport {
     pub drm_prime_fd: Option<i32>,
     #[serde(default)]
     pub drm_modifier: u64,
+    /// Result of `DMA_BUF_IOCTL_SYNC` probe when `LERTIVAINT_DMA_BUF_IOCTL=1`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dma_buf_ioctl_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -69,6 +72,32 @@ pub fn real_prime_fd_enabled() -> bool {
 }
 
 pub const DRM_MODIFIER_LINEAR: u64 = 0;
+
+pub fn dma_buf_ioctl_export_enabled() -> bool {
+    std::env::var("LERTIVAINT_DMA_BUF_IOCTL")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// Probe dma-buf ioctl on prime fd (Linux); memfd typically returns `ENOTTY`.
+pub fn probe_dma_buf_ioctl(fd: i32) -> Option<String> {
+    if !dma_buf_ioctl_export_enabled() {
+        return None;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        linux::probe_dma_buf_sync(fd).ok()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = fd;
+        None
+    }
+}
+
+fn record_dma_buf_ioctl(export: &mut DmaBufMemfdExport, fd: i32) {
+    export.dma_buf_ioctl_status = probe_dma_buf_ioctl(fd);
+}
 
 pub fn cef_accelerated_shim_enabled() -> bool {
     std::env::var("LERTIVAINT_CEF_ACCELERATED_SHIM")
@@ -145,6 +174,7 @@ pub fn attach_drm_prime_real_fd(export: &mut DmaBufMemfdExport) -> io::Result<()
         export.drm_modifier = DRM_MODIFIER_LINEAR;
         export.fd_source = Some("drm_prime_fd_spike".into());
         export.import_status = import_status_for_export();
+        record_dma_buf_ioctl(export, prime_fd);
         Ok(())
     }
     #[cfg(not(target_os = "linux"))]
@@ -245,6 +275,32 @@ mod linux {
     use std::io::Write;
     use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd};
 
+    #[repr(C)]
+    struct DmaBufSync {
+        flags: u64,
+    }
+
+    const DMA_BUF_SYNC_READ: u64 = 1 << 0;
+    // linux/dma-buf.h: _IOW('b', 0, struct dma_buf_sync) on LP64.
+    const DMA_BUF_IOCTL_SYNC: libc::c_ulong = 0x4004_6201;
+
+    pub fn probe_dma_buf_sync(fd: i32) -> std::io::Result<String> {
+        let mut sync = DmaBufSync {
+            flags: DMA_BUF_SYNC_READ,
+        };
+        let ret = unsafe { libc::ioctl(fd, DMA_BUF_IOCTL_SYNC, &mut sync) };
+        if ret < 0 {
+            let err = std::io::Error::last_os_error();
+            if err.kind() == std::io::ErrorKind::Unsupported
+                || err.raw_os_error() == Some(libc::ENOTTY)
+            {
+                return Ok("ioctl_enotty_not_dma_buf".into());
+            }
+            return Err(err);
+        }
+        Ok("dma_buf_ioctl_sync_ok".into())
+    }
+
     pub fn export_bgra_memfd(
         width: u32,
         height: u32,
@@ -277,9 +333,13 @@ mod linux {
             fd_source: Some("shm_memfd_export".into()),
             drm_prime_fd: None,
             drm_modifier: super::DRM_MODIFIER_LINEAR,
+            dma_buf_ioctl_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
+        if super::dma_buf_ioctl_export_enabled() && export.dma_buf_ioctl_status.is_none() {
+            super::record_dma_buf_ioctl(&mut export, memfd);
+        }
         Ok(export)
     }
 
@@ -358,6 +418,29 @@ mod tests {
     }
 
     #[cfg(target_os = "linux")]
+    #[test]
+    fn dma_buf_ioctl_probe_on_memfd() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_DMA_BUF_IOCTL", "1");
+        env::set_var("LERTIVAINT_OSR_DMABUF_REAL_FD", "1");
+        env::set_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert_eq!(
+            export.dma_buf_ioctl_status.as_deref(),
+            Some("ioctl_enotty_not_dma_buf")
+        );
+        unsafe {
+            if let Some(p) = export.drm_prime_fd {
+                libc::close(p);
+            }
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_DMA_BUF_IOCTL");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_REAL_FD");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
+    }
+
     #[test]
     fn drm_prime_real_fd_dup_on_export() {
         let _lock = ENV_LOCK.lock().expect("env lock");

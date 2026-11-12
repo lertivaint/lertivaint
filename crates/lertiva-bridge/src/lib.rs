@@ -9,6 +9,7 @@ mod integration;
 mod object_store;
 mod object_store_presign_iam;
 mod object_store_sigv4;
+mod object_store_sts;
 mod osr_fd_gateway;
 mod protocol;
 mod renderer_env;
@@ -28,5 +29,6 @@ pub use object_store::{
 };
 pub use object_store_presign_iam::{presign_iam_enabled, validate_presign_key};
 pub use object_store_sigv4::sigv4_presign_enabled;
+pub use object_store_sts::{production_iam_strict_enabled, sts_presign_enabled, StsSession};
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** ioctl dma-buf + wgpu bind; STS/IAM production (spike: ADR-050).
+**Kalan:** Gerçek dma-buf exporter + external texture; AssumeRole (spike: ADR-051).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -222,7 +222,19 @@ Sonraki: **Faz 9** — drm prime fd, Vulkan import binding, presign IAM.
 
 ## Faz 9 tamamlandı (spike)
 
-Sonraki: ioctl dma-buf export, wgpu texture bind, STS/IAM production.
+Sonraki: **Faz 10** — ioctl export, wgpu bind, STS production.
+
+---
+
+## Faz 10 — GPU bind + STS (plan)
+
+- [x] `DMA_BUF_IOCTL_SYNC` probe + export metadata (ADR-051)
+- [x] wgpu texture bind group spike (ADR-051)
+- [x] STS session JSON + IAM policy strict (ADR-051)
+
+## Faz 10 tamamlandı (spike)
+
+Sonraki: gerçek dma-buf exporter, wgpu external texture bind, AssumeRole otomasyonu.
 
 ---
 

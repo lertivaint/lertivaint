@@ -20,4 +20,4 @@ node scripts/verify-faz459-swapchain-tick-azure.mjs
 
 ## Sonraki
 
-**Faz 460** — vsync rearm latch stretch; presign GET stale notify; GitLab MR label tag sync (tur 83, ROADMAP).
+**Faz 460** tamamlandı — ADR-514.

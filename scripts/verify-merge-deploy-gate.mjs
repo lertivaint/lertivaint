@@ -49,6 +49,10 @@ if (!auto.includes("Detect Actions billing block")) {
   console.error("verify-merge-deploy-gate: auto-merge must defer on billing block");
   process.exit(1);
 }
+if (!auto.includes("actions: read")) {
+  console.error("verify-merge-deploy-gate: auto-merge needs actions: read for billing probe");
+  process.exit(1);
+}
 
 const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
 if (!deploy.includes("push:") || !deploy.includes("branches: [main]")) {

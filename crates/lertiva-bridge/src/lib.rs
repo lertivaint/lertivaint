@@ -127,7 +127,29 @@ mod object_store_sts_live;
 mod object_store_sts_refresh;
 mod object_store_sts_sigv4;
 mod object_store_unified_refresh;
+#[cfg(target_os = "linux")]
 mod osr_fd_gateway;
+#[cfg(not(target_os = "linux"))]
+mod osr_fd_gateway {
+    use std::io;
+    use std::path::PathBuf;
+
+    /// Linux-only memfd OSR gateway (stub on other platforms).
+    #[derive(Debug)]
+    pub struct OsrFdGateway {
+        pub socket_path: PathBuf,
+    }
+
+    impl OsrFdGateway {
+        pub fn try_start() -> io::Result<Option<Self>> {
+            Ok(None)
+        }
+
+        pub fn take_path_for_tab(&self, _tab_id: u32) -> Option<String> {
+            None
+        }
+    }
+}
 mod protocol;
 mod renderer_env;
 mod transport;

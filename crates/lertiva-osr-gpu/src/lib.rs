@@ -663,6 +663,8 @@ pub fn vulkan_present_queue_present_resubmit_gate_stretch_label(
     if stage.status == "vulkan_present_queue_present_resubmit_gate_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
     {
         stage.vk_present_queue_present_resubmit_gate_stretch.clone()
     } else if stage.vk_present_queue_vsync_rearm_latch_stretch.is_some() {
@@ -761,6 +763,9 @@ pub fn vulkan_present_queue_submit_throttle_stretch_label(
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
         || stage.status == "vulkan_present_queue_vsync_rearm_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_present_resubmit_gate_stretch_spike"
+        || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
+        || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
     {
         stage.vk_present_queue_submit_throttle_stretch.clone()
     } else if stage.vk_present_queue_refresh_cadence_stretch.is_some() {
@@ -802,6 +807,7 @@ pub fn vulkan_present_queue_compositor_yield_stretch_label(
     if stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -830,6 +836,7 @@ pub fn vulkan_present_queue_present_resubmit_stretch_label(
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -852,6 +859,7 @@ pub fn vulkan_present_queue_submit_relink_stretch_label(stage: &GpuTextureStage)
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -877,6 +885,7 @@ pub fn vulkan_present_queue_warm_resume_stretch_label(stage: &GpuTextureStage) -
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -901,6 +910,7 @@ pub fn vulkan_present_queue_device_relink_stretch_label(stage: &GpuTextureStage)
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -928,6 +938,7 @@ pub fn vulkan_present_queue_reinit_stretch_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -954,6 +965,7 @@ pub fn vulkan_present_queue_reset_stretch_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -983,6 +995,7 @@ pub fn vulkan_present_queue_teardown_stretch_label(stage: &GpuTextureStage) -> O
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1011,6 +1024,7 @@ pub fn vulkan_present_queue_signal_stretch_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1042,6 +1056,7 @@ pub fn vulkan_present_queue_completion_stretch_label(stage: &GpuTextureStage) ->
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1072,6 +1087,7 @@ pub fn vulkan_present_queue_barrier_stretch_label(stage: &GpuTextureStage) -> Op
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1105,6 +1121,7 @@ pub fn vulkan_present_queue_warmup_stretch_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1137,6 +1154,7 @@ pub fn vulkan_present_queue_drain_stretch_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1172,6 +1190,7 @@ pub fn vulkan_present_queue_flush_stretch_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1206,6 +1225,7 @@ pub fn vulkan_present_queue_present_idle_stretch_label(stage: &GpuTextureStage) 
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1245,6 +1265,7 @@ pub fn vulkan_present_queue_swapchain_recycle_defer_label(
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1281,6 +1302,7 @@ pub fn vulkan_present_queue_retire_defer_gate_label(stage: &GpuTextureStage) -> 
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1320,6 +1342,7 @@ pub fn vulkan_present_queue_submit_throttle_gate_label(stage: &GpuTextureStage) 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1358,6 +1381,7 @@ pub fn vulkan_present_queue_compositor_yield_gate_label(stage: &GpuTextureStage)
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1399,6 +1423,7 @@ pub fn vulkan_present_queue_refresh_cadence_gate_label(stage: &GpuTextureStage) 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1439,6 +1464,7 @@ pub fn vulkan_present_queue_display_phase_lock_label(stage: &GpuTextureStage) ->
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1482,6 +1508,7 @@ pub fn vulkan_present_queue_frame_pacing_latch_label(stage: &GpuTextureStage) ->
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1524,6 +1551,7 @@ pub fn vulkan_present_queue_swapchain_tick_align_label(stage: &GpuTextureStage) 
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1569,6 +1597,7 @@ pub fn vulkan_present_queue_vsync_rearm_latch_label(stage: &GpuTextureStage) -> 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1613,6 +1642,7 @@ pub fn vulkan_present_queue_present_resubmit_gate_label(stage: &GpuTextureStage)
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1662,6 +1692,7 @@ pub fn vulkan_present_queue_submit_relink_handshake_label(
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1708,6 +1739,7 @@ pub fn vulkan_present_queue_device_relink_fence_label(stage: &GpuTextureStage) -
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1757,6 +1789,7 @@ pub fn vulkan_present_queue_warm_resume_signal_label(stage: &GpuTextureStage) ->
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1805,6 +1838,7 @@ pub fn vulkan_present_queue_reinit_handshake_label(stage: &GpuTextureStage) -> O
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1856,6 +1890,7 @@ pub fn vulkan_present_queue_reset_barrier_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -1906,6 +1941,7 @@ pub fn vulkan_present_queue_teardown_signal_label(stage: &GpuTextureStage) -> Op
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -1959,6 +1995,7 @@ pub fn vulkan_present_queue_completion_fence_label(stage: &GpuTextureStage) -> O
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2011,6 +2048,7 @@ pub fn vulkan_present_queue_idle_signal_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2066,6 +2104,7 @@ pub fn vulkan_present_queue_flush_barrier_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2120,6 +2159,7 @@ pub fn vulkan_present_queue_drain_fence_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2177,6 +2217,7 @@ pub fn vulkan_present_swapchain_retire_handshake_label(stage: &GpuTextureStage) 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2233,6 +2274,7 @@ pub fn vulkan_present_vsync_arm_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2292,6 +2334,7 @@ pub fn vulkan_present_display_refresh_tick_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2350,6 +2393,7 @@ pub fn vulkan_present_frame_latch_signal_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2411,6 +2455,7 @@ pub fn vulkan_present_compositor_layer_submit_label(stage: &GpuTextureStage) -> 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2471,6 +2516,7 @@ pub fn vulkan_present_shared_image_handoff_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2534,6 +2580,7 @@ pub fn vulkan_present_semaphore_pool_warmup_label(stage: &GpuTextureStage) -> Op
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2596,6 +2643,7 @@ pub fn vulkan_present_fence_recycle_batch_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2661,6 +2709,7 @@ pub fn vulkan_present_wait_idle_barrier_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2725,6 +2774,7 @@ pub fn vulkan_present_hdr_static_metadata_block_label(stage: &GpuTextureStage) -
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2792,6 +2842,7 @@ pub fn vulkan_present_damage_region_clip_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2858,6 +2909,7 @@ pub fn vulkan_present_overlay_blend_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -2927,6 +2979,7 @@ pub fn vulkan_present_frame_stamp_hash_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -2979,6 +3032,7 @@ pub fn vulkan_present_frame_stamp_hash_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3049,6 +3103,7 @@ pub fn vulkan_present_metadata_embed_tag_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3101,6 +3156,7 @@ pub fn vulkan_present_metadata_embed_tag_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3172,6 +3228,7 @@ pub fn vulkan_present_display_mapping_lut_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3242,6 +3299,7 @@ pub fn vulkan_present_sdr_fallback_curve_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3315,6 +3373,7 @@ pub fn vulkan_present_hlg_ootf_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3371,6 +3430,7 @@ pub fn vulkan_present_hlg_ootf_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3445,6 +3505,7 @@ pub fn vulkan_present_perceptual_quantizer_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3502,6 +3563,7 @@ pub fn vulkan_present_perceptual_quantizer_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3577,6 +3639,7 @@ pub fn vulkan_present_contrast_reserve_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3635,6 +3698,7 @@ pub fn vulkan_present_contrast_reserve_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3711,6 +3775,7 @@ pub fn vulkan_present_white_point_trim_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3769,6 +3834,7 @@ pub fn vulkan_present_white_point_trim_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3846,6 +3912,7 @@ pub fn vulkan_present_chromatic_adaptation_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -3905,6 +3972,7 @@ pub fn vulkan_present_chromatic_adaptation_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -3983,6 +4051,7 @@ pub fn vulkan_present_wide_gamut_matrix_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4042,6 +4111,7 @@ pub fn vulkan_present_wide_gamut_matrix_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4121,6 +4191,7 @@ pub fn vulkan_present_tonemap_lut_label(stage: &GpuTextureStage) -> Option<Strin
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4199,6 +4270,7 @@ pub fn vulkan_present_eotf_curve_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4280,6 +4352,7 @@ pub fn vulkan_present_gamma_ramp_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4360,6 +4433,7 @@ pub fn vulkan_present_color_space_label(stage: &GpuTextureStage) -> Option<Strin
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4443,6 +4517,7 @@ pub fn vulkan_present_hdr_metadata_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4525,6 +4600,7 @@ pub fn vulkan_present_compositor_layer_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4610,6 +4686,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4678,6 +4755,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4764,6 +4842,7 @@ pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<St
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -4849,6 +4928,7 @@ pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -4937,6 +5017,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -5024,6 +5105,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -5114,6 +5196,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -5203,6 +5286,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -5295,6 +5379,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
@@ -5386,6 +5471,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -5482,6 +5568,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_queue_present_resubmit_stretch_spike"
         || stage.status == "vulkan_present_queue_compositor_yield_stretch_spike"
         || stage.status == "vulkan_present_queue_refresh_cadence_stretch_spike"
+        || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_submit_throttle_stretch_spike"
         || stage.status == "vulkan_present_queue_display_phase_lock_stretch_spike"
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
@@ -6770,10 +6857,11 @@ fn try_wgpu_external_prime_fd(
         let mut vk_present_queue_refresh_cadence_stretch_label =
             vk_present_queue_refresh_cadence_stretch
                 .then(|| queue_refresh_cadence_stretch_outcome.clone());
-        let vk_present_queue_submit_throttle_stretch =
+        let mut vk_present_queue_submit_throttle_stretch =
             vulkan_present_queue_submit_throttle_stretch_enabled()
                 && vk_present_queue_refresh_cadence_stretch;
-        let queue_submit_throttle_stretch_outcome = if vk_present_queue_submit_throttle_stretch {
+        let mut queue_submit_throttle_stretch_outcome = if vk_present_queue_submit_throttle_stretch
+        {
             vulkan_present_queue_submit_throttle_stretch_outcome(
                 &queue_refresh_cadence_stretch_outcome,
                 e2e_wired,
@@ -6781,7 +6869,7 @@ fn try_wgpu_external_prime_fd(
         } else {
             String::new()
         };
-        let vk_present_queue_submit_throttle_stretch_label =
+        let mut vk_present_queue_submit_throttle_stretch_label =
             vk_present_queue_submit_throttle_stretch
                 .then(|| queue_submit_throttle_stretch_outcome.clone());
         let vk_present_queue_display_phase_lock_stretch =
@@ -6883,6 +6971,18 @@ fn try_wgpu_external_prime_fd(
                 Some(queue_refresh_cadence_stretch_outcome.clone());
             vk_present_queue_refresh_cadence_stretch = true;
         }
+        if vulkan_present_queue_submit_throttle_stretch_enabled()
+            && vk_present_queue_refresh_cadence_stretch
+        {
+            queue_submit_throttle_stretch_outcome =
+                vulkan_present_queue_submit_throttle_stretch_outcome(
+                    &queue_refresh_cadence_stretch_outcome,
+                    e2e_wired,
+                );
+            vk_present_queue_submit_throttle_stretch_label =
+                Some(queue_submit_throttle_stretch_outcome.clone());
+            vk_present_queue_submit_throttle_stretch = true;
+        }
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -6971,7 +7071,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_queue_refresh_cadence_stretch {
+        let (texture_bound, bind_status, status) = if vk_present_queue_submit_throttle_stretch {
+            (
+                Some(true),
+                Some("vulkan_present_queue_submit_throttle_stretch_spike_ok".into()),
+                "vulkan_present_queue_submit_throttle_stretch_spike".into(),
+            )
+        } else if vk_present_queue_refresh_cadence_stretch {
             (
                 Some(true),
                 Some("vulkan_present_queue_refresh_cadence_stretch_spike_ok".into()),
@@ -7012,12 +7118,6 @@ fn try_wgpu_external_prime_fd(
                 Some(true),
                 Some("vulkan_present_queue_display_phase_lock_stretch_spike_ok".into()),
                 "vulkan_present_queue_display_phase_lock_stretch_spike".into(),
-            )
-        } else if vk_present_queue_submit_throttle_stretch {
-            (
-                Some(true),
-                Some("vulkan_present_queue_submit_throttle_stretch_spike_ok".into()),
-                "vulkan_present_queue_submit_throttle_stretch_spike".into(),
             )
         } else if vk_present_queue_present_resubmit_stretch {
             (

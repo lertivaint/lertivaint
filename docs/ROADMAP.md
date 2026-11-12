@@ -1162,6 +1162,18 @@ Sonraki: **Faz 88** — present queue swapchain tick align; audit event notify s
 
 ---
 
+## Faz 88 — swapchain tick align + event notify stale + xMatters tags (plan)
+
+- [x] `vulkan_present_queue_swapchain_tick_align_spike` + Tauri command (ADR-129)
+- [x] `notify-grafana-audit-event-notify-stale.mjs` (ADR-129 verify bundle)
+- [x] `bridge-branch-drift-xmatters-note-tag-sync.mjs` (ADR-129)
+
+## Faz 88 tamamlandı (spike)
+
+Sonraki: **Faz 89** — present queue frame pacing latch; audit replicate notify stale; drift ServiceNow catalog tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

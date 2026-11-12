@@ -73,6 +73,8 @@ jobs:
           node scripts/verify-branch-drift-victorops.mjs
           node scripts/verify-grafana-audit-access-log-ship.mjs
           node scripts/verify-branch-drift-xmatters.mjs
+          node scripts/verify-grafana-audit-multipart-upload.mjs
+          node scripts/verify-branch-drift-servicenow.mjs
       - run: npm run check
 
   deploy:

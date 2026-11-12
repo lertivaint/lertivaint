@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentEotfCurveView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    eotf_plan: String,
+    eotf_outcome: Option<String>,
+    vk_present_eotf_curve: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_eotf_curve_view(
+    path: String,
+) -> Result<OsrGpuVkPresentEotfCurveView, String> {
+    if !lertiva_osr_gpu::vulkan_present_eotf_curve_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_EOTF_CURVE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let eotf_outcome = lertiva_osr_gpu::vulkan_present_eotf_curve_label(&stage);
+    Ok(OsrGpuVkPresentEotfCurveView {
+        vk_present_eotf_curve: stage.vk_present_eotf_curve.clone(),
+        eotf_plan: lertiva_osr_gpu::vulkan_present_eotf_curve_plan().into(),
+        eotf_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentGammaRampView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     gamma_plan: String,
@@ -1099,7 +1130,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_compositor_layer_view,
             stage_osr_gpu_vk_present_hdr_metadata_view,
             stage_osr_gpu_vk_present_color_space_view,
-            stage_osr_gpu_vk_present_gamma_ramp_view
+            stage_osr_gpu_vk_present_gamma_ramp_view,
+            stage_osr_gpu_vk_present_eotf_curve_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

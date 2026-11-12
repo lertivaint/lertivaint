@@ -84,5 +84,7 @@ render-status-vk-present-color-space = · color space { $label }
 render-status-vk-present-color-space-outcome = · VkColorSpace { $label }
 render-status-vk-present-gamma-ramp = · gamma { $label }
 render-status-vk-present-gamma-ramp-outcome = · VkGammaRamp { $label }
+render-status-vk-present-eotf-curve = · EOTF { $label }
+render-status-vk-present-eotf-curve-outcome = · PQ curve { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

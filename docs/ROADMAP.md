@@ -726,7 +726,19 @@ Sonraki: **Faz 51** — gamma ramp, access log ship, xMatters.
 
 ## Faz 51 tamamlandı (spike)
 
-Sonraki: Present EOTF curve; audit multipart upload; drift ServiceNow webhook.
+Sonraki: **Faz 52** — EOTF curve, multipart upload, ServiceNow.
+
+---
+
+## Faz 52 — EOTF + multipart + ServiceNow (plan)
+
+- [x] `vulkan_present_eotf_curve_spike` + Tauri command (ADR-093)
+- [x] `upload-grafana-audit-multipart.mjs` (ADR-093)
+- [x] `bridge-branch-drift-servicenow.mjs` (ADR-093)
+
+## Faz 52 tamamlandı (spike)
+
+Sonraki: Present tonemap LUT; audit checksum manifest; drift Jira issue route.
 
 ---
 

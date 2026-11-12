@@ -36,8 +36,12 @@ jobs:
   deploy:
     needs: validate
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment: [production, staging]
     environment:
-      name: production
+      name: ${{ matrix.environment }}
       url: https://github.com/${{ github.repository }}
     steps:
       - uses: actions/checkout@v4
@@ -46,36 +50,36 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Build release artifact
+      - name: Build release artifact (${{ matrix.environment }})
         env:
-          LERTIVAINT_DEPLOY_ENV: production
-          LERTIVAINT_DEPLOY_RENDERER_PROFILE: ${{ secrets.DEPLOY_RENDERER_PROFILE || github.event.inputs.renderer_profile || 'osr-e2e' }}
+          LERTIVAINT_DEPLOY_ENV: ${{ matrix.environment }}
+          DEPLOY_RENDERER_PROFILE: ${{ secrets.DEPLOY_RENDERER_PROFILE }}
+          DEPLOY_RENDERER_PROFILE_STAGING: ${{ secrets.DEPLOY_RENDERER_PROFILE_STAGING }}
+          LERTIVAINT_DEPLOY_RENDERER_PROFILE: ${{ matrix.environment == 'production' && (secrets.DEPLOY_RENDERER_PROFILE || github.event.inputs.renderer_profile || 'osr-e2e') || (secrets.DEPLOY_RENDERER_PROFILE_STAGING || 'store-sigv4') }}
         run: |
           npm ci 2>/dev/null || npm install --ignore-scripts
           npm run build
-          mkdir -p dist-artifact
-          node scripts/render-deploy-profile-env.mjs > dist-artifact/deploy-renderer-profile.env
-          tar -czf dist-artifact/lertivaint-${{ github.sha }}.tar.gz \
+          mkdir -p "dist-artifact/${{ matrix.environment }}"
+          node scripts/render-deploy-profile-env.mjs > "dist-artifact/${{ matrix.environment }}/deploy-renderer-profile.env"
+          tar -czf "dist-artifact/lertivaint-${{ matrix.environment }}-${{ github.sha }}.tar.gz" \
             package.json AGENTS.md docs packages scripts LICENSE README.md
-          tar -czf dist-artifact/lertivaint-deploy-env-${{ github.sha }}.tar.gz \
-            -C dist-artifact deploy-renderer-profile.env
 
-      - name: Upload artifact
+      - name: Upload artifact (${{ matrix.environment }})
         uses: actions/upload-artifact@v4
         with:
-          name: lertivaint-dist-${{ github.sha }}
-          path: dist-artifact/
+          name: lertivaint-dist-${{ matrix.environment }}-${{ github.sha }}
+          path: dist-artifact/${{ matrix.environment }}/
           retention-days: 30
 
-      - name: Optional external deploy
+      - name: Optional external deploy (${{ matrix.environment }})
         env:
           DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
         run: |
           if [ -n "${DEPLOY_WEBHOOK_URL:-}" ]; then
-            PROFILE="${{ github.event.inputs.renderer_profile || 'osr-e2e' }}"
+            PROFILE="${LERTIVAINT_DEPLOY_RENDERER_PROFILE:-osr-e2e}"
             curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
               -H "Content-Type: application/json" \
-              -d "{\"sha\":\"${{ github.sha }}\",\"ref\":\"${{ github.ref }}\",\"repo\":\"${{ github.repository }}\",\"renderer_profile\":\"${PROFILE}\"}"
+              -d "{\"sha\":\"${{ github.sha }}\",\"ref\":\"${{ github.ref }}\",\"repo\":\"${{ github.repository }}\",\"renderer_profile\":\"${PROFILE}\",\"deploy_env\":\"${{ matrix.environment }}\"}"
           else
             echo "DEPLOY_WEBHOOK_URL not set — artifact-only deploy (add secret for live hosting)"
           fi

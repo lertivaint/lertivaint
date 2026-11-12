@@ -7,12 +7,14 @@ import { existsSync, readFileSync } from "node:fs";
 const dashboardPath = "docs/grafana/osr-e2e-dashboard.json";
 const alertsPath = "docs/grafana/osr-e2e-prometheus-alerts.yml";
 const channelsPath = "docs/grafana/alert-notification-channels.example.json";
+const contactPath = "docs/grafana/contact-point-provision.example.json";
 const examplePath = "docs/grafana/cloud-stack.example.json";
 
 for (const p of [
   dashboardPath,
   alertsPath,
   channelsPath,
+  contactPath,
   examplePath,
   "docs/grafana/cloud-export.md",
 ]) {

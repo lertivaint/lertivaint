@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real Vulkan present queue; Grafana contact point provisioning API; GitHub Environment secrets matrix.
+ADR-070 (Faz 29): Vulkan present queue, Grafana contact API, deploy environment matrix.

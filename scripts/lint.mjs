@@ -12,16 +12,33 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/check-perf-budget.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-layout.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-i18n.mjs", { stdio: "inherit" });
-  execSync("node scripts/verify-e2-shell.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-manifest.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-filter-repo-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-remote-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-dry-run-workflow.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-gate.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-cef-production.mjs", { stdio: "inherit" });
-  execSync("node scripts/verify-e3-engine.mjs", { stdio: "inherit" });
-  execSync("node scripts/verify-e4-sandbox.mjs", { stdio: "inherit" });
-  execSync("node scripts/verify-e5-osr-production.mjs", { stdio: "inherit" });
+  const epicVerifiers = [
+    "verify-e1-core-hardening",
+    "verify-e2-shell",
+    "verify-e3-engine",
+    "verify-e4-sandbox",
+    "verify-e5-osr-production",
+    "verify-e6-lertiva-integration",
+    "verify-e7-distribution",
+    "verify-e8-sdl",
+    "verify-e9-web-compat",
+    "verify-e10-extensions",
+    "verify-e11-devtools",
+    "verify-e12-mobile",
+    "verify-e13-sync-pwa",
+  ];
+  for (const name of epicVerifiers) {
+    const scriptPath = `scripts/${name}.mjs`;
+    if (existsSync(scriptPath)) {
+      execSync(`node ${scriptPath}`, { stdio: "inherit" });
+    }
+  }
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz8-accel-vulkan-sigv4.mjs", { stdio: "inherit" });
@@ -1228,7 +1245,6 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });
-  execSync("node scripts/verify-e1-core-hardening.mjs", { stdio: "inherit" });
   console.log("[lint] Rust fmt + clippy OK");
 } else {
   console.log("[lint] no linters configured yet — skipping");

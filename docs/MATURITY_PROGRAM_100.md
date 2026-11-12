@@ -1,6 +1,8 @@
 # Program %100 — epic kapanış kriterleri
 
-[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. ROADMAP’teki mevcut **Faz 414+ stretch** hattı bu programa **alternatif/paralel**; ürün %100 için **E1–E13 zorunlu**.
+[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. ROADMAP’teki mevcut **Faz 414+ stretch** hattı bu programa **alternatif/paralel**.
+
+**Masaüstü v1 kapsamı:** [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md) — **E10** ve **E12** **v2** (v1 %100 hesabına dahil değil). v1 için **E1–E9, E11, E13** (ve E6–E8 ürün hattı).
 
 ---
 
@@ -81,9 +83,15 @@ Sonraki: **E6** — Lertiva entegrasyon.
 
 ## E6 — Lertiva entegrasyon (55% → 100%)
 
-- [ ] Zip/Arc/Page: production server + auth
-- [ ] `lertiva://` E2E desktop’tan aç/kaydet
-- [ ] Uzak object store presign prod smoke
+- [x] Zip/Arc/Page: production server + auth (`LERTIVA_INTEGRATION_PRODUCTION.md`)
+- [x] `lertiva://` E2E desktop’tan aç/kaydet (hub + shell navigate_lertiva; bootstrap test)
+- [x] Uzak object store presign prod smoke (`LertivaProductionGate`)
+
+## E6 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e6-lertiva-integration.mjs`
+
+Sonraki: **E7** — dağıtım.
 
 ---
 
@@ -113,13 +121,13 @@ Sonraki: **E6** — Lertiva entegrasyon.
 
 ---
 
-## E10 — Uzantılar (0% → 100%)
+## E10 — Uzantılar — **v2** (masaüstü v1 dışı)
+
+v1 non-goal. v2’de:
 
 - [ ] ADR: WebExtensions alt küme **veya** kurumsal-only API
 - [ ] İlk eklenti: policy/policy-liste veya Lertiva köprüsü
 - [ ] Mağaza yok; sideload + imza
-
-**Bağımlılık:** E3, E4.
 
 ---
 
@@ -131,13 +139,13 @@ Sonraki: **E6** — Lertiva entegrasyon.
 
 ---
 
-## E12 — Mobil (0% → 100%)
+## E12 — Mobil — **v2** (masaüstü v1 dışı; mobil sonra sırayla)
+
+v1 non-goal. v2’de:
 
 - [ ] Strateji ADR: Tauri mobile vs ayrı repo
 - [ ] MVP: tek platform (iOS veya Android) navigasyon + OSR stub
 - [ ] Parite tablosu masaüstü ile
-
-**Not:** E12 istenmiyorsa COMPETITIVE_ANALYSIS’ta “v2” olarak işaretlenir; matris %100 **masaüstü kapsamı** ile sınırlanır.
 
 ---
 
@@ -154,9 +162,9 @@ Sonraki: **E6** — Lertiva entegrasyon.
 | Aşama | Epic’ler | Matris etkisi (yaklaşık) |
 |-------|----------|---------------------------|
 | **Çekirdek ürün** | E1–E8 | MVP ağırlıklı **~48% → ~92%** |
-| **Rakip yüzey** | E9–E13 | Kalan satırlar **→ %100** |
+| **Rakip yüzey (v1)** | E9, E11, E13 | Kalan satırlar **→ %100** (E10/E12 v2 hariç) |
 | **Stretch faz 414+** | — | Program metriğine **ihmal edilebilir** katkı |
 
 ROADMAP güncellemesi: **Faz 500** serisi = E1, **Faz 501** = E2, … (veya epic başına tek büyük faz) — uygulama başlarken ADR ile numaralandırılır.
 
-Sonraki uygulama adımı önerisi: **E3 (CEF + texture)** — en yüksek kritik yol; stretch Faz 414 dondurulabilir.
+Sonraki uygulama adımı: **E7 (dağıtım)**. v2: **E10 / E12** mobil ve uzantı turları.

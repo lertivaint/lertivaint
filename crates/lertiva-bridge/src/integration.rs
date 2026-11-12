@@ -66,6 +66,10 @@ impl IntegrationHub {
         self.dispatch(&LertivaRequest { url })
     }
 
+    pub fn registered_handler_count(&self) -> usize {
+        self.handlers.len()
+    }
+
     pub fn dispatch(&self, req: &LertivaRequest) -> Result<LertivaResponse, IntegrationError> {
         let cap = req.url.product;
         if !self.registry.is_enabled(cap) {

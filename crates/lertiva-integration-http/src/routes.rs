@@ -362,6 +362,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-queue-present-resubmit-stretch" => {
             vulkan_present_queue_present_resubmit_stretch_route()
         }
+        "/v1/status/vulkan-present-queue-compositor-yield-stretch" => {
+            vulkan_present_queue_compositor_yield_stretch_route()
+        }
         "/v1/status/branch-drift-gitlab-mr-label-tag-sync" => {
             branch_drift_gitlab_mr_label_tag_sync_route()
         }
@@ -3043,6 +3046,19 @@ fn vulkan_present_queue_present_resubmit_stretch_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_queue_compositor_yield_stretch_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH","tauri_command":"stage_osr_gpu_vk_present_queue_compositor_yield_stretch_view"}}"#,
+            enabled
+        ),
+    )
+}
+
 fn branch_drift_gitlab_mr_label_tag_sync_route() -> (u16, String) {
     let st = lertiva_bridge::branch_drift_gitlab_mr_label_tag_sync_status();
     let enabled = lertiva_bridge::branch_drift_gitlab_mr_label_tag_sync_enabled();
@@ -4883,6 +4899,21 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains(r#""enabled":true"#));
         std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_STRETCH");
+    }
+
+    #[test]
+    fn vulkan_present_queue_compositor_yield_stretch_http() {
+        std::env::set_var(
+            "LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH",
+            "1",
+        );
+        let (code, body) = handle(
+            "/v1/status/vulkan-present-queue-compositor-yield-stretch",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH");
     }
 
     #[test]

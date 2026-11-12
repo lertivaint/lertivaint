@@ -514,6 +514,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_contrast_reserve = await invoke(
+                "stage_osr_gpu_vk_present_contrast_reserve_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (crErr) {
+              if (!String(crErr).includes("PRESENT_CONTRAST_RESERVE")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_contrast_reserve_view skipped",
+                  crErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -718,6 +731,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_white_point_trim,
         });
       }
+      if (g.vk_present_contrast_reserve) {
+        extra += t("render-status-vk-present-contrast-reserve", {
+          label: g.vk_present_contrast_reserve,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_contrast_reserve?.contrast_outcome) {
+      extra += t("render-status-vk-present-contrast-reserve-outcome", {
+        label: r.osr_gpu_vk_present_contrast_reserve.contrast_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_white_point_trim?.white_point_outcome) {
       extra += t("render-status-vk-present-white-point-trim-outcome", {

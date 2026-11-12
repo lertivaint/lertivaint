@@ -68,6 +68,8 @@ jobs:
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)
         run: node scripts/bridge-branch-drift-azure-devops.mjs --dry-run
+      - name: Branch drift Opsgenie escalation (dry-run)
+        run: node scripts/bridge-branch-drift-opsgenie-escalation.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

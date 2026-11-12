@@ -54,6 +54,9 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-b5-osr-product.mjs")) {
     execSync("node scripts/verify-b5-osr-product.mjs", { stdio: "inherit" });
   }
+  if (existsSync("scripts/verify-b6-lertiva-roundtrip.mjs")) {
+    execSync("node scripts/verify-b6-lertiva-roundtrip.mjs", { stdio: "inherit" });
+  }
   execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });

@@ -15,6 +15,9 @@ nav-error-texture =
     Renderer veya texture yolu başarısız ({ $detail }). docs/CEF_PRODUCTION.md yollarını kontrol edin veya iframe fallback kullanın.
 tab-example = Örnek
 integration-panel-label = Lertiva entegrasyon önizleme
+lertiva-presign-unconfigured =
+    Üretim için object store presign yapılandırılmadı. LERTIVAINT_OBJECT_STORE_PRESIGN ve şablon kimlik bilgilerini ayarlayın.
+lertiva-presign-error = Presign veya üretim kapısı kontrolü başarısız ({ $detail }).
 integration-title = Entegrasyon
 integration-title-arc = Lertiva Arc
 integration-arc-section = Lertiva Arc çalışma alanı

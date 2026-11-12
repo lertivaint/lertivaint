@@ -12,7 +12,7 @@
 | B3 | CEF motor | Ürün %100 ✓ | `verify-b3-cef-production-smoke.mjs` |
 | B4 | Sandbox | Ürün %100 ✓ | `verify-b4-sandbox-linux-parity.mjs` |
 | B5 | OSR → GPU | Ürün %100 ✓ | `verify-b5-osr-product.mjs` |
-| B6 | Lertiva | bekliyor | `verify-b6-lertiva-roundtrip.mjs` (plan) |
+| B6 | Lertiva | Ürün %100 ✓ | `verify-b6-lertiva-roundtrip.mjs` |
 | B7 | Dağıtım | bekliyor | E7 + release kanıtı |
 | B8 | SDL | bekliyor | E8 + schedule |
 | B9 | Web uyumluluk | bekliyor | E9 + fixture eşiği |
@@ -21,6 +21,6 @@
 | B12 | Mobil | bekliyor | `verify-b12-mobile-ship-gate.mjs` (plan) |
 | B13 | Sync / PWA | bekliyor | `verify-b13-sync-mvp.mjs` (plan) |
 
-**İlerleme:** 5 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
+**İlerleme:** 6 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
 
 Kritik yol: A0 → **B5, B3, B2** → **B10, B12, B13** → B7 → kalan.

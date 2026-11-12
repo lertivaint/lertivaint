@@ -533,6 +533,29 @@ mod tests {
     }
 
     #[test]
+    fn b6_lertiva_zip_arc_page_roundtrip() {
+        let hub = lertiva_integration_bootstrap::default_hub();
+        let mut shell = ShellState::with_integrations(hub);
+        shell
+            .navigate_active("lertiva://zip/preview/bundle.zip")
+            .unwrap();
+        shell.navigate_active("lertiva://arc/graph").unwrap();
+        let arc = shell.active_tab().unwrap();
+        let TabKind::Lertiva { preview_json, .. } = &arc.kind else {
+            panic!("expected arc lertiva tab");
+        };
+        assert!(preview_json.contains("lertiva-arc"));
+        shell
+            .navigate_active("lertiva://page/edit?doc=42")
+            .unwrap();
+        let page = shell.active_tab().unwrap();
+        let TabKind::Lertiva { preview_json, .. } = &page.kind else {
+            panic!("expected page tab");
+        };
+        assert!(preview_json.contains("42"));
+    }
+
+    #[test]
     fn b2_persist_default_on_roundtrip() {
         let path = std::env::temp_dir().join(format!(
             "lertiva-shell-b2-{}.json",

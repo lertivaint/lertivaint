@@ -239,6 +239,19 @@ body {
   display: none;
 }
 
+.integration-presign-banner {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn, #c2410c) 12%, transparent);
+  color: var(--text, inherit);
+  font-size: 0.875rem;
+}
+
+.integration-presign-banner.hidden {
+  display: none;
+}
+
 .integration-panel {
   flex: 1;
   overflow: auto;

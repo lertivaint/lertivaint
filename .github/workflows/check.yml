@@ -125,3 +125,21 @@ jobs:
 
       - name: B5 e2e_wired smoke (GPU skip documented)
         run: bash scripts/run-osr-e2e-wired-smoke.sh
+
+  lertiva-roundtrip:
+    name: lertiva roundtrip (B6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B6 Lertiva auth + round-trip smoke
+        run: bash scripts/run-lertiva-roundtrip-smoke.sh

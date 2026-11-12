@@ -27,6 +27,7 @@ const arcGraph = document.getElementById("arc-graph");
 const arcArchives = document.getElementById("arc-archives");
 const integrationJson = document.getElementById("integration-json");
 const integrationJsonWrap = document.getElementById("integration-json-wrap");
+const integrationPresignBanner = document.getElementById("integration-presign-banner");
 
 function renderArcGraph(preview, onOpen) {
   const nodes = preview.labels ?? [];
@@ -85,8 +86,27 @@ function renderArcGraph(preview, onOpen) {
   });
 }
 
+async function updateLertivaPresignBanner() {
+  if (!integrationPresignBanner) return;
+  try {
+    const gate = await invoke("lertiva_production_gate");
+    if (!gate.object_store_presign_prod) {
+      integrationPresignBanner.textContent = t("lertiva-presign-unconfigured");
+      integrationPresignBanner.classList.remove("hidden");
+    } else {
+      integrationPresignBanner.classList.add("hidden");
+    }
+  } catch (err) {
+    integrationPresignBanner.textContent = t("lertiva-presign-error", {
+      detail: String(err),
+    });
+    integrationPresignBanner.classList.remove("hidden");
+  }
+}
+
 function showLertivaIntegration(view) {
   integrationPanel.classList.remove("hidden");
+  void updateLertivaPresignBanner();
   renderStatus.classList.add("hidden");
   let preview = {};
   try {

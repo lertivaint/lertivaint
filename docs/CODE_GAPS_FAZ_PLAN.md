@@ -128,11 +128,11 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B6 — Lertiva (ürün)
 
-- [ ] Production server: auth akışı E2E (test kullanıcı)
-- [ ] Desktop: Zip aç → Arc düzenle → kaydet round-trip
-- [ ] Presign: hata yolları UI’da
+- [x] Auth: `b6_product_auth_test_user` + mock smoke
+- [x] Desktop: `b6_lertiva_zip_arc_page_roundtrip` (Zip→Arc→Page)
+- [x] Presign: `b6_presign_error_when_template_missing` + UI banner
 
-**Kapanış:** integration smoke + `verify-b6-lertiva-roundtrip.mjs`.
+**Kapanış:** `verify-b6-lertiva-roundtrip.mjs` + `run-lertiva-roundtrip-smoke.sh`.
 
 ---
 

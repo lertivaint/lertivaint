@@ -15,6 +15,9 @@ nav-error-texture =
     Renderer or texture pipeline failed ({ $detail }). Check CEF paths in docs/CEF_PRODUCTION.md or use iframe fallback.
 tab-example = Example
 integration-panel-label = Lertiva integration preview
+lertiva-presign-unconfigured =
+    Object store presign is not configured for production. Set LERTIVAINT_OBJECT_STORE_PRESIGN and template credentials.
+lertiva-presign-error = Presign or production gate check failed ({ $detail }).
 integration-title = Integration
 integration-title-arc = Lertiva Arc
 integration-arc-section = Lertiva Arc workspace

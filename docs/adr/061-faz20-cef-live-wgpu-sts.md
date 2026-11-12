@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-End-to-end CEF shim fd → browser SCM → wgpu texture bind; presign + STS unified refresh policy.
+ADR-062 (Faz 21): CEF SCM→wgpu E2E bind, unified presign+STS refresh.

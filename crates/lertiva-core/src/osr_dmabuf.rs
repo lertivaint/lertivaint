@@ -58,6 +58,45 @@ pub struct DmaBufMemfdExport {
     pub cef_scm_dmabuf_validate_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_accelerated_paint_live_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_scm_wgpu_e2e_status: Option<String>,
+}
+
+static CEF_SCM_WGPU_E2E_HOPS: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+pub fn cef_scm_wgpu_e2e_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_SCM_WGPU_E2E")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cef_scm_wgpu_e2e_active() -> bool {
+    cef_scm_wgpu_e2e_enabled()
+        && cef_fd_prime_scm_handoff_enabled()
+        && cef_scm_dmabuf_validate_active()
+        && (cef_accelerated_paint_live_enabled() || cef_accelerated_shim_enabled())
+}
+
+pub fn record_cef_scm_wgpu_e2e_hop(label: &str) {
+    if let Ok(mut hops) = CEF_SCM_WGPU_E2E_HOPS.lock() {
+        hops.push(label.into());
+    }
+}
+
+pub fn cef_scm_wgpu_e2e_hops_summary() -> Option<String> {
+    let hops = CEF_SCM_WGPU_E2E_HOPS.lock().ok()?;
+    if hops.is_empty() {
+        None
+    } else {
+        Some(hops.join(">"))
+    }
+}
+
+pub fn cef_scm_wgpu_e2e_wired(export: &DmaBufMemfdExport) -> bool {
+    export
+        .cef_scm_wgpu_e2e_status
+        .as_deref()
+        .is_some_and(|s| s.contains("e2e_wired"))
 }
 
 static CEF_ACCEL_PAINT_LIVE_TICK: std::sync::atomic::AtomicU32 =
@@ -258,6 +297,35 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
+}
+
+fn annotate_cef_scm_wgpu_e2e(export: &mut DmaBufMemfdExport) {
+    if !cef_scm_wgpu_e2e_active() {
+        return;
+    }
+    let hops = cef_scm_wgpu_e2e_hops_summary().unwrap_or_else(|| "no_hops".into());
+    let wired = export.cef_real_dmabuf_fd.is_some()
+        && export
+            .cef_scm_rights_handoff_status
+            .as_ref()
+            .is_some_and(|s| s.contains("handoff"))
+        && export
+            .cef_accelerated_paint_live_status
+            .as_ref()
+            .is_some_and(|s| s.contains("live_frame"))
+        && (export
+            .cef_scm_dmabuf_validate_status
+            .as_deref()
+            .is_some_and(|s| s.contains("validate_ok"))
+            || export
+                .cef_real_dmabuf_fd_status
+                .as_deref()
+                .is_some_and(|s| s.contains("validated")));
+    export.cef_scm_wgpu_e2e_status = Some(if wired {
+        format!("cef_scm_wgpu_e2e_wired_spike:hops={hops}")
+    } else {
+        format!("cef_scm_wgpu_e2e_pending_pipeline:hops={hops}")
+    });
 }
 
 fn annotate_cef_accelerated_paint_live(export: &mut DmaBufMemfdExport) {
@@ -581,6 +649,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if cef_accelerated_paint_live_active() {
         extras.push_str(":cef_accel_live=spike");
     }
+    if cef_scm_wgpu_e2e_active() {
+        extras.push_str(":cef_scm_wgpu_e2e=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -803,6 +874,7 @@ mod linux {
             cef_scm_rights_handoff_status: None,
             cef_scm_dmabuf_validate_status: None,
             cef_accelerated_paint_live_status: None,
+            cef_scm_wgpu_e2e_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -819,6 +891,7 @@ mod linux {
         super::annotate_cef_scm_rights_handoff(&mut export);
         super::annotate_cef_scm_dmabuf_validate(&mut export);
         super::annotate_cef_accelerated_paint_live(&mut export);
+        super::annotate_cef_scm_wgpu_e2e(&mut export);
         Ok(export)
     }
 
@@ -940,6 +1013,44 @@ mod tests {
         env::remove_var("LERTIVAINT_CEF_FD_PRIME_SCM");
         env::remove_var("LERTIVAINT_CEF_REAL_DMABUF_FD");
         env::remove_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cef_scm_wgpu_e2e_wired_when_pipeline_ready() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_CEF_SCM_WGPU_E2E", "1");
+        env::set_var("LERTIVAINT_CEF_FD_PRIME_SCM", "1");
+        env::set_var("LERTIVAINT_CEF_REAL_DMABUF_FD", "1");
+        env::set_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE", "1");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "1");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_FD", "1");
+        super::record_cef_accelerated_paint_live_tick(1);
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        let status = export.cef_scm_wgpu_e2e_status.expect("e2e");
+        assert!(status.contains("e2e_wired"));
+        unsafe {
+            libc::close(export.memfd);
+        }
+        if let Some(accel) = export.cef_accelerated_fd {
+            unsafe {
+                libc::close(accel);
+            }
+        }
+        if let Some(real) = export.cef_real_dmabuf_fd {
+            if export.cef_accelerated_fd != Some(real) {
+                unsafe {
+                    libc::close(real);
+                }
+            }
+        }
+        env::remove_var("LERTIVAINT_CEF_SCM_WGPU_E2E");
+        env::remove_var("LERTIVAINT_CEF_FD_PRIME_SCM");
+        env::remove_var("LERTIVAINT_CEF_REAL_DMABUF_FD");
+        env::remove_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE");
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE");
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
     }
 
     #[cfg(target_os = "linux")]

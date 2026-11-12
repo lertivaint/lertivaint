@@ -44,6 +44,11 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                         accel_fd,
                     )
                     .is_ok();
+                    if osr_full_fd_sent && lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_active() {
+                        lertiva_core::osr_dmabuf::record_cef_scm_wgpu_e2e_hop(
+                            "renderer_shim_fd_scm_sent",
+                        );
+                    }
                 } else if lertiva_core::osr_fd::enabled()
                     && lertiva_core::osr_fd_memfd::prime_scm_enabled()
                 {

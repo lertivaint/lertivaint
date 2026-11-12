@@ -11,6 +11,12 @@ struct CachedSession {
 
 static SESSION_CACHE: Mutex<Option<CachedSession>> = Mutex::new(None);
 
+pub fn clear_sts_session_cache() {
+    if let Ok(mut guard) = SESSION_CACHE.lock() {
+        *guard = None;
+    }
+}
+
 pub fn sts_credential_refresh_enabled() -> bool {
     std::env::var("LERTIVAINT_STS_CREDENTIAL_REFRESH")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))

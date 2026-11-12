@@ -8,6 +8,7 @@ mod http_service;
 mod integration;
 mod object_store;
 mod object_store_presign_iam;
+mod object_store_presign_refresh;
 mod object_store_sigv4;
 mod object_store_sts;
 mod object_store_sts_assume;
@@ -32,6 +33,7 @@ pub use object_store::{
     resolve_object_store_base, s3_compat_enabled,
 };
 pub use object_store_presign_iam::{presign_iam_enabled, validate_presign_key};
+pub use object_store_presign_refresh::presign_403_refresh_enabled;
 pub use object_store_sigv4::sigv4_presign_enabled;
 pub use object_store_sts::{production_iam_strict_enabled, sts_presign_enabled, StsSession};
 pub use object_store_sts_assume::assume_role_automation_enabled;

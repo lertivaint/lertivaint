@@ -75,6 +75,10 @@ fn cache() -> std::sync::MutexGuard<'static, Option<HashMap<String, CachedObject
 
 /// `GET {base}/{key}` with optional `If-None-Match` when etag cached.
 pub fn object_store_get(key: &str) -> Result<Vec<u8>, String> {
+    object_store_get_inner(key, true)
+}
+
+fn object_store_get_inner(key: &str, allow_presign_refresh: bool) -> Result<Vec<u8>, String> {
     let url = resolve_object_get_url(key)?;
     let mut req = ureq::get(&url);
     if let Ok(token) = std::env::var("LERTIVAINT_SERVICE_TOKEN") {
@@ -100,8 +104,14 @@ pub fn object_store_get(key: &str) -> Result<Vec<u8>, String> {
             .map(|c| c.body.clone())
             .ok_or_else(|| "304 without cached body".into());
     }
-    if response.status() != 200 {
-        return Err(format!("http status {}", response.status()));
+    let status = response.status();
+    if crate::object_store_presign_refresh::should_retry_after_status(status, allow_presign_refresh)
+    {
+        crate::object_store_presign_refresh::invalidate_presign_credentials();
+        return object_store_get_inner(key, false);
+    }
+    if status != 200 {
+        return Err(format!("http status {status}"));
     }
     let etag = response.header("etag").map(|s| s.to_string());
     let mut body = Vec::new();

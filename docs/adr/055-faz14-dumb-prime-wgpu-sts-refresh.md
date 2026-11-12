@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-CEF-backed dumb buffer; Vulkan import from dumb prime; presign auto-refresh on 403.
+ADR-056 (Faz 15): CEF dumb handoff, Vulkan dumb prime import, presign 403 refresh.

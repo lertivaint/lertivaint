@@ -1262,6 +1262,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz444-vsync-rearm-gitlab.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz445-present-resubmit-dynatrace.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

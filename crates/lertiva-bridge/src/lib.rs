@@ -3,6 +3,7 @@
 mod branch_drift_datadog;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
+mod branch_drift_newrelic;
 mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
 mod branch_drift_slack;
@@ -27,6 +28,7 @@ mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
 mod grafana_audit_presign_get;
 mod grafana_audit_replication;
+mod grafana_audit_restore;
 mod grafana_audit_ship;
 mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
@@ -67,6 +69,10 @@ pub use branch_drift_grafana::{
 pub use branch_drift_incidentio::{
     branch_drift_incidentio_status, branch_drift_incidentio_webhook_enabled,
     BranchDriftIncidentIoStatus,
+};
+pub use branch_drift_newrelic::{
+    branch_drift_newrelic_events_enabled, branch_drift_newrelic_events_status,
+    BranchDriftNewRelicEventsStatus,
 };
 pub use branch_drift_opsgenie::{
     branch_drift_opsgenie_bridge_enabled, branch_drift_opsgenie_status, BranchDriftOpsgenieStatus,
@@ -145,6 +151,10 @@ pub use grafana_audit_presign_get::{
 pub use grafana_audit_replication::{
     grafana_audit_replication_lock_enabled, grafana_audit_replication_lock_status,
     GrafanaAuditReplicationLockStatus,
+};
+pub use grafana_audit_restore::{
+    grafana_audit_restore_point_enabled, grafana_audit_restore_point_status,
+    GrafanaAuditRestorePointStatus,
 };
 pub use grafana_audit_ship::{
     grafana_audit_object_store_enabled, grafana_audit_object_store_status,

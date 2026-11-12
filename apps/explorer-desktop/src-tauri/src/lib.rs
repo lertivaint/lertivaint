@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSemaphorePoolView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    pool_plan: String,
+    pool_outcome: Option<String>,
+    vk_present_semaphore_pool: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_semaphore_pool_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSemaphorePoolView, String> {
+    if !lertiva_osr_gpu::vulkan_present_semaphore_pool_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SEMAPHORE_POOL=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let pool_outcome = lertiva_osr_gpu::vulkan_present_semaphore_pool_label(&stage);
+    Ok(OsrGpuVkPresentSemaphorePoolView {
+        vk_present_semaphore_pool: stage.vk_present_semaphore_pool.clone(),
+        pool_plan: lertiva_osr_gpu::vulkan_present_semaphore_pool_plan().into(),
+        pool_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentFenceRecycleView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     recycle_plan: String,
@@ -907,7 +938,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_timing_view,
             stage_osr_gpu_vk_present_mode_fifo_view,
             stage_osr_gpu_vk_present_wait_idle_view,
-            stage_osr_gpu_vk_present_fence_recycle_view
+            stage_osr_gpu_vk_present_fence_recycle_view,
+            stage_osr_gpu_vk_present_semaphore_pool_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

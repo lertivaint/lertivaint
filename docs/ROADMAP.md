@@ -654,7 +654,19 @@ Sonraki: **Faz 45** — fence recycle, inventory manifest, Datadog.
 
 ## Faz 45 tamamlandı (spike)
 
-Sonraki: Present semaphore pool; audit restore point; drift New Relic events.
+Sonraki: **Faz 46** — semaphore pool, restore point, New Relic.
+
+---
+
+## Faz 46 — semaphore pool + restore + New Relic (plan)
+
+- [x] `vulkan_present_semaphore_pool_spike` + Tauri command (ADR-087)
+- [x] `apply-grafana-audit-restore-point.mjs` (ADR-087)
+- [x] `bridge-branch-drift-newrelic-events.mjs` (ADR-087)
+
+## Faz 46 tamamlandı (spike)
+
+Sonraki: Present shared image; audit worm lock; drift Azure Monitor events.
 
 ---
 

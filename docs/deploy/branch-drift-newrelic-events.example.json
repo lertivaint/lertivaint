@@ -1,0 +1,6 @@
+{
+  "eventType": "LertivaintBranchDrift",
+  "service": "github-branch-protection",
+  "severity": "warning",
+  "message": "Branch protection drift detected (dry-run spike)"
+}

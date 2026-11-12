@@ -87,6 +87,9 @@ pub enum IpcPayload {
         /// DRM PRIME / GPU texture staging hint (`LERTIVAINT_OSR_DMABUF=1`).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         osr_dma_buf_hint: Option<String>,
+        /// CEF accelerated paint dma-buf path (stand-in until shim fd IPC).
+        #[serde(default)]
+        osr_cef_accelerated_stub: bool,
     },
     Shutdown,
 }

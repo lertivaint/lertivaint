@@ -19,6 +19,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-split-push-gate.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-cef-production.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });

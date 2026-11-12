@@ -18,6 +18,27 @@ pub fn s3_compat_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn presign_enabled() -> bool {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// `LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE` with `{key}` → presigned GET URL (spike).
+pub fn resolve_object_get_url(key: &str) -> Result<String, String> {
+    if presign_enabled() {
+        let tpl = std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE").map_err(|_| {
+            "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE required when presign enabled".to_string()
+        })?;
+        if !tpl.contains("{key}") {
+            return Err("presign template must contain {key}".into());
+        }
+        let key = key.trim_start_matches('/');
+        return Ok(tpl.replace("{key}", key));
+    }
+    object_url(key)
+}
+
 /// Resolve `LERTIVAINT_OBJECT_STORE_URL` (supports `s3://bucket` + `LERTIVAINT_S3_ENDPOINT`).
 pub fn resolve_object_store_base() -> Result<String, String> {
     let base = std::env::var("LERTIVAINT_OBJECT_STORE_URL")
@@ -51,7 +72,7 @@ fn cache() -> std::sync::MutexGuard<'static, Option<HashMap<String, CachedObject
 
 /// `GET {base}/{key}` with optional `If-None-Match` when etag cached.
 pub fn object_store_get(key: &str) -> Result<Vec<u8>, String> {
-    let url = object_url(key)?;
+    let url = resolve_object_get_url(key)?;
     let mut req = ureq::get(&url);
     if let Ok(token) = std::env::var("LERTIVAINT_SERVICE_TOKEN") {
         if !token.is_empty() {
@@ -123,5 +144,21 @@ mod tests {
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_S3_COMPAT");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_URL");
         std::env::remove_var("LERTIVAINT_S3_ENDPOINT");
+    }
+
+    #[test]
+    fn presign_template_resolves_key() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN", "1");
+        std::env::set_var(
+            "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE",
+            "https://signer.example/o/{key}?X-Amz-Signature=stub",
+        );
+        assert_eq!(
+            resolve_object_get_url("arc/graph.json").expect("url"),
+            "https://signer.example/o/arc/graph.json?X-Amz-Signature=stub"
+        );
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE");
     }
 }

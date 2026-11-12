@@ -10,4 +10,4 @@ Kabul — memfd PRIME fd; gerçek CEF fd sonraki.
 
 ## Sonraki
 
-CEF `OnAcceleratedPaint` dma-buf fd → wgpu `ExternalImageDescriptor`.
+CEF `OnAcceleratedPaint` gerçek fd (stand-in: ADR-048).

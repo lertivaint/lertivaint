@@ -18,6 +18,8 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 |-----|--------|
 | `LERTIVAINT_OBJECT_STORE_URL` | `https://objects.example/lertivaint` → `GET …/arc/graph.json`, `GET …/demo.zip` |
 | `LERTIVAINT_OBJECT_STORE_S3_COMPAT` | `1` + `s3://bucket` + `LERTIVAINT_S3_ENDPOINT` (path-style, ADR-047) |
+| `LERTIVAINT_OBJECT_STORE_PRESIGN` | `1` + `LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE` (`{key}` placeholder, ADR-048) |
+| `LERTIVAINT_CEF_ACCELERATED_FD` | `1` — CEF accelerated paint fd stand-in (dup memfd, ADR-048) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

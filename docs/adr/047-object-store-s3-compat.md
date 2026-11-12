@@ -12,4 +12,4 @@ Kabul.
 
 ## Sonraki
 
-Presigned URL, çok bölgeli replika.
+SigV4 presign üretimi (şablon spike: ADR-048); çok bölgeli replika.

@@ -2074,6 +2074,18 @@ Sonraki: **Faz 164** — present queue vsync rearm latch stretch; audit presign 
 
 ---
 
+## Faz 164 — vsync rearm latch stretch (tur 5) + presign get stale + GitLab tags (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_stretch_spike` + Tauri command (ADR-205)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-205 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-205 verify bundle)
+
+## Faz 164 tamamlandı (spike)
+
+Sonraki: **Faz 165** — present queue present resubmit gate stretch; audit multipart upload stale notify; drift Dynatrace deployment marker tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

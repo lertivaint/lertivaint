@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-CEF OnAcceleratedPaint real dumb fd; `VkImportMemoryFdInfoKHR` bind; multi-retry presign backoff.
+ADR-057 (Faz 16): OnAcceleratedPaint dumb fd, VkImportMemoryFdInfoKHR, presign backoff.

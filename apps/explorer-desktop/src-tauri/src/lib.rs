@@ -190,6 +190,39 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSharedImageHandoffView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    shared_image_handoff_plan: String,
+    shared_image_handoff_outcome: Option<String>,
+    vk_present_shared_image_handoff: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_shared_image_handoff_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSharedImageHandoffView, String> {
+    if !lertiva_osr_gpu::vulkan_present_shared_image_handoff_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE_HANDOFF=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let shared_image_handoff_outcome =
+        lertiva_osr_gpu::vulkan_present_shared_image_handoff_label(&stage);
+    Ok(OsrGpuVkPresentSharedImageHandoffView {
+        vk_present_shared_image_handoff: stage.vk_present_shared_image_handoff.clone(),
+        shared_image_handoff_plan: lertiva_osr_gpu::vulkan_present_shared_image_handoff_plan()
+            .into(),
+        shared_image_handoff_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentSemaphorePoolWarmupView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     semaphore_pool_warmup_plan: String,
@@ -1679,7 +1712,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_hdr_static_metadata_block_view,
             stage_osr_gpu_vk_present_wait_idle_barrier_view,
             stage_osr_gpu_vk_present_fence_recycle_batch_view,
-            stage_osr_gpu_vk_present_semaphore_pool_warmup_view
+            stage_osr_gpu_vk_present_semaphore_pool_warmup_view,
+            stage_osr_gpu_vk_present_shared_image_handoff_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -946,6 +946,18 @@ Sonraki: **Faz 70** — shared image handoff; MFA delete pending notify; Jira co
 
 ---
 
+## Faz 70 — shared handoff + MFA delete pending + Jira components (plan)
+
+- [x] `vulkan_present_shared_image_handoff_spike` + Tauri command (ADR-111)
+- [x] `notify-grafana-audit-mfa-delete-pending.mjs` (ADR-111)
+- [x] `bridge-branch-drift-jira-component-sync.mjs` (ADR-111)
+
+## Faz 70 tamamlandı (spike)
+
+Sonraki: **Faz 71** — compositor layer submit; checksum manifest stale notify; GitLab MR label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -115,6 +115,8 @@ jobs:
           node scripts/verify-branch-drift-gitlab-mr-label-sync.mjs
           node scripts/verify-grafana-audit-presign-expiry-stale-notify.mjs
           node scripts/verify-branch-drift-azure-devops-work-item-label-sync.mjs
+          node scripts/verify-grafana-audit-ship-completion-stale-notify.mjs
+          node scripts/verify-branch-drift-dynatrace-event-tag-sync.mjs
       - run: npm run check
 
   deploy:

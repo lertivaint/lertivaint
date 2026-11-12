@@ -82,6 +82,8 @@ jobs:
         run: node scripts/bridge-branch-drift-gitlab-mr-label-sync.mjs --dry-run
       - name: Branch drift Azure DevOps work item label sync (dry-run)
         run: node scripts/bridge-branch-drift-azure-devops-work-item-label-sync.mjs --dry-run
+      - name: Branch drift Dynatrace event tag sync (dry-run)
+        run: node scripts/bridge-branch-drift-dynatrace-event-tag-sync.mjs --dry-run
       - name: Branch drift GitLab (dry-run)
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)

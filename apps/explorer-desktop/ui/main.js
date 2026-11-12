@@ -719,6 +719,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_display_refresh_tick = await invoke(
+                "stage_osr_gpu_vk_present_display_refresh_tick_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (tickErr) {
+              if (!String(tickErr).includes("DISPLAY_REFRESH_TICK")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_display_refresh_tick_view skipped",
+                  tickErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1003,6 +1016,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_frame_latch_signal,
         });
       }
+      if (g.vk_present_display_refresh_tick) {
+        extra += t("render-status-vk-present-display-refresh-tick", {
+          label: g.vk_present_display_refresh_tick,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {
+      extra += t("render-status-vk-present-display-refresh-tick-outcome", {
+        label: r.osr_gpu_vk_present_display_refresh_tick.display_refresh_tick_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_frame_latch_signal?.frame_latch_signal_outcome) {
       extra += t("render-status-vk-present-frame-latch-signal-outcome", {

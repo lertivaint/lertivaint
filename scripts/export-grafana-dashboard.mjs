@@ -5,9 +5,10 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const dashboardPath = "docs/grafana/osr-e2e-dashboard.json";
+const alertsPath = "docs/grafana/osr-e2e-prometheus-alerts.yml";
 const examplePath = "docs/grafana/cloud-stack.example.json";
 
-for (const p of [dashboardPath, examplePath, "docs/grafana/cloud-export.md"]) {
+for (const p of [dashboardPath, alertsPath, examplePath, "docs/grafana/cloud-export.md"]) {
   if (!existsSync(p)) {
     console.error(`[grafana-export] missing ${p}`);
     process.exit(1);
@@ -20,10 +21,17 @@ if (dash.uid !== "lertivaint-osr-e2e") {
   process.exit(1);
 }
 
+const alerts = readFileSync(alertsPath, "utf8");
+if (!alerts.includes("LertivaintOsrE2eWiredStall")) {
+  console.error("[grafana-export] alerts incomplete");
+  process.exit(1);
+}
+
 const example = JSON.parse(readFileSync(examplePath, "utf8"));
 const bundle = {
   ...example,
   dashboard: dash,
+  prometheus_alerts_yaml: alertsPath,
   exported_at: new Date().toISOString(),
 };
 

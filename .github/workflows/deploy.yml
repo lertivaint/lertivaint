@@ -4,6 +4,14 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      renderer_profile:
+        description: Production renderer profile for deploy artifact env
+        type: choice
+        default: osr-e2e
+        options:
+          - osr-e2e
+          - store-sigv4
 
 concurrency:
   group: deploy-production
@@ -39,12 +47,17 @@ jobs:
           node-version: "20"
 
       - name: Build release artifact
+        env:
+          LERTIVAINT_DEPLOY_RENDERER_PROFILE: ${{ github.event.inputs.renderer_profile || 'osr-e2e' }}
         run: |
           npm ci 2>/dev/null || npm install --ignore-scripts
           npm run build
           mkdir -p dist-artifact
+          node scripts/render-deploy-profile-env.mjs > dist-artifact/deploy-renderer-profile.env
           tar -czf dist-artifact/lertivaint-${{ github.sha }}.tar.gz \
             package.json AGENTS.md docs packages scripts LICENSE README.md
+          tar -czf dist-artifact/lertivaint-deploy-env-${{ github.sha }}.tar.gz \
+            -C dist-artifact deploy-renderer-profile.env
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
@@ -58,9 +71,10 @@ jobs:
           DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
         run: |
           if [ -n "${DEPLOY_WEBHOOK_URL:-}" ]; then
+            PROFILE="${{ github.event.inputs.renderer_profile || 'osr-e2e' }}"
             curl -fsS -X POST "$DEPLOY_WEBHOOK_URL" \
               -H "Content-Type: application/json" \
-              -d "{\"sha\":\"${{ github.sha }}\",\"ref\":\"${{ github.ref }}\",\"repo\":\"${{ github.repository }}\"}"
+              -d "{\"sha\":\"${{ github.sha }}\",\"ref\":\"${{ github.ref }}\",\"repo\":\"${{ github.repository }}\",\"renderer_profile\":\"${PROFILE}\"}"
           else
             echo "DEPLOY_WEBHOOK_URL not set — artifact-only deploy (add secret for live hosting)"
           fi

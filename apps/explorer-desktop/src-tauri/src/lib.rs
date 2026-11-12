@@ -181,6 +181,34 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuWindowPresentView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    window_present_label: Option<String>,
+    swapchain_present_label: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_window_present_view(path: String) -> Result<OsrGpuWindowPresentView, String> {
+    if !lertiva_osr_gpu::tauri_wgpu_window_present_enabled() {
+        return Err("set LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let swapchain_present_label = lertiva_osr_gpu::tauri_window_present_attach_label(&stage);
+    let window_present_label = stage.tauri_window_present.clone();
+    Ok(OsrGpuWindowPresentView {
+        stage,
+        window_present_label,
+        swapchain_present_label,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuLiveSurfaceView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     window_attach_label: Option<String>,
@@ -317,7 +345,8 @@ pub fn run() {
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,
             stage_osr_gpu_e2e_texture_view,
-            stage_osr_gpu_live_surface_view
+            stage_osr_gpu_live_surface_view,
+            stage_osr_gpu_window_present_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

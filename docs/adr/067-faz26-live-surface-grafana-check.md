@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real wgpu swapchain present to Tauri window; Grafana alert rules; profile env in production deploy.
+ADR-068 (Faz 27): window present spike, Grafana alerts, deploy profile env.

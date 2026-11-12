@@ -3,6 +3,7 @@
 mod capability;
 mod cef;
 mod data_root;
+mod deploy_profile;
 mod grafana_cloud;
 mod host;
 mod http_service;
@@ -25,6 +26,9 @@ mod transport;
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
+pub use deploy_profile::{
+    deploy_renderer_profile_from_env, deploy_renderer_profile_status, DeployRendererProfileStatus,
+};
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,
 };

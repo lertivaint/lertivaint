@@ -43,6 +43,10 @@ Integration HTTP (production server): `GET /v1/status/renderer-profile` — akti
 
 Tauri canlı yüzey spike: `LERTIVAINT_TAURI_WGPU_SURFACE_LIVE=1` + `stage_osr_gpu_live_surface_view`.
 
+Pencere swapchain present: `LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT=1` + `stage_osr_gpu_window_present_view`.
+
+Deploy profile: `LERTIVAINT_DEPLOY_RENDERER_PROFILE` — production deploy artifact (`deploy-renderer-profile.env`) ve `GET /v1/status/deploy-profile`.
+
 ## Texture zinciri (desktop)
 
 1. Renderer: `bgra8_cef_onpaint` → tam çözünürlük SHM (`read_osr_shm`)

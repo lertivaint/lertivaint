@@ -2,14 +2,16 @@
 
 Kaynak kod: `lertiva_core::sandbox::LINUX_CAPABILITY_MATRIX`.
 
-| Capability | Browser | `explorer-renderer` (site) | CEF GPU/zygote child |
-|------------|---------|---------------------------|----------------------|
-| Top-level navigation / omnibox | ✅ | ❌ | ❌ |
-| DOM / JS execution | ❌ | ✅ (per site) | ✅ |
-| Network fetch (page) | ❌ | ✅ | ✅ |
-| Arbitrary filesystem write | ❌ | ❌ | ❌ |
-| OSR frame export (SHM/fd) | ✅ (consumer) | ✅ (producer) | ❌ |
-| Tauri shell UI (chrome only) | ✅ | ❌ | ❌ |
+| Matrix ID | Capability | Browser | `explorer-renderer` (site) | CEF GPU/zygote child |
+|-----------|------------|---------|---------------------------|----------------------|
+| `top_level_navigation` | Top-level navigation / omnibox | ✅ | ❌ | ❌ |
+| `dom_js_execution` | DOM / JS execution | ❌ | ✅ (per site) | ✅ |
+| `network_fetch` | Network fetch (page) | ❌ | ✅ | ✅ |
+| `filesystem_write` | Arbitrary filesystem write | ❌ | ❌ | ❌ |
+| `osr_frame_export` | OSR frame export (SHM/fd) | ✅ (consumer) | ✅ (producer) | ❌ |
+| `tauri_shell_ui` | Tauri shell UI (chrome only) | ✅ | ❌ | ❌ |
+
+**B4 parity:** satır sayısı ve boolean’lar `lertiva_core::sandbox::LINUX_CAPABILITY_MATRIX` ile birebir — `verify-b4-sandbox-linux-parity.mjs`.
 
 ## Süreç modeli
 

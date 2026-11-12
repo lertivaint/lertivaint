@@ -3,6 +3,38 @@
 use serde::Serialize;
 
 /// When set, production paths must use out-of-process renderer (no WebView content).
+/// Documented seccomp phase label (BPF uygulaması B4.1).
+pub fn linux_seccomp_profile_label() -> &'static str {
+    "capability-only"
+}
+
+/// Platform gate for B4 non-Linux stubs (`docs/SANDBOX_PLATFORM_ROADMAP.md`).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PlatformSandboxPhase {
+    LinuxCapabilityMatrix,
+    WindowsStub,
+    MacOsStub,
+}
+
+pub fn platform_sandbox_phase() -> PlatformSandboxPhase {
+    #[cfg(target_os = "linux")]
+    {
+        PlatformSandboxPhase::LinuxCapabilityMatrix
+    }
+    #[cfg(target_os = "windows")]
+    {
+        PlatformSandboxPhase::WindowsStub
+    }
+    #[cfg(target_os = "macos")]
+    {
+        PlatformSandboxPhase::MacOsStub
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
+    {
+        PlatformSandboxPhase::LinuxCapabilityMatrix
+    }
+}
+
 pub fn sandbox_enforcement_enabled() -> bool {
     std::env::var("LERTIVAINT_SANDBOX_ENFORCE")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -104,5 +136,36 @@ mod tests {
         std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
         assert!(sandbox_enforcement_enabled());
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+    }
+
+    #[test]
+    fn b4_linux_matrix_matches_capabilities_doc() {
+        let doc = include_str!("../../../docs/SANDBOX_CAPABILITIES.md");
+        for row in LINUX_CAPABILITY_MATRIX {
+            assert!(
+                doc.contains(&format!("`{}`", row.id)),
+                "SANDBOX_CAPABILITIES.md must document matrix id {}",
+                row.id
+            );
+        }
+        assert_eq!(
+            LINUX_CAPABILITY_MATRIX.len(),
+            6,
+            "matrix row count drift — update doc table"
+        );
+    }
+
+    #[test]
+    fn b4_seccomp_label_documented() {
+        let doc = include_str!("../../../docs/SANDBOX_SECCOMP_LINUX.md");
+        assert!(doc.contains(linux_seccomp_profile_label()));
+    }
+
+    #[test]
+    fn b4_linux_uses_capability_matrix_phase() {
+        assert_eq!(
+            platform_sandbox_phase(),
+            PlatformSandboxPhase::LinuxCapabilityMatrix
+        );
     }
 }

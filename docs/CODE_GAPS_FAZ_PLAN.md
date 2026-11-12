@@ -108,10 +108,11 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B4 — Sandbox (ürün)
 
-- [ ] Linux: seccomp/capability matrix **uygulama = doküman** diff kapalı
-- [ ] Win/macOS: ADR ile MVP zaman çizelgesi **değil** — en az bir platformda ek gate stub + test
+- [x] Linux: capability matrix **kod = doküman** (`b4_linux_matrix_matches_capabilities_doc`)
+- [x] Seccomp: v0 `capability-only` etiket + `SANDBOX_SECCOMP_LINUX.md` (BPF = B4.1)
+- [x] Win/macOS: `SANDBOX_PLATFORM_ROADMAP.md` stub gate + `platform_sandbox_phase()`
 
-**Kapanış:** threat model v2 checklist CI’da; `verify-b4-sandbox-linux-parity.mjs`.
+**Kapanış:** `verify-b4-sandbox-linux-parity.mjs` + v2 checklist (B4 bölümü).
 
 ---
 

@@ -48,6 +48,9 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-b3-cef-production-smoke.mjs")) {
     execSync("node scripts/verify-b3-cef-production-smoke.mjs", { stdio: "inherit" });
   }
+  if (existsSync("scripts/verify-b4-sandbox-linux-parity.mjs")) {
+    execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit" });
+  }
   execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });

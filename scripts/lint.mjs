@@ -282,6 +282,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz109-present-resubmit-servicenow.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz110-compositor-yield-pagerduty.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz111-refresh-cadence-opsgenie.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz112-submit-throttle-datadog.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

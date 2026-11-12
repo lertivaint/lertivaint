@@ -307,6 +307,9 @@ if (existsSync("Cargo.toml")) {
     "node scripts/verify-faz133-present-resubmit-gate-dynatrace.mjs",
     { stdio: "inherit" }
   );
+  execSync("node scripts/verify-faz134-compositor-yield-victorops.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

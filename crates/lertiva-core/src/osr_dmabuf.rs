@@ -34,6 +34,8 @@ pub struct DmaBufMemfdExport {
     pub plane_pitch: u32,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dma_buf_exporter_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kms_export_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -79,6 +81,16 @@ pub fn real_prime_fd_enabled() -> bool {
 
 pub const DRM_MODIFIER_LINEAR: u64 = 0;
 
+pub fn kms_dmabuf_export_enabled() -> bool {
+    std::env::var("LERTIVAINT_KMS_DMABUF_EXPORT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn drm_device_path() -> String {
+    std::env::var("LERTIVAINT_DRM_DEVICE").unwrap_or_else(|_| "/dev/dri/renderD128".into())
+}
+
 pub fn dma_buf_exporter_enabled() -> bool {
     std::env::var("LERTIVAINT_DMA_BUF_EXPORTER")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -120,6 +132,23 @@ fn annotate_dma_buf_exporter(export: &mut DmaBufMemfdExport) {
     export.dma_buf_exporter_status = Some("exporter_single_plane_bgra_spike".into());
     if export.fd_source.is_none() {
         export.fd_source = Some("dma_buf_exporter_spike".into());
+    }
+}
+
+fn annotate_kms_dmabuf_export(export: &mut DmaBufMemfdExport) {
+    if !kms_dmabuf_export_enabled() {
+        return;
+    }
+    #[cfg(target_os = "linux")]
+    {
+        export.kms_export_status = match linux::probe_kms_drm_device() {
+            Ok(label) => Some(format!("{label}:DRM_IOCTL_MODE_CREATE_DUMB_pending")),
+            Err(err) => Some(format!("kms_unavailable:{err}")),
+        };
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        export.kms_export_status = Some("kms_export_linux_only".into());
     }
 }
 
@@ -264,6 +293,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if dma_buf_exporter_enabled() {
         extras.push_str(":exporter=spike");
     }
+    if kms_dmabuf_export_enabled() {
+        extras.push_str(":kms=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -299,8 +331,16 @@ mod linux {
     use super::{DmaBufMemfdExport, DRM_FORMAT_ABGR8888};
     use crate::osr_shm;
     use std::ffi::CString;
+    use std::fs::OpenOptions;
     use std::io::Write;
     use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd};
+
+    pub fn probe_kms_drm_device() -> std::io::Result<String> {
+        let path = super::drm_device_path();
+        let file = OpenOptions::new().read(true).write(true).open(&path)?;
+        let _fd = file.as_raw_fd();
+        Ok(format!("kms_device_opened:{path}"))
+    }
 
     #[repr(C)]
     struct DmaBufSync {
@@ -364,6 +404,7 @@ mod linux {
             plane_count: 0,
             plane_pitch: 0,
             dma_buf_exporter_status: None,
+            kms_export_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -371,6 +412,7 @@ mod linux {
             super::record_dma_buf_ioctl(&mut export, memfd);
         }
         super::annotate_dma_buf_exporter(&mut export);
+        super::annotate_kms_dmabuf_export(&mut export);
         Ok(export)
     }
 
@@ -446,6 +488,20 @@ mod tests {
         assert_eq!(import_status_for_export(), "prime_fd_zero_copy_stand_in");
         env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
         env::remove_var("LERTIVAINT_OSR_DMABUF_FD");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn kms_export_status_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_KMS_DMABUF_EXPORT", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.kms_export_status.is_some());
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_KMS_DMABUF_EXPORT");
     }
 
     #[cfg(target_os = "linux")]

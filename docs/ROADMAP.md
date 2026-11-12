@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** KMS dma-buf + wgpu ExternalTexture; canlı AssumeRole (spike: ADR-052).
+**Kalan:** dumb buffer + ExternalTexture create; AWS SigV4 AssumeRole (spike: ADR-053).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -246,7 +246,19 @@ Sonraki: **Faz 11** — exporter, external bind, AssumeRole.
 
 ## Faz 11 tamamlandı (spike)
 
-Sonraki: KMS dma-buf export, wgpu external texture API, canlı AssumeRole.
+Sonraki: **Faz 12** — KMS export, wgpu external API, live STS.
+
+---
+
+## Faz 12 — KMS + live STS (plan)
+
+- [x] KMS DRM device probe + export status (ADR-053)
+- [x] wgpu external texture API metadata (ADR-053)
+- [x] Live AssumeRole POST + XML parse (ADR-053)
+
+## Faz 12 tamamlandı (spike)
+
+Sonraki: dumb buffer ioctl export, wgpu ExternalTexture create, AWS SigV4 AssumeRole.
 
 ---
 

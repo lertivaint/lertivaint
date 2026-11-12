@@ -33,6 +33,9 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 | `LERTIVAINT_DMA_BUF_EXPORTER` | `1` — single-plane exporter metadata (ADR-052) |
 | `LERTIVAINT_WGPU_EXTERNAL_TEXTURE_BIND` | `1` + exporter — external texture bind spike (ADR-052) |
 | `LERTIVAINT_STS_ASSUME_ROLE` | `1` + `ASSUME_ROLE_ARN` + `ASSUME_ROLE_MOCK_JSON` (ADR-052) |
+| `LERTIVAINT_KMS_DMABUF_EXPORT` | `1` + `LERTIVAINT_DRM_DEVICE` (ADR-053) |
+| `LERTIVAINT_WGPU_EXTERNAL_TEXTURE_API` | `1` — external texture descriptor metadata (ADR-053) |
+| `LERTIVAINT_STS_ASSUME_ROLE_LIVE` | `1` + LocalStack `LERTIVAINT_STS_ENDPOINT` (ADR-053) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

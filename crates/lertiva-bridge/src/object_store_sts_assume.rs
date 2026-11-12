@@ -19,6 +19,9 @@ pub fn assume_role_automation_enabled() -> bool {
 
 /// Load credentials from `LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON` after ARN check.
 pub fn resolve_assume_role_session() -> Result<StsSession, String> {
+    if crate::object_store_sts_live::assume_role_live_enabled() {
+        return crate::object_store_sts_live::fetch_assume_role_live();
+    }
     let role_arn = std::env::var("LERTIVAINT_STS_ASSUME_ROLE_ARN")
         .map_err(|_| "LERTIVAINT_STS_ASSUME_ROLE_ARN required".to_string())?;
     let path = std::env::var("LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON").map_err(|_| {

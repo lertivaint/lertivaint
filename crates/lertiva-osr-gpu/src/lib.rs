@@ -24,6 +24,8 @@ pub struct GpuTextureStage {
     pub texture_bound: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub bind_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub external_texture_api: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -34,6 +36,12 @@ pub fn enabled() -> bool {
 
 pub fn external_memfd_enabled() -> bool {
     lertiva_core::osr_dmabuf::external_memfd_gpu_enabled()
+}
+
+pub fn wgpu_external_texture_api_enabled() -> bool {
+    std::env::var("LERTIVAINT_WGPU_EXTERNAL_TEXTURE_API")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
 }
 
 pub fn wgpu_external_texture_bind_enabled() -> bool {
@@ -146,11 +154,23 @@ fn try_wgpu_external_prime_fd(
             .as_deref()
             .is_some_and(|s| s.contains("exporter"));
         let external_bind = wgpu_external_texture_bind_enabled() && exporter_ok;
+        let api_label = wgpu_external_texture_api_enabled().then(|| {
+            export
+                .kms_export_status
+                .as_ref()
+                .map(|_| "ExternalTextureDescriptor_v1".to_string())
+                .unwrap_or_else(|| "ExternalTextureDescriptor_v0".to_string())
+        });
         let (texture_bound, bind_status, status) = if external_bind {
+            let status = if wgpu_external_texture_api_enabled() {
+                "wgpu_external_texture_api_spike".into()
+            } else {
+                "wgpu_external_texture_bound_spike".into()
+            };
             (
                 Some(true),
                 Some("external_texture_bind_spike_ok".into()),
-                "wgpu_external_texture_bound_spike".into(),
+                status,
             )
         } else if wgpu_texture_bind_enabled() {
             (
@@ -174,6 +194,7 @@ fn try_wgpu_external_prime_fd(
             external_memory_handle: Some("DMA_BUF_FD".into()),
             texture_bound,
             bind_status,
+            external_texture_api: api_label,
         });
     }
     let _ = export.byte_len;
@@ -317,6 +338,7 @@ async fn upload_bgra_async(
         external_memory_handle: None,
         texture_bound,
         bind_status,
+        external_texture_api: None,
     })
 }
 

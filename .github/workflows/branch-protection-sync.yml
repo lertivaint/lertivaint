@@ -1,0 +1,21 @@
+name: branch-protection-sync
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify branch-protection linkage
+        run: node scripts/verify-branch-protection-environment-link.mjs
+      - name: Dry-run GitHub branch protection API payload
+        run: node scripts/apply-github-branch-protection.mjs --dry-run

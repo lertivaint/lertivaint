@@ -26,7 +26,8 @@ jobs:
         run: node scripts/verify-grafana-contact-sync.mjs
       - name: Dry-run contact apply
         run: node scripts/apply-grafana-contact.mjs --dry-run
-      - name: Apply contact (manual + secrets)
+      # Org secrets: docs/deploy/grafana-org-secrets.md
+      - name: Apply contact (manual + org secrets)
         if: github.event_name == 'workflow_dispatch' && inputs.apply_live == true
         env:
           LERTIVAINT_GRAFANA_CONTACT_APPLY: "1"

@@ -80,6 +80,9 @@ fn resolve_assume_role_session_cached_inner() -> Result<StsSession, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn session_expired_after_ttl() {
@@ -94,9 +97,7 @@ mod tests {
     fn cached_session_resolves_twice() {
         use crate::object_store_sts_assume::resolve_assume_role_session;
         use std::fs;
-        use std::sync::Mutex;
 
-        static ENV_LOCK: Mutex<()> = Mutex::new(());
         let _g = ENV_LOCK.lock().expect("env lock");
         *SESSION_CACHE.lock().expect("lock") = None;
         let path =
@@ -134,7 +135,6 @@ mod tests {
         use std::sync::Arc;
         use std::thread;
 
-        static ENV_LOCK: Mutex<()> = Mutex::new(());
         let _g = ENV_LOCK.lock().expect("env lock");
         let path =
             std::env::temp_dir().join(format!("lertivaint-coalesce-{}.json", std::process::id()));

@@ -13,4 +13,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real `vkQueuePresentKHR` dispatch with swapchain; Grafana contact apply secrets in org; enforce branch rules via GitHub API spike.
+Faz 33 — ADR-074.

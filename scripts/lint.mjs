@@ -45,6 +45,10 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz30-vk-present-khr-grafana-protect.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz31-loader-grafana-ci-reviewers.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz32-dlsym-grafana-schedule-branch.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz33-dispatch-grafana-org-branch-api.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-org-secrets.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-github-branch-protection-api.mjs", { stdio: "inherit" });
+  execSync("node scripts/apply-github-branch-protection.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-contact-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-contact-schedule.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-protection-environment-link.mjs", { stdio: "inherit" });

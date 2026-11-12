@@ -24,6 +24,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/grafana-contact-schedule" => grafana_contact_schedule_route(),
         "/v1/status/branch-protection-link" => branch_protection_link_route(),
         "/v1/status/vulkan-dlsym" => vulkan_dlsym_status_route(),
+        "/v1/status/vulkan-dispatch" => vulkan_dispatch_status_route(),
+        "/v1/status/grafana-org-secrets" => grafana_org_secrets_route(),
+        "/v1/status/github-branch-protection" => github_branch_protection_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -60,6 +63,48 @@ fn vulkan_dlsym_status_route() -> (u16, String) {
         format!(
             r#"{{"enabled":{},"env_key":"{}","symbol":"{}","tauri_command":"{}"}}"#,
             st.enabled, st.env_key, st.symbol, st.tauri_command
+        ),
+    )
+}
+
+fn vulkan_dispatch_status_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_DISPATCH_PRESENT_KHR")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_DISPATCH_PRESENT_KHR","tauri_command":"stage_osr_gpu_vk_dispatch_present_view","requires_dlsym":true}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_org_secrets_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_org_secrets_manifest();
+    let names = st
+        .secret_names
+        .iter()
+        .map(|n| format!(r#""{n}""#))
+        .collect::<Vec<_>>()
+        .join(",");
+    (
+        200,
+        format!(
+            r#"{{"doc_path":"{}","manifest_path":"{}","verify_script":"{}","secret_names":[{names}]}}"#,
+            st.doc_path, st.manifest_path, st.verify_script
+        ),
+    )
+}
+
+fn github_branch_protection_route() -> (u16, String) {
+    let st = lertiva_bridge::github_branch_protection_api_status();
+    let apply = lertiva_bridge::github_branch_protect_apply_enabled();
+    (
+        200,
+        format!(
+            r#"{{"apply_script":"{}","verify_script":"{}","link_manifest":"{}","apply_enabled":{},"env_apply_key":"{}"}}"#,
+            st.apply_script, st.verify_script, st.link_manifest, apply, st.env_apply_key
         ),
     )
 }
@@ -324,6 +369,29 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains(r#""enabled":true"#));
         std::env::remove_var("LERTIVAINT_VULKAN_DLSYM_PRESENT_KHR");
+    }
+
+    #[test]
+    fn vulkan_dispatch_status_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_DISPATCH_PRESENT_KHR", "1");
+        let (code, body) = handle("/v1/status/vulkan-dispatch", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_DISPATCH_PRESENT_KHR");
+    }
+
+    #[test]
+    fn grafana_org_secrets_http() {
+        let (code, body) = handle("/v1/status/grafana-org-secrets", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("LERTIVAINT_GRAFANA_CONTACT_API_URL"));
+    }
+
+    #[test]
+    fn github_branch_protection_http() {
+        let (code, body) = handle("/v1/status/github-branch-protection", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("apply-github-branch-protection.mjs"));
     }
 
     #[test]

@@ -1330,6 +1330,18 @@ Sonraki: **Faz 102** — present queue signal stretch; audit replicate notify st
 
 ---
 
+## Faz 102 — signal stretch + replicate stale + Jira component tags (plan)
+
+- [x] `vulkan_present_queue_signal_stretch_spike` + Tauri command (ADR-143)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-143 verify bundle)
+- [x] `bridge-branch-drift-jira-component-tag-sync.mjs` (ADR-143 verify bundle)
+
+## Faz 102 tamamlandı (spike)
+
+Sonraki: **Faz 103** — present queue teardown stretch; audit replication lag stale notify; drift GitLab MR label tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

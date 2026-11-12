@@ -15,6 +15,7 @@ mod branch_drift_incidentio;
 mod branch_drift_incidentio_timeline_note;
 mod branch_drift_jira;
 mod branch_drift_jira_component_sync;
+mod branch_drift_jira_component_tag_sync;
 mod branch_drift_linear;
 mod branch_drift_linear_label_sync;
 mod branch_drift_newrelic;
@@ -189,6 +190,10 @@ pub use branch_drift_jira::{
 pub use branch_drift_jira_component_sync::{
     branch_drift_jira_component_sync_enabled, branch_drift_jira_component_sync_status,
     BranchDriftJiraComponentSyncStatus,
+};
+pub use branch_drift_jira_component_tag_sync::{
+    branch_drift_jira_component_tag_sync_enabled, branch_drift_jira_component_tag_sync_status,
+    BranchDriftJiraComponentTagSyncStatus,
 };
 pub use branch_drift_linear::{
     branch_drift_linear_status, branch_drift_linear_webhook_enabled, BranchDriftLinearStatus,

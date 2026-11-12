@@ -31,6 +31,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz16-cef-vk-backoff.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz17-cef-vulkan-exp-backoff.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz18-cef-scm-vk2-jitter.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz19-scm-vk-jitter-cap.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });

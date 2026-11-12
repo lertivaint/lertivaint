@@ -1,7 +1,9 @@
 //! Presign / SigV4 URL refresh on HTTP 403 (expired credentials spike).
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub fn presign_403_refresh_enabled() -> bool {
     std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH")
@@ -25,6 +27,19 @@ pub fn presign_backoff_jitter_enabled() -> bool {
     std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
+}
+
+pub fn presign_jitter_random_enabled() -> bool {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_RANDOM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn presign_backoff_max_ms() -> Option<u64> {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MAX_MS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .filter(|&n| n > 0)
 }
 
 pub fn presign_jitter_cap_ms() -> u64 {
@@ -57,6 +72,14 @@ pub fn presign_jitter_ms_for_retry(retry_index: u8) -> u64 {
     if cap == 0 {
         return 0;
     }
+    if presign_jitter_random_enabled() {
+        let mut hasher = DefaultHasher::new();
+        retry_index.hash(&mut hasher);
+        if let Ok(d) = SystemTime::now().duration_since(UNIX_EPOCH) {
+            d.as_nanos().hash(&mut hasher);
+        }
+        return hasher.finish() % cap.saturating_add(1);
+    }
     (u64::from(retry_index).wrapping_mul(17).wrapping_add(3)) % cap.saturating_add(1)
 }
 
@@ -68,7 +91,11 @@ pub fn presign_backoff_ms_for_retry(retry_index: u8) -> u64 {
     } else {
         base
     };
-    scaled.saturating_add(presign_jitter_ms_for_retry(retry_index))
+    let with_jitter = scaled.saturating_add(presign_jitter_ms_for_retry(retry_index));
+    match presign_backoff_max_ms() {
+        Some(max) => with_jitter.min(max),
+        None => with_jitter,
+    }
 }
 
 pub fn presign_refresh_active() -> bool {
@@ -151,5 +178,28 @@ mod tests {
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS");
+    }
+
+    #[test]
+    fn backoff_respects_max_cap() {
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "50");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL", "1");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MAX_MS", "120");
+        assert_eq!(presign_backoff_ms_for_retry(5), 120);
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MAX_MS");
+    }
+
+    #[test]
+    fn random_jitter_within_cap() {
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER", "1");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS", "10");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_RANDOM", "1");
+        let j = presign_jitter_ms_for_retry(2);
+        assert!(j <= 10);
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_RANDOM");
     }
 }

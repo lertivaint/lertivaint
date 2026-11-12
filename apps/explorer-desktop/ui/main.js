@@ -398,6 +398,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_fence_recycle_view skipped", fenceErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_semaphore_pool = await invoke(
+                "stage_osr_gpu_vk_present_semaphore_pool_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (semErr) {
+              if (!String(semErr).includes("PRESENT_SEMAPHORE_POOL")) {
+                console.warn("stage_osr_gpu_vk_present_semaphore_pool_view skipped", semErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -547,6 +557,16 @@ async function applyNavigateView(view) {
       if (g.vk_present_fence_recycle) {
         extra += t("render-status-vk-present-fence-recycle", { label: g.vk_present_fence_recycle });
       }
+      if (g.vk_present_semaphore_pool) {
+        extra += t("render-status-vk-present-semaphore-pool", {
+          label: g.vk_present_semaphore_pool,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_semaphore_pool?.pool_outcome) {
+      extra += t("render-status-vk-present-semaphore-pool-outcome", {
+        label: r.osr_gpu_vk_present_semaphore_pool.pool_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_fence_recycle?.recycle_outcome) {
       extra += t("render-status-vk-present-fence-recycle-outcome", {

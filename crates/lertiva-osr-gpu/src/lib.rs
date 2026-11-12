@@ -7,6 +7,7 @@ mod vulkan_hw_queue_submit;
 mod vulkan_present_fence_recycle;
 mod vulkan_present_mode_fifo;
 mod vulkan_present_region;
+mod vulkan_present_semaphore_pool;
 mod vulkan_present_sync;
 mod vulkan_present_timing;
 mod vulkan_present_wait_idle;
@@ -40,6 +41,10 @@ pub use vulkan_present_mode_fifo::{
 };
 pub use vulkan_present_region::{
     vulkan_present_region_enabled, vulkan_present_region_outcome, vulkan_present_region_plan,
+};
+pub use vulkan_present_semaphore_pool::{
+    vulkan_present_semaphore_pool_enabled, vulkan_present_semaphore_pool_outcome,
+    vulkan_present_semaphore_pool_plan,
 };
 pub use vulkan_present_sync::{
     vulkan_present_sync_enabled, vulkan_present_sync_outcome, vulkan_present_sync_plan,
@@ -155,6 +160,8 @@ pub struct GpuTextureStage {
     pub vk_present_wait_idle: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_present_fence_recycle: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_present_semaphore_pool: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -197,11 +204,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_semaphore_pool_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_semaphore_pool_spike" {
+        stage.vk_present_semaphore_pool.clone()
+    } else if stage.vk_present_fence_recycle.is_some() {
+        Some("vk_present_semaphore_pool_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_fence_recycle_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_fence_recycle_spike" {
+    if stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
+    {
         stage.vk_present_fence_recycle.clone()
     } else if stage.vk_present_wait_idle.is_some() {
         Some("vk_present_fence_recycle_pending".into())
@@ -216,6 +238,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
     }
     if stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_present_wait_idle.clone()
     } else if stage.vk_present_mode.is_some() {
@@ -232,6 +255,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
     if stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_present_mode.clone()
     } else if stage.vk_present_timing.is_some() {
@@ -249,6 +273,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
@@ -267,6 +292,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -286,6 +312,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -306,6 +333,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -330,6 +358,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_mode_fifo_spike"
         || stage.status == "vulkan_present_wait_idle_spike"
         || stage.status == "vulkan_present_fence_recycle_spike"
+        || stage.status == "vulkan_present_semaphore_pool_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -930,8 +959,17 @@ fn try_wgpu_external_prime_fd(
         let vk_present_wait_idle_label = vk_present_wait_idle.then(|| wait_idle_outcome.clone());
         let vk_present_fence_recycle =
             vulkan_present_fence_recycle_enabled() && vk_present_wait_idle;
-        let vk_present_fence_recycle_label = vk_present_fence_recycle
-            .then(|| vulkan_present_fence_recycle_outcome(&wait_idle_outcome, e2e_wired));
+        let fence_recycle_outcome = if vk_present_fence_recycle {
+            vulkan_present_fence_recycle_outcome(&wait_idle_outcome, e2e_wired)
+        } else {
+            "present_fence_recycle_inactive".into()
+        };
+        let vk_present_fence_recycle_label =
+            vk_present_fence_recycle.then(|| fence_recycle_outcome.clone());
+        let vk_present_semaphore_pool =
+            vulkan_present_semaphore_pool_enabled() && vk_present_fence_recycle;
+        let vk_present_semaphore_pool_label = vk_present_semaphore_pool
+            .then(|| vulkan_present_semaphore_pool_outcome(&fence_recycle_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -1020,7 +1058,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_fence_recycle {
+        let (texture_bound, bind_status, status) = if vk_present_semaphore_pool {
+            (
+                Some(true),
+                Some("vulkan_present_semaphore_pool_spike_ok".into()),
+                "vulkan_present_semaphore_pool_spike".into(),
+            )
+        } else if vk_present_fence_recycle {
             (
                 Some(true),
                 Some("vulkan_present_fence_recycle_spike_ok".into()),
@@ -1274,6 +1318,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_mode: vk_present_mode_label,
             vk_present_wait_idle: vk_present_wait_idle_label,
             vk_present_fence_recycle: vk_present_fence_recycle_label,
+            vk_present_semaphore_pool: vk_present_semaphore_pool_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1356,6 +1401,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_wait_idle_pending".into()),
             vk_present_fence_recycle: vulkan_present_fence_recycle_enabled()
                 .then(|| "vk_present_fence_recycle_pending".into()),
+            vk_present_semaphore_pool: vulkan_present_semaphore_pool_enabled()
+                .then(|| "vk_present_semaphore_pool_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1531,6 +1578,7 @@ async fn upload_bgra_async(
         vk_present_mode: None,
         vk_present_wait_idle: None,
         vk_present_fence_recycle: None,
+        vk_present_semaphore_pool: None,
     })
 }
 

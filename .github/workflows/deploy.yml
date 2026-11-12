@@ -61,6 +61,8 @@ jobs:
           node scripts/verify-branch-drift-splunk-hec.mjs
           node scripts/verify-grafana-audit-inventory-manifest.mjs
           node scripts/verify-branch-drift-datadog-events.mjs
+          node scripts/verify-grafana-audit-restore-point.mjs
+          node scripts/verify-branch-drift-newrelic-events.mjs
       - run: npm run check
 
   deploy:

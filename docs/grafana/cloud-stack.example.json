@@ -1,0 +1,8 @@
+{
+  "stack_slug": "your-org-stack",
+  "prometheus_scrape_path": "/v1/metrics/prometheus",
+  "dashboard_uid": "lertivaint-osr-e2e",
+  "dashboard_json": "docs/grafana/osr-e2e-dashboard.json",
+  "remote_write_url_env": "LERTIVAINT_GRAFANA_CLOUD_PROM_URL",
+  "stack_slug_env": "LERTIVAINT_GRAFANA_CLOUD_STACK"
+}

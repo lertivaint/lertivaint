@@ -38,6 +38,8 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz23-tauri-profile-http.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz24-swapchain-ci-prometheus.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz25-surface-grafana-smoke.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz26-live-surface-grafana-check.mjs", { stdio: "inherit" });
+  execSync("node scripts/export-grafana-dashboard.mjs", { stdio: "ignore" });
   execSync("node scripts/verify-production-renderer-profiles.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });

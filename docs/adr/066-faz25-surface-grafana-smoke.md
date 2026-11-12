@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Live wgpu surface attach to Tauri window; Grafana Cloud export; profile matrix in `check` workflow.
+ADR-067 (Faz 26): live surface attach, Grafana Cloud export, check profile matrix.

@@ -2278,6 +2278,18 @@ Sonraki: **Faz 181** — present queue present resubmit gate stretch (gate tur 7
 
 ---
 
+## Faz 181 — present resubmit gate stretch (gate tur 7 kapanış) + multipart stale + Dynatrace tags (plan)
+
+- [x] `vulkan_present_queue_present_resubmit_gate_stretch_spike` + Tauri command (ADR-222)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-222 verify bundle)
+- [x] `bridge-branch-drift-dynatrace-deployment-marker-tag-sync.mjs` (ADR-222 verify bundle)
+
+## Faz 181 tamamlandı (spike)
+
+Sonraki: **Faz 182** — present queue compositor yield stretch (tur 8); audit checksum manifest stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

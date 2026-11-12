@@ -8256,6 +8256,7 @@ fn try_wgpu_external_prime_fd(
                 );
             vk_present_queue_compositor_yield_stretch_label =
                 Some(queue_compositor_yield_stretch_outcome.clone());
+            vk_present_queue_compositor_yield_stretch = true;
         }
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
@@ -8345,8 +8346,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_queue_present_resubmit_gate_stretch
-        {
+        let (texture_bound, bind_status, status) = if vk_present_queue_compositor_yield_stretch {
+            (
+                Some(true),
+                Some("vulkan_present_queue_compositor_yield_stretch_spike_ok".into()),
+                "vulkan_present_queue_compositor_yield_stretch_spike".into(),
+            )
+        } else if vk_present_queue_present_resubmit_gate_stretch {
             (
                 Some(true),
                 Some("vulkan_present_queue_present_resubmit_gate_stretch_spike_ok".into()),
@@ -8387,12 +8393,6 @@ fn try_wgpu_external_prime_fd(
                 Some(true),
                 Some("vulkan_present_queue_refresh_cadence_stretch_spike_ok".into()),
                 "vulkan_present_queue_refresh_cadence_stretch_spike".into(),
-            )
-        } else if vk_present_queue_compositor_yield_stretch {
-            (
-                Some(true),
-                Some("vulkan_present_queue_compositor_yield_stretch_spike_ok".into()),
-                "vulkan_present_queue_compositor_yield_stretch_spike".into(),
             )
         } else if vk_present_queue_present_resubmit_stretch {
             (

@@ -1618,6 +1618,18 @@ Sonraki: **Faz 126** — present queue compositor yield stretch; audit checksum 
 
 ---
 
+## Faz 126 — compositor yield stretch + checksum manifest stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_stretch_spike` + Tauri command (ADR-167)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-167 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-167 verify bundle)
+
+## Faz 126 tamamlandı (spike)
+
+Sonraki: **Faz 127** — present queue refresh cadence stretch; audit replicate notify stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

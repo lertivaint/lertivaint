@@ -4,6 +4,7 @@ mod branch_drift_grafana;
 mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
 mod branch_drift_slack;
+mod branch_drift_statuspage;
 mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
@@ -15,6 +16,7 @@ mod github_pat_scope;
 mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
+mod grafana_audit_glacier;
 mod grafana_audit_lifecycle;
 mod grafana_audit_presign_get;
 mod grafana_audit_ship;
@@ -60,6 +62,10 @@ pub use branch_drift_slack::{
     branch_drift_slack_webhook_enabled, branch_drift_slack_webhook_status,
     BranchDriftSlackWebhookStatus,
 };
+pub use branch_drift_statuspage::{
+    branch_drift_statuspage_status, branch_drift_statuspage_update_enabled,
+    BranchDriftStatuspageStatus,
+};
 pub use branch_protection_drift::{
     branch_protection_drift_detect_enabled, branch_protection_drift_status,
     BranchProtectionDriftStatus,
@@ -90,6 +96,10 @@ pub use grafana_apply_audit::{
 };
 pub use grafana_apply_gate::{
     grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,
+};
+pub use grafana_audit_glacier::{
+    grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,
+    GrafanaAuditGlacierTransitionStatus,
 };
 pub use grafana_audit_lifecycle::{
     grafana_audit_lifecycle_tag_enabled, grafana_audit_lifecycle_tag_status,

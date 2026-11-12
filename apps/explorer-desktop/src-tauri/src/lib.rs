@@ -181,6 +181,35 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentRegionView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    region_plan: String,
+    region_outcome: Option<String>,
+    vk_present_region: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_region_view(path: String) -> Result<OsrGpuVkPresentRegionView, String> {
+    if !lertiva_osr_gpu::vulkan_present_region_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_REGION=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let region_outcome = lertiva_osr_gpu::vulkan_present_region_label(&stage);
+    Ok(OsrGpuVkPresentRegionView {
+        vk_present_region: stage.vk_present_region.clone(),
+        region_plan: lertiva_osr_gpu::vulkan_present_region_plan().into(),
+        region_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkSwapchainRecreateView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     recreate_plan: String,
@@ -751,7 +780,8 @@ pub fn run() {
             stage_osr_gpu_vk_wsi_surface_view,
             stage_osr_gpu_vk_swapchain_extent_view,
             stage_osr_gpu_vk_swapchain_image_count_view,
-            stage_osr_gpu_vk_swapchain_recreate_view
+            stage_osr_gpu_vk_swapchain_recreate_view,
+            stage_osr_gpu_vk_present_region_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

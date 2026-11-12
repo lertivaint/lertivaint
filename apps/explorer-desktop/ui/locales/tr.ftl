@@ -62,5 +62,7 @@ render-status-vk-swapchain-image-count = · swapchain images { $label }
 render-status-vk-swapchain-image-count-outcome = · minImages { $min } { $label }
 render-status-vk-swapchain-recreate = · swapchain recreate { $label }
 render-status-vk-swapchain-recreate-outcome = · recreate { $label }
+render-status-vk-present-region = · present region { $label }
+render-status-vk-present-region-outcome = · damage rect { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

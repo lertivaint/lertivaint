@@ -1,0 +1,15 @@
+{
+  "Rules": [
+    {
+      "ID": "lertivaint-grafana-audit-glacier",
+      "Filter": { "Prefix": "compliance/grafana-apply-audit" },
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "GLACIER"
+        }
+      ]
+    }
+  ]
+}

@@ -45,12 +45,10 @@ pub fn apply_unified_credential_refresh() {
 mod tests {
     use super::*;
     use std::fs;
-    use std::sync::Mutex;
 
     #[test]
     fn unified_refresh_warms_sts_and_records_status() {
-        static ENV_LOCK: Mutex<()> = Mutex::new(());
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::STS_ENV_LOCK.lock().expect("env lock");
         crate::object_store_sts_refresh::clear_sts_session_cache();
         let path =
             std::env::temp_dir().join(format!("lertivaint-unified-{}.json", std::process::id()));

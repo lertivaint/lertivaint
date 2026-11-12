@@ -1,5 +1,6 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
 mod cef;
@@ -10,6 +11,7 @@ mod github_pat_scope;
 mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
+mod grafana_audit_ship;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -33,6 +35,13 @@ mod renderer_env;
 mod transport;
 mod vulkan_dlsym;
 
+#[cfg(test)]
+mod test_sts_env;
+
+pub use branch_protection_drift::{
+    branch_protection_drift_detect_enabled, branch_protection_drift_status,
+    BranchProtectionDriftStatus,
+};
 pub use branch_protection_link::{
     branch_protection_environment_link, BranchProtectionEnvironmentLink,
 };
@@ -59,6 +68,10 @@ pub use grafana_apply_audit::{
 };
 pub use grafana_apply_gate::{
     grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,
+};
+pub use grafana_audit_ship::{
+    grafana_audit_object_store_enabled, grafana_audit_object_store_status,
+    GrafanaAuditObjectStoreStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

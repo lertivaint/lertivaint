@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkAcquireNextImageView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    acquire_plan: String,
+    acquire_outcome: Option<String>,
+    vk_acquire_next_image: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_acquire_next_image_view(
+    path: String,
+) -> Result<OsrGpuVkAcquireNextImageView, String> {
+    if !lertiva_osr_gpu::vulkan_acquire_next_image_enabled() {
+        return Err("set LERTIVAINT_VULKAN_ACQUIRE_NEXT_IMAGE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let acquire_outcome = lertiva_osr_gpu::vulkan_acquire_next_image_label(&stage);
+    Ok(OsrGpuVkAcquireNextImageView {
+        vk_acquire_next_image: stage.vk_acquire_next_image.clone(),
+        acquire_plan: lertiva_osr_gpu::vulkan_acquire_next_image_plan().into(),
+        acquire_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentSyncView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     sync_plan: String,
@@ -589,7 +620,8 @@ pub fn run() {
             stage_osr_gpu_vk_dlsym_present_view,
             stage_osr_gpu_vk_dispatch_present_view,
             stage_osr_gpu_vk_hw_queue_submit_view,
-            stage_osr_gpu_vk_present_sync_view
+            stage_osr_gpu_vk_present_sync_view,
+            stage_osr_gpu_vk_acquire_next_image_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

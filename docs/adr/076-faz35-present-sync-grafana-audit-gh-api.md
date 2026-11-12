@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-AcquireNextImageKHR real surface; Grafana audit ship to object store; branch protection drift detect.
+Faz 36 — ADR-077.

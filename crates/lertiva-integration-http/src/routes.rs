@@ -37,6 +37,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-wsi-surface" => vulkan_wsi_surface_route(),
         "/v1/status/grafana-audit-sigv4-put" => grafana_audit_sigv4_put_route(),
         "/v1/status/branch-drift-grafana-alert" => branch_drift_grafana_alert_route(),
+        "/v1/status/vulkan-swapchain-extent" => vulkan_swapchain_extent_route(),
+        "/v1/status/grafana-audit-presign-get" => grafana_audit_presign_get_route(),
+        "/v1/status/branch-drift-slack-webhook" => branch_drift_slack_webhook_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -259,6 +262,53 @@ fn branch_drift_grafana_alert_route() -> (u16, String) {
             st.example_path,
             st.doc_path,
             st.env_alert_key
+        ),
+    )
+}
+
+fn vulkan_swapchain_extent_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_SWAPCHAIN_EXTENT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_SWAPCHAIN_EXTENT","tauri_command":"stage_osr_gpu_vk_swapchain_extent_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_presign_get_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_presign_get_status();
+    let enabled = lertiva_bridge::grafana_audit_presign_get_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"presign_script":"{}","verify_script":"{}","doc_path":"{}","object_key":"{}","env_presign_key":"{}"}}"#,
+            enabled,
+            st.presign_script,
+            st.verify_script,
+            st.doc_path,
+            st.object_key,
+            st.env_presign_key
+        ),
+    )
+}
+
+fn branch_drift_slack_webhook_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_slack_webhook_status();
+    let enabled = lertiva_bridge::branch_drift_slack_webhook_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_webhook_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_webhook_key
         ),
     )
 }
@@ -624,6 +674,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-grafana-alert", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("apply-branch-drift-grafana-alert.mjs"));
+    }
+
+    #[test]
+    fn vulkan_swapchain_extent_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_SWAPCHAIN_EXTENT", "1");
+        let (code, body) = handle("/v1/status/vulkan-swapchain-extent", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_SWAPCHAIN_EXTENT");
+    }
+
+    #[test]
+    fn grafana_audit_presign_get_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-presign-get", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("presign-get-grafana-audit.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_slack_webhook_http() {
+        let (code, body) = handle("/v1/status/branch-drift-slack-webhook", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-branch-drift-slack.mjs"));
     }
 
     #[test]

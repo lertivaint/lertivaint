@@ -45,6 +45,8 @@ jobs:
           node scripts/verify-branch-protection-drift.mjs
           node scripts/verify-grafana-audit-sigv4-put.mjs
           node scripts/verify-branch-drift-grafana-alert.mjs
+          node scripts/verify-grafana-audit-presign-get.mjs
+          node scripts/verify-branch-drift-slack-webhook.mjs
       - run: npm run check
 
   deploy:

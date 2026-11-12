@@ -1,0 +1,3 @@
+{
+  "text": "[lertivaint] branch protection drift check OK (dry-run). If live drift fails, required status checks on `main` no longer match docs/deploy/branch-protection-environment-link.json."
+}

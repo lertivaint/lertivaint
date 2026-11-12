@@ -1,7 +1,10 @@
 //! E11 — CEF/Chromium remote debugging (opt-in, localhost-first).
+//! B11 — kullanıcı ayarı, health smoke, varsayılan kapalı.
 
 use serde::Serialize;
+use std::net::{TcpStream, ToSocketAddrs};
 use std::process::Command;
+use std::time::Duration;
 
 pub const DEFAULT_DEVTOOLS_PORT: u16 = 9222;
 const ENV_ENABLE: &str = "LERTIVAINT_DEVTOOLS";
@@ -31,6 +34,22 @@ pub struct DevToolsStatus {
     pub port: u16,
     pub bind_host: String,
     pub inspector_url: Option<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DevToolsHealth {
+    pub ok: bool,
+    pub enabled: bool,
+    pub inspector_url: Option<String>,
+    pub tcp_reachable: bool,
+    pub message: String,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum DevToolsUserError {
+    #[error("devtools security warning must be acknowledged")]
+    SecurityAckRequired,
 }
 
 pub fn devtools_enabled() -> bool {
@@ -102,6 +121,78 @@ pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
     }
 }
 
+/// B11 — kullanıcı ayarı (UI): açmak için güvenlik onayı zorunlu; varsayılan kapalı.
+pub fn set_user_devtools_enabled(
+    enable: bool,
+    security_ack: bool,
+) -> Result<DevToolsStatus, DevToolsUserError> {
+    if enable && !security_ack {
+        return Err(DevToolsUserError::SecurityAckRequired);
+    }
+    if enable {
+        std::env::set_var(ENV_ENABLE, "1");
+        std::env::set_var(ENV_UI_ACK, "1");
+        if std::env::var(ENV_BIND).is_err() {
+            std::env::set_var(ENV_BIND, "127.0.0.1");
+        }
+    } else {
+        std::env::remove_var(ENV_ENABLE);
+        std::env::remove_var(ENV_UI_ACK);
+    }
+    Ok(devtools_status())
+}
+
+fn tcp_probe(host: &str, port: u16) -> bool {
+    let addr = format!("{host}:{port}");
+    let Ok(iter) = addr.to_socket_addrs() else {
+        return false;
+    };
+    for sa in iter {
+        if TcpStream::connect_timeout(&sa, Duration::from_millis(250)).is_ok() {
+            return true;
+        }
+    }
+    false
+}
+
+/// B11 — yapılandırma + isteğe bağlı TCP smoke (port dinliyorsa `tcp_reachable`).
+pub fn devtools_health_check() -> DevToolsHealth {
+    let status = devtools_status();
+    if !status.enabled {
+        return DevToolsHealth {
+            ok: true,
+            enabled: false,
+            inspector_url: None,
+            tcp_reachable: false,
+            message: "disabled".into(),
+        };
+    }
+    let inspector_url = status.inspector_url.clone();
+    let Some(url) = inspector_url.clone() else {
+        return DevToolsHealth {
+            ok: false,
+            enabled: true,
+            inspector_url: None,
+            tcp_reachable: false,
+            message: "bind_not_allowed".into(),
+        };
+    };
+    let tcp_reachable = tcp_probe(&status.bind_host, status.port);
+    let ok = tcp_reachable || !url.is_empty();
+    let message = if tcp_reachable {
+        "inspector_port_open".into()
+    } else {
+        "configured_pending_listener".into()
+    };
+    DevToolsHealth {
+        ok,
+        enabled: true,
+        inspector_url: Some(url),
+        tcp_reachable,
+        message,
+    }
+}
+
 pub fn devtools_status() -> DevToolsStatus {
     let enabled = devtools_enabled();
     let port = devtools_port();
@@ -168,6 +259,39 @@ mod tests {
         std::env::set_var(ENV_STRICT, "1");
         let gate = evaluate_devtools_production_gate();
         assert!(gate.production_ready);
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn b11_user_toggle_requires_security_ack() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        assert_eq!(
+            set_user_devtools_enabled(true, false),
+            Err(DevToolsUserError::SecurityAckRequired)
+        );
+        let status = set_user_devtools_enabled(true, true).expect("enable");
+        assert!(status.enabled);
+        assert!(status.inspector_url.is_some());
+        let off = set_user_devtools_enabled(false, false).expect("disable");
+        assert!(!off.enabled);
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn b11_health_reports_tcp_when_listener_up() {
+        use std::net::TcpListener;
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
+        let port = listener.local_addr().expect("addr").port();
+        std::env::set_var(ENV_PORT, port.to_string());
+        set_user_devtools_enabled(true, true).expect("enable");
+        let health = devtools_health_check();
+        assert!(health.ok);
+        assert!(health.tcp_reachable);
+        assert_eq!(health.message, "inspector_port_open");
+        drop(listener);
         clear_devtools_env();
     }
 

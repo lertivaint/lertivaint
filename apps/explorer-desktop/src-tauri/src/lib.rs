@@ -3326,6 +3326,20 @@ fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
 }
 
 #[tauri::command]
+fn set_devtools_user_enabled(
+    enable: bool,
+    security_ack: bool,
+) -> Result<lertiva_core::devtools::DevToolsStatus, String> {
+    lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn devtools_health_check() -> lertiva_core::devtools::DevToolsHealth {
+    lertiva_core::devtools::devtools_health_check()
+}
+
+#[tauri::command]
 fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
     lertiva_mobile::evaluate_mobile_production_gate()
 }
@@ -3399,6 +3413,8 @@ pub fn run() {
             policy_list_extension_entries,
             devtools_production_gate,
             devtools_status,
+            set_devtools_user_enabled,
+            devtools_health_check,
             mobile_production_gate,
             mobile_parity_table,
             mobile_navigate_stub,

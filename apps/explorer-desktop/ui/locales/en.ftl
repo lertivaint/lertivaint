@@ -230,3 +230,15 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+devtools-panel-summary = DevTools
+devtools-security-warning =
+    Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.
+devtools-ack-label = I have read the security warning
+devtools-enable-label = Open inspector port
+devtools-apply = Apply
+devtools-health-btn = Health check
+devtools-status-off = Off
+devtools-status-on = On · { $url }
+devtools-status-blocked = Bind blocked by policy
+devtools-health-open = Inspector port is responding
+devtools-health-pending = Configured (waiting for listener)

@@ -216,3 +216,21 @@ jobs:
 
       - name: B10 extensions MVP smoke
         run: bash scripts/run-extensions-product-smoke.sh
+
+  devtools-product:
+    name: devtools product (B11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B11 DevTools product smoke
+        run: bash scripts/run-devtools-product-smoke.sh

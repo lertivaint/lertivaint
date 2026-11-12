@@ -2416,3 +2416,63 @@ async function registerPwaServiceWorkerStub() {
 }
 
 void registerPwaServiceWorkerStub();
+
+async function initDevToolsSettings() {
+  const applyBtn = document.getElementById("devtools-apply");
+  const healthBtn = document.getElementById("devtools-health");
+  const statusEl = document.getElementById("devtools-status-line");
+  const toggle = document.getElementById("devtools-enable");
+  const ack = document.getElementById("devtools-ack");
+  if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
+
+  const formatHealth = (h) => {
+    const labels = {
+      disabled: t("devtools-status-off"),
+      inspector_port_open: t("devtools-health-open"),
+      configured_pending_listener: t("devtools-health-pending"),
+      bind_not_allowed: t("devtools-status-blocked"),
+    };
+    let msg = labels[h.message] ?? h.message;
+    if (h.inspector_url) msg += ` · ${h.inspector_url}`;
+    if (h.tcp_reachable) msg += " (tcp)";
+    return msg;
+  };
+
+  const refreshStatus = async () => {
+    const s = await invoke("devtools_status");
+    toggle.checked = Boolean(s.enabled);
+    if (!s.enabled) {
+      statusEl.textContent = t("devtools-status-off");
+      return;
+    }
+    statusEl.textContent = s.inspector_url
+      ? t("devtools-status-on", { url: s.inspector_url })
+      : t("devtools-status-blocked");
+  };
+
+  applyBtn.addEventListener("click", async () => {
+    try {
+      await invoke("set_devtools_user_enabled", {
+        enable: toggle.checked,
+        security_ack: Boolean(ack?.checked),
+      });
+      clearNavError();
+      await refreshStatus();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  healthBtn?.addEventListener("click", async () => {
+    try {
+      const h = await invoke("devtools_health_check");
+      statusEl.textContent = formatHealth(h);
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  await refreshStatus();
+}
+
+void initDevToolsSettings();

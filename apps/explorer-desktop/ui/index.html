@@ -65,6 +65,46 @@
         >
           ↻
         </button>
+        <details id="devtools-panel" class="devtools-panel">
+          <summary data-i18n="devtools-panel-summary">DevTools</summary>
+          <p class="devtools-warning" data-i18n="devtools-security-warning">
+            Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır;
+            önerilen bağlama: 127.0.0.1.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="devtools-ack" name="devtools-ack" />
+            <span data-i18n="devtools-ack-label">Güvenlik uyarısını okudum</span>
+          </label>
+          <label class="devtools-row">
+            <input type="checkbox" id="devtools-enable" name="devtools-enable" />
+            <span data-i18n="devtools-enable-label">Inspector portunu aç</span>
+          </label>
+          <input
+            type="number"
+            id="devtools-port"
+            class="devtools-port hidden"
+            min="1024"
+            max="65535"
+            value="9222"
+            aria-hidden="true"
+            tabindex="-1"
+          />
+          <div class="devtools-actions">
+            <button type="button" id="devtools-apply" data-i18n="devtools-apply">Uygula</button>
+            <button type="button" id="devtools-health" data-i18n="devtools-health-btn">
+              Sağlık kontrolü
+            </button>
+          </div>
+          <p
+            id="devtools-status-line"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="devtools-status-off"
+          >
+            Kapalı
+          </p>
+        </details>
       </form>
     </header>
     <div

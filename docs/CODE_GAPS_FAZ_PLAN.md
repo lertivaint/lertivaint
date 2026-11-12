@@ -177,9 +177,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B11 — DevTools (ürün)
 
-- [ ] Kullanıcı ayarından DevTools port aç/kapa
-- [ ] Dokümante güvenlik uyarısı + varsayılan kapalı
-- [ ] Smoke: port açıkken health check
+- [x] Kullanıcı ayarından DevTools port aç/kapa
+- [x] Dokümante güvenlik uyarısı + varsayılan kapalı
+- [x] Smoke: port açıkken health check
 
 **Kapanış:** E11 verify + `verify-b11-devtools-smoke.mjs`.
 

@@ -230,3 +230,15 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+devtools-panel-summary = DevTools
+devtools-security-warning =
+    Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.
+devtools-ack-label = Güvenlik uyarısını okudum
+devtools-enable-label = Inspector portunu aç
+devtools-apply = Uygula
+devtools-health-btn = Sağlık kontrolü
+devtools-status-off = Kapalı
+devtools-status-on = Açık · { $url }
+devtools-status-blocked = Bağlama policy nedeniyle engellendi
+devtools-health-open = Inspector portu yanıt veriyor
+devtools-health-pending = Yapılandırıldı (dinleyici bekleniyor)

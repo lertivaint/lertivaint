@@ -81,6 +81,10 @@ const productJobs = [
     script: "scripts/verify-b10-extensions-mvp.mjs",
     job: "extensions product (B10)",
   },
+  {
+    script: "scripts/verify-b11-devtools-smoke.mjs",
+    job: "devtools product (B11)",
+  },
 ];
 for (const { script, job } of productJobs) {
   if (existsSync(script) && !check.includes(job)) {

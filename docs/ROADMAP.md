@@ -1234,6 +1234,18 @@ Sonraki: **Faz 94** — present queue retire defer gate; audit replication lag s
 
 ---
 
+## Faz 94 — retire defer gate + replication lag stale + GitLab tags (plan)
+
+- [x] `vulkan_present_queue_retire_defer_gate_spike` + Tauri command (ADR-135)
+- [x] `notify-grafana-audit-replication-lag-stale.mjs` (ADR-135 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-135)
+
+## Faz 94 tamamlandı (spike)
+
+Sonraki: **Faz 95** — present queue swapchain recycle defer; audit inventory stale notify; drift Azure DevOps work item label tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

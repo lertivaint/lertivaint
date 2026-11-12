@@ -168,5 +168,7 @@ render-status-vk-present-queue-compositor-yield-gate = · compositor yield gate 
 render-status-vk-present-queue-compositor-yield-gate-outcome = · yield gate { $label }
 render-status-vk-present-queue-submit-throttle-gate = · submit throttle gate { $label }
 render-status-vk-present-queue-submit-throttle-gate-outcome = · throttle gate { $label }
+render-status-vk-present-queue-retire-defer-gate = · retire defer gate { $label }
+render-status-vk-present-queue-retire-defer-gate-outcome = · defer gate { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

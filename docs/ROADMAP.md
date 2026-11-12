@@ -882,7 +882,19 @@ Sonraki: **Faz 64** — overlay blend, replication lag notify, Splunk saved sear
 
 ## Faz 64 tamamlandı (spike)
 
-Sonraki: Present damage region clip; audit inventory stale notify; drift Datadog monitor mute.
+Sonraki: **Faz 65** — damage region clip, inventory stale notify, Datadog monitor mute.
+
+---
+
+## Faz 65 — damage region + inventory stale + Datadog mute (plan)
+
+- [x] `vulkan_present_damage_region_clip_spike` + Tauri command (ADR-106)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-106)
+- [x] `bridge-branch-drift-datadog-monitor-mute.mjs` (ADR-106)
+
+## Faz 65 tamamlandı (spike)
+
+Sonraki: Present HDR static metadata block; audit legal-hold pending notify; drift New Relic deployment marker.
 
 ---
 

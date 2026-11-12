@@ -190,6 +190,37 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentDamageRegionClipView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    damage_region_plan: String,
+    damage_region_outcome: Option<String>,
+    vk_present_damage_region_clip: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_damage_region_clip_view(
+    path: String,
+) -> Result<OsrGpuVkPresentDamageRegionClipView, String> {
+    if !lertiva_osr_gpu::vulkan_present_damage_region_clip_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_DAMAGE_REGION_CLIP=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let damage_region_outcome = lertiva_osr_gpu::vulkan_present_damage_region_clip_label(&stage);
+    Ok(OsrGpuVkPresentDamageRegionClipView {
+        vk_present_damage_region_clip: stage.vk_present_damage_region_clip.clone(),
+        damage_region_plan: lertiva_osr_gpu::vulkan_present_damage_region_clip_plan().into(),
+        damage_region_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentOverlayBlendView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     overlay_blend_plan: String,
@@ -1515,7 +1546,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_display_mapping_lut_view,
             stage_osr_gpu_vk_present_metadata_embed_tag_view,
             stage_osr_gpu_vk_present_frame_stamp_hash_view,
-            stage_osr_gpu_vk_present_overlay_blend_view
+            stage_osr_gpu_vk_present_overlay_blend_view,
+            stage_osr_gpu_vk_present_damage_region_clip_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

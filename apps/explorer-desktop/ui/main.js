@@ -458,6 +458,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_gamma_ramp_view skipped", gamErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_eotf_curve = await invoke(
+                "stage_osr_gpu_vk_present_eotf_curve_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (eotfErr) {
+              if (!String(eotfErr).includes("PRESENT_EOTF_CURVE")) {
+                console.warn("stage_osr_gpu_vk_present_eotf_curve_view skipped", eotfErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -637,6 +647,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_gamma_ramp,
         });
       }
+      if (g.vk_present_eotf_curve) {
+        extra += t("render-status-vk-present-eotf-curve", {
+          label: g.vk_present_eotf_curve,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_eotf_curve?.eotf_outcome) {
+      extra += t("render-status-vk-present-eotf-curve-outcome", {
+        label: r.osr_gpu_vk_present_eotf_curve.eotf_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_gamma_ramp?.gamma_outcome) {
       extra += t("render-status-vk-present-gamma-ramp-outcome", {

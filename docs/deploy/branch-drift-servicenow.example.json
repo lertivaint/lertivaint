@@ -1,0 +1,6 @@
+{
+  "short_description": "Branch protection drift on main",
+  "urgency": "2",
+  "impact": "2",
+  "category": "software"
+}

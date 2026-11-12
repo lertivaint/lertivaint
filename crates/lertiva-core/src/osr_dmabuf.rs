@@ -42,6 +42,8 @@ pub struct DmaBufMemfdExport {
     pub dumb_buffer_prime_fd: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dumb_buffer_prime_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_dumb_buffer_handoff_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -101,6 +103,12 @@ pub fn kms_dumb_buffer_ioctl_enabled() -> bool {
 
 pub fn kms_dumb_buffer_prime_enabled() -> bool {
     std::env::var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cef_dumb_buffer_handoff_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_DUMB_BUFFER_HANDOFF")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
@@ -185,6 +193,33 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
+}
+
+fn attach_cef_dumb_buffer_handoff(export: &mut DmaBufMemfdExport) -> io::Result<()> {
+    if !cef_dumb_buffer_handoff_enabled() {
+        return Ok(());
+    }
+    if let Some(prime) = export.dumb_buffer_prime_fd {
+        validate_drm_prime_fd(prime)?;
+        export.cef_dumb_buffer_handoff_status =
+            Some("cef_dumb_buffer_handoff_spike:prime_fd_ready".into());
+        if (cef_accelerated_fd_stand_in_enabled() || cef_accelerated_shim_enabled())
+            && export.cef_accelerated_fd.is_none()
+        {
+            #[cfg(target_os = "linux")]
+            {
+                let dup_fd = unsafe { libc::dup(prime) };
+                if dup_fd >= 0 {
+                    export.cef_accelerated_fd = Some(dup_fd);
+                    export.fd_source = Some("cef_dumb_buffer_handoff_spike".into());
+                }
+            }
+        }
+    } else {
+        export.cef_dumb_buffer_handoff_status =
+            Some("cef_dumb_buffer_handoff_pending_prime".into());
+    }
+    Ok(())
 }
 
 fn attach_dumb_buffer_prime_fd(export: &mut DmaBufMemfdExport) -> io::Result<()> {
@@ -367,6 +402,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     }
     if kms_dumb_buffer_prime_enabled() {
         extras.push_str(":dumb_prime=spike");
+    }
+    if cef_dumb_buffer_handoff_enabled() {
+        extras.push_str(":cef_dumb=spike");
     }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
@@ -582,6 +620,7 @@ mod linux {
             dumb_buffer_ioctl_status: None,
             dumb_buffer_prime_fd: None,
             dumb_buffer_prime_status: None,
+            cef_dumb_buffer_handoff_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -592,6 +631,7 @@ mod linux {
         super::annotate_kms_dmabuf_export(&mut export);
         super::annotate_dumb_buffer_ioctl(&mut export);
         super::attach_dumb_buffer_prime_fd(&mut export)?;
+        super::attach_cef_dumb_buffer_handoff(&mut export)?;
         Ok(export)
     }
 
@@ -695,6 +735,36 @@ mod tests {
             libc::close(export.memfd);
         }
         env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cef_dumb_buffer_handoff_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME", "1");
+        env::set_var("LERTIVAINT_CEF_DUMB_BUFFER_HANDOFF", "1");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_SHIM", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.cef_dumb_buffer_handoff_status.is_some());
+        if let Some(prime) = export.dumb_buffer_prime_fd {
+            unsafe {
+                libc::close(prime);
+            }
+        }
+        if let Some(accel) = export.cef_accelerated_fd {
+            if export.dumb_buffer_prime_fd != Some(accel) {
+                unsafe {
+                    libc::close(accel);
+                }
+            }
+        }
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME");
+        env::remove_var("LERTIVAINT_CEF_DUMB_BUFFER_HANDOFF");
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_SHIM");
     }
 
     #[cfg(target_os = "linux")]

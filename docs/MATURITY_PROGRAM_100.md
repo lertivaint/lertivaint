@@ -97,9 +97,15 @@ Sonraki: **E7** — dağıtım.
 
 ## E7 — Dağıtım (55% → 100%)
 
-- [ ] ROADMAP **Kalan:** kod imzalama secrets, Win/macOS matris CI yeşil
-- [ ] Updater prod kanalı; RELEASE_CHANNEL uyumu
-- [ ] Notarization gate (macOS) tag release’te
+- [x] ROADMAP **Kalan:** kod imzalama secrets, Win/macOS matris CI yeşil (`release.yml` + `SIGNED_RELEASE.md`)
+- [x] Updater prod kanalı; RELEASE_CHANNEL uyumu (`distribution.rs`, ADR-461)
+- [x] Notarization gate (macOS) tag release’te (`notarize-macos-artifact.sh`)
+
+## E7 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e7-distribution.mjs`
+
+Sonraki: **E8** — SDL.
 
 ---
 

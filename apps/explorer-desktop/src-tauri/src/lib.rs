@@ -3282,12 +3282,17 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+<<<<<<< HEAD
 fn lertiva_production_gate(
     state: State<AppState>,
 ) -> Result<lertiva_bridge::LertivaProductionGate, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     let count = shell.integrations.registered_handler_count();
     Ok(lertiva_bridge::evaluate_lertiva_production_gate(count >= 3))
+=======
+fn distribution_production_gate() -> lertiva_core::distribution::DistributionProductionGate {
+    lertiva_core::distribution::evaluate_distribution_production_gate()
+>>>>>>> origin/cursor/e7-distribution-7ba5
 }
 
 #[tauri::command]
@@ -3317,7 +3322,11 @@ pub fn run() {
             ui_locale,
             updater_config,
             check_for_update,
+<<<<<<< HEAD
             lertiva_production_gate,
+=======
+            distribution_production_gate,
+>>>>>>> origin/cursor/e7-distribution-7ba5
             tab_titles,
             read_osr_shm,
             stage_osr_dmabuf,

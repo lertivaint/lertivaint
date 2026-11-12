@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_compositor_yield_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_compositor_yield_stretch_plan() -> &'static str {
-    "VkQueue compositor yield stretch after present queue present resubmit stretch"
+    "VkQueue compositor yield stretch after present resubmit stretch or present resubmit gate stretch"
 }
 
 pub fn vulkan_present_queue_compositor_yield_stretch_outcome(
@@ -20,7 +20,8 @@ pub fn vulkan_present_queue_compositor_yield_stretch_outcome(
     if queue_present_resubmit_stretch_outcome.contains("_v1") && e2e_wired {
         "present_queue_compositor_yield_stretch_v1".into()
     } else if queue_present_resubmit_stretch_outcome
-        .contains("present_queue_present_resubmit_stretch")
+        .contains("present_queue_present_resubmit_gate_stretch")
+        || queue_present_resubmit_stretch_outcome.contains("present_queue_present_resubmit_stretch")
     {
         "present_queue_compositor_yield_stretch_probe_v1".into()
     } else {
@@ -31,6 +32,20 @@ pub fn vulkan_present_queue_compositor_yield_stretch_outcome(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn queue_compositor_yield_stretch_follows_present_resubmit_gate() {
+        std::env::set_var(
+            "LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH",
+            "1",
+        );
+        let out = vulkan_present_queue_compositor_yield_stretch_outcome(
+            "present_queue_present_resubmit_gate_stretch_v1",
+            true,
+        );
+        assert!(out.contains("present_queue_compositor_yield_stretch"));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_STRETCH");
+    }
 
     #[test]
     fn queue_compositor_yield_stretch_follows_present_resubmit() {

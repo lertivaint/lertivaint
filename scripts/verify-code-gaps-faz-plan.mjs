@@ -12,15 +12,25 @@ if (!existsSync(planPath) || !existsSync(stretchPath)) {
 const plan = readFileSync(planPath, "utf8");
 const stretch = readFileSync(stretchPath, "utf8");
 
-if (!plan.includes("stretch Faz 414+") || !plan.includes("donduruldu")) {
+if (!plan.includes("Faz 414+") || !plan.includes("donduruldu")) {
   console.error("verify-code-gaps-faz-plan: plan must document stretch pause");
   process.exit(1);
 }
 
-for (let i = 0; i <= 13; i += 1) {
-  const heading = `## Kod Faz ${i} `;
-  if (!plan.includes(heading)) {
-    console.error(`verify-code-gaps-faz-plan: missing section "${heading.trim()}"`);
+if (!plan.includes("## Ürün %100 matrisi")) {
+  console.error("verify-code-gaps-faz-plan: missing product matrix section");
+  process.exit(1);
+}
+
+if (!plan.includes("## Kod Faz A0")) {
+  console.error("verify-code-gaps-faz-plan: missing Kod Faz A0");
+  process.exit(1);
+}
+
+for (let i = 1; i <= 13; i += 1) {
+  const bHeading = `### B${i} `;
+  if (!plan.includes(bHeading)) {
+    console.error(`verify-code-gaps-faz-plan: missing ${bHeading.trim()}`);
     process.exit(1);
   }
 }

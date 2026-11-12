@@ -41,6 +41,7 @@ if (existsSync("Cargo.toml")) {
   }
   execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-program-e1-e13.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });

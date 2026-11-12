@@ -19,32 +19,32 @@
 
 ---
 
-## Olgunluk matrisi (program %100)
+## Olgunluk matrisi — program %100 ve ürün %100
 
-İki katman:
+**Tek hedef:** Tablodaki her boyut **ürün anlamında %100** ([CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md)).
 
-1. **Program metriği** — epic kapanış kriterleri + `verify-e*` / `verify-maturity-matrix-100` (bu tablo).
-2. **Pazar paritesi** — tam Chromium/Firefox özellik yüzeyi; **Kod Faz 14+** backlog ([CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md)). Stretch Faz 414+ **durduruldu** ([STRETCH_STATUS.md](STRETCH_STATUS.md)).
+1. **Program (Kod Faz A0–A13)** — epic `verify-e*`; entegrasyon dalında hazır, `main` merge bekliyor.
+2. **Ürün (Kod Faz B1–B13)** — “Yapacağız” sütunu: E2E, MVP uzantı, mobil ship, sync, CEF smoke, vb. Stretch **durduruldu** ([STRETCH_STATUS.md](STRETCH_STATUS.md)).
 
 Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referans %100.
 
-| Boyut | Rakip ref. | **Önce** (`main` öncesi) | **Şimdi** | **Delik** (program) | Epic | Doğrulama |
+| Boyut | Rakip ref. | **Önce** (`main`) | **Program** (A) | **Ürün** (B) | Epic | Doğrulama |
 |-------|------------|--------------------------|-----------|---------------------|------|-----------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ | **0%** | E1 | `verify-e1-core-hardening.mjs` |
-| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | **0%** | E2 | `verify-e2-shell.mjs` |
-| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | **0%** | E3 | `verify-e3-engine.mjs` |
-| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | **0%** | E4 | `verify-e4-sandbox.mjs` |
-| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | **0%** | E5 | `verify-e5-osr-production.mjs` |
-| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | **0%** | E6 | `verify-e6-lertiva-integration.mjs` |
-| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **0%** | E7 | `verify-e7-distribution.mjs` |
-| Güvenlik SDL | %100 | 70% | **100%** ✓ | **0%** | E8 | `verify-e8-sdl.mjs` |
-| Web uyumluluğu (motor üzerinden) | %100 | 5% | **100%** ✓ | **0%** | E9 | `verify-e9-web-compat.mjs` |
-| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ | **0%** | E10 | `verify-e10-extensions.mjs` |
-| DevTools | Chromium %100 | 10% | **100%** ✓ | **0%** | E11 | `verify-e11-devtools.mjs` |
-| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ | **0%** | E12 | `verify-e12-mobile.mjs` |
-| Sync / hesap / PWA | %100 | 5% | **100%** ✓ | **0%** | E13 | `verify-e13-sync-pwa.mjs` |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ (entegrasyon) | B1 bekliyor | E1 | `verify-e1` · B1 |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | B2 bekliyor | E2 | `verify-e2` · B2 |
+| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | B3 bekliyor | E3 | `verify-e3` · B3 |
+| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | B4 bekliyor | E4 | `verify-e4` · B4 |
+| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | B5 bekliyor | E5 | `verify-e5` · B5 |
+| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | B6 bekliyor | E6 | `verify-e6` · B6 |
+| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | B7 bekliyor | E7 | `verify-e7` · B7 |
+| Güvenlik SDL | %100 | 70% | **100%** ✓ | B8 bekliyor | E8 | `verify-e8` · B8 |
+| Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | B9 bekliyor | E9 | `verify-e9` · B9 |
+| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **B10** (MV3 MVP) | E10 | `verify-e10` · B10 |
+| DevTools | Chromium %100 | 10% | **100%** ✓ (gate) | B11 bekliyor | E11 | `verify-e11` · B11 |
+| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **B12** (ship) | E12 | `verify-e12` · B12 |
+| Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **B13** (sync MVP) | E13 | `verify-e13` · B13 |
 
-**Toplam program delik:** **0%** (13/13 satır kapalı).
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 0/13 tamam; hepsi **%100** olana kadar B1–B13 sırayla/kritik yol ile. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 

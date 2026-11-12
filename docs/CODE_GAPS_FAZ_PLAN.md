@@ -1,270 +1,251 @@
 # Kod eksikleri — faz faz plan (stretch durduruldu)
 
-**Karar (2026-11-12):** Vulkan present queue **stretch Faz 414+** (verify-only turlar, `#478`–`#536`) **donduruldu**. Yeni stretch PR açılmaz; sıradaki iş **`main`’de gerçek ürün kodu** ve entegrasyon merge.
+**Hedef:** Tablodaki **tüm boyutlar ürün anlamında %100** (program kapısı + merge sonrası derinlik). Stretch verify turları **kapalı** — bkz. [STRETCH_STATUS.md](STRETCH_STATUS.md).
 
-İlgili: [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) · [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) · [STRETCH_STATUS.md](STRETCH_STATUS.md)
-
----
-
-## Neden iki “faz” vardı?
-
-| Hat | Ne yapıyordu? | Kod mu? |
-|-----|----------------|---------|
-| **Stretch Faz 446–470** | ADR + `verify-fazNNN` + Grafana/branch-drift script assert | Hayır — wiring zaten vardı |
-| **Epic E1–E13** | Kabuk, CEF, OSR, uzantı API, mobil gate, sync stub… | **Evet** — `main`’e gidecek asıl diff |
-
-Program matrisi **%100**, epic `verify-e*` kapılarıyla ölçülür. **`main` hâlâ eski yüzdeleri** gösterir çünkü [#477](https://github.com/lertivaint/lertivaint/pull/477) merge edilmedi.
+İlgili: [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) · [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md)
 
 ---
 
-## Çalışma sırası (zorunlu)
+## Ürün %100 matrisi (tek kaynak)
+
+| Boyut | `main` (yaklaşık) | Entegrasyonda **yaptık** (E*) | **Yapacağız** (net) | Delik / not |
+|-------|-------------------|-------------------------------|---------------------|-------------|
+| Rust çekirdek | ~90% | **E1** ✓ IPC, policy test, fuzz-smoke, clippy | **Kod Faz A0** merge + CI sürekli yeşil; **B1** coverage/fuzz genişletme | Merge sonrası ~0% |
+| Kabuk | ~45% | **E2** ✓ omnibox→renderer, sekmeler, i18n/a11y | **B2** UX polish, E2E kullanım, sekme kalıcılığı prod | Verify var; polish = kod |
+| Gerçek motor (CEF) | ~30% | **E3** ✓ bootstrap, OSR onpaint, texture yolu | **B3** üretim smoke, CEF binary matris CI, canlı site regresyon | Spike→ürün doğrulama |
+| Sandbox | ~25% | **E4** ✓ supervisor, threat v2, capability matrix | **B4** Linux sıkılaştırma; Win/macOS sandbox yol haritası + ilk gate | v2 hedefi merge’te |
+| OSR → GPU → Tauri | ~35% | **E5** ✓ dma-buf/VK gate, `osr_production_gate` | **B5** donanım matrisi, perf budget, `e2e_wired` CI zorunlu | Kritik yol; merge şart |
+| Lertiva Zip/Arc/Page | ~55% | **E6** ✓ prod server, `lertiva://`, presign | **B6** auth/tenant, desktop derin entegrasyon E2E | Rakipte yok |
+| Dağıtım | ~55% | **E7** ✓ release CI, imza/updater/notarize gate | **B7** secrets + gerçek tag release (3 platform) | Operasyonel imza |
+| Güvenlik SDL | ~70% | **E8** ✓ | **B8** otomatik audit ritmi, release checklist CI | ~%10 süreç → otomasyon |
+| Web uyumluluk | ~5% (CEF program) | **E9** ✓ fixtures + verify (kendi motor yok) | **B9** fixture genişletme, isteğe bağlı canlı smoke; CEF pin politika | Bilinçli: motor = CEF |
+| Uzantılar | ~0% | **E10** ✓ manifest, crate, policy-list | **B10** MV3 **alt küme** (hedef listesi) veya kurumsal-only derin API | Store derinliği = B10 |
+| DevTools | ~5–15% | **E11** ✓ gate + doküman | **B11** CEF DevTools UX (port, opt-in UI, güvenlik) | ≠ tam Chromium UI ama %100 hedef tanımı |
+| Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |
+| Sync / PWA | ~0–10% | **E13** ✓ sync crate, PWA verify | **B13** hesap + yer imi sync MVP, offline PWA install | Rakip %100 değil; **bizim** %100 |
+
+**İki katman:**
+
+- **Kod Faz A0 + A1–A13** — Epic kodu `main`’de; program `verify-e*` + matris **%100** (entegrasyon dalında hazır).
+- **Kod Faz B1–B13** — Yukarıdaki “Yapacağız” sütunu; her boyutta **ürün delik = 0** kapanış kriteri + yeni/ genişletilmiş verify veya E2E.
 
 ```text
-Kod Faz 0 (merge/CI)  →  Kod Faz 1–13 (`main`’de epic kodu)  →  Kod Faz 14+ (pazar paritesi, isteğe bağlı)
+A0 (merge/CI) → A1…A13 (main’de epic) → B1…B13 (ürün %100, sırayla veya paralel kritik yol)
 ```
 
-Epic kodu **E1→E13** sırası; tek seferde [#477](https://github.com/lertivaint/lertivaint/pull/477) merge de kabul edilebilir (içerik aynı entegrasyon dalı).
+Stretch **Faz 414+** bu planda **yok** (donduruldu).
 
 ---
 
-## Kod Faz 0 — `main`’e taşıma ve CI
+## Kod Faz A0 — `main`’e taşıma ve CI
 
-**Hedef:** Entegrasyon dalındaki epic kod + verify’ler `main`’de; `npm run check` / GitHub CI yeşil.
-
-| # | Yapılacak | Çıktı |
-|---|-----------|--------|
-| 0.1 | [#484](https://github.com/lertivaint/lertivaint/pull/484) auto-merge düzeltmesi `main`’e (gerekirse) | Stack merge otomasyonu |
-| 0.2 | Epic PR’lar **#464–#476** veya doğrudan **#477** → `main` | ~111 dosya, +4k satır (entegrasyon diff) |
-| 0.3 | **#477** CI kırığı: `check`, `rust`, `web-compat` — runner/log kök nedeni | Zorunlu job’lar yeşil |
-| 0.4 | `node scripts/verify-maturity-matrix-100.mjs` + `verify-program-e1-e13` `main`’de | Matris dokümanı = repo gerçeği |
-
-**Doğrulama:** `npm run check` (lokal ve CI).
+| # | İş | Çıktı |
+|---|-----|--------|
+| A0.1 | [#477](https://github.com/lertivaint/lertivaint/pull/477) veya #464–#476 → `main` | Epic kodu reposunda |
+| A0.2 | CI: `check`, `rust`, `web-compat`, fuzz-smoke yeşil | Merge blocker kalkar |
+| A0.3 | `verify-maturity-matrix-100` + `verify-program-e1-e13` `main`’de | Program matrisi yeşil |
+| A0.4 | [#537](https://github.com/lertivaint/lertivaint/pull/537) plan belgeleri `main`’de | Bu dosya kaynak |
 
 ---
 
-## Kod Faz 1 — E1 Rust çekirdek
+## Kod Faz A1–A13 — Epic (merge ile gelir)
 
-**`main` öncesi:** ~90% (IPC/policy kısmen, fuzz CI eksik).
+Her satır **entegrasyon dalında tamam**; `main` merge = **A fazı biter**.
 
-| Yapılacak kod / config | Konum (entegrasyonda) | Not |
-|------------------------|------------------------|-----|
-| IPC envelope sürüm + geri uyum testleri | `lertiva-core`, ADR-455 | Merge ile gelir |
-| Policy mixed content + CSP entegrasyon testi | core + test | |
-| Fuzz smoke CI | `scripts/run-fuzz-smoke.sh`, workflow | Secrets/ job süresi |
-| Clippy deny + coverage dokümantasyonu | `TEST_COVERAGE.md` | |
+| A | Epic | Doğrulama | A bitince program delik |
+|---|------|-----------|-------------------------|
+| A1 | E1 çekirdek | `verify-e1-core-hardening.mjs` | 0% |
+| A2 | E2 kabuk | `verify-e2-shell.mjs` | 0% |
+| A3 | E3 CEF | `verify-e3-engine.mjs` | 0% |
+| A4 | E4 sandbox | `verify-e4-sandbox.mjs` | 0% |
+| A5 | E5 OSR | `verify-e5-osr-production.mjs` | 0% |
+| A6 | E6 Lertiva | `verify-e6-lertiva-integration.mjs` | 0% |
+| A7 | E7 dağıtım | `verify-e7-distribution.mjs` | 0% |
+| A8 | E8 SDL | `verify-e8-sdl.mjs` | 0% |
+| A9 | E9 web | `verify-e9-web-compat.mjs` | 0% |
+| A10 | E10 uzantı | `verify-e10-extensions.mjs` | 0% (program) |
+| A11 | E11 DevTools | `verify-e11-devtools.mjs` | 0% (program) |
+| A12 | E12 mobil | `verify-e12-mobile.mjs` | 0% (program) |
+| A13 | E13 sync/PWA | `verify-e13-sync-pwa.mjs` | 0% (program) |
 
-**Sonrası (Kod Faz 14):** Daha geniş fuzz hedefleri, prod telemetry — program kapısı dışı.
-
-**Doğrulama:** `verify-e1-core-hardening.mjs`
-
----
-
-## Kod Faz 2 — E2 Kabuk
-
-**`main` öncesi:** ~45% (iframe navigasyon, eksik sekme/a11y).
-
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| Omnibox → gerçek `RendererHost.navigate` | `explorer-desktop` UI + Tauri | `LERTIVAINT_SHELL_IFRAME_FALLBACK=1` yalnızca fallback |
-| Sekme CRUD + opsiyonel kalıcılık | shell UI, ADR-456 | |
-| Fluent tam chrome + axe smoke | `run-axe-smoke.mjs` | |
-
-**Sonrası (Kod Faz 14):** Yer imleri senkron UI, indirme yöneticisi, çoklu pencere — ürün backlog.
-
-**Doğrulama:** `verify-e2-shell.mjs`
+**Not:** A10–A13 program %100 = gate; **ürün %100** için B10–B13 zorunlu.
 
 ---
 
-## Kod Faz 3 — E3 Gerçek motor (CEF)
+## Kod Faz B1–B13 — Ürün %100 (kod işi)
 
-**`main` öncesi:** ~30% (CEF spike, texture üretimde kısmi).
+Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletmesi** (yeni `verify-b*` veya mevcut epic verify sıkılaştırma).
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| `cef-embed` prod: child `explorer-renderer`, OSR onpaint | `lertiva-renderer`, `cef-embed` | |
-| Tauri texture / bootstrap prod | `bootstrap_desktop_engine_environment` | |
-| Staging profil `osr-e2e` | `profile-by-env.json` | |
+### B1 — Rust çekirdek (ürün)
 
-**Sonrası (Kod Faz 14):** Günlük sürüş CEF binary pin, macOS/Win CEF paketleme, gerçek site regresyonu (canlı ağ).
+- [ ] Fuzz smoke **merge blocking** tüm platformlarda
+- [ ] IPC/policy regresyon: minimum entegrasyon test seti CI’da zorunlu
+- [ ] `TEST_COVERAGE.md` eşiği → en az bir modül için ölçülen coverage job (başlangıç eşik dokümante)
 
-**Doğrulama:** `verify-e3-engine.mjs`
+**Kapanış:** B1 verify script yeşil + 30 gün CI kırmızısız.
 
 ---
 
-## Kod Faz 4 — E4 Sandbox
+### B2 — Kabuk (ürün)
 
-**`main` öncesi:** ~25%.
+- [ ] Omnibox/sekme **E2E** (headless veya smoke): aç, navigate HTTPS, kapat, yenile
+- [ ] Sekme durumu varsayılan kalıcılık (kullanıcı opt-out)
+- [ ] axe + klavye-only smoke checklist `docs/SHELL_UX_100.md`
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| Site-per-process supervisor + CEF subprocess | `RendererHost`, ADR-458 | |
-| Threat model v2 | `v2-desktop-production.md` | |
-| Capability matrix (Linux) | `SANDBOX_CAPABILITIES.md` | |
-
-**Sonrası (Kod Faz 14):** macOS/Win sandbox parity, seccomp profil sıkılaştırma.
-
-**Doğrulama:** `verify-e4-sandbox.mjs`
+**Kapanış:** `verify-e2-shell` + yeni `verify-b2-shell-e2e.mjs` (eklenecek).
 
 ---
 
-## Kod Faz 5 — E5 OSR üretim
+### B3 — CEF motor (ürün)
 
-**`main` öncesi:** ~35%.
+- [ ] Staging/prod profilde **CEF sürüm pin** + matris (Linux ilk)
+- [ ] `osr-e2e` nightly veya PR path smoke: gerçek `about:blank` + 1 harici fixture URL (mock veya allowlist)
+- [ ] Texture yolu: Tauri’de başarısızlıkta kullanıcı görünür hata (E2 ile)
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| dma-buf SCM validate + VK/wgpu bind gate | `lertiva-osr-gpu`, Tauri gate | |
-| `e2e_wired` prod profile | `osr_production_gate` | CPU fallback dokümante |
-
-**Sonrası (Kod Faz 14):** Donanımda sürekli E2E, latency SLO — stretch **yapılmayacak**.
-
-**Doğrulama:** `verify-e5-osr-production.mjs`
+**Kapanış:** `verify-b3-cef-production-smoke.mjs` + E3 verify.
 
 ---
 
-## Kod Faz 6 — E6 Lertiva entegrasyon
+### B4 — Sandbox (ürün)
 
-**`main` öncesi:** ~55%.
+- [ ] Linux: seccomp/capability matrix **uygulama = doküman** diff kapalı
+- [ ] Win/macOS: ADR ile MVP zaman çizelgesi **değil** — en az bir platformda ek gate stub + test
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| Production server + auth | integration docs + services | |
-| `lertiva://` desktop E2E | shell + hub | |
-| Presign prod smoke | `LertivaProductionGate` | |
-
-**Sonrası (Kod Faz 14):** Multi-tenant auth, offline Arc edit.
-
-**Doğrulama:** `verify-e6-lertiva-integration.mjs`
+**Kapanış:** threat model v2 checklist CI’da; `verify-b4-sandbox-linux-parity.mjs`.
 
 ---
 
-## Kod Faz 7 — E7 Dağıtım
+### B5 — OSR → GPU (ürün)
 
-**`main` öncesi:** ~55%.
+- [ ] CI’da `e2e_wired` profil job (GPU yoksa skip documented, GPU runner’da zorunlu)
+- [ ] Perf budget: frame latency üst sınır `check-perf-budget.mjs` genişletme
+- [ ] dma-buf/VK: bir referans donanım listesi `docs/OSR_HARDWARE_MATRIX.md`
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| İmzalı artefakt pipeline | `release.yml`, `SIGNED_RELEASE.md` | Secrets |
-| Updater prod kanalı | `distribution.rs` | |
-| macOS notarization gate | `notarize-macos-artifact.sh` | Tag release |
-
-**Sonrası (Kod Faz 14):** Win EV cert, delta updates.
-
-**Doğrulama:** `verify-e7-distribution.mjs`
+**Kapanış:** E5 verify + donanım matris dokümanı güncel.
 
 ---
 
-## Kod Faz 8 — E8 SDL
+### B6 — Lertiva (ürün)
 
-**`main` öncesi:** ~70%.
+- [ ] Production server: auth akışı E2E (test kullanıcı)
+- [ ] Desktop: Zip aç → Arc düzenle → kaydet round-trip
+- [ ] Presign: hata yolları UI’da
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| CodeQL + audit ritmi dokümanı | SDL docs, workflows | |
-| Release threat model bağlantısı | | |
-
-**Doğrulama:** `verify-e8-sdl.mjs`
+**Kapanış:** integration smoke + `verify-b6-lertiva-roundtrip.mjs`.
 
 ---
 
-## Kod Faz 9 — E9 Web uyumluluk
+### B7 — Dağıtım (ürün)
 
-**`main` öncesi:** ~5%.
+- [ ] İmzalı artefakt **bir** tag release (Linux min; Win/Mac matrix job yeşil veya documented manual)
+- [ ] Updater: staging kanalı dry-run
+- [ ] Secrets: repo secrets dokümante, CI’da fake/imza test
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| ≥20 fixture + smoke workflow | `testdata/web-compat/`, CI | CEF üzerinden |
-| `web_compat_production_gate` | Tauri | |
-
-**Sonrası (Kod Faz 14):** WPT alt küme, top-100 site cron — ayrı bütçe.
-
-**Doğrulama:** `verify-e9-web-compat.mjs`
+**Kapanış:** release workflow manuel tetik kanıtı + E7 verify.
 
 ---
 
-## Kod Faz 10 — E10 Uzantılar
+### B8 — SDL (ürün)
 
-**`main` öncesi:** 0%.
+- [ ] CodeQL + dependency audit haftalık schedule
+- [ ] Major release threat model şablonu PR checklist’e bağlı
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| Enterprise policy-list + manifest | `extensions/builtin/`, `lertiva-extensions` | **WebExtensions değil** — program tanımı |
-| Sideload imza gate | docs + verify | |
-
-**Sonrası (Kod Faz 14):** MV3 alt küme veya store — tabloda “rakip %100” ancak burada kapanır.
-
-**Doğrulama:** `verify-e10-extensions.mjs`
+**Kapanış:** workflow schedule yeşil; E8 verify.
 
 ---
 
-## Kod Faz 11 — E11 DevTools
+### B9 — Web uyumluluk (ürün)
 
-**`main` öncesi:** ~10%.
+- [ ] Fixture sayısı artışı (hedef: 50+, kategori etiketli)
+- [ ] `web-compat` workflow release candidate’te zorunlu
+- [ ] CEF güncellemesinde fixture regresyon prosedürü
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| CEF DevTools port / opt-in doküman | ADR + gate | Remote debugging policy |
-
-**Sonrası (Kod Faz 14):** Tam DevTools dock UI.
-
-**Doğrulama:** `verify-e11-devtools.mjs`
+**Kapanış:** E9 verify eşikleri güncel; doc `WEB_COMPAT_PRODUCTION.md` “ürün %100” bölümü.
 
 ---
 
-## Kod Faz 12 — E12 Mobil
+### B10 — Uzantılar (ürün) — kritik delik
 
-**`main` öncesi:** 0%.
+- [ ] **Hedef API listesi** (ör. `storage`, `tabs`, `runtime` alt küme) `docs/EXTENSIONS_MVP100.md`
+- [ ] Policy-list + en az **1** örnek uzantı yükleme/çalıştırma E2E
+- [ ] Sideload imza: negatif test (bozuk imza reddedilir)
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| `explorer-mobile` + `lertiva-mobile` iskelet | apps/crates | Android MVP doküman |
-| `mobile_production_gate` desktop’ta | Tauri | Parite checklist |
-
-**Sonrası (Kod Faz 14):** Tauri iOS/Android ship, mağaza.
-
-**Doğrulama:** `verify-e12-mobile.mjs`
+**Kapanış:** `verify-b10-extensions-mvp.mjs` — program E10 + MVP API listesi kodda.
 
 ---
 
-## Kod Faz 13 — E13 Sync / PWA
+### B11 — DevTools (ürün)
 
-**`main` öncesi:** ~5%.
+- [ ] Kullanıcı ayarından DevTools port aç/kapa
+- [ ] Dokümante güvenlik uyarısı + varsayılan kapalı
+- [ ] Smoke: port açıkken health check
 
-| Yapılacak | Konum | Not |
-|-----------|--------|-----|
-| Service worker stub + okuma listesi local-first | #476 içeriği | |
-| PWA install / offline stub | | |
-
-**Sonrası (Kod Faz 14):** Hesap + çok cihaz sync.
-
-**Doğrulama:** `verify-e13-sync-pwa.mjs`
+**Kapanış:** E11 verify + `verify-b11-devtools-smoke.mjs`.
 
 ---
 
-## Kod Faz 14+ — Pazar paritesi (backlog, stretch değil)
+### B12 — Mobil (ürün) — kritik delik
 
-Stretch stack **kapatıldı**; aşağıdakiler ayrı ürün epic’leri olarak planlanır (ROADMAP’e yalnızca iş başlayınca Faz numarası verilir):
+- [ ] Android: debug APK build CI + smoke (emülatör veya static gate)
+- [ ] iOS: en az build gate (macOS runner) veya documented pipeline
+- [ ] Parite checklist `DESKTOP_PARITY.md` maddelerinin %80’i “done”
 
-- Tam WebExtensions / extension store
-- Mobil mağaza sürümü
-- OSR donanım SLO + gerçek VK prod (ops verify değil, benchmark)
-- Sync hesap MVP (E13 ötesi)
+**Kapanış:** `verify-b12-mobile-ship-gate.mjs`.
 
 ---
 
-## PR eşlemesi (merge sırası)
+### B13 — Sync / PWA (ürün) — kritik delik
 
-| Kod Faz | Epic | PR (ör.) |
-|---------|------|----------|
-| 1–13 birlikte | E1–E13 | [#477](https://github.com/lertivaint/lertivaint/pull/477) |
-| veya tek tek | E1… | [#464](https://github.com/lertivaint/lertivaint/pull/464) … [#476](https://github.com/lertivaint/lertivaint/pull/476) |
+- [ ] Yer imi sync: iki profil/ cihaz simülasyonu (local-first → export/import minimum)
+- [ ] PWA: install prompt + offline shell sayfası kullanıcı testi
+- [ ] Hesap: opsiyonel auth stub veya SSO hazırlık ADR
 
-Stretch (durduruldu): [#512](https://github.com/lertivaint/lertivaint/pull/512)–[#536](https://github.com/lertivaint/lertivaint/pull/536) — **merge zorunlu değil**.
+**Kapanış:** E13 verify + `verify-b13-sync-mvp.mjs`.
+
+---
+
+## Önerilen sıra (kritik yol)
+
+Önce **A0**, sonra ürün riskine göre B fazı:
+
+1. **A0 → A5 (E5 OSR) → B5** — render yolu  
+2. **A3 → B3** — CEF sahada  
+3. **A2 → B2** — kullanılabilir kabuk  
+4. **A10 → B10**, **A12 → B12**, **A13 → B13** — en büyük “tablo deliği”  
+5. **A7 → B7**, kalan B1, B4, B6, B8, B9, B11
+
+Paralel mümkün; **B10/B12/B13** aynı anda farklı dallarda.
+
+---
+
+## PR / dal politikası
+
+| Tür | Dal örneği | Base |
+|-----|------------|------|
+| Plan | `cursor/code-gaps-faz-plan-7ba5` | entegrasyon / `main` |
+| Epic merge | `cursor/program-e1-e13-integration-7ba5` | `main` |
+| Ürün B*faz* | `cursor/b10-extensions-mvp-7ba5` | `main` (A0 sonrası) |
+
+Stretch stack **#512–#536**: kapatılabilir; **ürün planına dahil değil**.
+
+---
+
+## Matris %100 (ürün) nasıl ölçülür?
+
+[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) güncellenecek: her satırda **Program %100** (A) ve **Ürün %100** (B) sütunları; B*k* tamamlanınca ürün delik **0%**.
+
+Yeni aggregate (A0 sonrası eklenecek):
+
+```bash
+node scripts/verify-product-maturity-100.mjs   # B1–B13 izleme + B10/B5 iskelet dokümanları
+```
+
+Şimdilik: `verify-code-gaps-faz-plan.mjs` — bu belgenin varlığı ve B bölümleri.
 
 ---
 
 ## Hemen sonraki adım
 
-1. **Kod Faz 0** — `#477` CI’yi düzelt, `main`’e merge.  
-2. **`main`’de** `npm run check` + matris verify.  
-3. İlk **Kod Faz 14** konusunu ürün önceliğiyle seç (öneri: E3 canlı CEF regresyonu veya E2 kulanıcı testi).
+1. **#537** + **#477** → `main` (A0).  
+2. **B5 + B3** kod PR’larını aç (OSR + CEF production smoke).  
+3. **B10/B12/B13** için `EXTENSIONS_MVP100.md` ve verify script iskeletleri.

@@ -127,6 +127,8 @@ jobs:
           node scripts/verify-branch-drift-victorops-timeline-tag-sync.mjs
           node scripts/verify-grafana-audit-event-notify-stale-notify.mjs
           node scripts/verify-branch-drift-xmatters-note-tag-sync.mjs
+          node scripts/verify-grafana-audit-replicate-notify-stale-notify.mjs
+          node scripts/verify-branch-drift-servicenow-catalog-tag-sync.mjs
       - run: npm run check
 
   deploy:

@@ -822,7 +822,19 @@ Sonraki: **Faz 59** — HLG OOTF, MFA delete complete notify, PagerDuty schedule
 
 ## Faz 59 tamamlandı (spike)
 
-Sonraki: Present SDR fallback curve; audit WORM lock completion notify; drift Statuspage component update.
+Sonraki: **Faz 60** — SDR fallback, WORM lock notify, Statuspage component.
+
+---
+
+## Faz 60 — SDR fallback + WORM + Statuspage (plan)
+
+- [x] `vulkan_present_sdr_fallback_curve_spike` + Tauri command (ADR-101)
+- [x] `notify-grafana-audit-worm-lock-complete.mjs` (ADR-101)
+- [x] `bridge-branch-drift-statuspage-component.mjs` (ADR-101)
+
+## Faz 60 tamamlandı (spike)
+
+Sonraki: Present display mapping LUT; audit checksum manifest notify; drift VictorOps timeline.
 
 ---
 

@@ -1,0 +1,5 @@
+{
+  "object_key": "compliance/grafana-apply-audit.jsonl",
+  "retention_mode": "GOVERNANCE",
+  "status": "LockCompleted"
+}

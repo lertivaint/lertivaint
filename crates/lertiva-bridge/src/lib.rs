@@ -19,6 +19,7 @@ mod branch_drift_servicenow;
 mod branch_drift_slack;
 mod branch_drift_splunk;
 mod branch_drift_statuspage;
+mod branch_drift_statuspage_component;
 mod branch_drift_sumo;
 mod branch_drift_victorops;
 mod branch_drift_xmatters;
@@ -58,6 +59,7 @@ mod grafana_audit_ship;
 mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
 mod grafana_audit_worm;
+mod grafana_audit_worm_lock_complete_notify;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -153,6 +155,10 @@ pub use branch_drift_splunk::{
 pub use branch_drift_statuspage::{
     branch_drift_statuspage_status, branch_drift_statuspage_update_enabled,
     BranchDriftStatuspageStatus,
+};
+pub use branch_drift_statuspage_component::{
+    branch_drift_statuspage_component_enabled, branch_drift_statuspage_component_status,
+    BranchDriftStatuspageComponentStatus,
 };
 pub use branch_drift_sumo::{
     branch_drift_sumo_logic_enabled, branch_drift_sumo_logic_status, BranchDriftSumoLogicStatus,
@@ -289,6 +295,10 @@ pub use grafana_audit_versioning::{
 };
 pub use grafana_audit_worm::{
     grafana_audit_worm_lock_enabled, grafana_audit_worm_lock_status, GrafanaAuditWormLockStatus,
+};
+pub use grafana_audit_worm_lock_complete_notify::{
+    grafana_audit_worm_lock_complete_notify_enabled,
+    grafana_audit_worm_lock_complete_notify_status, GrafanaAuditWormLockCompleteNotifyStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

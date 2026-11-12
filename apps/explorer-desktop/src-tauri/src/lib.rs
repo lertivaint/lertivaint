@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSdrFallbackCurveView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    sdr_fallback_plan: String,
+    sdr_fallback_outcome: Option<String>,
+    vk_present_sdr_fallback_curve: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_sdr_fallback_curve_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSdrFallbackCurveView, String> {
+    if !lertiva_osr_gpu::vulkan_present_sdr_fallback_curve_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SDR_FALLBACK_CURVE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let sdr_fallback_outcome = lertiva_osr_gpu::vulkan_present_sdr_fallback_curve_label(&stage);
+    Ok(OsrGpuVkPresentSdrFallbackCurveView {
+        vk_present_sdr_fallback_curve: stage.vk_present_sdr_fallback_curve.clone(),
+        sdr_fallback_plan: lertiva_osr_gpu::vulkan_present_sdr_fallback_curve_plan().into(),
+        sdr_fallback_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentHlgOotfView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     hlg_plan: String,
@@ -1355,7 +1386,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_white_point_trim_view,
             stage_osr_gpu_vk_present_contrast_reserve_view,
             stage_osr_gpu_vk_present_perceptual_quantizer_view,
-            stage_osr_gpu_vk_present_hlg_ootf_view
+            stage_osr_gpu_vk_present_hlg_ootf_view,
+            stage_osr_gpu_vk_present_sdr_fallback_curve_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -550,6 +550,19 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_hlg_ootf_view skipped", hlgErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_sdr_fallback_curve = await invoke(
+                "stage_osr_gpu_vk_present_sdr_fallback_curve_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (sdrErr) {
+              if (!String(sdrErr).includes("PRESENT_SDR_FALLBACK_CURVE")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_sdr_fallback_curve_view skipped",
+                  sdrErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -769,6 +782,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_hlg_ootf,
         });
       }
+      if (g.vk_present_sdr_fallback_curve) {
+        extra += t("render-status-vk-present-sdr-fallback-curve", {
+          label: g.vk_present_sdr_fallback_curve,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_sdr_fallback_curve?.sdr_fallback_outcome) {
+      extra += t("render-status-vk-present-sdr-fallback-curve-outcome", {
+        label: r.osr_gpu_vk_present_sdr_fallback_curve.sdr_fallback_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_hlg_ootf?.hlg_outcome) {
       extra += t("render-status-vk-present-hlg-ootf-outcome", {

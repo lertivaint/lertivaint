@@ -74,6 +74,8 @@ jobs:
         run: node scripts/bridge-branch-drift-newrelic-issue.mjs --dry-run
       - name: Branch drift PagerDuty schedule (dry-run)
         run: node scripts/bridge-branch-drift-pagerduty-schedule.mjs --dry-run
+      - name: Branch drift Statuspage component (dry-run)
+        run: node scripts/bridge-branch-drift-statuspage-component.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

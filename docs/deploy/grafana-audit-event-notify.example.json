@@ -1,0 +1,5 @@
+{
+  "event_type": "ObjectCreated:Put",
+  "object_key": "compliance/grafana-apply-audit.jsonl",
+  "topic_arn": "arn:aws:sns:eu-central-1:lertivaint:grafana-audit-events"
+}

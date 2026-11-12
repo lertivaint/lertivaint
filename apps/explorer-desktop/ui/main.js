@@ -478,6 +478,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_tonemap_lut_view skipped", tmErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_wide_gamut_matrix = await invoke(
+                "stage_osr_gpu_vk_present_wide_gamut_matrix_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (wgErr) {
+              if (!String(wgErr).includes("PRESENT_WIDE_GAMUT_MATRIX")) {
+                console.warn("stage_osr_gpu_vk_present_wide_gamut_matrix_view skipped", wgErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -667,6 +677,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_tonemap_lut,
         });
       }
+      if (g.vk_present_wide_gamut_matrix) {
+        extra += t("render-status-vk-present-wide-gamut-matrix", {
+          label: g.vk_present_wide_gamut_matrix,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_wide_gamut_matrix?.wide_gamut_outcome) {
+      extra += t("render-status-vk-present-wide-gamut-matrix-outcome", {
+        label: r.osr_gpu_vk_present_wide_gamut_matrix.wide_gamut_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_tonemap_lut?.tonemap_outcome) {
       extra += t("render-status-vk-present-tonemap-lut-outcome", {

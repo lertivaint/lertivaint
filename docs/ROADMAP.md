@@ -750,7 +750,19 @@ Sonraki: **Faz 53** — tonemap LUT, checksum manifest, Jira.
 
 ## Faz 53 tamamlandı (spike)
 
-Sonraki: Present wide-gamut matrix; audit event notification; drift Linear webhook.
+Sonraki: **Faz 54** — wide-gamut matrix, audit event notify, Linear.
+
+---
+
+## Faz 54 — wide-gamut + audit notify + Linear (plan)
+
+- [x] `vulkan_present_wide_gamut_matrix_spike` + Tauri command (ADR-095)
+- [x] `notify-grafana-audit-event.mjs` (ADR-095)
+- [x] `bridge-branch-drift-linear.mjs` (ADR-095)
+
+## Faz 54 tamamlandı (spike)
+
+Sonraki: Present chromatic adaptation; audit Glacier restore notify; drift GitLab issue route.
 
 ---
 

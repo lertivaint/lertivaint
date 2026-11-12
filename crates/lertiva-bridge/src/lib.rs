@@ -6,6 +6,7 @@ mod branch_drift_dynatrace;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_jira;
+mod branch_drift_linear;
 mod branch_drift_newrelic;
 mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
@@ -32,6 +33,7 @@ mod grafana_audit_access_log;
 mod grafana_audit_bucket_policy;
 mod grafana_audit_checksum;
 mod grafana_audit_encryption;
+mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
 mod grafana_audit_inventory;
 mod grafana_audit_inventory_verify;
@@ -94,6 +96,9 @@ pub use branch_drift_incidentio::{
 };
 pub use branch_drift_jira::{
     branch_drift_jira_issue_enabled, branch_drift_jira_status, BranchDriftJiraStatus,
+};
+pub use branch_drift_linear::{
+    branch_drift_linear_status, branch_drift_linear_webhook_enabled, BranchDriftLinearStatus,
 };
 pub use branch_drift_newrelic::{
     branch_drift_newrelic_events_enabled, branch_drift_newrelic_events_status,
@@ -178,6 +183,10 @@ pub use grafana_audit_checksum::{
 pub use grafana_audit_encryption::{
     grafana_audit_encryption_default_enabled, grafana_audit_encryption_default_status,
     GrafanaAuditEncryptionDefaultStatus,
+};
+pub use grafana_audit_event_notify::{
+    grafana_audit_event_notify_enabled, grafana_audit_event_notify_status,
+    GrafanaAuditEventNotifyStatus,
 };
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,

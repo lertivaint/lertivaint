@@ -88,5 +88,7 @@ render-status-vk-present-eotf-curve = · EOTF { $label }
 render-status-vk-present-eotf-curve-outcome = · PQ curve { $label }
 render-status-vk-present-tonemap-lut = · tonemap { $label }
 render-status-vk-present-tonemap-lut-outcome = · 3D LUT { $label }
+render-status-vk-present-wide-gamut-matrix = · wide gamut { $label }
+render-status-vk-present-wide-gamut-matrix-outcome = · BT.2020 { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

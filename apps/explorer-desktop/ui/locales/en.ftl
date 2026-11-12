@@ -148,5 +148,7 @@ render-status-vk-present-queue-reinit-handshake = · queue reinit handshake { $l
 render-status-vk-present-queue-reinit-handshake-outcome = · reinit handshake { $label }
 render-status-vk-present-queue-warm-resume-signal = · queue warm resume { $label }
 render-status-vk-present-queue-warm-resume-signal-outcome = · warm resume { $label }
+render-status-vk-present-queue-device-relink-fence = · queue device relink fence { $label }
+render-status-vk-present-queue-device-relink-fence-outcome = · device relink fence { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

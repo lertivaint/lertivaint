@@ -228,6 +228,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz81-reset-pagerduty.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz82-reinit-victorops.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz83-warm-azuredevops.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz84-device-dynatrace.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-pagerduty-schedule-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-pagerduty-schedule-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });

@@ -870,7 +870,19 @@ Sonraki: **Faz 63** — frame stamp hash, ship completion notify, ServiceNow cat
 
 ## Faz 63 tamamlandı (spike)
 
-Sonraki: Present overlay blend; audit replication lag notify; drift Splunk saved search.
+Sonraki: **Faz 64** — overlay blend, replication lag notify, Splunk saved search.
+
+---
+
+## Faz 64 — overlay + replication lag + Splunk saved search (plan)
+
+- [x] `vulkan_present_overlay_blend_spike` + Tauri command (ADR-105)
+- [x] `notify-grafana-audit-replication-lag.mjs` (ADR-105)
+- [x] `bridge-branch-drift-splunk-saved-search.mjs` (ADR-105)
+
+## Faz 64 tamamlandı (spike)
+
+Sonraki: Present damage region clip; audit inventory stale notify; drift Datadog monitor mute.
 
 ---
 

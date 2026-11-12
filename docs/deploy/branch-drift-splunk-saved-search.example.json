@@ -1,0 +1,5 @@
+{
+  "saved_search_name": "Lertivaint_Branch_Drift",
+  "app": "search",
+  "trigger": "drift_detected"
+}

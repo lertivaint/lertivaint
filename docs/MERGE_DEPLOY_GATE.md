@@ -24,7 +24,9 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 
 ## GitHub Actions faturalandırma
 
-Job’lar ~1–3 sn’de düşüyorsa ve annotation’da *“recent account payments have failed or your spending limit needs to be increased”* görünüyorsa bu **kod hatası değil**. Org/repo → **Settings → Billing & plans** altında ödeme veya Actions spending limit düzeltilmeli; düzelene kadar merge/deploy otomatik koşmaz. Yerel: `verify-merge-deploy-gate.mjs` + `npm run check`.
+Job’lar ~1–3 sn’de düşüyorsa ve annotation’da *“recent account payments have failed or your spending limit needs to be increased”* görünüyorsa bu **kod hatası değil**. Org → **Billing & plans** / **Spending limit** düzeltildikten sonra eski run’lar kırmızı kalır; PR’da **Re-run all jobs** veya yeni push gerekir.
+
+`verify-merge-deploy-gate.mjs` doğrular: `check` / `rust` / `web-compat` / `rust-matrix` / `codeql` / `dependency-audit` integration PR tetikleyicisi; `check` + `deploy` içinde bu script; `auto-merge` stack + billing defer; `release` dispatch.
 
 ## Deploy (`main` push)
 

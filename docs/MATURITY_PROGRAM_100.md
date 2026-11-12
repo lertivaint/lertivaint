@@ -125,14 +125,21 @@ Sonraki: **E10** — uzantılar, ardından **E11** DevTools.
 
 ---
 
+<<<<<<< HEAD
 ## E10 — Uzantılar — **v2** (masaüstü v1 dışı)
 
 v1 non-goal. v2’de:
+=======
+## E10 tamamlandı
+>>>>>>> origin/cursor/e10-extensions-7ba5
 
-- [ ] ADR: WebExtensions alt küme **veya** kurumsal-only API
-- [ ] İlk eklenti: policy/policy-liste veya Lertiva köprüsü
-- [ ] Mağaza yok; sideload + imza
+**Doğrulama:** `node scripts/verify-e10-extensions.mjs`
 
+<<<<<<< HEAD
+=======
+Sonraki: **E11** — DevTools.
+
+>>>>>>> origin/cursor/e10-extensions-7ba5
 ---
 
 ## E11 — DevTools (10% → 100%)

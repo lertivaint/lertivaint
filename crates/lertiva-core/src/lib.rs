@@ -20,6 +20,7 @@ pub mod sdl;
 >>>>>>> origin/cursor/e8-sdl-7ba5
 #[cfg(test)]
 mod test_util;
+pub mod web_compat;
 
 /// Privilege boundary for multi-process browser architecture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]

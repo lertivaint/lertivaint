@@ -1,0 +1,143 @@
+//! E9 — Web compatibility fixture catalog and production gate.
+
+use serde::Deserialize;
+use serde::Serialize;
+
+pub const FIXTURE_MIN_COUNT: usize = 20;
+
+const FIXTURES_JSON: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../testdata/web-compat/fixtures.json"
+));
+
+#[derive(Clone, Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct WebCompatFixture {
+    id: String,
+    url: String,
+    #[allow(dead_code)]
+    tier: String,
+    #[serde(default)]
+    #[allow(dead_code)]
+    notes: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct WebCompatProductionGate {
+    pub fixture_count: usize,
+    pub fixtures_valid: bool,
+    pub release_blocker_acknowledged: bool,
+    pub strict_enabled: bool,
+    pub production_ready: bool,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum WebCompatValidationError {
+    #[error("fixture {id}: unsupported url {url}")]
+    UnsupportedUrl { id: String, url: String },
+    #[error("JSON: {0}")]
+    Json(#[from] serde_json::Error),
+}
+
+fn http_url_valid(url: &str) -> bool {
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"));
+    match rest {
+        Some(r) => {
+            let host = r.split('/').next().unwrap_or("");
+            !host.is_empty() && !host.contains('@')
+        }
+        None => false,
+    }
+}
+
+pub fn load_fixture_count() -> Result<usize, WebCompatValidationError> {
+    let list: Vec<WebCompatFixture> = serde_json::from_str(FIXTURES_JSON)?;
+    Ok(list.len())
+}
+
+pub fn validate_fixtures() -> Result<usize, WebCompatValidationError> {
+    let list: Vec<WebCompatFixture> = serde_json::from_str(FIXTURES_JSON)?;
+    for f in &list {
+        if f.url.starts_with("lertiva://") {
+            if f.url.len() <= "lertiva://".len() {
+                return Err(WebCompatValidationError::UnsupportedUrl {
+                    id: f.id.clone(),
+                    url: f.url.clone(),
+                });
+            }
+            continue;
+        }
+        if f.url.starts_with("https://") || f.url.starts_with("http://") {
+            if !http_url_valid(&f.url) {
+                return Err(WebCompatValidationError::UnsupportedUrl {
+                    id: f.id.clone(),
+                    url: f.url.clone(),
+                });
+            }
+            continue;
+        }
+        return Err(WebCompatValidationError::UnsupportedUrl {
+            id: f.id.clone(),
+            url: f.url.clone(),
+        });
+    }
+    Ok(list.len())
+}
+
+pub fn strict_enabled() -> bool {
+    std::env::var("LERTIVAINT_WEB_COMPAT_STRICT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn release_blocker_acknowledged() -> bool {
+    std::env::var("LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn evaluate_web_compat_production_gate() -> WebCompatProductionGate {
+    let fixture_count = load_fixture_count().unwrap_or(0);
+    let fixtures_valid = validate_fixtures()
+        .map(|n| n >= FIXTURE_MIN_COUNT)
+        .unwrap_or(false);
+    let release_blocker_acknowledged = release_blocker_acknowledged();
+    let strict_enabled = strict_enabled();
+    let production_ready = strict_enabled
+        && fixtures_valid
+        && release_blocker_acknowledged
+        && fixture_count >= FIXTURE_MIN_COUNT;
+    WebCompatProductionGate {
+        fixture_count,
+        fixtures_valid,
+        release_blocker_acknowledged,
+        strict_enabled,
+        production_ready,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn fixture_catalog_meets_minimum() {
+        let n = validate_fixtures().expect("fixtures");
+        assert!(n >= FIXTURE_MIN_COUNT);
+    }
+
+    #[test]
+    fn gate_ready_under_strict_env() {
+        use crate::test_util::ENV_LOCK;
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_WEB_COMPAT_STRICT", "1");
+        std::env::set_var("LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK", "1");
+        let gate = evaluate_web_compat_production_gate();
+        assert!(gate.production_ready);
+        std::env::remove_var("LERTIVAINT_WEB_COMPAT_STRICT");
+        std::env::remove_var("LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK");
+    }
+}

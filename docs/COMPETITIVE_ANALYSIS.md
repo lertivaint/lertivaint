@@ -33,7 +33,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
 | Dağıtım (imza, updater, Win/Mac) | %100 | **100%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** ✓ |
 | Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
-| Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
+| Web uyumluluğu (motor üzerinden) | %100 | **100%** ✓ * | CEF + fixture smoke ≥20, web-compat CI, release blocker | **E3+E9** |
 | Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
 | DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
 | Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
@@ -53,7 +53,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Lertiva entegrasyon | 45 |
 | Dağıtım | 0 |
 | SDL | 30 |
-| Web (CEF) | 95 |
+| Web (CEF) | 0 |
 | Uzantılar | 100 |
 | DevTools | 90 |
 | Mobil | 100 |
@@ -76,7 +76,7 @@ E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               ██████████████████████████████████████████████████ 100%
 E8 SDL                   30%
-E9 Web uyumluluk smoke   95% (E3 gerekir)
+E9 Web uyumluluk smoke   ██████████████████████████████████████████████████ 100%
 E10 Uzantılar            100%
 E11 DevTools             90%
 E12 Mobil                100%

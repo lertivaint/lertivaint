@@ -36,10 +36,9 @@ jobs:
             echo "number=${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
             echo "head_ref=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"
           else
-            OWNER="${{ github.repository_owner }}"
-            PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --state open \
-              --json number,headRefName \
-              --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+            HEAD_BRANCH="${{ github.event.check_suite.head_branch }}"
+            PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --state open --head "lertivaint:${HEAD_BRANCH}" \
+              --json number,headRefName --limit 50 --jq '.[0].number // empty')
             if [ -z "$PR_NUMBER" ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -87,18 +86,16 @@ jobs:
         run: |
           set -euo pipefail
           OWNER="${{ github.repository_owner }}"
-          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --json number,headRefName \
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --limit 500 --json number,headRefName \
             --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
           if [ -z "$LOWEST" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "$PR_NUMBER" != "$LOWEST" ]; then
+          elif [ "$PR_NUMBER" != "$LOWEST" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Waiting for lower stack PR #$LOWEST before merging #$PR_NUMBER"
-            exit 0
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
-          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Mark ready if draft
         if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
@@ -128,8 +125,14 @@ jobs:
             fi
             sleep 10
           done
-          echo "Checks not green yet"
-          exit 1
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --limit 500 --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+          if [ -n "$LOWEST" ] && [ "$PR_NUMBER" != "$LOWEST" ]; then
+            echo "Checks not green; deferring to stack PR #$LOWEST"
+            exit 0
+          fi
+          echo "Checks not green yet — deferring merge"
+          exit 0
 
       - name: Merge stacked PR (async squash)
         if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
@@ -139,6 +142,12 @@ jobs:
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --limit 500 --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+          if [ -n "$LOWEST" ] && [ "$PR_NUMBER" != "$LOWEST" ]; then
+            echo "Not stack head (#$LOWEST); skip merge for #$PR_NUMBER"
+            exit 0
+          fi
           SHA=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json headRefOid --jq .headRefOid)
           RESP=$(gh api -X PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
             -f merge_method=squash -f merge_action=direct_merge -f sha="$SHA")

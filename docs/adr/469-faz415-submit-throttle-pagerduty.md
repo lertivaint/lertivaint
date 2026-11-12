@@ -20,4 +20,4 @@ node scripts/verify-faz415-submit-throttle-pagerduty.mjs
 
 ## Sonraki
 
-**Faz 416** — ROADMAP tur 39.
+**Faz 416** tamamlandı — ADR-470.

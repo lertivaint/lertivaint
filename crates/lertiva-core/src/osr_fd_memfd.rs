@@ -13,6 +13,18 @@ pub fn memfd_enabled() -> bool {
         .unwrap_or(true)
 }
 
+pub fn prime_scm_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_FD_PRIME_SCM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn raw_bgra_fd_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_FD_RAW_BGRA")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
@@ -121,6 +133,20 @@ mod linux {
         }
     }
 
+    pub fn send_raw_bgra_fd(tab_id: u32, width: u32, height: u32, fd: RawFd) -> io::Result<()> {
+        let mut stream = UnixStream::connect(crate::osr_fd::socket_path())?;
+        let meta = tab_id
+            .to_le_bytes()
+            .into_iter()
+            .chain(width.to_le_bytes())
+            .chain(height.to_le_bytes())
+            .collect::<Vec<u8>>();
+        stream.write_all(&meta)?;
+        send_fd(&stream, fd)?;
+        stream.flush()?;
+        Ok(())
+    }
+
     pub fn send_frame_memfd(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> io::Result<()> {
         let payload = osr_shm::pack_lvos(width, height, bgra)?;
         let memfd = memfd_create("lertivaint-osr")?;
@@ -152,13 +178,23 @@ mod linux {
         let width = u32::from_le_bytes(meta[4..8].try_into().unwrap());
         let height = u32::from_le_bytes(meta[8..12].try_into().unwrap());
         let body_len =
-            13 + usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
+            usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
         let memfd = recv_fd(&mut stream)?;
-        let ptr = mmap_ro(memfd, body_len)?;
-        let slice = unsafe { slice::from_raw_parts(ptr, body_len) };
-        let (w, h, bgra) = osr_shm::unpack_lvos(slice)?;
-        debug_assert_eq!((w, h), (width, height));
-        munmap(ptr, body_len);
+        let (w, h, bgra) = if super::raw_bgra_fd_enabled() {
+            let ptr = mmap_ro(memfd, body_len)?;
+            let slice = unsafe { slice::from_raw_parts(ptr, body_len) };
+            let bgra = slice.to_vec();
+            munmap(ptr, body_len);
+            (width, height, bgra)
+        } else {
+            let lvos_len = body_len.saturating_add(13);
+            let ptr = mmap_ro(memfd, lvos_len)?;
+            let slice = unsafe { slice::from_raw_parts(ptr, lvos_len) };
+            let unpacked = osr_shm::unpack_lvos(slice)?;
+            munmap(ptr, lvos_len);
+            debug_assert_eq!((unpacked.0, unpacked.1), (width, height));
+            unpacked
+        };
         unsafe {
             libc::close(memfd);
         }
@@ -168,7 +204,15 @@ mod linux {
 }
 
 #[cfg(target_os = "linux")]
-pub use linux::{accept_materialize_memfd, send_frame_memfd};
+pub use linux::{accept_materialize_memfd, send_frame_memfd, send_raw_bgra_fd};
+
+#[cfg(not(target_os = "linux"))]
+pub fn send_raw_bgra_fd(_tab_id: u32, _width: u32, _height: u32, _fd: i32) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "raw bgra fd OSR is Linux-only",
+    ))
+}
 
 #[cfg(not(target_os = "linux"))]
 pub fn send_frame_memfd(_tab_id: u32, _width: u32, _height: u32, _bgra: &[u8]) -> io::Result<()> {

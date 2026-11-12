@@ -26,6 +26,9 @@ pub fn presign_enabled() -> bool {
 
 /// `LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE` with `{key}` → presigned GET URL (spike).
 pub fn resolve_object_get_url(key: &str) -> Result<String, String> {
+    if crate::object_store_sigv4::sigv4_presign_enabled() {
+        return crate::object_store_sigv4::presign_get_for_key(key);
+    }
     if presign_enabled() {
         let tpl = std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE").map_err(|_| {
             "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE required when presign enabled".to_string()

@@ -7,6 +7,7 @@ mod host;
 mod http_service;
 mod integration;
 mod object_store;
+mod object_store_sigv4;
 mod osr_fd_gateway;
 mod protocol;
 mod renderer_env;
@@ -24,5 +25,6 @@ pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,
     resolve_object_store_base, s3_compat_enabled,
 };
+pub use object_store_sigv4::sigv4_presign_enabled;
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

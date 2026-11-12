@@ -4,6 +4,14 @@
 
 typedef void (*lertiva_on_paint_t)(void* user, const uint8_t* bgra, int width, int height);
 
+/// CEF `OnAcceleratedPaint` spike — Linux memfd with raw BGRA until real dma-buf export.
+typedef void (*lertiva_on_accelerated_paint_t)(
+    void* user,
+    int dma_buf_fd,
+    int width,
+    int height,
+    uint32_t drm_fourcc);
+
 typedef struct {
     int32_t ok;
     char message[256];
@@ -30,6 +38,14 @@ lertiva_cef_status_t lertiva_cef_osr_init2(
 lertiva_cef_status_t lertiva_cef_osr_navigate(
     const char* url,
     lertiva_on_paint_t on_paint,
+    void* user,
+    int timeout_ms);
+
+/// Optional accelerated callback (invoked on Linux when `LERTIVAINT_CEF_ACCELERATED_SHIM=1`).
+lertiva_cef_status_t lertiva_cef_osr_navigate2(
+    const char* url,
+    lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
     void* user,
     int timeout_ms);
 

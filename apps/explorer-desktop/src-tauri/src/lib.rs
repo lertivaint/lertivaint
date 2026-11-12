@@ -26,6 +26,7 @@ struct RenderView {
     osr_full_shm_path: Option<String>,
     osr_dma_buf_hint: Option<String>,
     osr_cef_accelerated_stub: bool,
+    osr_accelerated_fd: Option<i32>,
 }
 
 #[derive(Serialize)]
@@ -81,6 +82,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 osr_full_shm_path: m.osr_full_shm_path.clone(),
                 osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
                 osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
+                osr_accelerated_fd: m.osr_accelerated_fd,
             }),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {

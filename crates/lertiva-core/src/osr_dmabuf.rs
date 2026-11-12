@@ -18,6 +18,8 @@ pub struct DmaBufMemfdExport {
     /// CEF `OnAcceleratedPaint` dma-buf fd (stand-in: dup memfd until real CEF fd).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_accelerated_fd: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fd_source: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -54,7 +56,14 @@ pub fn cef_accelerated_fd_stand_in_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn cef_accelerated_shim_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_ACCELERATED_SHIM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub const CEF_ACCELERATED_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_stub";
+pub const CEF_ACCELERATED_SHIM_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_shim";
 
 fn import_status_for_export() -> String {
     if cef_accelerated_fd_stand_in_enabled() && zero_copy_enabled() {
@@ -69,6 +78,15 @@ fn import_status_for_export() -> String {
 }
 
 /// Validate an open fd before wgpu/Vulkan external import (Linux).
+#[cfg(target_os = "linux")]
+pub fn close_fd(fd: i32) {
+    if fd >= 0 {
+        unsafe {
+            libc::close(fd);
+        }
+    }
+}
+
 pub fn validate_drm_prime_fd(fd: i32) -> io::Result<()> {
     if fd < 0 {
         return Err(io::Error::new(
@@ -106,6 +124,7 @@ pub fn attach_cef_accelerated_fd_stand_in(export: &mut DmaBufMemfdExport) -> io:
             return Err(io::Error::last_os_error());
         }
         export.cef_accelerated_fd = Some(dup_fd);
+        export.fd_source = Some("cef_accelerated_stand_in".into());
         export.import_status = import_status_for_export();
         Ok(())
     }
@@ -209,6 +228,7 @@ mod linux {
             byte_len: payload.len() as u64,
             import_status: super::import_status_for_export(),
             cef_accelerated_fd: None,
+            fd_source: Some("shm_memfd_export".into()),
         };
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
         Ok(export)

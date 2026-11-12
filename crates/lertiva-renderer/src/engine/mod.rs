@@ -23,6 +23,8 @@ pub struct NavigateOutcome {
     pub osr: osr::OsrFrameMeta,
     /// Full-resolution BGRA when SHM export is enabled.
     pub osr_full_bgra: Option<Vec<u8>>,
+    /// Dup'd memfd from CEF shim accelerated callback (Linux).
+    pub osr_shim_accelerated_fd: Option<i32>,
 }
 
 pub trait PaintEngine: Send + Sync {

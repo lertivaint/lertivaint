@@ -16,6 +16,8 @@ pub struct GpuTextureStage {
     pub zero_copy: bool,
     #[serde(default = "default_import_path")]
     pub import_path: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vulkan_ext_dma_buf: Option<bool>,
 }
 
 pub fn enabled() -> bool {
@@ -65,6 +67,7 @@ pub fn upload_from_drm_prime_fd(
     let (width, height, bgra) =
         lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
     let mut stage = upload_bgra(width, height, &bgra)?;
+    stage.vulkan_ext_dma_buf = probe_vulkan_dma_buf_ext();
     stage.import_path = if export.cef_accelerated_fd.is_some() {
         "wgpu_vulkan_external_memory_dma_buf"
     } else {
@@ -74,6 +77,30 @@ pub fn upload_from_drm_prime_fd(
     stage.status = "drm_prime_fd_validated_wgpu_cpu_bridge".into();
     stage.zero_copy = lertiva_core::osr_dmabuf::zero_copy_enabled();
     Ok(stage)
+}
+
+/// Probe whether the active wgpu adapter is Vulkan (external dma-buf import lands next).
+pub fn probe_vulkan_dma_buf_ext() -> Option<bool> {
+    if !lertiva_core::osr_dmabuf::zero_copy_enabled() {
+        return None;
+    }
+    pollster::block_on(probe_vulkan_dma_buf_ext_async())
+}
+
+async fn probe_vulkan_dma_buf_ext_async() -> Option<bool> {
+    let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
+        backends: wgpu::Backends::all(),
+        ..Default::default()
+    });
+    let adapter = instance
+        .request_adapter(&wgpu::RequestAdapterOptions {
+            power_preference: wgpu::PowerPreference::LowPower,
+            force_fallback_adapter: true,
+            compatible_surface: None,
+        })
+        .await?;
+    let backend = adapter.get_info().backend;
+    Some(backend == wgpu::Backend::Vulkan)
 }
 
 fn try_wgpu_external_prime_fd(
@@ -191,6 +218,7 @@ async fn upload_bgra_async(
         status: status.into(),
         zero_copy,
         import_path: import_path.into(),
+        vulkan_ext_dma_buf: None,
     })
 }
 

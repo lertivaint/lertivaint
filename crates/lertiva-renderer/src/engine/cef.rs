@@ -73,6 +73,7 @@ impl PaintEngine for CefDlopenEngine {
                 hash,
             ),
             osr_full_bgra: None,
+            osr_shim_accelerated_fd: None,
         }
     }
 }

@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** Gerçek CEF `OnAcceleratedPaint` fd + Vulkan import; SigV4 presign (stand-in: ADR-048).
+**Kalan:** Gerçek drm dma-buf fd + Vulkan external import; presign IAM (spike: ADR-049).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -197,7 +197,20 @@ Sonraki: **Faz 7** — CEF accelerated fd, wgpu external import, S3 presign.
 
 ## Faz 7 tamamlandı (spike)
 
-Sonraki: gerçek CEF `OnAcceleratedPaint` dma-buf, Vulkan external memory import, SigV4 presign.
+Sonraki: **Faz 8** — CEF accelerated shim, SCM fd, Vulkan probe, SigV4 üretimi.
+
+---
+
+## Faz 8 — OSR + object store (plan)
+
+- [x] CEF shim `OnAcceleratedPaint` memfd + `navigate2` (ADR-049)
+- [x] PRIME fd SCM_RIGHTS raw BGRA + IPC `osr_accelerated_fd` (ADR-049)
+- [x] wgpu Vulkan dma-buf import probe alanı (ADR-049)
+- [x] SigV4 presigned GET üretimi (ADR-049)
+
+## Faz 8 tamamlandı (spike)
+
+Sonraki: gerçek drm dma-buf fd, Vulkan external memory import, presign IAM sertliği.
 
 ---
 

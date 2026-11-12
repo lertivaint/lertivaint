@@ -90,6 +90,9 @@ pub enum IpcPayload {
         /// CEF accelerated paint dma-buf path (stand-in until shim fd IPC).
         #[serde(default)]
         osr_cef_accelerated_stub: bool,
+        /// Renderer-local fd hint from CEF shim accelerated paint (dup in browser via SCM optional).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        osr_accelerated_fd: Option<i32>,
     },
     Shutdown,
 }

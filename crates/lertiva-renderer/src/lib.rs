@@ -27,8 +27,23 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             let renderer_id = site.0.len() as u32 % 10_000 + 1;
             let paint = navigate_with_global(&parsed);
             let mut osr_full_fd_sent = false;
+            let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
+            if let Some(accel_fd) = osr_accelerated_fd {
+                if lertiva_core::osr_fd::enabled()
+                    && lertiva_core::osr_fd_memfd::prime_scm_enabled()
+                {
+                    osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_raw_bgra_fd(
+                        *tab_id,
+                        paint.frame_width,
+                        paint.frame_height,
+                        accel_fd,
+                    )
+                    .is_ok();
+                }
+                lertiva_core::osr_dmabuf::close_fd(accel_fd);
+            }
             let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
-                if lertiva_core::osr_fd::enabled() {
+                if lertiva_core::osr_fd::enabled() && !osr_full_fd_sent {
                     osr_full_fd_sent = lertiva_core::osr_fd::send_frame(
                         *tab_id,
                         paint.frame_width,
@@ -61,9 +76,13 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             } else {
                 None
             };
+            let shim_accel = osr_accelerated_fd.is_some()
+                || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
             let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
-                && lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled();
-            let osr_pixel_format = if osr_cef_accelerated_stub {
+                && (lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled() || shim_accel);
+            let osr_pixel_format = if shim_accel && osr_accelerated_fd.is_some() {
+                lertiva_core::osr_dmabuf::CEF_ACCELERATED_SHIM_PIXEL_FORMAT.into()
+            } else if osr_cef_accelerated_stub {
                 lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
             } else {
                 paint.osr.pixel_format.clone()
@@ -90,6 +109,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_full_fd_sent,
                     osr_dma_buf_hint,
                     osr_cef_accelerated_stub,
+                    osr_accelerated_fd,
                 },
             });
         }

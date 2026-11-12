@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
+import { resolveGrafanaApplyAuditPath } from "./grafana-apply-audit-path.mjs";
 
-const auditPath =
-  process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_PATH ?? "dist/grafana-apply-audit.jsonl";
-const key =
-  process.env.LERTIVAINT_GRAFANA_AUDIT_OBJECT_KEY ??
-  "compliance/grafana-apply-audit.jsonl";
 const dryRun =
   process.argv.includes("--dry-run") || !process.env.LERTIVAINT_GRAFANA_AUDIT_SIGV4_PUT;
 
+const auditPath = resolveGrafanaApplyAuditPath({ dryRun });
+const key =
+  process.env.LERTIVAINT_GRAFANA_AUDIT_OBJECT_KEY ??
+  "compliance/grafana-apply-audit.jsonl";
 if (!existsSync(auditPath)) {
   console.error("[grafana-audit-sigv4] missing audit file — run export first");
   process.exit(1);

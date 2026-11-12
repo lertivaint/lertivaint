@@ -4,6 +4,7 @@ use crate::osr_fd_gateway::OsrFdGateway;
 use crate::transport::{read_frame, write_frame};
 use lertiva_core::ipc_codec::decode_json;
 use lertiva_core::process_model::{ProcessSupervisor, SiteKey};
+use lertiva_core::sandbox::{sandbox_enforcement_enabled, SitePerProcessStatus};
 use lertiva_core::{BrowserError, IpcEnvelope, IpcPayload, ProcessRole};
 use lertiva_net::parse_url;
 use std::collections::HashMap;
@@ -58,6 +59,13 @@ impl RendererHost {
 
     pub fn process_count(&self) -> usize {
         self.supervisor.process_count()
+    }
+
+    pub fn site_per_process_status(&self) -> SitePerProcessStatus {
+        SitePerProcessStatus::from_counts(
+            sandbox_enforcement_enabled(),
+            self.supervisor.process_count(),
+        )
     }
 
     /// Navigate via out-of-process renderer; blocks until `navigation_committed` or error.
@@ -232,6 +240,7 @@ fn spawn_renderer(
         );
     }
     crate::renderer_env::apply_production_renderer_env(&mut cmd);
+    crate::renderer_env::apply_sandbox_renderer_env(&mut cmd);
     let mut child = cmd.spawn().map_err(|_| BridgeError::SpawnFailed)?;
     let stdin = child.stdin.take().ok_or(BridgeError::SpawnFailed)?;
     let stdout = child.stdout.take().ok_or(BridgeError::SpawnFailed)?;
@@ -274,6 +283,13 @@ mod tests {
         let r = navigate_in_memory(1, "https://example.com/").unwrap();
         assert_eq!(r.title, "example.com");
         assert!(r.url.starts_with("https://"));
+    }
+
+    #[test]
+    fn site_per_process_status_tracks_supervisor() {
+        let host = RendererHost::with_defaults();
+        let st = host.site_per_process_status();
+        assert_eq!(st.active_site_slots, 0);
     }
 
     #[test]

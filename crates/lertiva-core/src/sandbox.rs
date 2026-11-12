@@ -1,0 +1,108 @@
+//! Linux-first sandbox capability matrix and enforcement flags (E4).
+
+use serde::Serialize;
+
+/// When set, production paths must use out-of-process renderer (no WebView content).
+pub fn sandbox_enforcement_enabled() -> bool {
+    std::env::var("LERTIVAINT_SANDBOX_ENFORCE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or_else(|_| {
+            std::env::var("LERTIVAINT_PRODUCTION_RENDERER")
+                .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+                .unwrap_or(false)
+        })
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+pub struct SandboxCapabilityRow {
+    pub id: &'static str,
+    pub browser_process: bool,
+    pub renderer_subprocess: bool,
+    pub cef_subprocess: bool,
+    pub notes: &'static str,
+}
+
+/// Authoritative Linux matrix for program E4 (docs/SANDBOX_CAPABILITIES.md).
+pub const LINUX_CAPABILITY_MATRIX: &[SandboxCapabilityRow] = &[
+    SandboxCapabilityRow {
+        id: "top_level_navigation",
+        browser_process: true,
+        renderer_subprocess: false,
+        cef_subprocess: false,
+        notes: "Omnibox + policy in browser; renderer receives Navigate IPC only",
+    },
+    SandboxCapabilityRow {
+        id: "dom_js_execution",
+        browser_process: false,
+        renderer_subprocess: true,
+        cef_subprocess: true,
+        notes: "CEF renderer / GPU children; isolated per site subprocess",
+    },
+    SandboxCapabilityRow {
+        id: "network_fetch",
+        browser_process: false,
+        renderer_subprocess: true,
+        cef_subprocess: true,
+        notes: "Future network service; renderer uses engine backend today",
+    },
+    SandboxCapabilityRow {
+        id: "filesystem_write",
+        browser_process: false,
+        renderer_subprocess: false,
+        cef_subprocess: false,
+        notes: "No arbitrary FS in renderer IPC handler",
+    },
+    SandboxCapabilityRow {
+        id: "osr_frame_export",
+        browser_process: true,
+        renderer_subprocess: true,
+        cef_subprocess: false,
+        notes: "SHM/memfd/SCM_RIGHTS to browser for compositing",
+    },
+    SandboxCapabilityRow {
+        id: "tauri_shell_ui",
+        browser_process: true,
+        renderer_subprocess: false,
+        cef_subprocess: false,
+        notes: "WebView limited to chrome UI; page pixels via OSR",
+    },
+];
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct SitePerProcessStatus {
+    pub enforced: bool,
+    pub active_site_slots: usize,
+}
+
+impl SitePerProcessStatus {
+    pub fn from_counts(enforced: bool, active_site_slots: usize) -> Self {
+        Self {
+            enforced,
+            active_site_slots,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn linux_matrix_denies_browser_js() {
+        let row = LINUX_CAPABILITY_MATRIX
+            .iter()
+            .find(|r| r.id == "dom_js_execution")
+            .unwrap();
+        assert!(!row.browser_process);
+        assert!(row.renderer_subprocess);
+    }
+
+    #[test]
+    fn production_renderer_implies_sandbox_enforce_by_default() {
+        let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
+        std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
+        assert!(sandbox_enforcement_enabled());
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+    }
+}

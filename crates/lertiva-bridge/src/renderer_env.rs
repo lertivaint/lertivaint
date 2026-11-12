@@ -1,5 +1,6 @@
 //! Production renderer subprocess environment (`LERTIVAINT_PRODUCTION_RENDERER`).
 
+use lertiva_core::sandbox::sandbox_enforcement_enabled;
 use std::process::Command;
 
 const PASSTHROUGH: &[&str] = &[
@@ -614,11 +615,24 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
     cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
 }
 
+fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
+    if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+        cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "1");
+    }
+    if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
+        let helper = std::path::Path::new("target/cef-shim/build/cef_subprocess_helper");
+        if helper.is_file() {
+            cmd.env("LERTIVAINT_CEF_SUBPROCESS_PATH", helper);
+        }
+    }
+}
+
 /// Apply production paint + OSR defaults to an explorer-renderer child.
 pub fn apply_production_renderer_env(cmd: &mut Command) {
     if !production_renderer_enabled() {
         return;
     }
+    apply_cef_sandbox_child_defaults(cmd);
     for key in PASSTHROUGH {
         if let Ok(v) = std::env::var(key) {
             cmd.env(key, v);
@@ -630,6 +644,13 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
         cmd.env("LERTIVAINT_OSR_SHM", "1");
     }
     apply_production_renderer_profile(cmd);
+}
+
+/// Non-production renderer children still get site isolation flags when enforcement is on.
+pub fn apply_sandbox_renderer_env(cmd: &mut Command) {
+    if sandbox_enforcement_enabled() {
+        apply_cef_sandbox_child_defaults(cmd);
+    }
 }
 
 pub fn production_renderer_profile_applied() -> Option<String> {

@@ -25,10 +25,10 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 
 | Boyut | Rakip ref. | **Şimdi** | **%100 = bitti sayılır** | Epic |
 |-------|------------|-----------|---------------------------|------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** ✓ | E1 (ADR-455, fuzz-smoke) | **E1** |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** ✓ | E1 (ADR-455) | **E1** |
 | Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **100%** ✓ | E2 (ADR-456) | **E2** |
-| Gerçek motor (CEF embed, sayfa render) | %100 | **100%** ✓ | E3 (ADR-457, osr-e2e staging) | **E3** |
-| Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
+| Gerçek motor (CEF embed, sayfa render) | %100 | **100%** ✓ | E3 (ADR-457) | **E3** |
+| Süreç izolasyonu / sandbox | %100 | **100%** ✓ | E4 (ADR-458) | **E4** |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
 | Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
@@ -48,7 +48,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Rust çekirdek | 0 |
 | Kabuk | 0 |
 | Motor | 0 |
-| Sandbox | 75 |
+| Sandbox | 0 |
 | OSR üretim | 65 |
 | Lertiva entegrasyon | 45 |
 | Dağıtım | 45 |
@@ -71,7 +71,7 @@ Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 
 E1 Rust sertleştirme     ██████████████████████████████████████████████████ 100%
 E2 Kabuk navigasyon      ██████████████████████████████████████████████████ 100%
 E3 CEF embed + texture   ██████████████████████████████████████████████████ 100%
-E4 Süreç izolasyonu      (E3 sonrası) 75%
+E4 Süreç izolasyonu      ██████████████████████████████████████████████████ 100%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               45%

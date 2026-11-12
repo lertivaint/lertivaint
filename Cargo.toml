@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "crates/lertiva-core",
   "crates/lertiva-policy",
+  "crates/lertiva-extensions",
   "crates/lertiva-net",
   "crates/lertiva-shell",
   "crates/lertiva-bridge",

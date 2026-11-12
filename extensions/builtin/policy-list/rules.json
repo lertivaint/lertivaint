@@ -1,0 +1,12 @@
+{
+  "entries": [
+    {
+      "host": "blocked.example",
+      "action": "block_navigation"
+    },
+    {
+      "host": "trusted.lertiva.test",
+      "action": "allow_integration"
+    }
+  ]
+}

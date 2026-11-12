@@ -34,7 +34,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
 | Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
 | Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
-| Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
+| Uzantılar | Firefox/Chromium %100 | **100%** ✓ | enterprise-v1, policy-list sideload, imzalı rules | **E10** |
 | DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
 | Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
 | Sync / hesap / PWA | %100 | **5%** | Hesap opsiyonel; PWA install + offline stub; sync MVP (yer imi) | **E13** |
@@ -56,7 +56,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Dağıtım | 45 |
 | SDL | 30 |
 | Web (CEF) | 95 |
-| Uzantılar | 100 |
+| Uzantılar | 0 |
 | DevTools | 90 |
 | Mobil | 100 |
 | Sync/PWA | 95 |
@@ -79,7 +79,7 @@ E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               45%
 E8 SDL                   30%
 E9 Web uyumluluk smoke   95% (E3 gerekir)
-E10 Uzantılar            100%
+E10 Uzantılar            ██████████████████████████████████████████████████ 100%
 E11 DevTools             90%
 E12 Mobil                100%
 E13 Sync/PWA             95%

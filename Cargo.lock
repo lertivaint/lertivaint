@@ -1018,6 +1018,7 @@ version = "0.0.1"
 dependencies = [
  "lertiva-bridge",
  "lertiva-core",
+ "lertiva-extensions",
  "lertiva-integration-bootstrap",
  "lertiva-osr-gpu",
  "lertiva-shell",
@@ -2264,6 +2265,17 @@ dependencies = [
  "libc",
  "serde",
  "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "lertiva-extensions"
+version = "0.0.1"
+dependencies = [
+ "lertiva-policy",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "thiserror 2.0.21",
 ]
 

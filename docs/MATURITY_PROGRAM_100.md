@@ -87,13 +87,11 @@
 
 ---
 
-## E10 — Uzantılar (0% → 100%)
+## E10 tamamlandı
 
-- [ ] ADR: WebExtensions alt küme **veya** kurumsal-only API
-- [ ] İlk eklenti: policy/policy-liste veya Lertiva köprüsü
-- [ ] Mağaza yok; sideload + imza
+**Doğrulama:** `node scripts/verify-e10-extensions.mjs`
 
-**Bağımlılık:** E3, E4.
+Sonraki: **E11** — DevTools.
 
 ---
 

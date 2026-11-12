@@ -260,7 +260,7 @@ async function applyNavigateView(view) {
     if (r.osr_dma_buf_prime) {
       const p = r.osr_dma_buf_prime;
       extra += t("render-status-prime", {
-        fd: p.cef_accelerated_fd ?? p.memfd,
+        fd: p.drm_prime_fd ?? p.cef_accelerated_fd ?? p.memfd,
         status: p.import_status,
         stride: p.stride,
       });

@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** Gerçek drm dma-buf fd + Vulkan external import; presign IAM (spike: ADR-049).
+**Kalan:** ioctl dma-buf + wgpu bind; STS/IAM production (spike: ADR-050).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -210,7 +210,19 @@ Sonraki: **Faz 8** — CEF accelerated shim, SCM fd, Vulkan probe, SigV4 üretim
 
 ## Faz 8 tamamlandı (spike)
 
-Sonraki: gerçek drm dma-buf fd, Vulkan external memory import, presign IAM sertliği.
+Sonraki: **Faz 9** — drm prime fd, Vulkan import binding, presign IAM.
+
+---
+
+## Faz 9 — GPU + object IAM (plan)
+
+- [x] `drm_prime_fd` export metadata + doğrulama (ADR-050)
+- [x] Vulkan `VK_EXT_external_memory_dma_buf` import spike stage (ADR-050)
+- [x] Presign IAM prefix policy + session token (ADR-050)
+
+## Faz 9 tamamlandı (spike)
+
+Sonraki: ioctl dma-buf export, wgpu texture bind, STS/IAM production.
 
 ---
 

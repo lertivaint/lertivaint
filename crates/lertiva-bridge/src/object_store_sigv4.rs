@@ -102,13 +102,21 @@ pub fn presign_get_path_style(
     let (amz_date, date_stamp) = amz_date_and_stamp();
     let credential_scope = format!("{date_stamp}/{region}/s3/aws4_request");
     let credential = format!("{access_key}/{credential_scope}");
-    let query_params = [
+    let session_token = std::env::var("LERTIVAINT_S3_SESSION_TOKEN").ok();
+    let expires_string = expires_secs.to_string();
+    let signed_headers = "host";
+    let mut query_params: Vec<(&str, &str)> = vec![
         ("X-Amz-Algorithm", "AWS4-HMAC-SHA256"),
         ("X-Amz-Credential", credential.as_str()),
         ("X-Amz-Date", amz_date.as_str()),
-        ("X-Amz-Expires", &expires_secs.to_string()),
-        ("X-Amz-SignedHeaders", "host"),
+        ("X-Amz-Expires", expires_string.as_str()),
+        ("X-Amz-SignedHeaders", signed_headers),
     ];
+    let session_token_holder;
+    if let Some(token) = session_token.as_deref().filter(|t| !t.is_empty()) {
+        session_token_holder = token.to_string();
+        query_params.push(("X-Amz-Security-Token", session_token_holder.as_str()));
+    }
     let canonical_query = query_params
         .iter()
         .map(|(k, v)| format!("{}={}", url_encode(k), url_encode(v)))
@@ -151,6 +159,7 @@ fn url_encode(s: &str) -> String {
 }
 
 pub fn presign_get_for_key(key: &str) -> Result<String, String> {
+    crate::object_store_presign_iam::validate_presign_key(key)?;
     if !crate::object_store::s3_compat_enabled() {
         return Err("SigV4 presign requires LERTIVAINT_OBJECT_STORE_S3_COMPAT".into());
     }

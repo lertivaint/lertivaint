@@ -115,6 +115,11 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
             grafana_audit_mfa_delete_complete_notify_route()
         }
         "/v1/status/branch-drift-pagerduty-schedule" => branch_drift_pagerduty_schedule_route(),
+        "/v1/status/vulkan-present-sdr-fallback-curve" => vulkan_present_sdr_fallback_curve_route(),
+        "/v1/status/grafana-audit-worm-lock-complete-notify" => {
+            grafana_audit_worm_lock_complete_notify_route()
+        }
+        "/v1/status/branch-drift-statuspage-component" => branch_drift_statuspage_component_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1396,6 +1401,54 @@ fn branch_drift_pagerduty_schedule_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_sdr_fallback_curve_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_SDR_FALLBACK_CURVE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_SDR_FALLBACK_CURVE","tauri_command":"stage_osr_gpu_vk_present_sdr_fallback_curve_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_worm_lock_complete_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_worm_lock_complete_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_worm_lock_complete_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_statuspage_component_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_statuspage_component_status();
+    let enabled = lertiva_bridge::branch_drift_statuspage_component_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -2263,6 +2316,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-pagerduty-schedule", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-pagerduty-schedule.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_sdr_fallback_curve_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_SDR_FALLBACK_CURVE", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-sdr-fallback-curve", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_SDR_FALLBACK_CURVE");
+    }
+
+    #[test]
+    fn grafana_audit_worm_lock_complete_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-worm-lock-complete-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-worm-lock-complete.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_statuspage_component_http() {
+        let (code, body) = handle("/v1/status/branch-drift-statuspage-component", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-statuspage-component.mjs"));
     }
 
     #[test]

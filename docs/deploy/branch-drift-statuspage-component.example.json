@@ -1,0 +1,5 @@
+{
+  "component_id": "cmp_branch_protection",
+  "status": "degraded_performance",
+  "body": "Branch protection drift detected"
+}

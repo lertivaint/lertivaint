@@ -239,6 +239,10 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz92-compositor-yield-victorops.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz93-submit-throttle-jira.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz94-retire-defer-gitlab.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz95-swapchain-recycle-azure.mjs", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-azure-devops-work-item-label-tag-sync.mjs --dry-run", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-branch-drift-pagerduty-schedule-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-pagerduty-schedule-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });

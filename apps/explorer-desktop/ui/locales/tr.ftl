@@ -170,5 +170,7 @@ render-status-vk-present-queue-submit-throttle-gate = · submit throttle gate { 
 render-status-vk-present-queue-submit-throttle-gate-outcome = · throttle gate { $label }
 render-status-vk-present-queue-retire-defer-gate = · retire defer gate { $label }
 render-status-vk-present-queue-retire-defer-gate-outcome = · defer gate { $label }
+render-status-vk-present-queue-swapchain-recycle-defer = · swapchain recycle defer { $label }
+render-status-vk-present-queue-swapchain-recycle-defer-outcome = · recycle defer { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

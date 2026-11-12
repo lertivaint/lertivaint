@@ -1402,6 +1402,18 @@ Sonraki: **Faz 108** — present queue submit relink stretch; audit presign expi
 
 ---
 
+## Faz 108 — submit relink stretch + presign expiry stale + xMatters tags (plan)
+
+- [x] `vulkan_present_queue_submit_relink_stretch_spike` + Tauri command (ADR-149)
+- [x] `notify-grafana-audit-presign-expiry-stale.mjs` (ADR-149 verify bundle)
+- [x] `bridge-branch-drift-xmatters-note-tag-sync.mjs` (ADR-149 verify bundle)
+
+## Faz 108 tamamlandı (spike)
+
+Sonraki: **Faz 109** — present queue present resubmit stretch; audit legal hold pending stale notify; drift ServiceNow catalog tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

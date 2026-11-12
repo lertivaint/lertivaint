@@ -1019,6 +1019,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz370-frame-pacing-sumo.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz371-swapchain-tick-azure.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

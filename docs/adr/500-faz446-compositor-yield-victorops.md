@@ -20,4 +20,4 @@ node scripts/verify-faz446-compositor-yield-victorops.mjs
 
 ## Sonraki
 
-**Faz 447** — submit throttle stretch; access-log gap stale notify; PagerDuty schedule tag sync (tur 70, ROADMAP).
+**Faz 447** tamamlandı — ADR-501.

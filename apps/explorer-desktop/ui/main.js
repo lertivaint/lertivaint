@@ -368,6 +368,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_timing_view skipped", timErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_mode_fifo = await invoke(
+                "stage_osr_gpu_vk_present_mode_fifo_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (fifoErr) {
+              if (!String(fifoErr).includes("PRESENT_MODE_FIFO")) {
+                console.warn("stage_osr_gpu_vk_present_mode_fifo_view skipped", fifoErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -508,6 +518,14 @@ async function applyNavigateView(view) {
       if (g.vk_present_timing) {
         extra += t("render-status-vk-present-timing", { label: g.vk_present_timing });
       }
+      if (g.vk_present_mode) {
+        extra += t("render-status-vk-present-mode-fifo", { label: g.vk_present_mode });
+      }
+    }
+    if (r.osr_gpu_vk_present_mode_fifo?.mode_outcome) {
+      extra += t("render-status-vk-present-mode-fifo-outcome", {
+        label: r.osr_gpu_vk_present_mode_fifo.mode_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_timing?.timing_outcome) {
       extra += t("render-status-vk-present-timing-outcome", {

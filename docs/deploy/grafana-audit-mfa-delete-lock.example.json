@@ -1,0 +1,5 @@
+{
+  "ObjectLockMode": "GOVERNANCE",
+  "MfaDelete": "Enabled",
+  "DefaultRetentionDays": 365
+}

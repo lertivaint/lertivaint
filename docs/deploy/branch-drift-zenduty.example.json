@@ -1,0 +1,6 @@
+{
+  "message": "Branch protection drift detected",
+  "summary": "Required status checks differ from manifest",
+  "alert_type": "critical",
+  "entity_id": "github-branch-protection"
+}

@@ -52,6 +52,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-timing" => vulkan_present_timing_route(),
         "/v1/status/grafana-audit-legal-hold" => grafana_audit_legal_hold_route(),
         "/v1/status/branch-drift-incidentio" => branch_drift_incidentio_route(),
+        "/v1/status/vulkan-present-mode-fifo" => vulkan_present_mode_fifo_route(),
+        "/v1/status/grafana-audit-mfa-delete-lock" => grafana_audit_mfa_delete_lock_route(),
+        "/v1/status/branch-drift-zenduty" => branch_drift_zenduty_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -503,6 +506,54 @@ fn grafana_audit_legal_hold_route() -> (u16, String) {
 fn branch_drift_incidentio_route() -> (u16, String) {
     let st = lertiva_bridge::branch_drift_incidentio_status();
     let enabled = lertiva_bridge::branch_drift_incidentio_webhook_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
+fn vulkan_present_mode_fifo_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_MODE_FIFO")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_MODE_FIFO","tauri_command":"stage_osr_gpu_vk_present_mode_fifo_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_mfa_delete_lock_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_mfa_delete_lock_status();
+    let enabled = lertiva_bridge::grafana_audit_mfa_delete_lock_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"apply_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_lock_key":"{}"}}"#,
+            enabled,
+            st.apply_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_lock_key
+        ),
+    )
+}
+
+fn branch_drift_zenduty_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_zenduty_status();
+    let enabled = lertiva_bridge::branch_drift_zenduty_webhook_enabled();
     (
         200,
         format!(
@@ -993,6 +1044,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-incidentio", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-incidentio.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_mode_fifo_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_MODE_FIFO", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-mode-fifo", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_MODE_FIFO");
+    }
+
+    #[test]
+    fn grafana_audit_mfa_delete_lock_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-mfa-delete-lock", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("apply-grafana-audit-mfa-delete-lock.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_zenduty_http() {
+        let (code, body) = handle("/v1/status/branch-drift-zenduty", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-zenduty.mjs"));
     }
 
     #[test]

@@ -590,6 +590,7 @@ pub use object_store_unified_refresh::{
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use renderer_env::{
+    bootstrap_desktop_engine_environment, effective_production_renderer_profile,
     production_renderer_profile_applied, production_renderer_profile_catalog,
     production_renderer_profile_status, ProductionRendererProfileStatus,
 };

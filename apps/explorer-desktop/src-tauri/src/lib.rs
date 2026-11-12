@@ -3221,6 +3221,7 @@ fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    lertiva_bridge::bootstrap_desktop_engine_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {

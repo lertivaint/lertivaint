@@ -5070,7 +5070,9 @@ Sonraki: **Faz 413** — present queue present resubmit gate stretch (tur 36 kap
 
 ## Faz 413 tamamlandı (spike)
 
-Sonraki: **Faz 415** — present queue submit throttle stretch (tur 38); audit access-log gap stale notify; drift PagerDuty schedule tag sync.
+Sonraki: **Faz 416** — ROADMAP tur 39 (refresh cadence stretch vb.).
+
+**Faz 415** ✓ — submit throttle stretch + access-log gap stale + PagerDuty schedule tag sync (`verify-faz415-submit-throttle-pagerduty.mjs`, ADR-469).
 
 **Faz 414** ✓ — compositor yield stretch + checksum manifest stale notify + VictorOps timeline tag sync (`verify-faz414-compositor-yield-victorops.mjs`, ADR-468).
 

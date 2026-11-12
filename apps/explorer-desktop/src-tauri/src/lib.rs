@@ -781,6 +781,41 @@ fn stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueCompositorYieldGateView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_compositor_yield_gate_plan: String,
+    queue_compositor_yield_gate_outcome: Option<String>,
+    vk_present_queue_compositor_yield_gate: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_compositor_yield_gate_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueCompositorYieldGateView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_compositor_yield_gate_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_COMPOSITOR_YIELD_GATE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_compositor_yield_gate_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_compositor_yield_gate_label(&stage);
+    Ok(OsrGpuVkPresentQueueCompositorYieldGateView {
+        vk_present_queue_compositor_yield_gate: stage
+            .vk_present_queue_compositor_yield_gate
+            .clone(),
+        queue_compositor_yield_gate_plan:
+            lertiva_osr_gpu::vulkan_present_queue_compositor_yield_gate_plan().into(),
+        queue_compositor_yield_gate_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -2424,7 +2459,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_swapchain_tick_align_view,
             stage_osr_gpu_vk_present_queue_frame_pacing_latch_view,
             stage_osr_gpu_vk_present_queue_display_phase_lock_view,
-            stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view
+            stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view,
+            stage_osr_gpu_vk_present_queue_compositor_yield_gate_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -64,5 +64,7 @@ render-status-vk-swapchain-recreate = · swapchain recreate { $label }
 render-status-vk-swapchain-recreate-outcome = · recreate { $label }
 render-status-vk-present-region = · present region { $label }
 render-status-vk-present-region-outcome = · damage rect { $label }
+render-status-vk-present-timing = · present timing { $label }
+render-status-vk-present-timing-outcome = · frame p95 { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

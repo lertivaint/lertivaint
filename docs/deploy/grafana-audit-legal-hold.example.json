@@ -1,0 +1,7 @@
+{
+  "LegalHold": {
+    "Status": "ON"
+  },
+  "ObjectLockLegalHoldStatus": "ON",
+  "ComplianceNote": "Retain audit trail until legal review completes"
+}

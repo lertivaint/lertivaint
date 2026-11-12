@@ -1282,6 +1282,18 @@ Sonraki: **Faz 98** — present queue drain stretch; audit restore point expiry 
 
 ---
 
+## Faz 98 — drain stretch + restore point expiry stale + New Relic tags (plan)
+
+- [x] `vulkan_present_queue_drain_stretch_spike` + Tauri command (ADR-139)
+- [x] `notify-grafana-audit-restore-point-expiry-stale.mjs` (ADR-139)
+- [x] `bridge-branch-drift-newrelic-event-tag-sync.mjs` (ADR-139)
+
+## Faz 98 tamamlandı (spike)
+
+Sonraki: **Faz 99** — present queue warmup stretch; audit presign get stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -176,5 +176,7 @@ render-status-vk-present-queue-present-idle-stretch = · present idle stretch { 
 render-status-vk-present-queue-present-idle-stretch-outcome = · idle stretch { $label }
 render-status-vk-present-queue-flush-stretch = · flush stretch { $label }
 render-status-vk-present-queue-flush-stretch-outcome = · flush stretch { $label }
+render-status-vk-present-queue-drain-stretch = · drain stretch { $label }
+render-status-vk-present-queue-drain-stretch-outcome = · drain stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

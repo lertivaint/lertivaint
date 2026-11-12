@@ -1,0 +1,4 @@
+{
+  "eventType": "LertivaintBranchDrift",
+  "event_tags": ["branch-drift", "newrelic-tag-sync"]
+}

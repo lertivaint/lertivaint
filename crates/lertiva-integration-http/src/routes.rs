@@ -45,8 +45,8 @@ fn grafana_contact_provision_route() -> (u16, String) {
     (
         200,
         format!(
-            r#"{{"api_method":"{}","api_path":"{}","example_path":"{}","provision_url":"{url}"}}"#,
-            plan.api_method, plan.api_path, plan.example_path
+            r#"{{"api_method":"{}","api_path":"{}","example_path":"{}","provision_url":"{url}","apply_script":"{}","apply_ready":{}}}"#,
+            plan.api_method, plan.api_path, plan.example_path, plan.apply_script, plan.apply_ready
         ),
     )
 }

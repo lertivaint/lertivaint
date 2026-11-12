@@ -462,7 +462,19 @@ Sonraki: **Faz 29** — Vulkan present, Grafana contact API, deploy env matrix.
 
 ## Faz 29 tamamlandı (spike)
 
-Sonraki: `vkQueuePresentKHR`; Grafana contact apply script; environment protection.
+Sonraki: **Faz 30** — vkQueuePresentKHR, Grafana apply, env protection.
+
+---
+
+## Faz 30 — vkPresentKHR + Grafana apply + protection (plan)
+
+- [x] `vulkan_queue_present_khr_spike` + Tauri command (ADR-071)
+- [x] `apply-grafana-contact.mjs` dry-run / apply (ADR-071)
+- [x] Environment protection rules + deploy validate (ADR-071)
+
+## Faz 30 tamamlandı (spike)
+
+Sonraki: Loader-linked present; Grafana contact CI; org reviewer enforcement.
 
 ---
 

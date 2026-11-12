@@ -49,7 +49,7 @@ Deploy profile: `LERTIVAINT_DEPLOY_RENDERER_PROFILE` — production deploy artif
 
 Donanım present hook: `LERTIVAINT_TAURI_WGPU_HW_PRESENT=1` + `stage_osr_gpu_hw_present_view`.
 
-Vulkan present kuyruk spike: `LERTIVAINT_VULKAN_PRESENT_QUEUE=1` + `stage_osr_gpu_vulkan_present_view`. Grafana contact API planı: `LERTIVAINT_GRAFANA_CONTACT_API=1` → `/v1/status/grafana-contact-provision`. Deploy ortam matrisi: `docs/deploy/github-environments.md`.
+Vulkan present kuyruk spike: `LERTIVAINT_VULKAN_PRESENT_QUEUE=1` + `stage_osr_gpu_vulkan_present_view`. `vkQueuePresentKHR` spike: `LERTIVAINT_VULKAN_QUEUE_PRESENT_KHR=1` + `stage_osr_gpu_vk_present_khr_view`. Grafana contact API: `LERTIVAINT_GRAFANA_CONTACT_API=1`; apply: `scripts/apply-grafana-contact.mjs`. Deploy: `docs/deploy/github-environments.md`, koruma: `docs/deploy/github-environment-protection.md`.
 
 ## Texture zinciri (desktop)
 

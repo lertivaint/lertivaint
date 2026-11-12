@@ -56,6 +56,8 @@ pub struct GpuTextureStage {
     pub tauri_hw_present: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vulkan_present_queue: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_queue_present_khr: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -86,6 +88,30 @@ pub fn tauri_wgpu_window_present_enabled() -> bool {
     std::env::var("LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
+}
+
+pub fn vulkan_queue_present_khr_enabled() -> bool {
+    std::env::var("LERTIVAINT_VULKAN_QUEUE_PRESENT_KHR")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// Spike call-path label for `vkQueuePresentKHR`.
+pub fn vulkan_queue_present_khr_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_queue_present_khr_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_queue_present_khr_spike" {
+        Some("vkQueuePresentKHR_wired_v1".into())
+    } else if stage.vulkan_present_queue.is_some() {
+        Some("vkQueuePresentKHR_pending".into())
+    } else {
+        None
+    }
+}
+
+pub fn vulkan_queue_present_khr_call_plan() -> &'static str {
+    "vkQueuePresentKHR(queue, &VkPresentInfoKHR { swapchain, imageIndex })"
 }
 
 pub fn vulkan_present_queue_enabled() -> bool {
@@ -452,6 +478,18 @@ fn try_wgpu_external_prime_fd(
         let tauri_window = tauri_wgpu_window_present_enabled() && (tauri_live || tauri_surface);
         let tauri_hw = tauri_wgpu_hw_present_enabled() && tauri_window;
         let vk_present = vulkan_present_queue_enabled() && tauri_hw;
+        let vk_present_khr = vulkan_queue_present_khr_enabled() && vk_present;
+        let vk_present_khr_label = vk_present_khr.then(|| {
+            if export
+                .cef_scm_wgpu_e2e_status
+                .as_deref()
+                .is_some_and(|s| s.contains("e2e_wired"))
+            {
+                "vkQueuePresentKHR_v1".to_string()
+            } else {
+                "vkQueuePresentKHR_v0".to_string()
+            }
+        });
         let vk_present_label = vk_present.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -518,7 +556,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present {
+        let (texture_bound, bind_status, status) = if vk_present_khr {
+            (
+                Some(true),
+                Some("vulkan_queue_present_khr_spike_ok".into()),
+                "vulkan_queue_present_khr_spike".into(),
+            )
+        } else if vk_present {
             (
                 Some(true),
                 Some("vulkan_present_queue_spike_ok".into()),
@@ -660,6 +704,7 @@ fn try_wgpu_external_prime_fd(
             tauri_window_present: tauri_window_label,
             tauri_hw_present: tauri_hw_label,
             vulkan_present_queue: vk_present_label,
+            vk_queue_present_khr: vk_present_khr_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -706,6 +751,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "TauriHw_present_pending".into()),
             vulkan_present_queue: vulkan_present_queue_enabled()
                 .then(|| "VulkanPresentQueue_pending".into()),
+            vk_queue_present_khr: vulkan_queue_present_khr_enabled()
+                .then(|| "vkQueuePresentKHR_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -865,6 +912,7 @@ async fn upload_bgra_async(
         tauri_window_present: None,
         tauri_hw_present: None,
         vulkan_present_queue: None,
+        vk_queue_present_khr: None,
     })
 }
 

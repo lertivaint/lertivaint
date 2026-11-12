@@ -42,6 +42,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz27-window-present-deploy.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz28-hw-present-alerts-deploy.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz29-vulkan-grafana-env-matrix.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz30-vk-present-khr-grafana-protect.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-github-environment-protection.mjs", { stdio: "inherit" });
+  execSync("node scripts/apply-grafana-contact.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/render-deploy-profile-env.mjs osr-e2e", { stdio: "ignore" });
   execSync("node scripts/export-grafana-dashboard.mjs", { stdio: "ignore" });
   execSync("node scripts/verify-production-renderer-profiles.mjs", { stdio: "inherit" });

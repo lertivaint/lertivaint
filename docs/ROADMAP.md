@@ -930,7 +930,19 @@ Sonraki: **Faz 68** — fence recycle batch, glacier archive notify, Zenduty on-
 
 ## Faz 68 tamamlandı (spike)
 
-Sonraki: Present semaphore pool warmup; audit worm lock pending notify; drift Linear label sync.
+Sonraki: **Faz 69** — semaphore pool warmup, worm lock pending notify, Linear label sync.
+
+---
+
+## Faz 69 — semaphore warmup + worm pending + Linear labels (plan)
+
+- [x] `vulkan_present_semaphore_pool_warmup_spike` + Tauri command (ADR-110)
+- [x] `notify-grafana-audit-worm-lock-pending.mjs` (ADR-110)
+- [x] `bridge-branch-drift-linear-label-sync.mjs` (ADR-110)
+
+## Faz 69 tamamlandı (spike)
+
+Sonraki: **Faz 70** — shared image handoff; MFA delete pending notify; Jira component sync drift.
 
 ---
 

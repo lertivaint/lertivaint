@@ -41,6 +41,8 @@ jobs:
           node scripts/verify-grafana-org-apply-gate.mjs
           node scripts/verify-github-pat-scope-audit.mjs
           node scripts/verify-grafana-apply-audit-export.mjs
+          node scripts/verify-grafana-audit-object-store.mjs
+          node scripts/verify-branch-protection-drift.mjs
       - run: npm run check
 
   deploy:

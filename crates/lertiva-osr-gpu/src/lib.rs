@@ -1,10 +1,15 @@
 //! Upload OSR BGRA into a wgpu texture (CPU path; DMA-BUF import later).
 
+mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;
 mod vulkan_hw_queue_submit;
 mod vulkan_present_sync;
 
+pub use vulkan_acquire_next_image::{
+    vulkan_acquire_next_image_enabled, vulkan_acquire_next_image_outcome,
+    vulkan_acquire_next_image_plan,
+};
 pub use vulkan_dispatch::{
     vulkan_dispatch_present_khr_enabled, vulkan_dispatch_present_khr_outcome,
     vulkan_dispatch_present_khr_plan,
@@ -88,6 +93,8 @@ pub struct GpuTextureStage {
     pub vk_hw_queue_submit: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_present_sync: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_acquire_next_image: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -128,6 +135,19 @@ pub fn vulkan_loader_present_khr_enabled() -> bool {
 
 pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
+}
+
+pub fn vulkan_acquire_next_image_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_acquire_next_image_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_acquire_next_image_spike" {
+        stage.vk_acquire_next_image.clone()
+    } else if stage.vk_present_sync.is_some() {
+        Some("vk_acquire_next_image_pending".into())
+    } else {
+        None
+    }
 }
 
 pub fn vulkan_present_sync_label(stage: &GpuTextureStage) -> Option<String> {
@@ -621,8 +641,15 @@ fn try_wgpu_external_prime_fd(
         };
         let vk_hw_submit_label = vk_hw_submit.then(|| hw_submit_outcome.clone());
         let vk_present_sync = vulkan_present_sync_enabled() && vk_hw_submit;
-        let vk_present_sync_label =
-            vk_present_sync.then(|| vulkan_present_sync_outcome(&hw_submit_outcome, e2e_wired));
+        let present_sync_outcome = if vk_present_sync {
+            vulkan_present_sync_outcome(&hw_submit_outcome, e2e_wired)
+        } else {
+            "present_sync_inactive".into()
+        };
+        let vk_present_sync_label = vk_present_sync.then(|| present_sync_outcome.clone());
+        let vk_acquire = vulkan_acquire_next_image_enabled() && vk_present_sync;
+        let vk_acquire_label =
+            vk_acquire.then(|| vulkan_acquire_next_image_outcome(&present_sync_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -711,7 +738,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_sync {
+        let (texture_bound, bind_status, status) = if vk_acquire {
+            (
+                Some(true),
+                Some("vulkan_acquire_next_image_spike_ok".into()),
+                "vulkan_acquire_next_image_spike".into(),
+            )
+        } else if vk_present_sync {
             (
                 Some(true),
                 Some("vulkan_present_sync_spike_ok".into()),
@@ -895,6 +928,7 @@ fn try_wgpu_external_prime_fd(
             vk_dispatch_present_khr: vk_dispatch_khr_label,
             vk_hw_queue_submit: vk_hw_submit_label,
             vk_present_sync: vk_present_sync_label,
+            vk_acquire_next_image: vk_acquire_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -953,6 +987,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_hw_queue_submit_pending".into()),
             vk_present_sync: vulkan_present_sync_enabled()
                 .then(|| "vk_present_sync_pending".into()),
+            vk_acquire_next_image: vulkan_acquire_next_image_enabled()
+                .then(|| "vk_acquire_next_image_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1118,6 +1154,7 @@ async fn upload_bgra_async(
         vk_dispatch_present_khr: None,
         vk_hw_queue_submit: None,
         vk_present_sync: None,
+        vk_acquire_next_image: None,
     })
 }
 

@@ -534,7 +534,19 @@ Sonraki: **Faz 35** — present sync, Grafana audit, live `gh api`.
 
 ## Faz 35 tamamlandı (spike)
 
-Sonraki: surface acquire image; audit log object store; branch protection drift.
+Sonraki: **Faz 36** — acquire image, audit ship, branch drift.
+
+---
+
+## Faz 36 — acquire + audit ship + branch drift (plan)
+
+- [x] `vulkan_acquire_next_image_spike` + Tauri command (ADR-077)
+- [x] `ship-grafana-apply-audit.mjs` object store path (ADR-077)
+- [x] `detect-branch-protection-drift.mjs` (ADR-077)
+
+## Faz 36 tamamlandı (spike)
+
+Sonraki: Wsi platform surface; audit SigV4 PUT; drift Grafana alert.
 
 ---
 

@@ -31,6 +31,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/github-pat-scope" => github_pat_scope_route(),
         "/v1/status/grafana-apply-audit" => grafana_apply_audit_route(),
         "/v1/status/vulkan-present-sync" => vulkan_present_sync_route(),
+        "/v1/status/vulkan-acquire-next-image" => vulkan_acquire_next_image_route(),
+        "/v1/status/grafana-audit-ship" => grafana_audit_ship_route(),
+        "/v1/status/branch-protection-drift" => branch_protection_drift_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -169,6 +172,48 @@ fn vulkan_present_sync_route() -> (u16, String) {
         format!(
             r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_SYNC","tauri_command":"stage_osr_gpu_vk_present_sync_view"}}"#,
             enabled
+        ),
+    )
+}
+
+fn vulkan_acquire_next_image_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_ACQUIRE_NEXT_IMAGE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_ACQUIRE_NEXT_IMAGE","tauri_command":"stage_osr_gpu_vk_acquire_next_image_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_ship_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_object_store_status();
+    let enabled = lertiva_bridge::grafana_audit_object_store_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"ship_script":"{}","verify_script":"{}","doc_path":"{}","object_key":"{}","env_ship_key":"{}"}}"#,
+            enabled, st.ship_script, st.verify_script, st.doc_path, st.object_key, st.env_ship_key
+        ),
+    )
+}
+
+fn branch_protection_drift_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_protection_drift_status();
+    let enabled = lertiva_bridge::branch_protection_drift_detect_enabled();
+    (
+        200,
+        format!(
+            r#"{{"detect_enabled":{},"detect_script":"{}","verify_script":"{}","doc_path":"{}","link_manifest":"{}","env_detect_key":"{}"}}"#,
+            enabled,
+            st.detect_script,
+            st.verify_script,
+            st.doc_path,
+            st.link_manifest,
+            st.env_detect_key
         ),
     )
 }
@@ -488,6 +533,29 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains(r#""enabled":true"#));
         std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_SYNC");
+    }
+
+    #[test]
+    fn vulkan_acquire_next_image_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_ACQUIRE_NEXT_IMAGE", "1");
+        let (code, body) = handle("/v1/status/vulkan-acquire-next-image", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_ACQUIRE_NEXT_IMAGE");
+    }
+
+    #[test]
+    fn grafana_audit_ship_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-ship", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("ship-grafana-apply-audit.mjs"));
+    }
+
+    #[test]
+    fn branch_protection_drift_http() {
+        let (code, body) = handle("/v1/status/branch-protection-drift", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("detect-branch-protection-drift.mjs"));
     }
 
     #[test]

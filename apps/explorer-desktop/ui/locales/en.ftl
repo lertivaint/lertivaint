@@ -52,5 +52,7 @@ render-status-vk-hw-queue-submit = · HW queue submit { $label }
 render-status-vk-hw-submit-outcome = · HW submit { $label }
 render-status-vk-present-sync = · present sync { $label }
 render-status-vk-present-sync-outcome = · sync { $label }
+render-status-vk-acquire-next-image = · acquire { $label }
+render-status-vk-acquire-outcome = · acquire image { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -56,6 +56,39 @@ pub struct DmaBufMemfdExport {
     pub cef_scm_rights_handoff_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_scm_dmabuf_validate_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_accelerated_paint_live_status: Option<String>,
+}
+
+static CEF_ACCEL_PAINT_LIVE_TICK: std::sync::atomic::AtomicU32 =
+    std::sync::atomic::AtomicU32::new(0);
+static LAST_CEF_ACCEL_PAINT_LIVE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub fn cef_accelerated_paint_live_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cef_accelerated_paint_live_active() -> bool {
+    cef_accelerated_paint_live_enabled()
+        && (cef_accelerated_dumb_fd_enabled()
+            || cef_accelerated_shim_enabled()
+            || cef_accelerated_fd_stand_in_enabled()
+            || cef_real_dmabuf_fd_enabled())
+}
+
+pub fn record_cef_accelerated_paint_live_tick(tab_id: u32) {
+    let frame = CEF_ACCEL_PAINT_LIVE_TICK.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1;
+    if let Ok(mut g) = LAST_CEF_ACCEL_PAINT_LIVE.lock() {
+        *g = Some(format!(
+            "cef_accelerated_paint_live_frame_{frame}:tab_{tab_id}"
+        ));
+    }
+}
+
+pub fn last_cef_accelerated_paint_live_status() -> Option<String> {
+    LAST_CEF_ACCEL_PAINT_LIVE.lock().ok()?.clone()
 }
 
 pub fn enabled() -> bool {
@@ -225,6 +258,14 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
+}
+
+fn annotate_cef_accelerated_paint_live(export: &mut DmaBufMemfdExport) {
+    if !cef_accelerated_paint_live_active() {
+        return;
+    }
+    export.cef_accelerated_paint_live_status = last_cef_accelerated_paint_live_status()
+        .or_else(|| Some("cef_accelerated_paint_live_awaiting_frame".into()));
 }
 
 fn annotate_cef_scm_dmabuf_validate(export: &mut DmaBufMemfdExport) {
@@ -537,6 +578,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if cef_scm_dmabuf_validate_active() {
         extras.push_str(":cef_scm_validate=spike");
     }
+    if cef_accelerated_paint_live_active() {
+        extras.push_str(":cef_accel_live=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -758,6 +802,7 @@ mod linux {
             cef_real_dmabuf_fd_status: None,
             cef_scm_rights_handoff_status: None,
             cef_scm_dmabuf_validate_status: None,
+            cef_accelerated_paint_live_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -773,6 +818,7 @@ mod linux {
         super::attach_cef_real_dmabuf_fd(&mut export)?;
         super::annotate_cef_scm_rights_handoff(&mut export);
         super::annotate_cef_scm_dmabuf_validate(&mut export);
+        super::annotate_cef_accelerated_paint_live(&mut export);
         Ok(export)
     }
 
@@ -894,6 +940,31 @@ mod tests {
         env::remove_var("LERTIVAINT_CEF_FD_PRIME_SCM");
         env::remove_var("LERTIVAINT_CEF_REAL_DMABUF_FD");
         env::remove_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cef_accelerated_paint_live_metadata_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "1");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_FD", "1");
+        super::record_cef_accelerated_paint_live_tick(42);
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        let status = export
+            .cef_accelerated_paint_live_status
+            .expect("live status");
+        assert!(status.contains("cef_accelerated_paint_live_frame"));
+        unsafe {
+            libc::close(export.memfd);
+        }
+        if let Some(accel) = export.cef_accelerated_fd {
+            unsafe {
+                libc::close(accel);
+            }
+        }
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE");
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
     }
 
     #[cfg(target_os = "linux")]

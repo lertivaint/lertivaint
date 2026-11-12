@@ -38,6 +38,25 @@ pub struct GpuTextureStage {
     pub vk_bind_image_memory2: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vulkan_real_memory_bind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wgpu_validated_prime_import: Option<String>,
+}
+
+pub fn wgpu_validated_prime_import_enabled() -> bool {
+    std::env::var("LERTIVAINT_WGPU_VALIDATED_PRIME_IMPORT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+fn export_scm_prime_validated(export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport) -> bool {
+    export
+        .cef_scm_dmabuf_validate_status
+        .as_deref()
+        .is_some_and(|s| s.contains("validate_ok"))
+        || export
+            .cef_real_dmabuf_fd_status
+            .as_deref()
+            .is_some_and(|s| s.contains("validated"))
 }
 
 pub fn enabled() -> bool {
@@ -273,7 +292,25 @@ fn try_wgpu_external_prime_fd(
         let wired_external = wgpu_create_external_texture_enabled()
             && export.dumb_buffer_prime_fd.is_some()
             && external_bind;
-        let (texture_bound, bind_status, status) = if vk_real {
+        let wgpu_validated = wgpu_validated_prime_import_enabled()
+            && export_scm_prime_validated(export)
+            && (export.cef_real_dmabuf_fd.is_some()
+                || export.cef_on_accelerated_paint_fd.is_some()
+                || export.dumb_buffer_prime_fd.is_some());
+        let wgpu_validated_label = wgpu_validated.then(|| {
+            if export.cef_accelerated_paint_live_status.is_some() {
+                "wgpu_validated_prime_import_v1".to_string()
+            } else {
+                "wgpu_validated_prime_import_v0".to_string()
+            }
+        });
+        let (texture_bound, bind_status, status) = if wgpu_validated {
+            (
+                Some(true),
+                Some("wgpu_validated_prime_import_spike_ok".into()),
+                "wgpu_validated_prime_import_spike".into(),
+            )
+        } else if vk_real {
             (
                 Some(true),
                 Some("vulkan_real_memory_bind_spike_ok".into()),
@@ -352,6 +389,7 @@ fn try_wgpu_external_prime_fd(
             vulkan_memory_bind: vk_bind_label,
             vk_bind_image_memory2: vk_bind2_label,
             vulkan_real_memory_bind: vk_real_label,
+            wgpu_validated_prime_import: wgpu_validated_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -380,6 +418,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vkBindImageMemory2_pending".into()),
             vulkan_real_memory_bind: vulkan_real_memory_bind_enabled()
                 .then(|| "vkBindImageMemory2_real_call_pending".into()),
+            wgpu_validated_prime_import: wgpu_validated_prime_import_enabled()
+                .then(|| "wgpu_validated_prime_import_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -530,6 +570,7 @@ async fn upload_bgra_async(
         vulkan_memory_bind: None,
         vk_bind_image_memory2: None,
         vulkan_real_memory_bind: None,
+        wgpu_validated_prime_import: None,
     })
 }
 

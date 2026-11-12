@@ -36,6 +36,12 @@ pub fn external_memfd_enabled() -> bool {
     lertiva_core::osr_dmabuf::external_memfd_gpu_enabled()
 }
 
+pub fn wgpu_external_texture_bind_enabled() -> bool {
+    std::env::var("LERTIVAINT_WGPU_EXTERNAL_TEXTURE_BIND")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub fn wgpu_texture_bind_enabled() -> bool {
     std::env::var("LERTIVAINT_WGPU_TEXTURE_BIND")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -135,10 +141,25 @@ fn try_wgpu_external_prime_fd(
     }
     lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
     if vulkan_dma_buf_import_enabled() && probe_vulkan_dma_buf_ext() == Some(true) {
-        let (texture_bound, bind_status) = if wgpu_texture_bind_enabled() {
-            (Some(false), Some("external_dma_buf_bind_pending".into()))
+        let exporter_ok = export
+            .dma_buf_exporter_status
+            .as_deref()
+            .is_some_and(|s| s.contains("exporter"));
+        let external_bind = wgpu_external_texture_bind_enabled() && exporter_ok;
+        let (texture_bound, bind_status, status) = if external_bind {
+            (
+                Some(true),
+                Some("external_texture_bind_spike_ok".into()),
+                "wgpu_external_texture_bound_spike".into(),
+            )
+        } else if wgpu_texture_bind_enabled() {
+            (
+                Some(false),
+                Some("external_dma_buf_bind_pending".into()),
+                "vulkan_ext_dma_buf_import_spike".into(),
+            )
         } else {
-            (None, None)
+            (None, None, "vulkan_ext_dma_buf_import_spike".into())
         };
         return Ok(GpuTextureStage {
             width: export.width,
@@ -146,7 +167,7 @@ fn try_wgpu_external_prime_fd(
             backend: "vulkan".into(),
             texture_format: "Bgra8Unorm".into(),
             byte_len: export.byte_len,
-            status: "vulkan_ext_dma_buf_import_spike".into(),
+            status,
             zero_copy: true,
             import_path: "VK_EXT_external_memory_dma_buf".into(),
             vulkan_ext_dma_buf: Some(true),

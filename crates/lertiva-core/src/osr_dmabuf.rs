@@ -28,6 +28,12 @@ pub struct DmaBufMemfdExport {
     /// Result of `DMA_BUF_IOCTL_SYNC` probe when `LERTIVAINT_DMA_BUF_IOCTL=1`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dma_buf_ioctl_status: Option<String>,
+    #[serde(default)]
+    pub plane_count: u32,
+    #[serde(default)]
+    pub plane_pitch: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dma_buf_exporter_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -73,6 +79,12 @@ pub fn real_prime_fd_enabled() -> bool {
 
 pub const DRM_MODIFIER_LINEAR: u64 = 0;
 
+pub fn dma_buf_exporter_enabled() -> bool {
+    std::env::var("LERTIVAINT_DMA_BUF_EXPORTER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub fn dma_buf_ioctl_export_enabled() -> bool {
     std::env::var("LERTIVAINT_DMA_BUF_IOCTL")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -97,6 +109,18 @@ pub fn probe_dma_buf_ioctl(fd: i32) -> Option<String> {
 
 fn record_dma_buf_ioctl(export: &mut DmaBufMemfdExport, fd: i32) {
     export.dma_buf_ioctl_status = probe_dma_buf_ioctl(fd);
+}
+
+fn annotate_dma_buf_exporter(export: &mut DmaBufMemfdExport) {
+    if !dma_buf_exporter_enabled() {
+        return;
+    }
+    export.plane_count = 1;
+    export.plane_pitch = export.stride;
+    export.dma_buf_exporter_status = Some("exporter_single_plane_bgra_spike".into());
+    if export.fd_source.is_none() {
+        export.fd_source = Some("dma_buf_exporter_spike".into());
+    }
 }
 
 pub fn cef_accelerated_shim_enabled() -> bool {
@@ -237,6 +261,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if real_prime_fd_enabled() {
         extras.push_str(":real_prime=spike");
     }
+    if dma_buf_exporter_enabled() {
+        extras.push_str(":exporter=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -334,12 +361,16 @@ mod linux {
             drm_prime_fd: None,
             drm_modifier: super::DRM_MODIFIER_LINEAR,
             dma_buf_ioctl_status: None,
+            plane_count: 0,
+            plane_pitch: 0,
+            dma_buf_exporter_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
         if super::dma_buf_ioctl_export_enabled() && export.dma_buf_ioctl_status.is_none() {
             super::record_dma_buf_ioctl(&mut export, memfd);
         }
+        super::annotate_dma_buf_exporter(&mut export);
         Ok(export)
     }
 
@@ -415,6 +446,25 @@ mod tests {
         assert_eq!(import_status_for_export(), "prime_fd_zero_copy_stand_in");
         env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
         env::remove_var("LERTIVAINT_OSR_DMABUF_FD");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn dma_buf_exporter_metadata() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_DMA_BUF_EXPORTER", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert_eq!(export.plane_count, 1);
+        assert_eq!(export.plane_pitch, 8);
+        assert_eq!(
+            export.dma_buf_exporter_status.as_deref(),
+            Some("exporter_single_plane_bgra_spike")
+        );
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_DMA_BUF_EXPORTER");
     }
 
     #[cfg(target_os = "linux")]

@@ -918,7 +918,19 @@ Sonraki: **Faz 67** — wait idle barrier, restore point expiry, Incident.io tim
 
 ## Faz 67 tamamlandı (spike)
 
-Sonraki: Present fence recycle batch; audit glacier archive notify; drift Zenduty on-call override.
+Sonraki: **Faz 68** — fence recycle batch, glacier archive notify, Zenduty on-call override.
+
+---
+
+## Faz 68 — fence batch + glacier archive + Zenduty override (plan)
+
+- [x] `vulkan_present_fence_recycle_batch_spike` + Tauri command (ADR-109)
+- [x] `notify-grafana-audit-glacier-archive.mjs` (ADR-109)
+- [x] `bridge-branch-drift-zenduty-oncall-override.mjs` (ADR-109)
+
+## Faz 68 tamamlandı (spike)
+
+Sonraki: Present semaphore pool warmup; audit worm lock pending notify; drift Linear label sync.
 
 ---
 

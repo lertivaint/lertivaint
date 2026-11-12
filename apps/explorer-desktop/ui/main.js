@@ -654,6 +654,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_fence_recycle_batch = await invoke(
+                "stage_osr_gpu_vk_present_fence_recycle_batch_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (batchErr) {
+              if (!String(batchErr).includes("FENCE_RECYCLE_BATCH")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_fence_recycle_batch_view skipped",
+                  batchErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -913,6 +926,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_wait_idle_barrier,
         });
       }
+      if (g.vk_present_fence_recycle_batch) {
+        extra += t("render-status-vk-present-fence-recycle-batch", {
+          label: g.vk_present_fence_recycle_batch,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_fence_recycle_batch?.fence_recycle_batch_outcome) {
+      extra += t("render-status-vk-present-fence-recycle-batch-outcome", {
+        label: r.osr_gpu_vk_present_fence_recycle_batch.fence_recycle_batch_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_wait_idle_barrier?.wait_idle_barrier_outcome) {
       extra += t("render-status-vk-present-wait-idle-barrier-outcome", {

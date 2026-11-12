@@ -116,5 +116,7 @@ render-status-vk-present-hdr-static-metadata = · HDR static { $label }
 render-status-vk-present-hdr-static-metadata-outcome = · ST 2086 { $label }
 render-status-vk-present-wait-idle-barrier = · idle barrier { $label }
 render-status-vk-present-wait-idle-barrier-outcome = · vkDeviceWaitIdle { $label }
+render-status-vk-present-fence-recycle-batch = · fence batch { $label }
+render-status-vk-present-fence-recycle-batch-outcome = · vkFence pool { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

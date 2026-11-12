@@ -142,11 +142,11 @@ Sonraki: **E11** — DevTools.
 >>>>>>> origin/cursor/e10-extensions-7ba5
 ---
 
-## E11 — DevTools (10% → 100%)
+## E11 tamamlandı
 
-- [ ] CEF remote debugging / DevTools UI opt-in
-- [ ] Güvenlik: yalnızca localhost veya policy flag
-- [ ] Kullanıcı dokümantasyonu
+**Doğrulama:** `node scripts/verify-e11-devtools.mjs`
+
+Sonraki: **E12** — mobil.
 
 ---
 

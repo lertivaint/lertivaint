@@ -3286,6 +3286,7 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 fn lertiva_production_gate(
     state: State<AppState>,
 ) -> Result<lertiva_bridge::LertivaProductionGate, String> {
@@ -3313,6 +3314,15 @@ fn extensions_production_gate() -> lertiva_extensions::ExtensionsProductionGate 
 fn policy_list_extension_entries() -> Vec<lertiva_extensions::PolicyListEntry> {
     lertiva_extensions::builtin_policy_list_entries()
 >>>>>>> origin/cursor/e10-extensions-7ba5
+=======
+fn devtools_production_gate() -> lertiva_core::devtools::DevToolsProductionGate {
+    lertiva_core::devtools::evaluate_devtools_production_gate()
+}
+
+#[tauri::command]
+fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
+    lertiva_core::devtools::devtools_status()
+>>>>>>> origin/cursor/e11-devtools-7ba5
 }
 
 #[tauri::command]
@@ -3350,6 +3360,7 @@ pub fn run() {
             tab_titles,
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             sdl_production_gate,
 =======
             web_compat_production_gate,
@@ -3358,6 +3369,10 @@ pub fn run() {
             extensions_production_gate,
             policy_list_extension_entries,
 >>>>>>> origin/cursor/e10-extensions-7ba5
+=======
+            devtools_production_gate,
+            devtools_status,
+>>>>>>> origin/cursor/e11-devtools-7ba5
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

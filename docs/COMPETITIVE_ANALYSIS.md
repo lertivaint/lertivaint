@@ -35,7 +35,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
 | Web uyumluluğu (motor üzerinden) | %100 | **100%** ✓ * | CEF + fixture smoke ≥20, web-compat CI, release blocker | **E3+E9** |
 | Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
-| DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
+| DevTools | Chromium %100 | **100%** ✓ | Remote debugging opt-in, localhost + policy remote | **E11** |
 | Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
 | Sync / hesap / PWA | %100 | **5%** | Hesap opsiyonel; PWA install + offline stub; sync MVP (yer imi) | **E13** |
 
@@ -55,7 +55,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | SDL | 30 |
 | Web (CEF) | 0 |
 | Uzantılar | 100 |
-| DevTools | 90 |
+| DevTools | 0 |
 | Mobil | 100 |
 | Sync/PWA | 95 |
 
@@ -78,7 +78,7 @@ E7 Dağıtım               █████████████████�
 E8 SDL                   30%
 E9 Web uyumluluk smoke   ██████████████████████████████████████████████████ 100%
 E10 Uzantılar            100%
-E11 DevTools             90%
+E11 DevTools             ██████████████████████████████████████████████████ 100%
 E12 Mobil                100%
 E13 Sync/PWA             95%
 ```

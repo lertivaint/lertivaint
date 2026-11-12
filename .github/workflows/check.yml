@@ -60,6 +60,18 @@ jobs:
       - name: Verify production renderer profile preset
         run: node scripts/verify-production-renderer-profiles.mjs ${{ matrix.profile }}
 
+  grafana-contact-sync:
+    name: grafana contact sync
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Dry-run Grafana contact + export bundle
+        run: node scripts/verify-grafana-contact-sync.mjs
+
   integration-profile-smoke:
     name: integration profile smoke
     runs-on: ubuntu-latest

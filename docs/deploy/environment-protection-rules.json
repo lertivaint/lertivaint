@@ -2,7 +2,8 @@
   "production": {
     "required_reviewers": 1,
     "prevent_self_review": true,
-    "deployment_branch_policy": ["main"]
+    "deployment_branch_policy": ["main"],
+    "enforce_in_github_org_settings": true
   },
   "staging": {
     "required_reviewers": 0,

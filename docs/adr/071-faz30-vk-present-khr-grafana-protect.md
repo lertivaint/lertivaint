@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Loader-linked vkQueuePresentKHR; Grafana contact sync CI; required reviewers enforced in org settings.
+ADR-072 (Faz 31): loader-linked vkPresentKHR, Grafana CI sync, org reviewer enforcement.

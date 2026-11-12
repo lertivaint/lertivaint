@@ -32,7 +32,9 @@ jobs:
           cache: npm
       - run: npm ci 2>/dev/null || npm install --ignore-scripts
       - name: Verify environment protection rules doc
-        run: node scripts/verify-github-environment-protection.mjs
+        run: |
+          node scripts/verify-github-environment-protection.mjs
+          node scripts/verify-org-environment-reviewer-policy.mjs
       - run: npm run check
 
   deploy:

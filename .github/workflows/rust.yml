@@ -75,3 +75,16 @@ jobs:
           CC: gcc
           CXX: g++
         run: bash scripts/run-fuzz-smoke.sh
+
+  coverage-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B1 coverage smoke (lertiva-policy)
+        run: bash scripts/run-coverage-smoke.sh

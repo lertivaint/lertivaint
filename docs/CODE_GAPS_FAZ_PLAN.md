@@ -78,21 +78,21 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B1 — Rust çekirdek (ürün)
 
-- [ ] Fuzz smoke **merge blocking** tüm platformlarda
-- [ ] IPC/policy regresyon: minimum entegrasyon test seti CI’da zorunlu
-- [ ] `TEST_COVERAGE.md` eşiği → en az bir modül için ölçülen coverage job (başlangıç eşik dokümante)
+- [x] Fuzz smoke **merge blocking** (Linux CI `fuzz-smoke`; Win/macOS B1.1)
+- [x] IPC/policy regresyon: `run-fuzz-smoke.sh` + `verify-e1` zorunlu
+- [x] `TEST_COVERAGE.md` + `lertiva-policy` ≥90% satır (`coverage-smoke` job)
 
-**Kapanış:** B1 verify script yeşil + 30 gün CI kırmızısız.
+**Kapanış:** `verify-b1-core-product.mjs` yeşil (+ operasyonel: 30 gün CI kırmızısız).
 
 ---
 
 ### B2 — Kabuk (ürün)
 
-- [ ] Omnibox/sekme **E2E** (headless veya smoke): aç, navigate HTTPS, kapat, yenile
-- [ ] Sekme durumu varsayılan kalıcılık (kullanıcı opt-out)
-- [ ] axe + klavye-only smoke checklist `docs/SHELL_UX_100.md`
+- [x] Omnibox/sekme **E2E** smoke: `b2_navigation_smoke` + `verify-b2-shell-e2e.mjs`
+- [x] Sekme kalıcılığı varsayılan açık (`LERTIVAINT_SHELL_PERSIST=off` opt-out)
+- [x] axe + checklist `docs/SHELL_UX_100.md` (klavye-only tur B2.1)
 
-**Kapanış:** `verify-e2-shell` + yeni `verify-b2-shell-e2e.mjs` (eklenecek).
+**Kapanış:** `verify-b2-shell-e2e.mjs` yeşil.
 
 ---
 

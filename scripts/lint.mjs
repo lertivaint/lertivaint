@@ -39,6 +39,12 @@ if (existsSync("Cargo.toml")) {
       execSync(`node ${scriptPath}`, { stdio: "inherit" });
     }
   }
+  if (existsSync("scripts/verify-b1-core-product.mjs")) {
+    execSync("node scripts/verify-b1-core-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b2-shell-e2e.mjs")) {
+    execSync("node scripts/verify-b2-shell-e2e.mjs", { stdio: "inherit" });
+  }
   execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });

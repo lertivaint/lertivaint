@@ -21,7 +21,15 @@ Program **%100 — E1 Rust çekirdek** ile uyumlu workspace barları.
 | `lertiva-policy` | Mixed content + CSP stub unit | `policy_integration` üretim yolu |
 | `lertiva-net` | URL parse + redirect zinciri | fuzz + unit |
 
-Tam satır/branch coverage yüzdesi şimdilik **hedef değil**; E3+ sonrası `llvm-cov` eklenebilir.
+## B1 — ölçülen coverage (ürün)
+
+| Crate | Min satır % | Komut | CI |
+|-------|-------------|--------|-----|
+| `lertiva-policy` | **≥ 90** | `bash scripts/run-coverage-smoke.sh` | `rust.yml` job `coverage-smoke` |
+
+Ortam: `cargo-llvm-cov`; eşik `B1_MIN_LINE_COVER` (varsayılan 90).
+
+Diğer çekirdek crate’ler için satır yüzdesi sırayla B1.x alt PR’larında genişletilir.
 
 ## Explorer-desktop
 

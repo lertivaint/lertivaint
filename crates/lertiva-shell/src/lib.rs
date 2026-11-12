@@ -411,9 +411,13 @@ impl ShellPersistV1 {
 }
 
 fn persist_enabled() -> bool {
-    std::env::var("LERTIVAINT_SHELL_PERSIST")
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+    match std::env::var("LERTIVAINT_SHELL_PERSIST") {
+        Ok(v) if v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off") => {
+            false
+        }
+        Ok(_) => true,
+        Err(_) => true, // B2: varsayılan açık; kullanıcı `LERTIVAINT_SHELL_PERSIST=off` ile kapatır
+    }
 }
 
 fn persist_path() -> Result<PathBuf, ShellError> {
@@ -510,5 +514,51 @@ mod tests {
         shell.tabs[0].render_meta = Some(TabRenderMeta::default());
         shell.refresh_active().unwrap();
         assert!(shell.active_tab().unwrap().render_meta.is_none());
+    }
+
+    /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.
+    #[test]
+    fn b2_navigation_smoke() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("example.com").unwrap();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        shell.close_tab(second).unwrap();
+        shell.refresh_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.com");
+    }
+
+    #[test]
+    fn b2_persist_default_on_roundtrip() {
+        let path = std::env::temp_dir().join(format!(
+            "lertiva-shell-b2-{}.json",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("LERTIVAINT_SHELL_STATE", &path);
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.new_tab("https://example.org/").unwrap();
+        shell.persist_if_enabled();
+        assert!(path.is_file());
+
+        let hub = lertiva_integration_bootstrap::default_hub();
+        let loaded = ShellState::load_persisted_or_default(hub);
+        assert_eq!(loaded.tabs.len(), 2);
+        assert!(
+            loaded
+                .tabs
+                .iter()
+                .any(|t| matches!(&t.kind, TabKind::Web(u) if u.host == "example.org"))
+        );
+
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _ = std::fs::remove_file(&path);
     }
 }

@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+/**
+ * B2 — kabuk ürün smoke (E2 + navigation/persist tests).
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+if (!existsSync("docs/SHELL_UX_100.md")) {
+  console.error("verify-b2-shell-e2e: missing docs/SHELL_UX_100.md");
+  process.exit(1);
+}
+
+const ux = readFileSync("docs/SHELL_UX_100.md", "utf8");
+if (!ux.includes("LERTIVAINT_SHELL_PERSIST=off")) {
+  console.error("verify-b2-shell-e2e: document opt-out persist");
+  process.exit(1);
+}
+
+execSync("node scripts/verify-e2-shell.mjs", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell b2_ --quiet", { stdio: "inherit" });
+
+const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
+if (!lib.includes("B2: varsayılan açık")) {
+  console.error("verify-b2-shell-e2e: default-on persistence required");
+  process.exit(1);
+}
+
+console.log("verify-b2-shell-e2e: ok");

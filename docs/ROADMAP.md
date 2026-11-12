@@ -1438,6 +1438,18 @@ Sonraki: **Faz 111** — present queue refresh cadence stretch; audit replicate 
 
 ---
 
+## Faz 111 — refresh cadence stretch + replicate notify stale + Opsgenie tags (plan)
+
+- [x] `vulkan_present_queue_refresh_cadence_stretch_spike` + Tauri command (ADR-152)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-152 verify bundle)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-152 verify bundle)
+
+## Faz 111 tamamlandı (spike)
+
+Sonraki: **Faz 112** — present queue submit throttle stretch; audit event notify stale notify; drift Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -202,5 +202,7 @@ render-status-vk-present-queue-present-resubmit-stretch = · present resubmit st
 render-status-vk-present-queue-present-resubmit-stretch-outcome = · present resubmit stretch { $label }
 render-status-vk-present-queue-compositor-yield-stretch = · compositor yield stretch { $label }
 render-status-vk-present-queue-compositor-yield-stretch-outcome = · compositor yield stretch { $label }
+render-status-vk-present-queue-refresh-cadence-stretch = · refresh cadence stretch { $label }
+render-status-vk-present-queue-refresh-cadence-stretch-outcome = · refresh cadence stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

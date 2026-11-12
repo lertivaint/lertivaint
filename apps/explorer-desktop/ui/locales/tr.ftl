@@ -30,5 +30,6 @@ render-status-gpu-path = · { $path }
 render-status-e2e-bind = · E2E bağlama { $bind }
 render-status-e2e-metrics = · E2E metrik sigv4={ $sigv4 } wired={ $wired }
 render-status-tauri-external = · Tauri dış { $label }
+render-status-tauri-swapchain = · Swapchain { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

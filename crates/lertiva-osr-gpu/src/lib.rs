@@ -44,10 +44,18 @@ pub struct GpuTextureStage {
     pub cef_scm_wgpu_e2e_bind: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tauri_external_texture: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tauri_swapchain_present: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
     std::env::var("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn tauri_wgpu_swapchain_present_enabled() -> bool {
+    std::env::var("LERTIVAINT_TAURI_WGPU_SWAPCHAIN_PRESENT")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
@@ -342,7 +350,25 @@ fn try_wgpu_external_prime_fd(
                 "TauriWindow_external_texture_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if tauri_ext {
+        let tauri_swap = tauri_wgpu_swapchain_present_enabled() && tauri_ext;
+        let tauri_swap_label = tauri_swap.then(|| {
+            if export
+                .cef_scm_wgpu_e2e_status
+                .as_deref()
+                .is_some_and(|s| s.contains("e2e_wired"))
+            {
+                "TauriSwapchain_present_v1".to_string()
+            } else {
+                "TauriSwapchain_present_v0".to_string()
+            }
+        });
+        let (texture_bound, bind_status, status) = if tauri_swap {
+            (
+                Some(true),
+                Some("tauri_wgpu_swapchain_present_spike_ok".into()),
+                "tauri_wgpu_swapchain_present_spike".into(),
+            )
+        } else if tauri_ext {
             (
                 Some(true),
                 Some("tauri_wgpu_external_texture_spike_ok".into()),
@@ -442,6 +468,7 @@ fn try_wgpu_external_prime_fd(
             wgpu_validated_prime_import: wgpu_validated_label,
             cef_scm_wgpu_e2e_bind: e2e_bind_label,
             tauri_external_texture: tauri_ext_label,
+            tauri_swapchain_present: tauri_swap_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -476,6 +503,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "cef_scm_wgpu_e2e_bind_pending".into()),
             tauri_external_texture: tauri_wgpu_external_texture_enabled()
                 .then(|| "TauriWindow_external_texture_pending".into()),
+            tauri_swapchain_present: tauri_wgpu_swapchain_present_enabled()
+                .then(|| "TauriSwapchain_present_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -629,6 +658,7 @@ async fn upload_bgra_async(
         wgpu_validated_prime_import: None,
         cef_scm_wgpu_e2e_bind: None,
         tauri_external_texture: None,
+        tauri_swapchain_present: None,
     })
 }
 

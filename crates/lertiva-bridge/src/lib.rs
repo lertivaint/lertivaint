@@ -30,7 +30,8 @@ pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
 };
 pub use lertiva_core::osr_e2e_metrics::{
-    osr_e2e_metrics_enabled, snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
+    osr_e2e_metrics_enabled, prometheus_text as osr_e2e_prometheus_text,
+    snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
 };
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,

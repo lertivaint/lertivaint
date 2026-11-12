@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Wgpu swapchain present in Tauri; multi-profile CI matrix; Prometheus scrape adapter.
+ADR-065 (Faz 24): swapchain present, profile CI matrix, Prometheus adapter.

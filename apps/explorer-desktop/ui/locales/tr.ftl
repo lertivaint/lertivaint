@@ -144,5 +144,7 @@ render-status-vk-present-queue-teardown-signal = · kuyruk teardown sinyali { $l
 render-status-vk-present-queue-teardown-signal-outcome = · teardown sinyal { $label }
 render-status-vk-present-queue-reset-barrier = · kuyruk reset barrier { $label }
 render-status-vk-present-queue-reset-barrier-outcome = · reset barrier { $label }
+render-status-vk-present-queue-reinit-handshake = · kuyruk reinit el sıkışması { $label }
+render-status-vk-present-queue-reinit-handshake-outcome = · reinit el sıkışması { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

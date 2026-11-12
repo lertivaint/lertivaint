@@ -1090,6 +1090,18 @@ Sonraki: **Faz 82** — present queue reinit handshake; audit inventory delivery
 
 ---
 
+## Faz 82 — queue reinit handshake + inventory delivery stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_reinit_handshake_spike` + Tauri command (ADR-123)
+- [x] `notify-grafana-audit-inventory-delivery-stale.mjs` (ADR-123 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-123)
+
+## Faz 82 tamamlandı (spike)
+
+Sonraki: **Faz 83** — present queue warm resume signal; audit presign expiry stale notify; drift Azure DevOps work item label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

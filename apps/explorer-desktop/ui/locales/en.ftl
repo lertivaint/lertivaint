@@ -144,5 +144,7 @@ render-status-vk-present-queue-teardown-signal = · queue teardown signal { $lab
 render-status-vk-present-queue-teardown-signal-outcome = · teardown signal { $label }
 render-status-vk-present-queue-reset-barrier = · queue reset barrier { $label }
 render-status-vk-present-queue-reset-barrier-outcome = · reset barrier { $label }
+render-status-vk-present-queue-reinit-handshake = · queue reinit handshake { $label }
+render-status-vk-present-queue-reinit-handshake-outcome = · reinit handshake { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

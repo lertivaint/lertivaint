@@ -46,6 +46,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-swapchain-recreate" => vulkan_swapchain_recreate_route(),
         "/v1/status/grafana-audit-object-version" => grafana_audit_object_version_route(),
         "/v1/status/branch-drift-opsgenie" => branch_drift_opsgenie_route(),
+        "/v1/status/vulkan-present-region" => vulkan_present_region_route(),
+        "/v1/status/grafana-audit-glacier" => grafana_audit_glacier_route(),
+        "/v1/status/branch-drift-statuspage" => branch_drift_statuspage_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -411,6 +414,54 @@ fn branch_drift_opsgenie_route() -> (u16, String) {
             st.example_path,
             st.doc_path,
             st.env_bridge_key
+        ),
+    )
+}
+
+fn vulkan_present_region_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_REGION")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_REGION","tauri_command":"stage_osr_gpu_vk_present_region_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_glacier_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_glacier_transition_status();
+    let enabled = lertiva_bridge::grafana_audit_glacier_transition_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"transition_script":"{}","verify_script":"{}","doc_path":"{}","policy_example_path":"{}","object_key":"{}","env_transition_key":"{}"}}"#,
+            enabled,
+            st.transition_script,
+            st.verify_script,
+            st.doc_path,
+            st.policy_example_path,
+            st.object_key,
+            st.env_transition_key
+        ),
+    )
+}
+
+fn branch_drift_statuspage_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_statuspage_status();
+    let enabled = lertiva_bridge::branch_drift_statuspage_update_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"update_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_update_key":"{}"}}"#,
+            enabled,
+            st.update_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_update_key
         ),
     )
 }
@@ -845,6 +896,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-opsgenie", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-opsgenie.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_region_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_REGION", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-region", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_REGION");
+    }
+
+    #[test]
+    fn grafana_audit_glacier_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-glacier", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("transition-grafana-audit-glacier.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_statuspage_http() {
+        let (code, body) = handle("/v1/status/branch-drift-statuspage", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("update-branch-drift-statuspage.mjs"));
     }
 
     #[test]

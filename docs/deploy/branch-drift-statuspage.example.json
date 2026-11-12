@@ -1,0 +1,5 @@
+{
+  "component_id": "REPLACE_COMPONENT_ID",
+  "status": "operational",
+  "body": "Branch protection drift check passed (dry-run). Required checks match manifest."
+}

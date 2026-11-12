@@ -594,7 +594,19 @@ Sonraki: **Faz 40** — recreate, audit versioning, Opsgenie.
 
 ## Faz 40 tamamlandı (spike)
 
-Sonraki: Present region; audit glacier transition; drift Statuspage component.
+Sonraki: **Faz 41** — present region, glacier, Statuspage.
+
+---
+
+## Faz 41 — present region + glacier + Statuspage (plan)
+
+- [x] `vulkan_present_region_spike` + Tauri command (ADR-082)
+- [x] `transition-grafana-audit-glacier.mjs` (ADR-082)
+- [x] `update-branch-drift-statuspage.mjs` (ADR-082)
+
+## Faz 41 tamamlandı (spike)
+
+Sonraki: Present timing; audit legal hold; drift incident.io webhook.
 
 ---
 

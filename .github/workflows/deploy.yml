@@ -51,6 +51,8 @@ jobs:
           node scripts/verify-branch-drift-pagerduty.mjs
           node scripts/verify-grafana-audit-object-version.mjs
           node scripts/verify-branch-drift-opsgenie.mjs
+          node scripts/verify-grafana-audit-glacier.mjs
+          node scripts/verify-branch-drift-statuspage.mjs
       - run: npm run check
 
   deploy:

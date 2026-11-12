@@ -53,6 +53,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz38-swapchain-presign-slack.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz39-imagecount-lifecycle-pagerduty.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz40-recreate-version-opsgenie.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz41-region-glacier-statuspage.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-glacier.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-statuspage.mjs", { stdio: "inherit" });
+  execSync("node scripts/transition-grafana-audit-glacier.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/update-branch-drift-statuspage.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-object-version.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-opsgenie.mjs", { stdio: "inherit" });
   execSync("node scripts/version-grafana-audit-object.mjs --dry-run", { stdio: "inherit" });

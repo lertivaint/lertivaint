@@ -2086,6 +2086,18 @@ Sonraki: **Faz 165** — present queue present resubmit gate stretch; audit mult
 
 ---
 
+## Faz 165 — present resubmit gate stretch (tur 5 kapanış) + multipart stale + Dynatrace tags (plan)
+
+- [x] `vulkan_present_queue_present_resubmit_gate_stretch_spike` + Tauri command (ADR-206)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-206 verify bundle)
+- [x] `bridge-branch-drift-dynatrace-deployment-marker-tag-sync.mjs` (ADR-206 verify bundle)
+
+## Faz 165 tamamlandı (spike)
+
+Sonraki: **Faz 166** — present queue compositor yield stretch; audit checksum manifest stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

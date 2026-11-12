@@ -1210,6 +1210,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_refresh_cadence_stretch = await invoke(
+                "stage_osr_gpu_vk_present_queue_refresh_cadence_stretch_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (refreshCadenceStretchErr) {
+              if (!String(refreshCadenceStretchErr).includes("REFRESH_CADENCE_STRETCH")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_refresh_cadence_stretch_view skipped",
+                  refreshCadenceStretchErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1684,6 +1697,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_compositor_yield_stretch,
         });
       }
+      if (g.vk_present_queue_refresh_cadence_stretch) {
+        extra += t("render-status-vk-present-queue-refresh-cadence-stretch", {
+          label: g.vk_present_queue_refresh_cadence_stretch,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -1886,6 +1904,12 @@ async function applyNavigateView(view) {
       extra += t("render-status-vk-present-queue-compositor-yield-stretch-outcome", {
         label:
           r.osr_gpu_vk_present_queue_compositor_yield_stretch.queue_compositor_yield_stretch_outcome,
+      });
+    }
+    if (r.osr_gpu_vk_present_queue_refresh_cadence_stretch?.queue_refresh_cadence_stretch_outcome) {
+      extra += t("render-status-vk-present-queue-refresh-cadence-stretch-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_refresh_cadence_stretch.queue_refresh_cadence_stretch_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

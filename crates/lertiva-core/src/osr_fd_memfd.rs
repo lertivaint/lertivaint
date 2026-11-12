@@ -19,6 +19,12 @@ pub fn prime_scm_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn cef_fd_prime_scm_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_FD_PRIME_SCM")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub fn raw_bgra_fd_enabled() -> bool {
     std::env::var("LERTIVAINT_OSR_FD_RAW_BGRA")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -147,6 +153,11 @@ mod linux {
         Ok(())
     }
 
+    pub fn send_cef_prime_fd(tab_id: u32, width: u32, height: u32, fd: RawFd) -> io::Result<()> {
+        crate::osr_dmabuf::validate_drm_prime_fd(fd)?;
+        send_raw_bgra_fd(tab_id, width, height, fd)
+    }
+
     pub fn send_frame_memfd(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> io::Result<()> {
         let payload = osr_shm::pack_lvos(width, height, bgra)?;
         let memfd = memfd_create("lertivaint-osr")?;
@@ -204,13 +215,21 @@ mod linux {
 }
 
 #[cfg(target_os = "linux")]
-pub use linux::{accept_materialize_memfd, send_frame_memfd, send_raw_bgra_fd};
+pub use linux::{accept_materialize_memfd, send_cef_prime_fd, send_frame_memfd, send_raw_bgra_fd};
 
 #[cfg(not(target_os = "linux"))]
 pub fn send_raw_bgra_fd(_tab_id: u32, _width: u32, _height: u32, _fd: i32) -> io::Result<()> {
     Err(io::Error::new(
         io::ErrorKind::Unsupported,
         "raw bgra fd OSR is Linux-only",
+    ))
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn send_cef_prime_fd(_tab_id: u32, _width: u32, _height: u32, _fd: i32) -> io::Result<()> {
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "cef prime scm is Linux-only",
     ))
 }
 

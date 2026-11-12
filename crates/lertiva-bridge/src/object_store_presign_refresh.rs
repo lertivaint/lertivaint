@@ -21,6 +21,19 @@ pub fn presign_backoff_exponential_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn presign_backoff_jitter_enabled() -> bool {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn presign_jitter_cap_ms() -> u64 {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or_else(|| presign_backoff_ms() / 4)
+}
+
 pub fn presign_refresh_max_attempts() -> u8 {
     std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX")
         .ok()
@@ -36,14 +49,26 @@ pub fn presign_backoff_ms() -> u64 {
         .unwrap_or(100)
 }
 
+pub fn presign_jitter_ms_for_retry(retry_index: u8) -> u64 {
+    if !presign_backoff_jitter_enabled() {
+        return 0;
+    }
+    let cap = presign_jitter_cap_ms();
+    if cap == 0 {
+        return 0;
+    }
+    (u64::from(retry_index).wrapping_mul(17).wrapping_add(3)) % cap.saturating_add(1)
+}
+
 pub fn presign_backoff_ms_for_retry(retry_index: u8) -> u64 {
     let base = presign_backoff_ms();
-    if presign_backoff_exponential_enabled() {
+    let scaled = if presign_backoff_exponential_enabled() {
         let shift = retry_index.min(6);
         base.saturating_mul(1u64 << shift)
     } else {
         base
-    }
+    };
+    scaled.saturating_add(presign_jitter_ms_for_retry(retry_index))
 }
 
 pub fn presign_refresh_active() -> bool {
@@ -114,5 +139,17 @@ mod tests {
         assert_eq!(presign_backoff_ms_for_retry(2), 200);
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL");
+    }
+
+    #[test]
+    fn jitter_adds_to_backoff() {
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "100");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER", "1");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS", "20");
+        assert!(presign_backoff_ms_for_retry(0) >= 100);
+        assert!(presign_backoff_ms_for_retry(0) <= 120);
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS");
     }
 }

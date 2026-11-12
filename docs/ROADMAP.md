@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** SCM_RIGHTS CEF fd; `vkBindImageMemory2` (spike: ADR-058).
+**Kalan:** Cross-process dma-buf SCM validate; gerçek VK bind (spike: ADR-059).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -318,7 +318,19 @@ Sonraki: **Faz 17** — CEF real dmabuf, Vulkan memory bind, exponential backoff
 
 ## Faz 17 tamamlandı (spike)
 
-Sonraki: SCM_RIGHTS CEF fd handoff, `vkBindImageMemory2`, presign jitter.
+Sonraki: **Faz 18** — CEF SCM handoff, vkBindImageMemory2, presign jitter.
+
+---
+
+## Faz 18 — SCM + VK2 + jitter (plan)
+
+- [x] CEF prime fd SCM_RIGHTS send spike (ADR-059)
+- [x] `vkBindImageMemory2` metadata stage (ADR-059)
+- [x] Presign backoff jitter spike (ADR-059)
+
+## Faz 18 tamamlandı (spike)
+
+Sonraki: Cross-process dma-buf SCM validate, real VK bind, random presign jitter cap.
 
 ---
 

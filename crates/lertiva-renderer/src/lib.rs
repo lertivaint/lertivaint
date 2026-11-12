@@ -30,6 +30,17 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
             if let Some(accel_fd) = osr_accelerated_fd {
                 if lertiva_core::osr_fd::enabled()
+                    && lertiva_core::osr_fd_memfd::cef_fd_prime_scm_enabled()
+                    && lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
+                {
+                    osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_cef_prime_fd(
+                        *tab_id,
+                        paint.frame_width,
+                        paint.frame_height,
+                        accel_fd,
+                    )
+                    .is_ok();
+                } else if lertiva_core::osr_fd::enabled()
                     && lertiva_core::osr_fd_memfd::prime_scm_enabled()
                 {
                     osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_raw_bgra_fd(

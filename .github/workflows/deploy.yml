@@ -31,6 +31,8 @@ jobs:
           node-version: "20"
           cache: npm
       - run: npm ci 2>/dev/null || npm install --ignore-scripts
+      - name: Merge + deploy contract
+        run: node scripts/verify-merge-deploy-gate.mjs
       - name: Verify environment protection rules doc
         run: |
           node scripts/verify-github-environment-protection.mjs

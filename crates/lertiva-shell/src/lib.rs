@@ -545,9 +545,7 @@ mod tests {
             panic!("expected arc lertiva tab");
         };
         assert!(preview_json.contains("lertiva-arc"));
-        shell
-            .navigate_active("lertiva://page/edit?doc=42")
-            .unwrap();
+        shell.navigate_active("lertiva://page/edit?doc=42").unwrap();
         let page = shell.active_tab().unwrap();
         let TabKind::Lertiva { preview_json, .. } = &page.kind else {
             panic!("expected page tab");
@@ -557,10 +555,8 @@ mod tests {
 
     #[test]
     fn b2_persist_default_on_roundtrip() {
-        let path = std::env::temp_dir().join(format!(
-            "lertiva-shell-b2-{}.json",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("lertiva-shell-b2-{}.json", std::process::id()));
         let _ = std::fs::remove_file(&path);
         std::env::set_var("LERTIVAINT_SHELL_STATE", &path);
         std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
@@ -574,12 +570,10 @@ mod tests {
         let hub = lertiva_integration_bootstrap::default_hub();
         let loaded = ShellState::load_persisted_or_default(hub);
         assert_eq!(loaded.tabs.len(), 2);
-        assert!(
-            loaded
-                .tabs
-                .iter()
-                .any(|t| matches!(&t.kind, TabKind::Web(u) if u.host == "example.org"))
-        );
+        assert!(loaded
+            .tabs
+            .iter()
+            .any(|t| matches!(&t.kind, TabKind::Web(u) if u.host == "example.org")));
 
         std::env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = std::fs::remove_file(&path);

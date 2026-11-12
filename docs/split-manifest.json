@@ -11,6 +11,7 @@
         "apps/explorer-mobile",
         "extensions/",
         "testdata/web-compat/",
+        "testdata/cef/",
         "apps/integration-mock-server",
         "apps/integration-production-server",
         "docs/",

@@ -84,6 +84,7 @@ fn chrono_like_utc(secs: u64) -> String {
 }
 
 /// Path-style presigned GET: `{endpoint}/{bucket}/{key}` with SigV4 query params.
+#[allow(clippy::too_many_arguments)]
 pub fn presign_get_path_style(
     endpoint: &str,
     bucket: &str,
@@ -92,6 +93,7 @@ pub fn presign_get_path_style(
     secret_key: &str,
     region: &str,
     expires_secs: u64,
+    session_token: Option<&str>,
 ) -> Result<String, String> {
     let key = key.trim_start_matches('/');
     let canonical_uri = format!("/{bucket}/{key}");
@@ -102,7 +104,6 @@ pub fn presign_get_path_style(
     let (amz_date, date_stamp) = amz_date_and_stamp();
     let credential_scope = format!("{date_stamp}/{region}/s3/aws4_request");
     let credential = format!("{access_key}/{credential_scope}");
-    let session_token = std::env::var("LERTIVAINT_S3_SESSION_TOKEN").ok();
     let expires_string = expires_secs.to_string();
     let signed_headers = "host";
     let mut query_params: Vec<(&str, &str)> = vec![
@@ -113,7 +114,7 @@ pub fn presign_get_path_style(
         ("X-Amz-SignedHeaders", signed_headers),
     ];
     let session_token_holder;
-    if let Some(token) = session_token.as_deref().filter(|t| !t.is_empty()) {
+    if let Some(token) = session_token.filter(|t| !t.is_empty()) {
         session_token_holder = token.to_string();
         query_params.push(("X-Amz-Security-Token", session_token_holder.as_str()));
     }
@@ -158,15 +159,30 @@ fn url_encode(s: &str) -> String {
     out
 }
 
-pub fn presign_get_for_key(key: &str) -> Result<String, String> {
-    crate::object_store_presign_iam::validate_presign_key(key)?;
-    if !crate::object_store::s3_compat_enabled() {
-        return Err("SigV4 presign requires LERTIVAINT_OBJECT_STORE_S3_COMPAT".into());
+fn resolve_sigv4_credentials() -> Result<(String, String, Option<String>), String> {
+    if let Some(sts) = crate::object_store_sts::resolve_sts_session()? {
+        return Ok((
+            sts.access_key_id,
+            sts.secret_access_key,
+            Some(sts.session_token),
+        ));
     }
     let access_key = std::env::var("LERTIVAINT_S3_ACCESS_KEY_ID")
         .map_err(|_| "LERTIVAINT_S3_ACCESS_KEY_ID required for SigV4".to_string())?;
     let secret_key = std::env::var("LERTIVAINT_S3_SECRET_ACCESS_KEY")
         .map_err(|_| "LERTIVAINT_S3_SECRET_ACCESS_KEY required for SigV4".to_string())?;
+    let token = std::env::var("LERTIVAINT_S3_SESSION_TOKEN")
+        .ok()
+        .filter(|t| !t.is_empty());
+    Ok((access_key, secret_key, token))
+}
+
+pub fn presign_get_for_key(key: &str) -> Result<String, String> {
+    crate::object_store_presign_iam::validate_presign_key(key)?;
+    if !crate::object_store::s3_compat_enabled() {
+        return Err("SigV4 presign requires LERTIVAINT_OBJECT_STORE_S3_COMPAT".into());
+    }
+    let (access_key, secret_key, session_token) = resolve_sigv4_credentials()?;
     let region = std::env::var("LERTIVAINT_S3_REGION").unwrap_or_else(|_| "us-east-1".into());
     let expires = std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_EXPIRES")
         .ok()
@@ -196,6 +212,7 @@ pub fn presign_get_for_key(key: &str) -> Result<String, String> {
         &secret_key,
         &region,
         expires,
+        session_token.as_deref(),
     )
 }
 
@@ -213,6 +230,7 @@ mod tests {
             "secret",
             "us-east-1",
             900,
+            None,
         )
         .expect("presign");
         assert!(url.contains("X-Amz-Signature="));

@@ -22,6 +22,14 @@ fn credentials_ok() -> Result<(), String> {
 
 /// Comma-separated prefixes in `LERTIVAINT_OBJECT_STORE_PRESIGN_ALLOW_PREFIX`.
 pub fn validate_presign_key(key: &str) -> Result<(), String> {
+    if crate::object_store_sts::production_iam_strict_enabled() {
+        if !crate::object_store_sts::sts_presign_enabled() {
+            return Err("IAM policy strict requires LERTIVAINT_OBJECT_STORE_STS".into());
+        }
+        if !presign_iam_enabled() {
+            return Err("IAM policy strict requires LERTIVAINT_OBJECT_STORE_PRESIGN_IAM".into());
+        }
+    }
     if !presign_iam_enabled() {
         return Ok(());
     }

@@ -70,10 +70,21 @@ pub fn enabled() -> bool {
         .unwrap_or(false)
 }
 
+fn default_shm_dir() -> PathBuf {
+    #[cfg(target_os = "linux")]
+    {
+        PathBuf::from("/dev/shm")
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        std::env::temp_dir().join("lertivaint-osr-shm")
+    }
+}
+
 fn shm_dir() -> PathBuf {
     std::env::var("LERTIVAINT_OSR_SHM_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("/dev/shm"))
+        .unwrap_or_else(|_| default_shm_dir())
 }
 
 fn max_bytes() -> u64 {

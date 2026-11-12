@@ -48,5 +48,7 @@ render-status-vk-dlsym-present = · dlsym present { $label }
 render-status-vk-dlsym-probe = · dlsym { $label }
 render-status-vk-dispatch-present = · dispatch present { $label }
 render-status-vk-dispatch-outcome = · dispatch { $label }
+render-status-vk-hw-queue-submit = · HW queue submit { $label }
+render-status-vk-hw-submit-outcome = · HW submit { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

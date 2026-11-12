@@ -27,6 +27,8 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-dispatch" => vulkan_dispatch_status_route(),
         "/v1/status/grafana-org-secrets" => grafana_org_secrets_route(),
         "/v1/status/github-branch-protection" => github_branch_protection_route(),
+        "/v1/status/grafana-org-apply-gate" => grafana_org_apply_gate_route(),
+        "/v1/status/github-pat-scope" => github_pat_scope_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -105,6 +107,36 @@ fn github_branch_protection_route() -> (u16, String) {
         format!(
             r#"{{"apply_script":"{}","verify_script":"{}","link_manifest":"{}","apply_enabled":{},"env_apply_key":"{}"}}"#,
             st.apply_script, st.verify_script, st.link_manifest, apply, st.env_apply_key
+        ),
+    )
+}
+
+fn grafana_org_apply_gate_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_org_apply_gate_status();
+    let enabled = lertiva_bridge::grafana_org_apply_gate_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_gate_key":"{}","doc_path":"{}","manifest_path":"{}","verify_script":"{}"}}"#,
+            enabled, st.env_gate_key, st.doc_path, st.manifest_path, st.verify_script
+        ),
+    )
+}
+
+fn github_pat_scope_route() -> (u16, String) {
+    let st = lertiva_bridge::github_pat_scope_audit_status();
+    let enabled = lertiva_bridge::github_pat_scope_audit_enabled();
+    let scopes = st
+        .required_scopes
+        .iter()
+        .map(|s| format!(r#""{s}""#))
+        .collect::<Vec<_>>()
+        .join(",");
+    (
+        200,
+        format!(
+            r#"{{"audit_enabled":{},"audit_script":"{}","verify_script":"{}","doc_path":"{}","required_scopes":[{scopes}],"env_audit_key":"{}"}}"#,
+            enabled, st.audit_script, st.verify_script, st.doc_path, st.env_audit_key
         ),
     )
 }
@@ -392,6 +424,22 @@ mod tests {
         let (code, body) = handle("/v1/status/github-branch-protection", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("apply-github-branch-protection.mjs"));
+    }
+
+    #[test]
+    fn grafana_org_apply_gate_http() {
+        std::env::set_var("LERTIVAINT_GRAFANA_ORG_APPLY_GATE", "1");
+        let (code, body) = handle("/v1/status/grafana-org-apply-gate", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_GRAFANA_ORG_APPLY_GATE");
+    }
+
+    #[test]
+    fn github_pat_scope_http() {
+        let (code, body) = handle("/v1/status/github-pat-scope", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("audit-github-pat-scope.mjs"));
     }
 
     #[test]

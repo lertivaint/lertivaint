@@ -29,6 +29,13 @@ if (!token) {
   process.exit(1);
 }
 
+if (process.env.LERTIVAINT_GRAFANA_ORG_APPLY_GATE !== "1") {
+  console.error(
+    "[grafana-contact-apply] live POST requires LERTIVAINT_GRAFANA_ORG_APPLY_GATE=1 (see docs/deploy/grafana-org-apply-gate.md)"
+  );
+  process.exit(1);
+}
+
 const apiPath = "/api/v1/provisioning/contact-points";
 const target = url.endsWith(apiPath) ? url : `${url.replace(/\/$/, "")}${apiPath}`;
 const res = await fetch(target, {

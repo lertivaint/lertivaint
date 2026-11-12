@@ -510,7 +510,19 @@ Sonraki: **Faz 33** — dispatch present, Grafana org secrets, branch API.
 
 ## Faz 33 tamamlandı (spike)
 
-Sonraki: HW present queue submit; Grafana live org gate; branch protection live API.
+Sonraki: **Faz 34** — HW queue submit, Grafana gate, PAT audit.
+
+---
+
+## Faz 34 — HW submit + Grafana gate + PAT audit (plan)
+
+- [x] `vulkan_hw_queue_submit_spike` + Tauri command (ADR-075)
+- [x] Grafana org apply gate + workflow env (ADR-075)
+- [x] PAT scope audit gate + `audit-github-pat-scope.mjs` (ADR-075)
+
+## Faz 34 tamamlandı (spike)
+
+Sonraki: fence/semaphore present sync; Grafana apply audit log; branch protection live `gh api`.
 
 ---
 

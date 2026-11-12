@@ -43,5 +43,12 @@ if (!token) {
   process.exit(1);
 }
 
+if (process.env.LERTIVAINT_GITHUB_PAT_SCOPE_AUDIT !== "1") {
+  console.error(
+    "[branch-protect-apply] live apply requires LERTIVAINT_GITHUB_PAT_SCOPE_AUDIT=1 (see docs/deploy/github-pat-scope-audit.md)"
+  );
+  process.exit(1);
+}
+
 console.error("[branch-protect-apply] live apply not wired in spike — use GitHub UI or gh api");
 process.exit(0);

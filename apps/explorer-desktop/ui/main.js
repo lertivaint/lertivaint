@@ -282,6 +282,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_dispatch_present_view skipped", dispErr);
               }
             }
+            try {
+              r.osr_gpu_vk_hw_queue_submit = await invoke(
+                "stage_osr_gpu_vk_hw_queue_submit_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (hwErr) {
+              if (!String(hwErr).includes("HW_QUEUE_SUBMIT")) {
+                console.warn("stage_osr_gpu_vk_hw_queue_submit_view skipped", hwErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -393,6 +403,14 @@ async function applyNavigateView(view) {
       if (g.vk_dispatch_present_khr) {
         extra += t("render-status-vk-dispatch-present", { label: g.vk_dispatch_present_khr });
       }
+      if (g.vk_hw_queue_submit) {
+        extra += t("render-status-vk-hw-queue-submit", { label: g.vk_hw_queue_submit });
+      }
+    }
+    if (r.osr_gpu_vk_hw_queue_submit?.submit_outcome) {
+      extra += t("render-status-vk-hw-submit-outcome", {
+        label: r.osr_gpu_vk_hw_queue_submit.submit_outcome,
+      });
     }
     if (r.osr_gpu_vk_dispatch_present?.dispatch_outcome) {
       extra += t("render-status-vk-dispatch-outcome", {

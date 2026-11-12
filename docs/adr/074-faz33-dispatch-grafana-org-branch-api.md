@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Hardware present queue submit; Grafana live apply gate in org; branch protection live `gh api` with PAT scope audit.
+Faz 34 — ADR-075.

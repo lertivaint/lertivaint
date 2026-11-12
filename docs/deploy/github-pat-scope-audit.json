@@ -1,0 +1,6 @@
+{
+  "required_scopes": ["repo", "admin:repo_hook"],
+  "branch_protection_endpoint": "PUT /repos/{owner}/{repo}/branches/{branch}/protection",
+  "env_audit_key": "LERTIVAINT_GITHUB_PAT_SCOPE_AUDIT",
+  "apply_env_key": "LERTIVAINT_GITHUB_BRANCH_PROTECT_APPLY"
+}

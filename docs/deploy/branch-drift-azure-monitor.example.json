@@ -1,0 +1,6 @@
+{
+  "alertRule": "LertivaintBranchDrift",
+  "severity": "2",
+  "description": "Branch protection drift detected (dry-run spike).",
+  "targetResource": "github-branch-protection"
+}

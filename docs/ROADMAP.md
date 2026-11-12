@@ -666,7 +666,19 @@ Sonraki: **Faz 46** — semaphore pool, restore point, New Relic.
 
 ## Faz 46 tamamlandı (spike)
 
-Sonraki: Present shared image; audit worm lock; drift Azure Monitor events.
+Sonraki: **Faz 47** — shared image, WORM lock, Azure Monitor.
+
+---
+
+## Faz 47 — shared image + WORM + Azure (plan)
+
+- [x] `vulkan_present_shared_image_spike` + Tauri command (ADR-088)
+- [x] `apply-grafana-audit-worm-lock.mjs` (ADR-088)
+- [x] `bridge-branch-drift-azure-monitor.mjs` (ADR-088)
+
+## Faz 47 tamamlandı (spike)
+
+Sonraki: Present compositor layer; audit bucket policy lock; drift Dynatrace events.
 
 ---
 

@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSharedImageView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    shared_plan: String,
+    shared_outcome: Option<String>,
+    vk_present_shared_image: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_shared_image_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSharedImageView, String> {
+    if !lertiva_osr_gpu::vulkan_present_shared_image_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let shared_outcome = lertiva_osr_gpu::vulkan_present_shared_image_label(&stage);
+    Ok(OsrGpuVkPresentSharedImageView {
+        vk_present_shared_image: stage.vk_present_shared_image.clone(),
+        shared_plan: lertiva_osr_gpu::vulkan_present_shared_image_plan().into(),
+        shared_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentSemaphorePoolView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     pool_plan: String,
@@ -939,7 +970,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_mode_fifo_view,
             stage_osr_gpu_vk_present_wait_idle_view,
             stage_osr_gpu_vk_present_fence_recycle_view,
-            stage_osr_gpu_vk_present_semaphore_pool_view
+            stage_osr_gpu_vk_present_semaphore_pool_view,
+            stage_osr_gpu_vk_present_shared_image_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

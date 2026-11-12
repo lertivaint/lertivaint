@@ -48,6 +48,9 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 | `LERTIVAINT_CEF_ACCELERATED_DUMB_FD` | `1` + dumb prime (ADR-057) |
 | `LERTIVAINT_VULKAN_IMPORT_MEMORY_FD_KHR` | `1` + dumb prime (ADR-057) |
 | `LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF` | `1` + `REFRESH_MAX` / `BACKOFF_MS` (ADR-057) |
+| `LERTIVAINT_CEF_REAL_DMABUF_FD` | `1` + accelerated chain (ADR-058) |
+| `LERTIVAINT_VULKAN_MEMORY_BIND` | `1` + real/dumb prime (ADR-058) |
+| `LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL` | `1` — 2^n backoff (ADR-058) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

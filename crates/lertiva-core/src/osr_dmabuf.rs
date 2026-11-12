@@ -48,6 +48,10 @@ pub struct DmaBufMemfdExport {
     pub cef_on_accelerated_paint_fd: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_on_accelerated_paint_fd_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_real_dmabuf_fd: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_real_dmabuf_fd_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -119,6 +123,12 @@ pub fn cef_dumb_buffer_handoff_enabled() -> bool {
 
 pub fn cef_accelerated_dumb_fd_enabled() -> bool {
     std::env::var("LERTIVAINT_CEF_ACCELERATED_DUMB_FD")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cef_real_dmabuf_fd_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_REAL_DMABUF_FD")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
@@ -203,6 +213,41 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
+}
+
+fn attach_cef_real_dmabuf_fd(export: &mut DmaBufMemfdExport) -> io::Result<()> {
+    if !cef_real_dmabuf_fd_enabled() {
+        return Ok(());
+    }
+    let source = export
+        .cef_on_accelerated_paint_fd
+        .or(export.cef_accelerated_fd)
+        .or(export.dumb_buffer_prime_fd);
+    if let Some(src) = source {
+        validate_drm_prime_fd(src)?;
+        #[cfg(target_os = "linux")]
+        {
+            let dup_fd = unsafe { libc::dup(src) };
+            if dup_fd >= 0 {
+                validate_drm_prime_fd(dup_fd)?;
+                export.cef_real_dmabuf_fd = Some(dup_fd);
+                export.cef_real_dmabuf_fd_status =
+                    Some("cef_real_dmabuf_fd_validated_spike".into());
+                if zero_copy_enabled() {
+                    export.drm_prime_fd = Some(dup_fd);
+                    export.fd_source = Some("cef_real_dmabuf_fd_spike".into());
+                    export.import_status = import_status_for_export();
+                }
+            }
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            export.cef_real_dmabuf_fd_status = Some("cef_real_dmabuf_fd_linux_only".into());
+        }
+    } else {
+        export.cef_real_dmabuf_fd_status = Some("cef_real_dmabuf_fd_pending_cef_callback".into());
+    }
+    Ok(())
 }
 
 fn attach_cef_on_accelerated_paint_dumb_fd(export: &mut DmaBufMemfdExport) -> io::Result<()> {
@@ -300,6 +345,7 @@ pub fn cef_accelerated_shim_enabled() -> bool {
 pub const CEF_ACCELERATED_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_stub";
 pub const CEF_ACCELERATED_SHIM_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_shim";
 pub const CEF_ACCELERATED_DUMB_PIXEL_FORMAT: &str = "bgra8_cef_on_accelerated_paint_dumb_fd";
+pub const CEF_REAL_DMABUF_PIXEL_FORMAT: &str = "bgra8_cef_real_dmabuf_fd_spike";
 
 fn import_status_for_export() -> String {
     if real_prime_fd_enabled() && zero_copy_enabled() {
@@ -447,6 +493,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     }
     if cef_accelerated_dumb_fd_enabled() {
         extras.push_str(":cef_accel_dumb=spike");
+    }
+    if cef_real_dmabuf_fd_enabled() {
+        extras.push_str(":cef_real_dmabuf=spike");
     }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
@@ -665,6 +714,8 @@ mod linux {
             cef_dumb_buffer_handoff_status: None,
             cef_on_accelerated_paint_fd: None,
             cef_on_accelerated_paint_fd_status: None,
+            cef_real_dmabuf_fd: None,
+            cef_real_dmabuf_fd_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -677,6 +728,7 @@ mod linux {
         super::attach_dumb_buffer_prime_fd(&mut export)?;
         super::attach_cef_dumb_buffer_handoff(&mut export)?;
         super::attach_cef_on_accelerated_paint_dumb_fd(&mut export)?;
+        super::attach_cef_real_dmabuf_fd(&mut export)?;
         Ok(export)
     }
 
@@ -780,6 +832,40 @@ mod tests {
             libc::close(export.memfd);
         }
         env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cef_real_dmabuf_fd_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME", "1");
+        env::set_var("LERTIVAINT_CEF_ACCELERATED_DUMB_FD", "1");
+        env::set_var("LERTIVAINT_CEF_REAL_DMABUF_FD", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.cef_real_dmabuf_fd_status.is_some());
+        if let Some(real) = export.cef_real_dmabuf_fd {
+            validate_drm_prime_fd(real).expect("valid");
+            unsafe {
+                libc::close(real);
+            }
+        }
+        if let Some(prime) = export.dumb_buffer_prime_fd {
+            unsafe {
+                libc::close(prime);
+            }
+        }
+        if let Some(paint) = export.cef_on_accelerated_paint_fd {
+            unsafe {
+                libc::close(paint);
+            }
+        }
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME");
+        env::remove_var("LERTIVAINT_CEF_ACCELERATED_DUMB_FD");
+        env::remove_var("LERTIVAINT_CEF_REAL_DMABUF_FD");
     }
 
     #[cfg(target_os = "linux")]

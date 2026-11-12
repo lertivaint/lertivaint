@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Gerçek CEF dma-buf fd; Vulkan memory bind; exponential presign backoff.
+ADR-058 (Faz 17): CEF real dmabuf fd, Vulkan memory bind, exponential backoff.

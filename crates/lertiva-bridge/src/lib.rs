@@ -33,7 +33,9 @@ pub use object_store::{
     resolve_object_store_base, s3_compat_enabled,
 };
 pub use object_store_presign_iam::{presign_iam_enabled, validate_presign_key};
-pub use object_store_presign_refresh::{presign_403_refresh_enabled, presign_backoff_enabled};
+pub use object_store_presign_refresh::{
+    presign_403_refresh_enabled, presign_backoff_enabled, presign_backoff_exponential_enabled,
+};
 pub use object_store_sigv4::sigv4_presign_enabled;
 pub use object_store_sts::{production_iam_strict_enabled, sts_presign_enabled, StsSession};
 pub use object_store_sts_assume::assume_role_automation_enabled;

@@ -94,6 +94,12 @@ pub fn cef_accelerated_shim_enabled() -> bool {
         .unwrap_or(false)
 }
 
+fn cef_real_dmabuf_fd_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_REAL_DMABUF_FD")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 /// Navigate and capture the first `OnPaint` view buffer (BGRA).
 pub fn navigate_osr_paint(
     url: &str,
@@ -188,7 +194,18 @@ unsafe extern "C" fn accel_trampoline(
         {
             let dup_fd = unsafe { libc::dup(dma_buf_fd) };
             if dup_fd >= 0 {
-                guard.accel_fd = Some(dup_fd);
+                if cef_real_dmabuf_fd_enabled() {
+                    let flags = unsafe { libc::fcntl(dup_fd, libc::F_GETFD) };
+                    if flags >= 0 {
+                        guard.accel_fd = Some(dup_fd);
+                    } else {
+                        unsafe {
+                            libc::close(dup_fd);
+                        }
+                    }
+                } else {
+                    guard.accel_fd = Some(dup_fd);
+                }
             }
         }
         #[cfg(not(target_os = "linux"))]

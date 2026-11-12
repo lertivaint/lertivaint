@@ -76,10 +76,14 @@ fn cache() -> std::sync::MutexGuard<'static, Option<HashMap<String, CachedObject
 /// `GET {base}/{key}` with optional `If-None-Match` when etag cached.
 pub fn object_store_get(key: &str) -> Result<Vec<u8>, String> {
     let retries = crate::object_store_presign_refresh::presign_retries_remaining_on_start();
-    object_store_get_inner(key, retries)
+    object_store_get_inner(key, retries, 0)
 }
 
-fn object_store_get_inner(key: &str, retries_remaining: u8) -> Result<Vec<u8>, String> {
+fn object_store_get_inner(
+    key: &str,
+    retries_remaining: u8,
+    retry_index: u8,
+) -> Result<Vec<u8>, String> {
     let url = resolve_object_get_url(key)?;
     let mut req = ureq::get(&url);
     if let Ok(token) = std::env::var("LERTIVAINT_SERVICE_TOKEN") {
@@ -108,8 +112,12 @@ fn object_store_get_inner(key: &str, retries_remaining: u8) -> Result<Vec<u8>, S
     let status = response.status();
     if crate::object_store_presign_refresh::should_retry_after_status(status, retries_remaining) {
         crate::object_store_presign_refresh::invalidate_presign_credentials();
-        crate::object_store_presign_refresh::sleep_presign_backoff();
-        return object_store_get_inner(key, retries_remaining.saturating_sub(1));
+        crate::object_store_presign_refresh::sleep_presign_backoff(retry_index);
+        return object_store_get_inner(
+            key,
+            retries_remaining.saturating_sub(1),
+            retry_index.saturating_add(1),
+        );
     }
     if status != 200 {
         return Err(format!("http status {status}"));

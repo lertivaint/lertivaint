@@ -95,6 +95,7 @@ pub fn cef_accelerated_shim_enabled() -> bool {
 }
 
 #[cfg(target_os = "linux")]
+#[cfg(target_os = "linux")]
 fn cef_real_dmabuf_fd_enabled() -> bool {
     std::env::var("LERTIVAINT_CEF_REAL_DMABUF_FD")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))

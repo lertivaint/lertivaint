@@ -678,7 +678,19 @@ Sonraki: **Faz 47** — shared image, WORM lock, Azure Monitor.
 
 ## Faz 47 tamamlandı (spike)
 
-Sonraki: Present compositor layer; audit bucket policy lock; drift Dynatrace events.
+Sonraki: **Faz 48** — compositor layer, bucket policy, Dynatrace.
+
+---
+
+## Faz 48 — compositor + bucket policy + Dynatrace (plan)
+
+- [x] `vulkan_present_compositor_layer_spike` + Tauri command (ADR-089)
+- [x] `apply-grafana-audit-bucket-policy-lock.mjs` (ADR-089)
+- [x] `bridge-branch-drift-dynatrace-events.mjs` (ADR-089)
+
+## Faz 48 tamamlandı (spike)
+
+Sonraki: Present HDR metadata; audit encryption default; drift Sumo Logic events.
 
 ---
 

@@ -418,6 +418,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_shared_image_view skipped", imgErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_compositor_layer = await invoke(
+                "stage_osr_gpu_vk_present_compositor_layer_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (compErr) {
+              if (!String(compErr).includes("PRESENT_COMPOSITOR_LAYER")) {
+                console.warn("stage_osr_gpu_vk_present_compositor_layer_view skipped", compErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -577,6 +587,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_shared_image,
         });
       }
+      if (g.vk_present_compositor_layer) {
+        extra += t("render-status-vk-present-compositor-layer", {
+          label: g.vk_present_compositor_layer,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_compositor_layer?.compositor_outcome) {
+      extra += t("render-status-vk-present-compositor-layer-outcome", {
+        label: r.osr_gpu_vk_present_compositor_layer.compositor_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_shared_image?.shared_outcome) {
       extra += t("render-status-vk-present-shared-image-outcome", {

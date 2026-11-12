@@ -4,6 +4,7 @@ mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;
 mod vulkan_hw_queue_submit;
+mod vulkan_present_compositor_layer;
 mod vulkan_present_fence_recycle;
 mod vulkan_present_mode_fifo;
 mod vulkan_present_region;
@@ -31,6 +32,10 @@ pub use vulkan_dlsym::{
 };
 pub use vulkan_hw_queue_submit::{
     vulkan_hw_queue_submit_enabled, vulkan_hw_queue_submit_outcome, vulkan_hw_queue_submit_plan,
+};
+pub use vulkan_present_compositor_layer::{
+    vulkan_present_compositor_layer_enabled, vulkan_present_compositor_layer_outcome,
+    vulkan_present_compositor_layer_plan,
 };
 pub use vulkan_present_fence_recycle::{
     vulkan_present_fence_recycle_enabled, vulkan_present_fence_recycle_outcome,
@@ -169,6 +174,8 @@ pub struct GpuTextureStage {
     pub vk_present_semaphore_pool: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_present_shared_image: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_present_compositor_layer: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -211,11 +218,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_compositor_layer_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_compositor_layer_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_compositor_layer_spike" {
+        stage.vk_present_compositor_layer.clone()
+    } else if stage.vk_present_shared_image.is_some() {
+        Some("vk_present_compositor_layer_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_shared_image_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_shared_image_spike" {
+    if stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
+    {
         stage.vk_present_shared_image.clone()
     } else if stage.vk_present_semaphore_pool.is_some() {
         Some("vk_present_shared_image_pending".into())
@@ -230,6 +252,7 @@ pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<St
     }
     if stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_semaphore_pool.clone()
     } else if stage.vk_present_fence_recycle.is_some() {
@@ -246,6 +269,7 @@ pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<Str
     if stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_fence_recycle.clone()
     } else if stage.vk_present_wait_idle.is_some() {
@@ -263,6 +287,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_wait_idle.clone()
     } else if stage.vk_present_mode.is_some() {
@@ -281,6 +306,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_mode.clone()
     } else if stage.vk_present_timing.is_some() {
@@ -300,6 +326,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
@@ -320,6 +347,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -341,6 +369,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -363,6 +392,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -389,6 +419,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_fence_recycle_spike"
         || stage.status == "vulkan_present_semaphore_pool_spike"
         || stage.status == "vulkan_present_shared_image_spike"
+        || stage.status == "vulkan_present_compositor_layer_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -1007,8 +1038,17 @@ fn try_wgpu_external_prime_fd(
             vk_present_semaphore_pool.then(|| semaphore_pool_outcome.clone());
         let vk_present_shared_image =
             vulkan_present_shared_image_enabled() && vk_present_semaphore_pool;
-        let vk_present_shared_image_label = vk_present_shared_image
-            .then(|| vulkan_present_shared_image_outcome(&semaphore_pool_outcome, e2e_wired));
+        let shared_image_outcome = if vk_present_shared_image {
+            vulkan_present_shared_image_outcome(&semaphore_pool_outcome, e2e_wired)
+        } else {
+            "present_shared_image_inactive".into()
+        };
+        let vk_present_shared_image_label =
+            vk_present_shared_image.then(|| shared_image_outcome.clone());
+        let vk_present_compositor_layer =
+            vulkan_present_compositor_layer_enabled() && vk_present_shared_image;
+        let vk_present_compositor_layer_label = vk_present_compositor_layer
+            .then(|| vulkan_present_compositor_layer_outcome(&shared_image_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -1097,7 +1137,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_shared_image {
+        let (texture_bound, bind_status, status) = if vk_present_compositor_layer {
+            (
+                Some(true),
+                Some("vulkan_present_compositor_layer_spike_ok".into()),
+                "vulkan_present_compositor_layer_spike".into(),
+            )
+        } else if vk_present_shared_image {
             (
                 Some(true),
                 Some("vulkan_present_shared_image_spike_ok".into()),
@@ -1365,6 +1411,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_fence_recycle: vk_present_fence_recycle_label,
             vk_present_semaphore_pool: vk_present_semaphore_pool_label,
             vk_present_shared_image: vk_present_shared_image_label,
+            vk_present_compositor_layer: vk_present_compositor_layer_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1451,6 +1498,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_semaphore_pool_pending".into()),
             vk_present_shared_image: vulkan_present_shared_image_enabled()
                 .then(|| "vk_present_shared_image_pending".into()),
+            vk_present_compositor_layer: vulkan_present_compositor_layer_enabled()
+                .then(|| "vk_present_compositor_layer_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1628,6 +1677,7 @@ async fn upload_bgra_async(
         vk_present_fence_recycle: None,
         vk_present_semaphore_pool: None,
         vk_present_shared_image: None,
+        vk_present_compositor_layer: None,
     })
 }
 

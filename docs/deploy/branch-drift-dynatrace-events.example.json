@@ -1,0 +1,8 @@
+{
+  "eventType": "com.lertivaint.branch_drift",
+  "title": "Branch protection drift detected",
+  "properties": {
+    "severity": "WARNING",
+    "service": "github-branch-protection"
+  }
+}

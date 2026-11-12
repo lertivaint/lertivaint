@@ -50,6 +50,8 @@ jobs:
         run: node scripts/bridge-branch-drift-newrelic-events.mjs --dry-run
       - name: Branch drift Azure Monitor (dry-run)
         run: node scripts/bridge-branch-drift-azure-monitor.mjs --dry-run
+      - name: Branch drift Dynatrace events (dry-run)
+        run: node scripts/bridge-branch-drift-dynatrace-events.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

@@ -33,6 +33,16 @@ Lertivaint Explorer güvenlik açığı bildirimleri önceliklidir. Ücretli bou
 3. Patch + `SECURITY` advisory (GitHub veya GHSA)  
 4. Sürüm: `v*.*.*` tag → [RELEASE_CHANNEL.md](RELEASE_CHANNEL.md)
 
+## Triage SLA (E8)
+
+| Severity (tahmini) | İlk yanıt | Triyaj kararı | Patch hedefi | Advisory |
+|--------------------|-----------|---------------|--------------|----------|
+| Kritik (RCE, sandbox escape) | **24 saat** | 48 saat | 7 gün | Koordineli açıklama öncesi private |
+| Yüksek (auth bypass, UXSS lertiva://) | **72 saat** | 5 iş günü | Sonraki patch train | GHSA ile |
+| Orta / düşük | 5 iş günü | 10 iş günü | Planlı minor | CHANGELOG |
+
+Operatör release gate: `LERTIVAINT_BOUNTY_SLA_ACK=1` — bkz. [SDL_PRODUCTION.md](SDL_PRODUCTION.md).
+
 ## Güncelleme kanalı
 
 Kullanıcılar imzalı/kanallı güncellemeleri [RELEASE_CHANNEL.md](RELEASE_CHANNEL.md) üzerinden takip eder; güvenlik yamaları **patch** semver (`v0.0.x`).

@@ -3214,6 +3214,11 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn sdl_production_gate() -> lertiva_core::sdl::SdlProductionGate {
+    lertiva_core::sdl::evaluate_sdl_production_gate()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3236,6 +3241,7 @@ pub fn run() {
             updater_config,
             check_for_update,
             tab_titles,
+            sdl_production_gate,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

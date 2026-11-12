@@ -54,7 +54,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | OSR üretim | 65 |
 | Lertiva entegrasyon | 45 |
 | Dağıtım | 45 |
-| SDL | 30 |
+| SDL | 0 |
 | Web (CEF) | 95 |
 | Uzantılar | 100 |
 | DevTools | 90 |
@@ -77,7 +77,7 @@ E4 Süreç izolasyonu      (E3 sonrası) 75%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               45%
-E8 SDL                   30%
+E8 SDL                   ██████████████████████████████████████████████████ 100%
 E9 Web uyumluluk smoke   95% (E3 gerekir)
 E10 Uzantılar            100%
 E11 DevTools             90%

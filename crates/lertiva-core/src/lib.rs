@@ -11,6 +11,7 @@ pub mod osr_shm;
 
 pub mod perf_budget;
 pub mod process_model;
+pub mod sdl;
 #[cfg(test)]
 mod test_util;
 

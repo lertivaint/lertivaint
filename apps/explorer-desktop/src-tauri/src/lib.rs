@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentMetadataEmbedTagView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    metadata_plan: String,
+    metadata_outcome: Option<String>,
+    vk_present_metadata_embed_tag: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_metadata_embed_tag_view(
+    path: String,
+) -> Result<OsrGpuVkPresentMetadataEmbedTagView, String> {
+    if !lertiva_osr_gpu::vulkan_present_metadata_embed_tag_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_METADATA_EMBED_TAG=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let metadata_outcome = lertiva_osr_gpu::vulkan_present_metadata_embed_tag_label(&stage);
+    Ok(OsrGpuVkPresentMetadataEmbedTagView {
+        vk_present_metadata_embed_tag: stage.vk_present_metadata_embed_tag.clone(),
+        metadata_plan: lertiva_osr_gpu::vulkan_present_metadata_embed_tag_plan().into(),
+        metadata_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayMappingLutView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_lut_plan: String,
@@ -1419,7 +1450,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_perceptual_quantizer_view,
             stage_osr_gpu_vk_present_hlg_ootf_view,
             stage_osr_gpu_vk_present_sdr_fallback_curve_view,
-            stage_osr_gpu_vk_present_display_mapping_lut_view
+            stage_osr_gpu_vk_present_display_mapping_lut_view,
+            stage_osr_gpu_vk_present_metadata_embed_tag_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -127,6 +127,11 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
             grafana_audit_checksum_manifest_notify_route()
         }
         "/v1/status/branch-drift-victorops-timeline" => branch_drift_victorops_timeline_route(),
+        "/v1/status/vulkan-present-metadata-embed-tag" => vulkan_present_metadata_embed_tag_route(),
+        "/v1/status/grafana-audit-presign-expiry-notify" => {
+            grafana_audit_presign_expiry_notify_route()
+        }
+        "/v1/status/branch-drift-xmatters-note" => branch_drift_xmatters_note_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1504,6 +1509,54 @@ fn branch_drift_victorops_timeline_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_metadata_embed_tag_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_METADATA_EMBED_TAG")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_METADATA_EMBED_TAG","tauri_command":"stage_osr_gpu_vk_present_metadata_embed_tag_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_presign_expiry_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_presign_expiry_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_presign_expiry_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_xmatters_note_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_xmatters_note_status();
+    let enabled = lertiva_bridge::branch_drift_xmatters_bridge_note_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -2417,6 +2470,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-victorops-timeline", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-victorops-timeline.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_metadata_embed_tag_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_METADATA_EMBED_TAG", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-metadata-embed-tag", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_METADATA_EMBED_TAG");
+    }
+
+    #[test]
+    fn grafana_audit_presign_expiry_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-presign-expiry-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-presign-expiry.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_xmatters_note_http() {
+        let (code, body) = handle("/v1/status/branch-drift-xmatters-note", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-xmatters-note.mjs"));
     }
 
     #[test]

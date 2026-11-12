@@ -846,7 +846,19 @@ Sonraki: **Faz 61** — display mapping LUT, checksum manifest notify, VictorOps
 
 ## Faz 61 tamamlandı (spike)
 
-Sonraki: Present metadata embed tag; audit presign GET expiry notify; drift xMatters bridge note.
+Sonraki: **Faz 62** — metadata embed tag, presign expiry notify, xMatters note.
+
+---
+
+## Faz 62 — metadata + presign expiry + xMatters (plan)
+
+- [x] `vulkan_present_metadata_embed_tag_spike` + Tauri command (ADR-103)
+- [x] `notify-grafana-audit-presign-expiry.mjs` (ADR-103)
+- [x] `bridge-branch-drift-xmatters-note.mjs` (ADR-103)
+
+## Faz 62 tamamlandı (spike)
+
+Sonraki: Present frame stamp hash; audit ship completion notify; drift ServiceNow catalog task.
 
 ---
 

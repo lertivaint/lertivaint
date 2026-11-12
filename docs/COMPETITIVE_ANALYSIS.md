@@ -2,7 +2,9 @@
 
 Bu belge: rakip referansı, **mevcut olgunluk (Kasım 2026)** ve tablodaki her boyutu **%100** yapmak için kapanış kriterleri + epic sırası.
 
-İlgili: [STRATEGY.md](STRATEGY.md) · [ROADMAP.md](ROADMAP.md) (Faz 0–413 spike geçmişi) · [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md)
+İlgili: [STRATEGY.md](STRATEGY.md) · [ROADMAP.md](ROADMAP.md) (Faz 0–413 spike geçmişi) · [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) · [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md)
+
+**Masaüstü v1 %100:** **E10** (uzantı) ve **E12** (mobil) **v2 deferred** — aşağıdaki matris kalan payına **0** katkı.
 
 ---
 
@@ -30,13 +32,13 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
 | Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
-| Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
+| Lertiva Zip/Arc/Page | — | **100%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** ✓ |
 | Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
 | Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
 | Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
-| Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
+| Uzantılar | Firefox/Chromium %100 | **v2** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** (v2) |
 | DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
-| Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
+| Mobil tarayıcı | Safari/Chrome %100 | **v2** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** (v2) |
 | Sync / hesap / PWA | %100 | **5%** | Hesap opsiyonel; PWA install + offline stub; sync MVP (yer imi) | **E13** |
 
 \*Kendi JS motoru yok; **%100 web** = CEF üzerinden ölçülür (E9).
@@ -52,16 +54,16 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Motor | 70 |
 | Sandbox | 75 |
 | OSR üretim | 65 |
-| Lertiva entegrasyon | 45 |
+| Lertiva entegrasyon | 0 |
 | Dağıtım | 45 |
 | SDL | 30 |
 | Web (CEF) | 95 |
-| Uzantılar | 100 |
+| Uzantılar (v2) | 0 |
 | DevTools | 90 |
-| Mobil | 100 |
+| Mobil (v2) | 0 |
 | Sync/PWA | 95 |
 
-**Ağırlıklı MVP (strateji ağırlıkları):** şu an **~48%** → Program E1–E8 bitince **~92%**; E9–E13 ile **tam ürün %100** (rakip geniş ürün yüzeyi).
+**Ağırlıklı masaüstü v1:** E10/E12 hariç E1–E9, E11, E13 ile **%100** kapanış hedefi; v2’de mobil + uzantı ayrı tur.
 
 ---
 
@@ -79,9 +81,9 @@ E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               45%
 E8 SDL                   30%
 E9 Web uyumluluk smoke   95% (E3 gerekir)
-E10 Uzantılar            100%
+E10 Uzantılar            v2 (v1 dışı)
 E11 DevTools             90%
-E12 Mobil                100%
+E12 Mobil                v2 (v1 dışı)
 E13 Sync/PWA             95%
 ```
 
@@ -94,5 +96,5 @@ E13 Sync/PWA             95%
 1. ~~Olgunluk matrisi~~ (bu dosya)
 2. [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) — epic çıkış kriterleri ve ROADMAP bağlantısı
 3. Motor başına süreç diyagramı (CEF vs Firefox vs Chromium) — E3 kickoff
-4. **Non-goal revizyonu:** E12/E10 için tarih hedefi yoksa matriste “ürün v2” olarak işaretle
+4. ~~Non-goal revizyonu~~ — E10/E12 **v2** (`PROGRAM_DESKTOP_V1_SCOPE.md`)
 5. Lisans uyumluluğu matrisi (MIT + CEF/üçüncü parti)

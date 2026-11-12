@@ -116,6 +116,7 @@ mod grafana_schedule;
 mod host;
 mod http_service;
 mod integration;
+mod lertiva_integration_production;
 mod object_store;
 mod object_store_presign_iam;
 mod object_store_presign_refresh;
@@ -569,6 +570,10 @@ pub use integration::{
 pub use lertiva_core::osr_e2e_metrics::{
     osr_e2e_metrics_enabled, prometheus_text as osr_e2e_prometheus_text,
     snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
+};
+pub use lertiva_integration_production::{
+    evaluate_lertiva_production_gate, integration_server_auth_configured,
+    object_store_presign_prod_configured, LertivaProductionGate,
 };
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,

@@ -265,6 +265,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz102-signal-stretch-jira.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-jira-component-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-jira-component-tag-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz103-teardown-stretch-gitlab.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-gitlab-mr-label-tag-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-gitlab-mr-label-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

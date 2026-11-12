@@ -10,6 +10,7 @@ mod branch_drift_dynatrace;
 mod branch_drift_dynatrace_event_tag_sync;
 mod branch_drift_gitlab;
 mod branch_drift_gitlab_mr_label_sync;
+mod branch_drift_gitlab_mr_label_tag_sync;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_incidentio_timeline_note;
@@ -171,6 +172,10 @@ pub use branch_drift_gitlab::{
 pub use branch_drift_gitlab_mr_label_sync::{
     branch_drift_gitlab_mr_label_sync_enabled, branch_drift_gitlab_mr_label_sync_status,
     BranchDriftGitlabMrLabelSyncStatus,
+};
+pub use branch_drift_gitlab_mr_label_tag_sync::{
+    branch_drift_gitlab_mr_label_tag_sync_enabled, branch_drift_gitlab_mr_label_tag_sync_status,
+    BranchDriftGitlabMrLabelTagSyncStatus,
 };
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,

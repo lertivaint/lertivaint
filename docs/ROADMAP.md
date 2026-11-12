@@ -1342,6 +1342,18 @@ Sonraki: **Faz 103** — present queue teardown stretch; audit replication lag s
 
 ---
 
+## Faz 103 — teardown stretch + replication lag stale + GitLab MR label tags (plan)
+
+- [x] `vulkan_present_queue_teardown_stretch_spike` + Tauri command (ADR-144)
+- [x] `notify-grafana-audit-replication-lag-stale.mjs` (ADR-144 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-144 verify bundle)
+
+## Faz 103 tamamlandı (spike)
+
+Sonraki: **Faz 104** — present queue reset stretch; audit multipart upload stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

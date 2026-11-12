@@ -338,6 +338,12 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-queue-signal-stretch" => {
             vulkan_present_queue_signal_stretch_route()
         }
+        "/v1/status/vulkan-present-queue-teardown-stretch" => {
+            vulkan_present_queue_teardown_stretch_route()
+        }
+        "/v1/status/branch-drift-gitlab-mr-label-tag-sync" => {
+            branch_drift_gitlab_mr_label_tag_sync_route()
+        }
         "/v1/status/branch-drift-jira-component-tag-sync" => {
             branch_drift_jira_component_tag_sync_route()
         }
@@ -2907,6 +2913,36 @@ fn branch_drift_jira_component_tag_sync_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_queue_teardown_stretch_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_QUEUE_TEARDOWN_STRETCH")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_QUEUE_TEARDOWN_STRETCH","tauri_command":"stage_osr_gpu_vk_present_queue_teardown_stretch_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn branch_drift_gitlab_mr_label_tag_sync_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_gitlab_mr_label_tag_sync_status();
+    let enabled = lertiva_bridge::branch_drift_gitlab_mr_label_tag_sync_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_audit_presign_get_stale_notify_route() -> (u16, String) {
     let st = lertiva_bridge::grafana_audit_presign_get_stale_notify_status();
     let enabled = lertiva_bridge::grafana_audit_presign_get_stale_notify_enabled();
@@ -4638,6 +4674,22 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-jira-component-tag-sync", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-jira-component-tag-sync.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_queue_teardown_stretch_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_TEARDOWN_STRETCH", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-queue-teardown-stretch", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_TEARDOWN_STRETCH");
+    }
+
+    #[test]
+    fn branch_drift_gitlab_mr_label_tag_sync_http() {
+        let (code, body) = handle("/v1/status/branch-drift-gitlab-mr-label-tag-sync", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-gitlab-mr-label-tag-sync.mjs"));
     }
 
     #[test]

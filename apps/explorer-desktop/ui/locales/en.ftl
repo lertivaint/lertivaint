@@ -98,5 +98,7 @@ render-status-vk-present-contrast-reserve = · contrast { $label }
 render-status-vk-present-contrast-reserve-outcome = · HDR headroom { $label }
 render-status-vk-present-perceptual-quantizer = · PQ { $label }
 render-status-vk-present-perceptual-quantizer-outcome = · ST.2084 { $label }
+render-status-vk-present-hlg-ootf = · HLG { $label }
+render-status-vk-present-hlg-ootf-outcome = · BT.2100 { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

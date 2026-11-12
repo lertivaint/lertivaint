@@ -810,7 +810,19 @@ Sonraki: **Faz 58** — perceptual quantizer, legal-hold release notify, New Rel
 
 ## Faz 58 tamamlandı (spike)
 
-Sonraki: Present HLG OOTF; audit MFA delete completion notify; drift PagerDuty schedule override.
+Sonraki: **Faz 59** — HLG OOTF, MFA delete complete notify, PagerDuty schedule.
+
+---
+
+## Faz 59 — HLG + MFA delete + PagerDuty schedule (plan)
+
+- [x] `vulkan_present_hlg_ootf_spike` + Tauri command (ADR-100)
+- [x] `notify-grafana-audit-mfa-delete-complete.mjs` (ADR-100)
+- [x] `bridge-branch-drift-pagerduty-schedule.mjs` (ADR-100)
+
+## Faz 59 tamamlandı (spike)
+
+Sonraki: Present SDR fallback curve; audit WORM lock completion notify; drift Statuspage component update.
 
 ---
 

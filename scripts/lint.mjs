@@ -115,6 +115,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-newrelic-issue.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-legal-hold-release.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-newrelic-issue.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz59-hlg-mfa-pagerduty.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-mfa-delete-complete-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-pagerduty-schedule.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-mfa-delete-complete.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-pagerduty-schedule.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

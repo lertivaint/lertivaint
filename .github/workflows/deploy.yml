@@ -87,6 +87,8 @@ jobs:
           node scripts/verify-branch-drift-opsgenie-escalation.mjs
           node scripts/verify-grafana-audit-legal-hold-release-notify.mjs
           node scripts/verify-branch-drift-newrelic-issue.mjs
+          node scripts/verify-grafana-audit-mfa-delete-complete-notify.mjs
+          node scripts/verify-branch-drift-pagerduty-schedule.mjs
       - run: npm run check
 
   deploy:

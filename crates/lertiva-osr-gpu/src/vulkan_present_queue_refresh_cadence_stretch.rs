@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_refresh_cadence_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_refresh_cadence_stretch_plan() -> &'static str {
-    "VkQueue refresh cadence stretch after compositor yield stretch (resubmit or gate path)"
+    "VkQueue refresh cadence stretch after compositor yield stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_refresh_cadence_stretch_outcome(

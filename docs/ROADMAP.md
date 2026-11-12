@@ -3286,6 +3286,18 @@ Sonraki: **Faz 265** — present queue display phase lock stretch (tur 18); audi
 
 ---
 
+## Faz 265 — display phase lock stretch (tur 18) + access log gap stale + Splunk (plan)
+
+- [x] `vulkan_present_queue_display_phase_lock_stretch_spike` + Tauri command (ADR-306)
+- [x] `notify-grafana-audit-access-log-gap-stale.mjs` (ADR-306 verify bundle)
+- [x] `bridge-branch-drift-splunk-saved-search-tag-sync.mjs` (ADR-306 verify bundle)
+
+## Faz 265 tamamlandı (spike)
+
+Sonraki: **Faz 266** — present queue frame pacing latch stretch (tur 18); audit inventory stale notify; drift Sumo Logic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

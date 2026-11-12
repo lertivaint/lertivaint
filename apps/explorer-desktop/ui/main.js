@@ -527,6 +527,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_perceptual_quantizer = await invoke(
+                "stage_osr_gpu_vk_present_perceptual_quantizer_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (pqErr) {
+              if (!String(pqErr).includes("PRESENT_PERCEPTUAL_QUANTIZER")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_perceptual_quantizer_view skipped",
+                  pqErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -736,6 +749,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_contrast_reserve,
         });
       }
+      if (g.vk_present_perceptual_quantizer) {
+        extra += t("render-status-vk-present-perceptual-quantizer", {
+          label: g.vk_present_perceptual_quantizer,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_perceptual_quantizer?.pq_outcome) {
+      extra += t("render-status-vk-present-perceptual-quantizer-outcome", {
+        label: r.osr_gpu_vk_present_perceptual_quantizer.pq_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_contrast_reserve?.contrast_outcome) {
       extra += t("render-status-vk-present-contrast-reserve-outcome", {

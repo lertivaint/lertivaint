@@ -798,7 +798,19 @@ Sonraki: **Faz 57** — contrast reserve, inventory delivery notify, Opsgenie es
 
 ## Faz 57 tamamlandı (spike)
 
-Sonraki: Present perceptual quantizer; audit legal-hold release notify; drift New Relic issue route.
+Sonraki: **Faz 58** — perceptual quantizer, legal-hold release notify, New Relic issue.
+
+---
+
+## Faz 58 — PQ + legal-hold release + New Relic (plan)
+
+- [x] `vulkan_present_perceptual_quantizer_spike` + Tauri command (ADR-099)
+- [x] `notify-grafana-audit-legal-hold-release.mjs` (ADR-099)
+- [x] `bridge-branch-drift-newrelic-issue.mjs` (ADR-099)
+
+## Faz 58 tamamlandı (spike)
+
+Sonraki: Present HLG OOTF; audit MFA delete completion notify; drift PagerDuty schedule override.
 
 ---
 

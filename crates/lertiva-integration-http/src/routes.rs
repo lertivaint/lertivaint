@@ -103,6 +103,13 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
             grafana_audit_inventory_delivery_notify_route()
         }
         "/v1/status/branch-drift-opsgenie-escalation" => branch_drift_opsgenie_escalation_route(),
+        "/v1/status/vulkan-present-perceptual-quantizer" => {
+            vulkan_present_perceptual_quantizer_route()
+        }
+        "/v1/status/grafana-audit-legal-hold-release-notify" => {
+            grafana_audit_legal_hold_release_notify_route()
+        }
+        "/v1/status/branch-drift-newrelic-issue" => branch_drift_newrelic_issue_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1288,6 +1295,54 @@ fn branch_drift_opsgenie_escalation_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_perceptual_quantizer_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_PERCEPTUAL_QUANTIZER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_PERCEPTUAL_QUANTIZER","tauri_command":"stage_osr_gpu_vk_present_perceptual_quantizer_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_legal_hold_release_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_legal_hold_release_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_legal_hold_release_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_newrelic_issue_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_newrelic_issue_status();
+    let enabled = lertiva_bridge::branch_drift_newrelic_issue_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -2109,6 +2164,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-opsgenie-escalation", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-opsgenie-escalation.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_perceptual_quantizer_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_PERCEPTUAL_QUANTIZER", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-perceptual-quantizer", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_PERCEPTUAL_QUANTIZER");
+    }
+
+    #[test]
+    fn grafana_audit_legal_hold_release_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-legal-hold-release-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-legal-hold-release.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_newrelic_issue_http() {
+        let (code, body) = handle("/v1/status/branch-drift-newrelic-issue", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-newrelic-issue.mjs"));
     }
 
     #[test]

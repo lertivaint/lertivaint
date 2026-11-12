@@ -1,6 +1,7 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
 mod branch_drift_grafana;
+mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
 mod branch_drift_slack;
 mod branch_protection_drift;
@@ -18,6 +19,7 @@ mod grafana_audit_lifecycle;
 mod grafana_audit_presign_get;
 mod grafana_audit_ship;
 mod grafana_audit_sigv4;
+mod grafana_audit_versioning;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -47,6 +49,9 @@ mod test_sts_env;
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
     BranchDriftGrafanaAlertStatus,
+};
+pub use branch_drift_opsgenie::{
+    branch_drift_opsgenie_bridge_enabled, branch_drift_opsgenie_status, BranchDriftOpsgenieStatus,
 };
 pub use branch_drift_pagerduty::{
     branch_drift_pagerduty_route_enabled, branch_drift_pagerduty_status, BranchDriftPagerDutyStatus,
@@ -100,6 +105,10 @@ pub use grafana_audit_ship::{
 };
 pub use grafana_audit_sigv4::{
     grafana_audit_sigv4_put_enabled, grafana_audit_sigv4_put_status, GrafanaAuditSigv4PutStatus,
+};
+pub use grafana_audit_versioning::{
+    grafana_audit_object_version_enabled, grafana_audit_object_version_status,
+    GrafanaAuditObjectVersionStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

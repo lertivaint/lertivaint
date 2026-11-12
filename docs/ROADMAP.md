@@ -582,7 +582,19 @@ Sonraki: **Faz 39** — image count, audit lifecycle tag, PagerDuty.
 
 ## Faz 39 tamamlandı (spike)
 
-Sonraki: Swapchain recreate; audit object versioning; drift Opsgenie bridge.
+Sonraki: **Faz 40** — recreate, audit versioning, Opsgenie.
+
+---
+
+## Faz 40 — recreate + audit version + Opsgenie (plan)
+
+- [x] `vulkan_swapchain_recreate_spike` + Tauri command (ADR-081)
+- [x] `version-grafana-audit-object.mjs` (ADR-081)
+- [x] `bridge-branch-drift-opsgenie.mjs` (ADR-081)
+
+## Faz 40 tamamlandı (spike)
+
+Sonraki: Present region; audit glacier transition; drift Statuspage component.
 
 ---
 

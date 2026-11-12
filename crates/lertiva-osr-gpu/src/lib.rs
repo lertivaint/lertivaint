@@ -7,6 +7,7 @@ mod vulkan_hw_queue_submit;
 mod vulkan_present_sync;
 mod vulkan_swapchain_extent;
 mod vulkan_swapchain_image_count;
+mod vulkan_swapchain_recreate;
 mod vulkan_wsi_surface;
 
 pub use vulkan_acquire_next_image::{
@@ -33,6 +34,10 @@ pub use vulkan_swapchain_extent::{
 pub use vulkan_swapchain_image_count::{
     vulkan_swapchain_image_count_default, vulkan_swapchain_image_count_enabled,
     vulkan_swapchain_image_count_outcome, vulkan_swapchain_image_count_plan,
+};
+pub use vulkan_swapchain_recreate::{
+    vulkan_swapchain_recreate_enabled, vulkan_swapchain_recreate_outcome,
+    vulkan_swapchain_recreate_plan,
 };
 pub use vulkan_wsi_surface::{
     vulkan_wsi_surface_enabled, vulkan_wsi_surface_outcome, vulkan_wsi_surface_plan,
@@ -115,6 +120,8 @@ pub struct GpuTextureStage {
     pub vk_swapchain_extent: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_swapchain_image_count: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_swapchain_recreate: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -157,11 +164,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_swapchain_recreate_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_swapchain_recreate_spike" {
+        stage.vk_swapchain_recreate.clone()
+    } else if stage.vk_swapchain_image_count.is_some() {
+        Some("vk_swapchain_recreate_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_swapchain_image_count_enabled() {
         return None;
     }
-    if stage.status == "vulkan_swapchain_image_count_spike" {
+    if stage.status == "vulkan_swapchain_image_count_spike"
+        || stage.status == "vulkan_swapchain_recreate_spike"
+    {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
         Some(format!(
@@ -179,6 +201,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
     }
     if stage.status == "vulkan_swapchain_extent_spike"
         || stage.status == "vulkan_swapchain_image_count_spike"
+        || stage.status == "vulkan_swapchain_recreate_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -736,8 +759,15 @@ fn try_wgpu_external_prime_fd(
         };
         let vk_extent_label = vk_extent.then(|| extent_outcome.clone());
         let vk_image_count = vulkan_swapchain_image_count_enabled() && vk_extent;
-        let vk_image_count_label = vk_image_count
-            .then(|| vulkan_swapchain_image_count_outcome(&extent_outcome, e2e_wired));
+        let image_count_outcome = if vk_image_count {
+            vulkan_swapchain_image_count_outcome(&extent_outcome, e2e_wired)
+        } else {
+            "image_count_inactive".into()
+        };
+        let vk_image_count_label = vk_image_count.then(|| image_count_outcome.clone());
+        let vk_recreate = vulkan_swapchain_recreate_enabled() && vk_image_count;
+        let vk_recreate_label =
+            vk_recreate.then(|| vulkan_swapchain_recreate_outcome(&image_count_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -826,7 +856,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_image_count {
+        let (texture_bound, bind_status, status) = if vk_recreate {
+            (
+                Some(true),
+                Some("vulkan_swapchain_recreate_spike_ok".into()),
+                "vulkan_swapchain_recreate_spike".into(),
+            )
+        } else if vk_image_count {
             (
                 Some(true),
                 Some("vulkan_swapchain_image_count_spike_ok".into()),
@@ -1038,6 +1074,7 @@ fn try_wgpu_external_prime_fd(
             vk_wsi_surface: vk_wsi_label,
             vk_swapchain_extent: vk_extent_label,
             vk_swapchain_image_count: vk_image_count_label,
+            vk_swapchain_recreate: vk_recreate_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1108,6 +1145,8 @@ fn try_wgpu_external_prime_fd(
                     vulkan_swapchain_image_count_default()
                 )
             }),
+            vk_swapchain_recreate: vulkan_swapchain_recreate_enabled()
+                .then(|| "vk_swapchain_recreate_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1277,6 +1316,7 @@ async fn upload_bgra_async(
         vk_wsi_surface: None,
         vk_swapchain_extent: None,
         vk_swapchain_image_count: None,
+        vk_swapchain_recreate: None,
     })
 }
 

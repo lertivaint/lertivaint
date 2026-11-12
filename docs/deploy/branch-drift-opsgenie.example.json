@@ -1,0 +1,7 @@
+{
+  "message": "lertivaint branch protection drift check (dry-run OK)",
+  "alias": "lertivaint-branch-drift",
+  "description": "Required status checks on main should match branch-protection-environment-link.json",
+  "priority": "P3",
+  "tags": ["platform", "github", "branch-protection"]
+}

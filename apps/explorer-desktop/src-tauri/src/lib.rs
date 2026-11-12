@@ -3214,6 +3214,24 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
+    lertiva_mobile::evaluate_mobile_production_gate()
+}
+
+#[tauri::command]
+fn mobile_parity_table() -> Vec<lertiva_mobile::DesktopParityRow> {
+    lertiva_mobile::desktop_parity_table()
+}
+
+#[tauri::command]
+fn mobile_navigate_stub(
+    tab_id: u32,
+    url: String,
+) -> Result<lertiva_mobile::MobileNavigationStub, String> {
+    lertiva_mobile::navigate_stub(tab_id, &url).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3236,6 +3254,9 @@ pub fn run() {
             updater_config,
             check_for_update,
             tab_titles,
+            mobile_production_gate,
+            mobile_parity_table,
+            mobile_navigate_stub,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

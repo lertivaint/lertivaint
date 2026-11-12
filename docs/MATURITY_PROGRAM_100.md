@@ -105,13 +105,11 @@
 
 ---
 
-## E12 — Mobil (0% → 100%)
+## E12 tamamlandı
 
-- [ ] Strateji ADR: Tauri mobile vs ayrı repo
-- [ ] MVP: tek platform (iOS veya Android) navigasyon + OSR stub
-- [ ] Parite tablosu masaüstü ile
+**Doğrulama:** `node scripts/verify-e12-mobile.mjs`
 
-**Not:** E12 istenmiyorsa COMPETITIVE_ANALYSIS’ta “v2” olarak işaretlenir; matris %100 **masaüstü kapsamı** ile sınırlanır.
+Sonraki: **E13** — Sync / PWA.
 
 ---
 

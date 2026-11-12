@@ -11,6 +11,7 @@ members = [
   "crates/lertiva-integration-http",
   "crates/lertiva-integration-store",
   "crates/lertiva-osr-gpu",
+  "crates/lertiva-mobile",
   "apps/explorer-renderer",
   "apps/integration-mock-server",
   "apps/integration-production-server",

@@ -1,0 +1,11 @@
+[package]
+name = "lertiva-mobile"
+description = "Mobile MVP (Android-first) navigation + OSR stub, desktop parity"
+publish = false
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+thiserror = { workspace = true }

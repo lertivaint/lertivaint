@@ -4462,6 +4462,18 @@ Sonraki: **Faz 363** — present queue swapchain tick align stretch (tur 30); au
 
 ---
 
+## Faz 363 — swapchain tick align stretch (tur 30) + ship completion stale + Azure (plan)
+
+- [x] `vulkan_present_queue_swapchain_tick_align_stretch_spike` + Tauri command (ADR-404)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-404 verify bundle)
+- [x] `bridge-branch-drift-azure-devops-work-item-label-sync.mjs` (ADR-404 verify bundle)
+
+## Faz 363 tamamlandı (spike)
+
+Sonraki: **Faz 364** — present queue vsync rearm latch stretch (tur 30); audit presign get stale notify; drift GitLab MR label tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

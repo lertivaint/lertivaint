@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_vsync_rearm_latch_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_vsync_rearm_latch_stretch_plan() -> &'static str {
-    "VkQueue vsync rearm latch stretch after present queue swapchain tick align stretch"
+    "VkQueue vsync rearm latch stretch after swapchain tick align stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_vsync_rearm_latch_stretch_outcome(

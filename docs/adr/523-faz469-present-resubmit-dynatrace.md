@@ -20,4 +20,4 @@ node scripts/verify-faz469-present-resubmit-dynatrace.mjs
 
 ## Sonraki
 
-**Faz 470** — compositor yield stretch; checksum manifest stale notify; VictorOps timeline tag sync (tur 93, ROADMAP).
+**Faz 470** tamamlandı — ADR-524.

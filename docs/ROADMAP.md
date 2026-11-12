@@ -1426,6 +1426,18 @@ Sonraki: **Faz 110** — present queue compositor yield stretch; audit checksum 
 
 ---
 
+## Faz 110 — compositor yield stretch + checksum manifest stale + PagerDuty tags (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_stretch_spike` + Tauri command (ADR-151)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-151 verify bundle)
+- [x] `bridge-branch-drift-pagerduty-schedule-tag-sync.mjs` (ADR-151 verify bundle)
+
+## Faz 110 tamamlandı (spike)
+
+Sonraki: **Faz 111** — present queue refresh cadence stretch; audit replicate notify stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

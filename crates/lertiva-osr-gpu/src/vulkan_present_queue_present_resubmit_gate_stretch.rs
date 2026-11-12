@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_present_resubmit_gate_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_present_resubmit_gate_stretch_plan() -> &'static str {
-    "VkQueue present resubmit gate stretch after present queue vsync rearm latch stretch"
+    "VkQueue present resubmit gate stretch after vsync rearm latch stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_present_resubmit_gate_stretch_outcome(

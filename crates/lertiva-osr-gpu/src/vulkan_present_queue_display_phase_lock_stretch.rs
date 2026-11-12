@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_display_phase_lock_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_display_phase_lock_stretch_plan() -> &'static str {
-    "VkQueue display phase lock stretch after present queue submit throttle stretch"
+    "VkQueue display phase lock stretch after submit throttle stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_display_phase_lock_stretch_outcome(

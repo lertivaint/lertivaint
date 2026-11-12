@@ -38,6 +38,10 @@ pub struct DmaBufMemfdExport {
     pub kms_export_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dumb_buffer_ioctl_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dumb_buffer_prime_fd: Option<i32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dumb_buffer_prime_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -91,6 +95,12 @@ pub fn kms_dmabuf_export_enabled() -> bool {
 
 pub fn kms_dumb_buffer_ioctl_enabled() -> bool {
     std::env::var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn kms_dumb_buffer_prime_enabled() -> bool {
+    std::env::var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
@@ -174,6 +184,37 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     #[cfg(not(target_os = "linux"))]
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
+    }
+}
+
+fn attach_dumb_buffer_prime_fd(export: &mut DmaBufMemfdExport) -> io::Result<()> {
+    if !kms_dumb_buffer_prime_enabled() {
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        match linux::export_dumb_buffer_prime_fd(export.width, export.height) {
+            Ok((prime_fd, status)) => {
+                validate_drm_prime_fd(prime_fd)?;
+                export.dumb_buffer_prime_fd = Some(prime_fd);
+                export.dumb_buffer_prime_status = Some(status);
+                if zero_copy_enabled() {
+                    export.drm_prime_fd = Some(prime_fd);
+                    export.fd_source = Some("dumb_buffer_prime_fd_spike".into());
+                    export.import_status = import_status_for_export();
+                    record_dma_buf_ioctl(export, prime_fd);
+                }
+            }
+            Err(err) => {
+                export.dumb_buffer_prime_status = Some(format!("dumb_prime_err:{err}"));
+            }
+        }
+        Ok(())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        export.dumb_buffer_prime_status = Some("dumb_buffer_prime_linux_only".into());
+        Ok(())
     }
 }
 
@@ -324,6 +365,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if kms_dumb_buffer_ioctl_enabled() {
         extras.push_str(":dumb=spike");
     }
+    if kms_dumb_buffer_prime_enabled() {
+        extras.push_str(":dumb_prime=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -389,6 +433,15 @@ mod linux {
     // linux/drm/drm_mode.h: DRM_IOCTL_MODE_CREATE_DUMB / DESTROY_DUMB (amd64).
     const DRM_IOCTL_MODE_CREATE_DUMB: libc::c_ulong = 0xC0_20_64_B2;
     const DRM_IOCTL_MODE_DESTROY_DUMB: libc::c_ulong = 0xC0_10_64_B4;
+    const DRM_IOCTL_PRIME_HANDLE_TO_FD: libc::c_ulong = 0xC0_0C_64_B2;
+    const DRM_PRIME_CLOEXEC: u32 = 0x1;
+
+    #[repr(C)]
+    struct DrmPrimeHandle {
+        handle: u32,
+        flags: u32,
+        fd: i32,
+    }
 
     /// Spike: CREATE_DUMB on render node, destroy handle if allocator accepts.
     pub fn probe_dumb_buffer_ioctl() -> std::io::Result<String> {
@@ -419,6 +472,47 @@ mod linux {
         Ok(format!(
             "dumb_buffer_ioctl_export_spike:pitch={}:size={}",
             create.pitch, create.size
+        ))
+    }
+
+    /// CREATE_DUMB + PRIME_HANDLE_TO_FD — dma-buf fd for wgpu import spike.
+    pub fn export_dumb_buffer_prime_fd(width: u32, height: u32) -> std::io::Result<(i32, String)> {
+        let path = super::drm_device_path();
+        let file = OpenOptions::new().read(true).write(true).open(&path)?;
+        let drm_fd = file.as_raw_fd();
+        let mut create = DrmModeCreateDumb {
+            height,
+            width,
+            bpp: 32,
+            flags: 0,
+            handle: 0,
+            pitch: 0,
+            size: 0,
+        };
+        let ret = unsafe { libc::ioctl(drm_fd, DRM_IOCTL_MODE_CREATE_DUMB, &mut create) };
+        if ret < 0 {
+            return Err(std::io::Error::last_os_error());
+        }
+        let mut prime = DrmPrimeHandle {
+            handle: create.handle,
+            flags: DRM_PRIME_CLOEXEC,
+            fd: -1,
+        };
+        let prime_ret = unsafe { libc::ioctl(drm_fd, DRM_IOCTL_PRIME_HANDLE_TO_FD, &mut prime) };
+        if prime_ret < 0 {
+            let err = std::io::Error::last_os_error();
+            let destroy = DrmModeDestroyDumb {
+                handle: create.handle,
+            };
+            let _ = unsafe { libc::ioctl(drm_fd, DRM_IOCTL_MODE_DESTROY_DUMB, &destroy) };
+            return Err(err);
+        }
+        Ok((
+            prime.fd,
+            format!(
+                "dumb_buffer_prime_fd_export_spike:{width}x{height}:pitch={}",
+                create.pitch
+            ),
         ))
     }
 
@@ -486,6 +580,8 @@ mod linux {
             dma_buf_exporter_status: None,
             kms_export_status: None,
             dumb_buffer_ioctl_status: None,
+            dumb_buffer_prime_fd: None,
+            dumb_buffer_prime_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -495,6 +591,7 @@ mod linux {
         super::annotate_dma_buf_exporter(&mut export);
         super::annotate_kms_dmabuf_export(&mut export);
         super::annotate_dumb_buffer_ioctl(&mut export);
+        super::attach_dumb_buffer_prime_fd(&mut export)?;
         Ok(export)
     }
 
@@ -598,6 +695,31 @@ mod tests {
             libc::close(export.memfd);
         }
         env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn dumb_buffer_prime_fd_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME", "1");
+        env::set_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.dumb_buffer_prime_status.is_some());
+        if let Some(prime) = export.dumb_buffer_prime_fd {
+            validate_drm_prime_fd(prime).expect("valid prime");
+            if export.drm_prime_fd == Some(prime) {
+                // dumb prime became drm_prime_fd under zero_copy.
+            }
+            unsafe {
+                libc::close(prime);
+            }
+        }
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_PRIME");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
     }
 
     #[cfg(target_os = "linux")]

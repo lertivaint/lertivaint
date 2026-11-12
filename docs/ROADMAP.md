@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** PRIME fd from dumb buffer; gerçek wgpu external texture create (spike: ADR-054).
+**Kalan:** CEF-backed dumb buffer; gerçek Vulkan/wgpu import (spike: ADR-055).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -270,7 +270,19 @@ Sonraki: **Faz 13** — dumb buffer ioctl, external texture create, SigV4 Assume
 
 ## Faz 13 tamamlandı (spike)
 
-Sonraki: dumb buffer PRIME fd export, wgpu `create_external_texture`, STS credential refresh.
+Sonraki: **Faz 14** — dumb buffer PRIME, wgpu external create, STS refresh.
+
+---
+
+## Faz 14 — PRIME + refresh (plan)
+
+- [x] Dumb buffer PRIME fd export (ADR-055)
+- [x] wgpu `create_external_texture` spike stage (ADR-055)
+- [x] STS credential TTL refresh cache (ADR-055)
+
+## Faz 14 tamamlandı (spike)
+
+Sonraki: CEF dumb buffer handoff, Vulkan import from dumb prime, presign 403 auto-refresh.
 
 ---
 

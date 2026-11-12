@@ -758,6 +758,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz283-swapchain-tick-azure.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz284-vsync-rearm-gitlab.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

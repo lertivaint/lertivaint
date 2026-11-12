@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_swapchain_tick_align_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_swapchain_tick_align_stretch_plan() -> &'static str {
-    "VkQueue swapchain tick align stretch after present queue frame pacing latch stretch"
+    "VkQueue swapchain tick align stretch after frame pacing latch stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_swapchain_tick_align_stretch_outcome(

@@ -5070,7 +5070,9 @@ Sonraki: **Faz 413** — present queue present resubmit gate stretch (tur 36 kap
 
 ## Faz 413 tamamlandı (spike)
 
-Sonraki: **Faz 457** — display phase lock stretch + event notify stale + Datadog monitor tag sync (tur 80).
+Sonraki: **Faz 458** — frame pacing latch stretch + inventory stale + Sumo Logic event tag sync (tur 81).
+
+**Faz 457** ✓ — display phase lock stretch + event notify stale + Datadog monitor tag sync (`verify-faz457-display-phase-datadog.mjs`, ADR-511).
 
 **Faz 456** ✓ — refresh cadence stretch + replicate notify stale + Opsgenie escalation tag sync (`verify-faz456-refresh-cadence-opsgenie.mjs`, ADR-510).
 

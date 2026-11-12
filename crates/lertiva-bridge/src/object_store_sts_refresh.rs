@@ -98,6 +98,7 @@ mod tests {
 
         static ENV_LOCK: Mutex<()> = Mutex::new(());
         let _g = ENV_LOCK.lock().expect("env lock");
+        *SESSION_CACHE.lock().expect("lock") = None;
         let path =
             std::env::temp_dir().join(format!("lertivaint-refresh-{}.json", std::process::id()));
         fs::write(

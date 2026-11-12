@@ -40,6 +40,8 @@ pub struct GpuTextureStage {
     pub vulkan_real_memory_bind: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub wgpu_validated_prime_import: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_scm_wgpu_e2e_bind: Option<String>,
 }
 
 pub fn wgpu_validated_prime_import_enabled() -> bool {
@@ -304,7 +306,27 @@ fn try_wgpu_external_prime_fd(
                 "wgpu_validated_prime_import_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if wgpu_validated {
+        let e2e_bind = lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_wired(export)
+            && wgpu_validated_prime_import_enabled()
+            && (wgpu_texture_bind_enabled() || wgpu_validated);
+        let e2e_bind_label = e2e_bind.then(|| {
+            if export
+                .cef_scm_wgpu_e2e_status
+                .as_deref()
+                .is_some_and(|s| s.contains("browser_scm"))
+            {
+                "cef_scm_wgpu_e2e_bind_v1".to_string()
+            } else {
+                "cef_scm_wgpu_e2e_bind_v0".to_string()
+            }
+        });
+        let (texture_bound, bind_status, status) = if e2e_bind {
+            (
+                Some(true),
+                Some("cef_scm_wgpu_e2e_bind_spike_ok".into()),
+                "cef_scm_wgpu_e2e_bind_spike".into(),
+            )
+        } else if wgpu_validated {
             (
                 Some(true),
                 Some("wgpu_validated_prime_import_spike_ok".into()),
@@ -390,6 +412,7 @@ fn try_wgpu_external_prime_fd(
             vk_bind_image_memory2: vk_bind2_label,
             vulkan_real_memory_bind: vk_real_label,
             wgpu_validated_prime_import: wgpu_validated_label,
+            cef_scm_wgpu_e2e_bind: e2e_bind_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -420,6 +443,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vkBindImageMemory2_real_call_pending".into()),
             wgpu_validated_prime_import: wgpu_validated_prime_import_enabled()
                 .then(|| "wgpu_validated_prime_import_pending".into()),
+            cef_scm_wgpu_e2e_bind: lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_enabled()
+                .then(|| "cef_scm_wgpu_e2e_bind_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -571,6 +596,7 @@ async fn upload_bgra_async(
         vk_bind_image_memory2: None,
         vulkan_real_memory_bind: None,
         wgpu_validated_prime_import: None,
+        cef_scm_wgpu_e2e_bind: None,
     })
 }
 

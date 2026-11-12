@@ -211,7 +211,14 @@ mod linux {
         let memfd = recv_fd(&mut stream)?;
         if super::cef_scm_dmabuf_validate_enabled() && super::cef_fd_prime_scm_enabled() {
             match crate::osr_dmabuf::validate_drm_prime_fd(memfd) {
-                Ok(()) => record_scm_dmabuf_validate("cef_scm_dmabuf_validate_ok".into()),
+                Ok(()) => {
+                    record_scm_dmabuf_validate("cef_scm_dmabuf_validate_ok".into());
+                    if crate::osr_dmabuf::cef_scm_wgpu_e2e_active() {
+                        crate::osr_dmabuf::record_cef_scm_wgpu_e2e_hop(
+                            "browser_scm_recv_validated",
+                        );
+                    }
+                }
                 Err(e) => record_scm_dmabuf_validate(format!("cef_scm_dmabuf_validate_err:{e}")),
             }
         }

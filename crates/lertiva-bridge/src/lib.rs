@@ -15,6 +15,7 @@ mod object_store_sts_assume;
 mod object_store_sts_live;
 mod object_store_sts_refresh;
 mod object_store_sts_sigv4;
+mod object_store_unified_refresh;
 mod osr_fd_gateway;
 mod protocol;
 mod renderer_env;
@@ -43,5 +44,8 @@ pub use object_store_sts_assume::assume_role_automation_enabled;
 pub use object_store_sts_live::{assume_role_live_enabled, parse_sts_assume_role_xml};
 pub use object_store_sts_refresh::sts_credential_refresh_enabled;
 pub use object_store_sts_sigv4::assume_role_sigv4_enabled;
+pub use object_store_unified_refresh::{
+    last_unified_refresh_status, unified_credential_refresh_enabled,
+};
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

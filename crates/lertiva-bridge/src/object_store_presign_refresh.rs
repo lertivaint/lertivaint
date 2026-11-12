@@ -112,6 +112,10 @@ pub fn presign_retries_remaining_on_start() -> u8 {
 }
 
 pub fn invalidate_presign_credentials() {
+    if crate::object_store_unified_refresh::unified_refresh_active() {
+        crate::object_store_unified_refresh::apply_unified_credential_refresh();
+        return;
+    }
     if crate::object_store_sts_refresh::sts_credential_refresh_enabled() {
         crate::object_store_sts_refresh::clear_sts_session_cache();
     }

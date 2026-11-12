@@ -354,7 +354,19 @@ Sonraki: **Faz 20** — CEF accel live fd loop, wgpu validated prime import, STS
 
 ## Faz 20 tamamlandı (spike)
 
-Sonraki: CEF shim fd → SCM → wgpu bind E2E; presign + STS unified refresh policy.
+Sonraki: **Faz 21** — CEF SCM→wgpu E2E bind, presign+STS unified refresh.
+
+---
+
+## Faz 21 — E2E bind + unified refresh (plan)
+
+- [x] CEF shim fd → SCM → browser validate hops (ADR-062)
+- [x] `cef_scm_wgpu_e2e_bind_spike` GPU stage (ADR-062)
+- [x] Unified presign 403 + STS warm refresh (ADR-062)
+
+## Faz 21 tamamlandı (spike)
+
+Sonraki: Tauri texture view from E2E bind; production renderer profile; SigV4 + E2E metrics.
 
 ---
 

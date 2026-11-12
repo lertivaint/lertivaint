@@ -520,6 +520,11 @@ pub fn close_fd(fd: i32) {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
+pub fn close_fd(fd: i32) {
+    let _ = fd;
+}
+
 pub fn validate_drm_prime_fd(fd: i32) -> io::Result<()> {
     if fd < 0 {
         return Err(io::Error::new(

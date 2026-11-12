@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_submit_throttle_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_submit_throttle_stretch_plan() -> &'static str {
-    "VkQueue submit throttle stretch after present queue refresh cadence stretch"
+    "VkQueue submit throttle stretch after refresh cadence stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_submit_throttle_stretch_outcome(

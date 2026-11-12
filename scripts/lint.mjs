@@ -290,6 +290,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz117-present-resubmit-gate-dynatrace.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz118-compositor-yield-victorops.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz119-refresh-cadence-opsgenie.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz120-submit-throttle-datadog.mjs", { stdio: "inherit" });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

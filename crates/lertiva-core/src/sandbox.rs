@@ -105,4 +105,36 @@ mod tests {
         assert!(sandbox_enforcement_enabled());
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
     }
+
+    #[test]
+    fn b4_linux_matrix_matches_capabilities_doc() {
+        let doc = include_str!("../../../docs/SANDBOX_CAPABILITIES.md");
+        for row in LINUX_CAPABILITY_MATRIX {
+            assert!(
+                doc.contains(&format!("`{}`", row.id)),
+                "SANDBOX_CAPABILITIES.md must document matrix id {}",
+                row.id
+            );
+        }
+        assert_eq!(
+            LINUX_CAPABILITY_MATRIX.len(),
+            6,
+            "matrix row count drift — update doc table"
+        );
+    }
+
+    #[test]
+    fn b4_seccomp_label_documented() {
+        let doc = include_str!("../../../docs/SANDBOX_SECCOMP_LINUX.md");
+        assert!(doc.contains(linux_seccomp_profile_label()));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn b4_linux_uses_capability_matrix_phase() {
+        assert_eq!(
+            platform_sandbox_phase(),
+            PlatformSandboxPhase::LinuxCapabilityMatrix
+        );
+    }
 }

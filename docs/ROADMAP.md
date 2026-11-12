@@ -414,7 +414,19 @@ Sonraki: **Faz 25** — surface swapchain, Grafana, profile smoke.
 
 ## Faz 25 tamamlandı (spike)
 
-Sonraki: Live Tauri wgpu surface; Grafana Cloud; profile matrix in check workflow.
+Sonraki: **Faz 26** — live surface, Grafana Cloud, check profile matrix.
+
+---
+
+## Faz 26 — live surface + Grafana Cloud + check matrix (plan)
+
+- [x] `tauri_wgpu_surface_live_spike` + live surface Tauri command (ADR-067)
+- [x] Grafana Cloud export hint + bundle script (ADR-067)
+- [x] `check.yml` renderer profile matrix + integration smoke (ADR-067)
+
+## Faz 26 tamamlandı (spike)
+
+Sonraki: Real swapchain present to window; Grafana alert rules; profile in deploy.
 
 ---
 

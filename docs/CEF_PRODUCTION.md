@@ -39,7 +39,9 @@ export LERTIVAINT_OSR_DMABUF=1
 
 Child’ta `LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED` ile doğrulanır.
 
-Integration HTTP (production server): `GET /v1/status/renderer-profile` — aktif profile + catalog eşleşmesi. Prometheus scrape: `/v1/metrics/prometheus` (`LERTIVAINT_OSR_E2E_METRICS=1`). Grafana başlangıç panosu: `docs/grafana/osr-e2e-dashboard.json`.
+Integration HTTP (production server): `GET /v1/status/renderer-profile` — aktif profile + catalog eşleşmesi. Prometheus scrape: `/v1/metrics/prometheus` (`LERTIVAINT_OSR_E2E_METRICS=1`). Grafana başlangıç panosu: `docs/grafana/osr-e2e-dashboard.json`. Cloud export spike: `LERTIVAINT_GRAFANA_CLOUD_EXPORT=1` → `GET /v1/status/grafana-cloud` (bkz. `docs/grafana/cloud-export.md`).
+
+Tauri canlı yüzey spike: `LERTIVAINT_TAURI_WGPU_SURFACE_LIVE=1` + `stage_osr_gpu_live_surface_view`.
 
 ## Texture zinciri (desktop)
 

@@ -209,6 +209,15 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_e2e_texture_view skipped", e2eErr);
               }
             }
+            try {
+              r.osr_gpu_live_surface = await invoke("stage_osr_gpu_live_surface_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (liveErr) {
+              if (!String(liveErr).includes("SURFACE_LIVE")) {
+                console.warn("stage_osr_gpu_live_surface_view skipped", liveErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -296,6 +305,14 @@ async function applyNavigateView(view) {
       if (g.tauri_surface_swapchain) {
         extra += t("render-status-tauri-surface", { label: g.tauri_surface_swapchain });
       }
+      if (g.tauri_live_surface) {
+        extra += t("render-status-tauri-live-surface", { label: g.tauri_live_surface });
+      }
+    }
+    if (r.osr_gpu_live_surface?.window_attach_label) {
+      extra += t("render-status-tauri-live-attach", {
+        label: r.osr_gpu_live_surface.window_attach_label,
+      });
     }
     if (r.osr_gpu_e2e_view?.metrics) {
       const m = r.osr_gpu_e2e_view.metrics;

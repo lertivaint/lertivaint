@@ -41,3 +41,43 @@ jobs:
           test -f docs/STRATEGY.md
           test -f branding/logo.svg
           test -d archive
+
+  renderer-profile-matrix:
+    name: renderer-profile (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [osr-e2e, store-sigv4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify production renderer profile preset
+        run: node scripts/verify-production-renderer-profiles.mjs ${{ matrix.profile }}
+
+  integration-profile-smoke:
+    name: integration profile smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install
+        run: npm ci 2>/dev/null || npm install --ignore-scripts
+
+      - name: Profile-aware production server smoke
+        run: node scripts/smoke-integration-production-profiles.mjs

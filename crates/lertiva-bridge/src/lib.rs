@@ -3,6 +3,7 @@
 mod capability;
 mod cef;
 mod data_root;
+mod grafana_cloud;
 mod host;
 mod http_service;
 mod integration;
@@ -24,6 +25,9 @@ mod transport;
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
+pub use grafana_cloud::{
+    grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,
+};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use http_service::service_get;
 pub use integration::{

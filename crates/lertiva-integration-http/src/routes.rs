@@ -17,11 +17,41 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/metrics/osr-e2e" => osr_e2e_metrics_route(),
         "/v1/metrics/prometheus" => osr_e2e_prometheus_route(),
         "/v1/status/renderer-profile" => renderer_profile_status_route(),
+        "/v1/status/grafana-cloud" => grafana_cloud_status_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
+}
+
+fn grafana_cloud_status_route() -> (u16, String) {
+    if !lertiva_bridge::grafana_cloud_export_enabled() {
+        return (
+            503,
+            r#"{"error":"set LERTIVAINT_GRAFANA_CLOUD_EXPORT=1"}"#.into(),
+        );
+    }
+    let hint = lertiva_bridge::grafana_cloud_export_hint();
+    let stack = hint
+        .stack_slug
+        .as_deref()
+        .unwrap_or("")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    let prom = hint
+        .remote_write_url
+        .as_deref()
+        .unwrap_or("")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    (
+        200,
+        format!(
+            r#"{{"dashboard_path":"{}","prometheus_scrape_path":"{}","stack_slug":"{stack}","remote_write_url":"{prom}"}}"#,
+            hint.dashboard_path, hint.prometheus_scrape_path
+        ),
+    )
 }
 
 fn renderer_profile_status_route() -> (u16, String) {
@@ -166,6 +196,17 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("e2e_wired_spike_count"));
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
+    }
+
+    #[test]
+    fn grafana_cloud_status_http() {
+        std::env::set_var("LERTIVAINT_GRAFANA_CLOUD_EXPORT", "1");
+        std::env::set_var("LERTIVAINT_GRAFANA_CLOUD_STACK", "demo-stack");
+        let (code, body) = handle("/v1/status/grafana-cloud", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("osr-e2e-dashboard.json"));
+        std::env::remove_var("LERTIVAINT_GRAFANA_CLOUD_EXPORT");
+        std::env::remove_var("LERTIVAINT_GRAFANA_CLOUD_STACK");
     }
 
     #[test]

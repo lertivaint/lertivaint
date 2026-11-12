@@ -20,4 +20,4 @@ node scripts/verify-faz441-display-phase-datadog.mjs
 
 ## Sonraki
 
-**Faz 442** — frame pacing latch stretch; inventory stale notify; Sumo Logic event tag sync (tur 65, ROADMAP).
+**Faz 442** tamamlandı — ADR-496.

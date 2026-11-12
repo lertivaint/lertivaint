@@ -1,10 +1,8 @@
 //! SCM_RIGHTS + memfd transfer for OSR LVOS payloads (Linux).
 
-use std::io::{self, Read, Write};
-use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
-use std::os::unix::net::UnixStream;
+#![cfg_attr(not(target_os = "linux"), allow(dead_code))]
 
-use crate::osr_shm;
+use std::io;
 
 /// `LERTIVAINT_OSR_FD_MEMFD=0` disables memfd and uses length-prefixed stream (ADR-016 phase-1).
 pub fn memfd_enabled() -> bool {
@@ -52,8 +50,12 @@ pub fn raw_bgra_fd_enabled() -> bool {
 #[cfg(target_os = "linux")]
 mod linux {
     use super::*;
-    use std::os::unix::net::UnixListener;
+    use std::io::{Read, Write};
+    use std::os::unix::io::{AsRawFd, FromRawFd, IntoRawFd, RawFd};
+    use std::os::unix::net::{UnixListener, UnixStream};
     use std::slice;
+
+    use crate::osr_shm;
 
     fn memfd_create(name: &str) -> io::Result<RawFd> {
         let cname = std::ffi::CString::new(name)
@@ -274,7 +276,7 @@ pub fn send_frame_memfd(_tab_id: u32, _width: u32, _height: u32, _bgra: &[u8]) -
 
 #[cfg(not(target_os = "linux"))]
 pub fn accept_materialize_memfd(
-    _listener: &std::os::unix::net::UnixListener,
+    _listener: &crate::osr_fd::OsrFdListener,
 ) -> io::Result<(u32, String)> {
     Err(io::Error::new(
         io::ErrorKind::Unsupported,

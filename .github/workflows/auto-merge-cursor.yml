@@ -7,6 +7,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
@@ -24,6 +25,39 @@ jobs:
       (github.event_name == 'check_suite' && github.event.check_suite.conclusion == 'success')
     steps:
       - uses: actions/checkout@v4
+
+      - name: Detect Actions billing block
+        id: billing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          REF="${{ github.head_ref }}"
+          if [ -z "$REF" ]; then
+            REF=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+          fi
+          BLOCKED="false"
+          if [ -n "$REF" ]; then
+            set +e
+            LOG=$(gh run list --repo "$GH_REPO" --branch "$REF" --limit 3 --json databaseId \
+              -q '.[].databaseId' 2>/dev/null | head -1)
+            set -e
+            if [ -n "$LOG" ]; then
+              VIEW=$(gh run view "$LOG" --repo "$GH_REPO" 2>&1 || true)
+              if echo "$VIEW" | grep -qiE 'spending limit|payments have failed'; then
+                BLOCKED="true"
+              fi
+            fi
+          fi
+          echo "blocked=$BLOCKED" >> "$GITHUB_OUTPUT"
+          if [ "$BLOCKED" = "true" ]; then
+            echo "::warning::GitHub Actions faturalandırma engeli — CI job'ları başlamıyor. Billing düzeltilene kadar auto-merge bekler."
+          fi
+
+      - name: Billing defer (not a failure)
+        if: steps.billing.outputs.blocked == 'true'
+        run: echo "Actions billing blocked — merge/deploy requires account billing fix (see MERGE_DEPLOY_GATE.md)"
 
       - name: Resolve PR number
         id: pr

@@ -1,5 +1,7 @@
 //! DMA-BUF / GPU texture handle spike — memfd PRIME staging on Linux.
 
+#![cfg_attr(not(target_os = "linux"), allow(dead_code))]
+
 use std::io;
 
 /// DRM fourcc `ABGR8888` (little-endian), matches BGRA byte order in LVOS.

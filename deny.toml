@@ -2,6 +2,7 @@
 version = 2
 ignore = [
   { id = "RUSTSEC-2024-0370", reason = "transitive via Tauri/GTK; tracked for desktop upgrade" },
+  { id = "RUSTSEC-2024-0436", reason = "paste via wgpu/metal; no upstream replacement in lockfile yet" },
 ]
 
 [licenses]

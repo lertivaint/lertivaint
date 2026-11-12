@@ -1250,6 +1250,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz440-refresh-cadence-opsgenie.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz441-display-phase-datadog.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

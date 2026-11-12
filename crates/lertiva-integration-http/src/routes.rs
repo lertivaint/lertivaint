@@ -147,6 +147,15 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
             grafana_audit_inventory_stale_notify_route()
         }
         "/v1/status/branch-drift-datadog-monitor-mute" => branch_drift_datadog_monitor_mute_route(),
+        "/v1/status/vulkan-present-hdr-static-metadata-block" => {
+            vulkan_present_hdr_static_metadata_block_route()
+        }
+        "/v1/status/grafana-audit-legal-hold-pending-notify" => {
+            grafana_audit_legal_hold_pending_notify_route()
+        }
+        "/v1/status/branch-drift-newrelic-deployment-marker" => {
+            branch_drift_newrelic_deployment_marker_route()
+        }
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1716,6 +1725,54 @@ fn branch_drift_datadog_monitor_mute_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_hdr_static_metadata_block_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_HDR_STATIC_METADATA_BLOCK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_HDR_STATIC_METADATA_BLOCK","tauri_command":"stage_osr_gpu_vk_present_hdr_static_metadata_block_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_legal_hold_pending_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_legal_hold_pending_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_legal_hold_pending_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_newrelic_deployment_marker_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_newrelic_deployment_marker_status();
+    let enabled = lertiva_bridge::branch_drift_newrelic_deployment_marker_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -2721,6 +2778,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-datadog-monitor-mute", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-datadog-monitor-mute.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_hdr_static_metadata_block_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_HDR_STATIC_METADATA_BLOCK", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-hdr-static-metadata-block", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_HDR_STATIC_METADATA_BLOCK");
+    }
+
+    #[test]
+    fn grafana_audit_legal_hold_pending_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-legal-hold-pending-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-legal-hold-pending.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_newrelic_deployment_marker_http() {
+        let (code, body) = handle("/v1/status/branch-drift-newrelic-deployment-marker", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-newrelic-deployment-marker.mjs"));
     }
 
     #[test]

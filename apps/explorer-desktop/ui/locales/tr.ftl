@@ -194,5 +194,7 @@ render-status-vk-present-queue-reinit-stretch = · reinit stretch { $label }
 render-status-vk-present-queue-reinit-stretch-outcome = · reinit stretch { $label }
 render-status-vk-present-queue-device-relink-stretch = · device relink stretch { $label }
 render-status-vk-present-queue-device-relink-stretch-outcome = · device relink stretch { $label }
+render-status-vk-present-queue-warm-resume-stretch = · warm resume stretch { $label }
+render-status-vk-present-queue-warm-resume-stretch-outcome = · warm resume stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

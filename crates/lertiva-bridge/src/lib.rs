@@ -33,6 +33,7 @@ mod branch_drift_splunk_saved_search_tag_sync;
 mod branch_drift_statuspage;
 mod branch_drift_statuspage_component;
 mod branch_drift_sumo;
+mod branch_drift_sumo_logic_event_tag_sync;
 mod branch_drift_victorops;
 mod branch_drift_victorops_timeline;
 mod branch_drift_xmatters;
@@ -51,6 +52,7 @@ mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_audit_access_log;
+mod grafana_audit_access_log_gap_stale_notify;
 mod grafana_audit_bucket_policy;
 mod grafana_audit_checksum;
 mod grafana_audit_checksum_manifest_notify;
@@ -242,6 +244,10 @@ pub use branch_drift_statuspage_component::{
 pub use branch_drift_sumo::{
     branch_drift_sumo_logic_enabled, branch_drift_sumo_logic_status, BranchDriftSumoLogicStatus,
 };
+pub use branch_drift_sumo_logic_event_tag_sync::{
+    branch_drift_sumo_logic_event_tag_sync_enabled, branch_drift_sumo_logic_event_tag_sync_status,
+    BranchDriftSumoLogicEventTagSyncStatus,
+};
 pub use branch_drift_victorops::{
     branch_drift_victorops_route_enabled, branch_drift_victorops_status, BranchDriftVictoropsStatus,
 };
@@ -297,6 +303,10 @@ pub use grafana_apply_gate::{
 pub use grafana_audit_access_log::{
     grafana_audit_access_log_ship_enabled, grafana_audit_access_log_ship_status,
     GrafanaAuditAccessLogShipStatus,
+};
+pub use grafana_audit_access_log_gap_stale_notify::{
+    grafana_audit_access_log_gap_stale_notify_enabled,
+    grafana_audit_access_log_gap_stale_notify_status, GrafanaAuditAccessLogGapStaleNotifyStatus,
 };
 pub use grafana_audit_bucket_policy::{
     grafana_audit_bucket_policy_lock_enabled, grafana_audit_bucket_policy_lock_status,

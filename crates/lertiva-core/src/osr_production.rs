@@ -93,4 +93,20 @@ mod tests {
     fn cpu_fallback_doc_non_empty() {
         assert!(!CPU_FALLBACK_DOC.is_empty());
     }
+
+    #[test]
+    fn b5_hardware_matrix_documents_profiles() {
+        let doc = include_str!("../../../docs/OSR_HARDWARE_MATRIX.md");
+        for needle in ["R1", "R2", "e2e_wired", "LERTIVAINT_OSR_E2E_REQUIRE_GPU"] {
+            assert!(doc.contains(needle), "OSR_HARDWARE_MATRIX missing {needle}");
+        }
+    }
+
+    #[test]
+    fn b5_osr_frame_budget_constant() {
+        use crate::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS;
+        assert_eq!(OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS, 33);
+        let perf = include_str!("../../../docs/PERFORMANCE_BUDGET.md");
+        assert!(perf.contains("OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS"));
+    }
 }

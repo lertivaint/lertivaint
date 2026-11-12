@@ -118,11 +118,11 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B5 — OSR → GPU (ürün)
 
-- [ ] CI’da `e2e_wired` profil job (GPU yoksa skip documented, GPU runner’da zorunlu)
-- [ ] Perf budget: frame latency üst sınır `check-perf-budget.mjs` genişletme
-- [ ] dma-buf/VK: bir referans donanım listesi `docs/OSR_HARDWARE_MATRIX.md`
+- [x] CI job `osr-e2e-wired` + `run-osr-e2e-wired-smoke.sh` (GPU skip documented)
+- [x] `OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS` + `check-perf-budget.mjs`
+- [x] `docs/OSR_HARDWARE_MATRIX.md` R1/R2 verified
 
-**Kapanış:** E5 verify + donanım matris dokümanı güncel.
+**Kapanış:** `verify-b5-osr-product.mjs` + E5 verify.
 
 ---
 

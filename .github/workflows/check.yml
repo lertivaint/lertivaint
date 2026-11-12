@@ -111,3 +111,17 @@ jobs:
 
       - name: B3 CEF production smoke
         run: bash scripts/run-cef-production-smoke.sh
+
+  osr-e2e-wired:
+    name: osr e2e wired (B5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B5 e2e_wired smoke (GPU skip documented)
+        run: bash scripts/run-osr-e2e-wired-smoke.sh

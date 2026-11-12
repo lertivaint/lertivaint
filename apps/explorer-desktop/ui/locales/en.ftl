@@ -36,5 +36,7 @@ render-status-tauri-live-surface = · Live surface { $label }
 render-status-tauri-live-attach = · Window attach { $label }
 render-status-tauri-window-present = · Window present { $label }
 render-status-tauri-win-swapchain = · Win swapchain { $label }
+render-status-tauri-hw-present = · HW present { $label }
+render-status-tauri-hw-hook = · HW hook { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

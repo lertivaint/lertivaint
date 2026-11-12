@@ -227,6 +227,15 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_window_present_view skipped", winErr);
               }
             }
+            try {
+              r.osr_gpu_hw_present = await invoke("stage_osr_gpu_hw_present_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (hwErr) {
+              if (!String(hwErr).includes("HW_PRESENT")) {
+                console.warn("stage_osr_gpu_hw_present_view skipped", hwErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -320,6 +329,14 @@ async function applyNavigateView(view) {
       if (g.tauri_window_present) {
         extra += t("render-status-tauri-window-present", { label: g.tauri_window_present });
       }
+      if (g.tauri_hw_present) {
+        extra += t("render-status-tauri-hw-present", { label: g.tauri_hw_present });
+      }
+    }
+    if (r.osr_gpu_hw_present?.hw_present_hook) {
+      extra += t("render-status-tauri-hw-hook", {
+        label: r.osr_gpu_hw_present.hw_present_hook,
+      });
     }
     if (r.osr_gpu_window_present?.swapchain_present_label) {
       extra += t("render-status-tauri-win-swapchain", {

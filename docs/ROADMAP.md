@@ -438,7 +438,19 @@ Sonraki: **Faz 27** — window present, Grafana alerts, deploy profile.
 
 ## Faz 27 tamamlandı (spike)
 
-Sonraki: Hardware Tauri present hook; alert channels; per-env deploy secrets.
+Sonraki: **Faz 28** — HW present, alert channels, deploy env secrets.
+
+---
+
+## Faz 28 — HW present + alert channels + deploy secrets (plan)
+
+- [x] `tauri_wgpu_hw_present_spike` + Tauri command (ADR-069)
+- [x] Grafana alert channels status + notify labels (ADR-069)
+- [x] Deploy env + `DEPLOY_RENDERER_PROFILE` secret mapping (ADR-069)
+
+## Faz 28 tamamlandı (spike)
+
+Sonraki: Vulkan present queue; Grafana contact API; GitHub Environment matrix.
 
 ---
 

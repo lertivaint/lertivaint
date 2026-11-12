@@ -4,6 +4,7 @@ mod capability;
 mod cef;
 mod data_root;
 mod deploy_profile;
+mod grafana_alerts;
 mod grafana_cloud;
 mod host;
 mod http_service;
@@ -28,6 +29,10 @@ pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{
     deploy_renderer_profile_from_env, deploy_renderer_profile_status, DeployRendererProfileStatus,
+};
+pub use grafana_alerts::{
+    grafana_alert_channels, grafana_alert_channels_enabled, grafana_alert_channels_status,
+    GrafanaAlertChannelsStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

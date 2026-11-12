@@ -45,7 +45,9 @@ Tauri canlı yüzey spike: `LERTIVAINT_TAURI_WGPU_SURFACE_LIVE=1` + `stage_osr_g
 
 Pencere swapchain present: `LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT=1` + `stage_osr_gpu_window_present_view`.
 
-Deploy profile: `LERTIVAINT_DEPLOY_RENDERER_PROFILE` — production deploy artifact (`deploy-renderer-profile.env`) ve `GET /v1/status/deploy-profile`.
+Deploy profile: `LERTIVAINT_DEPLOY_RENDERER_PROFILE` — production deploy artifact (`deploy-renderer-profile.env`) ve `GET /v1/status/deploy-profile`. Ortam eşlemesi: `LERTIVAINT_DEPLOY_ENV` + `docs/deploy/profile-by-env.json`; GitHub secret `DEPLOY_RENDERER_PROFILE`.
+
+Donanım present hook: `LERTIVAINT_TAURI_WGPU_HW_PRESENT=1` + `stage_osr_gpu_hw_present_view`.
 
 ## Texture zinciri (desktop)
 

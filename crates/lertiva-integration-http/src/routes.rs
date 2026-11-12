@@ -19,6 +19,7 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/renderer-profile" => renderer_profile_status_route(),
         "/v1/status/grafana-cloud" => grafana_cloud_status_route(),
         "/v1/status/deploy-profile" => deploy_profile_status_route(),
+        "/v1/status/grafana-alerts" => grafana_alert_channels_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -26,12 +27,41 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
     }
 }
 
-fn deploy_profile_status_route() -> (u16, String) {
-    let st = lertiva_bridge::deploy_renderer_profile_status();
+fn grafana_alert_channels_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_alert_channels_status();
+    if !st.enabled {
+        return (
+            503,
+            r#"{"error":"set LERTIVAINT_GRAFANA_ALERT_CHANNELS=1"}"#.into(),
+        );
+    }
+    let channels = st
+        .channels
+        .iter()
+        .map(|c| format!(r#""{}""#, c.replace('\\', "\\\\").replace('"', "\\\"")))
+        .collect::<Vec<_>>()
+        .join(",");
     (
         200,
         format!(
-            r#"{{"profile":"{}","catalog_match":{},"source":"{}"}}"#,
+            r#"{{"enabled":true,"channels":[{channels}],"rules_path":"{}"}}"#,
+            st.rules_path
+        ),
+    )
+}
+
+fn deploy_profile_status_route() -> (u16, String) {
+    let st = lertiva_bridge::deploy_renderer_profile_status();
+    let env = st
+        .deploy_env
+        .as_deref()
+        .unwrap_or("")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    (
+        200,
+        format!(
+            r#"{{"profile":"{}","catalog_match":{},"source":"{}","deploy_env":"{env}"}}"#,
             st.profile.replace('\\', "\\\\").replace('"', "\\\""),
             st.catalog_match,
             st.source
@@ -210,6 +240,20 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("e2e_wired_spike_count"));
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
+    }
+
+    #[test]
+    fn grafana_alert_channels_http() {
+        std::env::set_var("LERTIVAINT_GRAFANA_ALERT_CHANNELS", "1");
+        std::env::set_var(
+            "LERTIVAINT_GRAFANA_ALERT_CHANNEL",
+            "slack-explorer,email-oncall",
+        );
+        let (code, body) = handle("/v1/status/grafana-alerts", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("slack-explorer"));
+        std::env::remove_var("LERTIVAINT_GRAFANA_ALERT_CHANNELS");
+        std::env::remove_var("LERTIVAINT_GRAFANA_ALERT_CHANNEL");
     }
 
     #[test]

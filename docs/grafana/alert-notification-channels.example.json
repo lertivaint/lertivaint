@@ -1,0 +1,18 @@
+{
+  "contact_points": [
+    {
+      "name": "slack-explorer",
+      "type": "slack",
+      "settings": { "recipient": "#lertivaint-explorer-alerts" }
+    },
+    {
+      "name": "email-oncall",
+      "type": "email",
+      "settings": { "addresses": "oncall@example.com" }
+    }
+  ],
+  "route_matchers": {
+    "team=explorer": ["slack-explorer"],
+    "team=object-store": ["email-oncall"]
+  }
+}

@@ -48,7 +48,8 @@ jobs:
 
       - name: Build release artifact
         env:
-          LERTIVAINT_DEPLOY_RENDERER_PROFILE: ${{ github.event.inputs.renderer_profile || 'osr-e2e' }}
+          LERTIVAINT_DEPLOY_ENV: production
+          LERTIVAINT_DEPLOY_RENDERER_PROFILE: ${{ secrets.DEPLOY_RENDERER_PROFILE || github.event.inputs.renderer_profile || 'osr-e2e' }}
         run: |
           npm ci 2>/dev/null || npm install --ignore-scripts
           npm run build

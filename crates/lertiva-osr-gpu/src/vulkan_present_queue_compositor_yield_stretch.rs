@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_compositor_yield_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_compositor_yield_stretch_plan() -> &'static str {
-    "VkQueue compositor yield stretch after present resubmit stretch or present resubmit gate stretch"
+    "VkQueue compositor yield stretch after present resubmit gate stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_compositor_yield_stretch_outcome(

@@ -148,5 +148,7 @@ render-status-vk-present-queue-reinit-handshake = · kuyruk reinit el sıkışma
 render-status-vk-present-queue-reinit-handshake-outcome = · reinit el sıkışması { $label }
 render-status-vk-present-queue-warm-resume-signal = · kuyruk warm resume { $label }
 render-status-vk-present-queue-warm-resume-signal-outcome = · warm resume { $label }
+render-status-vk-present-queue-device-relink-fence = · kuyruk device relink fence { $label }
+render-status-vk-present-queue-device-relink-fence-outcome = · device relink fence { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

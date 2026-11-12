@@ -1114,6 +1114,18 @@ Sonraki: **Faz 84** — present queue device relink fence; audit ship completion
 
 ---
 
+## Faz 84 — device relink fence + ship completion stale + Dynatrace tags (plan)
+
+- [x] `vulkan_present_queue_device_relink_fence_spike` + Tauri command (ADR-125)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-125 verify bundle)
+- [x] `bridge-branch-drift-dynatrace-event-tag-sync.mjs` (ADR-125)
+
+## Faz 84 tamamlandı (spike)
+
+Sonraki: **Faz 85** — present queue submit relink handshake; audit replication lag stale notify; drift Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -77,13 +77,11 @@
 
 ---
 
-## E9 — Web uyumluluk (5% → 100%, CEF üzerinden)
+## E9 tamamlandı
 
-- [ ] Smoke: N≥20 internal URL / public fixture listesi
-- [ ] Web-platform veya WPT alt küme CI (opsiyonel ağır job)
-- [ ] Kırılma = release blocker tanımı
+**Doğrulama:** `node scripts/verify-e9-web-compat.mjs`
 
-**Bağımlılık:** E3.
+Sonraki: **E10** — uzantılar, ardından **E11** DevTools.
 
 ---
 

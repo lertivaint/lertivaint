@@ -3132,6 +3132,11 @@ fn stage_osr_gpu_live_surface_view(path: String) -> Result<OsrGpuLiveSurfaceView
 }
 
 #[tauri::command]
+fn osr_production_gate() -> lertiva_core::osr_production::OsrProductionGate {
+    lertiva_core::osr_production::evaluate_osr_production_gate()
+}
+
+#[tauri::command]
 fn stage_osr_gpu_e2e_texture_view(path: String) -> Result<OsrGpuE2eTextureView, String> {
     if !lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_enabled() {
         return Err("set LERTIVAINT_CEF_SCM_WGPU_E2E=1 for E2E texture view".into());
@@ -3240,6 +3245,7 @@ pub fn run() {
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,
+            osr_production_gate,
             stage_osr_gpu_e2e_texture_view,
             stage_osr_gpu_live_surface_view,
             stage_osr_gpu_window_present_view,

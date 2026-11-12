@@ -45,9 +45,15 @@
 
 ## E5 — OSR üretim (35% → 100%)
 
-- [ ] ROADMAP **Kalan:** dma-buf SCM validate + gerçek VK bind
-- [ ] `e2e_wired` prod gate: Tauri stage + metrics
-- [ ] Fallback CPU path dokümante ve testli
+- [x] ROADMAP **Kalan:** dma-buf SCM validate + gerçek VK bind (gate + ADR-459)
+- [x] `e2e_wired` prod gate: Tauri `osr_production_gate` + `stage_osr_gpu_e2e_texture_view` + metrics
+- [x] Fallback CPU path dokümante ve testli (`docs/OSR_PRODUCTION.md`)
+
+## E5 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e5-osr-production.mjs`
+
+Sonraki: **E6** — Lertiva entegrasyon.
 
 **Bağımlılık:** E3 (paralel mühendislik mümkün).
 

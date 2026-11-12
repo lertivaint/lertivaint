@@ -38,3 +38,21 @@ jobs:
         run: |
           cargo build -p explorer-renderer
           cargo test --workspace --exclude explorer-desktop
+
+  profile-verify:
+    name: production-profile (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [osr-e2e, store-sigv4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify renderer profile preset
+        run: node scripts/verify-production-renderer-profiles.mjs ${{ matrix.profile }}

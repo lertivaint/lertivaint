@@ -44,6 +44,19 @@ pub fn record_e2e_wired_spike(label: &str) {
     }
 }
 
+pub fn prometheus_text() -> String {
+    let snap = snapshot();
+    format!(
+        "# HELP lertivaint_osr_e2e_sigv4_presign_total SigV4 presign with E2E env\n\
+# TYPE lertivaint_osr_e2e_sigv4_presign_total counter\n\
+lertivaint_osr_e2e_sigv4_presign_total {}\n\
+# HELP lertivaint_osr_e2e_wired_spike_total E2E wired GPU exports\n\
+# TYPE lertivaint_osr_e2e_wired_spike_total counter\n\
+lertivaint_osr_e2e_wired_spike_total {}\n",
+        snap.sigv4_presign_e2e_count, snap.e2e_wired_spike_count
+    )
+}
+
 pub fn snapshot() -> OsrE2eMetricsSnapshot {
     OsrE2eMetricsSnapshot {
         sigv4_presign_e2e_count: SIGV4_PRESIGN_E2E.load(Ordering::Relaxed),
@@ -72,5 +85,15 @@ mod tests {
         assert!(snap.last_e2e_label.is_some());
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
         std::env::remove_var("LERTIVAINT_CEF_SCM_WGPU_E2E");
+    }
+
+    #[test]
+    fn prometheus_text_format() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_OSR_E2E_METRICS", "1");
+        record_sigv4_presign_e2e("k");
+        let text = prometheus_text();
+        assert!(text.contains("# TYPE lertivaint_osr_e2e_sigv4_presign_total counter"));
+        std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
     }
 }

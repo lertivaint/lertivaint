@@ -390,7 +390,19 @@ Sonraki: **Faz 23** — Tauri wgpu external, profile matrix, HTTP metrics.
 
 ## Faz 23 tamamlandı (spike)
 
-Sonraki: Wgpu swapchain in Tauri window; multi-profile CI matrix; Prometheus adapter.
+Sonraki: **Faz 24** — swapchain present, profile CI matrix, Prometheus.
+
+---
+
+## Faz 24 — swapchain + CI profiles + Prometheus (plan)
+
+- [x] `tauri_wgpu_swapchain_present_spike` (ADR-065)
+- [x] `rust-matrix` production profile verify job (ADR-065)
+- [x] `GET /v1/metrics/prometheus` (ADR-065)
+
+## Faz 24 tamamlandı (spike)
+
+Sonraki: Real Tauri wgpu surface; Grafana dashboard; profile-aware integration smoke.
 
 ---
 

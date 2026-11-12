@@ -136,9 +136,13 @@ pub fn sleep_presign_backoff(retry_index: u8) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn retry_on_403_when_refresh_enabled() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_SIGV4", "1");
         assert!(should_retry_after_status(403, 2));
@@ -150,6 +154,7 @@ mod tests {
 
     #[test]
     fn max_attempts_clamped() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX", "99");
         assert_eq!(presign_refresh_max_attempts(), 8);
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH", "1");
@@ -163,6 +168,9 @@ mod tests {
 
     #[test]
     fn exponential_backoff_doubles() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MAX_MS");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "50");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL", "1");
         assert_eq!(presign_backoff_ms_for_retry(0), 50);
@@ -174,6 +182,7 @@ mod tests {
 
     #[test]
     fn jitter_adds_to_backoff() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "100");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS", "20");
@@ -186,6 +195,7 @@ mod tests {
 
     #[test]
     fn backoff_respects_max_cap() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "50");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MAX_MS", "120");
@@ -197,6 +207,7 @@ mod tests {
 
     #[test]
     fn random_jitter_within_cap() {
+        let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_JITTER", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_MS", "10");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_JITTER_RANDOM", "1");

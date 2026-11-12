@@ -190,6 +190,40 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentCompositorLayerSubmitView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    compositor_layer_submit_plan: String,
+    compositor_layer_submit_outcome: Option<String>,
+    vk_present_compositor_layer_submit: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_compositor_layer_submit_view(
+    path: String,
+) -> Result<OsrGpuVkPresentCompositorLayerSubmitView, String> {
+    if !lertiva_osr_gpu::vulkan_present_compositor_layer_submit_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_COMPOSITOR_LAYER_SUBMIT=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let compositor_layer_submit_outcome =
+        lertiva_osr_gpu::vulkan_present_compositor_layer_submit_label(&stage);
+    Ok(OsrGpuVkPresentCompositorLayerSubmitView {
+        vk_present_compositor_layer_submit: stage.vk_present_compositor_layer_submit.clone(),
+        compositor_layer_submit_plan: lertiva_osr_gpu::vulkan_present_compositor_layer_submit_plan(
+        )
+        .into(),
+        compositor_layer_submit_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentSharedImageHandoffView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     shared_image_handoff_plan: String,
@@ -1713,7 +1747,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_wait_idle_barrier_view,
             stage_osr_gpu_vk_present_fence_recycle_batch_view,
             stage_osr_gpu_vk_present_semaphore_pool_warmup_view,
-            stage_osr_gpu_vk_present_shared_image_handoff_view
+            stage_osr_gpu_vk_present_shared_image_handoff_view,
+            stage_osr_gpu_vk_present_compositor_layer_submit_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

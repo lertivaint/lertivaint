@@ -122,5 +122,7 @@ render-status-vk-present-semaphore-pool-warmup = · semaphore warmup { $label }
 render-status-vk-present-semaphore-pool-warmup-outcome = · vkSemaphore pool { $label }
 render-status-vk-present-shared-image-handoff = · shared handoff { $label }
 render-status-vk-present-shared-image-handoff-outcome = · KHR shared handoff { $label }
+render-status-vk-present-compositor-layer-submit = · compositor submit { $label }
+render-status-vk-present-compositor-layer-submit-outcome = · overlay submit { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

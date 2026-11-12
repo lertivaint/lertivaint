@@ -693,6 +693,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_compositor_layer_submit = await invoke(
+                "stage_osr_gpu_vk_present_compositor_layer_submit_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (submitErr) {
+              if (!String(submitErr).includes("COMPOSITOR_LAYER_SUBMIT")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_compositor_layer_submit_view skipped",
+                  submitErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -967,6 +980,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_shared_image_handoff,
         });
       }
+      if (g.vk_present_compositor_layer_submit) {
+        extra += t("render-status-vk-present-compositor-layer-submit", {
+          label: g.vk_present_compositor_layer_submit,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_compositor_layer_submit?.compositor_layer_submit_outcome) {
+      extra += t("render-status-vk-present-compositor-layer-submit-outcome", {
+        label: r.osr_gpu_vk_present_compositor_layer_submit.compositor_layer_submit_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_shared_image_handoff?.shared_image_handoff_outcome) {
       extra += t("render-status-vk-present-shared-image-handoff-outcome", {

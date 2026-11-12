@@ -12,6 +12,7 @@ mod branch_drift_slack;
 mod branch_drift_splunk;
 mod branch_drift_statuspage;
 mod branch_drift_sumo;
+mod branch_drift_victorops;
 mod branch_drift_zenduty;
 mod branch_protection_drift;
 mod branch_protection_link;
@@ -28,6 +29,7 @@ mod grafana_audit_bucket_policy;
 mod grafana_audit_encryption;
 mod grafana_audit_glacier;
 mod grafana_audit_inventory;
+mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
@@ -108,6 +110,9 @@ pub use branch_drift_statuspage::{
 pub use branch_drift_sumo::{
     branch_drift_sumo_logic_enabled, branch_drift_sumo_logic_status, BranchDriftSumoLogicStatus,
 };
+pub use branch_drift_victorops::{
+    branch_drift_victorops_route_enabled, branch_drift_victorops_status, BranchDriftVictoropsStatus,
+};
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
@@ -157,6 +162,10 @@ pub use grafana_audit_glacier::{
 pub use grafana_audit_inventory::{
     grafana_audit_inventory_manifest_enabled, grafana_audit_inventory_manifest_status,
     GrafanaAuditInventoryManifestStatus,
+};
+pub use grafana_audit_inventory_verify::{
+    grafana_audit_inventory_verify_enabled, grafana_audit_inventory_verify_status,
+    GrafanaAuditInventoryVerifyStatus,
 };
 pub use grafana_audit_legal_hold::{
     grafana_audit_legal_hold_enabled, grafana_audit_legal_hold_status, GrafanaAuditLegalHoldStatus,

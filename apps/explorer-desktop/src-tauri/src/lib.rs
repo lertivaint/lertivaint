@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentDisplayMappingLutView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    display_lut_plan: String,
+    display_lut_outcome: Option<String>,
+    vk_present_display_mapping_lut: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_display_mapping_lut_view(
+    path: String,
+) -> Result<OsrGpuVkPresentDisplayMappingLutView, String> {
+    if !lertiva_osr_gpu::vulkan_present_display_mapping_lut_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_DISPLAY_MAPPING_LUT=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let display_lut_outcome = lertiva_osr_gpu::vulkan_present_display_mapping_lut_label(&stage);
+    Ok(OsrGpuVkPresentDisplayMappingLutView {
+        vk_present_display_mapping_lut: stage.vk_present_display_mapping_lut.clone(),
+        display_lut_plan: lertiva_osr_gpu::vulkan_present_display_mapping_lut_plan().into(),
+        display_lut_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentSdrFallbackCurveView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     sdr_fallback_plan: String,
@@ -1387,7 +1418,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_contrast_reserve_view,
             stage_osr_gpu_vk_present_perceptual_quantizer_view,
             stage_osr_gpu_vk_present_hlg_ootf_view,
-            stage_osr_gpu_vk_present_sdr_fallback_curve_view
+            stage_osr_gpu_vk_present_sdr_fallback_curve_view,
+            stage_osr_gpu_vk_present_display_mapping_lut_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

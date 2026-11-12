@@ -1,0 +1,5 @@
+{
+  "entity_id": "branch-protection",
+  "message": "Branch protection drift detected",
+  "message_type": "CRITICAL"
+}

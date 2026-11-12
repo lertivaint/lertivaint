@@ -834,7 +834,19 @@ Sonraki: **Faz 60** — SDR fallback, WORM lock notify, Statuspage component.
 
 ## Faz 60 tamamlandı (spike)
 
-Sonraki: Present display mapping LUT; audit checksum manifest notify; drift VictorOps timeline.
+Sonraki: **Faz 61** — display mapping LUT, checksum manifest notify, VictorOps timeline.
+
+---
+
+## Faz 61 — display LUT + checksum + VictorOps (plan)
+
+- [x] `vulkan_present_display_mapping_lut_spike` + Tauri command (ADR-102)
+- [x] `notify-grafana-audit-checksum-manifest.mjs` (ADR-102)
+- [x] `bridge-branch-drift-victorops-timeline.mjs` (ADR-102)
+
+## Faz 61 tamamlandı (spike)
+
+Sonraki: Present metadata embed tag; audit presign GET expiry notify; drift xMatters bridge note.
 
 ---
 

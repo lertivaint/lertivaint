@@ -3,7 +3,8 @@
 use serde::Deserialize;
 use serde::Serialize;
 
-pub const FIXTURE_MIN_COUNT: usize = 20;
+/// Program E9 floor; B9 product target (see `verify-b9-web-compat-product.mjs`).
+pub const FIXTURE_MIN_COUNT: usize = 50;
 
 const FIXTURES_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -15,8 +16,9 @@ const FIXTURES_JSON: &str = include_str!(concat!(
 struct WebCompatFixture {
     id: String,
     url: String,
-    #[allow(dead_code)]
     tier: String,
+    #[serde(default)]
+    category: String,
     #[serde(default)]
     #[allow(dead_code)]
     notes: String,
@@ -61,6 +63,18 @@ pub fn load_fixture_count() -> Result<usize, WebCompatValidationError> {
 pub fn validate_fixtures() -> Result<usize, WebCompatValidationError> {
     let list: Vec<WebCompatFixture> = serde_json::from_str(FIXTURES_JSON)?;
     for f in &list {
+        if f.category.trim().is_empty() {
+            return Err(WebCompatValidationError::UnsupportedUrl {
+                id: f.id.clone(),
+                url: format!("missing category on {}", f.id),
+            });
+        }
+        if f.tier != "public" && f.tier != "internal" {
+            return Err(WebCompatValidationError::UnsupportedUrl {
+                id: f.id.clone(),
+                url: format!("invalid tier {:?}", f.tier),
+            });
+        }
         if f.url.starts_with("lertiva://") {
             if f.url.len() <= "lertiva://".len() {
                 return Err(WebCompatValidationError::UnsupportedUrl {
@@ -127,6 +141,17 @@ mod tests {
     fn fixture_catalog_meets_minimum() {
         let n = validate_fixtures().expect("fixtures");
         assert!(n >= FIXTURE_MIN_COUNT);
+    }
+
+    #[test]
+    fn b9_fixtures_have_category_labels() {
+        const RAW: &str = include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../testdata/web-compat/fixtures.json"
+        ));
+        let list: Vec<WebCompatFixture> = serde_json::from_str(RAW).expect("json");
+        assert!(list.len() >= FIXTURE_MIN_COUNT);
+        assert!(list.iter().all(|f| !f.category.trim().is_empty()));
     }
 
     #[test]

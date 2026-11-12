@@ -157,11 +157,11 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B9 — Web uyumluluk (ürün)
 
-- [ ] Fixture sayısı artışı (hedef: 50+, kategori etiketli)
-- [ ] `web-compat` workflow release candidate’te zorunlu
-- [ ] CEF güncellemesinde fixture regresyon prosedürü
+- [x] Fixture sayısı artışı (hedef: 50+, kategori etiketli)
+- [x] `web-compat` workflow release candidate’te zorunlu
+- [x] CEF güncellemesinde fixture regresyon prosedürü
 
-**Kapanış:** E9 verify eşikleri güncel; doc `WEB_COMPAT_PRODUCTION.md` “ürün %100” bölümü.
+**Kapanış:** `verify-b9-web-compat-product.mjs` + E9 verify (≥50).
 
 ---
 

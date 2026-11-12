@@ -1,5 +1,10 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+#![cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, unused_imports, unused_mut, unused_variables)
+)]
+
 mod branch_drift_azure;
 mod branch_drift_azure_devops;
 mod branch_drift_azure_devops_work_item_label_sync;

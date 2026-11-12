@@ -76,6 +76,7 @@ const productJobs = [
   { script: "scripts/verify-b6-lertiva-roundtrip.mjs", job: "lertiva roundtrip (B6)" },
   { script: "scripts/verify-b7-distribution-product.mjs", job: "distribution product (B7)" },
   { script: "scripts/verify-b8-sdl-product.mjs", job: "sdl product (B8)" },
+  { script: "scripts/verify-b9-web-compat-product.mjs", job: "web-compat product (B9)" },
 ];
 for (const { script, job } of productJobs) {
   if (existsSync(script) && !check.includes(job)) {

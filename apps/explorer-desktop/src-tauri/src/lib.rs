@@ -3214,6 +3214,11 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn distribution_production_gate() -> lertiva_core::distribution::DistributionProductionGate {
+    lertiva_core::distribution::evaluate_distribution_production_gate()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3235,6 +3240,7 @@ pub fn run() {
             ui_locale,
             updater_config,
             check_for_update,
+            distribution_production_gate,
             tab_titles,
             read_osr_shm,
             stage_osr_dmabuf,

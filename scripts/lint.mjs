@@ -1223,6 +1223,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-production-renderer-profiles.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-e11-devtools.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });
   console.log("[lint] Rust fmt + clippy OK");
 } else {

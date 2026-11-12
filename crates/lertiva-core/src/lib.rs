@@ -9,6 +9,7 @@ pub mod osr_fd;
 pub mod osr_fd_memfd;
 pub mod osr_shm;
 
+pub mod devtools;
 pub mod perf_budget;
 pub mod process_model;
 #[cfg(test)]

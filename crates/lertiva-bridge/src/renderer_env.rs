@@ -3,6 +3,11 @@
 use std::process::Command;
 
 const PASSTHROUGH: &[&str] = &[
+    "LERTIVAINT_DEVTOOLS",
+    "LERTIVAINT_DEVTOOLS_PORT",
+    "LERTIVAINT_DEVTOOLS_BIND",
+    "LERTIVAINT_DEVTOOLS_POLICY_REMOTE",
+    "REMOTE_DEBUGGING_PORT",
     "LERTIVAINT_PRODUCTION_RENDERER_PROFILE",
     "LERTIVAINT_OSR_E2E_METRICS",
     "LERTIVAINT_CEF_ROOT",
@@ -573,6 +578,7 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
         cmd.env("LERTIVAINT_OSR_SHM", "1");
     }
     apply_production_renderer_profile(cmd);
+    lertiva_core::devtools::apply_remote_debugging_env(cmd);
 }
 
 pub fn production_renderer_profile_applied() -> Option<String> {

@@ -97,11 +97,11 @@
 
 ---
 
-## E11 — DevTools (10% → 100%)
+## E11 tamamlandı
 
-- [ ] CEF remote debugging / DevTools UI opt-in
-- [ ] Güvenlik: yalnızca localhost veya policy flag
-- [ ] Kullanıcı dokümantasyonu
+**Doğrulama:** `node scripts/verify-e11-devtools.mjs`
+
+Sonraki: **E12** — mobil.
 
 ---
 

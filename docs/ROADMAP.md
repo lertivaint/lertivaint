@@ -1222,6 +1222,18 @@ Sonraki: **Faz 93** — present queue submit throttle gate; audit presign expiry
 
 ---
 
+## Faz 93 — submit throttle gate + presign expiry stale + Jira tags (plan)
+
+- [x] `vulkan_present_queue_submit_throttle_gate_spike` + Tauri command (ADR-134)
+- [x] `notify-grafana-audit-presign-expiry-stale.mjs` (ADR-134 verify bundle)
+- [x] `bridge-branch-drift-jira-component-tag-sync.mjs` (ADR-134)
+
+## Faz 93 tamamlandı (spike)
+
+Sonraki: **Faz 94** — present queue retire defer gate; audit replication lag stale notify; drift GitLab MR label tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

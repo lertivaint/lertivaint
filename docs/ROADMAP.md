@@ -642,7 +642,19 @@ Sonraki: **Faz 44** — wait idle, replication, Splunk HEC.
 
 ## Faz 44 tamamlandı (spike)
 
-Sonraki: Present fence recycle; audit inventory manifest; drift Datadog events.
+Sonraki: **Faz 45** — fence recycle, inventory manifest, Datadog.
+
+---
+
+## Faz 45 — fence recycle + inventory + Datadog (plan)
+
+- [x] `vulkan_present_fence_recycle_spike` + Tauri command (ADR-086)
+- [x] `manifest-grafana-audit-inventory.mjs` (ADR-086)
+- [x] `bridge-branch-drift-datadog-events.mjs` (ADR-086)
+
+## Faz 45 tamamlandı (spike)
+
+Sonraki: Present semaphore pool; audit restore point; drift New Relic events.
 
 ---
 

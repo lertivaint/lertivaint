@@ -57,6 +57,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz42-timing-legalhold-incidentio.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz43-fifo-mfa-zenduty.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz44-idle-replication-splunk.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz45-fence-inventory-datadog.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-inventory-manifest.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-datadog-events.mjs", { stdio: "inherit" });
+  execSync("node scripts/manifest-grafana-audit-inventory.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-datadog-events.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-replication-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-splunk-hec.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-replication-lock.mjs --dry-run", { stdio: "inherit" });

@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentFenceRecycleView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    recycle_plan: String,
+    recycle_outcome: Option<String>,
+    vk_present_fence_recycle: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_fence_recycle_view(
+    path: String,
+) -> Result<OsrGpuVkPresentFenceRecycleView, String> {
+    if !lertiva_osr_gpu::vulkan_present_fence_recycle_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_FENCE_RECYCLE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let recycle_outcome = lertiva_osr_gpu::vulkan_present_fence_recycle_label(&stage);
+    Ok(OsrGpuVkPresentFenceRecycleView {
+        vk_present_fence_recycle: stage.vk_present_fence_recycle.clone(),
+        recycle_plan: lertiva_osr_gpu::vulkan_present_fence_recycle_plan().into(),
+        recycle_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentWaitIdleView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     wait_plan: String,
@@ -875,7 +906,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_region_view,
             stage_osr_gpu_vk_present_timing_view,
             stage_osr_gpu_vk_present_mode_fifo_view,
-            stage_osr_gpu_vk_present_wait_idle_view
+            stage_osr_gpu_vk_present_wait_idle_view,
+            stage_osr_gpu_vk_present_fence_recycle_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

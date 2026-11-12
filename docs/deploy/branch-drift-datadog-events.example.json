@@ -1,0 +1,6 @@
+{
+  "title": "Branch protection drift detected",
+  "text": "Required status check contexts differ from manifest (dry-run spike).",
+  "alert_type": "warning",
+  "tags": ["service:github-branch-protection", "team:lertivaint"]
+}

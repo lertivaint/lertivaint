@@ -5070,7 +5070,9 @@ Sonraki: **Faz 413** — present queue present resubmit gate stretch (tur 36 kap
 
 ## Faz 413 tamamlandı (spike)
 
-Sonraki: **Faz 419** — swapchain tick align stretch + ship completion stale + Azure DevOps work item label sync (tur 42).
+Sonraki: **Faz 420** — vsync rearm latch stretch + presign GET stale + GitLab MR label tag sync (tur 43).
+
+**Faz 419** ✓ — swapchain tick align stretch + ship completion stale + Azure DevOps work item label sync (`verify-faz419-swapchain-tick-azure.mjs`, ADR-473).
 
 **Faz 418** ✓ — frame pacing latch stretch + inventory stale + Sumo Logic event tag sync (`verify-faz418-frame-pacing-sumo.mjs`, ADR-472).
 

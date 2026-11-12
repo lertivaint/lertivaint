@@ -34,5 +34,7 @@ render-status-tauri-swapchain = · Swapchain { $label }
 render-status-tauri-surface = · Yüzey { $label }
 render-status-tauri-live-surface = · Canlı yüzey { $label }
 render-status-tauri-live-attach = · Pencere bağlama { $label }
+render-status-tauri-window-present = · Pencere present { $label }
+render-status-tauri-win-swapchain = · Pencere swapchain { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

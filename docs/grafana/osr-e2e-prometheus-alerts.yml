@@ -1,0 +1,23 @@
+# Grafana Cloud / Prometheus rule group spike — import via UI or mimir-tool.
+groups:
+  - name: lertivaint_osr_e2e
+    interval: 1m
+    rules:
+      - alert: LertivaintOsrE2eWiredStall
+        expr: increase(lertivaint_osr_e2e_wired_spike_total[2h]) == 0
+        for: 15m
+        labels:
+          severity: warning
+          team: explorer
+        annotations:
+          summary: E2E wired counter has not increased
+          description: Check CEF SCM→wgpu pipeline and renderer profile env.
+      - alert: LertivaintSigv4PresignE2eStall
+        expr: increase(lertivaint_osr_e2e_sigv4_presign_total[6h]) == 0
+        for: 30m
+        labels:
+          severity: info
+          team: object-store
+        annotations:
+          summary: SigV4 E2E presign counter flat
+          description: Expected during idle; investigate if store-sigv4 profile is active.

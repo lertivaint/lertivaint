@@ -218,6 +218,15 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_live_surface_view skipped", liveErr);
               }
             }
+            try {
+              r.osr_gpu_window_present = await invoke("stage_osr_gpu_window_present_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (winErr) {
+              if (!String(winErr).includes("WINDOW_PRESENT")) {
+                console.warn("stage_osr_gpu_window_present_view skipped", winErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -308,6 +317,14 @@ async function applyNavigateView(view) {
       if (g.tauri_live_surface) {
         extra += t("render-status-tauri-live-surface", { label: g.tauri_live_surface });
       }
+      if (g.tauri_window_present) {
+        extra += t("render-status-tauri-window-present", { label: g.tauri_window_present });
+      }
+    }
+    if (r.osr_gpu_window_present?.swapchain_present_label) {
+      extra += t("render-status-tauri-win-swapchain", {
+        label: r.osr_gpu_window_present.swapchain_present_label,
+      });
     }
     if (r.osr_gpu_live_surface?.window_attach_label) {
       extra += t("render-status-tauri-live-attach", {

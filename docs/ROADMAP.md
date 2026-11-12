@@ -426,7 +426,19 @@ Sonraki: **Faz 26** — live surface, Grafana Cloud, check profile matrix.
 
 ## Faz 26 tamamlandı (spike)
 
-Sonraki: Real swapchain present to window; Grafana alert rules; profile in deploy.
+Sonraki: **Faz 27** — window present, Grafana alerts, deploy profile.
+
+---
+
+## Faz 27 — window present + alerts + deploy profile (plan)
+
+- [x] `tauri_wgpu_window_present_spike` + Tauri command (ADR-068)
+- [x] Prometheus/Grafana alert rules YAML (ADR-068)
+- [x] Deploy workflow profile env + `/v1/status/deploy-profile` (ADR-068)
+
+## Faz 27 tamamlandı (spike)
+
+Sonraki: Hardware Tauri present hook; alert channels; per-env deploy secrets.
 
 ---
 

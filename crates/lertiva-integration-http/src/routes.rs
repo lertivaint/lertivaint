@@ -85,6 +85,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-tonemap-lut" => vulkan_present_tonemap_lut_route(),
         "/v1/status/grafana-audit-checksum-manifest" => grafana_audit_checksum_manifest_route(),
         "/v1/status/branch-drift-jira" => branch_drift_jira_route(),
+        "/v1/status/vulkan-present-wide-gamut-matrix" => vulkan_present_wide_gamut_matrix_route(),
+        "/v1/status/grafana-audit-event-notify" => grafana_audit_event_notify_route(),
+        "/v1/status/branch-drift-linear" => branch_drift_linear_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -1078,6 +1081,54 @@ fn branch_drift_jira_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_wide_gamut_matrix_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_WIDE_GAMUT_MATRIX")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_WIDE_GAMUT_MATRIX","tauri_command":"stage_osr_gpu_vk_present_wide_gamut_matrix_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_event_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_event_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_event_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","topic_arn":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.topic_arn,
+            st.env_notify_key
+        ),
+    )
+}
+
+fn branch_drift_linear_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_linear_status();
+    let enabled = lertiva_bridge::branch_drift_linear_webhook_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -1807,6 +1858,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-jira", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-jira.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_wide_gamut_matrix_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_WIDE_GAMUT_MATRIX", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-wide-gamut-matrix", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_WIDE_GAMUT_MATRIX");
+    }
+
+    #[test]
+    fn grafana_audit_event_notify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-event-notify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-event.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_linear_http() {
+        let (code, body) = handle("/v1/status/branch-drift-linear", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-linear.mjs"));
     }
 
     #[test]

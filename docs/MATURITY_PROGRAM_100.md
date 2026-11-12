@@ -1,6 +1,6 @@
 # Program %100 — epic kapanış kriterleri
 
-[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. ROADMAP’teki mevcut **Faz 414+ stretch** hattı bu programa **alternatif/paralel**.
+[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. **Stretch Faz 414+ durduruldu**; sıradaki iş **`main` kodu:** [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Entegrasyon:** `cursor/program-e1-e13-integration-7ba5` — epic PR’ları E1→E13 sıralı merge.
 
@@ -169,4 +169,4 @@ ROADMAP güncellemesi: **Faz 500** serisi = E1, **Faz 501** = E2, … (veya epic
 
 **Matris kapısı:** `node scripts/verify-maturity-matrix-100.mjs` — `COMPETITIVE_ANALYSIS.md` içinde 13 satır **100%** / delik **0%** assert.
 
-Sonraki: entegrasyon PR merge → `main`; ardından stretch **Faz 414+** (isteğe bağlı).
+Sonraki: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) **Kod Faz 0** (entegrasyon → `main`).

@@ -24,7 +24,7 @@
 İki katman:
 
 1. **Program metriği** — epic kapanış kriterleri + `verify-e*` / `verify-maturity-matrix-100` (bu tablo).
-2. **Pazar paritesi** — tam Chromium/Firefox özellik yüzeyi; stretch Faz 414+ ve üretim rollout ile izlenir (program deliğine sayılmaz).
+2. **Pazar paritesi** — tam Chromium/Firefox özellik yüzeyi; **Kod Faz 14+** backlog ([CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md)). Stretch Faz 414+ **durduruldu** ([STRETCH_STATUS.md](STRETCH_STATUS.md)).
 
 Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referans %100.
 
@@ -56,4 +56,4 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 E1–E13  ██████████████████████████████████████████████████ 100%
 ```
 
-**Sonraki hat:** PR #477 → `main` merge; ardından isteğe bağlı stretch **Faz 414+** (ops, program matrisine ihmal edilebilir).
+**Sonraki hat:** [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) — **Kod Faz 0** `#477` → `main`; stretch açılmaz.

@@ -190,6 +190,37 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentVsyncArmView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    vsync_arm_plan: String,
+    vsync_arm_outcome: Option<String>,
+    vk_present_vsync_arm: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_vsync_arm_view(
+    path: String,
+) -> Result<OsrGpuVkPresentVsyncArmView, String> {
+    if !lertiva_osr_gpu::vulkan_present_vsync_arm_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_VSYNC_ARM=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let vsync_arm_outcome = lertiva_osr_gpu::vulkan_present_vsync_arm_label(&stage);
+    Ok(OsrGpuVkPresentVsyncArmView {
+        vk_present_vsync_arm: stage.vk_present_vsync_arm.clone(),
+        vsync_arm_plan: lertiva_osr_gpu::vulkan_present_vsync_arm_plan().into(),
+        vsync_arm_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -1815,7 +1846,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_shared_image_handoff_view,
             stage_osr_gpu_vk_present_compositor_layer_submit_view,
             stage_osr_gpu_vk_present_frame_latch_signal_view,
-            stage_osr_gpu_vk_present_display_refresh_tick_view
+            stage_osr_gpu_vk_present_display_refresh_tick_view,
+            stage_osr_gpu_vk_present_vsync_arm_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -190,6 +190,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-dynatrace-event-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-ship-completion-stale.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-dynatrace-event-tag-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz74-vsync-replication-splunk.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-replication-lag-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-splunk-saved-search-tag-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-replication-lag-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-splunk-saved-search-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

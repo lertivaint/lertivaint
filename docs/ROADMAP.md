@@ -1138,6 +1138,18 @@ Sonraki: **Faz 86** — present queue present resubmit gate; audit inventory del
 
 ---
 
+## Faz 86 — present resubmit gate + inventory delivery stale + Datadog tags (plan)
+
+- [x] `vulkan_present_queue_present_resubmit_gate_spike` + Tauri command (ADR-127)
+- [x] `notify-grafana-audit-inventory-delivery-stale.mjs` (ADR-127 verify bundle)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-127)
+
+## Faz 86 tamamlandı (spike)
+
+Sonraki: **Faz 87** — present queue vsync rearm latch; audit access log gap stale notify; drift Sumo Logic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

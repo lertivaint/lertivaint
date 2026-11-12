@@ -885,6 +885,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_present_resubmit_gate = await invoke(
+                "stage_osr_gpu_vk_present_queue_present_resubmit_gate_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (resubmitErr) {
+              if (!String(resubmitErr).includes("PRESENT_RESUBMIT_GATE")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_present_resubmit_gate_view skipped",
+                  resubmitErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1234,6 +1247,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_submit_relink_handshake,
         });
       }
+      if (g.vk_present_queue_present_resubmit_gate) {
+        extra += t("render-status-vk-present-queue-present-resubmit-gate", {
+          label: g.vk_present_queue_present_resubmit_gate,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -1294,6 +1312,12 @@ async function applyNavigateView(view) {
       extra += t("render-status-vk-present-queue-submit-relink-handshake-outcome", {
         label:
           r.osr_gpu_vk_present_queue_submit_relink_handshake.queue_submit_relink_handshake_outcome,
+      });
+    }
+    if (r.osr_gpu_vk_present_queue_present_resubmit_gate?.queue_present_resubmit_gate_outcome) {
+      extra += t("render-status-vk-present-queue-present-resubmit-gate-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_present_resubmit_gate.queue_present_resubmit_gate_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

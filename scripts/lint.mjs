@@ -175,6 +175,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-jira-component-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-mfa-delete-pending.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-jira-component-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz71-compositor-checksum-gitlab.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-checksum-manifest-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-gitlab-mr-label-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-checksum-manifest-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-gitlab-mr-label-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

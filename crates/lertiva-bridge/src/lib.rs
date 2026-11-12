@@ -6,6 +6,7 @@ mod branch_drift_datadog;
 mod branch_drift_datadog_monitor_mute;
 mod branch_drift_dynatrace;
 mod branch_drift_gitlab;
+mod branch_drift_gitlab_mr_label_sync;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_incidentio_timeline_note;
@@ -49,6 +50,7 @@ mod grafana_audit_access_log;
 mod grafana_audit_bucket_policy;
 mod grafana_audit_checksum;
 mod grafana_audit_checksum_manifest_notify;
+mod grafana_audit_checksum_manifest_stale_notify;
 mod grafana_audit_encryption;
 mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
@@ -128,6 +130,10 @@ pub use branch_drift_dynatrace::{
 };
 pub use branch_drift_gitlab::{
     branch_drift_gitlab_issue_enabled, branch_drift_gitlab_status, BranchDriftGitlabStatus,
+};
+pub use branch_drift_gitlab_mr_label_sync::{
+    branch_drift_gitlab_mr_label_sync_enabled, branch_drift_gitlab_mr_label_sync_status,
+    BranchDriftGitlabMrLabelSyncStatus,
 };
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
@@ -278,6 +284,11 @@ pub use grafana_audit_checksum::{
 pub use grafana_audit_checksum_manifest_notify::{
     grafana_audit_checksum_manifest_notify_enabled, grafana_audit_checksum_manifest_notify_status,
     GrafanaAuditChecksumManifestNotifyStatus,
+};
+pub use grafana_audit_checksum_manifest_stale_notify::{
+    grafana_audit_checksum_manifest_stale_notify_enabled,
+    grafana_audit_checksum_manifest_stale_notify_status,
+    GrafanaAuditChecksumManifestStaleNotifyStatus,
 };
 pub use grafana_audit_encryption::{
     grafana_audit_encryption_default_enabled, grafana_audit_encryption_default_status,

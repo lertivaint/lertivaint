@@ -111,6 +111,8 @@ jobs:
           node scripts/verify-branch-drift-linear-label-sync.mjs
           node scripts/verify-grafana-audit-mfa-delete-pending-notify.mjs
           node scripts/verify-branch-drift-jira-component-sync.mjs
+          node scripts/verify-grafana-audit-checksum-manifest-stale-notify.mjs
+          node scripts/verify-branch-drift-gitlab-mr-label-sync.mjs
       - run: npm run check
 
   deploy:

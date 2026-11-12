@@ -958,6 +958,18 @@ Sonraki: **Faz 71** — compositor layer submit; checksum manifest stale notify;
 
 ---
 
+## Faz 71 — compositor submit + checksum stale + GitLab MR labels (plan)
+
+- [x] `vulkan_present_compositor_layer_submit_spike` + Tauri command (ADR-112)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-112)
+- [x] `bridge-branch-drift-gitlab-mr-label-sync.mjs` (ADR-112)
+
+## Faz 71 tamamlandı (spike)
+
+Sonraki: **Faz 72** — frame latch signal; presign expiry stale notify; Azure DevOps work item label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

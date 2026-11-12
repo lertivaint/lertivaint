@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# E1 — short libFuzzer smoke for parse_url + redirect_chain (nightly + cargo-fuzz).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+if ! command -v g++ >/dev/null 2>&1; then
+  echo "[fuzz-smoke] g++ (build-essential) required for libFuzzer"
+  exit 1
+fi
+# libfuzzer-sys uses $CXX; default `c++` may be clang without libstdc++ headers on minimal images.
+export CC="${CC:-gcc}"
+export CXX="${CXX:-g++}"
+
+echo "[fuzz-smoke] unit redirect tests"
+cargo test -p lertiva-net redirect --quiet
+cargo test -p lertiva-core ipc_codec --quiet
+cargo test -p lertiva-net --test policy_integration production_path --quiet
+
+if ! command -v cargo-fuzz >/dev/null 2>&1; then
+  echo "[fuzz-smoke] installing cargo-fuzz"
+  cargo install cargo-fuzz --locked
+fi
+
+if ! rustup toolchain list | grep -q '^nightly'; then
+  rustup toolchain install nightly --profile minimal
+fi
+
+cd "$ROOT/crates/lertiva-net/fuzz"
+echo "[fuzz-smoke] parse_url"
+cargo +nightly fuzz run parse_url -- -runs=512 -max_total_time=15
+echo "[fuzz-smoke] redirect_chain"
+cargo +nightly fuzz run redirect_chain -- -runs=512 -max_total_time=15
+echo "[fuzz-smoke] OK"

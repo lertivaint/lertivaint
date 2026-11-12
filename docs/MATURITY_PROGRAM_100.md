@@ -6,12 +6,16 @@
 
 ## E1 — Rust çekirdek (90% → 100%)
 
-- [ ] IPC envelope sürüm migrasyonu + geri uyumluluk testi
-- [ ] Policy: mixed content + CSP en az bir entegrasyon testi üretim yolunda
-- [ ] `cargo fuzz` / redirect zinciri CI’da zorunlu yeşil
-- [ ] Clippy deny + workspace test coverage hedefi dokümante
+- [x] IPC envelope sürüm migrasyonu + geri uyumluluk testi (ADR-455)
+- [x] Policy: mixed content + CSP en az bir entegrasyon testi üretim yolunda (ADR-455)
+- [x] `cargo fuzz` / redirect zinciri CI’da zorunlu yeşil (`fuzz-smoke` job)
+- [x] Clippy deny + workspace test coverage hedefi dokümante (`TEST_COVERAGE.md`)
 
-**Doğrulama:** `npm run check` + `cargo test --workspace` + policy integration.
+## E1 tamamlandı
+
+**Doğrulama:** `npm run check` + `verify-e1-core-hardening.mjs` + `scripts/run-fuzz-smoke.sh` (CI).
+
+Sonraki: **E2** — kabuk.
 
 ---
 

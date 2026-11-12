@@ -5076,6 +5076,16 @@ Sonraki: **Faz 414** — present queue compositor yield stretch (tur 37); audit 
 
 ---
 
+## Program E1 — Rust çekirdek sertleştirme (tamamlandı)
+
+- [x] IPC protocol gate + geri uyum decode testi (ADR-455)
+- [x] Policy üretim yolu entegrasyon testi + fuzz-smoke CI
+- [x] [TEST_COVERAGE.md](TEST_COVERAGE.md) + `verify-e1-core-hardening.mjs`
+
+Sonraki program adımı: **E2** — kabuk (omnibox → renderer, sekmeler, i18n/a11y).
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

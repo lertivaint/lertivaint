@@ -25,7 +25,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 
 | Boyut | Rakip ref. | **Şimdi** | **%100 = bitti sayılır** | Epic |
 |-------|------------|-----------|---------------------------|------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **90%** | Workspace fuzz/policy entegrasyon prod; IPC sürümleme; `npm run check` + matris yeşil | **E1** |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** | E1 kapandı (ADR-455, `TEST_COVERAGE.md`, fuzz-smoke CI) | **E1** ✓ |
 | Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **45%** | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
 | Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
 | Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |

@@ -20,6 +20,7 @@ members = [
   "integrations/lertiva-page",
   "integrations/lertiva-bootstrap",
 ]
+exclude = ["crates/lertiva-net/fuzz"]
 default-members = [
   "crates/lertiva-core",
   "crates/lertiva-policy",

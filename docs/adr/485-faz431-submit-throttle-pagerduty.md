@@ -20,4 +20,4 @@ node scripts/verify-faz431-submit-throttle-pagerduty.mjs
 
 ## Sonraki
 
-**Faz 432** — refresh cadence stretch; replicate notify stale; Opsgenie escalation tag sync (tur 55, ROADMAP).
+**Faz 432** tamamlandı — ADR-486.

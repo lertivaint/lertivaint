@@ -10,11 +10,16 @@ const byEnv = existsSync("docs/deploy/profile-by-env.json")
 
 const deployEnv = process.env.LERTIVAINT_DEPLOY_ENV;
 const profileFromEnv = deployEnv ? byEnv[deployEnv] : undefined;
+const profileFromGhSecret =
+  deployEnv === "staging"
+    ? process.env.DEPLOY_RENDERER_PROFILE_STAGING
+    : process.env.DEPLOY_RENDERER_PROFILE;
 
 const profile =
   process.argv[2] ||
   process.env.LERTIVAINT_DEPLOY_RENDERER_PROFILE ||
   process.env.LERTIVAINT_DEPLOY_RENDERER_PROFILE_SECRET ||
+  profileFromGhSecret ||
   profileFromEnv ||
   process.env.LERTIVAINT_PRODUCTION_RENDERER_PROFILE ||
   "osr-e2e";

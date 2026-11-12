@@ -20,11 +20,35 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/grafana-cloud" => grafana_cloud_status_route(),
         "/v1/status/deploy-profile" => deploy_profile_status_route(),
         "/v1/status/grafana-alerts" => grafana_alert_channels_route(),
+        "/v1/status/grafana-contact-provision" => grafana_contact_provision_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
+}
+
+fn grafana_contact_provision_route() -> (u16, String) {
+    let plan = lertiva_bridge::grafana_contact_provision_plan();
+    if !plan.enabled {
+        return (
+            503,
+            r#"{"error":"set LERTIVAINT_GRAFANA_CONTACT_API=1"}"#.into(),
+        );
+    }
+    let url = plan
+        .provision_url
+        .as_deref()
+        .unwrap_or("")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    (
+        200,
+        format!(
+            r#"{{"api_method":"{}","api_path":"{}","example_path":"{}","provision_url":"{url}"}}"#,
+            plan.api_method, plan.api_path, plan.example_path
+        ),
+    )
 }
 
 fn grafana_alert_channels_route() -> (u16, String) {
@@ -240,6 +264,15 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("e2e_wired_spike_count"));
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
+    }
+
+    #[test]
+    fn grafana_contact_provision_http() {
+        std::env::set_var("LERTIVAINT_GRAFANA_CONTACT_API", "1");
+        let (code, body) = handle("/v1/status/grafana-contact-provision", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("contact-points"));
+        std::env::remove_var("LERTIVAINT_GRAFANA_CONTACT_API");
     }
 
     #[test]

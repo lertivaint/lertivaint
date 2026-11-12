@@ -1,0 +1,8 @@
+{
+  "name": "lertivaint-osr-e2e-slack",
+  "type": "slack",
+  "settings": {
+    "url": "https://hooks.slack.com/services/REPLACE_ME"
+  },
+  "disableResolveMessage": false
+}

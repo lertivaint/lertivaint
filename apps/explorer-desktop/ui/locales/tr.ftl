@@ -38,5 +38,7 @@ render-status-tauri-window-present = · Pencere present { $label }
 render-status-tauri-win-swapchain = · Pencere swapchain { $label }
 render-status-tauri-hw-present = · Donanım present { $label }
 render-status-tauri-hw-hook = · Donanım hook { $label }
+render-status-vulkan-present-queue = · Vulkan present { $label }
+render-status-vulkan-present-wired = · Present kuyruk { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

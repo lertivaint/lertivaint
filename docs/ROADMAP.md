@@ -450,7 +450,19 @@ Sonraki: **Faz 28** — HW present, alert channels, deploy env secrets.
 
 ## Faz 28 tamamlandı (spike)
 
-Sonraki: Vulkan present queue; Grafana contact API; GitHub Environment matrix.
+Sonraki: **Faz 29** — Vulkan present, Grafana contact API, deploy env matrix.
+
+---
+
+## Faz 29 — Vulkan present + contact API + env matrix (plan)
+
+- [x] `vulkan_present_queue_spike` + Tauri command (ADR-070)
+- [x] Grafana contact point provision status route (ADR-070)
+- [x] Deploy `production` / `staging` environment matrix (ADR-070)
+
+## Faz 29 tamamlandı (spike)
+
+Sonraki: `vkQueuePresentKHR`; Grafana contact apply script; environment protection.
 
 ---
 

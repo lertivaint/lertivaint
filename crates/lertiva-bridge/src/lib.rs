@@ -6,6 +6,7 @@ mod data_root;
 mod deploy_profile;
 mod grafana_alerts;
 mod grafana_cloud;
+mod grafana_contact;
 mod host;
 mod http_service;
 mod integration;
@@ -36,6 +37,9 @@ pub use grafana_alerts::{
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,
+};
+pub use grafana_contact::{
+    grafana_contact_api_enabled, grafana_contact_provision_plan, GrafanaContactProvisionPlan,
 };
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use http_service::service_get;

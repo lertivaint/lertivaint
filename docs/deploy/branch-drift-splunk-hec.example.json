@@ -1,0 +1,9 @@
+{
+  "time": 1731400000,
+  "sourcetype": "lertivaint:branch_drift",
+  "event": {
+    "message": "Branch protection drift detected",
+    "severity": "warning",
+    "check_contexts_expected": ["check", "rust"]
+  }
+}

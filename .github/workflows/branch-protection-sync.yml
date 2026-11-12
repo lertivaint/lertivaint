@@ -42,6 +42,8 @@ jobs:
         run: node scripts/bridge-branch-drift-incidentio.mjs --dry-run
       - name: Branch drift Zenduty webhook (dry-run)
         run: node scripts/bridge-branch-drift-zenduty.mjs --dry-run
+      - name: Branch drift Splunk HEC (dry-run)
+        run: node scripts/bridge-branch-drift-splunk-hec.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

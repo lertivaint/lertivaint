@@ -630,7 +630,19 @@ Sonraki: **Faz 43** — FIFO present mode, MFA delete, Zenduty.
 
 ## Faz 43 tamamlandı (spike)
 
-Sonraki: Present wait idle; audit replication lock; drift Splunk HEC webhook.
+Sonraki: **Faz 44** — wait idle, replication, Splunk HEC.
+
+---
+
+## Faz 44 — wait idle + replication + Splunk (plan)
+
+- [x] `vulkan_present_wait_idle_spike` + Tauri command (ADR-085)
+- [x] `apply-grafana-audit-replication-lock.mjs` (ADR-085)
+- [x] `bridge-branch-drift-splunk-hec.mjs` (ADR-085)
+
+## Faz 44 tamamlandı (spike)
+
+Sonraki: Present fence recycle; audit inventory manifest; drift Datadog events.
 
 ---
 

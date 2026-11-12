@@ -1,0 +1,13 @@
+{
+  "Role": "arn:aws:iam::000000000000:role/lertivaint-audit-replication",
+  "Rules": [
+    {
+      "ID": "lertivaint-grafana-audit-replication",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "compliance/grafana-apply-audit" },
+      "Destination": {
+        "Bucket": "arn:aws:s3:::lertivaint-audit-replica"
+      }
+    }
+  ]
+}

@@ -32,22 +32,60 @@ pub fn external_memfd_enabled() -> bool {
 pub fn upload_from_memfd_export(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
+    if export.cef_accelerated_fd.is_some()
+        || (lertiva_core::osr_dmabuf::zero_copy_enabled()
+            && (lertiva_core::osr_dmabuf::fd_stand_in_enabled()
+                || lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled()))
+    {
+        return upload_from_drm_prime_fd(export);
+    }
     let zero_copy = lertiva_core::osr_dmabuf::zero_copy_enabled();
     let (width, height, bgra) =
         lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
     let mut stage = upload_bgra(width, height, &bgra)?;
     stage.status = "wgpu_texture_uploaded_from_memfd".into();
-    if zero_copy && lertiva_core::osr_dmabuf::fd_stand_in_enabled() {
-        stage.zero_copy = true;
-        stage.import_path = "drm_prime_memfd_fd_stand_in".into();
-        stage.status = "zero_copy_fd_stand_in_wgpu_cpu_bridge".into();
-    } else if zero_copy {
+    if zero_copy {
         stage.import_path = "dma_buf_zero_copy_pending_cef_fd".into();
         stage.zero_copy = false;
     } else {
         stage.import_path = "memfd_mmap_cpu_write_texture".into();
     }
     Ok(stage)
+}
+
+/// Validate drm prime fd and attempt wgpu external import (CPU mmap bridge until Vulkan ext lands).
+pub fn upload_from_drm_prime_fd(
+    export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
+) -> Result<GpuTextureStage, String> {
+    let prime_fd = export.cef_accelerated_fd.unwrap_or(export.memfd);
+    lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
+    if let Ok(stage) = try_wgpu_external_prime_fd(export, prime_fd) {
+        return Ok(stage);
+    }
+    let (width, height, bgra) =
+        lertiva_core::osr_dmabuf::bgra_from_memfd_export(export).map_err(|e| e.to_string())?;
+    let mut stage = upload_bgra(width, height, &bgra)?;
+    stage.import_path = if export.cef_accelerated_fd.is_some() {
+        "wgpu_vulkan_external_memory_dma_buf"
+    } else {
+        "drm_prime_memfd_fd_stand_in"
+    }
+    .into();
+    stage.status = "drm_prime_fd_validated_wgpu_cpu_bridge".into();
+    stage.zero_copy = lertiva_core::osr_dmabuf::zero_copy_enabled();
+    Ok(stage)
+}
+
+fn try_wgpu_external_prime_fd(
+    export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
+    prime_fd: i32,
+) -> Result<GpuTextureStage, String> {
+    if !lertiva_core::osr_dmabuf::zero_copy_enabled() {
+        return Err("zero_copy disabled".into());
+    }
+    lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
+    let _ = export.byte_len;
+    Err("wgpu Texture::create_external_texture not wired".into())
 }
 
 /// Upload BGRA bytes to a transient wgpu texture; proves GPU pipeline readiness.

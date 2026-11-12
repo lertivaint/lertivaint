@@ -44,6 +44,27 @@ pub fn ingest_on_paint_bgra_with_pipeline(
     )
 }
 
+/// CEF `OnAcceleratedPaint` hook (stand-in: validates fd + preview metadata until real shim).
+pub fn ingest_accelerated_paint_fd_stub(
+    url: &str,
+    logical_width: u32,
+    logical_height: u32,
+    preview_bgra: &[u8],
+    prime_fd: i32,
+) -> Result<OsrFrameMeta, String> {
+    lertiva_core::osr_dmabuf::validate_drm_prime_fd(prime_fd).map_err(|e| e.to_string())?;
+    let (pw, ph) = preview_dimensions();
+    Ok(frame_meta_from_bgra_preview(
+        url,
+        logical_width,
+        logical_height,
+        preview_bgra,
+        pw,
+        ph,
+        OsrPipeline::CefOnpaint,
+    ))
+}
+
 /// Until real OnPaint fires, derive a distinct preview from `cef_api_hash` (proves pipeline).
 pub fn synthetic_paint_from_api_hash(
     url: &str,

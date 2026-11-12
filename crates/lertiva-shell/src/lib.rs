@@ -30,6 +30,7 @@ pub struct TabRenderMeta {
     pub osr_preview_bgra_base64: String,
     pub osr_full_shm_path: Option<String>,
     pub osr_dma_buf_hint: Option<String>,
+    pub osr_cef_accelerated_stub: bool,
 }
 
 impl TabRenderMeta {
@@ -48,6 +49,7 @@ impl TabRenderMeta {
             osr_preview_bgra_base64: n.osr_preview_bgra_base64.clone(),
             osr_full_shm_path: n.osr_full_shm_path.clone(),
             osr_dma_buf_hint: n.osr_dma_buf_hint.clone(),
+            osr_cef_accelerated_stub: n.osr_cef_accelerated_stub,
         }
     }
 }

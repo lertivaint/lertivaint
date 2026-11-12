@@ -61,6 +61,13 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             } else {
                 None
             };
+            let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
+                && lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled();
+            let osr_pixel_format = if osr_cef_accelerated_stub {
+                lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
+            } else {
+                paint.osr.pixel_format.clone()
+            };
             out.push(IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
                 from: ProcessRole::Renderer,
@@ -73,7 +80,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     cef_api_hash: paint.cef_api_hash,
                     frame_width: paint.frame_width,
                     frame_height: paint.frame_height,
-                    osr_pixel_format: paint.osr.pixel_format.clone(),
+                    osr_pixel_format,
                     osr_byte_len: paint.osr.byte_len,
                     osr_checksum_hex: paint.osr.checksum_hex.clone(),
                     osr_preview_width: paint.osr.preview_width,
@@ -82,6 +89,7 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                     osr_full_shm_path,
                     osr_full_fd_sent,
                     osr_dma_buf_hint,
+                    osr_cef_accelerated_stub,
                 },
             });
         }
@@ -141,6 +149,9 @@ pub fn run_main() -> Result<(), BrowserError> {
 mod tests {
     use super::*;
     use lertiva_core::IpcEnvelope;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn navigate_returns_committed() {
@@ -170,6 +181,8 @@ mod tests {
 
     #[test]
     fn dmabuf_hint_when_enabled_and_full_frame() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
         std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
         let msg = IpcEnvelope {
@@ -195,5 +208,42 @@ mod tests {
             .is_some_and(|h| h.contains("dmabuf:abgr8888")));
         std::env::remove_var("LERTIVAINT_OSR_DMABUF");
         std::env::remove_var("LERTIVAINT_OSR_SHM");
+    }
+
+    #[test]
+    fn cef_accelerated_stub_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
+        std::env::set_var("LERTIVAINT_OSR_SHM", "1");
+        std::env::set_var("LERTIVAINT_CEF_ACCELERATED_FD", "1");
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 3,
+                url: "https://example.com/".into(),
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        let IpcPayload::NavigationCommitted {
+            osr_cef_accelerated_stub,
+            osr_pixel_format,
+            osr_dma_buf_hint,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(*osr_cef_accelerated_stub);
+        assert_eq!(
+            osr_pixel_format.as_str(),
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT
+        );
+        assert!(osr_dma_buf_hint
+            .as_deref()
+            .is_some_and(|h| h.contains("cef_accel=stub")));
+        std::env::remove_var("LERTIVAINT_OSR_DMABUF");
+        std::env::remove_var("LERTIVAINT_OSR_SHM");
+        std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
     }
 }

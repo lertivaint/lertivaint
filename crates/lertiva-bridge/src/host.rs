@@ -154,6 +154,7 @@ pub struct NavigationResult {
     pub osr_full_shm_path: Option<String>,
     pub osr_full_fd_sent: bool,
     pub osr_dma_buf_hint: Option<String>,
+    pub osr_cef_accelerated_stub: bool,
 }
 
 fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
@@ -174,6 +175,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_full_shm_path,
         osr_full_fd_sent,
         osr_dma_buf_hint,
+        osr_cef_accelerated_stub,
         ..
     } = payload
     else {
@@ -196,6 +198,7 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_full_shm_path,
         osr_full_fd_sent,
         osr_dma_buf_hint,
+        osr_cef_accelerated_stub,
     })
 }
 

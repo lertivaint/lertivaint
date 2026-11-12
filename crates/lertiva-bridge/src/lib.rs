@@ -21,7 +21,8 @@ pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
 };
 pub use object_store::{
-    object_store_get, object_url, resolve_object_store_base, s3_compat_enabled,
+    object_store_get, object_url, presign_enabled, resolve_object_get_url,
+    resolve_object_store_base, s3_compat_enabled,
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use transport::{read_frame, write_frame};

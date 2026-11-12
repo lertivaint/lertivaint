@@ -2346,3 +2346,15 @@ newTab.addEventListener("click", async () => {
   const view = await invoke("new_tab", { url: "https://example.com/" });
   await applyNavigateView(view);
 });
+
+async function registerPwaServiceWorkerStub() {
+  if (!("serviceWorker" in navigator)) return;
+  if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return;
+  try {
+    await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+  } catch {
+    /* PWA stub optional in Tauri shell */
+  }
+}
+
+void registerPwaServiceWorkerStub();

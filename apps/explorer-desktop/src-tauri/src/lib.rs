@@ -3214,6 +3214,26 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn sync_pwa_production_gate() -> lertiva_sync::SyncPwaProductionGate {
+    lertiva_sync::evaluate_sync_pwa_production_gate()
+}
+
+#[tauri::command]
+fn pwa_install_status() -> lertiva_sync::PwaInstallStatus {
+    lertiva_sync::pwa_install_status()
+}
+
+#[tauri::command]
+fn reading_list_add(url: String, title: String) -> Result<lertiva_sync::ReadingListEntry, String> {
+    lertiva_sync::add_reading_list_item(&url, &title).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
+    lertiva_sync::reading_list_items()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3236,6 +3256,10 @@ pub fn run() {
             updater_config,
             check_for_update,
             tab_titles,
+            sync_pwa_production_gate,
+            pwa_install_status,
+            reading_list_add,
+            reading_list_get,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

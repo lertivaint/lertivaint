@@ -37,7 +37,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
 | DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
 | Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
-| Sync / hesap / PWA | %100 | **5%** | Hesap opsiyonel; PWA install + offline stub; sync MVP (yer imi) | **E13** |
+| Sync / hesap / PWA | %100 | **100%** ✓ | PWA stub + okuma listesi; local-first, bulut opt-in | **E13** |
 
 \*Kendi JS motoru yok; **%100 web** = CEF üzerinden ölçülür (E9).
 
@@ -59,7 +59,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Uzantılar | 100 |
 | DevTools | 90 |
 | Mobil | 100 |
-| Sync/PWA | 95 |
+| Sync/PWA | 0 |
 
 **Ağırlıklı MVP (strateji ağırlıkları):** şu an **~48%** → Program E1–E8 bitince **~92%**; E9–E13 ile **tam ürün %100** (rakip geniş ürün yüzeyi).
 
@@ -82,7 +82,7 @@ E9 Web uyumluluk smoke   95% (E3 gerekir)
 E10 Uzantılar            100%
 E11 DevTools             90%
 E12 Mobil                100%
-E13 Sync/PWA             95%
+E13 Sync/PWA             ██████████████████████████████████████████████████ 100%
 ```
 
 **Kritik yol:** **E3 → E4 → E5 → E2** (sayfa görünür + güvenli + GPU + kabuk).

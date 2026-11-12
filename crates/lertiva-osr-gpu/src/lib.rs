@@ -4,6 +4,7 @@ mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;
 mod vulkan_hw_queue_submit;
+mod vulkan_present_mode_fifo;
 mod vulkan_present_region;
 mod vulkan_present_sync;
 mod vulkan_present_timing;
@@ -26,6 +27,10 @@ pub use vulkan_dlsym::{
 };
 pub use vulkan_hw_queue_submit::{
     vulkan_hw_queue_submit_enabled, vulkan_hw_queue_submit_outcome, vulkan_hw_queue_submit_plan,
+};
+pub use vulkan_present_mode_fifo::{
+    vulkan_present_mode_fifo_enabled, vulkan_present_mode_fifo_outcome,
+    vulkan_present_mode_fifo_plan,
 };
 pub use vulkan_present_region::{
     vulkan_present_region_enabled, vulkan_present_region_outcome, vulkan_present_region_plan,
@@ -134,6 +139,8 @@ pub struct GpuTextureStage {
     pub vk_present_region: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_present_timing: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_present_mode: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -176,11 +183,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_mode_fifo_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_mode_fifo_spike" {
+        stage.vk_present_mode.clone()
+    } else if stage.vk_present_timing.is_some() {
+        Some("vk_present_mode_fifo_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_timing_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_timing_spike" {
+    if stage.status == "vulkan_present_timing_spike"
+        || stage.status == "vulkan_present_mode_fifo_spike"
+    {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
         Some("vk_present_timing_pending".into())
@@ -195,6 +217,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
     }
     if stage.status == "vulkan_present_region_spike"
         || stage.status == "vulkan_present_timing_spike"
+        || stage.status == "vulkan_present_mode_fifo_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -211,6 +234,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
     if stage.status == "vulkan_swapchain_recreate_spike"
         || stage.status == "vulkan_present_region_spike"
         || stage.status == "vulkan_present_timing_spike"
+        || stage.status == "vulkan_present_mode_fifo_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -228,6 +252,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_swapchain_recreate_spike"
         || stage.status == "vulkan_present_region_spike"
         || stage.status == "vulkan_present_timing_spike"
+        || stage.status == "vulkan_present_mode_fifo_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -249,6 +274,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_swapchain_recreate_spike"
         || stage.status == "vulkan_present_region_spike"
         || stage.status == "vulkan_present_timing_spike"
+        || stage.status == "vulkan_present_mode_fifo_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -827,8 +853,15 @@ fn try_wgpu_external_prime_fd(
         };
         let vk_present_region_label = vk_present_region.then(|| present_region_outcome.clone());
         let vk_present_timing = vulkan_present_timing_enabled() && vk_present_region;
-        let vk_present_timing_label = vk_present_timing
-            .then(|| vulkan_present_timing_outcome(&present_region_outcome, e2e_wired));
+        let present_timing_outcome = if vk_present_timing {
+            vulkan_present_timing_outcome(&present_region_outcome, e2e_wired)
+        } else {
+            "present_timing_inactive".into()
+        };
+        let vk_present_timing_label = vk_present_timing.then(|| present_timing_outcome.clone());
+        let vk_present_mode = vulkan_present_mode_fifo_enabled() && vk_present_timing;
+        let vk_present_mode_label = vk_present_mode
+            .then(|| vulkan_present_mode_fifo_outcome(&present_timing_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -917,7 +950,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_timing {
+        let (texture_bound, bind_status, status) = if vk_present_mode {
+            (
+                Some(true),
+                Some("vulkan_present_mode_fifo_spike_ok".into()),
+                "vulkan_present_mode_fifo_spike".into(),
+            )
+        } else if vk_present_timing {
             (
                 Some(true),
                 Some("vulkan_present_timing_spike_ok".into()),
@@ -1150,6 +1189,7 @@ fn try_wgpu_external_prime_fd(
             vk_swapchain_recreate: vk_recreate_label,
             vk_present_region: vk_present_region_label,
             vk_present_timing: vk_present_timing_label,
+            vk_present_mode: vk_present_mode_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1226,6 +1266,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_region_pending".into()),
             vk_present_timing: vulkan_present_timing_enabled()
                 .then(|| "vk_present_timing_pending".into()),
+            vk_present_mode: vulkan_present_mode_fifo_enabled()
+                .then(|| "vk_present_mode_fifo_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1398,6 +1440,7 @@ async fn upload_bgra_async(
         vk_swapchain_recreate: None,
         vk_present_region: None,
         vk_present_timing: None,
+        vk_present_mode: None,
     })
 }
 

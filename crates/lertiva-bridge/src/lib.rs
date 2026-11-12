@@ -6,6 +6,7 @@ mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
 mod branch_drift_slack;
 mod branch_drift_statuspage;
+mod branch_drift_zenduty;
 mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
@@ -20,6 +21,7 @@ mod grafana_apply_gate;
 mod grafana_audit_glacier;
 mod grafana_audit_legal_hold;
 mod grafana_audit_lifecycle;
+mod grafana_audit_mfa_delete;
 mod grafana_audit_presign_get;
 mod grafana_audit_ship;
 mod grafana_audit_sigv4;
@@ -72,6 +74,9 @@ pub use branch_drift_statuspage::{
     branch_drift_statuspage_status, branch_drift_statuspage_update_enabled,
     BranchDriftStatuspageStatus,
 };
+pub use branch_drift_zenduty::{
+    branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
+};
 pub use branch_protection_drift::{
     branch_protection_drift_detect_enabled, branch_protection_drift_status,
     BranchProtectionDriftStatus,
@@ -113,6 +118,10 @@ pub use grafana_audit_legal_hold::{
 pub use grafana_audit_lifecycle::{
     grafana_audit_lifecycle_tag_enabled, grafana_audit_lifecycle_tag_status,
     GrafanaAuditLifecycleTagStatus,
+};
+pub use grafana_audit_mfa_delete::{
+    grafana_audit_mfa_delete_lock_enabled, grafana_audit_mfa_delete_lock_status,
+    GrafanaAuditMfaDeleteLockStatus,
 };
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,

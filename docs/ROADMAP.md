@@ -618,7 +618,19 @@ Sonraki: **Faz 42** — present timing, legal hold, incident.io.
 
 ## Faz 42 tamamlandı (spike)
 
-Sonraki: Present mode FIFO; audit MFA delete lock; drift Zenduty webhook.
+Sonraki: **Faz 43** — FIFO present mode, MFA delete, Zenduty.
+
+---
+
+## Faz 43 — FIFO + MFA delete + Zenduty (plan)
+
+- [x] `vulkan_present_mode_fifo_spike` + Tauri command (ADR-084)
+- [x] `apply-grafana-audit-mfa-delete-lock.mjs` (ADR-084)
+- [x] `bridge-branch-drift-zenduty.mjs` (ADR-084)
+
+## Faz 43 tamamlandı (spike)
+
+Sonraki: Present wait idle; audit replication lock; drift Splunk HEC webhook.
 
 ---
 

@@ -66,5 +66,7 @@ render-status-vk-present-region = · present region { $label }
 render-status-vk-present-region-outcome = · damage rect { $label }
 render-status-vk-present-timing = · present timing { $label }
 render-status-vk-present-timing-outcome = · frame p95 { $label }
+render-status-vk-present-mode-fifo = · present FIFO { $label }
+render-status-vk-present-mode-fifo-outcome = · vsync FIFO { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

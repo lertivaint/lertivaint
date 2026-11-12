@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentModeFifoView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    mode_plan: String,
+    mode_outcome: Option<String>,
+    vk_present_mode: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_mode_fifo_view(
+    path: String,
+) -> Result<OsrGpuVkPresentModeFifoView, String> {
+    if !lertiva_osr_gpu::vulkan_present_mode_fifo_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_MODE_FIFO=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let mode_outcome = lertiva_osr_gpu::vulkan_present_mode_fifo_label(&stage);
+    Ok(OsrGpuVkPresentModeFifoView {
+        vk_present_mode: stage.vk_present_mode.clone(),
+        mode_plan: lertiva_osr_gpu::vulkan_present_mode_fifo_plan().into(),
+        mode_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentTimingView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     timing_plan: String,
@@ -811,7 +842,8 @@ pub fn run() {
             stage_osr_gpu_vk_swapchain_image_count_view,
             stage_osr_gpu_vk_swapchain_recreate_view,
             stage_osr_gpu_vk_present_region_view,
-            stage_osr_gpu_vk_present_timing_view
+            stage_osr_gpu_vk_present_timing_view,
+            stage_osr_gpu_vk_present_mode_fifo_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -40,6 +40,8 @@ jobs:
         run: node scripts/update-branch-drift-statuspage.mjs --dry-run
       - name: Branch drift incident.io webhook (dry-run)
         run: node scripts/bridge-branch-drift-incidentio.mjs --dry-run
+      - name: Branch drift Zenduty webhook (dry-run)
+        run: node scripts/bridge-branch-drift-zenduty.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

@@ -114,5 +114,7 @@ render-status-vk-present-damage-region-clip = · damage { $label }
 render-status-vk-present-damage-region-clip-outcome = · region clip { $label }
 render-status-vk-present-hdr-static-metadata = · HDR static { $label }
 render-status-vk-present-hdr-static-metadata-outcome = · ST 2086 { $label }
+render-status-vk-present-wait-idle-barrier = · idle barrier { $label }
+render-status-vk-present-wait-idle-barrier-outcome = · vkDeviceWaitIdle { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

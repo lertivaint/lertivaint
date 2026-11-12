@@ -8,6 +8,7 @@ mod branch_drift_dynatrace;
 mod branch_drift_gitlab;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
+mod branch_drift_incidentio_timeline_note;
 mod branch_drift_jira;
 mod branch_drift_linear;
 mod branch_drift_newrelic;
@@ -66,6 +67,7 @@ mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
 mod grafana_audit_replication_lag_notify;
 mod grafana_audit_restore;
+mod grafana_audit_restore_point_expiry_notify;
 mod grafana_audit_ship;
 mod grafana_audit_ship_completion_notify;
 mod grafana_audit_sigv4;
@@ -128,6 +130,10 @@ pub use branch_drift_grafana::{
 pub use branch_drift_incidentio::{
     branch_drift_incidentio_status, branch_drift_incidentio_webhook_enabled,
     BranchDriftIncidentIoStatus,
+};
+pub use branch_drift_incidentio_timeline_note::{
+    branch_drift_incidentio_timeline_note_enabled, branch_drift_incidentio_timeline_note_status,
+    BranchDriftIncidentioTimelineNoteStatus,
 };
 pub use branch_drift_jira::{
     branch_drift_jira_issue_enabled, branch_drift_jira_status, BranchDriftJiraStatus,
@@ -337,6 +343,10 @@ pub use grafana_audit_replication_lag_notify::{
 pub use grafana_audit_restore::{
     grafana_audit_restore_point_enabled, grafana_audit_restore_point_status,
     GrafanaAuditRestorePointStatus,
+};
+pub use grafana_audit_restore_point_expiry_notify::{
+    grafana_audit_restore_point_expiry_notify_enabled,
+    grafana_audit_restore_point_expiry_notify_status, GrafanaAuditRestorePointExpiryNotifyStatus,
 };
 pub use grafana_audit_ship::{
     grafana_audit_object_store_enabled, grafana_audit_object_store_status,

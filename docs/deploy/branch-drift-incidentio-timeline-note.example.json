@@ -1,0 +1,5 @@
+{
+  "incident_id": "INC-DRIFT-001",
+  "message": "Branch protection drift detected — review required",
+  "visibility": "internal"
+}

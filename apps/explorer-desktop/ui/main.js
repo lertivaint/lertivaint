@@ -641,6 +641,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_wait_idle_barrier = await invoke(
+                "stage_osr_gpu_vk_present_wait_idle_barrier_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (barrierErr) {
+              if (!String(barrierErr).includes("WAIT_IDLE_BARRIER")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_wait_idle_barrier_view skipped",
+                  barrierErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -895,6 +908,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_hdr_static_metadata_block,
         });
       }
+      if (g.vk_present_wait_idle_barrier) {
+        extra += t("render-status-vk-present-wait-idle-barrier", {
+          label: g.vk_present_wait_idle_barrier,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_wait_idle_barrier?.wait_idle_barrier_outcome) {
+      extra += t("render-status-vk-present-wait-idle-barrier-outcome", {
+        label: r.osr_gpu_vk_present_wait_idle_barrier.wait_idle_barrier_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_hdr_static_metadata_block?.hdr_static_outcome) {
       extra += t("render-status-vk-present-hdr-static-metadata-outcome", {

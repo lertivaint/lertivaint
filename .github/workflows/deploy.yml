@@ -95,6 +95,8 @@ jobs:
           node scripts/verify-branch-drift-victorops-timeline.mjs
           node scripts/verify-grafana-audit-presign-expiry-notify.mjs
           node scripts/verify-branch-drift-xmatters-note.mjs
+          node scripts/verify-grafana-audit-ship-completion-notify.mjs
+          node scripts/verify-branch-drift-servicenow-catalog.mjs
       - run: npm run check
 
   deploy:

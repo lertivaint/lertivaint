@@ -1,0 +1,5 @@
+{
+  "short_description": "Branch protection drift — catalog remediation",
+  "catalog_item": "branch_protection_remediate",
+  "priority": "3"
+}

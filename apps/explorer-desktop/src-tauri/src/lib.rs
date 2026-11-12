@@ -188,6 +188,37 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
     vk_present_metadata_embed_tag: Option<String>,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentFrameStampHashView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    frame_stamp_plan: String,
+    frame_stamp_outcome: Option<String>,
+    vk_present_frame_stamp_hash: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_frame_stamp_hash_view(
+    path: String,
+) -> Result<OsrGpuVkPresentFrameStampHashView, String> {
+    if !lertiva_osr_gpu::vulkan_present_frame_stamp_hash_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_FRAME_STAMP_HASH=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let frame_stamp_outcome = lertiva_osr_gpu::vulkan_present_frame_stamp_hash_label(&stage);
+    Ok(OsrGpuVkPresentFrameStampHashView {
+        vk_present_frame_stamp_hash: stage.vk_present_frame_stamp_hash.clone(),
+        frame_stamp_plan: lertiva_osr_gpu::vulkan_present_frame_stamp_hash_plan().into(),
+        frame_stamp_outcome,
+        stage,
+    })
+}
+
 #[tauri::command]
 fn stage_osr_gpu_vk_present_metadata_embed_tag_view(
     path: String,
@@ -1451,7 +1482,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_hlg_ootf_view,
             stage_osr_gpu_vk_present_sdr_fallback_curve_view,
             stage_osr_gpu_vk_present_display_mapping_lut_view,
-            stage_osr_gpu_vk_present_metadata_embed_tag_view
+            stage_osr_gpu_vk_present_metadata_embed_tag_view,
+            stage_osr_gpu_vk_present_frame_stamp_hash_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

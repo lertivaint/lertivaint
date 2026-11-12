@@ -858,7 +858,19 @@ Sonraki: **Faz 62** — metadata embed tag, presign expiry notify, xMatters note
 
 ## Faz 62 tamamlandı (spike)
 
-Sonraki: Present frame stamp hash; audit ship completion notify; drift ServiceNow catalog task.
+Sonraki: **Faz 63** — frame stamp hash, ship completion notify, ServiceNow catalog.
+
+---
+
+## Faz 63 — frame stamp + ship completion + ServiceNow catalog (plan)
+
+- [x] `vulkan_present_frame_stamp_hash_spike` + Tauri command (ADR-104)
+- [x] `notify-grafana-audit-ship-completion.mjs` (ADR-104)
+- [x] `bridge-branch-drift-servicenow-catalog.mjs` (ADR-104)
+
+## Faz 63 tamamlandı (spike)
+
+Sonraki: Present overlay blend; audit replication lag notify; drift Splunk saved search.
 
 ---
 

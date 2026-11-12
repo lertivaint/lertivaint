@@ -2650,6 +2650,18 @@ Sonraki: **Faz 212** — present queue vsync rearm latch stretch (tur 11); audit
 
 ---
 
+## Faz 212 — vsync rearm latch stretch (tur 11) + presign get stale + GitLab tags (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_stretch_spike` + Tauri command (ADR-253)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-253 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-253 verify bundle)
+
+## Faz 212 tamamlandı (spike)
+
+Sonraki: **Faz 213** — present queue present resubmit gate stretch (tur 11); audit multipart upload stale notify; drift Dynatrace deployment marker tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

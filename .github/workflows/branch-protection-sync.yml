@@ -52,6 +52,8 @@ jobs:
         run: node scripts/bridge-branch-drift-azure-monitor.mjs --dry-run
       - name: Branch drift Dynatrace events (dry-run)
         run: node scripts/bridge-branch-drift-dynatrace-events.mjs --dry-run
+      - name: Branch drift Sumo Logic (dry-run)
+        run: node scripts/bridge-branch-drift-sumo-logic.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

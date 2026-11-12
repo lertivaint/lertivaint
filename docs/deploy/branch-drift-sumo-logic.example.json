@@ -1,0 +1,8 @@
+{
+  "sourceCategory": "lertivaint/branch-protection",
+  "message": "Branch protection drift detected on main",
+  "fields": {
+    "severity": "warning",
+    "repo": "lertivaint/lertivaint"
+  }
+}

@@ -11,6 +11,7 @@ mod branch_drift_pagerduty;
 mod branch_drift_slack;
 mod branch_drift_splunk;
 mod branch_drift_statuspage;
+mod branch_drift_sumo;
 mod branch_drift_zenduty;
 mod branch_protection_drift;
 mod branch_protection_link;
@@ -24,6 +25,7 @@ mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_audit_bucket_policy;
+mod grafana_audit_encryption;
 mod grafana_audit_glacier;
 mod grafana_audit_inventory;
 mod grafana_audit_legal_hold;
@@ -103,6 +105,9 @@ pub use branch_drift_statuspage::{
     branch_drift_statuspage_status, branch_drift_statuspage_update_enabled,
     BranchDriftStatuspageStatus,
 };
+pub use branch_drift_sumo::{
+    branch_drift_sumo_logic_enabled, branch_drift_sumo_logic_status, BranchDriftSumoLogicStatus,
+};
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
@@ -140,6 +145,10 @@ pub use grafana_apply_gate::{
 pub use grafana_audit_bucket_policy::{
     grafana_audit_bucket_policy_lock_enabled, grafana_audit_bucket_policy_lock_status,
     GrafanaAuditBucketPolicyLockStatus,
+};
+pub use grafana_audit_encryption::{
+    grafana_audit_encryption_default_enabled, grafana_audit_encryption_default_status,
+    GrafanaAuditEncryptionDefaultStatus,
 };
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,

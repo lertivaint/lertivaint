@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentHdrMetadataView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    hdr_plan: String,
+    hdr_outcome: Option<String>,
+    vk_present_hdr_metadata: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_hdr_metadata_view(
+    path: String,
+) -> Result<OsrGpuVkPresentHdrMetadataView, String> {
+    if !lertiva_osr_gpu::vulkan_present_hdr_metadata_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_HDR_METADATA=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let hdr_outcome = lertiva_osr_gpu::vulkan_present_hdr_metadata_label(&stage);
+    Ok(OsrGpuVkPresentHdrMetadataView {
+        vk_present_hdr_metadata: stage.vk_present_hdr_metadata.clone(),
+        hdr_plan: lertiva_osr_gpu::vulkan_present_hdr_metadata_plan().into(),
+        hdr_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentCompositorLayerView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     compositor_plan: String,
@@ -1003,7 +1034,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_fence_recycle_view,
             stage_osr_gpu_vk_present_semaphore_pool_view,
             stage_osr_gpu_vk_present_shared_image_view,
-            stage_osr_gpu_vk_present_compositor_layer_view
+            stage_osr_gpu_vk_present_compositor_layer_view,
+            stage_osr_gpu_vk_present_hdr_metadata_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

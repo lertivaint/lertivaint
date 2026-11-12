@@ -67,6 +67,8 @@ jobs:
           node scripts/verify-branch-drift-azure-monitor.mjs
           node scripts/verify-grafana-audit-bucket-policy-lock.mjs
           node scripts/verify-branch-drift-dynatrace-events.mjs
+          node scripts/verify-grafana-audit-encryption-default.mjs
+          node scripts/verify-branch-drift-sumo-logic.mjs
       - run: npm run check
 
   deploy:

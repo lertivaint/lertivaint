@@ -558,7 +558,19 @@ Sonraki: **Faz 37** — WSI surface, audit SigV4 PUT, drift Grafana alert.
 
 ## Faz 37 tamamlandı (spike)
 
-Sonraki: Vulkan swapchain extent; audit object GET presign; drift Slack webhook.
+Sonraki: **Faz 38** — swapchain extent, audit GET presign, drift Slack.
+
+---
+
+## Faz 38 — swapchain extent + audit presign GET + Slack (plan)
+
+- [x] `vulkan_swapchain_extent_spike` + Tauri command (ADR-079)
+- [x] `presign-get-grafana-audit.mjs` (ADR-079)
+- [x] `notify-branch-drift-slack.mjs` (ADR-079)
+
+## Faz 38 tamamlandı (spike)
+
+Sonraki: Swapchain image count; audit lifecycle tag; drift PagerDuty route.
 
 ---
 

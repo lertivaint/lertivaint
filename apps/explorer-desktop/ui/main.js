@@ -320,6 +320,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_wsi_surface_view skipped", wsiErr);
               }
             }
+            try {
+              r.osr_gpu_vk_swapchain_extent = await invoke(
+                "stage_osr_gpu_vk_swapchain_extent_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (extErr) {
+              if (!String(extErr).includes("SWAPCHAIN_EXTENT")) {
+                console.warn("stage_osr_gpu_vk_swapchain_extent_view skipped", extErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -443,6 +453,14 @@ async function applyNavigateView(view) {
       if (g.vk_wsi_surface) {
         extra += t("render-status-vk-wsi-surface", { label: g.vk_wsi_surface });
       }
+      if (g.vk_swapchain_extent) {
+        extra += t("render-status-vk-swapchain-extent", { label: g.vk_swapchain_extent });
+      }
+    }
+    if (r.osr_gpu_vk_swapchain_extent?.extent_outcome) {
+      extra += t("render-status-vk-swapchain-extent-outcome", {
+        label: r.osr_gpu_vk_swapchain_extent.extent_outcome,
+      });
     }
     if (r.osr_gpu_vk_wsi_surface?.wsi_outcome) {
       extra += t("render-status-vk-wsi-outcome", {

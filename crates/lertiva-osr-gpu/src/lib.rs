@@ -5,6 +5,7 @@ mod vulkan_dispatch;
 mod vulkan_dlsym;
 mod vulkan_hw_queue_submit;
 mod vulkan_present_sync;
+mod vulkan_swapchain_extent;
 mod vulkan_wsi_surface;
 
 pub use vulkan_acquire_next_image::{
@@ -24,6 +25,9 @@ pub use vulkan_hw_queue_submit::{
 };
 pub use vulkan_present_sync::{
     vulkan_present_sync_enabled, vulkan_present_sync_outcome, vulkan_present_sync_plan,
+};
+pub use vulkan_swapchain_extent::{
+    vulkan_swapchain_extent_enabled, vulkan_swapchain_extent_outcome, vulkan_swapchain_extent_plan,
 };
 pub use vulkan_wsi_surface::{
     vulkan_wsi_surface_enabled, vulkan_wsi_surface_outcome, vulkan_wsi_surface_plan,
@@ -102,6 +106,8 @@ pub struct GpuTextureStage {
     pub vk_acquire_next_image: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_wsi_surface: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_swapchain_extent: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -142,6 +148,19 @@ pub fn vulkan_loader_present_khr_enabled() -> bool {
 
 pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
+}
+
+pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_swapchain_extent_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_swapchain_extent_spike" {
+        stage.vk_swapchain_extent.clone()
+    } else if stage.vk_wsi_surface.is_some() {
+        Some("vk_swapchain_extent_pending".into())
+    } else {
+        None
+    }
 }
 
 pub fn vulkan_wsi_surface_label(stage: &GpuTextureStage) -> Option<String> {
@@ -678,7 +697,15 @@ fn try_wgpu_external_prime_fd(
         };
         let vk_acquire_label = vk_acquire.then(|| acquire_outcome.clone());
         let vk_wsi = vulkan_wsi_surface_enabled() && vk_acquire;
-        let vk_wsi_label = vk_wsi.then(|| vulkan_wsi_surface_outcome(&acquire_outcome, e2e_wired));
+        let wsi_outcome = if vk_wsi {
+            vulkan_wsi_surface_outcome(&acquire_outcome, e2e_wired)
+        } else {
+            "wsi_inactive".into()
+        };
+        let vk_wsi_label = vk_wsi.then(|| wsi_outcome.clone());
+        let vk_extent = vulkan_swapchain_extent_enabled() && vk_wsi;
+        let vk_extent_label =
+            vk_extent.then(|| vulkan_swapchain_extent_outcome(&wsi_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -767,7 +794,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_wsi {
+        let (texture_bound, bind_status, status) = if vk_extent {
+            (
+                Some(true),
+                Some("vulkan_swapchain_extent_spike_ok".into()),
+                "vulkan_swapchain_extent_spike".into(),
+            )
+        } else if vk_wsi {
             (
                 Some(true),
                 Some("vulkan_wsi_surface_spike_ok".into()),
@@ -965,6 +998,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_sync: vk_present_sync_label,
             vk_acquire_next_image: vk_acquire_label,
             vk_wsi_surface: vk_wsi_label,
+            vk_swapchain_extent: vk_extent_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1027,6 +1061,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_acquire_next_image_pending".into()),
             vk_wsi_surface: vulkan_wsi_surface_enabled()
                 .then(|| format!("vk_wsi_surface_{}_pending", vulkan_wsi_surface_platform())),
+            vk_swapchain_extent: vulkan_swapchain_extent_enabled()
+                .then(|| "vk_swapchain_extent_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1194,6 +1230,7 @@ async fn upload_bgra_async(
         vk_present_sync: None,
         vk_acquire_next_image: None,
         vk_wsi_surface: None,
+        vk_swapchain_extent: None,
     })
 }
 

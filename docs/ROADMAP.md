@@ -1390,6 +1390,18 @@ Sonraki: **Faz 107** — present queue warm resume stretch; audit inventory stal
 
 ---
 
+## Faz 107 — warm resume stretch + inventory stale + Sumo Logic tags (plan)
+
+- [x] `vulkan_present_queue_warm_resume_stretch_spike` + Tauri command (ADR-148)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-148 verify bundle)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-148 verify bundle)
+
+## Faz 107 tamamlandı (spike)
+
+Sonraki: **Faz 108** — present queue submit relink stretch; audit presign expiry stale notify; drift xMatters note tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

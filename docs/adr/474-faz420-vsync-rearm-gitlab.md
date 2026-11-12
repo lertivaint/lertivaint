@@ -20,4 +20,4 @@ node scripts/verify-faz420-vsync-rearm-gitlab.mjs
 
 ## Sonraki
 
-**Faz 421** — present resubmit gate stretch; multipart upload stale; Dynatrace deployment marker tag sync (tur 44, ROADMAP).
+**Faz 421** tamamlandı — ADR-475.

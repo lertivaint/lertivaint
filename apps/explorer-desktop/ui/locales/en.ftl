@@ -90,5 +90,7 @@ render-status-vk-present-tonemap-lut = · tonemap { $label }
 render-status-vk-present-tonemap-lut-outcome = · 3D LUT { $label }
 render-status-vk-present-wide-gamut-matrix = · wide gamut { $label }
 render-status-vk-present-wide-gamut-matrix-outcome = · BT.2020 { $label }
+render-status-vk-present-chromatic-adaptation = · chromatic { $label }
+render-status-vk-present-chromatic-adaptation-outcome = · Bradford { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

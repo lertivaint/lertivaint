@@ -1,0 +1,5 @@
+{
+  "title": "Branch protection drift detected",
+  "labels": ["compliance", "branch-protection"],
+  "confidential": true
+}

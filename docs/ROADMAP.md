@@ -762,7 +762,19 @@ Sonraki: **Faz 54** — wide-gamut matrix, audit event notify, Linear.
 
 ## Faz 54 tamamlandı (spike)
 
-Sonraki: Present chromatic adaptation; audit Glacier restore notify; drift GitLab issue route.
+Sonraki: **Faz 55** — chromatic adaptation, Glacier restore notify, GitLab.
+
+---
+
+## Faz 55 — chromatic + Glacier notify + GitLab (plan)
+
+- [x] `vulkan_present_chromatic_adaptation_spike` + Tauri command (ADR-096)
+- [x] `notify-grafana-audit-glacier-restore.mjs` (ADR-096)
+- [x] `bridge-branch-drift-gitlab.mjs` (ADR-096)
+
+## Faz 55 tamamlandı (spike)
+
+Sonraki: Present white-point trim; audit cross-region replicate notify; drift Azure DevOps work item.
 
 ---
 

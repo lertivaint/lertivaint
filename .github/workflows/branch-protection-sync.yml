@@ -64,6 +64,8 @@ jobs:
         run: node scripts/bridge-branch-drift-jira.mjs --dry-run
       - name: Branch drift Linear (dry-run)
         run: node scripts/bridge-branch-drift-linear.mjs --dry-run
+      - name: Branch drift GitLab (dry-run)
+        run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

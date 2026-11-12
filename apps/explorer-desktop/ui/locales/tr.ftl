@@ -124,5 +124,7 @@ render-status-vk-present-shared-image-handoff = · shared handoff { $label }
 render-status-vk-present-shared-image-handoff-outcome = · KHR shared handoff { $label }
 render-status-vk-present-compositor-layer-submit = · compositor submit { $label }
 render-status-vk-present-compositor-layer-submit-outcome = · overlay submit { $label }
+render-status-vk-present-frame-latch-signal = · frame latch { $label }
+render-status-vk-present-frame-latch-signal-outcome = · acquire latch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

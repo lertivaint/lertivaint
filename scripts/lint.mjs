@@ -180,6 +180,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-gitlab-mr-label-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-checksum-manifest-stale.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-gitlab-mr-label-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz72-framelatch-presign-azure.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-presign-expiry-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-azure-devops-work-item-label-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-presign-expiry-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-azure-devops-work-item-label-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

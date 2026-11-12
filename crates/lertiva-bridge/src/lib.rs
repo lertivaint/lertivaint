@@ -2,6 +2,7 @@
 
 mod branch_drift_azure;
 mod branch_drift_azure_devops;
+mod branch_drift_azure_devops_work_item_label_sync;
 mod branch_drift_datadog;
 mod branch_drift_datadog_monitor_mute;
 mod branch_drift_dynatrace;
@@ -69,6 +70,7 @@ mod grafana_audit_mfa_delete_complete_notify;
 mod grafana_audit_mfa_delete_pending_notify;
 mod grafana_audit_multipart;
 mod grafana_audit_presign_expiry_notify;
+mod grafana_audit_presign_expiry_stale_notify;
 mod grafana_audit_presign_get;
 mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
@@ -115,6 +117,11 @@ pub use branch_drift_azure::{
 pub use branch_drift_azure_devops::{
     branch_drift_azure_devops_status, branch_drift_azure_devops_work_item_enabled,
     BranchDriftAzureDevopsStatus,
+};
+pub use branch_drift_azure_devops_work_item_label_sync::{
+    branch_drift_azure_devops_work_item_label_sync_enabled,
+    branch_drift_azure_devops_work_item_label_sync_status,
+    BranchDriftAzureDevopsWorkItemLabelSyncStatus,
 };
 pub use branch_drift_datadog::{
     branch_drift_datadog_events_enabled, branch_drift_datadog_events_status,
@@ -360,6 +367,10 @@ pub use grafana_audit_multipart::{
 pub use grafana_audit_presign_expiry_notify::{
     grafana_audit_presign_expiry_notify_enabled, grafana_audit_presign_expiry_notify_status,
     GrafanaAuditPresignExpiryNotifyStatus,
+};
+pub use grafana_audit_presign_expiry_stale_notify::{
+    grafana_audit_presign_expiry_stale_notify_enabled,
+    grafana_audit_presign_expiry_stale_notify_status, GrafanaAuditPresignExpiryStaleNotifyStatus,
 };
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,

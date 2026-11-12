@@ -182,5 +182,7 @@ render-status-vk-present-queue-warmup-stretch = · warmup stretch { $label }
 render-status-vk-present-queue-warmup-stretch-outcome = · warmup stretch { $label }
 render-status-vk-present-queue-barrier-stretch = · barrier stretch { $label }
 render-status-vk-present-queue-barrier-stretch-outcome = · barrier stretch { $label }
+render-status-vk-present-queue-completion-stretch = · completion stretch { $label }
+render-status-vk-present-queue-completion-stretch-outcome = · completion stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

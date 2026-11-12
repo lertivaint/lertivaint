@@ -261,6 +261,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz100-barrier-stretch-pagerduty.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-pagerduty-schedule-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-pagerduty-schedule-tag-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz101-completion-stretch-victorops.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

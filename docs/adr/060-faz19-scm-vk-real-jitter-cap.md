@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Live CEF accelerated paint fd loop; wgpu import from validated prime; STS refresh coalescing.
+ADR-061 (Faz 20): CEF accel live loop, wgpu validated prime import, STS refresh coalesce.

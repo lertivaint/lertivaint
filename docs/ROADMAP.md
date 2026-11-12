@@ -342,7 +342,19 @@ Sonraki: **Faz 19** — SCM dma-buf validate, real VK bind, random presign jitte
 
 ## Faz 19 tamamlandı (spike)
 
-Sonraki: Live CEF accelerated paint fd loop; wgpu import from validated prime; STS refresh coalescing.
+Sonraki: **Faz 20** — CEF accel live fd loop, wgpu validated prime import, STS refresh coalesce.
+
+---
+
+## Faz 20 — live accel + wgpu prime + STS coalesce (plan)
+
+- [x] CEF accelerated paint live fd loop tick (ADR-061)
+- [x] `wgpu_validated_prime_import_spike` (ADR-061)
+- [x] STS AssumeRole refresh coalescing (ADR-061)
+
+## Faz 20 tamamlandı (spike)
+
+Sonraki: CEF shim fd → SCM → wgpu bind E2E; presign + STS unified refresh policy.
 
 ---
 

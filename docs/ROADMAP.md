@@ -486,7 +486,19 @@ Sonraki: **Faz 31** — loader vkPresentKHR, Grafana CI sync, org reviewers.
 
 ## Faz 31 tamamlandı (spike)
 
-Sonraki: dlsym present; scheduled Grafana apply; branch protection linkage.
+Sonraki: **Faz 32** — dlsym present, Grafana schedule, branch protection link.
+
+---
+
+## Faz 32 — dlsym + Grafana schedule + branch link (plan)
+
+- [x] `vulkan_dlsym_present_khr_spike` + Tauri command (ADR-073)
+- [x] `grafana-contact-schedule.yml` weekly verify + dry-run (ADR-073)
+- [x] Branch protection ↔ environment manifest + verify (ADR-073)
+
+## Faz 32 tamamlandı (spike)
+
+Sonraki: gerçek `vkQueuePresentKHR` dispatch; Grafana apply org secrets; GitHub branch API enforcement.
 
 ---
 

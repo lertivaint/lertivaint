@@ -11,3 +11,6 @@ lertiva-core = { path = "../lertiva-core" }
 pollster = { workspace = true }
 wgpu = { workspace = true }
 serde = { workspace = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"

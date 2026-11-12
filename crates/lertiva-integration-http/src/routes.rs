@@ -21,11 +21,47 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/deploy-profile" => deploy_profile_status_route(),
         "/v1/status/grafana-alerts" => grafana_alert_channels_route(),
         "/v1/status/grafana-contact-provision" => grafana_contact_provision_route(),
+        "/v1/status/grafana-contact-schedule" => grafana_contact_schedule_route(),
+        "/v1/status/branch-protection-link" => branch_protection_link_route(),
+        "/v1/status/vulkan-dlsym" => vulkan_dlsym_status_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
+}
+
+fn grafana_contact_schedule_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_contact_schedule_status();
+    (
+        200,
+        format!(
+            r#"{{"workflow_file":"{}","schedule_cron":"{}","verify_script":"{}","apply_script":"{}"}}"#,
+            st.workflow_file, st.schedule_cron, st.verify_script, st.apply_script
+        ),
+    )
+}
+
+fn branch_protection_link_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_protection_environment_link();
+    (
+        200,
+        format!(
+            r#"{{"doc_path":"{}","link_manifest":"{}","environment_rules_path":"{}","verify_script":"{}"}}"#,
+            st.doc_path, st.link_manifest, st.environment_rules_path, st.verify_script
+        ),
+    )
+}
+
+fn vulkan_dlsym_status_route() -> (u16, String) {
+    let st = lertiva_bridge::vulkan_dlsym_present_status();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"{}","symbol":"{}","tauri_command":"{}"}}"#,
+            st.enabled, st.env_key, st.symbol, st.tauri_command
+        ),
+    )
 }
 
 fn grafana_contact_provision_route() -> (u16, String) {
@@ -265,6 +301,29 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains("e2e_wired_spike_count"));
         std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
+    }
+
+    #[test]
+    fn grafana_contact_schedule_http() {
+        let (code, body) = handle("/v1/status/grafana-contact-schedule", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("grafana-contact-schedule.yml"));
+    }
+
+    #[test]
+    fn branch_protection_link_http() {
+        let (code, body) = handle("/v1/status/branch-protection-link", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("branch-protection-environment-link.json"));
+    }
+
+    #[test]
+    fn vulkan_dlsym_status_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_DLSYM_PRESENT_KHR", "1");
+        let (code, body) = handle("/v1/status/vulkan-dlsym", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_DLSYM_PRESENT_KHR");
     }
 
     #[test]

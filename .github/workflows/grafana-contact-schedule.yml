@@ -1,0 +1,35 @@
+name: grafana-contact-schedule
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      apply_live:
+        description: POST contact point (requires secrets)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Verify Grafana contact bundle
+        run: node scripts/verify-grafana-contact-sync.mjs
+      - name: Dry-run contact apply
+        run: node scripts/apply-grafana-contact.mjs --dry-run
+      - name: Apply contact (manual + secrets)
+        if: github.event_name == 'workflow_dispatch' && inputs.apply_live == true
+        env:
+          LERTIVAINT_GRAFANA_CONTACT_APPLY: "1"
+          LERTIVAINT_GRAFANA_CONTACT_API_URL: ${{ secrets.LERTIVAINT_GRAFANA_CONTACT_API_URL }}
+          LERTIVAINT_GRAFANA_CONTACT_API_TOKEN: ${{ secrets.LERTIVAINT_GRAFANA_CONTACT_API_TOKEN }}
+        run: node scripts/apply-grafana-contact.mjs

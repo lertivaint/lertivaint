@@ -1,0 +1,22 @@
+{
+  "branch_protection": {
+    "main": {
+      "required_conversation_resolution": true,
+      "required_status_checks": ["check", "rust"],
+      "enforce_admins": false
+    }
+  },
+  "environment_protection_ref": "docs/deploy/environment-protection-rules.json",
+  "deployment_environments": {
+    "production": {
+      "requires_branch": "main",
+      "requires_environment_rules": true,
+      "requires_org_reviewers_when_configured": true
+    },
+    "staging": {
+      "requires_branch": "main",
+      "requires_environment_rules": true
+    }
+  },
+  "adr": "docs/adr/073-faz32-dlsym-grafana-schedule-branch.md"
+}

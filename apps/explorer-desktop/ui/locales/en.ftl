@@ -44,5 +44,7 @@ render-status-vk-present-khr = · vkQueuePresentKHR { $label }
 render-status-vk-present-khr-wired = · Present KHR { $label }
 render-status-vk-loader-present = · Loader present { $label }
 render-status-vk-loader-resolved = · Loader { $label }
+render-status-vk-dlsym-present = · dlsym present { $label }
+render-status-vk-dlsym-probe = · dlsym { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

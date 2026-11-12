@@ -656,6 +656,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz249-display-phase-splunk.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz250-frame-pacing-sumo.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

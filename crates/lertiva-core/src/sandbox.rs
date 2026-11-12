@@ -161,6 +161,7 @@ mod tests {
         assert!(doc.contains(linux_seccomp_profile_label()));
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn b4_linux_uses_capability_matrix_phase() {
         assert_eq!(

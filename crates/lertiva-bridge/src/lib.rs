@@ -6,6 +6,7 @@ mod branch_drift_azure_devops_work_item_label_sync;
 mod branch_drift_datadog;
 mod branch_drift_datadog_monitor_mute;
 mod branch_drift_dynatrace;
+mod branch_drift_dynatrace_event_tag_sync;
 mod branch_drift_gitlab;
 mod branch_drift_gitlab_mr_label_sync;
 mod branch_drift_grafana;
@@ -79,6 +80,7 @@ mod grafana_audit_restore;
 mod grafana_audit_restore_point_expiry_notify;
 mod grafana_audit_ship;
 mod grafana_audit_ship_completion_notify;
+mod grafana_audit_ship_completion_stale_notify;
 mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
 mod grafana_audit_worm;
@@ -134,6 +136,10 @@ pub use branch_drift_datadog_monitor_mute::{
 pub use branch_drift_dynatrace::{
     branch_drift_dynatrace_events_enabled, branch_drift_dynatrace_events_status,
     BranchDriftDynatraceEventsStatus,
+};
+pub use branch_drift_dynatrace_event_tag_sync::{
+    branch_drift_dynatrace_event_tag_sync_enabled, branch_drift_dynatrace_event_tag_sync_status,
+    BranchDriftDynatraceEventTagSyncStatus,
 };
 pub use branch_drift_gitlab::{
     branch_drift_gitlab_issue_enabled, branch_drift_gitlab_status, BranchDriftGitlabStatus,
@@ -403,6 +409,10 @@ pub use grafana_audit_ship::{
 pub use grafana_audit_ship_completion_notify::{
     grafana_audit_ship_completion_notify_enabled, grafana_audit_ship_completion_notify_status,
     GrafanaAuditShipCompletionNotifyStatus,
+};
+pub use grafana_audit_ship_completion_stale_notify::{
+    grafana_audit_ship_completion_stale_notify_enabled,
+    grafana_audit_ship_completion_stale_notify_status, GrafanaAuditShipCompletionStaleNotifyStatus,
 };
 pub use grafana_audit_sigv4::{
     grafana_audit_sigv4_put_enabled, grafana_audit_sigv4_put_status, GrafanaAuditSigv4PutStatus,

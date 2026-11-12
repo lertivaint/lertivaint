@@ -126,5 +126,7 @@ render-status-vk-present-compositor-layer-submit = · compositor submit { $label
 render-status-vk-present-compositor-layer-submit-outcome = · overlay submit { $label }
 render-status-vk-present-frame-latch-signal = · frame latch { $label }
 render-status-vk-present-frame-latch-signal-outcome = · acquire latch { $label }
+render-status-vk-present-display-refresh-tick = · refresh tick { $label }
+render-status-vk-present-display-refresh-tick-outcome = · display tick { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

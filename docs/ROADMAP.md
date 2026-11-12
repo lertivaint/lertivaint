@@ -982,6 +982,18 @@ Sonraki: **Faz 73** — display refresh tick; ship completion stale notify; Dyna
 
 ---
 
+## Faz 73 — display tick + ship stale + Dynatrace tags (plan)
+
+- [x] `vulkan_present_display_refresh_tick_spike` + Tauri command (ADR-114)
+- [x] `notify-grafana-audit-ship-completion-stale.mjs` (ADR-114)
+- [x] `bridge-branch-drift-dynatrace-event-tag-sync.mjs` (ADR-114)
+
+## Faz 73 tamamlandı (spike)
+
+Sonraki: **Faz 74** — vsync arm; replication lag stale notify; Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

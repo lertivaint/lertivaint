@@ -73,6 +73,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-hdr-metadata" => vulkan_present_hdr_metadata_route(),
         "/v1/status/grafana-audit-encryption-default" => grafana_audit_encryption_default_route(),
         "/v1/status/branch-drift-sumo-logic" => branch_drift_sumo_logic_route(),
+        "/v1/status/vulkan-present-color-space" => vulkan_present_color_space_route(),
+        "/v1/status/grafana-audit-inventory-verify" => grafana_audit_inventory_verify_route(),
+        "/v1/status/branch-drift-victorops" => branch_drift_victorops_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -874,6 +877,54 @@ fn branch_drift_sumo_logic_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_color_space_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_COLOR_SPACE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_COLOR_SPACE","tauri_command":"stage_osr_gpu_vk_present_color_space_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_inventory_verify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_inventory_verify_status();
+    let enabled = lertiva_bridge::grafana_audit_inventory_verify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"verify_script":"{}","verify_runner_script":"{}","doc_path":"{}","example_path":"{}","manifest_example_path":"{}","env_verify_key":"{}"}}"#,
+            enabled,
+            st.verify_script,
+            st.verify_runner_script,
+            st.doc_path,
+            st.example_path,
+            st.manifest_example_path,
+            st.env_verify_key
+        ),
+    )
+}
+
+fn branch_drift_victorops_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_victorops_status();
+    let enabled = lertiva_bridge::branch_drift_victorops_route_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -1511,6 +1562,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-sumo-logic", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-sumo-logic.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_color_space_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_COLOR_SPACE", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-color-space", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_COLOR_SPACE");
+    }
+
+    #[test]
+    fn grafana_audit_inventory_verify_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-inventory-verify", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("run-grafana-audit-inventory-verify.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_victorops_http() {
+        let (code, body) = handle("/v1/status/branch-drift-victorops", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-victorops.mjs"));
     }
 
     #[test]

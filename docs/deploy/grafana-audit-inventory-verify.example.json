@@ -1,0 +1,4 @@
+{
+  "required_keys": ["compliance/grafana-apply-audit.jsonl"],
+  "min_object_count": 1
+}

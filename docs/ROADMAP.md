@@ -702,7 +702,19 @@ Sonraki: **Faz 49** — HDR metadata, audit encryption default, Sumo Logic.
 
 ## Faz 49 tamamlandı (spike)
 
-Sonraki: Present color space; audit inventory verify; drift VictorOps route.
+Sonraki: **Faz 50** — color space, inventory verify, VictorOps.
+
+---
+
+## Faz 50 — color space + inventory verify + VictorOps (plan)
+
+- [x] `vulkan_present_color_space_spike` + Tauri command (ADR-091)
+- [x] `run-grafana-audit-inventory-verify.mjs` (ADR-091)
+- [x] `bridge-branch-drift-victorops.mjs` (ADR-091)
+
+## Faz 50 tamamlandı (spike)
+
+Sonraki: Present gamma ramp; audit access log ship; drift xMatters route.
 
 ---
 

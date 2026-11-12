@@ -4,6 +4,7 @@ mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;
 mod vulkan_hw_queue_submit;
+mod vulkan_present_color_space;
 mod vulkan_present_compositor_layer;
 mod vulkan_present_fence_recycle;
 mod vulkan_present_hdr_metadata;
@@ -33,6 +34,10 @@ pub use vulkan_dlsym::{
 };
 pub use vulkan_hw_queue_submit::{
     vulkan_hw_queue_submit_enabled, vulkan_hw_queue_submit_outcome, vulkan_hw_queue_submit_plan,
+};
+pub use vulkan_present_color_space::{
+    vulkan_present_color_space_enabled, vulkan_present_color_space_outcome,
+    vulkan_present_color_space_plan,
 };
 pub use vulkan_present_compositor_layer::{
     vulkan_present_compositor_layer_enabled, vulkan_present_compositor_layer_outcome,
@@ -182,6 +187,7 @@ pub struct GpuTextureStage {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_present_compositor_layer: Option<String>,
     pub vk_present_hdr_metadata: Option<String>,
+    pub vk_present_color_space: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -224,11 +230,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_color_space_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_color_space_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_color_space_spike" {
+        stage.vk_present_color_space.clone()
+    } else if stage.vk_present_hdr_metadata.is_some() {
+        Some("vk_present_color_space_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_hdr_metadata_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_hdr_metadata_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_hdr_metadata_spike" {
+    if stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
+    {
         stage.vk_present_hdr_metadata.clone()
     } else if stage.vk_present_compositor_layer.is_some() {
         Some("vk_present_hdr_metadata_pending".into())
@@ -243,6 +264,7 @@ pub fn vulkan_present_compositor_layer_label(stage: &GpuTextureStage) -> Option<
     }
     if stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_compositor_layer.clone()
     } else if stage.vk_present_shared_image.is_some() {
@@ -259,7 +281,9 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
     if stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_shared_image.clone()
     } else if stage.vk_present_semaphore_pool.is_some() {
@@ -277,6 +301,7 @@ pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<St
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_semaphore_pool.clone()
     } else if stage.vk_present_fence_recycle.is_some() {
@@ -295,6 +320,7 @@ pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_fence_recycle.clone()
     } else if stage.vk_present_wait_idle.is_some() {
@@ -314,6 +340,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_wait_idle.clone()
     } else if stage.vk_present_mode.is_some() {
@@ -334,6 +361,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_mode.clone()
     } else if stage.vk_present_timing.is_some() {
@@ -355,6 +383,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
@@ -377,6 +406,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -400,6 +430,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -424,6 +455,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -452,6 +484,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_shared_image_spike"
         || stage.status == "vulkan_present_compositor_layer_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
+        || stage.status == "vulkan_present_color_space_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -1088,8 +1121,16 @@ fn try_wgpu_external_prime_fd(
             vk_present_compositor_layer.then(|| compositor_outcome.clone());
         let vk_present_hdr_metadata =
             vulkan_present_hdr_metadata_enabled() && vk_present_compositor_layer;
-        let vk_present_hdr_metadata_label = vk_present_hdr_metadata
-            .then(|| vulkan_present_hdr_metadata_outcome(&compositor_outcome, e2e_wired));
+        let hdr_outcome = if vk_present_hdr_metadata {
+            vulkan_present_hdr_metadata_outcome(&compositor_outcome, e2e_wired)
+        } else {
+            String::new()
+        };
+        let vk_present_hdr_metadata_label = vk_present_hdr_metadata.then(|| hdr_outcome.clone());
+        let vk_present_color_space =
+            vulkan_present_color_space_enabled() && vk_present_hdr_metadata;
+        let vk_present_color_space_label = vk_present_color_space
+            .then(|| vulkan_present_color_space_outcome(&hdr_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -1178,7 +1219,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_hdr_metadata {
+        let (texture_bound, bind_status, status) = if vk_present_color_space {
+            (
+                Some(true),
+                Some("vulkan_present_color_space_spike_ok".into()),
+                "vulkan_present_color_space_spike".into(),
+            )
+        } else if vk_present_hdr_metadata {
             (
                 Some(true),
                 Some("vulkan_present_hdr_metadata_spike_ok".into()),
@@ -1460,6 +1507,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_shared_image: vk_present_shared_image_label,
             vk_present_compositor_layer: vk_present_compositor_layer_label,
             vk_present_hdr_metadata: vk_present_hdr_metadata_label,
+            vk_present_color_space: vk_present_color_space_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1550,6 +1598,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_compositor_layer_pending".into()),
             vk_present_hdr_metadata: vulkan_present_hdr_metadata_enabled()
                 .then(|| "vk_present_hdr_metadata_pending".into()),
+            vk_present_color_space: vulkan_present_color_space_enabled()
+                .then(|| "vk_present_color_space_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -1729,6 +1779,7 @@ async fn upload_bgra_async(
         vk_present_shared_image: None,
         vk_present_compositor_layer: None,
         vk_present_hdr_metadata: None,
+        vk_present_color_space: None,
     })
 }
 

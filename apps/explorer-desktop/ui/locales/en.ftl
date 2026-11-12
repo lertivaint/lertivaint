@@ -80,5 +80,7 @@ render-status-vk-present-compositor-layer = · compositor { $label }
 render-status-vk-present-compositor-layer-outcome = · overlay plane { $label }
 render-status-vk-present-hdr-metadata = · HDR { $label }
 render-status-vk-present-hdr-metadata-outcome = · ST2086 { $label }
+render-status-vk-present-color-space = · color space { $label }
+render-status-vk-present-color-space-outcome = · VkColorSpace { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

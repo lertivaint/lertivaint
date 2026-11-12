@@ -18,4 +18,10 @@ if (!text.includes("apply-github-branch-protection")) {
   process.exit(1);
 }
 
+const apply = readFileSync("scripts/apply-github-branch-protection.mjs", "utf8");
+if (!apply.includes("spawnSync") || !apply.includes("gh")) {
+  console.error("[branch-protect-api] apply must call gh api");
+  process.exit(1);
+}
+
 console.log("[branch-protect-api] OK");

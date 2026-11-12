@@ -29,6 +29,8 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/github-branch-protection" => github_branch_protection_route(),
         "/v1/status/grafana-org-apply-gate" => grafana_org_apply_gate_route(),
         "/v1/status/github-pat-scope" => github_pat_scope_route(),
+        "/v1/status/grafana-apply-audit" => grafana_apply_audit_route(),
+        "/v1/status/vulkan-present-sync" => vulkan_present_sync_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -137,6 +139,36 @@ fn github_pat_scope_route() -> (u16, String) {
         format!(
             r#"{{"audit_enabled":{},"audit_script":"{}","verify_script":"{}","doc_path":"{}","required_scopes":[{scopes}],"env_audit_key":"{}"}}"#,
             enabled, st.audit_script, st.verify_script, st.doc_path, st.env_audit_key
+        ),
+    )
+}
+
+fn grafana_apply_audit_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_apply_audit_export_status();
+    let enabled = lertiva_bridge::grafana_apply_audit_export_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"export_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","env_export_key":"{}"}}"#,
+            enabled,
+            st.export_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.env_export_key
+        ),
+    )
+}
+
+fn vulkan_present_sync_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_SYNC")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_SYNC","tauri_command":"stage_osr_gpu_vk_present_sync_view"}}"#,
+            enabled
         ),
     )
 }
@@ -440,6 +472,22 @@ mod tests {
         let (code, body) = handle("/v1/status/github-pat-scope", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("audit-github-pat-scope.mjs"));
+    }
+
+    #[test]
+    fn grafana_apply_audit_http() {
+        let (code, body) = handle("/v1/status/grafana-apply-audit", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("export-grafana-apply-audit.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_sync_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_SYNC", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-sync", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_SYNC");
     }
 
     #[test]

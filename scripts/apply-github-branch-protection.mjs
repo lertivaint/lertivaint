@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Dry-run GitHub branch protection payload from branch-protection-environment-link.json.
+ * Dry-run or live GitHub branch protection via `gh api` (behind PAT + scope audit).
  */
 import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 
 const manifestPath = "docs/deploy/branch-protection-environment-link.json";
 const dryRun =
@@ -50,5 +51,25 @@ if (process.env.LERTIVAINT_GITHUB_PAT_SCOPE_AUDIT !== "1") {
   process.exit(1);
 }
 
-console.error("[branch-protect-apply] live apply not wired in spike — use GitHub UI or gh api");
-process.exit(0);
+const repo = process.env.GITHUB_REPOSITORY;
+if (!repo || !repo.includes("/")) {
+  console.error("[branch-protect-apply] set GITHUB_REPOSITORY=owner/name for live gh api PUT");
+  process.exit(1);
+}
+
+const [owner, name] = repo.split("/");
+const endpoint = `repos/${owner}/${name}/branches/main/protection`;
+const result = spawnSync(
+  "gh",
+  ["api", "--method", "PUT", endpoint, "--input", "-"],
+  { input: JSON.stringify(payload), encoding: "utf8", env: process.env }
+);
+
+if (result.status !== 0) {
+  console.error(
+    `[branch-protect-apply] gh api failed: ${(result.stderr || result.stdout || "").trim()}`
+  );
+  process.exit(result.status ?? 1);
+}
+
+console.error(`[branch-protect-apply] OK — PUT ${endpoint}`);

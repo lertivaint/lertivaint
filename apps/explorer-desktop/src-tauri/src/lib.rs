@@ -181,6 +181,35 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSyncView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    sync_plan: String,
+    sync_outcome: Option<String>,
+    vk_present_sync: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_sync_view(path: String) -> Result<OsrGpuVkPresentSyncView, String> {
+    if !lertiva_osr_gpu::vulkan_present_sync_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SYNC=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let sync_outcome = lertiva_osr_gpu::vulkan_present_sync_label(&stage);
+    Ok(OsrGpuVkPresentSyncView {
+        vk_present_sync: stage.vk_present_sync.clone(),
+        sync_plan: lertiva_osr_gpu::vulkan_present_sync_plan().into(),
+        sync_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkHwQueueSubmitView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     submit_plan: String,
@@ -559,7 +588,8 @@ pub fn run() {
             stage_osr_gpu_vk_loader_present_view,
             stage_osr_gpu_vk_dlsym_present_view,
             stage_osr_gpu_vk_dispatch_present_view,
-            stage_osr_gpu_vk_hw_queue_submit_view
+            stage_osr_gpu_vk_hw_queue_submit_view,
+            stage_osr_gpu_vk_present_sync_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

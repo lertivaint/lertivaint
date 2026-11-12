@@ -2,7 +2,7 @@
 /**
  * Validate and optionally POST Grafana contact point provision payload (spike).
  */
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 
 const examplePath = "docs/grafana/contact-point-provision.example.json";
 const dryRun = process.argv.includes("--dry-run") || !process.env.LERTIVAINT_GRAFANA_CONTACT_APPLY;
@@ -52,3 +52,17 @@ if (!res.ok) {
   process.exit(1);
 }
 console.error("[grafana-contact-apply] OK");
+
+if (process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_EXPORT === "1") {
+  const auditPath =
+    process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_PATH ?? "dist/grafana-apply-audit.jsonl";
+  const entry = JSON.stringify({
+    ts: new Date().toISOString(),
+    action: "grafana_contact_apply",
+    status: res.status,
+    dry_run: false,
+    gate: "org_apply_gate",
+  });
+  appendFileSync(auditPath, `${entry}\n`);
+  console.error(`[grafana-contact-apply] audit appended to ${auditPath}`);
+}

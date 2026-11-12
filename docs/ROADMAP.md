@@ -522,7 +522,19 @@ Sonraki: **Faz 34** — HW queue submit, Grafana gate, PAT audit.
 
 ## Faz 34 tamamlandı (spike)
 
-Sonraki: fence/semaphore present sync; Grafana apply audit log; branch protection live `gh api`.
+Sonraki: **Faz 35** — present sync, Grafana audit, live `gh api`.
+
+---
+
+## Faz 35 — present sync + audit + live branch API (plan)
+
+- [x] `vulkan_present_sync_spike` + Tauri command (ADR-076)
+- [x] Grafana apply audit JSONL export (ADR-076)
+- [x] Live `gh api` branch protection behind PAT audit (ADR-076)
+
+## Faz 35 tamamlandı (spike)
+
+Sonraki: surface acquire image; audit log object store; branch protection drift.
 
 ---
 

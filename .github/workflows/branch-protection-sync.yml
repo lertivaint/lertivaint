@@ -2,6 +2,11 @@ name: branch-protection-sync
 
 on:
   workflow_dispatch:
+    inputs:
+      apply_live:
+        description: PUT branch protection via gh api (requires token scopes)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,3 +26,10 @@ jobs:
         run: node scripts/apply-github-branch-protection.mjs --dry-run
       - name: PAT scope audit (dry-run)
         run: node scripts/audit-github-pat-scope.mjs --dry-run
+      - name: Live branch protection (optional)
+        if: inputs.apply_live == true
+        env:
+          LERTIVAINT_GITHUB_BRANCH_PROTECT_APPLY: "1"
+          LERTIVAINT_GITHUB_PAT_SCOPE_AUDIT: "1"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/apply-github-branch-protection.mjs

@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Fence/semaphore present sync; Grafana apply audit log export; branch protection `gh api` live PUT behind PAT.
+Faz 35 — ADR-076.

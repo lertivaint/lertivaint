@@ -20,8 +20,12 @@ if (!manifest.versioning || manifest.versioning.status !== "Enabled") {
   process.exit(1);
 }
 
-const auditPath =
+let auditPath =
   process.env.LERTIVAINT_GRAFANA_APPLY_AUDIT_PATH ?? "dist/grafana-apply-audit.jsonl";
+const exampleAuditPath = "docs/grafana/apply-audit.example.jsonl";
+if (!existsSync(auditPath) && dryRun && existsSync(exampleAuditPath)) {
+  auditPath = exampleAuditPath;
+}
 if (!existsSync(auditPath)) {
   console.error("[grafana-audit-version] missing audit file");
   process.exit(1);

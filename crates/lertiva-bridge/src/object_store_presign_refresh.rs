@@ -1,9 +1,33 @@
 //! Presign / SigV4 URL refresh on HTTP 403 (expired credentials spike).
 
+use std::thread;
+use std::time::Duration;
+
 pub fn presign_403_refresh_enabled() -> bool {
     std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
+}
+
+pub fn presign_backoff_enabled() -> bool {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn presign_refresh_max_attempts() -> u8 {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(3)
+        .clamp(1, 8)
+}
+
+pub fn presign_backoff_ms() -> u64 {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(100)
 }
 
 pub fn presign_refresh_active() -> bool {
@@ -12,14 +36,27 @@ pub fn presign_refresh_active() -> bool {
             || crate::object_store::presign_enabled())
 }
 
+pub fn presign_retries_remaining_on_start() -> u8 {
+    if !presign_refresh_active() {
+        return 0;
+    }
+    presign_refresh_max_attempts().saturating_sub(1)
+}
+
 pub fn invalidate_presign_credentials() {
     if crate::object_store_sts_refresh::sts_credential_refresh_enabled() {
         crate::object_store_sts_refresh::clear_sts_session_cache();
     }
 }
 
-pub fn should_retry_after_status(status: u16, allow_retry: bool) -> bool {
-    status == 403 && presign_refresh_active() && allow_retry
+pub fn should_retry_after_status(status: u16, retries_remaining: u8) -> bool {
+    status == 403 && presign_refresh_active() && retries_remaining > 0
+}
+
+pub fn sleep_presign_backoff() {
+    if presign_backoff_enabled() {
+        thread::sleep(Duration::from_millis(presign_backoff_ms()));
+    }
 }
 
 #[cfg(test)]
@@ -30,9 +67,22 @@ mod tests {
     fn retry_on_403_when_refresh_enabled() {
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_SIGV4", "1");
-        assert!(should_retry_after_status(403, true));
-        assert!(!should_retry_after_status(403, false));
-        assert!(!should_retry_after_status(404, true));
+        assert!(should_retry_after_status(403, 2));
+        assert!(!should_retry_after_status(403, 0));
+        assert!(!should_retry_after_status(404, 2));
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_SIGV4");
+    }
+
+    #[test]
+    fn max_attempts_clamped() {
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX", "99");
+        assert_eq!(presign_refresh_max_attempts(), 8);
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH", "1");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_SIGV4", "1");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX", "2");
+        assert_eq!(presign_retries_remaining_on_start(), 1);
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_SIGV4");
     }

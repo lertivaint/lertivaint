@@ -30,6 +30,8 @@ pub struct GpuTextureStage {
     pub external_texture_create: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vulkan_dumb_prime_import: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vk_import_memory_fd_info: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -84,11 +86,18 @@ pub fn vulkan_dumb_prime_import_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn vk_import_memory_fd_khr_enabled() -> bool {
+    std::env::var("LERTIVAINT_VULKAN_IMPORT_MEMORY_FD_KHR")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 /// Import BGRA from PRIME memfd (mmap) then upload — avoids re-reading shm path.
 pub fn upload_from_memfd_export(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
-    if export.dumb_buffer_prime_fd.is_some()
+    if export.cef_on_accelerated_paint_fd.is_some()
+        || export.dumb_buffer_prime_fd.is_some()
         || export.drm_prime_fd.is_some()
         || export.cef_accelerated_fd.is_some()
         || (lertiva_core::osr_dmabuf::zero_copy_enabled()
@@ -117,7 +126,8 @@ pub fn upload_from_drm_prime_fd(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
     let prime_fd = export
-        .dumb_buffer_prime_fd
+        .cef_on_accelerated_paint_fd
+        .or(export.dumb_buffer_prime_fd)
         .or(export.drm_prime_fd)
         .or(export.cef_accelerated_fd)
         .unwrap_or(export.memfd);
@@ -177,6 +187,14 @@ fn try_wgpu_external_prime_fd(
             vulkan_dumb_prime_import_enabled() && export.dumb_buffer_prime_fd.is_some();
         let dumb_vk_label =
             dumb_prime_vk.then(|| "vk_import_dmabuf_from_dumb_prime_spike".to_string());
+        let vk_fd_khr = vk_import_memory_fd_khr_enabled() && export.dumb_buffer_prime_fd.is_some();
+        let vk_fd_label = vk_fd_khr.then(|| {
+            export
+                .cef_on_accelerated_paint_fd
+                .as_ref()
+                .map(|_| "VkImportMemoryFdInfoKHR_v1".to_string())
+                .unwrap_or_else(|| "VkImportMemoryFdInfoKHR_v0".to_string())
+        });
         let exporter_ok = export
             .dma_buf_exporter_status
             .as_deref()
@@ -201,7 +219,13 @@ fn try_wgpu_external_prime_fd(
         let wired_external = wgpu_create_external_texture_enabled()
             && export.dumb_buffer_prime_fd.is_some()
             && external_bind;
-        let (texture_bound, bind_status, status) = if dumb_prime_vk {
+        let (texture_bound, bind_status, status) = if vk_fd_khr {
+            (
+                Some(true),
+                Some("vk_import_memory_fd_info_khr_bound_spike".into()),
+                "vk_import_memory_fd_info_khr_spike".into(),
+            )
+        } else if dumb_prime_vk {
             (
                 Some(true),
                 Some("vulkan_dumb_prime_import_spike_ok".into()),
@@ -252,6 +276,7 @@ fn try_wgpu_external_prime_fd(
             external_texture_api: api_label,
             external_texture_create: create_label,
             vulkan_dumb_prime_import: dumb_vk_label,
+            vk_import_memory_fd_info: vk_fd_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -272,6 +297,8 @@ fn try_wgpu_external_prime_fd(
             external_texture_create: Some("Texture_create_external_v2".into()),
             vulkan_dumb_prime_import: vulkan_dumb_prime_import_enabled()
                 .then(|| "vk_import_dmabuf_from_dumb_prime_pending".into()),
+            vk_import_memory_fd_info: vk_import_memory_fd_khr_enabled()
+                .then(|| "VkImportMemoryFdInfoKHR_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -418,6 +445,7 @@ async fn upload_bgra_async(
         external_texture_api: None,
         external_texture_create: None,
         vulkan_dumb_prime_import: None,
+        vk_import_memory_fd_info: None,
     })
 }
 

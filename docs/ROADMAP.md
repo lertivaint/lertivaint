@@ -134,7 +134,7 @@ Sonraki: **Faz 2** — `apps/explorer-desktop`, motor spike.
 
 - [x] Uzak Arc/Zip object store HTTP (`LERTIVAINT_OBJECT_STORE_URL`, ADR-027)
 
-**Kalan:** CEF OnAcceleratedPaint dumb fd; VkImportMemoryFdInfoKHR (spike: ADR-056).
+**Kalan:** Gerçek CEF dma-buf; Vulkan memory bind (spike: ADR-057).
 
 ## Faz 4 tamamlandı (Explorer entegrasyon + OSR)
 
@@ -294,7 +294,19 @@ Sonraki: **Faz 15** — CEF handoff, Vulkan dumb prime, presign 403 refresh.
 
 ## Faz 15 tamamlandı (spike)
 
-Sonraki: CEF accelerated dumb fd, `VkImportMemoryFdInfoKHR` bind, presign retry backoff.
+Sonraki: **Faz 16** — OnAcceleratedPaint dumb fd, VkImportMemoryFdInfoKHR, presign backoff.
+
+---
+
+## Faz 16 — CEF fd + VK bind + backoff (plan)
+
+- [x] `OnAcceleratedPaint` dumb prime fd export (ADR-057)
+- [x] `VkImportMemoryFdInfoKHR` spike stage (ADR-057)
+- [x] Presign 403 multi-retry + backoff (ADR-057)
+
+## Faz 16 tamamlandı (spike)
+
+Sonraki: Gerçek CEF dma-buf fd, Vulkan memory bind, exponential presign backoff.
 
 ---
 

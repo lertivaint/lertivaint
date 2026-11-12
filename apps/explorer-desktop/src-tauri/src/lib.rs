@@ -1149,6 +1149,41 @@ fn stage_osr_gpu_vk_present_queue_vsync_rearm_latch_stretch_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueuePresentResubmitGateStretchView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_present_resubmit_gate_stretch_plan: String,
+    queue_present_resubmit_gate_stretch_outcome: Option<String>,
+    vk_present_queue_present_resubmit_gate_stretch: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_present_resubmit_gate_stretch_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueuePresentResubmitGateStretchView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_present_resubmit_gate_stretch_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_GATE_STRETCH=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_present_resubmit_gate_stretch_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_present_resubmit_gate_stretch_label(&stage);
+    Ok(OsrGpuVkPresentQueuePresentResubmitGateStretchView {
+        vk_present_queue_present_resubmit_gate_stretch: stage
+            .vk_present_queue_present_resubmit_gate_stretch
+            .clone(),
+        queue_present_resubmit_gate_stretch_plan:
+            lertiva_osr_gpu::vulkan_present_queue_present_resubmit_gate_stretch_plan().into(),
+        queue_present_resubmit_gate_stretch_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentQueueSwapchainTickAlignStretchView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     queue_swapchain_tick_align_stretch_plan: String,
@@ -3275,6 +3310,7 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_compositor_yield_gate_view,
             stage_osr_gpu_vk_present_queue_submit_throttle_gate_view,
             stage_osr_gpu_vk_present_queue_vsync_rearm_latch_stretch_view,
+            stage_osr_gpu_vk_present_queue_present_resubmit_gate_stretch_view,
             stage_osr_gpu_vk_present_queue_swapchain_tick_align_stretch_view,
             stage_osr_gpu_vk_present_queue_frame_pacing_latch_stretch_view,
             stage_osr_gpu_vk_present_queue_display_phase_lock_stretch_view,

@@ -1,0 +1,4 @@
+{
+  "entityId": "DEPLOYMENT-ABC123",
+  "tags": ["branch-drift", "deployment-marker"]
+}

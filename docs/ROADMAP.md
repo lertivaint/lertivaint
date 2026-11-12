@@ -2170,6 +2170,18 @@ Sonraki: **Faz 172** — present queue vsync rearm latch stretch; audit presign 
 
 ---
 
+## Faz 172 — vsync rearm latch stretch (tur 6) + presign get stale + GitLab tags (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_stretch_spike` + Tauri command (ADR-213)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-213 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-213 verify bundle)
+
+## Faz 172 tamamlandı (spike)
+
+Sonraki: **Faz 173** — present queue present resubmit gate stretch (gate tur 6 kapanış); audit multipart upload stale notify; drift Dynatrace deployment marker tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

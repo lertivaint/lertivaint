@@ -1186,6 +1186,18 @@ Sonraki: **Faz 90** — present queue display phase lock; audit multipart upload
 
 ---
 
+## Faz 90 — display phase lock + multipart upload stale + Opsgenie tags (plan)
+
+- [x] `vulkan_present_queue_display_phase_lock_spike` + Tauri command (ADR-131)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-131 verify bundle)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-131)
+
+## Faz 90 tamamlandı (spike)
+
+Sonraki: **Faz 91** — present queue refresh cadence gate; audit ship completion stale notify; drift PagerDuty schedule tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

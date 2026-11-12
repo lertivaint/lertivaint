@@ -4990,6 +4990,18 @@ Sonraki: **Faz 407** — present queue refresh cadence stretch (tur 36, 2/8); au
 
 ---
 
+## Faz 407 — refresh cadence stretch (tur 36, 2/8) + replicate stale + Opsgenie (plan)
+
+- [x] `vulkan_present_queue_refresh_cadence_stretch_spike` + Tauri command (ADR-448)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-448 verify bundle)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-448 verify bundle)
+
+## Faz 407 tamamlandı (spike)
+
+Sonraki: **Faz 408** — present queue submit throttle stretch (tur 36, 3/8); audit event notify stale notify; drift Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

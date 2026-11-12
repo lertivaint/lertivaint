@@ -95,6 +95,7 @@ mod grafana_audit_replication_lag_notify;
 mod grafana_audit_replication_lag_stale_notify;
 mod grafana_audit_restore;
 mod grafana_audit_restore_point_expiry_notify;
+mod grafana_audit_restore_point_expiry_stale_notify;
 mod grafana_audit_ship;
 mod grafana_audit_ship_completion_notify;
 mod grafana_audit_ship_completion_stale_notify;
@@ -489,6 +490,11 @@ pub use grafana_audit_restore::{
 pub use grafana_audit_restore_point_expiry_notify::{
     grafana_audit_restore_point_expiry_notify_enabled,
     grafana_audit_restore_point_expiry_notify_status, GrafanaAuditRestorePointExpiryNotifyStatus,
+};
+pub use grafana_audit_restore_point_expiry_stale_notify::{
+    grafana_audit_restore_point_expiry_stale_notify_enabled,
+    grafana_audit_restore_point_expiry_stale_notify_status,
+    GrafanaAuditRestorePointExpiryStaleNotifyStatus,
 };
 pub use grafana_audit_ship::{
     grafana_audit_object_store_enabled, grafana_audit_object_store_status,

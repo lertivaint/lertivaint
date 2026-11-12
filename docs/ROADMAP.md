@@ -690,7 +690,19 @@ Sonraki: **Faz 48** — compositor layer, bucket policy, Dynatrace.
 
 ## Faz 48 tamamlandı (spike)
 
-Sonraki: Present HDR metadata; audit encryption default; drift Sumo Logic events.
+Sonraki: **Faz 49** — HDR metadata, audit encryption default, Sumo Logic.
+
+---
+
+## Faz 49 — HDR + encryption default + Sumo Logic (plan)
+
+- [x] `vulkan_present_hdr_metadata_spike` + Tauri command (ADR-090)
+- [x] `apply-grafana-audit-encryption-default.mjs` (ADR-090)
+- [x] `bridge-branch-drift-sumo-logic.mjs` (ADR-090)
+
+## Faz 49 tamamlandı (spike)
+
+Sonraki: Present color space; audit inventory verify; drift VictorOps route.
 
 ---
 

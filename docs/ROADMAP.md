@@ -1042,6 +1042,18 @@ Sonraki: **Faz 78** — present queue idle signal; audit event notify stale; dri
 
 ---
 
+## Faz 78 — queue idle signal + event notify stale + xMatters tags (plan)
+
+- [x] `vulkan_present_queue_idle_signal_spike` + Tauri command (ADR-119)
+- [x] `notify-grafana-audit-event-notify-stale.mjs` (ADR-119)
+- [x] `bridge-branch-drift-xmatters-note-tag-sync.mjs` (ADR-119)
+
+## Faz 78 tamamlandı (spike)
+
+Sonraki: **Faz 79** — present queue completion fence; audit replicate notify stale; drift ServiceNow catalog tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

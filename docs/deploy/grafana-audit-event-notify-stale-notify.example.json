@@ -1,0 +1,4 @@
+{
+  "event_id": "grafana-audit-sns-delivery",
+  "stale_hours": 24
+}

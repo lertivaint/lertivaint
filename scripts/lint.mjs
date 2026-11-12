@@ -210,6 +210,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-victorops-timeline-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-access-log-ship-stale.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-victorops-timeline-tag-sync.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz78-idle-xmatters.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-event-notify-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-xmatters-note-tag-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-event-notify-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-xmatters-note-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

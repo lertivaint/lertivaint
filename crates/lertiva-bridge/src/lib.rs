@@ -13,6 +13,7 @@ mod branch_drift_splunk;
 mod branch_drift_statuspage;
 mod branch_drift_sumo;
 mod branch_drift_victorops;
+mod branch_drift_xmatters;
 mod branch_drift_zenduty;
 mod branch_protection_drift;
 mod branch_protection_link;
@@ -25,6 +26,7 @@ mod github_pat_scope;
 mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
+mod grafana_audit_access_log;
 mod grafana_audit_bucket_policy;
 mod grafana_audit_encryption;
 mod grafana_audit_glacier;
@@ -113,6 +115,9 @@ pub use branch_drift_sumo::{
 pub use branch_drift_victorops::{
     branch_drift_victorops_route_enabled, branch_drift_victorops_status, BranchDriftVictoropsStatus,
 };
+pub use branch_drift_xmatters::{
+    branch_drift_xmatters_route_enabled, branch_drift_xmatters_status, BranchDriftXmattersStatus,
+};
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
@@ -146,6 +151,10 @@ pub use grafana_apply_audit::{
 };
 pub use grafana_apply_gate::{
     grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,
+};
+pub use grafana_audit_access_log::{
+    grafana_audit_access_log_ship_enabled, grafana_audit_access_log_ship_status,
+    GrafanaAuditAccessLogShipStatus,
 };
 pub use grafana_audit_bucket_policy::{
     grafana_audit_bucket_policy_lock_enabled, grafana_audit_bucket_policy_lock_status,

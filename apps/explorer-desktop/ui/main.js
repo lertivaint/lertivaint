@@ -448,6 +448,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_color_space_view skipped", csErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_gamma_ramp = await invoke(
+                "stage_osr_gpu_vk_present_gamma_ramp_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (gamErr) {
+              if (!String(gamErr).includes("PRESENT_GAMMA_RAMP")) {
+                console.warn("stage_osr_gpu_vk_present_gamma_ramp_view skipped", gamErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -622,6 +632,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_color_space,
         });
       }
+      if (g.vk_present_gamma_ramp) {
+        extra += t("render-status-vk-present-gamma-ramp", {
+          label: g.vk_present_gamma_ramp,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_gamma_ramp?.gamma_outcome) {
+      extra += t("render-status-vk-present-gamma-ramp-outcome", {
+        label: r.osr_gpu_vk_present_gamma_ramp.gamma_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_color_space?.color_space_outcome) {
       extra += t("render-status-vk-present-color-space-outcome", {

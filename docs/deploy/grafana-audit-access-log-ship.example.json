@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "operation": "REST.GET.OBJECT",
+      "key": "compliance/grafana-apply-audit.jsonl",
+      "status": 200
+    }
+  ]
+}

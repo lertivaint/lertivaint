@@ -82,5 +82,7 @@ render-status-vk-present-hdr-metadata = · HDR { $label }
 render-status-vk-present-hdr-metadata-outcome = · ST2086 { $label }
 render-status-vk-present-color-space = · color space { $label }
 render-status-vk-present-color-space-outcome = · VkColorSpace { $label }
+render-status-vk-present-gamma-ramp = · gamma { $label }
+render-status-vk-present-gamma-ramp-outcome = · VkGammaRamp { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -714,7 +714,19 @@ Sonraki: **Faz 50** — color space, inventory verify, VictorOps.
 
 ## Faz 50 tamamlandı (spike)
 
-Sonraki: Present gamma ramp; audit access log ship; drift xMatters route.
+Sonraki: **Faz 51** — gamma ramp, access log ship, xMatters.
+
+---
+
+## Faz 51 — gamma + access log + xMatters (plan)
+
+- [x] `vulkan_present_gamma_ramp_spike` + Tauri command (ADR-092)
+- [x] `ship-grafana-audit-access-log.mjs` (ADR-092)
+- [x] `bridge-branch-drift-xmatters.mjs` (ADR-092)
+
+## Faz 51 tamamlandı (spike)
+
+Sonraki: Present EOTF curve; audit multipart upload; drift ServiceNow webhook.
 
 ---
 

@@ -1930,6 +1930,18 @@ Sonraki: **Faz 152** — present queue submit throttle stretch; audit event noti
 
 ---
 
+## Faz 152 — submit throttle stretch (tur 4) + event notify stale + Datadog tags (plan)
+
+- [x] `vulkan_present_queue_submit_throttle_stretch_spike` + Tauri command (ADR-193)
+- [x] `notify-grafana-audit-event-notify-stale.mjs` (ADR-193 verify bundle)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-193 verify bundle)
+
+## Faz 152 tamamlandı (spike)
+
+Sonraki: **Faz 153** — present queue display phase lock stretch; audit access log gap stale notify; drift Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

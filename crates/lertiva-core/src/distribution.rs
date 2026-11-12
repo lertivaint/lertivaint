@@ -28,7 +28,7 @@ pub fn updater_prod_enabled() -> bool {
 }
 
 pub fn channel_stable_compatible(channel: &str) -> bool {
-    matches!(channel, "stable" | "beta" | "security" | "dev")
+    matches!(channel, "stable" | "beta" | "security" | "dev" | "staging")
         || (channel.starts_with('v')
             && channel
                 .trim_start_matches('v')
@@ -75,5 +75,31 @@ mod tests {
     #[test]
     fn semver_tag_channel_accepted() {
         assert!(channel_stable_compatible("v1.2.3"));
+    }
+
+    /// B7 — staging kanalı updater dry-run ile uyumlu.
+    #[test]
+    fn b7_staging_channel_and_updater_dry_run() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_RELEASE_CHANNEL", "staging");
+        std::env::set_var("LERTIVAINT_UPDATER", "1");
+        std::env::set_var(
+            "LERTIVAINT_UPDATER_ENDPOINT",
+            "https://releases.example/staging/updater.json",
+        );
+        let gate = evaluate_distribution_production_gate();
+        assert!(gate.production_ready);
+        assert_eq!(gate.release_channel, "staging");
+        std::env::remove_var("LERTIVAINT_RELEASE_CHANNEL");
+        std::env::remove_var("LERTIVAINT_UPDATER");
+        std::env::remove_var("LERTIVAINT_UPDATER_ENDPOINT");
+    }
+
+    #[test]
+    fn b7_linux_tag_channel_documented() {
+        assert!(channel_stable_compatible("v0.1.0"));
+        let doc = include_str!("../../../docs/DISTRIBUTION_PRODUCT_B7.md");
+        assert!(doc.contains("desktop-linux"));
+        assert!(doc.contains("workflow_dispatch"));
     }
 }

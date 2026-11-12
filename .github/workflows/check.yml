@@ -143,3 +143,21 @@ jobs:
 
       - name: B6 Lertiva auth + round-trip smoke
         run: bash scripts/run-lertiva-roundtrip-smoke.sh
+
+  distribution-product:
+    name: distribution product (B7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B7 distribution smoke (unsigned)
+        run: bash scripts/run-distribution-product-smoke.sh

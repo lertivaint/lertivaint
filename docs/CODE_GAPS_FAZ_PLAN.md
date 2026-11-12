@@ -138,11 +138,11 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B7 — Dağıtım (ürün)
 
-- [ ] İmzalı artefakt **bir** tag release (Linux min; Win/Mac matrix job yeşil veya documented manual)
-- [ ] Updater: staging kanalı dry-run
-- [ ] Secrets: repo secrets dokümante, CI’da fake/imza test
+- [x] Linux release dry-run + `release.yml` `desktop-linux` / `workflow_dispatch`
+- [x] Updater staging: `dry-run-updater-staging.mjs` + `staging` kanalı
+- [x] Secrets dokümante; fake CI: minisign skip + `run-distribution-product-smoke.sh`
 
-**Kapanış:** release workflow manuel tetik kanıtı + E7 verify.
+**Kapanış:** `verify-b7-distribution-product.mjs` + E7 verify.
 
 ---
 

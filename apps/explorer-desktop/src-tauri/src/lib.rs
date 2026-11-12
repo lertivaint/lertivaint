@@ -545,6 +545,41 @@ fn stage_osr_gpu_vk_present_queue_device_relink_fence_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueSubmitRelinkHandshakeView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_submit_relink_handshake_plan: String,
+    queue_submit_relink_handshake_outcome: Option<String>,
+    vk_present_queue_submit_relink_handshake: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_submit_relink_handshake_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueSubmitRelinkHandshakeView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_submit_relink_handshake_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_SUBMIT_RELINK_HANDSHAKE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_submit_relink_handshake_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_submit_relink_handshake_label(&stage);
+    Ok(OsrGpuVkPresentQueueSubmitRelinkHandshakeView {
+        vk_present_queue_submit_relink_handshake: stage
+            .vk_present_queue_submit_relink_handshake
+            .clone(),
+        queue_submit_relink_handshake_plan:
+            lertiva_osr_gpu::vulkan_present_queue_submit_relink_handshake_plan().into(),
+        queue_submit_relink_handshake_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -2181,7 +2216,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_reset_barrier_view,
             stage_osr_gpu_vk_present_queue_reinit_handshake_view,
             stage_osr_gpu_vk_present_queue_warm_resume_signal_view,
-            stage_osr_gpu_vk_present_queue_device_relink_fence_view
+            stage_osr_gpu_vk_present_queue_device_relink_fence_view,
+            stage_osr_gpu_vk_present_queue_submit_relink_handshake_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

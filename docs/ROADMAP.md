@@ -1126,6 +1126,18 @@ Sonraki: **Faz 85** — present queue submit relink handshake; audit replication
 
 ---
 
+## Faz 85 — submit relink handshake + replication lag stale + Splunk tags (plan)
+
+- [x] `vulkan_present_queue_submit_relink_handshake_spike` + Tauri command (ADR-126)
+- [x] `notify-grafana-audit-replication-lag-stale.mjs` (ADR-126 verify bundle)
+- [x] `bridge-branch-drift-splunk-saved-search-tag-sync.mjs` (ADR-126)
+
+## Faz 85 tamamlandı (spike)
+
+Sonraki: **Faz 86** — present queue present resubmit gate; audit inventory delivery stale notify; drift Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

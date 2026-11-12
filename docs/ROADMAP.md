@@ -2674,6 +2674,18 @@ Sonraki: **Faz 214** — present queue compositor yield stretch (tur 12); audit 
 
 ---
 
+## Faz 214 — compositor yield stretch (tur 12) + checksum manifest stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_stretch_spike` + Tauri command (ADR-255)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-255 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-255 verify bundle)
+
+## Faz 214 tamamlandı (spike)
+
+Sonraki: **Faz 215** — present queue refresh cadence stretch (tur 12); audit replicate notify stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

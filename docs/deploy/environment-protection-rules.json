@@ -1,0 +1,12 @@
+{
+  "production": {
+    "required_reviewers": 1,
+    "prevent_self_review": true,
+    "deployment_branch_policy": ["main"]
+  },
+  "staging": {
+    "required_reviewers": 0,
+    "wait_timer_minutes": 0,
+    "deployment_branch_policy": ["main"]
+  }
+}

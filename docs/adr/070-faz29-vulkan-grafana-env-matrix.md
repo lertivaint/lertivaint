@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real `vkQueuePresentKHR` call path; Grafana API apply script; environment protection rules.
+ADR-071 (Faz 30): vkQueuePresentKHR spike, Grafana contact apply, environment protection.

@@ -40,5 +40,7 @@ render-status-tauri-hw-present = · HW present { $label }
 render-status-tauri-hw-hook = · HW hook { $label }
 render-status-vulkan-present-queue = · Vulkan present { $label }
 render-status-vulkan-present-wired = · Present queue { $label }
+render-status-vk-present-khr = · vkQueuePresentKHR { $label }
+render-status-vk-present-khr-wired = · Present KHR { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

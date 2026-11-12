@@ -1,0 +1,11 @@
+{
+  "name": "Lertivaint Explorer",
+  "short_name": "Lertiva",
+  "description": "Lertivaint Explorer shell (PWA stub — E13)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f1419",
+  "theme_color": "#1a73e8",
+  "lang": "tr",
+  "icons": []
+}

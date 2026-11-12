@@ -173,11 +173,11 @@ Sonraki: **E13** — Sync / PWA.
 >>>>>>> origin/cursor/e12-mobile-7ba5
 ---
 
-## E13 — Sync / PWA (5% → 100%)
+## E13 tamamlandı — Program E1–E13 kapandı
 
-- [ ] PWA: install prompt + service worker stub (CEF/Chromium yetenekleri)
-- [ ] Sync MVP: yer imleri veya okuma listesi (hesap opsiyonel)
-- [ ] Gizlilik: varsayılan yerel-only
+**Doğrulama:** `node scripts/verify-e13-sync-pwa.mjs`
+
+Epic serisi **E1–E13** için çıkış artefaktları PR’larda; merge sonrası `npm run check` / epic verify zinciri tam ürün %100 matrisini hedefler.
 
 ---
 

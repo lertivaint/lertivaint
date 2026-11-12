@@ -2367,6 +2367,7 @@ newTab.addEventListener("click", async () => {
   await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
 
+<<<<<<< HEAD
 initShellChrome({
   tabs: document.getElementById("tabs"),
   navError: document.getElementById("nav-error"),
@@ -2381,3 +2382,16 @@ try {
 } catch (err) {
   console.warn("shell_snapshot", err);
 }
+=======
+async function registerPwaServiceWorkerStub() {
+  if (!("serviceWorker" in navigator)) return;
+  if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return;
+  try {
+    await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+  } catch {
+    /* PWA stub optional in Tauri shell */
+  }
+}
+
+void registerPwaServiceWorkerStub();
+>>>>>>> origin/cursor/e13-sync-pwa-7ba5

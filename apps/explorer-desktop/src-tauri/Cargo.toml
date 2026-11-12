@@ -26,3 +26,4 @@ lertiva-shell = { path = "../../../crates/lertiva-shell" }
 lertiva-bridge = { path = "../../../crates/lertiva-bridge" }
 lertiva-integration-bootstrap = { path = "../../../integrations/lertiva-bootstrap" }
 lertiva-osr-gpu = { path = "../../../crates/lertiva-osr-gpu" }
+lertiva-sync = { path = "../../../crates/lertiva-sync" }

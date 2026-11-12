@@ -1023,6 +1023,7 @@ dependencies = [
  "lertiva-mobile",
  "lertiva-osr-gpu",
  "lertiva-shell",
+ "lertiva-sync",
  "serde",
  "serde_json",
  "tauri",
@@ -2393,6 +2394,15 @@ dependencies = [
  "lertiva-core",
  "lertiva-integration-bootstrap",
  "lertiva-net",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "lertiva-sync"
+version = "0.0.1"
+dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",

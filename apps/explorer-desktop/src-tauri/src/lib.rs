@@ -3288,6 +3288,7 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 fn lertiva_production_gate(
     state: State<AppState>,
 ) -> Result<lertiva_bridge::LertivaProductionGate, String> {
@@ -3341,6 +3342,25 @@ fn mobile_navigate_stub(
 ) -> Result<lertiva_mobile::MobileNavigationStub, String> {
     lertiva_mobile::navigate_stub(tab_id, &url).map_err(|e| e.to_string())
 >>>>>>> origin/cursor/e12-mobile-7ba5
+=======
+fn sync_pwa_production_gate() -> lertiva_sync::SyncPwaProductionGate {
+    lertiva_sync::evaluate_sync_pwa_production_gate()
+}
+
+#[tauri::command]
+fn pwa_install_status() -> lertiva_sync::PwaInstallStatus {
+    lertiva_sync::pwa_install_status()
+}
+
+#[tauri::command]
+fn reading_list_add(url: String, title: String) -> Result<lertiva_sync::ReadingListEntry, String> {
+    lertiva_sync::add_reading_list_item(&url, &title).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
+    lertiva_sync::reading_list_items()
+>>>>>>> origin/cursor/e13-sync-pwa-7ba5
 }
 
 #[tauri::command]
@@ -3380,6 +3400,7 @@ pub fn run() {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             sdl_production_gate,
 =======
             web_compat_production_gate,
@@ -3397,6 +3418,12 @@ pub fn run() {
             mobile_parity_table,
             mobile_navigate_stub,
 >>>>>>> origin/cursor/e12-mobile-7ba5
+=======
+            sync_pwa_production_gate,
+            pwa_install_status,
+            reading_list_add,
+            reading_list_get,
+>>>>>>> origin/cursor/e13-sync-pwa-7ba5
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

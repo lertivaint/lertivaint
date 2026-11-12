@@ -94,6 +94,8 @@ jobs:
         run: node scripts/bridge-branch-drift-victorops-timeline-tag-sync.mjs --dry-run
       - name: Branch drift xMatters note tag sync (dry-run)
         run: node scripts/bridge-branch-drift-xmatters-note-tag-sync.mjs --dry-run
+      - name: Branch drift ServiceNow catalog tag sync (dry-run)
+        run: node scripts/bridge-branch-drift-servicenow-catalog-tag-sync.mjs --dry-run
       - name: Branch drift GitLab (dry-run)
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)

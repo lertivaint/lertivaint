@@ -138,5 +138,7 @@ render-status-vk-present-queue-flush-barrier = · queue flush barrier { $label }
 render-status-vk-present-queue-flush-barrier-outcome = · flush barrier { $label }
 render-status-vk-present-queue-idle-signal = · queue idle signal { $label }
 render-status-vk-present-queue-idle-signal-outcome = · idle signal { $label }
+render-status-vk-present-queue-completion-fence = · queue completion fence { $label }
+render-status-vk-present-queue-completion-fence-outcome = · completion fence { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

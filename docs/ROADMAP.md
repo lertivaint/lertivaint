@@ -1054,6 +1054,18 @@ Sonraki: **Faz 79** — present queue completion fence; audit replicate notify s
 
 ---
 
+## Faz 79 — queue completion fence + replicate stale + ServiceNow tags (plan)
+
+- [x] `vulkan_present_queue_completion_fence_spike` + Tauri command (ADR-120)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-120)
+- [x] `bridge-branch-drift-servicenow-catalog-tag-sync.mjs` (ADR-120)
+
+## Faz 79 tamamlandı (spike)
+
+Sonraki: **Faz 80** — present queue teardown signal; audit multipart upload stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

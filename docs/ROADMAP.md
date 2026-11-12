@@ -4354,6 +4354,18 @@ Sonraki: **Faz 354** — present queue frame pacing latch stretch (tur 29); audi
 
 ---
 
+## Faz 354 — frame pacing latch stretch (tur 29) + inventory stale + Sumo (plan)
+
+- [x] `vulkan_present_queue_frame_pacing_latch_stretch_spike` + Tauri command (ADR-395)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-395 verify bundle)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-395 verify bundle)
+
+## Faz 354 tamamlandı (spike)
+
+Sonraki: **Faz 355** — present queue swapchain tick align stretch (tur 29); audit ship completion stale notify; drift Azure DevOps work item label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -668,7 +668,6 @@ pub fn vulkan_present_queue_present_resubmit_gate_stretch_label(
         || stage.status == "vulkan_present_queue_frame_pacing_latch_stretch_spike"
         || stage.status == "vulkan_present_queue_swapchain_tick_align_stretch_spike"
         || stage.status == "vulkan_present_queue_vsync_rearm_latch_stretch_spike"
-        || stage.status == "vulkan_present_queue_vsync_rearm_latch_stretch_spike"
     {
         stage.vk_present_queue_present_resubmit_gate_stretch.clone()
     } else if stage.vk_present_queue_vsync_rearm_latch_stretch.is_some() {
@@ -8136,10 +8135,10 @@ fn try_wgpu_external_prime_fd(
         let mut vk_present_queue_vsync_rearm_latch_stretch_label =
             vk_present_queue_vsync_rearm_latch_stretch
                 .then(|| queue_vsync_rearm_latch_stretch_outcome.clone());
-        let vk_present_queue_present_resubmit_gate_stretch =
+        let mut vk_present_queue_present_resubmit_gate_stretch =
             vulkan_present_queue_present_resubmit_gate_stretch_enabled()
                 && vk_present_queue_vsync_rearm_latch_stretch;
-        let queue_present_resubmit_gate_stretch_outcome =
+        let mut queue_present_resubmit_gate_stretch_outcome =
             if vk_present_queue_present_resubmit_gate_stretch {
                 vulkan_present_queue_present_resubmit_gate_stretch_outcome(
                     &queue_vsync_rearm_latch_stretch_outcome,
@@ -8148,7 +8147,7 @@ fn try_wgpu_external_prime_fd(
             } else {
                 String::new()
             };
-        let vk_present_queue_present_resubmit_gate_stretch_label =
+        let mut vk_present_queue_present_resubmit_gate_stretch_label =
             vk_present_queue_present_resubmit_gate_stretch
                 .then(|| queue_present_resubmit_gate_stretch_outcome.clone());
         if vulkan_present_queue_compositor_yield_stretch_enabled()
@@ -8234,6 +8233,29 @@ fn try_wgpu_external_prime_fd(
             vk_present_queue_vsync_rearm_latch_stretch_label =
                 Some(queue_vsync_rearm_latch_stretch_outcome.clone());
             vk_present_queue_vsync_rearm_latch_stretch = true;
+        }
+        if vulkan_present_queue_present_resubmit_gate_stretch_enabled()
+            && vk_present_queue_vsync_rearm_latch_stretch
+        {
+            queue_present_resubmit_gate_stretch_outcome =
+                vulkan_present_queue_present_resubmit_gate_stretch_outcome(
+                    &queue_vsync_rearm_latch_stretch_outcome,
+                    e2e_wired,
+                );
+            vk_present_queue_present_resubmit_gate_stretch_label =
+                Some(queue_present_resubmit_gate_stretch_outcome.clone());
+            vk_present_queue_present_resubmit_gate_stretch = true;
+        }
+        if vk_present_queue_present_resubmit_gate_stretch
+            && vulkan_present_queue_compositor_yield_stretch_enabled()
+        {
+            queue_compositor_yield_stretch_outcome =
+                vulkan_present_queue_compositor_yield_stretch_outcome(
+                    &queue_present_resubmit_gate_stretch_outcome,
+                    e2e_wired,
+                );
+            vk_present_queue_compositor_yield_stretch_label =
+                Some(queue_compositor_yield_stretch_outcome.clone());
         }
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
@@ -8323,7 +8345,14 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_queue_vsync_rearm_latch_stretch {
+        let (texture_bound, bind_status, status) = if vk_present_queue_present_resubmit_gate_stretch
+        {
+            (
+                Some(true),
+                Some("vulkan_present_queue_present_resubmit_gate_stretch_spike_ok".into()),
+                "vulkan_present_queue_present_resubmit_gate_stretch_spike".into(),
+            )
+        } else if vk_present_queue_vsync_rearm_latch_stretch {
             (
                 Some(true),
                 Some("vulkan_present_queue_vsync_rearm_latch_stretch_spike_ok".into()),
@@ -8364,12 +8393,6 @@ fn try_wgpu_external_prime_fd(
                 Some(true),
                 Some("vulkan_present_queue_compositor_yield_stretch_spike_ok".into()),
                 "vulkan_present_queue_compositor_yield_stretch_spike".into(),
-            )
-        } else if vk_present_queue_present_resubmit_gate_stretch {
-            (
-                Some(true),
-                Some("vulkan_present_queue_present_resubmit_gate_stretch_spike_ok".into()),
-                "vulkan_present_queue_present_resubmit_gate_stretch_spike".into(),
             )
         } else if vk_present_queue_present_resubmit_stretch {
             (

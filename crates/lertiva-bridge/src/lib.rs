@@ -22,6 +22,7 @@ mod branch_drift_statuspage;
 mod branch_drift_statuspage_component;
 mod branch_drift_sumo;
 mod branch_drift_victorops;
+mod branch_drift_victorops_timeline;
 mod branch_drift_xmatters;
 mod branch_drift_zenduty;
 mod branch_protection_drift;
@@ -38,6 +39,7 @@ mod grafana_apply_gate;
 mod grafana_audit_access_log;
 mod grafana_audit_bucket_policy;
 mod grafana_audit_checksum;
+mod grafana_audit_checksum_manifest_notify;
 mod grafana_audit_encryption;
 mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
@@ -166,6 +168,10 @@ pub use branch_drift_sumo::{
 pub use branch_drift_victorops::{
     branch_drift_victorops_route_enabled, branch_drift_victorops_status, BranchDriftVictoropsStatus,
 };
+pub use branch_drift_victorops_timeline::{
+    branch_drift_victorops_timeline_enabled, branch_drift_victorops_timeline_status,
+    BranchDriftVictoropsTimelineStatus,
+};
 pub use branch_drift_xmatters::{
     branch_drift_xmatters_route_enabled, branch_drift_xmatters_status, BranchDriftXmattersStatus,
 };
@@ -214,6 +220,10 @@ pub use grafana_audit_bucket_policy::{
 pub use grafana_audit_checksum::{
     grafana_audit_checksum_manifest_enabled, grafana_audit_checksum_manifest_status,
     GrafanaAuditChecksumManifestStatus,
+};
+pub use grafana_audit_checksum_manifest_notify::{
+    grafana_audit_checksum_manifest_notify_enabled, grafana_audit_checksum_manifest_notify_status,
+    GrafanaAuditChecksumManifestNotifyStatus,
 };
 pub use grafana_audit_encryption::{
     grafana_audit_encryption_default_enabled, grafana_audit_encryption_default_status,

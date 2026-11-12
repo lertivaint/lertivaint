@@ -563,6 +563,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_display_mapping_lut = await invoke(
+                "stage_osr_gpu_vk_present_display_mapping_lut_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (lutErr) {
+              if (!String(lutErr).includes("PRESENT_DISPLAY_MAPPING_LUT")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_display_mapping_lut_view skipped",
+                  lutErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -787,6 +800,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_sdr_fallback_curve,
         });
       }
+      if (g.vk_present_display_mapping_lut) {
+        extra += t("render-status-vk-present-display-mapping-lut", {
+          label: g.vk_present_display_mapping_lut,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_display_mapping_lut?.display_lut_outcome) {
+      extra += t("render-status-vk-present-display-mapping-lut-outcome", {
+        label: r.osr_gpu_vk_present_display_mapping_lut.display_lut_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_sdr_fallback_curve?.sdr_fallback_outcome) {
       extra += t("render-status-vk-present-sdr-fallback-curve-outcome", {

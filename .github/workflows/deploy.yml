@@ -91,6 +91,8 @@ jobs:
           node scripts/verify-branch-drift-pagerduty-schedule.mjs
           node scripts/verify-grafana-audit-worm-lock-complete-notify.mjs
           node scripts/verify-branch-drift-statuspage-component.mjs
+          node scripts/verify-grafana-audit-checksum-manifest-notify.mjs
+          node scripts/verify-branch-drift-victorops-timeline.mjs
       - run: npm run check
 
   deploy:

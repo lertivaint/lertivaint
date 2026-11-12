@@ -152,8 +152,14 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/bridge-branch-drift-datadog-monitor-mute.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-faz66-hdr-legalhold-newrelic.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-legal-hold-pending-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-legal-hold-pending-stale-notify.mjs", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-branch-drift-newrelic-deployment-marker.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-legal-hold-pending.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-legal-hold-pending-stale.mjs --dry-run", {
+    stdio: "inherit",
+  });
   execSync("node scripts/bridge-branch-drift-newrelic-deployment-marker.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-faz67-waitidle-restore-incidentio.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-restore-point-expiry-notify.mjs", { stdio: "inherit" });
@@ -273,6 +279,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz106-device-relink-splunk.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz107-warm-resume-sumo.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz108-submit-relink-xmatters.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz109-present-resubmit-servicenow.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

@@ -80,6 +80,7 @@ mod grafana_audit_inventory_stale_notify;
 mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
 mod grafana_audit_legal_hold_pending_notify;
+mod grafana_audit_legal_hold_pending_stale_notify;
 mod grafana_audit_legal_hold_release_notify;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
@@ -431,6 +432,11 @@ pub use grafana_audit_legal_hold::{
 pub use grafana_audit_legal_hold_pending_notify::{
     grafana_audit_legal_hold_pending_notify_enabled,
     grafana_audit_legal_hold_pending_notify_status, GrafanaAuditLegalHoldPendingNotifyStatus,
+};
+pub use grafana_audit_legal_hold_pending_stale_notify::{
+    grafana_audit_legal_hold_pending_stale_notify_enabled,
+    grafana_audit_legal_hold_pending_stale_notify_status,
+    GrafanaAuditLegalHoldPendingStaleNotifyStatus,
 };
 pub use grafana_audit_legal_hold_release_notify::{
     grafana_audit_legal_hold_release_notify_enabled,

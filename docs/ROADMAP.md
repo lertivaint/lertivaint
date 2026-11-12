@@ -1414,6 +1414,18 @@ Sonraki: **Faz 109** — present queue present resubmit stretch; audit legal hol
 
 ---
 
+## Faz 109 — present resubmit stretch + legal hold pending stale + ServiceNow tags (plan)
+
+- [x] `vulkan_present_queue_present_resubmit_stretch_spike` + Tauri command (ADR-150)
+- [x] `notify-grafana-audit-legal-hold-pending-stale.mjs` (ADR-150 verify bundle)
+- [x] `bridge-branch-drift-servicenow-catalog-tag-sync.mjs` (ADR-150 verify bundle)
+
+## Faz 109 tamamlandı (spike)
+
+Sonraki: **Faz 110** — present queue compositor yield stretch; audit checksum manifest stale notify; drift PagerDuty schedule tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

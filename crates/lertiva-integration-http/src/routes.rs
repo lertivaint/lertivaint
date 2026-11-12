@@ -153,6 +153,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/grafana-audit-legal-hold-pending-notify" => {
             grafana_audit_legal_hold_pending_notify_route()
         }
+        "/v1/status/grafana-audit-legal-hold-pending-stale-notify" => {
+            grafana_audit_legal_hold_pending_stale_notify_route()
+        }
         "/v1/status/branch-drift-newrelic-deployment-marker" => {
             branch_drift_newrelic_deployment_marker_route()
         }
@@ -355,6 +358,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         }
         "/v1/status/vulkan-present-queue-submit-relink-stretch" => {
             vulkan_present_queue_submit_relink_stretch_route()
+        }
+        "/v1/status/vulkan-present-queue-present-resubmit-stretch" => {
+            vulkan_present_queue_present_resubmit_stretch_route()
         }
         "/v1/status/branch-drift-gitlab-mr-label-tag-sync" => {
             branch_drift_gitlab_mr_label_tag_sync_route()
@@ -1971,6 +1977,24 @@ fn grafana_audit_legal_hold_pending_notify_route() -> (u16, String) {
     )
 }
 
+fn grafana_audit_legal_hold_pending_stale_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_legal_hold_pending_stale_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_legal_hold_pending_stale_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
 fn branch_drift_newrelic_deployment_marker_route() -> (u16, String) {
     let st = lertiva_bridge::branch_drift_newrelic_deployment_marker_status();
     let enabled = lertiva_bridge::branch_drift_newrelic_deployment_marker_enabled();
@@ -3001,6 +3025,19 @@ fn vulkan_present_queue_submit_relink_stretch_route() -> (u16, String) {
         200,
         format!(
             r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_QUEUE_SUBMIT_RELINK_STRETCH","tauri_command":"stage_osr_gpu_vk_present_queue_submit_relink_stretch_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn vulkan_present_queue_present_resubmit_stretch_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_STRETCH")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_STRETCH","tauri_command":"stage_osr_gpu_vk_present_queue_present_resubmit_stretch_view"}}"#,
             enabled
         ),
     )
@@ -4171,6 +4208,16 @@ mod tests {
     }
 
     #[test]
+    fn grafana_audit_legal_hold_pending_stale_notify_http() {
+        let (code, body) = handle(
+            "/v1/status/grafana-audit-legal-hold-pending-stale-notify",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-legal-hold-pending-stale.mjs"));
+    }
+
+    #[test]
     fn branch_drift_newrelic_deployment_marker_http() {
         let (code, body) = handle("/v1/status/branch-drift-newrelic-deployment-marker", "GET");
         assert_eq!(code, 200);
@@ -4821,6 +4868,21 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains(r#""enabled":true"#));
         std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_SUBMIT_RELINK_STRETCH");
+    }
+
+    #[test]
+    fn vulkan_present_queue_present_resubmit_stretch_http() {
+        std::env::set_var(
+            "LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_STRETCH",
+            "1",
+        );
+        let (code, body) = handle(
+            "/v1/status/vulkan-present-queue-present-resubmit-stretch",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_RESUBMIT_STRETCH");
     }
 
     #[test]

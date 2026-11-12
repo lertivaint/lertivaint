@@ -5,9 +5,11 @@ mod capability;
 mod cef;
 mod data_root;
 mod deploy_profile;
+mod github_branch_protection;
 mod grafana_alerts;
 mod grafana_cloud;
 mod grafana_contact;
+mod grafana_org_secrets;
 mod grafana_schedule;
 mod host;
 mod http_service;
@@ -37,6 +39,10 @@ pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{
     deploy_renderer_profile_from_env, deploy_renderer_profile_status, DeployRendererProfileStatus,
 };
+pub use github_branch_protection::{
+    github_branch_protect_apply_enabled, github_branch_protection_api_status,
+    GithubBranchProtectionApiStatus,
+};
 pub use grafana_alerts::{
     grafana_alert_channels, grafana_alert_channels_enabled, grafana_alert_channels_status,
     GrafanaAlertChannelsStatus,
@@ -47,6 +53,7 @@ pub use grafana_cloud::{
 pub use grafana_contact::{
     grafana_contact_api_enabled, grafana_contact_provision_plan, GrafanaContactProvisionPlan,
 };
+pub use grafana_org_secrets::{grafana_org_secrets_manifest, GrafanaOrgSecretsManifest};
 pub use grafana_schedule::{grafana_contact_schedule_status, GrafanaContactScheduleStatus};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use http_service::service_get;

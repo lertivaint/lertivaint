@@ -36,6 +36,8 @@ jobs:
           node scripts/verify-github-environment-protection.mjs
           node scripts/verify-org-environment-reviewer-policy.mjs
           node scripts/verify-branch-protection-environment-link.mjs
+          node scripts/verify-grafana-org-secrets.mjs
+          node scripts/verify-github-branch-protection-api.mjs
       - run: npm run check
 
   deploy:

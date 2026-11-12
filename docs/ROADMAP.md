@@ -498,7 +498,19 @@ Sonraki: **Faz 32** — dlsym present, Grafana schedule, branch protection link.
 
 ## Faz 32 tamamlandı (spike)
 
-Sonraki: gerçek `vkQueuePresentKHR` dispatch; Grafana apply org secrets; GitHub branch API enforcement.
+Sonraki: **Faz 33** — dispatch present, Grafana org secrets, branch API.
+
+---
+
+## Faz 33 — dispatch + Grafana org + branch API (plan)
+
+- [x] `vulkan_dispatch_present_khr_spike` + Tauri command (ADR-074)
+- [x] Grafana org secrets manifest + verify (ADR-074)
+- [x] `branch-protection-sync` + `apply-github-branch-protection.mjs` dry-run (ADR-074)
+
+## Faz 33 tamamlandı (spike)
+
+Sonraki: HW present queue submit; Grafana live org gate; branch protection live API.
 
 ---
 

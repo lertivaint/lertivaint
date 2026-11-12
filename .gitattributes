@@ -1,0 +1,2 @@
+# Builtin extension payloads are rules-SHA256 gated; line endings must be LF everywhere.
+extensions/** text eol=lf

@@ -4018,6 +4018,18 @@ Sonraki: **Faz 326** — present queue compositor yield stretch (tur 26 başlang
 
 ---
 
+## Faz 326 — compositor yield stretch (tur 26) + checksum stale + VictorOps (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_stretch_spike` + Tauri command (ADR-367)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-367 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-367 verify bundle)
+
+## Faz 326 tamamlandı (spike)
+
+Sonraki: **Faz 327** — present queue refresh cadence stretch (tur 26); audit replicate notify stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

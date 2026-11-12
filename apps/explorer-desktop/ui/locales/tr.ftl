@@ -154,5 +154,7 @@ render-status-vk-present-queue-submit-relink-handshake = · kuyruk submit relink
 render-status-vk-present-queue-submit-relink-handshake-outcome = · submit relink el sıkışması { $label }
 render-status-vk-present-queue-present-resubmit-gate = · present resubmit gate { $label }
 render-status-vk-present-queue-present-resubmit-gate-outcome = · resubmit gate { $label }
+render-status-vk-present-queue-vsync-rearm-latch = · vsync rearm latch { $label }
+render-status-vk-present-queue-vsync-rearm-latch-outcome = · vsync rearm { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

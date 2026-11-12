@@ -575,6 +575,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz222-compositor-yield-victorops.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz223-refresh-cadence-opsgenie.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

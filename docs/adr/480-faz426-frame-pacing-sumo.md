@@ -20,4 +20,4 @@ node scripts/verify-faz426-frame-pacing-sumo.mjs
 
 ## Sonraki
 
-**Faz 427** — swapchain tick align stretch; ship completion stale; Azure DevOps work item label sync (tur 50, ROADMAP).
+**Faz 427** tamamlandı — ADR-481.

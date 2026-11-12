@@ -1,9 +1,15 @@
 //! E10 — Enterprise extension surface (not a public extension store).
 
 mod manifest;
+mod mvp_api;
 mod policy_list;
 
 pub use manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
+pub use mvp_api::{
+    load_mvp_smoke_extension, runtime_on_load_message, storage_local_roundtrip,
+    tabs_query_active_fixture, try_load_with_rules_digest, LoadedMvpExtension, MvpLoadError,
+    MVP_API_IDS,
+};
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
 use serde::Serialize;
@@ -61,10 +67,33 @@ pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::manifest::SignatureError;
 
     #[test]
     fn builtin_policy_list_non_empty() {
         assert!(!builtin_policy_list_entries().is_empty());
+    }
+
+    #[test]
+    fn b10_mvp_extension_load_and_apis() {
+        let ext = load_mvp_smoke_extension().expect("load");
+        assert_eq!(ext.id, "lertivaint.mvp-smoke");
+        assert!(!builtin_policy_list_entries().is_empty());
+        let (k, v) = storage_local_roundtrip().expect("storage");
+        assert_eq!(k, "mvp_smoke_key");
+        assert_eq!(v, "mvp_smoke_value");
+        assert_eq!(runtime_on_load_message().expect("runtime"), "mvp-ready");
+        let tab = tabs_query_active_fixture().expect("tabs");
+        assert!(tab.active);
+    }
+
+    #[test]
+    fn b10_rejects_corrupt_rules_signature() {
+        let err = try_load_with_rules_digest("0".repeat(64).as_str()).unwrap_err();
+        assert!(matches!(
+            err,
+            MvpLoadError::Signature(SignatureError::DigestMismatch)
+        ));
     }
 
     #[test]

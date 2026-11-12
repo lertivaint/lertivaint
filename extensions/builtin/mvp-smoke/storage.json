@@ -1,0 +1,11 @@
+{
+  "storage_local": {
+    "mvp_smoke_key": "mvp_smoke_value"
+  },
+  "runtime_on_load": "mvp-ready",
+  "tabs_query_fixture": {
+    "active": true,
+    "url": "https://example.com/",
+    "tab_id": 1
+  }
+}

@@ -66,6 +66,9 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-b9-web-compat-product.mjs")) {
     execSync("node scripts/verify-b9-web-compat-product.mjs", { stdio: "inherit" });
   }
+  if (existsSync("scripts/verify-b10-extensions-mvp.mjs")) {
+    execSync("node scripts/verify-b10-extensions-mvp.mjs", { stdio: "inherit" });
+  }
   if (existsSync("scripts/verify-merge-deploy-gate.mjs")) {
     execSync("node scripts/verify-merge-deploy-gate.mjs", { stdio: "inherit" });
   }

@@ -39,12 +39,12 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 | Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **100%** ✓ B7 | E7 | `verify-e7` · `verify-b7` |
 | Güvenlik SDL | %100 | 70% | **100%** ✓ | **100%** ✓ B8 | E8 | `verify-e8` · `verify-b8` |
 | Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | **100%** ✓ B9 | E9 | `verify-e9` · `verify-b9` |
-| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **B10** (MV3 MVP) | E10 | `verify-e10` · B10 |
+| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **100%** ✓ B10 | E10 | `verify-e10` · `verify-b10` |
 | DevTools | Chromium %100 | 10% | **100%** ✓ (gate) | B11 bekliyor | E11 | `verify-e11` · B11 |
 | Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **B12** (ship) | E12 | `verify-e12` · B12 |
 | Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **B13** (sync MVP) | E13 | `verify-e13` · B13 |
 
-**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 9/13 tamam (B1–B9); sırayla B10…B13. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 10/13 tamam (B1–B10); sırayla B11…B13. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 

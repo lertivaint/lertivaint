@@ -202,3 +202,17 @@ jobs:
 
       - name: B9 web-compat product smoke
         run: bash scripts/run-web-compat-product-smoke.sh
+
+  extensions-product:
+    name: extensions product (B10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B10 extensions MVP smoke
+        run: bash scripts/run-extensions-product-smoke.sh

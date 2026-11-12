@@ -167,9 +167,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B10 — Uzantılar (ürün) — kritik delik
 
-- [ ] **Hedef API listesi** (ör. `storage`, `tabs`, `runtime` alt küme) `docs/EXTENSIONS_MVP100.md`
-- [ ] Policy-list + en az **1** örnek uzantı yükleme/çalıştırma E2E
-- [ ] Sideload imza: negatif test (bozuk imza reddedilir)
+- [x] **Hedef API listesi** (ör. `storage`, `tabs`, `runtime` alt küme) `docs/EXTENSIONS_MVP100.md`
+- [x] Policy-list + en az **1** örnek uzantı yükleme/çalıştırma E2E
+- [x] Sideload imza: negatif test (bozuk imza reddedilir)
 
 **Kapanış:** `verify-b10-extensions-mvp.mjs` — program E10 + MVP API listesi kodda.
 

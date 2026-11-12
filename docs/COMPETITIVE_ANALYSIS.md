@@ -28,7 +28,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | Rust çekirdek (IPC, policy, net, test/CI) | %100 | **90%** | Workspace fuzz/policy entegrasyon prod; IPC sürümleme; `npm run check` + matris yeşil | **E1** |
 | Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **45%** | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
 | Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
-| Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
+| Süreç izolasyonu / sandbox | %100 | **100%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** ✓ |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
 | Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
@@ -50,7 +50,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Rust çekirdek | 10 |
 | Kabuk | 55 |
 | Motor | 70 |
-| Sandbox | 75 |
+| Sandbox | 0 |
 | OSR üretim | 65 |
 | Lertiva entegrasyon | 45 |
 | Dağıtım | 45 |
@@ -73,7 +73,7 @@ Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 
 E1 Rust sertleştirme     ██████████ 10%
 E2 Kabuk navigasyon      ████████████████████████████████ 55%
 E3 CEF embed + texture   ██████████████████████████████████████████████████ 70%
-E4 Süreç izolasyonu      (E3 sonrası) 75%
+E4 Süreç izolasyonu      ██████████████████████████████████████████████████ 100%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
 E6 Lertiva ürünleştirme  45%
 E7 Dağıtım               45%

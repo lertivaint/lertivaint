@@ -1,5 +1,7 @@
 # Threat model v1 — MVP masaüstü (Tauri)
 
+> **Üretim içerik yolu:** [v2-desktop-production.md](v2-desktop-production.md) (E4) bu riskleri kapatır. Bu belge yalnızca erken MVP/WebView demo için geçerlidir.
+
 **Kapsam:** Faz 2 `explorer-desktop`
 
 ## Farklar (v0’a göre)

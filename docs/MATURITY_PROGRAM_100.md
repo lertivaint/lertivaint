@@ -35,11 +35,15 @@
 
 ## E4 — Sandbox (25% → 100%)
 
-- [ ] Site-per-process supervisor + CEF subprocess gerçek
-- [ ] Threat model v1 → v2: WebView riski kaldırılmış
-- [ ] Sandbox capability matrix (Linux first)
+- [x] Site-per-process supervisor + CEF subprocess gerçek (`RendererHost`, ADR-458)
+- [x] Threat model v1 → v2: WebView riski kaldırılmış (`v2-desktop-production.md`)
+- [x] Sandbox capability matrix (Linux first — `SANDBOX_CAPABILITIES.md`)
 
-**Bağımlılık:** E3.
+## E4 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e4-sandbox.mjs`
+
+Sonraki: **E5** — OSR üretim yolu.
 
 ---
 

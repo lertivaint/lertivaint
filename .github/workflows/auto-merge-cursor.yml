@@ -36,10 +36,9 @@ jobs:
             echo "number=${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
             echo "head_ref=${{ github.head_ref }}" >> "$GITHUB_OUTPUT"
           else
-            OWNER="${{ github.repository_owner }}"
-            PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --state open \
-              --json number,headRefName \
-              --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+            HEAD_BRANCH="${{ github.event.check_suite.head_branch }}"
+            PR_NUMBER=$(gh pr list --repo "${{ github.repository }}" --state open --head "lertivaint:${HEAD_BRANCH}" \
+              --json number,headRefName --limit 50 --jq '.[0].number // empty')
             if [ -z "$PR_NUMBER" ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
               exit 0
@@ -87,7 +86,7 @@ jobs:
         run: |
           set -euo pipefail
           OWNER="${{ github.repository_owner }}"
-          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --json number,headRefName \
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --limit 500 --json number,headRefName \
             --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
           if [ -z "$LOWEST" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -128,6 +127,12 @@ jobs:
             fi
             sleep 10
           done
+          LOWEST=$(gh pr list --repo "$GH_REPO" --state open --limit 500 --json number,headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"cursor/\"))] | sort_by(.number) | .[0].number // empty")
+          if [ -n "$LOWEST" ] && [ "$PR_NUMBER" != "$LOWEST" ]; then
+            echo "Checks not green; deferring to stack PR #$LOWEST"
+            exit 0
+          fi
           echo "Checks not green yet"
           exit 1
 

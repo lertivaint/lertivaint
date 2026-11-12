@@ -40,6 +40,8 @@ jobs:
         run: node scripts/update-branch-drift-statuspage.mjs --dry-run
       - name: Branch drift incident.io webhook (dry-run)
         run: node scripts/bridge-branch-drift-incidentio.mjs --dry-run
+      - name: Branch drift Incident.io timeline note (dry-run)
+        run: node scripts/bridge-branch-drift-incidentio-timeline-note.mjs --dry-run
       - name: Branch drift Zenduty webhook (dry-run)
         run: node scripts/bridge-branch-drift-zenduty.mjs --dry-run
       - name: Branch drift Splunk HEC (dry-run)

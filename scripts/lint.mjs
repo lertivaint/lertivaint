@@ -155,6 +155,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-newrelic-deployment-marker.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-legal-hold-pending.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-newrelic-deployment-marker.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz67-waitidle-restore-incidentio.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-restore-point-expiry-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-incidentio-timeline-note.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-restore-point-expiry.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-incidentio-timeline-note.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

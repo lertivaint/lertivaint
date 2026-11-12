@@ -906,7 +906,19 @@ Sonraki: **Faz 66** — HDR static metadata, legal-hold pending, New Relic deplo
 
 ## Faz 66 tamamlandı (spike)
 
-Sonraki: Present wait idle barrier; audit restore point expiry notify; drift Incident.io timeline note.
+Sonraki: **Faz 67** — wait idle barrier, restore point expiry, Incident.io timeline note.
+
+---
+
+## Faz 67 — wait idle + restore expiry + Incident.io note (plan)
+
+- [x] `vulkan_present_wait_idle_barrier_spike` + Tauri command (ADR-108)
+- [x] `notify-grafana-audit-restore-point-expiry.mjs` (ADR-108)
+- [x] `bridge-branch-drift-incidentio-timeline-note.mjs` (ADR-108)
+
+## Faz 67 tamamlandı (spike)
+
+Sonraki: Present fence recycle batch; audit glacier archive notify; drift Zenduty on-call override.
 
 ---
 

@@ -931,6 +931,7 @@ mod linux {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "linux")]
     use crate::osr_shm;
     use crate::test_util::ENV_LOCK;
     use std::env;
@@ -1275,6 +1276,7 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn drm_prime_real_fd_dup_on_export() {
         let _lock = ENV_LOCK.lock().expect("env lock");

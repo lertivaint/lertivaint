@@ -270,6 +270,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/bridge-branch-drift-gitlab-mr-label-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-faz104-reset-stretch-opsgenie.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz105-reinit-stretch-datadog.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz106-device-relink-splunk.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

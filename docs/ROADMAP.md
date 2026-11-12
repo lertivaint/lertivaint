@@ -1378,6 +1378,18 @@ Sonraki: **Faz 106** — present queue device relink stretch; audit inventory de
 
 ---
 
+## Faz 106 — device relink stretch + inventory delivery stale + Splunk tags (plan)
+
+- [x] `vulkan_present_queue_device_relink_stretch_spike` + Tauri command (ADR-147)
+- [x] `notify-grafana-audit-inventory-delivery-stale.mjs` (ADR-147 verify bundle)
+- [x] `bridge-branch-drift-splunk-saved-search-tag-sync.mjs` (ADR-147 verify bundle)
+
+## Faz 106 tamamlandı (spike)
+
+Sonraki: **Faz 107** — present queue warm resume stretch; audit inventory stale notify; drift Sumo Logic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

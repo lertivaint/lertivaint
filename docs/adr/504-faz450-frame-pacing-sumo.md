@@ -20,4 +20,4 @@ node scripts/verify-faz450-frame-pacing-sumo.mjs
 
 ## Sonraki
 
-**Faz 451** — swapchain tick align stretch; ship completion stale; Azure DevOps work item label sync (tur 74, ROADMAP).
+**Faz 451** tamamlandı — ADR-505.

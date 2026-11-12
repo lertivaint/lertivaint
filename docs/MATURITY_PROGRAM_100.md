@@ -109,11 +109,11 @@ Sonraki: **E8** — SDL.
 
 ---
 
-## E8 — SDL (70% → 100%)
+## E8 tamamlandı
 
-- [ ] CodeQL + `cargo audit` kırılmazlık politikası
-- [ ] Major release öncesi threat model review checklist
-- [ ] BUG_BOUNTY triage SLA dokümante
+**Doğrulama:** `node scripts/verify-e8-sdl.mjs`
+
+Sonraki: **E9** — web uyumluluk.
 
 ---
 

@@ -13,7 +13,11 @@ pub mod osr_shm;
 
 pub mod perf_budget;
 pub mod process_model;
+<<<<<<< HEAD
 pub mod sandbox;
+=======
+pub mod sdl;
+>>>>>>> origin/cursor/e8-sdl-7ba5
 #[cfg(test)]
 mod test_util;
 

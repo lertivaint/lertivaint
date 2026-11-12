@@ -49,7 +49,7 @@ jobs:
           cargo install cargo-deny --locked 2>/dev/null || true
 
       - name: cargo audit
-        run: cargo audit || true
+        run: cargo audit
 
       - name: cargo deny
         run: cargo deny check advisories bans sources

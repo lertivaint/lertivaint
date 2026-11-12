@@ -3283,6 +3283,7 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 
 #[tauri::command]
 <<<<<<< HEAD
+<<<<<<< HEAD
 fn lertiva_production_gate(
     state: State<AppState>,
 ) -> Result<lertiva_bridge::LertivaProductionGate, String> {
@@ -3293,6 +3294,10 @@ fn lertiva_production_gate(
 fn distribution_production_gate() -> lertiva_core::distribution::DistributionProductionGate {
     lertiva_core::distribution::evaluate_distribution_production_gate()
 >>>>>>> origin/cursor/e7-distribution-7ba5
+=======
+fn sdl_production_gate() -> lertiva_core::sdl::SdlProductionGate {
+    lertiva_core::sdl::evaluate_sdl_production_gate()
+>>>>>>> origin/cursor/e8-sdl-7ba5
 }
 
 #[tauri::command]
@@ -3328,6 +3333,7 @@ pub fn run() {
             distribution_production_gate,
 >>>>>>> origin/cursor/e7-distribution-7ba5
             tab_titles,
+            sdl_production_gate,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

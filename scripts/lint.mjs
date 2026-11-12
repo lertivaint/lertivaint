@@ -293,6 +293,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz120-submit-throttle-datadog.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz121-display-phase-splunk.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz122-frame-pacing-sumo.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz123-swapchain-tick-azure.mjs", { stdio: "inherit" });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

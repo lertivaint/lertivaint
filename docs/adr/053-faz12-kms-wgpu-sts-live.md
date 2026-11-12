@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-`DRM_IOCTL_MODE_CREATE_DUMB` + prime fd; wgpu external texture create; SigV4 AssumeRole on AWS.
+ADR-054 (Faz 13): dumb buffer ioctl, external texture create, SigV4 AssumeRole.

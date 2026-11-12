@@ -46,6 +46,9 @@ fn extract_xml_tag(body: &str, tag: &str) -> Option<String> {
 
 /// POST AssumeRole to `LERTIVAINT_STS_ENDPOINT` (LocalStack / compatible).
 pub fn fetch_assume_role_live() -> Result<StsSession, String> {
+    if crate::object_store_sts_sigv4::assume_role_sigv4_enabled() {
+        return crate::object_store_sts_sigv4::fetch_assume_role_sigv4();
+    }
     let role_arn = std::env::var("LERTIVAINT_STS_ASSUME_ROLE_ARN")
         .map_err(|_| "LERTIVAINT_STS_ASSUME_ROLE_ARN required".to_string())?;
     let endpoint = std::env::var("LERTIVAINT_STS_ENDPOINT")
@@ -55,7 +58,7 @@ pub fn fetch_assume_role_live() -> Result<StsSession, String> {
         && !endpoint.contains("127.0.0.1")
     {
         return Err(
-            "live AssumeRole against AWS SigV4 endpoint not implemented; set LERTIVAINT_STS_ENDPOINT to LocalStack".into(),
+            "live AssumeRole against AWS SigV4 endpoint not implemented; set LERTIVAINT_STS_ENDPOINT to LocalStack or LERTIVAINT_STS_SIGV4_ASSUME_ROLE=1".into(),
         );
     }
     let body = format!(

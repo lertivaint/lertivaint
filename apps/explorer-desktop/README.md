@@ -17,6 +17,6 @@ Omnibox’a `example.com` yazıp **Git** ile yükleyin.
 ## Mimari
 
 - `lertiva-shell` — tab/omnibox durumu (testli)
-- UI — `ui/` (sekmeler mock, iframe içerik)
+- UI — `ui/` (dinamik sekmeler, renderer/OSR; iframe yalnızca `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`)
 
 Motor: bkz. `third_party/README.md`, ADR-003. Ayrı süreç: `apps/explorer-renderer` + `lertiva-bridge` (Faz 2.5).

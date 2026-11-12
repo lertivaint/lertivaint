@@ -17,17 +17,15 @@
       data-i18n-attr="aria-label"
       aria-label="Tarayıcı araç çubuğu"
     >
-      <div class="tabs" id="tabs" role="tablist" aria-label="Sekmeler">
-        <button
-          type="button"
-          class="tab active"
-          data-tab="1"
-          role="tab"
-          aria-selected="true"
-          data-i18n="tab-example"
-        >
-          Example
-        </button>
+      <div class="tab-strip">
+        <div
+          class="tabs"
+          id="tabs"
+          role="tablist"
+          data-i18n="tablist-label"
+          data-i18n-attr="aria-label"
+          aria-label="Sekmeler"
+        ></div>
         <button
           type="button"
           class="tab new"
@@ -56,8 +54,27 @@
           aria-label="Adres veya arama"
         />
         <button type="submit" data-i18n="nav-go">Git</button>
+        <button
+          type="button"
+          id="refresh-tab"
+          class="chrome-action"
+          data-i18n="nav-refresh"
+          data-i18n-attr="aria-label"
+          aria-label="Yenile"
+        >
+          ↻
+        </button>
       </form>
     </header>
+    <div
+      id="nav-error"
+      class="nav-error hidden"
+      role="alert"
+      data-i18n="nav-error-label"
+      data-i18n-attr="aria-label"
+      aria-live="assertive"
+      aria-label="Navigasyon hatası"
+    ></div>
     <div
       id="render-status"
       class="render-status hidden"

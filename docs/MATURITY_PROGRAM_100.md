@@ -17,10 +17,16 @@
 
 ## E2 — Kabuk (45% → 100%)
 
-- [ ] Omnibox → `RendererHost.navigate` gerçek URL (mock değil, CEF bağlı)
-- [ ] Sekme modeli: oluştur/kapat/yenile; durum kalıcılığı (opsiyonel dosya)
-- [ ] Fluent: omnibox, sekme, hata sayfaları tam
-- [ ] WCAG: klavye omnibox, focus ring, axe smoke (CI)
+- [x] Omnibox → `RendererHost.navigate` gerçek URL (iframe yalnızca `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`)
+- [x] Sekme modeli: oluştur/kapat/yenile; durum kalıcılığı (opsiyonel dosya, ADR-456)
+- [x] Fluent: omnibox, sekme, hata sayfaları tam
+- [x] WCAG: klavye omnibox, focus ring, axe smoke (CI — `run-axe-smoke.mjs`)
+
+## E2 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e2-shell.mjs`
+
+Sonraki: **E3** — gerçek motor.
 
 ---
 

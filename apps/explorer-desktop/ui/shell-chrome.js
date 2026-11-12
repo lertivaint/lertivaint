@@ -1,0 +1,78 @@
+import { t } from "./i18n.js";
+
+let tabsEl;
+let navErrorEl;
+
+export function initShellChrome({ tabs, navError, onActivate, onClose, onRefresh }) {
+  tabsEl = tabs;
+  navErrorEl = navError;
+
+  window.__lertivaShellActivateTab = onActivate;
+  window.__lertivaShellCloseTab = onClose;
+
+  const refreshBtn = document.getElementById("refresh-tab");
+  refreshBtn?.addEventListener("click", () => onRefresh());
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.defaultPrevented) return;
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (mod && ev.key.toLowerCase() === "l") {
+      ev.preventDefault();
+      const omnibox = document.getElementById("omnibox");
+      omnibox?.focus();
+      omnibox?.select();
+    } else if (mod && ev.key.toLowerCase() === "r") {
+      ev.preventDefault();
+      onRefresh();
+    } else if (mod && ev.key.toLowerCase() === "w") {
+      ev.preventDefault();
+      const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
+      const id = active?.dataset?.tabId;
+      if (id) onClose(Number(id));
+    }
+  });
+}
+
+export function renderShellChrome(shell) {
+  if (!tabsEl || !shell?.tabs) return;
+
+  tabsEl.replaceChildren();
+
+  for (const tab of shell.tabs) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `tab${tab.is_active ? " active" : ""}`;
+    btn.dataset.tabId = String(tab.id);
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
+    btn.setAttribute("id", `tab-${tab.id}`);
+
+    const label = document.createElement("span");
+    label.className = "tab-label";
+    label.textContent = tab.title || tab.location;
+
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "tab-close";
+    close.setAttribute("aria-label", t("tab-close-label", { title: label.textContent }));
+    close.textContent = "×";
+    close.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      window.__lertivaShellCloseTab?.(tab.id);
+    });
+
+    btn.append(label, close);
+    btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
+    tabsEl.appendChild(btn);
+  }
+}
+
+export function showNavError(message) {
+  if (!navErrorEl) return;
+  navErrorEl.textContent = message || t("nav-error-generic");
+  navErrorEl.classList.remove("hidden");
+}
+
+export function clearNavError() {
+  navErrorEl?.classList.add("hidden");
+}

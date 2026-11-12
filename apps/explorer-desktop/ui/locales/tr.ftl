@@ -152,5 +152,7 @@ render-status-vk-present-queue-device-relink-fence = · kuyruk device relink fen
 render-status-vk-present-queue-device-relink-fence-outcome = · device relink fence { $label }
 render-status-vk-present-queue-submit-relink-handshake = · kuyruk submit relink { $label }
 render-status-vk-present-queue-submit-relink-handshake-outcome = · submit relink el sıkışması { $label }
+render-status-vk-present-queue-present-resubmit-gate = · present resubmit gate { $label }
+render-status-vk-present-queue-present-resubmit-gate-outcome = · resubmit gate { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

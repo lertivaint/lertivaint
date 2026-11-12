@@ -3287,6 +3287,7 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 fn lertiva_production_gate(
     state: State<AppState>,
 ) -> Result<lertiva_bridge::LertivaProductionGate, String> {
@@ -3323,6 +3324,23 @@ fn devtools_production_gate() -> lertiva_core::devtools::DevToolsProductionGate 
 fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
     lertiva_core::devtools::devtools_status()
 >>>>>>> origin/cursor/e11-devtools-7ba5
+=======
+fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
+    lertiva_mobile::evaluate_mobile_production_gate()
+}
+
+#[tauri::command]
+fn mobile_parity_table() -> Vec<lertiva_mobile::DesktopParityRow> {
+    lertiva_mobile::desktop_parity_table()
+}
+
+#[tauri::command]
+fn mobile_navigate_stub(
+    tab_id: u32,
+    url: String,
+) -> Result<lertiva_mobile::MobileNavigationStub, String> {
+    lertiva_mobile::navigate_stub(tab_id, &url).map_err(|e| e.to_string())
+>>>>>>> origin/cursor/e12-mobile-7ba5
 }
 
 #[tauri::command]
@@ -3361,6 +3379,7 @@ pub fn run() {
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
             sdl_production_gate,
 =======
             web_compat_production_gate,
@@ -3373,6 +3392,11 @@ pub fn run() {
             devtools_production_gate,
             devtools_status,
 >>>>>>> origin/cursor/e11-devtools-7ba5
+=======
+            mobile_production_gate,
+            mobile_parity_table,
+            mobile_navigate_stub,
+>>>>>>> origin/cursor/e12-mobile-7ba5
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

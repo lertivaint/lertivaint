@@ -152,12 +152,25 @@ Sonraki: **E12** — mobil.
 
 ## E12 — Mobil — **v2** (masaüstü v1 dışı; mobil sonra sırayla)
 
+<<<<<<< HEAD
 v1 non-goal. v2’de:
+=======
+- [ ] CEF remote debugging / DevTools UI opt-in
+- [ ] Güvenlik: yalnızca localhost veya policy flag
+- [ ] Kullanıcı dokümantasyonu
 
-- [ ] Strateji ADR: Tauri mobile vs ayrı repo
-- [ ] MVP: tek platform (iOS veya Android) navigasyon + OSR stub
-- [ ] Parite tablosu masaüstü ile
+---
 
+## E12 tamamlandı
+>>>>>>> origin/cursor/e12-mobile-7ba5
+
+**Doğrulama:** `node scripts/verify-e12-mobile.mjs`
+
+<<<<<<< HEAD
+=======
+Sonraki: **E13** — Sync / PWA.
+
+>>>>>>> origin/cursor/e12-mobile-7ba5
 ---
 
 ## E13 — Sync / PWA (5% → 100%)

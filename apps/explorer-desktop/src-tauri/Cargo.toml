@@ -17,7 +17,11 @@ tauri-plugin-updater = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
 lertiva-core = { path = "../../../crates/lertiva-core" }
+<<<<<<< HEAD
 lertiva-extensions = { path = "../../../crates/lertiva-extensions" }
+=======
+lertiva-mobile = { path = "../../../crates/lertiva-mobile" }
+>>>>>>> origin/cursor/e12-mobile-7ba5
 lertiva-shell = { path = "../../../crates/lertiva-shell" }
 lertiva-bridge = { path = "../../../crates/lertiva-bridge" }
 lertiva-integration-bootstrap = { path = "../../../integrations/lertiva-bootstrap" }

@@ -1,5 +1,6 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+mod branch_protection_link;
 mod capability;
 mod cef;
 mod data_root;
@@ -7,6 +8,7 @@ mod deploy_profile;
 mod grafana_alerts;
 mod grafana_cloud;
 mod grafana_contact;
+mod grafana_schedule;
 mod host;
 mod http_service;
 mod integration;
@@ -24,7 +26,11 @@ mod osr_fd_gateway;
 mod protocol;
 mod renderer_env;
 mod transport;
+mod vulkan_dlsym;
 
+pub use branch_protection_link::{
+    branch_protection_environment_link, BranchProtectionEnvironmentLink,
+};
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
@@ -41,6 +47,7 @@ pub use grafana_cloud::{
 pub use grafana_contact::{
     grafana_contact_api_enabled, grafana_contact_provision_plan, GrafanaContactProvisionPlan,
 };
+pub use grafana_schedule::{grafana_contact_schedule_status, GrafanaContactScheduleStatus};
 pub use host::{NavigationResult, RendererHost, RendererHostConfig};
 pub use http_service::service_get;
 pub use integration::{
@@ -74,3 +81,4 @@ pub use renderer_env::{
     production_renderer_profile_status, ProductionRendererProfileStatus,
 };
 pub use transport::{read_frame, write_frame};
+pub use vulkan_dlsym::{vulkan_dlsym_present_status, VulkanDlsymPresentStatus};

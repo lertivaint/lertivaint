@@ -49,7 +49,7 @@ Deploy profile: `LERTIVAINT_DEPLOY_RENDERER_PROFILE` — production deploy artif
 
 Donanım present hook: `LERTIVAINT_TAURI_WGPU_HW_PRESENT=1` + `stage_osr_gpu_hw_present_view`.
 
-Vulkan present kuyruk spike: `LERTIVAINT_VULKAN_PRESENT_QUEUE=1` + `stage_osr_gpu_vulkan_present_view`. `vkQueuePresentKHR` spike: `LERTIVAINT_VULKAN_QUEUE_PRESENT_KHR=1` + `stage_osr_gpu_vk_present_khr_view`. Loader çözümleme: `LERTIVAINT_VULKAN_LOADER_PRESENT_KHR=1` + `stage_osr_gpu_vk_loader_present_view`. Grafana contact API: `LERTIVAINT_GRAFANA_CONTACT_API=1`; apply/sync: `scripts/apply-grafana-contact.mjs`, `verify-grafana-contact-sync.mjs`. Deploy: `docs/deploy/github-environments.md`, koruma: `docs/deploy/github-environment-protection.md`, org reviewer: `docs/deploy/org-reviewer-enforcement.md`.
+Vulkan present kuyruk spike: `LERTIVAINT_VULKAN_PRESENT_QUEUE=1` + `stage_osr_gpu_vulkan_present_view`. `vkQueuePresentKHR` spike: `LERTIVAINT_VULKAN_QUEUE_PRESENT_KHR=1` + `stage_osr_gpu_vk_present_khr_view`. Loader çözümleme: `LERTIVAINT_VULKAN_LOADER_PRESENT_KHR=1` + `stage_osr_gpu_vk_loader_present_view`. Linux dlsym: `LERTIVAINT_VULKAN_DLSYM_PRESENT_KHR=1` + `stage_osr_gpu_vk_dlsym_present_view`. Grafana contact API: `LERTIVAINT_GRAFANA_CONTACT_API=1`; apply/sync: `scripts/apply-grafana-contact.mjs`, `verify-grafana-contact-sync.mjs`. Deploy: `docs/deploy/github-environments.md`, koruma: `docs/deploy/github-environment-protection.md`, org reviewer: `docs/deploy/org-reviewer-enforcement.md`. Branch ↔ env: `docs/deploy/branch-protection-environment-link.md`. Grafana zamanlama: `.github/workflows/grafana-contact-schedule.yml`.
 
 ## Texture zinciri (desktop)
 

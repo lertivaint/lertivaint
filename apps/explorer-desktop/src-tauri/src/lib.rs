@@ -181,6 +181,35 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkDlsymPresentView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    dlsym_symbol: String,
+    dlsym_probe: Option<String>,
+    vk_dlsym_present_khr: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_dlsym_present_view(path: String) -> Result<OsrGpuVkDlsymPresentView, String> {
+    if !lertiva_osr_gpu::vulkan_dlsym_present_khr_enabled() {
+        return Err("set LERTIVAINT_VULKAN_DLSYM_PRESENT_KHR=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let dlsym_probe = lertiva_osr_gpu::vulkan_dlsym_present_khr_label(&stage);
+    Ok(OsrGpuVkDlsymPresentView {
+        vk_dlsym_present_khr: stage.vk_dlsym_present_khr.clone(),
+        dlsym_symbol: lertiva_osr_gpu::vulkan_dlsym_present_khr_symbol().into(),
+        dlsym_probe,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkLoaderPresentView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     loader_symbol: String,
@@ -465,7 +494,8 @@ pub fn run() {
             stage_osr_gpu_hw_present_view,
             stage_osr_gpu_vulkan_present_view,
             stage_osr_gpu_vk_present_khr_view,
-            stage_osr_gpu_vk_loader_present_view
+            stage_osr_gpu_vk_loader_present_view,
+            stage_osr_gpu_vk_dlsym_present_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

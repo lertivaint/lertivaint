@@ -2340,6 +2340,7 @@ name = "lertiva-osr-gpu"
 version = "0.0.1"
 dependencies = [
  "lertiva-core",
+ "libc",
  "pollster",
  "serde",
  "wgpu",

@@ -35,6 +35,7 @@ jobs:
         run: |
           node scripts/verify-github-environment-protection.mjs
           node scripts/verify-org-environment-reviewer-policy.mjs
+          node scripts/verify-branch-protection-environment-link.mjs
       - run: npm run check
 
   deploy:

@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-dlsym vkQueuePresentKHR on Linux; Grafana contact apply in scheduled workflow; branch protection + environment rules linked in ADR.
+Faz 32 — ADR-073.

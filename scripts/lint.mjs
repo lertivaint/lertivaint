@@ -21,6 +21,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-cef-production.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-e3-engine.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-e4-sandbox.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-e5-osr-production.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz8-accel-vulkan-sigv4.mjs", { stdio: "inherit" });

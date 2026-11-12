@@ -2314,6 +2314,18 @@ Sonraki: **Faz 184** — present queue submit throttle stretch (tur 8); audit ev
 
 ---
 
+## Faz 184 — submit throttle stretch (tur 8) + event notify stale + Datadog tags (plan)
+
+- [x] `vulkan_present_queue_submit_throttle_stretch_spike` + Tauri command (ADR-225)
+- [x] `notify-grafana-audit-event-notify-stale.mjs` (ADR-225 verify bundle)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-225 verify bundle)
+
+## Faz 184 tamamlandı (spike)
+
+Sonraki: **Faz 185** — present queue display phase lock stretch (tur 8); audit access log gap stale notify; drift Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

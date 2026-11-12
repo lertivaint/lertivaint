@@ -1,0 +1,5 @@
+{
+  "algorithm": "sha256",
+  "object_key": "compliance/grafana-apply-audit.jsonl",
+  "manifest_key": "compliance/grafana-apply-audit.sha256.json"
+}

@@ -468,6 +468,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_eotf_curve_view skipped", eotfErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_tonemap_lut = await invoke(
+                "stage_osr_gpu_vk_present_tonemap_lut_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (tmErr) {
+              if (!String(tmErr).includes("PRESENT_TONEMAP_LUT")) {
+                console.warn("stage_osr_gpu_vk_present_tonemap_lut_view skipped", tmErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -652,6 +662,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_eotf_curve,
         });
       }
+      if (g.vk_present_tonemap_lut) {
+        extra += t("render-status-vk-present-tonemap-lut", {
+          label: g.vk_present_tonemap_lut,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_tonemap_lut?.tonemap_outcome) {
+      extra += t("render-status-vk-present-tonemap-lut-outcome", {
+        label: r.osr_gpu_vk_present_tonemap_lut.tonemap_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_eotf_curve?.eotf_outcome) {
       extra += t("render-status-vk-present-eotf-curve-outcome", {

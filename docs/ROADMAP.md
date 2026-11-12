@@ -738,7 +738,19 @@ Sonraki: **Faz 52** — EOTF curve, multipart upload, ServiceNow.
 
 ## Faz 52 tamamlandı (spike)
 
-Sonraki: Present tonemap LUT; audit checksum manifest; drift Jira issue route.
+Sonraki: **Faz 53** — tonemap LUT, checksum manifest, Jira.
+
+---
+
+## Faz 53 — tonemap + checksum + Jira (plan)
+
+- [x] `vulkan_present_tonemap_lut_spike` + Tauri command (ADR-094)
+- [x] `manifest-grafana-audit-checksum.mjs` (ADR-094)
+- [x] `bridge-branch-drift-jira.mjs` (ADR-094)
+
+## Faz 53 tamamlandı (spike)
+
+Sonraki: Present wide-gamut matrix; audit event notification; drift Linear webhook.
 
 ---
 

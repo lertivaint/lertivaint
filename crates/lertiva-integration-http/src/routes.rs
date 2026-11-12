@@ -246,6 +246,9 @@ fn page_preview(doc: Option<String>) -> (u16, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn health_ok() {
@@ -255,8 +258,6 @@ mod tests {
 
     #[test]
     fn osr_e2e_metrics_route_when_enabled() {
-        use std::sync::Mutex;
-        static ENV_LOCK: Mutex<()> = Mutex::new(());
         let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OSR_E2E_METRICS", "1");
         lertiva_core::osr_e2e_metrics::record_e2e_wired_spike("test_wired");
@@ -322,8 +323,6 @@ mod tests {
 
     #[test]
     fn osr_e2e_prometheus_route_when_enabled() {
-        use std::sync::Mutex;
-        static ENV_LOCK: Mutex<()> = Mutex::new(());
         let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OSR_E2E_METRICS", "1");
         let (code, body) = handle("/v1/metrics/prometheus", "GET");

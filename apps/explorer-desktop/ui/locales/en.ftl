@@ -42,5 +42,7 @@ render-status-vulkan-present-queue = · Vulkan present { $label }
 render-status-vulkan-present-wired = · Present queue { $label }
 render-status-vk-present-khr = · vkQueuePresentKHR { $label }
 render-status-vk-present-khr-wired = · Present KHR { $label }
+render-status-vk-loader-present = · Loader present { $label }
+render-status-vk-loader-resolved = · Loader { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

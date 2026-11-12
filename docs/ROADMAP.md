@@ -474,7 +474,19 @@ Sonraki: **Faz 30** — vkQueuePresentKHR, Grafana apply, env protection.
 
 ## Faz 30 tamamlandı (spike)
 
-Sonraki: Loader-linked present; Grafana contact CI; org reviewer enforcement.
+Sonraki: **Faz 31** — loader vkPresentKHR, Grafana CI sync, org reviewers.
+
+---
+
+## Faz 31 — loader + Grafana CI + org reviewers (plan)
+
+- [x] `vulkan_loader_present_khr_spike` + Tauri command (ADR-072)
+- [x] `grafana-contact-sync` check workflow job (ADR-072)
+- [x] Org reviewer enforcement verify (ADR-072)
+
+## Faz 31 tamamlandı (spike)
+
+Sonraki: dlsym present; scheduled Grafana apply; branch protection linkage.
 
 ---
 

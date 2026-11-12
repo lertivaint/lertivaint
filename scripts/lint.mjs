@@ -100,6 +100,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-gitlab.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-glacier-restore.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-gitlab.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz56-whitepoint-replicate-ado.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-replicate-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-azure-devops.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-replicate.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-azure-devops.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

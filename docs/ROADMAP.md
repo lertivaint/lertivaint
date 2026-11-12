@@ -774,7 +774,19 @@ Sonraki: **Faz 55** — chromatic adaptation, Glacier restore notify, GitLab.
 
 ## Faz 55 tamamlandı (spike)
 
-Sonraki: Present white-point trim; audit cross-region replicate notify; drift Azure DevOps work item.
+Sonraki: **Faz 56** — white-point trim, replicate notify, Azure DevOps.
+
+---
+
+## Faz 56 — white-point + replicate + ADO (plan)
+
+- [x] `vulkan_present_white_point_trim_spike` + Tauri command (ADR-097)
+- [x] `notify-grafana-audit-replicate.mjs` (ADR-097)
+- [x] `bridge-branch-drift-azure-devops.mjs` (ADR-097)
+
+## Faz 56 tamamlandı (spike)
+
+Sonraki: Present contrast reserve; audit inventory delivery notify; drift Opsgenie escalation.
 
 ---
 

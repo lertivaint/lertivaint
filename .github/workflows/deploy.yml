@@ -81,6 +81,8 @@ jobs:
           node scripts/verify-branch-drift-linear.mjs
           node scripts/verify-grafana-audit-glacier-restore-notify.mjs
           node scripts/verify-branch-drift-gitlab.mjs
+          node scripts/verify-grafana-audit-replicate-notify.mjs
+          node scripts/verify-branch-drift-azure-devops.mjs
       - run: npm run check
 
   deploy:

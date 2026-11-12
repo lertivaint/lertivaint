@@ -19,6 +19,7 @@ mod vulkan_present_sync;
 mod vulkan_present_timing;
 mod vulkan_present_tonemap_lut;
 mod vulkan_present_wait_idle;
+mod vulkan_present_white_point_trim;
 mod vulkan_present_wide_gamut_matrix;
 mod vulkan_swapchain_extent;
 mod vulkan_swapchain_image_count;
@@ -96,6 +97,10 @@ pub use vulkan_present_tonemap_lut::{
 pub use vulkan_present_wait_idle::{
     vulkan_present_wait_idle_enabled, vulkan_present_wait_idle_outcome,
     vulkan_present_wait_idle_plan,
+};
+pub use vulkan_present_white_point_trim::{
+    vulkan_present_white_point_trim_enabled, vulkan_present_white_point_trim_outcome,
+    vulkan_present_white_point_trim_plan,
 };
 pub use vulkan_present_wide_gamut_matrix::{
     vulkan_present_wide_gamut_matrix_enabled, vulkan_present_wide_gamut_matrix_outcome,
@@ -218,6 +223,7 @@ pub struct GpuTextureStage {
     pub vk_present_tonemap_lut: Option<String>,
     pub vk_present_wide_gamut_matrix: Option<String>,
     pub vk_present_chromatic_adaptation: Option<String>,
+    pub vk_present_white_point_trim: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -260,11 +266,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_white_point_trim_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_white_point_trim_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_white_point_trim_spike" {
+        stage.vk_present_white_point_trim.clone()
+    } else if stage.vk_present_chromatic_adaptation.is_some() {
+        Some("vk_present_white_point_trim_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_chromatic_adaptation_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_chromatic_adaptation_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_chromatic_adaptation_spike" {
+    if stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
+    {
         stage.vk_present_chromatic_adaptation.clone()
     } else if stage.vk_present_wide_gamut_matrix.is_some() {
         Some("vk_present_chromatic_adaptation_pending".into())
@@ -279,6 +300,8 @@ pub fn vulkan_present_wide_gamut_matrix_label(stage: &GpuTextureStage) -> Option
     }
     if stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_wide_gamut_matrix.clone()
     } else if stage.vk_present_tonemap_lut.is_some() {
@@ -295,6 +318,7 @@ pub fn vulkan_present_tonemap_lut_label(stage: &GpuTextureStage) -> Option<Strin
     if stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_tonemap_lut.clone()
     } else if stage.vk_present_eotf_curve.is_some() {
@@ -312,6 +336,7 @@ pub fn vulkan_present_eotf_curve_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_eotf_curve.clone()
     } else if stage.vk_present_gamma_ramp.is_some() {
@@ -330,6 +355,7 @@ pub fn vulkan_present_gamma_ramp_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_gamma_ramp.clone()
     } else if stage.vk_present_color_space.is_some() {
@@ -349,6 +375,7 @@ pub fn vulkan_present_color_space_label(stage: &GpuTextureStage) -> Option<Strin
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_color_space.clone()
     } else if stage.vk_present_hdr_metadata.is_some() {
@@ -369,6 +396,7 @@ pub fn vulkan_present_hdr_metadata_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_hdr_metadata.clone()
     } else if stage.vk_present_compositor_layer.is_some() {
@@ -390,6 +418,7 @@ pub fn vulkan_present_compositor_layer_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_compositor_layer.clone()
     } else if stage.vk_present_shared_image.is_some() {
@@ -412,6 +441,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
         || stage.status == "vulkan_present_color_space_spike"
         || stage.status == "vulkan_present_gamma_ramp_spike"
@@ -419,6 +449,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_shared_image.clone()
     } else if stage.vk_present_semaphore_pool.is_some() {
@@ -442,6 +473,7 @@ pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<St
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_semaphore_pool.clone()
     } else if stage.vk_present_fence_recycle.is_some() {
@@ -466,6 +498,7 @@ pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_fence_recycle.clone()
     } else if stage.vk_present_wait_idle.is_some() {
@@ -491,6 +524,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_wait_idle.clone()
     } else if stage.vk_present_mode.is_some() {
@@ -517,6 +551,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_mode.clone()
     } else if stage.vk_present_timing.is_some() {
@@ -544,6 +579,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
@@ -572,6 +608,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -601,6 +638,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -631,6 +669,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -665,6 +704,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_tonemap_lut_spike"
         || stage.status == "vulkan_present_wide_gamut_matrix_spike"
         || stage.status == "vulkan_present_chromatic_adaptation_spike"
+        || stage.status == "vulkan_present_white_point_trim_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -1348,8 +1388,17 @@ fn try_wgpu_external_prime_fd(
             vk_present_wide_gamut_matrix.then(|| wide_gamut_outcome.clone());
         let vk_present_chromatic_adaptation =
             vulkan_present_chromatic_adaptation_enabled() && vk_present_wide_gamut_matrix;
-        let vk_present_chromatic_adaptation_label = vk_present_chromatic_adaptation
-            .then(|| vulkan_present_chromatic_adaptation_outcome(&wide_gamut_outcome, e2e_wired));
+        let chromatic_outcome = if vk_present_chromatic_adaptation {
+            vulkan_present_chromatic_adaptation_outcome(&wide_gamut_outcome, e2e_wired)
+        } else {
+            String::new()
+        };
+        let vk_present_chromatic_adaptation_label =
+            vk_present_chromatic_adaptation.then(|| chromatic_outcome.clone());
+        let vk_present_white_point_trim =
+            vulkan_present_white_point_trim_enabled() && vk_present_chromatic_adaptation;
+        let vk_present_white_point_trim_label = vk_present_white_point_trim
+            .then(|| vulkan_present_white_point_trim_outcome(&chromatic_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -1438,7 +1487,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_chromatic_adaptation {
+        let (texture_bound, bind_status, status) = if vk_present_white_point_trim {
+            (
+                Some(true),
+                Some("vulkan_present_white_point_trim_spike_ok".into()),
+                "vulkan_present_white_point_trim_spike".into(),
+            )
+        } else if vk_present_chromatic_adaptation {
             (
                 Some(true),
                 Some("vulkan_present_chromatic_adaptation_spike_ok".into()),
@@ -1762,6 +1817,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_tonemap_lut: vk_present_tonemap_lut_label,
             vk_present_wide_gamut_matrix: vk_present_wide_gamut_matrix_label,
             vk_present_chromatic_adaptation: vk_present_chromatic_adaptation_label,
+            vk_present_white_point_trim: vk_present_white_point_trim_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -1864,6 +1920,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_wide_gamut_matrix_pending".into()),
             vk_present_chromatic_adaptation: vulkan_present_chromatic_adaptation_enabled()
                 .then(|| "vk_present_chromatic_adaptation_pending".into()),
+            vk_present_white_point_trim: vulkan_present_white_point_trim_enabled()
+                .then(|| "vk_present_white_point_trim_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -2049,6 +2107,7 @@ async fn upload_bgra_async(
         vk_present_tonemap_lut: None,
         vk_present_wide_gamut_matrix: None,
         vk_present_chromatic_adaptation: None,
+        vk_present_white_point_trim: None,
     })
 }
 

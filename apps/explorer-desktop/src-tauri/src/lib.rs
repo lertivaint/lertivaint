@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentWhitePointTrimView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    white_point_plan: String,
+    white_point_outcome: Option<String>,
+    vk_present_white_point_trim: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_white_point_trim_view(
+    path: String,
+) -> Result<OsrGpuVkPresentWhitePointTrimView, String> {
+    if !lertiva_osr_gpu::vulkan_present_white_point_trim_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_WHITE_POINT_TRIM=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let white_point_outcome = lertiva_osr_gpu::vulkan_present_white_point_trim_label(&stage);
+    Ok(OsrGpuVkPresentWhitePointTrimView {
+        vk_present_white_point_trim: stage.vk_present_white_point_trim.clone(),
+        white_point_plan: lertiva_osr_gpu::vulkan_present_white_point_trim_plan().into(),
+        white_point_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentChromaticAdaptationView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     chromatic_plan: String,
@@ -1227,7 +1258,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_eotf_curve_view,
             stage_osr_gpu_vk_present_tonemap_lut_view,
             stage_osr_gpu_vk_present_wide_gamut_matrix_view,
-            stage_osr_gpu_vk_present_chromatic_adaptation_view
+            stage_osr_gpu_vk_present_chromatic_adaptation_view,
+            stage_osr_gpu_vk_present_white_point_trim_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

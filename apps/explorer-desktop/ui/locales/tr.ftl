@@ -142,5 +142,7 @@ render-status-vk-present-queue-completion-fence = · kuyruk tamamlanma fence { $
 render-status-vk-present-queue-completion-fence-outcome = · tamamlanma fence { $label }
 render-status-vk-present-queue-teardown-signal = · kuyruk teardown sinyali { $label }
 render-status-vk-present-queue-teardown-signal-outcome = · teardown sinyal { $label }
+render-status-vk-present-queue-reset-barrier = · kuyruk reset barrier { $label }
+render-status-vk-present-queue-reset-barrier-outcome = · reset barrier { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

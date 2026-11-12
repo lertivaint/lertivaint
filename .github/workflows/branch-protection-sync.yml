@@ -98,6 +98,8 @@ jobs:
         run: node scripts/bridge-branch-drift-servicenow-catalog-tag-sync.mjs --dry-run
       - name: Branch drift Opsgenie escalation tag sync (dry-run)
         run: node scripts/bridge-branch-drift-opsgenie-escalation-tag-sync.mjs --dry-run
+      - name: Branch drift PagerDuty schedule tag sync (dry-run)
+        run: node scripts/bridge-branch-drift-pagerduty-schedule-tag-sync.mjs --dry-run
       - name: Branch drift GitLab (dry-run)
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)

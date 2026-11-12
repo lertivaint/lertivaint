@@ -25,6 +25,7 @@ mod branch_drift_opsgenie_escalation;
 mod branch_drift_opsgenie_escalation_tag_sync;
 mod branch_drift_pagerduty;
 mod branch_drift_pagerduty_schedule;
+mod branch_drift_pagerduty_schedule_tag_sync;
 mod branch_drift_servicenow;
 mod branch_drift_servicenow_catalog;
 mod branch_drift_servicenow_catalog_tag_sync;
@@ -221,6 +222,10 @@ pub use branch_drift_pagerduty::{
 pub use branch_drift_pagerduty_schedule::{
     branch_drift_pagerduty_schedule_override_enabled, branch_drift_pagerduty_schedule_status,
     BranchDriftPagerdutyScheduleStatus,
+};
+pub use branch_drift_pagerduty_schedule_tag_sync::{
+    branch_drift_pagerduty_schedule_tag_sync_enabled,
+    branch_drift_pagerduty_schedule_tag_sync_status, BranchDriftPagerdutyScheduleTagSyncStatus,
 };
 pub use branch_drift_servicenow::{
     branch_drift_servicenow_status, branch_drift_servicenow_webhook_enabled,

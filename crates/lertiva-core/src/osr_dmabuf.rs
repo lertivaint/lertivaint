@@ -20,6 +20,11 @@ pub struct DmaBufMemfdExport {
     pub cef_accelerated_fd: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub fd_source: Option<String>,
+    /// DRM PRIME / dma-buf fd (`LERTIVAINT_OSR_DMABUF_REAL_FD` spike: dup memfd until CEF ioctl path).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drm_prime_fd: Option<i32>,
+    #[serde(default)]
+    pub drm_modifier: u64,
 }
 
 pub fn enabled() -> bool {
@@ -56,6 +61,15 @@ pub fn cef_accelerated_fd_stand_in_enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// Validate and tag export for drm prime fd handoff (ioctl binding lands next).
+pub fn real_prime_fd_enabled() -> bool {
+    std::env::var("LERTIVAINT_OSR_DMABUF_REAL_FD")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub const DRM_MODIFIER_LINEAR: u64 = 0;
+
 pub fn cef_accelerated_shim_enabled() -> bool {
     std::env::var("LERTIVAINT_CEF_ACCELERATED_SHIM")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -66,7 +80,9 @@ pub const CEF_ACCELERATED_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_stub
 pub const CEF_ACCELERATED_SHIM_PIXEL_FORMAT: &str = "bgra8_cef_accelerated_paint_shim";
 
 fn import_status_for_export() -> String {
-    if cef_accelerated_fd_stand_in_enabled() && zero_copy_enabled() {
+    if real_prime_fd_enabled() && zero_copy_enabled() {
+        "drm_prime_real_fd_validated".into()
+    } else if cef_accelerated_fd_stand_in_enabled() && zero_copy_enabled() {
         "cef_accelerated_fd_stand_in".into()
     } else if zero_copy_enabled() && fd_stand_in_enabled() {
         "prime_fd_zero_copy_stand_in".into()
@@ -113,6 +129,34 @@ pub fn validate_drm_prime_fd(fd: i32) -> io::Result<()> {
 }
 
 /// After memfd export, dup fd to model CEF accelerated paint handoff.
+/// Dup memfd → `drm_prime_fd` + linear modifier metadata until real dma-buf ioctl export.
+pub fn attach_drm_prime_real_fd(export: &mut DmaBufMemfdExport) -> io::Result<()> {
+    if !real_prime_fd_enabled() {
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let prime_fd = unsafe { libc::dup(export.memfd) };
+        if prime_fd < 0 {
+            return Err(io::Error::last_os_error());
+        }
+        validate_drm_prime_fd(prime_fd)?;
+        export.drm_prime_fd = Some(prime_fd);
+        export.drm_modifier = DRM_MODIFIER_LINEAR;
+        export.fd_source = Some("drm_prime_fd_spike".into());
+        export.import_status = import_status_for_export();
+        Ok(())
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = export;
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "drm prime fd is Linux-only",
+        ))
+    }
+}
+
 pub fn attach_cef_accelerated_fd_stand_in(export: &mut DmaBufMemfdExport) -> io::Result<()> {
     if !cef_accelerated_fd_stand_in_enabled() {
         return Ok(());
@@ -156,13 +200,15 @@ pub fn bgra_from_memfd_export(export: &DmaBufMemfdExport) -> io::Result<(u32, u3
 
 /// Hint string for logs / IPC when `LERTIVAINT_OSR_DMABUF=1`.
 pub fn handle_hint(width: u32, height: u32) -> String {
-    let accel = if cef_accelerated_fd_stand_in_enabled() {
-        ":cef_accel=stub"
-    } else {
-        ""
-    };
+    let mut extras = String::new();
+    if cef_accelerated_fd_stand_in_enabled() {
+        extras.push_str(":cef_accel=stub");
+    }
+    if real_prime_fd_enabled() {
+        extras.push_str(":real_prime=spike");
+    }
     format!(
-        "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{accel}",
+        "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
     )
 }
@@ -229,7 +275,10 @@ mod linux {
             import_status: super::import_status_for_export(),
             cef_accelerated_fd: None,
             fd_source: Some("shm_memfd_export".into()),
+            drm_prime_fd: None,
+            drm_modifier: super::DRM_MODIFIER_LINEAR,
         };
+        super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
         Ok(export)
     }
@@ -306,6 +355,25 @@ mod tests {
         assert_eq!(import_status_for_export(), "prime_fd_zero_copy_stand_in");
         env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
         env::remove_var("LERTIVAINT_OSR_DMABUF_FD");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn drm_prime_real_fd_dup_on_export() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_OSR_DMABUF_REAL_FD", "1");
+        env::set_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        let prime = export.drm_prime_fd.expect("prime fd");
+        assert_ne!(prime, export.memfd);
+        assert_eq!(export.import_status, "drm_prime_real_fd_validated");
+        unsafe {
+            libc::close(prime);
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_OSR_DMABUF_REAL_FD");
+        env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
     }
 
     #[cfg(target_os = "linux")]

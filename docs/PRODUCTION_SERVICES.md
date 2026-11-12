@@ -23,6 +23,9 @@ Ayarlı değilse → `LERTIVAINT_DATA_ROOT` dosya yolu (ADR-009).
 | `LERTIVAINT_CEF_ACCELERATED_SHIM` | `1` — shim `navigate2` memfd accelerated callback (ADR-049) |
 | `LERTIVAINT_OSR_FD_PRIME_SCM` | `1` + `LERTIVAINT_OSR_FD_RAW_BGRA=1` — SCM_RIGHTS shim fd (ADR-049) |
 | `LERTIVAINT_OBJECT_STORE_SIGV4` | `1` + `LERTIVAINT_S3_ACCESS_KEY_ID` / `SECRET` / `REGION` / endpoint (ADR-049) |
+| `LERTIVAINT_OSR_DMABUF_REAL_FD` | `1` — `drm_prime_fd` dup + linear modifier (ADR-050) |
+| `LERTIVAINT_VULKAN_DMABUF_IMPORT` | `1` — Vulkan dma-buf import spike stage (ADR-050) |
+| `LERTIVAINT_OBJECT_STORE_PRESIGN_IAM` | `1` + `PRESIGN_ALLOW_PREFIX`; optional `LERTIVAINT_S3_SESSION_TOKEN` (ADR-050) |
 | `LERTIVAINT_SERVICE_TOKEN` | Bearer (object GET) |
 
 `LERTIVAINT_DATA_ROOT` yerine object URL ayarlıysa adaptörler `source: "object_store"` döner.

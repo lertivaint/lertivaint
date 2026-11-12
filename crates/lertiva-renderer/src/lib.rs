@@ -80,7 +80,11 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                 || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
             let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
                 && (lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled() || shim_accel);
-            let osr_pixel_format = if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled()
+            let osr_pixel_format = if lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
+                && osr_dma_buf_hint.is_some()
+            {
+                lertiva_core::osr_dmabuf::CEF_REAL_DMABUF_PIXEL_FORMAT.into()
+            } else if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled()
                 && osr_dma_buf_hint.is_some()
             {
                 lertiva_core::osr_dmabuf::CEF_ACCELERATED_DUMB_PIXEL_FORMAT.into()

@@ -29,6 +29,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz14-dumb-prime-wgpu-sts-refresh.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz15-cef-vulkan-presign-403.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz16-cef-vk-backoff.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz17-cef-vulkan-exp-backoff.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });

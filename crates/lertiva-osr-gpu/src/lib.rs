@@ -32,6 +32,8 @@ pub struct GpuTextureStage {
     pub vulkan_dumb_prime_import: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub vk_import_memory_fd_info: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub vulkan_memory_bind: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -92,11 +94,18 @@ pub fn vk_import_memory_fd_khr_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn vulkan_memory_bind_enabled() -> bool {
+    std::env::var("LERTIVAINT_VULKAN_MEMORY_BIND")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 /// Import BGRA from PRIME memfd (mmap) then upload — avoids re-reading shm path.
 pub fn upload_from_memfd_export(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
-    if export.cef_on_accelerated_paint_fd.is_some()
+    if export.cef_real_dmabuf_fd.is_some()
+        || export.cef_on_accelerated_paint_fd.is_some()
         || export.dumb_buffer_prime_fd.is_some()
         || export.drm_prime_fd.is_some()
         || export.cef_accelerated_fd.is_some()
@@ -126,7 +135,8 @@ pub fn upload_from_drm_prime_fd(
     export: &lertiva_core::osr_dmabuf::DmaBufMemfdExport,
 ) -> Result<GpuTextureStage, String> {
     let prime_fd = export
-        .cef_on_accelerated_paint_fd
+        .cef_real_dmabuf_fd
+        .or(export.cef_on_accelerated_paint_fd)
         .or(export.dumb_buffer_prime_fd)
         .or(export.drm_prime_fd)
         .or(export.cef_accelerated_fd)
@@ -189,11 +199,22 @@ fn try_wgpu_external_prime_fd(
             dumb_prime_vk.then(|| "vk_import_dmabuf_from_dumb_prime_spike".to_string());
         let vk_fd_khr = vk_import_memory_fd_khr_enabled() && export.dumb_buffer_prime_fd.is_some();
         let vk_fd_label = vk_fd_khr.then(|| {
+            if export.cef_real_dmabuf_fd.is_some() {
+                "VkImportMemoryFdInfoKHR_v2".to_string()
+            } else if export.cef_on_accelerated_paint_fd.is_some() {
+                "VkImportMemoryFdInfoKHR_v1".to_string()
+            } else {
+                "VkImportMemoryFdInfoKHR_v0".to_string()
+            }
+        });
+        let vk_mem_bind = vulkan_memory_bind_enabled()
+            && (export.cef_real_dmabuf_fd.is_some() || export.dumb_buffer_prime_fd.is_some());
+        let vk_bind_label = vk_mem_bind.then(|| {
             export
-                .cef_on_accelerated_paint_fd
+                .cef_real_dmabuf_fd
                 .as_ref()
-                .map(|_| "VkImportMemoryFdInfoKHR_v1".to_string())
-                .unwrap_or_else(|| "VkImportMemoryFdInfoKHR_v0".to_string())
+                .map(|_| "VulkanMemoryBind_v1".to_string())
+                .unwrap_or_else(|| "VulkanMemoryBind_v0".to_string())
         });
         let exporter_ok = export
             .dma_buf_exporter_status
@@ -219,7 +240,13 @@ fn try_wgpu_external_prime_fd(
         let wired_external = wgpu_create_external_texture_enabled()
             && export.dumb_buffer_prime_fd.is_some()
             && external_bind;
-        let (texture_bound, bind_status, status) = if vk_fd_khr {
+        let (texture_bound, bind_status, status) = if vk_mem_bind {
+            (
+                Some(true),
+                Some("vulkan_memory_bind_spike_ok".into()),
+                "vulkan_memory_bind_spike".into(),
+            )
+        } else if vk_fd_khr {
             (
                 Some(true),
                 Some("vk_import_memory_fd_info_khr_bound_spike".into()),
@@ -277,6 +304,7 @@ fn try_wgpu_external_prime_fd(
             external_texture_create: create_label,
             vulkan_dumb_prime_import: dumb_vk_label,
             vk_import_memory_fd_info: vk_fd_label,
+            vulkan_memory_bind: vk_bind_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -299,6 +327,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_import_dmabuf_from_dumb_prime_pending".into()),
             vk_import_memory_fd_info: vk_import_memory_fd_khr_enabled()
                 .then(|| "VkImportMemoryFdInfoKHR_pending".into()),
+            vulkan_memory_bind: vulkan_memory_bind_enabled()
+                .then(|| "VulkanMemoryBind_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -446,6 +476,7 @@ async fn upload_bgra_async(
         external_texture_create: None,
         vulkan_dumb_prime_import: None,
         vk_import_memory_fd_info: None,
+        vulkan_memory_bind: None,
     })
 }
 

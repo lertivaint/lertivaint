@@ -15,6 +15,12 @@ pub fn presign_backoff_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn presign_backoff_exponential_enabled() -> bool {
+    std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
 pub fn presign_refresh_max_attempts() -> u8 {
     std::env::var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX")
         .ok()
@@ -28,6 +34,16 @@ pub fn presign_backoff_ms() -> u64 {
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(100)
+}
+
+pub fn presign_backoff_ms_for_retry(retry_index: u8) -> u64 {
+    let base = presign_backoff_ms();
+    if presign_backoff_exponential_enabled() {
+        let shift = retry_index.min(6);
+        base.saturating_mul(1u64 << shift)
+    } else {
+        base
+    }
 }
 
 pub fn presign_refresh_active() -> bool {
@@ -53,9 +69,11 @@ pub fn should_retry_after_status(status: u16, retries_remaining: u8) -> bool {
     status == 403 && presign_refresh_active() && retries_remaining > 0
 }
 
-pub fn sleep_presign_backoff() {
+pub fn sleep_presign_backoff(retry_index: u8) {
     if presign_backoff_enabled() {
-        thread::sleep(Duration::from_millis(presign_backoff_ms()));
+        thread::sleep(Duration::from_millis(presign_backoff_ms_for_retry(
+            retry_index,
+        )));
     }
 }
 
@@ -85,5 +103,16 @@ mod tests {
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_REFRESH_MAX");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_SIGV4");
+    }
+
+    #[test]
+    fn exponential_backoff_doubles() {
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS", "50");
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL", "1");
+        assert_eq!(presign_backoff_ms_for_retry(0), 50);
+        assert_eq!(presign_backoff_ms_for_retry(1), 100);
+        assert_eq!(presign_backoff_ms_for_retry(2), 200);
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_MS");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_BACKOFF_EXPONENTIAL");
     }
 }

@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Cross-process dma-buf SCM validation; real `vkBindImageMemory2` call; random jitter + max cap.
+ADR-060 (Faz 19): SCM dma-buf validate, real VK bind spike, random jitter + max cap.

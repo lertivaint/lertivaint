@@ -330,7 +330,19 @@ Sonraki: **Faz 18** — CEF SCM handoff, vkBindImageMemory2, presign jitter.
 
 ## Faz 18 tamamlandı (spike)
 
-Sonraki: Cross-process dma-buf SCM validate, real VK bind, random presign jitter cap.
+Sonraki: **Faz 19** — SCM dma-buf validate, real VK bind, random presign jitter cap.
+
+---
+
+## Faz 19 — SCM validate + VK real + jitter cap (plan)
+
+- [x] Cross-process dma-buf SCM `validate_drm_prime_fd` (ADR-060)
+- [x] `vulkan_real_memory_bind_spike` stage (ADR-060)
+- [x] Random presign jitter + `BACKOFF_MAX_MS` cap (ADR-060)
+
+## Faz 19 tamamlandı (spike)
+
+Sonraki: Live CEF accelerated paint fd loop; wgpu import from validated prime; STS refresh coalescing.
 
 ---
 

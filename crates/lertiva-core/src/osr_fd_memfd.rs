@@ -25,6 +25,24 @@ pub fn cef_fd_prime_scm_enabled() -> bool {
         .unwrap_or(false)
 }
 
+pub fn cef_scm_dmabuf_validate_enabled() -> bool {
+    std::env::var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+static LAST_SCM_DMABUF_VALIDATE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
+pub fn last_cef_scm_dmabuf_validate_status() -> Option<String> {
+    LAST_SCM_DMABUF_VALIDATE.lock().ok()?.clone()
+}
+
+fn record_scm_dmabuf_validate(label: String) {
+    if let Ok(mut g) = LAST_SCM_DMABUF_VALIDATE.lock() {
+        *g = Some(label);
+    }
+}
+
 pub fn raw_bgra_fd_enabled() -> bool {
     std::env::var("LERTIVAINT_OSR_FD_RAW_BGRA")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
@@ -191,6 +209,12 @@ mod linux {
         let body_len =
             usize::try_from(width).unwrap_or(0) * usize::try_from(height).unwrap_or(0) * 4;
         let memfd = recv_fd(&mut stream)?;
+        if super::cef_scm_dmabuf_validate_enabled() && super::cef_fd_prime_scm_enabled() {
+            match crate::osr_dmabuf::validate_drm_prime_fd(memfd) {
+                Ok(()) => record_scm_dmabuf_validate("cef_scm_dmabuf_validate_ok".into()),
+                Err(e) => record_scm_dmabuf_validate(format!("cef_scm_dmabuf_validate_err:{e}")),
+            }
+        }
         let (w, h, bgra) = if super::raw_bgra_fd_enabled() {
             let ptr = mmap_ro(memfd, body_len)?;
             let slice = unsafe { slice::from_raw_parts(ptr, body_len) };

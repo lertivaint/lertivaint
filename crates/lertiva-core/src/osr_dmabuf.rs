@@ -54,6 +54,8 @@ pub struct DmaBufMemfdExport {
     pub cef_real_dmabuf_fd_status: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_scm_rights_handoff_status: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub cef_scm_dmabuf_validate_status: Option<String>,
 }
 
 pub fn enabled() -> bool {
@@ -139,6 +141,10 @@ pub fn cef_fd_prime_scm_handoff_enabled() -> bool {
     crate::osr_fd_memfd::cef_fd_prime_scm_enabled() && cef_real_dmabuf_fd_enabled()
 }
 
+pub fn cef_scm_dmabuf_validate_active() -> bool {
+    crate::osr_fd_memfd::cef_scm_dmabuf_validate_enabled() && cef_fd_prime_scm_handoff_enabled()
+}
+
 pub fn drm_device_path() -> String {
     std::env::var("LERTIVAINT_DRM_DEVICE").unwrap_or_else(|_| "/dev/dri/renderD128".into())
 }
@@ -219,6 +225,15 @@ fn annotate_dumb_buffer_ioctl(export: &mut DmaBufMemfdExport) {
     {
         export.dumb_buffer_ioctl_status = Some("dumb_buffer_ioctl_linux_only".into());
     }
+}
+
+fn annotate_cef_scm_dmabuf_validate(export: &mut DmaBufMemfdExport) {
+    if !cef_scm_dmabuf_validate_active() {
+        return;
+    }
+    export.cef_scm_dmabuf_validate_status =
+        crate::osr_fd_memfd::last_cef_scm_dmabuf_validate_status()
+            .or_else(|| Some("cef_scm_dmabuf_validate_awaiting_recv".into()));
 }
 
 fn annotate_cef_scm_rights_handoff(export: &mut DmaBufMemfdExport) {
@@ -519,6 +534,9 @@ pub fn handle_hint(width: u32, height: u32) -> String {
     if cef_fd_prime_scm_handoff_enabled() {
         extras.push_str(":cef_scm=spike");
     }
+    if cef_scm_dmabuf_validate_active() {
+        extras.push_str(":cef_scm_validate=spike");
+    }
     format!(
         "dmabuf:abgr8888:{width}x{height}:fourcc={:#x}:pending{extras}",
         DRM_FORMAT_ABGR8888
@@ -739,6 +757,7 @@ mod linux {
             cef_real_dmabuf_fd: None,
             cef_real_dmabuf_fd_status: None,
             cef_scm_rights_handoff_status: None,
+            cef_scm_dmabuf_validate_status: None,
         };
         super::attach_drm_prime_real_fd(&mut export)?;
         super::attach_cef_accelerated_fd_stand_in(&mut export)?;
@@ -753,6 +772,7 @@ mod linux {
         super::attach_cef_on_accelerated_paint_dumb_fd(&mut export)?;
         super::attach_cef_real_dmabuf_fd(&mut export)?;
         super::annotate_cef_scm_rights_handoff(&mut export);
+        super::annotate_cef_scm_dmabuf_validate(&mut export);
         Ok(export)
     }
 
@@ -856,6 +876,24 @@ mod tests {
             libc::close(export.memfd);
         }
         env::remove_var("LERTIVAINT_KMS_DUMB_BUFFER_IOCTL");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn cef_scm_dmabuf_validate_metadata_when_enabled() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_CEF_FD_PRIME_SCM", "1");
+        env::set_var("LERTIVAINT_CEF_REAL_DMABUF_FD", "1");
+        env::set_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE", "1");
+        let bgra = vec![0u8; 8];
+        let export = export_bgra_memfd(2, 1, &bgra).expect("export");
+        assert!(export.cef_scm_dmabuf_validate_status.is_some());
+        unsafe {
+            libc::close(export.memfd);
+        }
+        env::remove_var("LERTIVAINT_CEF_FD_PRIME_SCM");
+        env::remove_var("LERTIVAINT_CEF_REAL_DMABUF_FD");
+        env::remove_var("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE");
     }
 
     #[cfg(target_os = "linux")]

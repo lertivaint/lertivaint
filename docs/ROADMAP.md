@@ -2722,6 +2722,18 @@ Sonraki: **Faz 218** — present queue frame pacing latch stretch (tur 12); audi
 
 ---
 
+## Faz 218 — frame pacing latch stretch (tur 12) + inventory stale + Sumo tags (plan)
+
+- [x] `vulkan_present_queue_frame_pacing_latch_stretch_spike` + Tauri command (ADR-259)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-259 verify bundle)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-259 verify bundle)
+
+## Faz 218 tamamlandı (spike)
+
+Sonraki: **Faz 219** — present queue swapchain tick align stretch (tur 12); audit ship completion stale notify; drift Azure DevOps work item label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -86,6 +86,15 @@ mod tests {
     }
 
     #[test]
+    fn b8_default_env_not_production_ready() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_sdl_env();
+        let gate = evaluate_sdl_production_gate();
+        assert!(!gate.production_ready);
+        clear_sdl_env();
+    }
+
+    #[test]
     fn not_ready_without_threat_stamp() {
         let _g = ENV_LOCK.lock().expect("env lock");
         clear_sdl_env();

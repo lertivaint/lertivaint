@@ -17,6 +17,7 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 | `check.yml` | PR → `main` veya `cursor/program-e1-e13-integration-7ba5` | `npm run check` |
 | `rust.yml` | aynı | format, clippy, test, fuzz, coverage |
 | `web-compat.yml` | aynı | E9 fixtures |
+| `codeql.yml` / `dependency-audit.yml` | PR + `main` + Pazartesi schedule | SDL B8 |
 | `auto-merge-cursor.yml` | `cursor/*` PR | sıra + yeşil check sonrası squash merge |
 
 **auto-merge** kendi kendini required check saymaz; stack beklerken **başarısız sayılmaz**; Actions faturalandırma engeli varken de **başarısız sayılmaz** (uyarı + bekler).

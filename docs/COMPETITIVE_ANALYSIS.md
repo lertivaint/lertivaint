@@ -37,14 +37,14 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 | OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | **100%** ✓ B5 | E5 | `verify-e5` · `verify-b5` |
 | Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | **100%** ✓ B6 | E6 | `verify-e6` · `verify-b6` |
 | Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **100%** ✓ B7 | E7 | `verify-e7` · `verify-b7` |
-| Güvenlik SDL | %100 | 70% | **100%** ✓ | B8 bekliyor | E8 | `verify-e8` · B8 |
+| Güvenlik SDL | %100 | 70% | **100%** ✓ | **100%** ✓ B8 | E8 | `verify-e8` · `verify-b8` |
 | Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | B9 bekliyor | E9 | `verify-e9` · B9 |
 | Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **B10** (MV3 MVP) | E10 | `verify-e10` · B10 |
 | DevTools | Chromium %100 | 10% | **100%** ✓ (gate) | B11 bekliyor | E11 | `verify-e11` · B11 |
 | Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **B12** (ship) | E12 | `verify-e12` · B12 |
 | Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **B13** (sync MVP) | E13 | `verify-e13` · B13 |
 
-**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 7/13 tamam (B1–B7); sırayla B8…B13. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 8/13 tamam (B1–B8); sırayla B9…B13. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 

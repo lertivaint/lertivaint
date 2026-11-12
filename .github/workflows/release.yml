@@ -15,6 +15,11 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: SDL major release checklist (B8)
+        run: |
+          test -f docs/threat-models/MAJOR_RELEASE_REVIEW.md
+          grep -q "MAJOR_RELEASE_REVIEW" .github/pull_request_template.md
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy

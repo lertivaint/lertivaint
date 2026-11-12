@@ -148,10 +148,10 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B8 — SDL (ürün)
 
-- [ ] CodeQL + dependency audit haftalık schedule
-- [ ] Major release threat model şablonu PR checklist’e bağlı
+- [x] CodeQL + dependency audit haftalık schedule
+- [x] Major release threat model şablonu PR checklist’e bağlı
 
-**Kapanış:** workflow schedule yeşil; E8 verify.
+**Kapanış:** `verify-b8-sdl-product.mjs` + E8 verify.
 
 ---
 

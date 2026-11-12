@@ -7,8 +7,8 @@ Security Development Lifecycle: CodeQL, bağımlılık denetimi, threat model ve
 | Kontrol | Workflow | Politika |
 |---------|----------|----------|
 | CodeQL (Rust + JS) | `.github/workflows/codeql.yml` | PR + `main` + haftalık schedule |
-| `cargo audit` | `.github/workflows/rust.yml` | **Fail-closed** (advisory = kırmızı) |
-| `cargo deny` | `.github/workflows/rust.yml` | `deny.toml` advisories/bans/sources |
+| `cargo audit` | `.github/workflows/rust.yml`, `dependency-audit.yml` | **Fail-closed** (advisory = kırmızı) |
+| `cargo deny` | `.github/workflows/rust.yml`, `dependency-audit.yml` | `deny.toml` advisories/bans/sources |
 
 Yerel:
 

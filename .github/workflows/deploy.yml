@@ -97,6 +97,8 @@ jobs:
           node scripts/verify-branch-drift-xmatters-note.mjs
           node scripts/verify-grafana-audit-ship-completion-notify.mjs
           node scripts/verify-branch-drift-servicenow-catalog.mjs
+          node scripts/verify-grafana-audit-replication-lag-notify.mjs
+          node scripts/verify-branch-drift-splunk-saved-search.mjs
       - run: npm run check
 
   deploy:

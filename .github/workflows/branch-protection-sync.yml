@@ -44,6 +44,8 @@ jobs:
         run: node scripts/bridge-branch-drift-zenduty.mjs --dry-run
       - name: Branch drift Splunk HEC (dry-run)
         run: node scripts/bridge-branch-drift-splunk-hec.mjs --dry-run
+      - name: Branch drift Splunk saved search (dry-run)
+        run: node scripts/bridge-branch-drift-splunk-saved-search.mjs --dry-run
       - name: Branch drift Datadog events (dry-run)
         run: node scripts/bridge-branch-drift-datadog-events.mjs --dry-run
       - name: Branch drift New Relic events (dry-run)

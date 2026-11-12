@@ -108,5 +108,7 @@ render-status-vk-present-metadata-embed-tag = · metadata { $label }
 render-status-vk-present-metadata-embed-tag-outcome = · SEI tag { $label }
 render-status-vk-present-frame-stamp-hash = · stamp { $label }
 render-status-vk-present-frame-stamp-hash-outcome = · frame hash { $label }
+render-status-vk-present-overlay-blend = · blend { $label }
+render-status-vk-present-overlay-blend-outcome = · overlay { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

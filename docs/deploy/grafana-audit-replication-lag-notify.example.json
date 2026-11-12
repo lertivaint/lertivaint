@@ -1,0 +1,5 @@
+{
+  "object_key": "compliance/grafana-apply-audit.jsonl",
+  "replica_region": "eu-west-1",
+  "lag_seconds": 900
+}

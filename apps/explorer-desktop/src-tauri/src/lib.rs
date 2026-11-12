@@ -190,6 +190,37 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentOverlayBlendView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    overlay_blend_plan: String,
+    overlay_blend_outcome: Option<String>,
+    vk_present_overlay_blend: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_overlay_blend_view(
+    path: String,
+) -> Result<OsrGpuVkPresentOverlayBlendView, String> {
+    if !lertiva_osr_gpu::vulkan_present_overlay_blend_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_OVERLAY_BLEND=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let overlay_blend_outcome = lertiva_osr_gpu::vulkan_present_overlay_blend_label(&stage);
+    Ok(OsrGpuVkPresentOverlayBlendView {
+        vk_present_overlay_blend: stage.vk_present_overlay_blend.clone(),
+        overlay_blend_plan: lertiva_osr_gpu::vulkan_present_overlay_blend_plan().into(),
+        overlay_blend_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentFrameStampHashView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     frame_stamp_plan: String,
@@ -1483,7 +1514,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_sdr_fallback_curve_view,
             stage_osr_gpu_vk_present_display_mapping_lut_view,
             stage_osr_gpu_vk_present_metadata_embed_tag_view,
-            stage_osr_gpu_vk_present_frame_stamp_hash_view
+            stage_osr_gpu_vk_present_frame_stamp_hash_view,
+            stage_osr_gpu_vk_present_overlay_blend_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

@@ -17,6 +17,7 @@ export LERTIVAINT_MOBILE_MVP_PLATFORM=android
 
 ```bash
 node scripts/verify-e12-mobile.mjs
+node scripts/verify-b12-mobile-ship-gate.mjs
 ```
 
-Bkz. [mobile/DESKTOP_PARITY.md](mobile/DESKTOP_PARITY.md).
+Bkz. [mobile/DESKTOP_PARITY.md](mobile/DESKTOP_PARITY.md), [MOBILE_PRODUCT_B12.md](MOBILE_PRODUCT_B12.md).

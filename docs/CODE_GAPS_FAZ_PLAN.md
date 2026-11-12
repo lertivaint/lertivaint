@@ -187,9 +187,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B12 — Mobil (ürün) — kritik delik
 
-- [ ] Android: debug APK build CI + smoke (emülatör veya static gate)
-- [ ] iOS: en az build gate (macOS runner) veya documented pipeline
-- [ ] Parite checklist `DESKTOP_PARITY.md` maddelerinin %80’i “done”
+- [x] Android: debug APK build CI + smoke (emülatör veya static gate)
+- [x] iOS: en az build gate (macOS runner) veya documented pipeline
+- [x] Parite checklist `DESKTOP_PARITY.md` maddelerinin %80’i “done”
 
 **Kapanış:** `verify-b12-mobile-ship-gate.mjs`.
 

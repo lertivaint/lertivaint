@@ -18,9 +18,9 @@
 | B9 | Web uyumluluk | Ürün %100 ✓ | `verify-b9-web-compat-product.mjs` |
 | B10 | Uzantılar | Ürün %100 ✓ | `verify-b10-extensions-mvp.mjs` |
 | B11 | DevTools | Ürün %100 ✓ | `verify-b11-devtools-smoke.mjs` |
-| B12 | Mobil | bekliyor | `verify-b12-mobile-ship-gate.mjs` (plan) |
+| B12 | Mobil | Ürün %100 ✓ | `verify-b12-mobile-ship-gate.mjs` |
 | B13 | Sync / PWA | bekliyor | `verify-b13-sync-mvp.mjs` (plan) |
 
-**İlerleme:** 11 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
+**İlerleme:** 12 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
 
 Kritik yol: A0 → **B5, B3, B2** → **B10, B12, B13** → B7 → kalan.

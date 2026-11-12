@@ -85,6 +85,10 @@ const productJobs = [
     script: "scripts/verify-b11-devtools-smoke.mjs",
     job: "devtools product (B11)",
   },
+  {
+    script: "scripts/verify-b12-mobile-ship-gate.mjs",
+    job: "mobile product (B12)",
+  },
 ];
 for (const { script, job } of productJobs) {
   if (existsSync(script) && !check.includes(job)) {

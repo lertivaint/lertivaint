@@ -208,5 +208,7 @@ render-status-vk-present-queue-submit-throttle-stretch = · submit throttle stre
 render-status-vk-present-queue-submit-throttle-stretch-outcome = · submit throttle stretch { $label }
 render-status-vk-present-queue-display-phase-lock-stretch = · display phase lock stretch { $label }
 render-status-vk-present-queue-display-phase-lock-stretch-outcome = · display phase lock stretch { $label }
+render-status-vk-present-queue-frame-pacing-latch-stretch = · frame pacing latch stretch { $label }
+render-status-vk-present-queue-frame-pacing-latch-stretch-outcome = · frame pacing latch stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

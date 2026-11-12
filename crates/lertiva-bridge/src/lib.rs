@@ -3,6 +3,7 @@
 mod branch_drift_azure;
 mod branch_drift_datadog;
 mod branch_drift_dynatrace;
+mod branch_drift_gitlab;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
 mod branch_drift_jira;
@@ -35,6 +36,7 @@ mod grafana_audit_checksum;
 mod grafana_audit_encryption;
 mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
+mod grafana_audit_glacier_restore_notify;
 mod grafana_audit_inventory;
 mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
@@ -85,6 +87,9 @@ pub use branch_drift_datadog::{
 pub use branch_drift_dynatrace::{
     branch_drift_dynatrace_events_enabled, branch_drift_dynatrace_events_status,
     BranchDriftDynatraceEventsStatus,
+};
+pub use branch_drift_gitlab::{
+    branch_drift_gitlab_issue_enabled, branch_drift_gitlab_status, BranchDriftGitlabStatus,
 };
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
@@ -191,6 +196,10 @@ pub use grafana_audit_event_notify::{
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,
     GrafanaAuditGlacierTransitionStatus,
+};
+pub use grafana_audit_glacier_restore_notify::{
+    grafana_audit_glacier_restore_notify_enabled, grafana_audit_glacier_restore_notify_status,
+    GrafanaAuditGlacierRestoreNotifyStatus,
 };
 pub use grafana_audit_inventory::{
     grafana_audit_inventory_manifest_enabled, grafana_audit_inventory_manifest_status,

@@ -488,6 +488,19 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_wide_gamut_matrix_view skipped", wgErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_chromatic_adaptation = await invoke(
+                "stage_osr_gpu_vk_present_chromatic_adaptation_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (catErr) {
+              if (!String(catErr).includes("PRESENT_CHROMATIC_ADAPTATION")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_chromatic_adaptation_view skipped",
+                  catErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -682,6 +695,16 @@ async function applyNavigateView(view) {
           label: g.vk_present_wide_gamut_matrix,
         });
       }
+      if (g.vk_present_chromatic_adaptation) {
+        extra += t("render-status-vk-present-chromatic-adaptation", {
+          label: g.vk_present_chromatic_adaptation,
+        });
+      }
+    }
+    if (r.osr_gpu_vk_present_chromatic_adaptation?.chromatic_outcome) {
+      extra += t("render-status-vk-present-chromatic-adaptation-outcome", {
+        label: r.osr_gpu_vk_present_chromatic_adaptation.chromatic_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_wide_gamut_matrix?.wide_gamut_outcome) {
       extra += t("render-status-vk-present-wide-gamut-matrix-outcome", {

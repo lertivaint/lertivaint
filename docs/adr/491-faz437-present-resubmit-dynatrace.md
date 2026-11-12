@@ -20,4 +20,4 @@ node scripts/verify-faz437-present-resubmit-dynatrace.mjs
 
 ## Sonraki
 
-**Faz 438** — compositor yield stretch; checksum manifest stale notify; VictorOps timeline tag sync (tur 61, ROADMAP).
+**Faz 438** tamamlandı — ADR-492.

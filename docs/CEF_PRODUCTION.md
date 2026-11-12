@@ -27,6 +27,18 @@ export LERTIVAINT_OSR_DMABUF=1
 
 Üretim modu ayrıca child’ta `LERTIVAINT_OSR_SHM=1` varsayılan (üstünde override edilebilir).
 
+## Production renderer profile matrix
+
+`LERTIVAINT_PRODUCTION_RENDERER_PROFILE` — child env preset (yalnız `LERTIVAINT_PRODUCTION_RENDERER=1` iken):
+
+| Profile | Amaç |
+|---------|------|
+| *(boş)* | Varsayılan: paint backend heuristics + OSR shm |
+| `osr-e2e` | CEF SCM→wgpu E2E dma-buf, Tauri external texture spike, metrics |
+| `store-sigv4` | Object store SigV4, unified refresh, STS credential refresh, metrics |
+
+Child’ta `LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED` ile doğrulanır.
+
 ## Texture zinciri (desktop)
 
 1. Renderer: `bgra8_cef_onpaint` → tam çözünürlük SHM (`read_osr_shm`)

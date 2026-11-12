@@ -2292,6 +2292,7 @@ name = "lertiva-integration-http"
 version = "0.0.1"
 dependencies = [
  "lertiva-bridge",
+ "lertiva-core",
  "lertiva-integration-arc",
  "lertiva-integration-page",
  "lertiva-integration-zip",

@@ -14,11 +14,35 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
     let path = url.split('?').next().unwrap_or(url);
     match path {
         "/health" => (200, r#"{"ok":true}"#.into()),
+        "/v1/metrics/osr-e2e" => osr_e2e_metrics_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
         _ => (404, format!(r#"{{"error":"not found","path":"{path}"}}"#)),
     }
+}
+
+fn osr_e2e_metrics_route() -> (u16, String) {
+    if !lertiva_bridge::osr_e2e_metrics_enabled() {
+        return (
+            503,
+            r#"{"error":"set LERTIVAINT_OSR_E2E_METRICS=1"}"#.into(),
+        );
+    }
+    let snap = lertiva_bridge::osr_e2e_metrics_snapshot();
+    let label = snap
+        .last_e2e_label
+        .as_deref()
+        .unwrap_or("")
+        .replace('\\', "\\\\")
+        .replace('"', "\\\"");
+    (
+        200,
+        format!(
+            r#"{{"sigv4_presign_e2e_count":{},"e2e_wired_spike_count":{},"last_e2e_label":"{label}"}}"#,
+            snap.sigv4_presign_e2e_count, snap.e2e_wired_spike_count
+        ),
+    )
 }
 
 fn query_param(url: &str, key: &str) -> Option<String> {
@@ -104,6 +128,19 @@ mod tests {
     fn health_ok() {
         let (code, _) = handle("/health", "GET");
         assert_eq!(code, 200);
+    }
+
+    #[test]
+    fn osr_e2e_metrics_route_when_enabled() {
+        use std::sync::Mutex;
+        static ENV_LOCK: Mutex<()> = Mutex::new(());
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_OSR_E2E_METRICS", "1");
+        lertiva_core::osr_e2e_metrics::record_e2e_wired_spike("test_wired");
+        let (code, body) = handle("/v1/metrics/osr-e2e", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("e2e_wired_spike_count"));
+        std::env::remove_var("LERTIVAINT_OSR_E2E_METRICS");
     }
 
     #[test]

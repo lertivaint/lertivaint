@@ -42,6 +42,14 @@ pub struct GpuTextureStage {
     pub wgpu_validated_prime_import: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cef_scm_wgpu_e2e_bind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tauri_external_texture: Option<String>,
+}
+
+pub fn tauri_wgpu_external_texture_enabled() -> bool {
+    std::env::var("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
 }
 
 pub fn wgpu_validated_prime_import_enabled() -> bool {
@@ -320,7 +328,27 @@ fn try_wgpu_external_prime_fd(
                 "cef_scm_wgpu_e2e_bind_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if e2e_bind {
+        let tauri_ext = tauri_wgpu_external_texture_enabled()
+            && lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_wired(export)
+            && wgpu_create_external_texture_enabled();
+        let tauri_ext_label = tauri_ext.then(|| {
+            if export
+                .cef_scm_wgpu_e2e_status
+                .as_deref()
+                .is_some_and(|s| s.contains("e2e_wired"))
+            {
+                "TauriWindow_external_texture_v1".to_string()
+            } else {
+                "TauriWindow_external_texture_v0".to_string()
+            }
+        });
+        let (texture_bound, bind_status, status) = if tauri_ext {
+            (
+                Some(true),
+                Some("tauri_wgpu_external_texture_spike_ok".into()),
+                "tauri_wgpu_external_texture_spike".into(),
+            )
+        } else if e2e_bind {
             (
                 Some(true),
                 Some("cef_scm_wgpu_e2e_bind_spike_ok".into()),
@@ -413,6 +441,7 @@ fn try_wgpu_external_prime_fd(
             vulkan_real_memory_bind: vk_real_label,
             wgpu_validated_prime_import: wgpu_validated_label,
             cef_scm_wgpu_e2e_bind: e2e_bind_label,
+            tauri_external_texture: tauri_ext_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -445,6 +474,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "wgpu_validated_prime_import_pending".into()),
             cef_scm_wgpu_e2e_bind: lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_enabled()
                 .then(|| "cef_scm_wgpu_e2e_bind_pending".into()),
+            tauri_external_texture: tauri_wgpu_external_texture_enabled()
+                .then(|| "TauriWindow_external_texture_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -597,6 +628,7 @@ async fn upload_bgra_async(
         vulkan_real_memory_bind: None,
         wgpu_validated_prime_import: None,
         cef_scm_wgpu_e2e_bind: None,
+        tauri_external_texture: None,
     })
 }
 

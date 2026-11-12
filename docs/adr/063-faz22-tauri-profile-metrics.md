@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real wgpu external texture in Tauri window; profile matrix in CEF_PRODUCTION; metrics export to integration HTTP.
+ADR-064 (Faz 23): Tauri wgpu external, profile matrix, HTTP metrics export.

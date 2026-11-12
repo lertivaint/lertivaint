@@ -29,6 +29,9 @@ pub use http_service::service_get;
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,
 };
+pub use lertiva_core::osr_e2e_metrics::{
+    osr_e2e_metrics_enabled, snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
+};
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,
     resolve_object_store_base, s3_compat_enabled,
@@ -48,5 +51,5 @@ pub use object_store_unified_refresh::{
     last_unified_refresh_status, unified_credential_refresh_enabled,
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
-pub use renderer_env::production_renderer_profile_applied;
+pub use renderer_env::{production_renderer_profile_applied, production_renderer_profile_catalog};
 pub use transport::{read_frame, write_frame};

@@ -378,7 +378,19 @@ Sonraki: **Faz 22** — Tauri E2E texture view, production profile, SigV4+E2E me
 
 ## Faz 22 tamamlandı (spike)
 
-Sonraki: Real wgpu external texture in Tauri; CEF production profile matrix; metrics on integration HTTP.
+Sonraki: **Faz 23** — Tauri wgpu external, profile matrix, HTTP metrics.
+
+---
+
+## Faz 23 — Tauri ext + profile matrix + HTTP metrics (plan)
+
+- [x] `tauri_wgpu_external_texture_spike` stage (ADR-064)
+- [x] Production renderer profile catalog + `store-sigv4` (ADR-064)
+- [x] `GET /v1/metrics/osr-e2e` integration HTTP (ADR-064)
+
+## Faz 23 tamamlandı (spike)
+
+Sonraki: Wgpu swapchain in Tauri window; multi-profile CI matrix; Prometheus adapter.
 
 ---
 

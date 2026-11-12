@@ -20,4 +20,4 @@ node scripts/verify-faz465-display-phase-datadog.mjs
 
 ## Sonraki
 
-**Faz 466** — frame pacing latch stretch; inventory stale notify; Sumo Logic event tag sync (tur 89, ROADMAP).
+**Faz 466** tamamlandı — ADR-520.

@@ -4522,6 +4522,18 @@ Sonraki: **Faz 368** — present queue submit throttle stretch (tur 31); audit e
 
 ---
 
+## Faz 368 — submit throttle stretch (tur 31) + event stale + Datadog (plan)
+
+- [x] `vulkan_present_queue_submit_throttle_stretch_spike` + Tauri command (ADR-409)
+- [x] `notify-grafana-audit-event-notify-stale.mjs` (ADR-409 verify bundle)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-409 verify bundle)
+
+## Faz 368 tamamlandı (spike)
+
+Sonraki: **Faz 369** — present queue display phase lock stretch (tur 31); audit access log gap stale notify; drift Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

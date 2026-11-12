@@ -174,5 +174,7 @@ render-status-vk-present-queue-swapchain-recycle-defer = · swapchain recycle de
 render-status-vk-present-queue-swapchain-recycle-defer-outcome = · recycle defer { $label }
 render-status-vk-present-queue-present-idle-stretch = · present idle stretch { $label }
 render-status-vk-present-queue-present-idle-stretch-outcome = · idle stretch { $label }
+render-status-vk-present-queue-flush-stretch = · flush stretch { $label }
+render-status-vk-present-queue-flush-stretch-outcome = · flush stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

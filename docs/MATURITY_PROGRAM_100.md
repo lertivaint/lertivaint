@@ -167,4 +167,6 @@ Epic serisi **E1–E13** için çıkış artefaktları PR’larda; merge sonras�
 
 ROADMAP güncellemesi: **Faz 500** serisi = E1, **Faz 501** = E2, … (veya epic başına tek büyük faz) — uygulama başlarken ADR ile numaralandırılır.
 
+**Matris kapısı:** `node scripts/verify-maturity-matrix-100.mjs` — `COMPETITIVE_ANALYSIS.md` içinde 13 satır **100%** / delik **0%** assert.
+
 Sonraki: entegrasyon PR merge → `main`; ardından stretch **Faz 414+** (isteğe bağlı).

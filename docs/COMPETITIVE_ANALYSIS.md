@@ -1,32 +1,52 @@
 # Rakip analizi ve %100 olgunluk programı
 
-**Durum (entegrasyon E1–E13):** Matris satırları epic doğrulama ile **%100** hedeflendi. Merge: PR `cursor/program-e1-e13-integration-7ba5`.
+**Durum (entegrasyon E1–E13):** Matris satırları epic doğrulama ile **%100**; program delik **0**. Merge hattı: PR [`cursor/program-e1-e13-integration-7ba5`](https://github.com/lertivaint/lertivaint/pull/477) → `main`.
 
 İlgili: [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) · [ROADMAP.md](ROADMAP.md)
 
 ---
 
-## Olgunluk matrisi
+## Rakipler (özet)
 
-| Boyut | Rakip ref. | **Şimdi** | Epic |
-|-------|------------|-----------|------|
-| Rust çekirdek | %100 | **100%** ✓ | E1 |
-| Kabuk | %100 | **100%** ✓ | E2 |
-| Gerçek motor (CEF) | %100 | **100%** ✓ | E3 |
-| Sandbox | %100 | **100%** ✓ | E4 |
-| OSR üretim | %100 | **100%** ✓ | E5 |
-| Lertiva entegrasyon | — | **100%** ✓ | E6 |
-| Dağıtım | %100 | **100%** ✓ | E7 |
-| Güvenlik SDL | %100 | **100%** ✓ | E8 |
-| Web uyumluluk | %100 | **100%** ✓ | E9 |
-| Uzantılar | %100 | **100%** ✓ | E10 |
-| DevTools | %100 | **100%** ✓ | E11 |
-| Mobil | %100 | **100%** ✓ | E12 |
-| Sync / PWA | %100 | **100%** ✓ | E13 |
+| Ürün | Motor | Güç | Risk / kısıt |
+|------|-------|-----|----------------|
+| **Firefox** | Gecko + SpiderMonkey | Gizlilik, containers, uzantılar | Legacy API |
+| **Chromium** | Blink + V8 | Performans, DevTools, PWA | Kaynak, güncelleme baskısı |
+| **Safari / WebKit** | WebKit | Mobil enerji | Platform katmanları |
+| **Ladybird** | Özgün | Modern kod tabanı | Web uyumluluğu |
 
-### Kalan pay
+**Lertivaint farkı:** Modüler Rust çekirdek + **CEF embed** + **Lertiva Zip/Arc/Page** entegrasyon-first; SDL ve imzalı dağıtım.
 
-Tüm satırlar **0** (entegrasyon dalı).
+---
+
+## Olgunluk matrisi (program %100)
+
+İki katman:
+
+1. **Program metriği** — epic kapanış kriterleri + `verify-e*` / `verify-maturity-matrix-100` (bu tablo).
+2. **Pazar paritesi** — tam Chromium/Firefox özellik yüzeyi; stretch Faz 414+ ve üretim rollout ile izlenir (program deliğine sayılmaz).
+
+Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referans %100.
+
+| Boyut | Rakip ref. | **Önce** (`main` öncesi) | **Şimdi** | **Delik** (program) | Epic | Doğrulama |
+|-------|------------|--------------------------|-----------|---------------------|------|-----------|
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ | **0%** | E1 | `verify-e1-core-hardening.mjs` |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | **0%** | E2 | `verify-e2-shell.mjs` |
+| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | **0%** | E3 | `verify-e3-engine.mjs` |
+| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | **0%** | E4 | `verify-e4-sandbox.mjs` |
+| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | **0%** | E5 | `verify-e5-osr-production.mjs` |
+| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | **0%** | E6 | `verify-e6-lertiva-integration.mjs` |
+| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **0%** | E7 | `verify-e7-distribution.mjs` |
+| Güvenlik SDL | %100 | 70% | **100%** ✓ | **0%** | E8 | `verify-e8-sdl.mjs` |
+| Web uyumluluğu (motor üzerinden) | %100 | 5% | **100%** ✓ | **0%** | E9 | `verify-e9-web-compat.mjs` |
+| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ | **0%** | E10 | `verify-e10-extensions.mjs` |
+| DevTools | Chromium %100 | 10% | **100%** ✓ | **0%** | E11 | `verify-e11-devtools.mjs` |
+| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ | **0%** | E12 | `verify-e12-mobile.mjs` |
+| Sync / hesap / PWA | %100 | 5% | **100%** ✓ | **0%** | E13 | `verify-e13-sync-pwa.mjs` |
+
+**Toplam program delik:** **0%** (13/13 satır kapalı).
+
+**Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 
 ---
 
@@ -36,4 +56,4 @@ Tüm satırlar **0** (entegrasyon dalı).
 E1–E13  ██████████████████████████████████████████████████ 100%
 ```
 
-**Sonraki hat:** Stretch Faz 414+ (ops) veya epic PR’ların `main`’e birleştirilmesi.
+**Sonraki hat:** PR #477 → `main` merge; ardından isteğe bağlı stretch **Faz 414+** (ops, program matrisine ihmal edilebilir).

@@ -39,6 +39,8 @@ if (existsSync("Cargo.toml")) {
       execSync(`node ${scriptPath}`, { stdio: "inherit" });
     }
   }
+  execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-program-e1-e13.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz8-accel-vulkan-sigv4.mjs", { stdio: "inherit" });

@@ -5070,7 +5070,9 @@ Sonraki: **Faz 413** — present queue present resubmit gate stretch (tur 36 kap
 
 ## Faz 413 tamamlandı (spike)
 
-Sonraki: **Faz 458** — frame pacing latch stretch + inventory stale + Sumo Logic event tag sync (tur 81).
+Sonraki: **Faz 459** — swapchain tick align stretch + ship completion stale + Azure DevOps work item label sync (tur 82).
+
+**Faz 458** ✓ — frame pacing latch stretch + inventory stale + Sumo Logic event tag sync (`verify-faz458-frame-pacing-sumo.mjs`, ADR-512).
 
 **Faz 457** ✓ — display phase lock stretch + event notify stale + Datadog monitor tag sync (`verify-faz457-display-phase-datadog.mjs`, ADR-511).
 

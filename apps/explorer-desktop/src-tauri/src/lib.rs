@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkSwapchainRecreateView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    recreate_plan: String,
+    recreate_outcome: Option<String>,
+    vk_swapchain_recreate: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_swapchain_recreate_view(
+    path: String,
+) -> Result<OsrGpuVkSwapchainRecreateView, String> {
+    if !lertiva_osr_gpu::vulkan_swapchain_recreate_enabled() {
+        return Err("set LERTIVAINT_VULKAN_SWAPCHAIN_RECREATE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let recreate_outcome = lertiva_osr_gpu::vulkan_swapchain_recreate_label(&stage);
+    Ok(OsrGpuVkSwapchainRecreateView {
+        vk_swapchain_recreate: stage.vk_swapchain_recreate.clone(),
+        recreate_plan: lertiva_osr_gpu::vulkan_swapchain_recreate_plan().into(),
+        recreate_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkSwapchainImageCountView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     image_count_plan: String,
@@ -719,7 +750,8 @@ pub fn run() {
             stage_osr_gpu_vk_acquire_next_image_view,
             stage_osr_gpu_vk_wsi_surface_view,
             stage_osr_gpu_vk_swapchain_extent_view,
-            stage_osr_gpu_vk_swapchain_image_count_view
+            stage_osr_gpu_vk_swapchain_image_count_view,
+            stage_osr_gpu_vk_swapchain_recreate_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

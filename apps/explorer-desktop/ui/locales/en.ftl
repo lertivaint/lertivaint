@@ -60,5 +60,7 @@ render-status-vk-swapchain-extent = · swapchain extent { $label }
 render-status-vk-swapchain-extent-outcome = · swapchain extent { $label }
 render-status-vk-swapchain-image-count = · swapchain images { $label }
 render-status-vk-swapchain-image-count-outcome = · minImages { $min } { $label }
+render-status-vk-swapchain-recreate = · swapchain recreate { $label }
+render-status-vk-swapchain-recreate-outcome = · recreate { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

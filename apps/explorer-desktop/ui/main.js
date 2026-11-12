@@ -340,6 +340,16 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_swapchain_image_count_view skipped", imgErr);
               }
             }
+            try {
+              r.osr_gpu_vk_swapchain_recreate = await invoke(
+                "stage_osr_gpu_vk_swapchain_recreate_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (recErr) {
+              if (!String(recErr).includes("SWAPCHAIN_RECREATE")) {
+                console.warn("stage_osr_gpu_vk_swapchain_recreate_view skipped", recErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -471,6 +481,14 @@ async function applyNavigateView(view) {
           label: g.vk_swapchain_image_count,
         });
       }
+      if (g.vk_swapchain_recreate) {
+        extra += t("render-status-vk-swapchain-recreate", { label: g.vk_swapchain_recreate });
+      }
+    }
+    if (r.osr_gpu_vk_swapchain_recreate?.recreate_outcome) {
+      extra += t("render-status-vk-swapchain-recreate-outcome", {
+        label: r.osr_gpu_vk_swapchain_recreate.recreate_outcome,
+      });
     }
     if (r.osr_gpu_vk_swapchain_image_count?.image_count_outcome) {
       extra += t("render-status-vk-swapchain-image-count-outcome", {

@@ -1,0 +1,10 @@
+{
+  "bucket": "lertivaint-compliance",
+  "versioning": {
+    "status": "Enabled"
+  },
+  "object_lock": {
+    "mode": "GOVERNANCE",
+    "retention_days": 365
+  }
+}

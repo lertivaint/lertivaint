@@ -41,7 +41,8 @@ jobs:
             LOG=$(gh run list --repo "$GH_REPO" --branch "$REF" --limit 3 --json databaseId \
               -q '.[].databaseId' 2>/dev/null | head -1)
             if [ -n "$LOG" ]; then
-              if gh run view "$LOG" --repo "$GH_REPO" 2>&1 | grep -qiE 'spending limit|payments have failed'; then
+              VIEW=$(gh run view "$LOG" --repo "$GH_REPO" 2>&1 || true)
+              if echo "$VIEW" | grep -qiE 'spending limit|payments have failed'; then
                 BLOCKED="true"
               fi
             fi

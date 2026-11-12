@@ -570,7 +570,19 @@ Sonraki: **Faz 38** — swapchain extent, audit GET presign, drift Slack.
 
 ## Faz 38 tamamlandı (spike)
 
-Sonraki: Swapchain image count; audit lifecycle tag; drift PagerDuty route.
+Sonraki: **Faz 39** — image count, audit lifecycle tag, PagerDuty.
+
+---
+
+## Faz 39 — image count + lifecycle tag + PagerDuty (plan)
+
+- [x] `vulkan_swapchain_image_count_spike` + Tauri command (ADR-080)
+- [x] `tag-grafana-audit-lifecycle.mjs` (ADR-080)
+- [x] `route-branch-drift-pagerduty.mjs` (ADR-080)
+
+## Faz 39 tamamlandı (spike)
+
+Sonraki: Swapchain recreate; audit object versioning; drift Opsgenie bridge.
 
 ---
 

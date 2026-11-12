@@ -1,0 +1,6 @@
+{
+  "lifecycle": "compliance-retain",
+  "compliance_class": "grafana-apply-audit",
+  "retention_days": "365",
+  "owner": "platform"
+}

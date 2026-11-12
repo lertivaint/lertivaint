@@ -68,5 +68,7 @@ render-status-vk-present-timing = · present timing { $label }
 render-status-vk-present-timing-outcome = · frame p95 { $label }
 render-status-vk-present-mode-fifo = · present FIFO { $label }
 render-status-vk-present-mode-fifo-outcome = · vsync FIFO { $label }
+render-status-vk-present-wait-idle = · wait idle { $label }
+render-status-vk-present-wait-idle-outcome = · device drain { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

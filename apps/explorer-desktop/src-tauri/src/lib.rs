@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentWaitIdleView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    wait_plan: String,
+    wait_outcome: Option<String>,
+    vk_present_wait_idle: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_wait_idle_view(
+    path: String,
+) -> Result<OsrGpuVkPresentWaitIdleView, String> {
+    if !lertiva_osr_gpu::vulkan_present_wait_idle_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_WAIT_IDLE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let wait_outcome = lertiva_osr_gpu::vulkan_present_wait_idle_label(&stage);
+    Ok(OsrGpuVkPresentWaitIdleView {
+        vk_present_wait_idle: stage.vk_present_wait_idle.clone(),
+        wait_plan: lertiva_osr_gpu::vulkan_present_wait_idle_plan().into(),
+        wait_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentModeFifoView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     mode_plan: String,
@@ -843,7 +874,8 @@ pub fn run() {
             stage_osr_gpu_vk_swapchain_recreate_view,
             stage_osr_gpu_vk_present_region_view,
             stage_osr_gpu_vk_present_timing_view,
-            stage_osr_gpu_vk_present_mode_fifo_view
+            stage_osr_gpu_vk_present_mode_fifo_view,
+            stage_osr_gpu_vk_present_wait_idle_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

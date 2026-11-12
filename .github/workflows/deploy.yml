@@ -57,6 +57,8 @@ jobs:
           node scripts/verify-branch-drift-incidentio.mjs
           node scripts/verify-grafana-audit-mfa-delete-lock.mjs
           node scripts/verify-branch-drift-zenduty.mjs
+          node scripts/verify-grafana-audit-replication-lock.mjs
+          node scripts/verify-branch-drift-splunk-hec.mjs
       - run: npm run check
 
   deploy:

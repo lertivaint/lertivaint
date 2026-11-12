@@ -2372,6 +2372,8 @@ dependencies = [
  "lertiva-core",
  "lertiva-integration-bootstrap",
  "lertiva-net",
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 

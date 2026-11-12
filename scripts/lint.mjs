@@ -12,6 +12,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/check-perf-budget.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-layout.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-i18n.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-e2-shell.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-manifest.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-filter-repo-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-remote-plan.mjs", { stdio: "inherit" });

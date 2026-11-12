@@ -1,5 +1,5 @@
 use lertiva_bridge::{RendererHost, RendererHostConfig};
-use lertiva_shell::{ShellState, TabKind, TabRenderMeta};
+use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::State;
@@ -39,6 +39,13 @@ struct OsrShmFrame {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellChromeView {
+    tabs: Vec<TabSummary>,
+    active_tab_id: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct NavigateView {
     location: String,
     tab_kind: String,
@@ -46,6 +53,23 @@ struct NavigateView {
     use_iframe: bool,
     preview_json: Option<String>,
     render: Option<RenderView>,
+    shell: ShellChromeView,
+}
+
+fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
+    if tab.render_meta.is_some() {
+        return false;
+    }
+    std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+fn shell_chrome(shell: &ShellState) -> ShellChromeView {
+    ShellChromeView {
+        tabs: shell.tab_summaries(),
+        active_tab_id: shell.active_tab_id,
+    }
 }
 
 fn lertiva_product_from_preview(preview: &str) -> Option<String> {
@@ -65,7 +89,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             location: tab.display_location(),
             tab_kind: "web".into(),
             lertiva_product: None,
-            use_iframe: true,
+            use_iframe: shell_iframe_fallback(tab),
             preview_json: None,
             render: tab.render_meta.as_ref().map(|m| RenderView {
                 paint_backend: m.paint_backend.clone(),
@@ -84,6 +108,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
                 osr_accelerated_fd: m.osr_accelerated_fd,
             }),
+            shell: shell_chrome(shell),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
@@ -92,6 +117,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             use_iframe: false,
             preview_json: Some(preview_json.clone()),
             render: None,
+            shell: shell_chrome(shell),
         }),
     }
 }
@@ -119,6 +145,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
 
@@ -128,6 +155,42 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.close_tab(tab_id).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.refresh_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
 
@@ -3224,7 +3287,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {
-            shell: Mutex::new(ShellState::with_integrations(
+            shell: Mutex::new(ShellState::load_persisted_or_default(
                 lertiva_integration_bootstrap::default_hub(),
             )),
             renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
@@ -3232,6 +3295,10 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             navigate,
             new_tab,
+            activate_tab,
+            close_tab,
+            refresh_tab,
+            shell_snapshot,
             ui_locale,
             updater_config,
             check_for_update,

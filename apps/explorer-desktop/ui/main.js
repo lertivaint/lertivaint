@@ -1,4 +1,10 @@
 import { initI18n, t } from "./i18n.js";
+import {
+  initShellChrome,
+  renderShellChrome,
+  showNavError,
+  clearNavError,
+} from "./shell-chrome.js";
 
 await initI18n();
 
@@ -161,6 +167,10 @@ function paintBgraPreview(canvas, base64, width, height) {
 }
 
 async function applyNavigateView(view) {
+  clearNavError();
+  if (view.shell) {
+    renderShellChrome(view.shell);
+  }
   omnibox.value = view.location;
 
   if (view.tab_kind === "lertiva") {
@@ -1346,9 +1356,12 @@ async function applyNavigateView(view) {
   } else if (!paintedOsr) {
     osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
-    frame.classList.remove("hidden");
     if (view.use_iframe) {
+      frame.classList.remove("hidden");
       frame.src = view.location;
+    } else {
+      frame.classList.add("hidden");
+      showNavError(t("nav-error-renderer"));
     }
   }
 
@@ -2332,9 +2345,17 @@ async function applyNavigateView(view) {
   }
 }
 
+async function runNavigate(fn) {
+  try {
+    const view = await fn();
+    await applyNavigateView(view);
+  } catch (err) {
+    showNavError(String(err));
+  }
+}
+
 async function navigate(raw) {
-  const view = await invoke("navigate", { url: raw });
-  await applyNavigateView(view);
+  await runNavigate(() => invoke("navigate", { url: raw }));
 }
 
 form.addEventListener("submit", (e) => {
@@ -2343,6 +2364,20 @@ form.addEventListener("submit", (e) => {
 });
 
 newTab.addEventListener("click", async () => {
-  const view = await invoke("new_tab", { url: "https://example.com/" });
-  await applyNavigateView(view);
+  await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
+
+initShellChrome({
+  tabs: document.getElementById("tabs"),
+  navError: document.getElementById("nav-error"),
+  onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
+  onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
+  onRefresh: () => runNavigate(() => invoke("refresh_tab")),
+});
+
+try {
+  const shell = await invoke("shell_snapshot");
+  renderShellChrome(shell);
+} catch (err) {
+  console.warn("shell_snapshot", err);
+}

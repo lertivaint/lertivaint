@@ -25,8 +25,8 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 
 | Boyut | Rakip ref. | **Şimdi** | **%100 = bitti sayılır** | Epic |
 |-------|------------|-----------|---------------------------|------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** | E1 kapandı (ADR-455, `TEST_COVERAGE.md`, fuzz-smoke CI) | **E1** ✓ |
-| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **45%** | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **100%** ✓ | E1 kapandı (ADR-455, `TEST_COVERAGE.md`, fuzz-smoke CI) | **E1** |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **100%** ✓ | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
 | Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
 | Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
@@ -48,7 +48,7 @@ Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 10
 | Boyut | Kalan iş (% puan) |
 |-------|-------------------|
 | Rust çekirdek | 10 |
-| Kabuk | 55 |
+| Kabuk | 0 |
 | Motor | 70 |
 | Sandbox | 75 |
 | OSR üretim | 65 |
@@ -71,7 +71,7 @@ Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 
 
 ```text
 E1 Rust sertleştirme     ██████████ 10%
-E2 Kabuk navigasyon      ████████████████████████████████ 55%
+E2 Kabuk navigasyon      ████████████████████████████████ 100%
 E3 CEF embed + texture   ██████████████████████████████████████████████████ 70%
 E4 Süreç izolasyonu      (E3 sonrası) 75%
 E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%

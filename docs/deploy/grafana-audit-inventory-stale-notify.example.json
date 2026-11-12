@@ -1,0 +1,4 @@
+{
+  "manifest_key": "compliance/inventory/grafana-apply-audit/manifest.json",
+  "stale_hours": 48
+}

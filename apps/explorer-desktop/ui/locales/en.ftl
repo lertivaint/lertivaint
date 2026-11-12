@@ -110,5 +110,7 @@ render-status-vk-present-frame-stamp-hash = · stamp { $label }
 render-status-vk-present-frame-stamp-hash-outcome = · frame hash { $label }
 render-status-vk-present-overlay-blend = · blend { $label }
 render-status-vk-present-overlay-blend-outcome = · overlay { $label }
+render-status-vk-present-damage-region-clip = · damage { $label }
+render-status-vk-present-damage-region-clip-outcome = · region clip { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

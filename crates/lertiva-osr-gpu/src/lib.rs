@@ -8,6 +8,7 @@ mod vulkan_present_chromatic_adaptation;
 mod vulkan_present_color_space;
 mod vulkan_present_compositor_layer;
 mod vulkan_present_contrast_reserve;
+mod vulkan_present_damage_region_clip;
 mod vulkan_present_display_mapping_lut;
 mod vulkan_present_eotf_curve;
 mod vulkan_present_fence_recycle;
@@ -64,6 +65,10 @@ pub use vulkan_present_compositor_layer::{
 pub use vulkan_present_contrast_reserve::{
     vulkan_present_contrast_reserve_enabled, vulkan_present_contrast_reserve_outcome,
     vulkan_present_contrast_reserve_plan,
+};
+pub use vulkan_present_damage_region_clip::{
+    vulkan_present_damage_region_clip_enabled, vulkan_present_damage_region_clip_outcome,
+    vulkan_present_damage_region_clip_plan,
 };
 pub use vulkan_present_display_mapping_lut::{
     vulkan_present_display_mapping_lut_enabled, vulkan_present_display_mapping_lut_outcome,
@@ -271,6 +276,7 @@ pub struct GpuTextureStage {
     pub vk_present_metadata_embed_tag: Option<String>,
     pub vk_present_frame_stamp_hash: Option<String>,
     pub vk_present_overlay_blend: Option<String>,
+    pub vk_present_damage_region_clip: Option<String>,
 }
 
 pub fn tauri_wgpu_external_texture_enabled() -> bool {
@@ -313,11 +319,26 @@ pub fn vulkan_loader_present_khr_symbol() -> &'static str {
     "vkQueuePresentKHR"
 }
 
+pub fn vulkan_present_damage_region_clip_label(stage: &GpuTextureStage) -> Option<String> {
+    if !vulkan_present_damage_region_clip_enabled() {
+        return None;
+    }
+    if stage.status == "vulkan_present_damage_region_clip_spike" {
+        stage.vk_present_damage_region_clip.clone()
+    } else if stage.vk_present_overlay_blend.is_some() {
+        Some("vk_present_damage_region_clip_pending".into())
+    } else {
+        None
+    }
+}
+
 pub fn vulkan_present_overlay_blend_label(stage: &GpuTextureStage) -> Option<String> {
     if !vulkan_present_overlay_blend_enabled() {
         return None;
     }
-    if stage.status == "vulkan_present_overlay_blend_spike" {
+    if stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
+    {
         stage.vk_present_overlay_blend.clone()
     } else if stage.vk_present_frame_stamp_hash.is_some() {
         Some("vk_present_overlay_blend_pending".into())
@@ -332,6 +353,8 @@ pub fn vulkan_present_frame_stamp_hash_label(stage: &GpuTextureStage) -> Option<
     }
     if stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_frame_stamp_hash.clone()
     } else if stage.vk_present_metadata_embed_tag.is_some() {
@@ -348,7 +371,8 @@ pub fn vulkan_present_metadata_embed_tag_label(stage: &GpuTextureStage) -> Optio
     if stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
-        || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_metadata_embed_tag.clone()
     } else if stage.vk_present_display_mapping_lut.is_some() {
@@ -366,7 +390,7 @@ pub fn vulkan_present_display_mapping_lut_label(stage: &GpuTextureStage) -> Opti
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
-        || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_display_mapping_lut.clone()
     } else if stage.vk_present_sdr_fallback_curve.is_some() {
@@ -385,6 +409,7 @@ pub fn vulkan_present_sdr_fallback_curve_label(stage: &GpuTextureStage) -> Optio
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_sdr_fallback_curve.clone()
     } else if stage.vk_present_hlg_ootf.is_some() {
@@ -404,10 +429,12 @@ pub fn vulkan_present_hlg_ootf_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_display_mapping_lut_spike"
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_hlg_ootf.clone()
     } else if stage.vk_present_perceptual_quantizer.is_some() {
@@ -428,11 +455,13 @@ pub fn vulkan_present_perceptual_quantizer_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_sdr_fallback_curve_spike"
         || stage.status == "vulkan_present_display_mapping_lut_spike"
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_perceptual_quantizer.clone()
     } else if stage.vk_present_contrast_reserve.is_some() {
@@ -454,12 +483,14 @@ pub fn vulkan_present_contrast_reserve_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_hlg_ootf_spike"
         || stage.status == "vulkan_present_sdr_fallback_curve_spike"
         || stage.status == "vulkan_present_display_mapping_lut_spike"
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_contrast_reserve.clone()
     } else if stage.vk_present_white_point_trim.is_some() {
@@ -482,12 +513,14 @@ pub fn vulkan_present_white_point_trim_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_hlg_ootf_spike"
         || stage.status == "vulkan_present_sdr_fallback_curve_spike"
         || stage.status == "vulkan_present_display_mapping_lut_spike"
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_white_point_trim.clone()
     } else if stage.vk_present_chromatic_adaptation.is_some() {
@@ -511,6 +544,7 @@ pub fn vulkan_present_chromatic_adaptation_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_perceptual_quantizer_spike"
         || stage.status == "vulkan_present_hlg_ootf_spike"
         || stage.status == "vulkan_present_sdr_fallback_curve_spike"
@@ -518,6 +552,7 @@ pub fn vulkan_present_chromatic_adaptation_label(stage: &GpuTextureStage) -> Opt
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_chromatic_adaptation.clone()
     } else if stage.vk_present_wide_gamut_matrix.is_some() {
@@ -542,6 +577,7 @@ pub fn vulkan_present_wide_gamut_matrix_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_perceptual_quantizer_spike"
         || stage.status == "vulkan_present_hlg_ootf_spike"
         || stage.status == "vulkan_present_sdr_fallback_curve_spike"
@@ -549,6 +585,7 @@ pub fn vulkan_present_wide_gamut_matrix_label(stage: &GpuTextureStage) -> Option
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_wide_gamut_matrix.clone()
     } else if stage.vk_present_tonemap_lut.is_some() {
@@ -574,6 +611,7 @@ pub fn vulkan_present_tonemap_lut_label(stage: &GpuTextureStage) -> Option<Strin
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_tonemap_lut.clone()
     } else if stage.vk_present_eotf_curve.is_some() {
@@ -600,6 +638,7 @@ pub fn vulkan_present_eotf_curve_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_eotf_curve.clone()
     } else if stage.vk_present_gamma_ramp.is_some() {
@@ -627,6 +666,7 @@ pub fn vulkan_present_gamma_ramp_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_gamma_ramp.clone()
     } else if stage.vk_present_color_space.is_some() {
@@ -655,6 +695,7 @@ pub fn vulkan_present_color_space_label(stage: &GpuTextureStage) -> Option<Strin
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_color_space.clone()
     } else if stage.vk_present_hdr_metadata.is_some() {
@@ -684,6 +725,7 @@ pub fn vulkan_present_hdr_metadata_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_hdr_metadata.clone()
     } else if stage.vk_present_compositor_layer.is_some() {
@@ -714,6 +756,7 @@ pub fn vulkan_present_compositor_layer_label(stage: &GpuTextureStage) -> Option<
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_compositor_layer.clone()
     } else if stage.vk_present_shared_image.is_some() {
@@ -745,6 +788,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
         || stage.status == "vulkan_present_hdr_metadata_spike"
         || stage.status == "vulkan_present_color_space_spike"
         || stage.status == "vulkan_present_gamma_ramp_spike"
@@ -761,6 +805,7 @@ pub fn vulkan_present_shared_image_label(stage: &GpuTextureStage) -> Option<Stri
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_shared_image.clone()
     } else if stage.vk_present_semaphore_pool.is_some() {
@@ -793,6 +838,7 @@ pub fn vulkan_present_semaphore_pool_label(stage: &GpuTextureStage) -> Option<St
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_semaphore_pool.clone()
     } else if stage.vk_present_fence_recycle.is_some() {
@@ -826,6 +872,7 @@ pub fn vulkan_present_fence_recycle_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_fence_recycle.clone()
     } else if stage.vk_present_wait_idle.is_some() {
@@ -860,6 +907,7 @@ pub fn vulkan_present_wait_idle_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_wait_idle.clone()
     } else if stage.vk_present_mode.is_some() {
@@ -895,6 +943,7 @@ pub fn vulkan_present_mode_fifo_label(stage: &GpuTextureStage) -> Option<String>
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_mode.clone()
     } else if stage.vk_present_timing.is_some() {
@@ -931,6 +980,7 @@ pub fn vulkan_present_timing_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_timing.clone()
     } else if stage.vk_present_region.is_some() {
@@ -968,6 +1018,7 @@ pub fn vulkan_present_region_label(stage: &GpuTextureStage) -> Option<String> {
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_present_region.clone()
     } else if stage.vk_swapchain_recreate.is_some() {
@@ -1006,6 +1057,7 @@ pub fn vulkan_swapchain_recreate_label(stage: &GpuTextureStage) -> Option<String
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_swapchain_recreate.clone()
     } else if stage.vk_swapchain_image_count.is_some() {
@@ -1045,6 +1097,7 @@ pub fn vulkan_swapchain_image_count_label(stage: &GpuTextureStage) -> Option<Str
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_swapchain_image_count.clone()
     } else if stage.vk_swapchain_extent.is_some() {
@@ -1088,6 +1141,7 @@ pub fn vulkan_swapchain_extent_label(stage: &GpuTextureStage) -> Option<String> 
         || stage.status == "vulkan_present_metadata_embed_tag_spike"
         || stage.status == "vulkan_present_frame_stamp_hash_spike"
         || stage.status == "vulkan_present_overlay_blend_spike"
+        || stage.status == "vulkan_present_damage_region_clip_spike"
     {
         stage.vk_swapchain_extent.clone()
     } else if stage.vk_wsi_surface.is_some() {
@@ -1851,8 +1905,17 @@ fn try_wgpu_external_prime_fd(
             vk_present_frame_stamp_hash.then(|| frame_stamp_outcome.clone());
         let vk_present_overlay_blend =
             vulkan_present_overlay_blend_enabled() && vk_present_frame_stamp_hash;
-        let vk_present_overlay_blend_label = vk_present_overlay_blend
-            .then(|| vulkan_present_overlay_blend_outcome(&frame_stamp_outcome, e2e_wired));
+        let overlay_blend_outcome = if vk_present_overlay_blend {
+            vulkan_present_overlay_blend_outcome(&frame_stamp_outcome, e2e_wired)
+        } else {
+            String::new()
+        };
+        let vk_present_overlay_blend_label =
+            vk_present_overlay_blend.then(|| overlay_blend_outcome.clone());
+        let vk_present_damage_region_clip =
+            vulkan_present_damage_region_clip_enabled() && vk_present_overlay_blend;
+        let vk_present_damage_region_clip_label = vk_present_damage_region_clip
+            .then(|| vulkan_present_damage_region_clip_outcome(&overlay_blend_outcome, e2e_wired));
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -1941,7 +2004,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_overlay_blend {
+        let (texture_bound, bind_status, status) = if vk_present_damage_region_clip {
+            (
+                Some(true),
+                Some("vulkan_present_damage_region_clip_spike_ok".into()),
+                "vulkan_present_damage_region_clip_spike".into(),
+            )
+        } else if vk_present_overlay_blend {
             (
                 Some(true),
                 Some("vulkan_present_overlay_blend_spike_ok".into()),
@@ -2328,6 +2397,7 @@ fn try_wgpu_external_prime_fd(
             vk_present_metadata_embed_tag: vk_present_metadata_embed_tag_label,
             vk_present_frame_stamp_hash: vk_present_frame_stamp_hash_label,
             vk_present_overlay_blend: vk_present_overlay_blend_label,
+            vk_present_damage_region_clip: vk_present_damage_region_clip_label,
         });
     }
     if wgpu_create_external_texture_enabled() && export.dumb_buffer_prime_fd.is_some() {
@@ -2448,6 +2518,8 @@ fn try_wgpu_external_prime_fd(
                 .then(|| "vk_present_frame_stamp_hash_pending".into()),
             vk_present_overlay_blend: vulkan_present_overlay_blend_enabled()
                 .then(|| "vk_present_overlay_blend_pending".into()),
+            vk_present_damage_region_clip: vulkan_present_damage_region_clip_enabled()
+                .then(|| "vk_present_damage_region_clip_pending".into()),
         });
     }
     let _ = export.byte_len;
@@ -2642,6 +2714,7 @@ async fn upload_bgra_async(
         vk_present_metadata_embed_tag: None,
         vk_present_frame_stamp_hash: None,
         vk_present_overlay_blend: None,
+        vk_present_damage_region_clip: None,
     })
 }
 

@@ -145,6 +145,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-splunk-saved-search.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-replication-lag.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-splunk-saved-search.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz65-damage-inventory-datadog.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-inventory-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-datadog-monitor-mute.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-inventory-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-datadog-monitor-mute.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

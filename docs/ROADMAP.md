@@ -1270,6 +1270,18 @@ Sonraki: **Faz 97** — present queue flush stretch; audit glacier restore stale
 
 ---
 
+## Faz 97 — flush stretch + glacier restore stale + Splunk index tags (plan)
+
+- [x] `vulkan_present_queue_flush_stretch_spike` + Tauri command (ADR-138)
+- [x] `notify-grafana-audit-glacier-restore-stale.mjs` (ADR-138)
+- [x] `bridge-branch-drift-splunk-index-tag-sync.mjs` (ADR-138)
+
+## Faz 97 tamamlandı (spike)
+
+Sonraki: **Faz 98** — present queue drain stretch; audit restore point expiry stale notify; drift New Relic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

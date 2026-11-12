@@ -246,6 +246,10 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz96-present-idle-dynatrace.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-glacier-archive-stale-notify.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-glacier-archive-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz97-flush-stretch-splunk.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-glacier-restore-stale-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-glacier-restore-stale.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-splunk-index-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-pagerduty-schedule-tag-sync.mjs", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-pagerduty-schedule-tag-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });

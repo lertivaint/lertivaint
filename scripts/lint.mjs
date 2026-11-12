@@ -725,6 +725,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz272-submit-throttle-datadog.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz273-display-phase-splunk.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

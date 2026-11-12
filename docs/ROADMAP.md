@@ -894,7 +894,19 @@ Sonraki: **Faz 65** — damage region clip, inventory stale notify, Datadog moni
 
 ## Faz 65 tamamlandı (spike)
 
-Sonraki: Present HDR static metadata block; audit legal-hold pending notify; drift New Relic deployment marker.
+Sonraki: **Faz 66** — HDR static metadata, legal-hold pending, New Relic deployment marker.
+
+---
+
+## Faz 66 — HDR static + legal-hold pending + New Relic marker (plan)
+
+- [x] `vulkan_present_hdr_static_metadata_block_spike` + Tauri command (ADR-107)
+- [x] `notify-grafana-audit-legal-hold-pending.mjs` (ADR-107)
+- [x] `bridge-branch-drift-newrelic-deployment-marker.mjs` (ADR-107)
+
+## Faz 66 tamamlandı (spike)
+
+Sonraki: Present wait idle barrier; audit restore point expiry notify; drift Incident.io timeline note.
 
 ---
 

@@ -78,6 +78,8 @@ jobs:
         run: node scripts/bridge-branch-drift-opsgenie-escalation.mjs --dry-run
       - name: Branch drift New Relic issue (dry-run)
         run: node scripts/bridge-branch-drift-newrelic-issue.mjs --dry-run
+      - name: Branch drift New Relic deployment marker (dry-run)
+        run: node scripts/bridge-branch-drift-newrelic-deployment-marker.mjs --dry-run
       - name: Branch drift PagerDuty schedule (dry-run)
         run: node scripts/bridge-branch-drift-pagerduty-schedule.mjs --dry-run
       - name: Branch drift Statuspage component (dry-run)

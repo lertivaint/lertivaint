@@ -112,5 +112,7 @@ render-status-vk-present-overlay-blend = · blend { $label }
 render-status-vk-present-overlay-blend-outcome = · overlay { $label }
 render-status-vk-present-damage-region-clip = · damage { $label }
 render-status-vk-present-damage-region-clip-outcome = · region clip { $label }
+render-status-vk-present-hdr-static-metadata = · HDR static { $label }
+render-status-vk-present-hdr-static-metadata-outcome = · ST 2086 { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

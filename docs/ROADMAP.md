@@ -1246,6 +1246,18 @@ Sonraki: **Faz 95** — present queue swapchain recycle defer; audit inventory s
 
 ---
 
+## Faz 95 — swapchain recycle defer + inventory stale + Azure DevOps label tags (plan)
+
+- [x] `vulkan_present_queue_swapchain_recycle_defer_spike` + Tauri command (ADR-136)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-136 verify bundle)
+- [x] `bridge-branch-drift-azure-devops-work-item-label-tag-sync.mjs` (ADR-136)
+
+## Faz 95 tamamlandı (spike)
+
+Sonraki: **Faz 96** — present queue present idle stretch; audit glacier archive stale notify; drift Dynatrace event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

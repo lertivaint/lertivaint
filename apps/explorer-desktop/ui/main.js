@@ -1002,6 +1002,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_swapchain_recycle_defer = await invoke(
+                "stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (swapchainRecycleErr) {
+              if (!String(swapchainRecycleErr).includes("SWAPCHAIN_RECYCLE_DEFER")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view skipped",
+                  swapchainRecycleErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1396,6 +1409,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_retire_defer_gate,
         });
       }
+      if (g.vk_present_queue_swapchain_recycle_defer) {
+        extra += t("render-status-vk-present-queue-swapchain-recycle-defer", {
+          label: g.vk_present_queue_swapchain_recycle_defer,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -1508,6 +1526,14 @@ async function applyNavigateView(view) {
     if (r.osr_gpu_vk_present_queue_retire_defer_gate?.queue_retire_defer_gate_outcome) {
       extra += t("render-status-vk-present-queue-retire-defer-gate-outcome", {
         label: r.osr_gpu_vk_present_queue_retire_defer_gate.queue_retire_defer_gate_outcome,
+      });
+    }
+    if (
+      r.osr_gpu_vk_present_queue_swapchain_recycle_defer?.queue_swapchain_recycle_defer_outcome
+    ) {
+      extra += t("render-status-vk-present-queue-swapchain-recycle-defer-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_swapchain_recycle_defer.queue_swapchain_recycle_defer_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

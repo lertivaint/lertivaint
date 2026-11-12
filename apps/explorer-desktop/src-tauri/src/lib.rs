@@ -849,6 +849,41 @@ fn stage_osr_gpu_vk_present_queue_submit_throttle_gate_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueSwapchainRecycleDeferView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_swapchain_recycle_defer_plan: String,
+    queue_swapchain_recycle_defer_outcome: Option<String>,
+    vk_present_queue_swapchain_recycle_defer: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueSwapchainRecycleDeferView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_swapchain_recycle_defer_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_SWAPCHAIN_RECYCLE_DEFER=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_swapchain_recycle_defer_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_swapchain_recycle_defer_label(&stage);
+    Ok(OsrGpuVkPresentQueueSwapchainRecycleDeferView {
+        vk_present_queue_swapchain_recycle_defer: stage
+            .vk_present_queue_swapchain_recycle_defer
+            .clone(),
+        queue_swapchain_recycle_defer_plan:
+            lertiva_osr_gpu::vulkan_present_queue_swapchain_recycle_defer_plan().into(),
+        queue_swapchain_recycle_defer_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentQueueRetireDeferGateView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     queue_retire_defer_gate_plan: String,
@@ -2529,6 +2564,7 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view,
             stage_osr_gpu_vk_present_queue_compositor_yield_gate_view,
             stage_osr_gpu_vk_present_queue_submit_throttle_gate_view,
+            stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view,
             stage_osr_gpu_vk_present_queue_retire_defer_gate_view
         ])
         .run(tauri::generate_context!())

@@ -10722,7 +10722,14 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_queue_vsync_rearm_latch_stretch {
+        let (texture_bound, bind_status, status) = if vk_present_queue_present_resubmit_gate_stretch
+        {
+            (
+                Some(true),
+                Some("vulkan_present_queue_present_resubmit_gate_stretch_spike_ok".into()),
+                "vulkan_present_queue_present_resubmit_gate_stretch_spike".into(),
+            )
+        } else if vk_present_queue_vsync_rearm_latch_stretch {
             (
                 Some(true),
                 Some("vulkan_present_queue_vsync_rearm_latch_stretch_spike_ok".into()),
@@ -10763,12 +10770,6 @@ fn try_wgpu_external_prime_fd(
                 Some(true),
                 Some("vulkan_present_queue_compositor_yield_stretch_spike_ok".into()),
                 "vulkan_present_queue_compositor_yield_stretch_spike".into(),
-            )
-        } else if vk_present_queue_present_resubmit_gate_stretch {
-            (
-                Some(true),
-                Some("vulkan_present_queue_present_resubmit_gate_stretch_spike_ok".into()),
-                "vulkan_present_queue_present_resubmit_gate_stretch_spike".into(),
             )
         } else if vk_present_queue_present_resubmit_stretch {
             (

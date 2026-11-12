@@ -606,7 +606,19 @@ Sonraki: **Faz 41** — present region, glacier, Statuspage.
 
 ## Faz 41 tamamlandı (spike)
 
-Sonraki: Present timing; audit legal hold; drift incident.io webhook.
+Sonraki: **Faz 42** — present timing, legal hold, incident.io.
+
+---
+
+## Faz 42 — timing + legal hold + incident.io (plan)
+
+- [x] `vulkan_present_timing_spike` + Tauri command (ADR-083)
+- [x] `apply-grafana-audit-legal-hold.mjs` (ADR-083)
+- [x] `bridge-branch-drift-incidentio.mjs` (ADR-083)
+
+## Faz 42 tamamlandı (spike)
+
+Sonraki: Present mode FIFO; audit MFA delete lock; drift Zenduty webhook.
 
 ---
 

@@ -1,6 +1,7 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
 mod branch_drift_grafana;
+mod branch_drift_incidentio;
 mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
 mod branch_drift_slack;
@@ -17,6 +18,7 @@ mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_audit_glacier;
+mod grafana_audit_legal_hold;
 mod grafana_audit_lifecycle;
 mod grafana_audit_presign_get;
 mod grafana_audit_ship;
@@ -51,6 +53,10 @@ mod test_sts_env;
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
     BranchDriftGrafanaAlertStatus,
+};
+pub use branch_drift_incidentio::{
+    branch_drift_incidentio_status, branch_drift_incidentio_webhook_enabled,
+    BranchDriftIncidentIoStatus,
 };
 pub use branch_drift_opsgenie::{
     branch_drift_opsgenie_bridge_enabled, branch_drift_opsgenie_status, BranchDriftOpsgenieStatus,
@@ -100,6 +106,9 @@ pub use grafana_apply_gate::{
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,
     GrafanaAuditGlacierTransitionStatus,
+};
+pub use grafana_audit_legal_hold::{
+    grafana_audit_legal_hold_enabled, grafana_audit_legal_hold_status, GrafanaAuditLegalHoldStatus,
 };
 pub use grafana_audit_lifecycle::{
     grafana_audit_lifecycle_tag_enabled, grafana_audit_lifecycle_tag_status,

@@ -359,6 +359,15 @@ async function applyNavigateView(view) {
                 console.warn("stage_osr_gpu_vk_present_region_view skipped", regErr);
               }
             }
+            try {
+              r.osr_gpu_vk_present_timing = await invoke("stage_osr_gpu_vk_present_timing_view", {
+                path: r.osr_full_shm_path,
+              });
+            } catch (timErr) {
+              if (!String(timErr).includes("PRESENT_TIMING")) {
+                console.warn("stage_osr_gpu_vk_present_timing_view skipped", timErr);
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -496,6 +505,14 @@ async function applyNavigateView(view) {
       if (g.vk_present_region) {
         extra += t("render-status-vk-present-region", { label: g.vk_present_region });
       }
+      if (g.vk_present_timing) {
+        extra += t("render-status-vk-present-timing", { label: g.vk_present_timing });
+      }
+    }
+    if (r.osr_gpu_vk_present_timing?.timing_outcome) {
+      extra += t("render-status-vk-present-timing-outcome", {
+        label: r.osr_gpu_vk_present_timing.timing_outcome,
+      });
     }
     if (r.osr_gpu_vk_present_region?.region_outcome) {
       extra += t("render-status-vk-present-region-outcome", {

@@ -1,0 +1,9 @@
+{
+  "title": "Branch protection drift detected",
+  "severity": "minor",
+  "description": "Required status check contexts differ from manifest (dry-run spike).",
+  "metadata": {
+    "service": "github-branch-protection",
+    "repo": "lertivaint/lertivaint"
+  }
+}

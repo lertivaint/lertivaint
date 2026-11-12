@@ -1,6 +1,7 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
 mod branch_drift_grafana;
+mod branch_drift_pagerduty;
 mod branch_drift_slack;
 mod branch_protection_drift;
 mod branch_protection_link;
@@ -13,6 +14,7 @@ mod github_pat_scope;
 mod grafana_alerts;
 mod grafana_apply_audit;
 mod grafana_apply_gate;
+mod grafana_audit_lifecycle;
 mod grafana_audit_presign_get;
 mod grafana_audit_ship;
 mod grafana_audit_sigv4;
@@ -45,6 +47,9 @@ mod test_sts_env;
 pub use branch_drift_grafana::{
     branch_drift_grafana_alert_enabled, branch_drift_grafana_alert_status,
     BranchDriftGrafanaAlertStatus,
+};
+pub use branch_drift_pagerduty::{
+    branch_drift_pagerduty_route_enabled, branch_drift_pagerduty_status, BranchDriftPagerDutyStatus,
 };
 pub use branch_drift_slack::{
     branch_drift_slack_webhook_enabled, branch_drift_slack_webhook_status,
@@ -80,6 +85,10 @@ pub use grafana_apply_audit::{
 };
 pub use grafana_apply_gate::{
     grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,
+};
+pub use grafana_audit_lifecycle::{
+    grafana_audit_lifecycle_tag_enabled, grafana_audit_lifecycle_tag_status,
+    GrafanaAuditLifecycleTagStatus,
 };
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,

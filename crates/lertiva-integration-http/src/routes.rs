@@ -40,6 +40,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-swapchain-extent" => vulkan_swapchain_extent_route(),
         "/v1/status/grafana-audit-presign-get" => grafana_audit_presign_get_route(),
         "/v1/status/branch-drift-slack-webhook" => branch_drift_slack_webhook_route(),
+        "/v1/status/vulkan-swapchain-image-count" => vulkan_swapchain_image_count_route(),
+        "/v1/status/grafana-audit-lifecycle-tag" => grafana_audit_lifecycle_tag_route(),
+        "/v1/status/branch-drift-pagerduty" => branch_drift_pagerduty_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -309,6 +312,54 @@ fn branch_drift_slack_webhook_route() -> (u16, String) {
             st.example_path,
             st.doc_path,
             st.env_webhook_key
+        ),
+    )
+}
+
+fn vulkan_swapchain_image_count_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_SWAPCHAIN_IMAGE_COUNT")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_SWAPCHAIN_IMAGE_COUNT","tauri_command":"stage_osr_gpu_vk_swapchain_image_count_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_lifecycle_tag_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_lifecycle_tag_status();
+    let enabled = lertiva_bridge::grafana_audit_lifecycle_tag_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"tag_script":"{}","verify_script":"{}","doc_path":"{}","tag_example_path":"{}","object_key":"{}","env_tag_key":"{}"}}"#,
+            enabled,
+            st.tag_script,
+            st.verify_script,
+            st.doc_path,
+            st.tag_example_path,
+            st.object_key,
+            st.env_tag_key
+        ),
+    )
+}
+
+fn branch_drift_pagerduty_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_pagerduty_status();
+    let enabled = lertiva_bridge::branch_drift_pagerduty_route_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"route_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_route_key":"{}"}}"#,
+            enabled,
+            st.route_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_route_key
         ),
     )
 }
@@ -697,6 +748,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-slack-webhook", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("notify-branch-drift-slack.mjs"));
+    }
+
+    #[test]
+    fn vulkan_swapchain_image_count_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_SWAPCHAIN_IMAGE_COUNT", "1");
+        let (code, body) = handle("/v1/status/vulkan-swapchain-image-count", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_SWAPCHAIN_IMAGE_COUNT");
+    }
+
+    #[test]
+    fn grafana_audit_lifecycle_tag_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-lifecycle-tag", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("tag-grafana-audit-lifecycle.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_pagerduty_http() {
+        let (code, body) = handle("/v1/status/branch-drift-pagerduty", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("route-branch-drift-pagerduty.mjs"));
     }
 
     #[test]

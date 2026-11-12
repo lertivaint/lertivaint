@@ -1,0 +1,13 @@
+{
+  "routing_key": "REPLACE_ME",
+  "event_action": "trigger",
+  "payload": {
+    "summary": "lertivaint branch protection drift (dry-run OK)",
+    "source": "branch-protection-sync",
+    "severity": "warning",
+    "custom_details": {
+      "manifest": "docs/deploy/branch-protection-environment-link.json",
+      "check": "detect-branch-protection-drift.mjs"
+    }
+  }
+}

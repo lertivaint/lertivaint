@@ -32,6 +32,8 @@ jobs:
         run: node scripts/apply-branch-drift-grafana-alert.mjs --dry-run
       - name: Branch drift Slack webhook (dry-run)
         run: node scripts/notify-branch-drift-slack.mjs --dry-run
+      - name: Branch drift PagerDuty route (dry-run)
+        run: node scripts/route-branch-drift-pagerduty.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

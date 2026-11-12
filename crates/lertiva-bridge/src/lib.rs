@@ -52,5 +52,8 @@ pub use object_store_unified_refresh::{
     last_unified_refresh_status, unified_credential_refresh_enabled,
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
-pub use renderer_env::{production_renderer_profile_applied, production_renderer_profile_catalog};
+pub use renderer_env::{
+    production_renderer_profile_applied, production_renderer_profile_catalog,
+    production_renderer_profile_status, ProductionRendererProfileStatus,
+};
 pub use transport::{read_frame, write_frame};

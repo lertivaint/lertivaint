@@ -34,10 +34,12 @@ export LERTIVAINT_OSR_DMABUF=1
 | Profile | Amaç |
 |---------|------|
 | *(boş)* | Varsayılan: paint backend heuristics + OSR shm |
-| `osr-e2e` | CEF SCM→wgpu E2E dma-buf, Tauri external texture spike, metrics |
+| `osr-e2e` | CEF SCM→wgpu E2E, Tauri surface/swapchain spikes, metrics |
 | `store-sigv4` | Object store SigV4, unified refresh, STS credential refresh, metrics |
 
 Child’ta `LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED` ile doğrulanır.
+
+Integration HTTP (production server): `GET /v1/status/renderer-profile` — aktif profile + catalog eşleşmesi. Prometheus scrape: `/v1/metrics/prometheus` (`LERTIVAINT_OSR_E2E_METRICS=1`). Grafana başlangıç panosu: `docs/grafana/osr-e2e-dashboard.json`.
 
 ## Texture zinciri (desktop)
 

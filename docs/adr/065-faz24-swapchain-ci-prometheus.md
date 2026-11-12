@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Real Tauri wgpu surface swapchain; Grafana dashboard; profile-aware integration smoke.
+ADR-066 (Faz 25): surface swapchain, Grafana dashboard, profile-aware smoke.

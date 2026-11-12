@@ -72,6 +72,7 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_WGPU_VALIDATED_PRIME_IMPORT",
     "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE",
     "LERTIVAINT_TAURI_WGPU_SWAPCHAIN_PRESENT",
+    "LERTIVAINT_TAURI_WGPU_SURFACE_SWAPCHAIN",
     "LERTIVAINT_STS_CREDENTIAL_REFRESH",
     "LERTIVAINT_STS_REFRESH_COALESCE",
     "LERTIVAINT_STS_SESSION_TTL_SECS",
@@ -131,6 +132,7 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
             ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "1"),
             ("LERTIVAINT_WGPU_CREATE_EXTERNAL_TEXTURE", "1"),
             ("LERTIVAINT_TAURI_WGPU_SWAPCHAIN_PRESENT", "1"),
+            ("LERTIVAINT_TAURI_WGPU_SURFACE_SWAPCHAIN", "1"),
             ("LERTIVAINT_OSR_E2E_METRICS", "1"),
         ],
         "store-sigv4" => &[
@@ -171,6 +173,25 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
 
 pub fn production_renderer_profile_applied() -> Option<String> {
     std::env::var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED").ok()
+}
+
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct ProductionRendererProfileStatus {
+    pub profile: String,
+    pub catalog_match: bool,
+    pub osr_e2e_metrics: bool,
+}
+
+pub fn production_renderer_profile_status() -> ProductionRendererProfileStatus {
+    let profile = std::env::var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE").unwrap_or_default();
+    let catalog_match = production_renderer_profile_catalog()
+        .iter()
+        .any(|(id, _)| *id == profile.as_str());
+    ProductionRendererProfileStatus {
+        profile,
+        catalog_match,
+        osr_e2e_metrics: lertiva_core::osr_e2e_metrics::osr_e2e_metrics_enabled(),
+    }
 }
 
 #[cfg(test)]
@@ -214,6 +235,16 @@ mod tests {
             Some("osr-e2e")
         );
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
+    }
+
+    #[test]
+    fn production_profile_status_reports_catalog() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
+        let st = production_renderer_profile_status();
+        assert_eq!(st.profile, "store-sigv4");
+        assert!(st.catalog_match);
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
     }
 

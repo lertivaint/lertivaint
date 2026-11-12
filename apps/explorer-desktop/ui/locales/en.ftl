@@ -31,5 +31,6 @@ render-status-e2e-bind = · E2E bind { $bind }
 render-status-e2e-metrics = · E2E metrics sigv4={ $sigv4 } wired={ $wired }
 render-status-tauri-external = · Tauri ext { $label }
 render-status-tauri-swapchain = · Swapchain { $label }
+render-status-tauri-surface = · Surface { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

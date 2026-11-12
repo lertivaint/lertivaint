@@ -8,6 +8,7 @@ license.workspace = true
 
 [dependencies]
 lertiva-bridge = { path = "../lertiva-bridge" }
+lertiva-core = { path = "../lertiva-core" }
 lertiva-integration-arc = { path = "../../integrations/lertica-arc" }
 lertiva-integration-page = { path = "../../integrations/lertiva-page" }
 lertiva-integration-zip = { path = "../../integrations/lertiva-zip" }

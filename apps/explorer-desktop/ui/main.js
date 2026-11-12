@@ -287,6 +287,9 @@ async function applyNavigateView(view) {
       if (g.cef_scm_wgpu_e2e_bind) {
         extra += t("render-status-e2e-bind", { bind: g.cef_scm_wgpu_e2e_bind });
       }
+      if (g.tauri_external_texture) {
+        extra += t("render-status-tauri-external", { label: g.tauri_external_texture });
+      }
     }
     if (r.osr_gpu_e2e_view?.metrics) {
       const m = r.osr_gpu_e2e_view.metrics;

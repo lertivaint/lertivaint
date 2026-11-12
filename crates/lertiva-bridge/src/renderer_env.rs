@@ -70,6 +70,7 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_WGPU_EXTERNAL_TEXTURE_CREATE",
     "LERTIVAINT_WGPU_CREATE_EXTERNAL_TEXTURE",
     "LERTIVAINT_WGPU_VALIDATED_PRIME_IMPORT",
+    "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE",
     "LERTIVAINT_STS_CREDENTIAL_REFRESH",
     "LERTIVAINT_STS_REFRESH_COALESCE",
     "LERTIVAINT_STS_SESSION_TTL_SECS",
@@ -81,6 +82,17 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE",
     "LERTIVAINT_S3_ENDPOINT",
 ];
+
+pub fn production_renderer_profile_catalog() -> &'static [(&'static str, &'static str)] {
+    &[
+        ("", "default — OSR shm + paint backend heuristics"),
+        ("osr-e2e", "CEF OSR E2E dma-buf + GPU memfd + metrics"),
+        (
+            "store-sigv4",
+            "object store SigV4 + unified refresh + E2E metrics",
+        ),
+    ]
+}
 
 pub fn production_renderer_enabled() -> bool {
     std::env::var("LERTIVAINT_PRODUCTION_RENDERER")
@@ -115,6 +127,16 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
             ("LERTIVAINT_CEF_SCM_DMABUF_VALIDATE", "1"),
             ("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "1"),
             ("LERTIVAINT_WGPU_VALIDATED_PRIME_IMPORT", "1"),
+            ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "1"),
+            ("LERTIVAINT_WGPU_CREATE_EXTERNAL_TEXTURE", "1"),
+            ("LERTIVAINT_OSR_E2E_METRICS", "1"),
+        ],
+        "store-sigv4" => &[
+            ("LERTIVAINT_OBJECT_STORE_SIGV4", "1"),
+            ("LERTIVAINT_OBJECT_STORE_S3_COMPAT", "1"),
+            ("LERTIVAINT_OBJECT_STORE_UNIFIED_REFRESH", "1"),
+            ("LERTIVAINT_OBJECT_STORE_PRESIGN_403_REFRESH", "1"),
+            ("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1"),
             ("LERTIVAINT_OSR_E2E_METRICS", "1"),
         ],
         _ => return,
@@ -188,6 +210,24 @@ mod tests {
                 .and_then(|(_, v)| v)
                 .and_then(|v| v.to_str()),
             Some("osr-e2e")
+        );
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
+    }
+
+    #[test]
+    fn production_profile_store_sigv4_presets() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
+        let mut cmd = Command::new("echo");
+        apply_production_renderer_env(&mut cmd);
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_OBJECT_STORE_SIGV4")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("1")
         );
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");

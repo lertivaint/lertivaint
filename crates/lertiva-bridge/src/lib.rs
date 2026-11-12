@@ -31,6 +31,7 @@ mod branch_drift_victorops_timeline;
 mod branch_drift_xmatters;
 mod branch_drift_xmatters_note;
 mod branch_drift_zenduty;
+mod branch_drift_zenduty_oncall_override;
 mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
@@ -49,6 +50,7 @@ mod grafana_audit_checksum_manifest_notify;
 mod grafana_audit_encryption;
 mod grafana_audit_event_notify;
 mod grafana_audit_glacier;
+mod grafana_audit_glacier_archive_notify;
 mod grafana_audit_glacier_restore_notify;
 mod grafana_audit_inventory;
 mod grafana_audit_inventory_delivery_notify;
@@ -214,6 +216,10 @@ pub use branch_drift_xmatters_note::{
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
+pub use branch_drift_zenduty_oncall_override::{
+    branch_drift_zenduty_oncall_override_enabled, branch_drift_zenduty_oncall_override_status,
+    BranchDriftZendutyOncallOverrideStatus,
+};
 pub use branch_protection_drift::{
     branch_protection_drift_detect_enabled, branch_protection_drift_status,
     BranchProtectionDriftStatus,
@@ -272,6 +278,10 @@ pub use grafana_audit_event_notify::{
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,
     GrafanaAuditGlacierTransitionStatus,
+};
+pub use grafana_audit_glacier_archive_notify::{
+    grafana_audit_glacier_archive_notify_enabled, grafana_audit_glacier_archive_notify_status,
+    GrafanaAuditGlacierArchiveNotifyStatus,
 };
 pub use grafana_audit_glacier_restore_notify::{
     grafana_audit_glacier_restore_notify_enabled, grafana_audit_glacier_restore_notify_status,

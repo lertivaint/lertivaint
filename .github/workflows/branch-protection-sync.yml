@@ -44,6 +44,8 @@ jobs:
         run: node scripts/bridge-branch-drift-incidentio-timeline-note.mjs --dry-run
       - name: Branch drift Zenduty webhook (dry-run)
         run: node scripts/bridge-branch-drift-zenduty.mjs --dry-run
+      - name: Branch drift Zenduty on-call override (dry-run)
+        run: node scripts/bridge-branch-drift-zenduty-oncall-override.mjs --dry-run
       - name: Branch drift Splunk HEC (dry-run)
         run: node scripts/bridge-branch-drift-splunk-hec.mjs --dry-run
       - name: Branch drift Splunk saved search (dry-run)

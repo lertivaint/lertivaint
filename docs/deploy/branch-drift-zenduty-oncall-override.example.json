@@ -1,0 +1,6 @@
+{
+  "team_id": "lertivaint-platform",
+  "override_user": "oncall-primary",
+  "duration_hours": 4,
+  "reason": "branch_protection_drift"
+}

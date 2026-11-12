@@ -160,5 +160,7 @@ render-status-vk-present-queue-swapchain-tick-align = · swapchain tick align { 
 render-status-vk-present-queue-swapchain-tick-align-outcome = · tick align { $label }
 render-status-vk-present-queue-frame-pacing-latch = · frame pacing latch { $label }
 render-status-vk-present-queue-frame-pacing-latch-outcome = · pacing latch { $label }
+render-status-vk-present-queue-display-phase-lock = · display phase lock { $label }
+render-status-vk-present-queue-display-phase-lock-outcome = · phase lock { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

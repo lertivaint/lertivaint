@@ -1,6 +1,7 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
 mod branch_drift_azure;
+mod branch_drift_azure_devops;
 mod branch_drift_datadog;
 mod branch_drift_dynatrace;
 mod branch_drift_gitlab;
@@ -44,6 +45,7 @@ mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
 mod grafana_audit_multipart;
 mod grafana_audit_presign_get;
+mod grafana_audit_replicate_notify;
 mod grafana_audit_replication;
 mod grafana_audit_restore;
 mod grafana_audit_ship;
@@ -79,6 +81,10 @@ mod test_sts_env;
 pub use branch_drift_azure::{
     branch_drift_azure_monitor_enabled, branch_drift_azure_monitor_status,
     BranchDriftAzureMonitorStatus,
+};
+pub use branch_drift_azure_devops::{
+    branch_drift_azure_devops_status, branch_drift_azure_devops_work_item_enabled,
+    BranchDriftAzureDevopsStatus,
 };
 pub use branch_drift_datadog::{
     branch_drift_datadog_events_enabled, branch_drift_datadog_events_status,
@@ -227,6 +233,10 @@ pub use grafana_audit_multipart::{
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,
     GrafanaAuditPresignGetStatus,
+};
+pub use grafana_audit_replicate_notify::{
+    grafana_audit_replicate_notify_enabled, grafana_audit_replicate_notify_status,
+    GrafanaAuditReplicateNotifyStatus,
 };
 pub use grafana_audit_replication::{
     grafana_audit_replication_lock_enabled, grafana_audit_replication_lock_status,

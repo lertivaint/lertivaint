@@ -1,0 +1,6 @@
+{
+  "object_key": "compliance/grafana-apply-audit.jsonl",
+  "source_region": "eu-central-1",
+  "destination_region": "eu-west-1",
+  "status": "COMPLETED"
+}

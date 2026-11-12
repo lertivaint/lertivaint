@@ -92,5 +92,7 @@ render-status-vk-present-wide-gamut-matrix = · wide gamut { $label }
 render-status-vk-present-wide-gamut-matrix-outcome = · BT.2020 { $label }
 render-status-vk-present-chromatic-adaptation = · chromatic { $label }
 render-status-vk-present-chromatic-adaptation-outcome = · Bradford { $label }
+render-status-vk-present-white-point-trim = · white-point { $label }
+render-status-vk-present-white-point-trim-outcome = · D65 trim { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

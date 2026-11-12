@@ -615,6 +615,40 @@ fn stage_osr_gpu_vk_present_queue_present_resubmit_gate_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueVsyncRearmLatchView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_vsync_rearm_latch_plan: String,
+    queue_vsync_rearm_latch_outcome: Option<String>,
+    vk_present_queue_vsync_rearm_latch: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_vsync_rearm_latch_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueVsyncRearmLatchView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_vsync_rearm_latch_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_VSYNC_REARM_LATCH=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_vsync_rearm_latch_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_vsync_rearm_latch_label(&stage);
+    Ok(OsrGpuVkPresentQueueVsyncRearmLatchView {
+        vk_present_queue_vsync_rearm_latch: stage.vk_present_queue_vsync_rearm_latch.clone(),
+        queue_vsync_rearm_latch_plan: lertiva_osr_gpu::vulkan_present_queue_vsync_rearm_latch_plan(
+        )
+        .into(),
+        queue_vsync_rearm_latch_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -2253,7 +2287,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_warm_resume_signal_view,
             stage_osr_gpu_vk_present_queue_device_relink_fence_view,
             stage_osr_gpu_vk_present_queue_submit_relink_handshake_view,
-            stage_osr_gpu_vk_present_queue_present_resubmit_gate_view
+            stage_osr_gpu_vk_present_queue_present_resubmit_gate_view,
+            stage_osr_gpu_vk_present_queue_vsync_rearm_latch_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

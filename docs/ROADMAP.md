@@ -1150,6 +1150,18 @@ Sonraki: **Faz 87** — present queue vsync rearm latch; audit access log gap st
 
 ---
 
+## Faz 87 — vsync rearm latch + access log gap stale + Sumo Logic tags (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_spike` + Tauri command (ADR-128)
+- [x] `notify-grafana-audit-access-log-gap-stale.mjs` (ADR-128 verify bundle)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-128)
+
+## Faz 87 tamamlandı (spike)
+
+Sonraki: **Faz 88** — present queue swapchain tick align; audit event notify stale; drift xMatters note tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

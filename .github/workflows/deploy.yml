@@ -75,6 +75,8 @@ jobs:
           node scripts/verify-branch-drift-xmatters.mjs
           node scripts/verify-grafana-audit-multipart-upload.mjs
           node scripts/verify-branch-drift-servicenow.mjs
+          node scripts/verify-grafana-audit-checksum-manifest.mjs
+          node scripts/verify-branch-drift-jira.mjs
       - run: npm run check
 
   deploy:

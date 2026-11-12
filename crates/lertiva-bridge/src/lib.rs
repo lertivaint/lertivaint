@@ -5,6 +5,7 @@ mod branch_drift_datadog;
 mod branch_drift_dynatrace;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
+mod branch_drift_jira;
 mod branch_drift_newrelic;
 mod branch_drift_opsgenie;
 mod branch_drift_pagerduty;
@@ -29,6 +30,7 @@ mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_audit_access_log;
 mod grafana_audit_bucket_policy;
+mod grafana_audit_checksum;
 mod grafana_audit_encryption;
 mod grafana_audit_glacier;
 mod grafana_audit_inventory;
@@ -89,6 +91,9 @@ pub use branch_drift_grafana::{
 pub use branch_drift_incidentio::{
     branch_drift_incidentio_status, branch_drift_incidentio_webhook_enabled,
     BranchDriftIncidentIoStatus,
+};
+pub use branch_drift_jira::{
+    branch_drift_jira_issue_enabled, branch_drift_jira_status, BranchDriftJiraStatus,
 };
 pub use branch_drift_newrelic::{
     branch_drift_newrelic_events_enabled, branch_drift_newrelic_events_status,
@@ -165,6 +170,10 @@ pub use grafana_audit_access_log::{
 pub use grafana_audit_bucket_policy::{
     grafana_audit_bucket_policy_lock_enabled, grafana_audit_bucket_policy_lock_status,
     GrafanaAuditBucketPolicyLockStatus,
+};
+pub use grafana_audit_checksum::{
+    grafana_audit_checksum_manifest_enabled, grafana_audit_checksum_manifest_status,
+    GrafanaAuditChecksumManifestStatus,
 };
 pub use grafana_audit_encryption::{
     grafana_audit_encryption_default_enabled, grafana_audit_encryption_default_status,

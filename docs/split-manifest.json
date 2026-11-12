@@ -55,6 +55,7 @@
     ".dockerignore",
     ".env.example",
     ".gitignore",
+    ".gitattributes",
     "AGENTS.md",
     "CHANGELOG.md"
   ]

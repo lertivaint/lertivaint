@@ -12,11 +12,8 @@ members = [
   "crates/lertiva-integration-http",
   "crates/lertiva-integration-store",
   "crates/lertiva-osr-gpu",
-<<<<<<< HEAD
   "crates/lertiva-mobile",
-=======
   "crates/lertiva-sync",
->>>>>>> origin/cursor/e13-sync-pwa-7ba5
   "apps/explorer-renderer",
   "apps/integration-mock-server",
   "apps/integration-production-server",

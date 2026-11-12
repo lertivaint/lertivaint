@@ -2,7 +2,7 @@
 
 [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. ROADMAP’teki mevcut **Faz 414+ stretch** hattı bu programa **alternatif/paralel**.
 
-**Masaüstü v1 kapsamı:** [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md) — **E10** ve **E12** **v2** (v1 %100 hesabına dahil değil). v1 için **E1–E9, E11, E13** (ve E6–E8 ürün hattı).
+**Entegrasyon:** `cursor/program-e1-e13-integration-7ba5` — epic PR’ları E1→E13 sıralı merge.
 
 ---
 
@@ -125,21 +125,12 @@ Sonraki: **E10** — uzantılar, ardından **E11** DevTools.
 
 ---
 
-<<<<<<< HEAD
-## E10 — Uzantılar — **v2** (masaüstü v1 dışı)
-
-v1 non-goal. v2’de:
-=======
 ## E10 tamamlandı
->>>>>>> origin/cursor/e10-extensions-7ba5
 
 **Doğrulama:** `node scripts/verify-e10-extensions.mjs`
 
-<<<<<<< HEAD
-=======
 Sonraki: **E11** — DevTools.
 
->>>>>>> origin/cursor/e10-extensions-7ba5
 ---
 
 ## E11 tamamlandı
@@ -150,27 +141,12 @@ Sonraki: **E12** — mobil.
 
 ---
 
-## E12 — Mobil — **v2** (masaüstü v1 dışı; mobil sonra sırayla)
-
-<<<<<<< HEAD
-v1 non-goal. v2’de:
-=======
-- [ ] CEF remote debugging / DevTools UI opt-in
-- [ ] Güvenlik: yalnızca localhost veya policy flag
-- [ ] Kullanıcı dokümantasyonu
-
----
-
 ## E12 tamamlandı
->>>>>>> origin/cursor/e12-mobile-7ba5
 
 **Doğrulama:** `node scripts/verify-e12-mobile.mjs`
 
-<<<<<<< HEAD
-=======
 Sonraki: **E13** — Sync / PWA.
 
->>>>>>> origin/cursor/e12-mobile-7ba5
 ---
 
 ## E13 tamamlandı — Program E1–E13 kapandı
@@ -186,9 +162,9 @@ Epic serisi **E1–E13** için çıkış artefaktları PR’larda; merge sonras�
 | Aşama | Epic’ler | Matris etkisi (yaklaşık) |
 |-------|----------|---------------------------|
 | **Çekirdek ürün** | E1–E8 | MVP ağırlıklı **~48% → ~92%** |
-| **Rakip yüzey (v1)** | E9, E11, E13 | Kalan satırlar **→ %100** (E10/E12 v2 hariç) |
+| **Rakip yüzey** | E9–E13 | **→ %100** (entegrasyon dalında) |
 | **Stretch faz 414+** | — | Program metriğine **ihmal edilebilir** katkı |
 
 ROADMAP güncellemesi: **Faz 500** serisi = E1, **Faz 501** = E2, … (veya epic başına tek büyük faz) — uygulama başlarken ADR ile numaralandırılır.
 
-Sonraki uygulama adımı: **E7 (dağıtım)**. v2: **E10 / E12** mobil ve uzantı turları.
+Sonraki: entegrasyon PR merge → `main`; ardından stretch **Faz 414+** (isteğe bağlı).

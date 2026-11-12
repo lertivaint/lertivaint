@@ -2367,7 +2367,6 @@ newTab.addEventListener("click", async () => {
   await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
 
-<<<<<<< HEAD
 initShellChrome({
   tabs: document.getElementById("tabs"),
   navError: document.getElementById("nav-error"),
@@ -2382,7 +2381,7 @@ try {
 } catch (err) {
   console.warn("shell_snapshot", err);
 }
-=======
+
 async function registerPwaServiceWorkerStub() {
   if (!("serviceWorker" in navigator)) return;
   if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return;
@@ -2394,4 +2393,3 @@ async function registerPwaServiceWorkerStub() {
 }
 
 void registerPwaServiceWorkerStub();
->>>>>>> origin/cursor/e13-sync-pwa-7ba5

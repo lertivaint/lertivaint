@@ -20,4 +20,4 @@ node scripts/verify-faz432-refresh-cadence-opsgenie.mjs
 
 ## Sonraki
 
-**Faz 433** — display phase lock stretch; event notify stale; Datadog monitor tag sync (tur 56, ROADMAP).
+**Faz 433** tamamlandı — ADR-487.

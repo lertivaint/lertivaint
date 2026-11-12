@@ -40,6 +40,7 @@ jobs:
           node scripts/verify-github-branch-protection-api.mjs
           node scripts/verify-grafana-org-apply-gate.mjs
           node scripts/verify-github-pat-scope-audit.mjs
+          node scripts/verify-grafana-apply-audit-export.mjs
       - run: npm run check
 
   deploy:

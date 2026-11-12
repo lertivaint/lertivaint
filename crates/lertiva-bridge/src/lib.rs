@@ -8,6 +8,7 @@ mod deploy_profile;
 mod github_branch_protection;
 mod github_pat_scope;
 mod grafana_alerts;
+mod grafana_apply_audit;
 mod grafana_apply_gate;
 mod grafana_cloud;
 mod grafana_contact;
@@ -51,6 +52,10 @@ pub use github_pat_scope::{
 pub use grafana_alerts::{
     grafana_alert_channels, grafana_alert_channels_enabled, grafana_alert_channels_status,
     GrafanaAlertChannelsStatus,
+};
+pub use grafana_apply_audit::{
+    grafana_apply_audit_export_enabled, grafana_apply_audit_export_status,
+    GrafanaApplyAuditExportStatus,
 };
 pub use grafana_apply_gate::{
     grafana_org_apply_gate_enabled, grafana_org_apply_gate_status, GrafanaOrgApplyGateStatus,

@@ -1,0 +1,2 @@
+{"ts":"2026-01-01T00:00:00Z","action":"grafana_contact_apply","status":200,"dry_run":true}
+{"ts":"2026-01-01T00:00:01Z","action":"grafana_contact_apply","status":200,"dry_run":false,"gate":"org_apply_gate"}

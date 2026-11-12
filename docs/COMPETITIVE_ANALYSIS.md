@@ -32,7 +32,7 @@ Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün içi
 | OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
 | Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
 | Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
-| Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
+| Güvenlik SDL | %100 | **100%** ✓ | CodeQL + audit fail-closed; major threat checklist; bounty SLA | **E8** |
 | Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
 | Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
 | DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |

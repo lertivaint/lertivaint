@@ -849,6 +849,39 @@ fn stage_osr_gpu_vk_present_queue_submit_throttle_gate_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueuePresentIdleStretchView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_present_idle_stretch_plan: String,
+    queue_present_idle_stretch_outcome: Option<String>,
+    vk_present_queue_present_idle_stretch: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_present_idle_stretch_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueuePresentIdleStretchView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_present_idle_stretch_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_IDLE_STRETCH=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_present_idle_stretch_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_present_idle_stretch_label(&stage);
+    Ok(OsrGpuVkPresentQueuePresentIdleStretchView {
+        vk_present_queue_present_idle_stretch: stage.vk_present_queue_present_idle_stretch.clone(),
+        queue_present_idle_stretch_plan:
+            lertiva_osr_gpu::vulkan_present_queue_present_idle_stretch_plan().into(),
+        queue_present_idle_stretch_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentQueueSwapchainRecycleDeferView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     queue_swapchain_recycle_defer_plan: String,
@@ -2564,6 +2597,7 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view,
             stage_osr_gpu_vk_present_queue_compositor_yield_gate_view,
             stage_osr_gpu_vk_present_queue_submit_throttle_gate_view,
+            stage_osr_gpu_vk_present_queue_present_idle_stretch_view,
             stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view,
             stage_osr_gpu_vk_present_queue_retire_defer_gate_view
         ])

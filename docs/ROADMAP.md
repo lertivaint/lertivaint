@@ -1258,6 +1258,18 @@ Sonraki: **Faz 96** — present queue present idle stretch; audit glacier archiv
 
 ---
 
+## Faz 96 — present idle stretch + glacier archive stale + Dynatrace tags (plan)
+
+- [x] `vulkan_present_queue_present_idle_stretch_spike` + Tauri command (ADR-137)
+- [x] `notify-grafana-audit-glacier-archive-stale.mjs` (ADR-137)
+- [x] `bridge-branch-drift-dynatrace-event-tag-sync.mjs` (ADR-137 verify bundle)
+
+## Faz 96 tamamlandı (spike)
+
+Sonraki: **Faz 97** — present queue flush stretch; audit glacier restore stale notify; drift Splunk index tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

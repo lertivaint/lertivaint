@@ -197,9 +197,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B13 — Sync / PWA (ürün) — kritik delik
 
-- [ ] Yer imi sync: iki profil/ cihaz simülasyonu (local-first → export/import minimum)
-- [ ] PWA: install prompt + offline shell sayfası kullanıcı testi
-- [ ] Hesap: opsiyonel auth stub veya SSO hazırlık ADR
+- [x] Yer imi sync: iki profil/ cihaz simülasyonu (local-first → export/import minimum)
+- [x] PWA: install prompt + offline shell sayfası kullanıcı testi
+- [x] Hesap: opsiyonel auth stub veya SSO hazırlık ADR
 
 **Kapanış:** E13 verify + `verify-b13-sync-mvp.mjs`.
 

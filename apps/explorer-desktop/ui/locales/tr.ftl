@@ -242,3 +242,15 @@ devtools-status-on = Açık · { $url }
 devtools-status-blocked = Bağlama policy nedeniyle engellendi
 devtools-health-open = Inspector portu yanıt veriyor
 devtools-health-pending = Yapılandırıldı (dinleyici bekleniyor)
+pwa-panel-summary = PWA / Sync
+pwa-local-first-warning =
+    Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in gerekir.
+pwa-ack-label = PWA kurulum uyarısını okudum
+sync-profile-label = Profil kimliği
+pwa-install-btn = PWA kaydet
+reading-export-btn = Dışa aktar
+reading-import-btn = İçe aktar
+pwa-status-idle = Hazır
+pwa-status-installed = Service worker kayıtlı
+pwa-status-export = Dışa aktarma tamam ({ $count } öğe)
+pwa-status-import = İçe aktarma tamam ({ $count } yeni)

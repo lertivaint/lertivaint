@@ -89,6 +89,10 @@ const productJobs = [
     script: "scripts/verify-b12-mobile-ship-gate.mjs",
     job: "mobile product (B12)",
   },
+  {
+    script: "scripts/verify-b13-sync-mvp.mjs",
+    job: "sync/pwa product (B13)",
+  },
 ];
 for (const { script, job } of productJobs) {
   if (existsSync(script) && !check.includes(job)) {

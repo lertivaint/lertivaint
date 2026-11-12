@@ -105,6 +105,35 @@
             Kapalı
           </p>
         </details>
+        <details id="pwa-sync-panel" class="devtools-panel pwa-sync-panel">
+          <summary data-i18n="pwa-panel-summary">PWA / Sync</summary>
+          <p class="devtools-warning" data-i18n="pwa-local-first-warning">
+            Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in
+            gerekir.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="pwa-ack" name="pwa-ack" />
+            <span data-i18n="pwa-ack-label">PWA kurulum uyarısını okudum</span>
+          </label>
+          <label class="devtools-row" for="sync-profile-id">
+            <span data-i18n="sync-profile-label">Profil kimliği</span>
+            <input type="text" id="sync-profile-id" value="device-a" autocomplete="off" />
+          </label>
+          <div class="devtools-actions">
+            <button type="button" id="pwa-install" data-i18n="pwa-install-btn">PWA kaydet</button>
+            <button type="button" id="reading-export" data-i18n="reading-export-btn">Dışa aktar</button>
+            <button type="button" id="reading-import" data-i18n="reading-import-btn">İçe aktar</button>
+          </div>
+          <p
+            id="pwa-sync-status"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="pwa-status-idle"
+          >
+            Hazır
+          </p>
+        </details>
       </form>
     </header>
     <div

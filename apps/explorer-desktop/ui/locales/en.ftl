@@ -242,3 +242,15 @@ devtools-status-on = On · { $url }
 devtools-status-blocked = Bind blocked by policy
 devtools-health-open = Inspector port is responding
 devtools-health-pending = Configured (waiting for listener)
+pwa-panel-summary = PWA / Sync
+pwa-local-first-warning =
+    Bookmarks stay on this device by default (local-first). Cloud sync requires a separate opt-in.
+pwa-ack-label = I have read the PWA install notice
+sync-profile-label = Profile id
+pwa-install-btn = Install PWA
+reading-export-btn = Export
+reading-import-btn = Import
+pwa-status-idle = Ready
+pwa-status-installed = Service worker registered
+pwa-status-export = Export OK ({ $count } items)
+pwa-status-import = Import OK ({ $count } new)

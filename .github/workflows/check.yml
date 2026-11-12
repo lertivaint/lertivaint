@@ -252,3 +252,17 @@ jobs:
 
       - name: B12 mobile ship gate smoke
         run: bash scripts/run-mobile-product-smoke.sh
+
+  sync-pwa-product:
+    name: sync/pwa product (B13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B13 sync/PWA MVP smoke
+        run: bash scripts/run-sync-pwa-product-smoke.sh

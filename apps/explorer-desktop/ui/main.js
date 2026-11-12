@@ -2406,16 +2406,69 @@ try {
 }
 
 async function registerPwaServiceWorkerStub() {
-  if (!("serviceWorker" in navigator)) return;
-  if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return;
+  if (!("serviceWorker" in navigator)) return false;
+  if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return false;
   try {
     await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+    return true;
   } catch {
-    /* PWA stub optional in Tauri shell */
+    return false;
   }
 }
 
-void registerPwaServiceWorkerStub();
+async function initPwaSyncSettings() {
+  const statusEl = document.getElementById("pwa-sync-status");
+  const ack = document.getElementById("pwa-ack");
+  const installBtn = document.getElementById("pwa-install");
+  const exportBtn = document.getElementById("reading-export");
+  const importBtn = document.getElementById("reading-import");
+  const profileInput = document.getElementById("sync-profile-id");
+  if (!statusEl || !window.__TAURI__?.core) return;
+
+  if (localStorage.getItem("lertivaint-pwa-opt-in") === "1" && ack) {
+    ack.checked = true;
+  }
+
+  installBtn?.addEventListener("click", async () => {
+    if (!ack?.checked) {
+      showNavError(t("pwa-ack-label"));
+      return;
+    }
+    localStorage.setItem("lertivaint-pwa-opt-in", "1");
+    const ok = await registerPwaServiceWorkerStub();
+    statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+  });
+
+  exportBtn?.addEventListener("click", async () => {
+    const profile = profileInput?.value?.trim() || "device-a";
+    try {
+      const json = await invoke("reading_list_export", { profile_id: profile });
+      localStorage.setItem("lertivaint-reading-export", json);
+      const count = JSON.parse(json).entries?.length ?? 0;
+      statusEl.textContent = t("pwa-status-export", { count });
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  importBtn?.addEventListener("click", async () => {
+    const json =
+      localStorage.getItem("lertivaint-reading-export") ||
+      (await invoke("reading_list_export", { profile_id: "device-a" }).catch(() => ""));
+    if (!json) {
+      showNavError("no export payload");
+      return;
+    }
+    try {
+      const count = await invoke("reading_list_import", { json, merge: false });
+      statusEl.textContent = t("pwa-status-import", { count });
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+}
+
+void initPwaSyncSettings();
 
 async function initDevToolsSettings() {
   const applyBtn = document.getElementById("devtools-apply");

@@ -140,5 +140,7 @@ render-status-vk-present-queue-idle-signal = · kuyruk idle sinyali { $label }
 render-status-vk-present-queue-idle-signal-outcome = · idle sinyal { $label }
 render-status-vk-present-queue-completion-fence = · kuyruk tamamlanma fence { $label }
 render-status-vk-present-queue-completion-fence-outcome = · tamamlanma fence { $label }
+render-status-vk-present-queue-teardown-signal = · kuyruk teardown sinyali { $label }
+render-status-vk-present-queue-teardown-signal-outcome = · teardown sinyal { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -1066,6 +1066,18 @@ Sonraki: **Faz 80** — present queue teardown signal; audit multipart upload st
 
 ---
 
+## Faz 80 — queue teardown signal + multipart stale + Opsgenie tags (plan)
+
+- [x] `vulkan_present_queue_teardown_signal_spike` + Tauri command (ADR-121)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-121)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-121)
+
+## Faz 80 tamamlandı (spike)
+
+Sonraki: **Faz 81** — present queue reset barrier; audit checksum manifest stale notify; drift PagerDuty schedule tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -1306,6 +1306,18 @@ Sonraki: **Faz 100** — present queue barrier stretch; audit checksum manifest 
 
 ---
 
+## Faz 100 — barrier stretch + checksum manifest stale + PagerDuty tags (plan)
+
+- [x] `vulkan_present_queue_barrier_stretch_spike` + Tauri command (ADR-141)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-141 verify bundle)
+- [x] `bridge-branch-drift-pagerduty-schedule-tag-sync.mjs` (ADR-141 verify bundle)
+
+## Faz 100 tamamlandı (spike)
+
+Sonraki: **Faz 101** — present queue completion stretch; audit ship completion stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

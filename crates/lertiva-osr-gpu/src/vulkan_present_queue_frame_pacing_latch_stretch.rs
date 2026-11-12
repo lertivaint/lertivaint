@@ -7,7 +7,7 @@ pub fn vulkan_present_queue_frame_pacing_latch_stretch_enabled() -> bool {
 }
 
 pub fn vulkan_present_queue_frame_pacing_latch_stretch_plan() -> &'static str {
-    "VkQueue frame pacing latch stretch after present queue display phase lock stretch"
+    "VkQueue frame pacing latch stretch after display phase lock stretch (compositor gate path)"
 }
 
 pub fn vulkan_present_queue_frame_pacing_latch_stretch_outcome(

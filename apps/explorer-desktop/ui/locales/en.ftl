@@ -76,5 +76,7 @@ render-status-vk-present-semaphore-pool = · semaphore pool { $label }
 render-status-vk-present-semaphore-pool-outcome = · acquire ring { $label }
 render-status-vk-present-shared-image = · shared image { $label }
 render-status-vk-present-shared-image-outcome = · KHR shared { $label }
+render-status-vk-present-compositor-layer = · compositor { $label }
+render-status-vk-present-compositor-layer-outcome = · overlay plane { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

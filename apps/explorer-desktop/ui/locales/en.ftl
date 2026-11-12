@@ -142,5 +142,7 @@ render-status-vk-present-queue-completion-fence = · queue completion fence { $l
 render-status-vk-present-queue-completion-fence-outcome = · completion fence { $label }
 render-status-vk-present-queue-teardown-signal = · queue teardown signal { $label }
 render-status-vk-present-queue-teardown-signal-outcome = · teardown signal { $label }
+render-status-vk-present-queue-reset-barrier = · queue reset barrier { $label }
+render-status-vk-present-queue-reset-barrier-outcome = · reset barrier { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

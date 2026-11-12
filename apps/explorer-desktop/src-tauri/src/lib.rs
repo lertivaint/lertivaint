@@ -414,6 +414,38 @@ fn stage_osr_gpu_vk_present_queue_teardown_signal_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueResetBarrierView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_reset_barrier_plan: String,
+    queue_reset_barrier_outcome: Option<String>,
+    vk_present_queue_reset_barrier: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_reset_barrier_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueResetBarrierView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_reset_barrier_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_RESET_BARRIER=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_reset_barrier_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_reset_barrier_label(&stage);
+    Ok(OsrGpuVkPresentQueueResetBarrierView {
+        vk_present_queue_reset_barrier: stage.vk_present_queue_reset_barrier.clone(),
+        queue_reset_barrier_plan: lertiva_osr_gpu::vulkan_present_queue_reset_barrier_plan().into(),
+        queue_reset_barrier_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -2046,7 +2078,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_flush_barrier_view,
             stage_osr_gpu_vk_present_queue_idle_signal_view,
             stage_osr_gpu_vk_present_queue_completion_fence_view,
-            stage_osr_gpu_vk_present_queue_teardown_signal_view
+            stage_osr_gpu_vk_present_queue_teardown_signal_view,
+            stage_osr_gpu_vk_present_queue_reset_barrier_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

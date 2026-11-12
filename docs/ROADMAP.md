@@ -1078,6 +1078,18 @@ Sonraki: **Faz 81** — present queue reset barrier; audit checksum manifest sta
 
 ---
 
+## Faz 81 — queue reset barrier + checksum stale + PagerDuty tags (plan)
+
+- [x] `vulkan_present_queue_reset_barrier_spike` + Tauri command (ADR-122)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-122 verify bundle)
+- [x] `bridge-branch-drift-pagerduty-schedule-tag-sync.mjs` (ADR-122)
+
+## Faz 81 tamamlandı (spike)
+
+Sonraki: **Faz 82** — present queue reinit handshake; audit inventory delivery stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

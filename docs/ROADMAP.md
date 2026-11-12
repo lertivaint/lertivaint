@@ -1102,6 +1102,18 @@ Sonraki: **Faz 83** — present queue warm resume signal; audit presign expiry s
 
 ---
 
+## Faz 83 — queue warm resume + presign expiry stale + Azure DevOps labels (plan)
+
+- [x] `vulkan_present_queue_warm_resume_signal_spike` + Tauri command (ADR-124)
+- [x] `notify-grafana-audit-presign-expiry-stale.mjs` (ADR-124 verify bundle)
+- [x] `bridge-branch-drift-azure-devops-work-item-label-sync.mjs` (ADR-124)
+
+## Faz 83 tamamlandı (spike)
+
+Sonraki: **Faz 84** — present queue device relink fence; audit ship completion stale notify; drift Dynatrace event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

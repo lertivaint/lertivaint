@@ -146,5 +146,7 @@ render-status-vk-present-queue-reset-barrier = · queue reset barrier { $label }
 render-status-vk-present-queue-reset-barrier-outcome = · reset barrier { $label }
 render-status-vk-present-queue-reinit-handshake = · queue reinit handshake { $label }
 render-status-vk-present-queue-reinit-handshake-outcome = · reinit handshake { $label }
+render-status-vk-present-queue-warm-resume-signal = · queue warm resume { $label }
+render-status-vk-present-queue-warm-resume-signal-outcome = · warm resume { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

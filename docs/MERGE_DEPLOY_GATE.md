@@ -19,7 +19,11 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 | `web-compat.yml` | aynı | E9 fixtures |
 | `auto-merge-cursor.yml` | `cursor/*` PR | sıra + yeşil check sonrası squash merge |
 
-**auto-merge** kendi kendini required check saymaz; stack beklerken **başarısız sayılmaz**.
+**auto-merge** kendi kendini required check saymaz; stack beklerken **başarısız sayılmaz**; Actions faturalandırma engeli varken de **başarısız sayılmaz** (uyarı + bekler).
+
+## GitHub Actions faturalandırma
+
+Job’lar ~1–3 sn’de düşüyorsa ve annotation’da *“recent account payments have failed or your spending limit needs to be increased”* görünüyorsa bu **kod hatası değil**. Org/repo → **Settings → Billing & plans** altında ödeme veya Actions spending limit düzeltilmeli; düzelene kadar merge/deploy otomatik koşmaz. Yerel: `verify-merge-deploy-gate.mjs` + `npm run check`.
 
 ## Deploy (`main` push)
 

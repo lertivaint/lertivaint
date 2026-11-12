@@ -1174,6 +1174,18 @@ Sonraki: **Faz 89** — present queue frame pacing latch; audit replicate notify
 
 ---
 
+## Faz 89 — frame pacing latch + replicate notify stale + ServiceNow tags (plan)
+
+- [x] `vulkan_present_queue_frame_pacing_latch_spike` + Tauri command (ADR-130)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-130 verify bundle)
+- [x] `bridge-branch-drift-servicenow-catalog-tag-sync.mjs` (ADR-130)
+
+## Faz 89 tamamlandı (spike)
+
+Sonraki: **Faz 90** — present queue display phase lock; audit multipart upload stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

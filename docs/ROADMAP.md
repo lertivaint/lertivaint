@@ -5026,6 +5026,18 @@ Sonraki: **Faz 410** — present queue frame pacing latch stretch (tur 36, 5/8);
 
 ---
 
+## Faz 410 — frame pacing latch stretch (tur 36, 5/8) + inventory stale + Sumo (plan)
+
+- [x] `vulkan_present_queue_frame_pacing_latch_stretch_spike` + Tauri command (ADR-451)
+- [x] `notify-grafana-audit-inventory-stale.mjs` (ADR-451 verify bundle)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-451 verify bundle)
+
+## Faz 410 tamamlandı (spike)
+
+Sonraki: **Faz 411** — present queue swapchain tick align stretch (tur 36, 6/8); audit ship completion stale notify; drift Azure DevOps work item label sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

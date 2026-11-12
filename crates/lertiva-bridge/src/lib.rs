@@ -88,6 +88,7 @@ mod grafana_audit_multipart_upload_stale_notify;
 mod grafana_audit_presign_expiry_notify;
 mod grafana_audit_presign_expiry_stale_notify;
 mod grafana_audit_presign_get;
+mod grafana_audit_presign_get_stale_notify;
 mod grafana_audit_replicate_notify;
 mod grafana_audit_replicate_notify_stale_notify;
 mod grafana_audit_replication;
@@ -461,6 +462,10 @@ pub use grafana_audit_presign_expiry_stale_notify::{
 pub use grafana_audit_presign_get::{
     grafana_audit_presign_get_enabled, grafana_audit_presign_get_status,
     GrafanaAuditPresignGetStatus,
+};
+pub use grafana_audit_presign_get_stale_notify::{
+    grafana_audit_presign_get_stale_notify_enabled, grafana_audit_presign_get_stale_notify_status,
+    GrafanaAuditPresignGetStaleNotifyStatus,
 };
 pub use grafana_audit_replicate_notify::{
     grafana_audit_replicate_notify_enabled, grafana_audit_replicate_notify_status,

@@ -1294,6 +1294,18 @@ Sonraki: **Faz 99** — present queue warmup stretch; audit presign get stale no
 
 ---
 
+## Faz 99 — warmup stretch + presign GET stale + Opsgenie tags (plan)
+
+- [x] `vulkan_present_queue_warmup_stretch_spike` + Tauri command (ADR-140)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-140)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-140 verify bundle)
+
+## Faz 99 tamamlandı (spike)
+
+Sonraki: **Faz 100** — present queue barrier stretch; audit checksum manifest stale notify; drift PagerDuty schedule tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

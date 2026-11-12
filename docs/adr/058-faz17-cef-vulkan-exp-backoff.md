@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-SCM_RIGHTS CEF fd; `vkBindImageMemory2`; jitter + cap on presign backoff.
+ADR-059 (Faz 18): CEF SCM handoff, vkBindImageMemory2, presign jitter.

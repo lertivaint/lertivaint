@@ -3550,6 +3550,18 @@ Sonraki: **Faz 287** — present queue refresh cadence stretch (tur 21); audit r
 
 ---
 
+## Faz 287 — refresh cadence stretch (tur 21) + replicate stale + Opsgenie (plan)
+
+- [x] `vulkan_present_queue_refresh_cadence_stretch_spike` + Tauri command (ADR-328)
+- [x] `notify-grafana-audit-replicate-notify-stale.mjs` (ADR-328 verify bundle)
+- [x] `bridge-branch-drift-opsgenie-escalation-tag-sync.mjs` (ADR-328 verify bundle)
+
+## Faz 287 tamamlandı (spike)
+
+Sonraki: **Faz 288** — present queue submit throttle stretch (tur 21); audit event notify stale notify; drift Datadog monitor tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

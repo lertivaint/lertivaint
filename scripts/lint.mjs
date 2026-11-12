@@ -165,6 +165,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-branch-drift-zenduty-oncall-override.mjs", { stdio: "inherit" });
   execSync("node scripts/notify-grafana-audit-glacier-archive.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/bridge-branch-drift-zenduty-oncall-override.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/verify-faz69-semaphore-worm-linear.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-worm-lock-pending-notify.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-linear-label-sync.mjs", { stdio: "inherit" });
+  execSync("node scripts/notify-grafana-audit-worm-lock-pending.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-linear-label-sync.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

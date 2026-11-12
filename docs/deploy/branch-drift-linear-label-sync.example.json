@@ -1,0 +1,5 @@
+{
+  "issue_id": "LER-42",
+  "labels": ["branch-drift", "compliance"],
+  "operation": "add"
+}

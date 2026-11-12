@@ -11,6 +11,7 @@ mod branch_drift_incidentio;
 mod branch_drift_incidentio_timeline_note;
 mod branch_drift_jira;
 mod branch_drift_linear;
+mod branch_drift_linear_label_sync;
 mod branch_drift_newrelic;
 mod branch_drift_newrelic_deployment_marker;
 mod branch_drift_newrelic_issue;
@@ -76,6 +77,7 @@ mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
 mod grafana_audit_worm;
 mod grafana_audit_worm_lock_complete_notify;
+mod grafana_audit_worm_lock_pending_notify;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -142,6 +144,10 @@ pub use branch_drift_jira::{
 };
 pub use branch_drift_linear::{
     branch_drift_linear_status, branch_drift_linear_webhook_enabled, BranchDriftLinearStatus,
+};
+pub use branch_drift_linear_label_sync::{
+    branch_drift_linear_label_sync_enabled, branch_drift_linear_label_sync_status,
+    BranchDriftLinearLabelSyncStatus,
 };
 pub use branch_drift_newrelic::{
     branch_drift_newrelic_events_enabled, branch_drift_newrelic_events_status,
@@ -379,6 +385,10 @@ pub use grafana_audit_worm::{
 pub use grafana_audit_worm_lock_complete_notify::{
     grafana_audit_worm_lock_complete_notify_enabled,
     grafana_audit_worm_lock_complete_notify_status, GrafanaAuditWormLockCompleteNotifyStatus,
+};
+pub use grafana_audit_worm_lock_pending_notify::{
+    grafana_audit_worm_lock_pending_notify_enabled, grafana_audit_worm_lock_pending_notify_status,
+    GrafanaAuditWormLockPendingNotifyStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

@@ -107,6 +107,8 @@ jobs:
           node scripts/verify-branch-drift-incidentio-timeline-note.mjs
           node scripts/verify-grafana-audit-glacier-archive-notify.mjs
           node scripts/verify-branch-drift-zenduty-oncall-override.mjs
+          node scripts/verify-grafana-audit-worm-lock-pending-notify.mjs
+          node scripts/verify-branch-drift-linear-label-sync.mjs
       - run: npm run check
 
   deploy:

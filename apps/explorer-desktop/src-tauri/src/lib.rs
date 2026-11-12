@@ -190,6 +190,39 @@ struct OsrGpuVkPresentMetadataEmbedTagView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentSemaphorePoolWarmupView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    semaphore_pool_warmup_plan: String,
+    semaphore_pool_warmup_outcome: Option<String>,
+    vk_present_semaphore_pool_warmup: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_semaphore_pool_warmup_view(
+    path: String,
+) -> Result<OsrGpuVkPresentSemaphorePoolWarmupView, String> {
+    if !lertiva_osr_gpu::vulkan_present_semaphore_pool_warmup_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_SEMAPHORE_POOL_WARMUP=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let semaphore_pool_warmup_outcome =
+        lertiva_osr_gpu::vulkan_present_semaphore_pool_warmup_label(&stage);
+    Ok(OsrGpuVkPresentSemaphorePoolWarmupView {
+        vk_present_semaphore_pool_warmup: stage.vk_present_semaphore_pool_warmup.clone(),
+        semaphore_pool_warmup_plan: lertiva_osr_gpu::vulkan_present_semaphore_pool_warmup_plan()
+            .into(),
+        semaphore_pool_warmup_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentFenceRecycleBatchView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     fence_recycle_batch_plan: String,
@@ -1645,7 +1678,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_damage_region_clip_view,
             stage_osr_gpu_vk_present_hdr_static_metadata_block_view,
             stage_osr_gpu_vk_present_wait_idle_barrier_view,
-            stage_osr_gpu_vk_present_fence_recycle_batch_view
+            stage_osr_gpu_vk_present_fence_recycle_batch_view,
+            stage_osr_gpu_vk_present_semaphore_pool_warmup_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

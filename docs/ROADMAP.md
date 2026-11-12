@@ -1366,6 +1366,18 @@ Sonraki: **Faz 105** — present queue reinit stretch; audit access log gap stal
 
 ---
 
+## Faz 105 — reinit stretch + access log gap stale + Datadog tags (plan)
+
+- [x] `vulkan_present_queue_reinit_stretch_spike` + Tauri command (ADR-146)
+- [x] `notify-grafana-audit-access-log-gap-stale.mjs` (ADR-146 verify bundle)
+- [x] `bridge-branch-drift-datadog-monitor-tag-sync.mjs` (ADR-146 verify bundle)
+
+## Faz 105 tamamlandı (spike)
+
+Sonraki: **Faz 106** — present queue device relink stretch; audit inventory delivery stale notify; drift Splunk saved search tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

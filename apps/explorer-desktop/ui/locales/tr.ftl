@@ -190,5 +190,7 @@ render-status-vk-present-queue-teardown-stretch = · teardown stretch { $label }
 render-status-vk-present-queue-teardown-stretch-outcome = · teardown stretch { $label }
 render-status-vk-present-queue-reset-stretch = · reset stretch { $label }
 render-status-vk-present-queue-reset-stretch-outcome = · reset stretch { $label }
+render-status-vk-present-queue-reinit-stretch = · reinit stretch { $label }
+render-status-vk-present-queue-reinit-stretch-outcome = · reinit stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

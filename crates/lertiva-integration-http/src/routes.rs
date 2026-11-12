@@ -213,6 +213,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/grafana-audit-replication-lag-stale-notify" => {
             grafana_audit_replication_lag_stale_notify_route()
         }
+        "/v1/status/grafana-audit-glacier-archive-stale-notify" => {
+            grafana_audit_glacier_archive_stale_notify_route()
+        }
         "/v1/status/branch-drift-splunk-saved-search-tag-sync" => {
             branch_drift_splunk_saved_search_tag_sync_route()
         }
@@ -304,6 +307,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         }
         "/v1/status/vulkan-present-queue-swapchain-recycle-defer" => {
             vulkan_present_queue_swapchain_recycle_defer_route()
+        }
+        "/v1/status/vulkan-present-queue-present-idle-stretch" => {
+            vulkan_present_queue_present_idle_stretch_route()
         }
         "/v1/status/branch-drift-pagerduty-schedule-tag-sync" => {
             branch_drift_pagerduty_schedule_tag_sync_route()
@@ -2763,6 +2769,37 @@ fn vulkan_present_queue_swapchain_recycle_defer_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_queue_present_idle_stretch_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_IDLE_STRETCH")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_IDLE_STRETCH","tauri_command":"stage_osr_gpu_vk_present_queue_present_idle_stretch_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_glacier_archive_stale_notify_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_glacier_archive_stale_notify_status();
+    let enabled = lertiva_bridge::grafana_audit_glacier_archive_stale_notify_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"notify_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_notify_key":"{}"}}"#,
+            enabled,
+            st.notify_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_notify_key
+        ),
+    )
+}
+
 fn branch_drift_pagerduty_schedule_tag_sync_route() -> (u16, String) {
     let st = lertiva_bridge::branch_drift_pagerduty_schedule_tag_sync_status();
     let enabled = lertiva_bridge::branch_drift_pagerduty_schedule_tag_sync_enabled();
@@ -4349,6 +4386,28 @@ mod tests {
         assert_eq!(code, 200);
         assert!(body.contains(r#""enabled":true"#));
         std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_SWAPCHAIN_RECYCLE_DEFER");
+    }
+
+    #[test]
+    fn vulkan_present_queue_present_idle_stretch_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_IDLE_STRETCH", "1");
+        let (code, body) = handle(
+            "/v1/status/vulkan-present-queue-present-idle-stretch",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_QUEUE_PRESENT_IDLE_STRETCH");
+    }
+
+    #[test]
+    fn grafana_audit_glacier_archive_stale_notify_http() {
+        let (code, body) = handle(
+            "/v1/status/grafana-audit-glacier-archive-stale-notify",
+            "GET",
+        );
+        assert_eq!(code, 200);
+        assert!(body.contains("notify-grafana-audit-glacier-archive-stale.mjs"));
     }
 
     #[test]

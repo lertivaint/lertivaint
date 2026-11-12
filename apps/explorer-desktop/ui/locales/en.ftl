@@ -172,5 +172,7 @@ render-status-vk-present-queue-retire-defer-gate = · retire defer gate { $label
 render-status-vk-present-queue-retire-defer-gate-outcome = · defer gate { $label }
 render-status-vk-present-queue-swapchain-recycle-defer = · swapchain recycle defer { $label }
 render-status-vk-present-queue-swapchain-recycle-defer-outcome = · recycle defer { $label }
+render-status-vk-present-queue-present-idle-stretch = · present idle stretch { $label }
+render-status-vk-present-queue-present-idle-stretch-outcome = · idle stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

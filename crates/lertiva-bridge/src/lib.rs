@@ -68,6 +68,7 @@ mod grafana_audit_event_notify;
 mod grafana_audit_event_notify_stale_notify;
 mod grafana_audit_glacier;
 mod grafana_audit_glacier_archive_notify;
+mod grafana_audit_glacier_archive_stale_notify;
 mod grafana_audit_glacier_restore_notify;
 mod grafana_audit_inventory;
 mod grafana_audit_inventory_delivery_notify;
@@ -377,6 +378,10 @@ pub use grafana_audit_glacier::{
 pub use grafana_audit_glacier_archive_notify::{
     grafana_audit_glacier_archive_notify_enabled, grafana_audit_glacier_archive_notify_status,
     GrafanaAuditGlacierArchiveNotifyStatus,
+};
+pub use grafana_audit_glacier_archive_stale_notify::{
+    grafana_audit_glacier_archive_stale_notify_enabled,
+    grafana_audit_glacier_archive_stale_notify_status, GrafanaAuditGlacierArchiveStaleNotifyStatus,
 };
 pub use grafana_audit_glacier_restore_notify::{
     grafana_audit_glacier_restore_notify_enabled, grafana_audit_glacier_restore_notify_status,

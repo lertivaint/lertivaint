@@ -76,6 +76,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-color-space" => vulkan_present_color_space_route(),
         "/v1/status/grafana-audit-inventory-verify" => grafana_audit_inventory_verify_route(),
         "/v1/status/branch-drift-victorops" => branch_drift_victorops_route(),
+        "/v1/status/vulkan-present-gamma-ramp" => vulkan_present_gamma_ramp_route(),
+        "/v1/status/grafana-audit-access-log-ship" => grafana_audit_access_log_ship_route(),
+        "/v1/status/branch-drift-xmatters" => branch_drift_xmatters_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -925,6 +928,54 @@ fn branch_drift_victorops_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_gamma_ramp_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_GAMMA_RAMP")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_GAMMA_RAMP","tauri_command":"stage_osr_gpu_vk_present_gamma_ramp_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_access_log_ship_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_access_log_ship_status();
+    let enabled = lertiva_bridge::grafana_audit_access_log_ship_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"ship_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","log_prefix":"{}","env_ship_key":"{}"}}"#,
+            enabled,
+            st.ship_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.log_prefix,
+            st.env_ship_key
+        ),
+    )
+}
+
+fn branch_drift_xmatters_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_xmatters_status();
+    let enabled = lertiva_bridge::branch_drift_xmatters_route_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -1585,6 +1636,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-victorops", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-victorops.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_gamma_ramp_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_GAMMA_RAMP", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-gamma-ramp", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_GAMMA_RAMP");
+    }
+
+    #[test]
+    fn grafana_audit_access_log_ship_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-access-log-ship", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("ship-grafana-audit-access-log.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_xmatters_http() {
+        let (code, body) = handle("/v1/status/branch-drift-xmatters", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-xmatters.mjs"));
     }
 
     #[test]

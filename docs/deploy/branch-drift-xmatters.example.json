@@ -1,0 +1,5 @@
+{
+  "recipient": "lertivaint-branch-protection",
+  "summary": "Branch protection drift",
+  "severity": "HIGH"
+}

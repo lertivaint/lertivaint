@@ -56,6 +56,8 @@ jobs:
         run: node scripts/bridge-branch-drift-sumo-logic.mjs --dry-run
       - name: Branch drift VictorOps (dry-run)
         run: node scripts/bridge-branch-drift-victorops.mjs --dry-run
+      - name: Branch drift xMatters (dry-run)
+        run: node scripts/bridge-branch-drift-xmatters.mjs --dry-run
       - name: Live branch protection (optional)
         if: inputs.apply_live == true
         env:

@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentGammaRampView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    gamma_plan: String,
+    gamma_outcome: Option<String>,
+    vk_present_gamma_ramp: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_gamma_ramp_view(
+    path: String,
+) -> Result<OsrGpuVkPresentGammaRampView, String> {
+    if !lertiva_osr_gpu::vulkan_present_gamma_ramp_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_GAMMA_RAMP=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let gamma_outcome = lertiva_osr_gpu::vulkan_present_gamma_ramp_label(&stage);
+    Ok(OsrGpuVkPresentGammaRampView {
+        vk_present_gamma_ramp: stage.vk_present_gamma_ramp.clone(),
+        gamma_plan: lertiva_osr_gpu::vulkan_present_gamma_ramp_plan().into(),
+        gamma_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentColorSpaceView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     color_space_plan: String,
@@ -1067,7 +1098,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_shared_image_view,
             stage_osr_gpu_vk_present_compositor_layer_view,
             stage_osr_gpu_vk_present_hdr_metadata_view,
-            stage_osr_gpu_vk_present_color_space_view
+            stage_osr_gpu_vk_present_color_space_view,
+            stage_osr_gpu_vk_present_gamma_ramp_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

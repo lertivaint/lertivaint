@@ -285,6 +285,38 @@ fn stage_osr_gpu_vk_present_queue_drain_fence_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueFlushBarrierView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_flush_barrier_plan: String,
+    queue_flush_barrier_outcome: Option<String>,
+    vk_present_queue_flush_barrier: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_flush_barrier_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueFlushBarrierView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_flush_barrier_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_FLUSH_BARRIER=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_flush_barrier_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_flush_barrier_label(&stage);
+    Ok(OsrGpuVkPresentQueueFlushBarrierView {
+        vk_present_queue_flush_barrier: stage.vk_present_queue_flush_barrier.clone(),
+        queue_flush_barrier_plan: lertiva_osr_gpu::vulkan_present_queue_flush_barrier_plan().into(),
+        queue_flush_barrier_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -1913,7 +1945,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_display_refresh_tick_view,
             stage_osr_gpu_vk_present_vsync_arm_view,
             stage_osr_gpu_vk_present_swapchain_retire_handshake_view,
-            stage_osr_gpu_vk_present_queue_drain_fence_view
+            stage_osr_gpu_vk_present_queue_drain_fence_view,
+            stage_osr_gpu_vk_present_queue_flush_barrier_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

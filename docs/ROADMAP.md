@@ -1030,6 +1030,18 @@ Sonraki: **Faz 77** — present queue flush barrier; audit access log ship stale
 
 ---
 
+## Faz 77 — queue flush barrier + access log ship stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_flush_barrier_spike` + Tauri command (ADR-118)
+- [x] `notify-grafana-audit-access-log-ship-stale.mjs` (ADR-118)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-118)
+
+## Faz 77 tamamlandı (spike)
+
+Sonraki: **Faz 78** — present queue idle signal; audit event notify stale; drift xMatters note tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

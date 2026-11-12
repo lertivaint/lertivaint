@@ -212,5 +212,7 @@ render-status-vk-present-queue-frame-pacing-latch-stretch = · frame pacing latc
 render-status-vk-present-queue-frame-pacing-latch-stretch-outcome = · frame pacing latch stretch { $label }
 render-status-vk-present-queue-swapchain-tick-align-stretch = · swapchain tick align stretch { $label }
 render-status-vk-present-queue-swapchain-tick-align-stretch-outcome = · swapchain tick align stretch { $label }
+render-status-vk-present-queue-vsync-rearm-latch-stretch = · vsync rearm latch stretch { $label }
+render-status-vk-present-queue-vsync-rearm-latch-stretch-outcome = · vsync rearm latch stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

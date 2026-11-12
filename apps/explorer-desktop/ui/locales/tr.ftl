@@ -136,5 +136,7 @@ render-status-vk-present-queue-drain-fence = · kuyruk boşaltma fence { $label 
 render-status-vk-present-queue-drain-fence-outcome = · boşaltma fence { $label }
 render-status-vk-present-queue-flush-barrier = · kuyruk flush bariyeri { $label }
 render-status-vk-present-queue-flush-barrier-outcome = · flush bariyeri { $label }
+render-status-vk-present-queue-idle-signal = · kuyruk idle sinyali { $label }
+render-status-vk-present-queue-idle-signal-outcome = · idle sinyal { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

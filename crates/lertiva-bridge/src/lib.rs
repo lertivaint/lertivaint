@@ -39,6 +39,7 @@ mod branch_drift_victorops_timeline;
 mod branch_drift_victorops_timeline_tag_sync;
 mod branch_drift_xmatters;
 mod branch_drift_xmatters_note;
+mod branch_drift_xmatters_note_tag_sync;
 mod branch_drift_zenduty;
 mod branch_drift_zenduty_oncall_override;
 mod branch_protection_drift;
@@ -61,6 +62,7 @@ mod grafana_audit_checksum_manifest_notify;
 mod grafana_audit_checksum_manifest_stale_notify;
 mod grafana_audit_encryption;
 mod grafana_audit_event_notify;
+mod grafana_audit_event_notify_stale_notify;
 mod grafana_audit_glacier;
 mod grafana_audit_glacier_archive_notify;
 mod grafana_audit_glacier_restore_notify;
@@ -268,6 +270,10 @@ pub use branch_drift_xmatters_note::{
     branch_drift_xmatters_bridge_note_enabled, branch_drift_xmatters_note_status,
     BranchDriftXmattersNoteStatus,
 };
+pub use branch_drift_xmatters_note_tag_sync::{
+    branch_drift_xmatters_note_tag_sync_enabled, branch_drift_xmatters_note_tag_sync_status,
+    BranchDriftXmattersNoteTagSyncStatus,
+};
 pub use branch_drift_zenduty::{
     branch_drift_zenduty_status, branch_drift_zenduty_webhook_enabled, BranchDriftZendutyStatus,
 };
@@ -342,6 +348,10 @@ pub use grafana_audit_encryption::{
 pub use grafana_audit_event_notify::{
     grafana_audit_event_notify_enabled, grafana_audit_event_notify_status,
     GrafanaAuditEventNotifyStatus,
+};
+pub use grafana_audit_event_notify_stale_notify::{
+    grafana_audit_event_notify_stale_notify_enabled,
+    grafana_audit_event_notify_stale_notify_status, GrafanaAuditEventNotifyStaleNotifyStatus,
 };
 pub use grafana_audit_glacier::{
     grafana_audit_glacier_transition_enabled, grafana_audit_glacier_transition_status,

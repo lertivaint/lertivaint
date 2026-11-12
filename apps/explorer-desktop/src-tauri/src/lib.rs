@@ -317,6 +317,37 @@ fn stage_osr_gpu_vk_present_queue_flush_barrier_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueIdleSignalView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_idle_signal_plan: String,
+    queue_idle_signal_outcome: Option<String>,
+    vk_present_queue_idle_signal: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_idle_signal_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueIdleSignalView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_idle_signal_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_IDLE_SIGNAL=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_idle_signal_outcome = lertiva_osr_gpu::vulkan_present_queue_idle_signal_label(&stage);
+    Ok(OsrGpuVkPresentQueueIdleSignalView {
+        vk_present_queue_idle_signal: stage.vk_present_queue_idle_signal.clone(),
+        queue_idle_signal_plan: lertiva_osr_gpu::vulkan_present_queue_idle_signal_plan().into(),
+        queue_idle_signal_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentDisplayRefreshTickView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     display_refresh_tick_plan: String,
@@ -1946,7 +1977,8 @@ pub fn run() {
             stage_osr_gpu_vk_present_vsync_arm_view,
             stage_osr_gpu_vk_present_swapchain_retire_handshake_view,
             stage_osr_gpu_vk_present_queue_drain_fence_view,
-            stage_osr_gpu_vk_present_queue_flush_barrier_view
+            stage_osr_gpu_vk_present_queue_flush_barrier_view,
+            stage_osr_gpu_vk_present_queue_idle_signal_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

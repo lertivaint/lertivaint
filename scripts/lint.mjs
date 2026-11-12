@@ -286,6 +286,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz113-display-phase-splunk.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz114-frame-pacing-sumo.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz115-swapchain-tick-azure.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz116-vsync-rearm-gitlab.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });

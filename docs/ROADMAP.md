@@ -1498,6 +1498,18 @@ Sonraki: **Faz 116** — present queue vsync rearm latch stretch; audit presign 
 
 ---
 
+## Faz 116 — vsync rearm latch stretch + presign get stale + GitLab tags (plan)
+
+- [x] `vulkan_present_queue_vsync_rearm_latch_stretch_spike` + Tauri command (ADR-157)
+- [x] `notify-grafana-audit-presign-get-stale.mjs` (ADR-157 verify bundle)
+- [x] `bridge-branch-drift-gitlab-mr-label-tag-sync.mjs` (ADR-157 verify bundle)
+
+## Faz 116 tamamlandı (spike)
+
+Sonraki: **Faz 117** — present queue present resubmit gate stretch; audit multipart upload stale notify; drift Dynatrace deployment marker tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

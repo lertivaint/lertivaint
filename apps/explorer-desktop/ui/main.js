@@ -1275,6 +1275,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_vsync_rearm_latch_stretch = await invoke(
+                "stage_osr_gpu_vk_present_queue_vsync_rearm_latch_stretch_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (vsyncRearmLatchStretchErr) {
+              if (!String(vsyncRearmLatchStretchErr).includes("VSYNC_REARM_LATCH_STRETCH")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_vsync_rearm_latch_stretch_view skipped",
+                  vsyncRearmLatchStretchErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1774,6 +1787,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_swapchain_tick_align_stretch,
         });
       }
+      if (g.vk_present_queue_vsync_rearm_latch_stretch) {
+        extra += t("render-status-vk-present-queue-vsync-rearm-latch-stretch", {
+          label: g.vk_present_queue_vsync_rearm_latch_stretch,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -2006,6 +2024,12 @@ async function applyNavigateView(view) {
       extra += t("render-status-vk-present-queue-swapchain-tick-align-stretch-outcome", {
         label:
           r.osr_gpu_vk_present_queue_swapchain_tick_align_stretch.queue_swapchain_tick_align_stretch_outcome,
+      });
+    }
+    if (r.osr_gpu_vk_present_queue_vsync_rearm_latch_stretch?.queue_vsync_rearm_latch_stretch_outcome) {
+      extra += t("render-status-vk-present-queue-vsync-rearm-latch-stretch-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_vsync_rearm_latch_stretch.queue_vsync_rearm_latch_stretch_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

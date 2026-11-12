@@ -970,6 +970,18 @@ Sonraki: **Faz 72** — frame latch signal; presign expiry stale notify; Azure D
 
 ---
 
+## Faz 72 — frame latch + presign stale + Azure DevOps labels (plan)
+
+- [x] `vulkan_present_frame_latch_signal_spike` + Tauri command (ADR-113)
+- [x] `notify-grafana-audit-presign-expiry-stale.mjs` (ADR-113)
+- [x] `bridge-branch-drift-azure-devops-work-item-label-sync.mjs` (ADR-113)
+
+## Faz 72 tamamlandı (spike)
+
+Sonraki: **Faz 73** — display refresh tick; ship completion stale notify; Dynatrace event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

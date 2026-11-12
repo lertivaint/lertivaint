@@ -4870,6 +4870,18 @@ Sonraki: **Faz 397** — present queue present resubmit gate stretch (tur 34 kap
 
 ---
 
+## Faz 397 — present resubmit gate stretch (tur 34 kapanış) + multipart stale + Dynatrace (plan)
+
+- [x] `vulkan_present_queue_present_resubmit_gate_stretch_spike` + Tauri command (ADR-438)
+- [x] `notify-grafana-audit-multipart-upload-stale.mjs` (ADR-438 verify bundle)
+- [x] `bridge-branch-drift-dynatrace-deployment-marker-tag-sync.mjs` (ADR-438 verify bundle)
+
+## Faz 397 tamamlandı (spike)
+
+Sonraki: **Faz 398** — present queue compositor yield stretch (tur 35 başlangıç); audit checksum manifest stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

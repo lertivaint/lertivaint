@@ -5070,7 +5070,9 @@ Sonraki: **Faz 413** — present queue present resubmit gate stretch (tur 36 kap
 
 ## Faz 413 tamamlandı (spike)
 
-Sonraki: **Faz 445** — present resubmit gate stretch + multipart upload stale + Dynatrace deployment marker tag sync (tur 68).
+Sonraki: **Faz 446** — compositor yield stretch + checksum manifest stale + VictorOps timeline tag sync (tur 69).
+
+**Faz 445** ✓ — present resubmit gate stretch + multipart upload stale + Dynatrace deployment marker tag sync (`verify-faz445-present-resubmit-dynatrace.mjs`, ADR-499).
 
 **Faz 444** ✓ — vsync rearm latch stretch + presign GET stale + GitLab MR label tag sync (`verify-faz444-vsync-rearm-gitlab.mjs`, ADR-498).
 

@@ -90,6 +90,8 @@ jobs:
         run: node scripts/bridge-branch-drift-datadog-monitor-tag-sync.mjs --dry-run
       - name: Branch drift Sumo Logic event tag sync (dry-run)
         run: node scripts/bridge-branch-drift-sumo-logic-event-tag-sync.mjs --dry-run
+      - name: Branch drift VictorOps timeline tag sync (dry-run)
+        run: node scripts/bridge-branch-drift-victorops-timeline-tag-sync.mjs --dry-run
       - name: Branch drift GitLab (dry-run)
         run: node scripts/bridge-branch-drift-gitlab.mjs --dry-run
       - name: Branch drift Azure DevOps (dry-run)

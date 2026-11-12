@@ -59,6 +59,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz44-idle-replication-splunk.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz45-fence-inventory-datadog.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz46-semaphore-restore-newrelic.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz47-sharedimage-worm-azure.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-worm-lock.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-azure-monitor.mjs", { stdio: "inherit" });
+  execSync("node scripts/apply-grafana-audit-worm-lock.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/bridge-branch-drift-azure-monitor.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-restore-point.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-drift-newrelic-events.mjs", { stdio: "inherit" });
   execSync("node scripts/apply-grafana-audit-restore-point.mjs --dry-run", { stdio: "inherit" });

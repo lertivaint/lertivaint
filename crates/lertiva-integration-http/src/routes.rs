@@ -64,6 +64,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-present-semaphore-pool" => vulkan_present_semaphore_pool_route(),
         "/v1/status/grafana-audit-restore-point" => grafana_audit_restore_point_route(),
         "/v1/status/branch-drift-newrelic-events" => branch_drift_newrelic_events_route(),
+        "/v1/status/vulkan-present-shared-image" => vulkan_present_shared_image_route(),
+        "/v1/status/grafana-audit-worm-lock" => grafana_audit_worm_lock_route(),
+        "/v1/status/branch-drift-azure-monitor" => branch_drift_azure_monitor_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -721,6 +724,54 @@ fn branch_drift_newrelic_events_route() -> (u16, String) {
     )
 }
 
+fn vulkan_present_shared_image_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE","tauri_command":"stage_osr_gpu_vk_present_shared_image_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_worm_lock_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_worm_lock_status();
+    let enabled = lertiva_bridge::grafana_audit_worm_lock_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"apply_script":"{}","verify_script":"{}","doc_path":"{}","example_path":"{}","object_key":"{}","env_worm_key":"{}"}}"#,
+            enabled,
+            st.apply_script,
+            st.verify_script,
+            st.doc_path,
+            st.example_path,
+            st.object_key,
+            st.env_worm_key
+        ),
+    )
+}
+
+fn branch_drift_azure_monitor_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_azure_monitor_status();
+    let enabled = lertiva_bridge::branch_drift_azure_monitor_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"bridge_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_bridge_key":"{}"}}"#,
+            enabled,
+            st.bridge_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_bridge_key
+        ),
+    )
+}
+
 fn grafana_contact_provision_route() -> (u16, String) {
     let plan = lertiva_bridge::grafana_contact_provision_plan();
     if !plan.enabled {
@@ -1289,6 +1340,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-drift-newrelic-events", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("bridge-branch-drift-newrelic-events.mjs"));
+    }
+
+    #[test]
+    fn vulkan_present_shared_image_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE", "1");
+        let (code, body) = handle("/v1/status/vulkan-present-shared-image", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_PRESENT_SHARED_IMAGE");
+    }
+
+    #[test]
+    fn grafana_audit_worm_lock_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-worm-lock", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("apply-grafana-audit-worm-lock.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_azure_monitor_http() {
+        let (code, body) = handle("/v1/status/branch-drift-azure-monitor", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("bridge-branch-drift-azure-monitor.mjs"));
     }
 
     #[test]

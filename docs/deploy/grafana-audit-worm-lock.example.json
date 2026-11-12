@@ -1,0 +1,5 @@
+{
+  "ObjectLockEnabled": "Enabled",
+  "ObjectLockMode": "COMPLIANCE",
+  "DefaultRetentionDays": 2555
+}

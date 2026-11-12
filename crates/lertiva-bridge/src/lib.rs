@@ -1,5 +1,6 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+mod branch_drift_azure;
 mod branch_drift_datadog;
 mod branch_drift_grafana;
 mod branch_drift_incidentio;
@@ -32,6 +33,7 @@ mod grafana_audit_restore;
 mod grafana_audit_ship;
 mod grafana_audit_sigv4;
 mod grafana_audit_versioning;
+mod grafana_audit_worm;
 mod grafana_cloud;
 mod grafana_contact;
 mod grafana_org_secrets;
@@ -58,6 +60,10 @@ mod vulkan_dlsym;
 #[cfg(test)]
 mod test_sts_env;
 
+pub use branch_drift_azure::{
+    branch_drift_azure_monitor_enabled, branch_drift_azure_monitor_status,
+    BranchDriftAzureMonitorStatus,
+};
 pub use branch_drift_datadog::{
     branch_drift_datadog_events_enabled, branch_drift_datadog_events_status,
     BranchDriftDatadogEventsStatus,
@@ -166,6 +172,9 @@ pub use grafana_audit_sigv4::{
 pub use grafana_audit_versioning::{
     grafana_audit_object_version_enabled, grafana_audit_object_version_status,
     GrafanaAuditObjectVersionStatus,
+};
+pub use grafana_audit_worm::{
+    grafana_audit_worm_lock_enabled, grafana_audit_worm_lock_status, GrafanaAuditWormLockStatus,
 };
 pub use grafana_cloud::{
     grafana_cloud_export_enabled, grafana_cloud_export_hint, GrafanaCloudExportHint,

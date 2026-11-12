@@ -10,6 +10,7 @@ mod branch_drift_incidentio;
 mod branch_drift_jira;
 mod branch_drift_linear;
 mod branch_drift_newrelic;
+mod branch_drift_newrelic_issue;
 mod branch_drift_opsgenie;
 mod branch_drift_opsgenie_escalation;
 mod branch_drift_pagerduty;
@@ -43,6 +44,7 @@ mod grafana_audit_inventory;
 mod grafana_audit_inventory_delivery_notify;
 mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
+mod grafana_audit_legal_hold_release_notify;
 mod grafana_audit_lifecycle;
 mod grafana_audit_mfa_delete;
 mod grafana_audit_multipart;
@@ -116,6 +118,10 @@ pub use branch_drift_linear::{
 pub use branch_drift_newrelic::{
     branch_drift_newrelic_events_enabled, branch_drift_newrelic_events_status,
     BranchDriftNewRelicEventsStatus,
+};
+pub use branch_drift_newrelic_issue::{
+    branch_drift_newrelic_issue_enabled, branch_drift_newrelic_issue_status,
+    BranchDriftNewRelicIssueStatus,
 };
 pub use branch_drift_opsgenie::{
     branch_drift_opsgenie_bridge_enabled, branch_drift_opsgenie_status, BranchDriftOpsgenieStatus,
@@ -227,6 +233,10 @@ pub use grafana_audit_inventory_verify::{
 };
 pub use grafana_audit_legal_hold::{
     grafana_audit_legal_hold_enabled, grafana_audit_legal_hold_status, GrafanaAuditLegalHoldStatus,
+};
+pub use grafana_audit_legal_hold_release_notify::{
+    grafana_audit_legal_hold_release_notify_enabled,
+    grafana_audit_legal_hold_release_notify_status, GrafanaAuditLegalHoldReleaseNotifyStatus,
 };
 pub use grafana_audit_lifecycle::{
     grafana_audit_lifecycle_tag_enabled, grafana_audit_lifecycle_tag_status,

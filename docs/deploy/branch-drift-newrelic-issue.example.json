@@ -1,0 +1,5 @@
+{
+  "title": "Branch protection drift detected",
+  "priority": "HIGH",
+  "issueType": "BUG"
+}

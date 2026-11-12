@@ -85,6 +85,8 @@ jobs:
           node scripts/verify-branch-drift-azure-devops.mjs
           node scripts/verify-grafana-audit-inventory-delivery-notify.mjs
           node scripts/verify-branch-drift-opsgenie-escalation.mjs
+          node scripts/verify-grafana-audit-legal-hold-release-notify.mjs
+          node scripts/verify-branch-drift-newrelic-issue.mjs
       - run: npm run check
 
   deploy:

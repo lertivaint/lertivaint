@@ -20,4 +20,4 @@ node scripts/verify-faz468-vsync-rearm-gitlab.mjs
 
 ## Sonraki
 
-**Faz 469** — present resubmit gate stretch; multipart upload stale notify; Dynatrace deployment marker tag sync (tur 92, ROADMAP).
+**Faz 469** tamamlandı — ADR-523.

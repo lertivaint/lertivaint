@@ -21,6 +21,8 @@
 | B12 | Mobil | bekliyor | `verify-b12-mobile-ship-gate.mjs` (plan) |
 | B13 | Sync / PWA | bekliyor | `verify-b13-sync-mvp.mjs` (plan) |
 
-**İlerleme:** 0 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
+**İlerleme (bu plan dalı):** 0 / 13 satır **Ürün %100 ✓** (izleme tablosu; kod bu dalda yok).
 
-Kritik yol: A0 → **B5, B3, B2** → **B10, B12, B13** → B7 → kalan.
+**Ürün teslimi:** [#538](https://github.com/lertivaint/lertivaint/pull/538) (`cursor/b1-rust-product-7ba5`) — **B1–B13** kapalı; merge hattı: **#537 → integration → #477 → main → #538**.
+
+Kritik yol: A0 merge → ürün PR #538 entegrasyona.

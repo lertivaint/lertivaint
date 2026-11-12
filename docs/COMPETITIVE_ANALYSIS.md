@@ -44,7 +44,7 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 | Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **B12** (ship) | E12 | `verify-e12` · B12 |
 | Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **B13** (sync MVP) | E13 | `verify-e13` · B13 |
 
-**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** 0/13 tamam; hepsi **%100** olana kadar B1–B13 sırayla/kritik yol ile. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** kod **13/13** [#538](https://github.com/lertivaint/lertivaint/pull/538) dalında; merge sonrası `main` güncellenir. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 

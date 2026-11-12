@@ -1114,6 +1114,41 @@ fn stage_osr_gpu_vk_present_queue_warm_resume_stretch_view(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkPresentQueueFramePacingLatchStretchView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    queue_frame_pacing_latch_stretch_plan: String,
+    queue_frame_pacing_latch_stretch_outcome: Option<String>,
+    vk_present_queue_frame_pacing_latch_stretch: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_present_queue_frame_pacing_latch_stretch_view(
+    path: String,
+) -> Result<OsrGpuVkPresentQueueFramePacingLatchStretchView, String> {
+    if !lertiva_osr_gpu::vulkan_present_queue_frame_pacing_latch_stretch_enabled() {
+        return Err("set LERTIVAINT_VULKAN_PRESENT_QUEUE_FRAME_PACING_LATCH_STRETCH=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let queue_frame_pacing_latch_stretch_outcome =
+        lertiva_osr_gpu::vulkan_present_queue_frame_pacing_latch_stretch_label(&stage);
+    Ok(OsrGpuVkPresentQueueFramePacingLatchStretchView {
+        vk_present_queue_frame_pacing_latch_stretch: stage
+            .vk_present_queue_frame_pacing_latch_stretch
+            .clone(),
+        queue_frame_pacing_latch_stretch_plan:
+            lertiva_osr_gpu::vulkan_present_queue_frame_pacing_latch_stretch_plan().into(),
+        queue_frame_pacing_latch_stretch_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkPresentQueueDisplayPhaseLockStretchView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     queue_display_phase_lock_stretch_plan: String,
@@ -3169,6 +3204,7 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_refresh_cadence_gate_view,
             stage_osr_gpu_vk_present_queue_compositor_yield_gate_view,
             stage_osr_gpu_vk_present_queue_submit_throttle_gate_view,
+            stage_osr_gpu_vk_present_queue_frame_pacing_latch_stretch_view,
             stage_osr_gpu_vk_present_queue_display_phase_lock_stretch_view,
             stage_osr_gpu_vk_present_queue_submit_throttle_stretch_view,
             stage_osr_gpu_vk_present_queue_refresh_cadence_stretch_view,

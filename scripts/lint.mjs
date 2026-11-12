@@ -1001,6 +1001,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz364-vsync-rearm-gitlab.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-faz365-present-resubmit-gate-dynatrace.mjs", {
+    stdio: "inherit",
+  });
   execSync(
     "node scripts/verify-branch-drift-dynatrace-deployment-marker-tag-sync.mjs",
     { stdio: "inherit" }

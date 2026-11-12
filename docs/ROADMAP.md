@@ -4594,6 +4594,18 @@ Sonraki: **Faz 374** — present queue compositor yield stretch (tur 32 başlang
 
 ---
 
+## Faz 374 — compositor yield stretch (tur 32 başlangıç) + checksum stale + VictorOps (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_stretch_spike` + Tauri command (ADR-415)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-415 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-415 verify bundle)
+
+## Faz 374 tamamlandı (spike)
+
+Sonraki: **Faz 375** — present queue refresh cadence stretch (tur 32); audit replicate notify stale notify; drift Opsgenie escalation tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

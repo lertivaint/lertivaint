@@ -10202,6 +10202,18 @@ fn try_wgpu_external_prime_fd(
                 Some(queue_submit_throttle_stretch_outcome.clone());
             vk_present_queue_submit_throttle_stretch = true;
         }
+        if vk_present_queue_submit_throttle_stretch
+            && vulkan_present_queue_display_phase_lock_stretch_enabled()
+        {
+            queue_display_phase_lock_stretch_outcome =
+                vulkan_present_queue_display_phase_lock_stretch_outcome(
+                    &queue_submit_throttle_stretch_outcome,
+                    e2e_wired,
+                );
+            vk_present_queue_display_phase_lock_stretch_label =
+                Some(queue_display_phase_lock_stretch_outcome.clone());
+            vk_present_queue_display_phase_lock_stretch = true;
+        }
         let vk_loader_khr_label = vk_loader_khr.then(|| {
             if export
                 .cef_scm_wgpu_e2e_status
@@ -10290,7 +10302,13 @@ fn try_wgpu_external_prime_fd(
                 "TauriSwapchain_present_v0".to_string()
             }
         });
-        let (texture_bound, bind_status, status) = if vk_present_queue_submit_throttle_stretch {
+        let (texture_bound, bind_status, status) = if vk_present_queue_display_phase_lock_stretch {
+            (
+                Some(true),
+                Some("vulkan_present_queue_display_phase_lock_stretch_spike_ok".into()),
+                "vulkan_present_queue_display_phase_lock_stretch_spike".into(),
+            )
+        } else if vk_present_queue_submit_throttle_stretch {
             (
                 Some(true),
                 Some("vulkan_present_queue_submit_throttle_stretch_spike_ok".into()),
@@ -10331,12 +10349,6 @@ fn try_wgpu_external_prime_fd(
                 Some(true),
                 Some("vulkan_present_queue_frame_pacing_latch_stretch_spike_ok".into()),
                 "vulkan_present_queue_frame_pacing_latch_stretch_spike".into(),
-            )
-        } else if vk_present_queue_display_phase_lock_stretch {
-            (
-                Some(true),
-                Some("vulkan_present_queue_display_phase_lock_stretch_spike_ok".into()),
-                "vulkan_present_queue_display_phase_lock_stretch_spike".into(),
             )
         } else if vk_present_queue_present_resubmit_stretch {
             (

@@ -1018,6 +1018,18 @@ Sonraki: **Faz 76** — present queue drain fence; audit access log gap stale no
 
 ---
 
+## Faz 76 — queue drain fence + access log gap + Sumo tags (plan)
+
+- [x] `vulkan_present_queue_drain_fence_spike` + Tauri command (ADR-117)
+- [x] `notify-grafana-audit-access-log-gap-stale.mjs` (ADR-117)
+- [x] `bridge-branch-drift-sumo-logic-event-tag-sync.mjs` (ADR-117)
+
+## Faz 76 tamamlandı (spike)
+
+Sonraki: **Faz 77** — present queue flush barrier; audit access log ship stale notify; drift VictorOps timeline tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

@@ -1,0 +1,4 @@
+{
+  "log_prefix": "compliance/access",
+  "gap_minutes": 90
+}

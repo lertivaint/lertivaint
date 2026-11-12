@@ -34,6 +34,9 @@ pub fn handle(url: &str, method: &str) -> (u16, String) {
         "/v1/status/vulkan-acquire-next-image" => vulkan_acquire_next_image_route(),
         "/v1/status/grafana-audit-ship" => grafana_audit_ship_route(),
         "/v1/status/branch-protection-drift" => branch_protection_drift_route(),
+        "/v1/status/vulkan-wsi-surface" => vulkan_wsi_surface_route(),
+        "/v1/status/grafana-audit-sigv4-put" => grafana_audit_sigv4_put_route(),
+        "/v1/status/branch-drift-grafana-alert" => branch_drift_grafana_alert_route(),
         "/v1/preview" => zip_preview(url),
         "/v1/graph" => arc_preview(url),
         "/v1/doc" => page_preview(query_param(url, "doc")),
@@ -214,6 +217,48 @@ fn branch_protection_drift_route() -> (u16, String) {
             st.doc_path,
             st.link_manifest,
             st.env_detect_key
+        ),
+    )
+}
+
+fn vulkan_wsi_surface_route() -> (u16, String) {
+    let enabled = std::env::var("LERTIVAINT_VULKAN_WSI_SURFACE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"env_key":"LERTIVAINT_VULKAN_WSI_SURFACE","tauri_command":"stage_osr_gpu_vk_wsi_surface_view"}}"#,
+            enabled
+        ),
+    )
+}
+
+fn grafana_audit_sigv4_put_route() -> (u16, String) {
+    let st = lertiva_bridge::grafana_audit_sigv4_put_status();
+    let enabled = lertiva_bridge::grafana_audit_sigv4_put_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"put_script":"{}","verify_script":"{}","doc_path":"{}","env_put_key":"{}"}}"#,
+            enabled, st.put_script, st.verify_script, st.doc_path, st.env_put_key
+        ),
+    )
+}
+
+fn branch_drift_grafana_alert_route() -> (u16, String) {
+    let st = lertiva_bridge::branch_drift_grafana_alert_status();
+    let enabled = lertiva_bridge::branch_drift_grafana_alert_enabled();
+    (
+        200,
+        format!(
+            r#"{{"enabled":{},"apply_script":"{}","verify_script":"{}","example_path":"{}","doc_path":"{}","env_alert_key":"{}"}}"#,
+            enabled,
+            st.apply_script,
+            st.verify_script,
+            st.example_path,
+            st.doc_path,
+            st.env_alert_key
         ),
     )
 }
@@ -556,6 +601,29 @@ mod tests {
         let (code, body) = handle("/v1/status/branch-protection-drift", "GET");
         assert_eq!(code, 200);
         assert!(body.contains("detect-branch-protection-drift.mjs"));
+    }
+
+    #[test]
+    fn vulkan_wsi_surface_http() {
+        std::env::set_var("LERTIVAINT_VULKAN_WSI_SURFACE", "1");
+        let (code, body) = handle("/v1/status/vulkan-wsi-surface", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains(r#""enabled":true"#));
+        std::env::remove_var("LERTIVAINT_VULKAN_WSI_SURFACE");
+    }
+
+    #[test]
+    fn grafana_audit_sigv4_put_http() {
+        let (code, body) = handle("/v1/status/grafana-audit-sigv4-put", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("put-grafana-audit-sigv4.mjs"));
+    }
+
+    #[test]
+    fn branch_drift_grafana_alert_http() {
+        let (code, body) = handle("/v1/status/branch-drift-grafana-alert", "GET");
+        assert_eq!(code, 200);
+        assert!(body.contains("apply-branch-drift-grafana-alert.mjs"));
     }
 
     #[test]

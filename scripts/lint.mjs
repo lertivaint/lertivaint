@@ -49,6 +49,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-faz34-hw-queue-grafana-gate-pat-audit.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz35-present-sync-grafana-audit-gh-api.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz36-acquire-audit-store-drift.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-faz37-wsi-sigv4-drift-grafana.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-grafana-audit-sigv4-put.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-branch-drift-grafana-alert.mjs", { stdio: "inherit" });
+  execSync("node scripts/put-grafana-audit-sigv4.mjs --dry-run", { stdio: "inherit" });
+  execSync("node scripts/apply-branch-drift-grafana-alert.mjs --dry-run", { stdio: "inherit" });
   execSync("node scripts/verify-grafana-audit-object-store.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-branch-protection-drift.mjs", { stdio: "inherit" });
   execSync("node scripts/ship-grafana-apply-audit.mjs --dry-run", { stdio: "inherit" });

@@ -43,6 +43,8 @@ jobs:
           node scripts/verify-grafana-apply-audit-export.mjs
           node scripts/verify-grafana-audit-object-store.mjs
           node scripts/verify-branch-protection-drift.mjs
+          node scripts/verify-grafana-audit-sigv4-put.mjs
+          node scripts/verify-branch-drift-grafana-alert.mjs
       - run: npm run check
 
   deploy:

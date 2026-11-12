@@ -181,6 +181,37 @@ struct OsrGpuE2eTextureView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrGpuVkWsiSurfaceView {
+    stage: lertiva_osr_gpu::GpuTextureStage,
+    wsi_plan: String,
+    wsi_platform: String,
+    wsi_outcome: Option<String>,
+    vk_wsi_surface: Option<String>,
+}
+
+#[tauri::command]
+fn stage_osr_gpu_vk_wsi_surface_view(path: String) -> Result<OsrGpuVkWsiSurfaceView, String> {
+    if !lertiva_osr_gpu::vulkan_wsi_surface_enabled() {
+        return Err("set LERTIVAINT_VULKAN_WSI_SURFACE=1".into());
+    }
+    if !lertiva_osr_gpu::enabled() || !lertiva_osr_gpu::external_memfd_enabled() {
+        return Err("set LERTIVAINT_OSR_GPU=1 and LERTIVAINT_OSR_GPU_MEMFD=1".into());
+    }
+    let export =
+        lertiva_core::osr_dmabuf::export_from_shm_path(&path).map_err(|e| e.to_string())?;
+    let stage = lertiva_osr_gpu::upload_from_memfd_export(&export)?;
+    let wsi_outcome = lertiva_osr_gpu::vulkan_wsi_surface_label(&stage);
+    Ok(OsrGpuVkWsiSurfaceView {
+        vk_wsi_surface: stage.vk_wsi_surface.clone(),
+        wsi_plan: lertiva_osr_gpu::vulkan_wsi_surface_plan().into(),
+        wsi_platform: lertiva_osr_gpu::vulkan_wsi_surface_platform().into(),
+        wsi_outcome,
+        stage,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrGpuVkAcquireNextImageView {
     stage: lertiva_osr_gpu::GpuTextureStage,
     acquire_plan: String,
@@ -621,7 +652,8 @@ pub fn run() {
             stage_osr_gpu_vk_dispatch_present_view,
             stage_osr_gpu_vk_hw_queue_submit_view,
             stage_osr_gpu_vk_present_sync_view,
-            stage_osr_gpu_vk_acquire_next_image_view
+            stage_osr_gpu_vk_acquire_next_image_view,
+            stage_osr_gpu_vk_wsi_surface_view
         ])
         .run(tauri::generate_context!())
         .expect("explorer desktop failed to start");

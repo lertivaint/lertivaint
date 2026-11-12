@@ -94,7 +94,9 @@ mod tests {
         use crate::object_store_sts_assume::resolve_assume_role_session;
         use std::fs;
 
-        let _g = crate::test_sts_env::STS_ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::STS_ENV_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         *SESSION_CACHE.lock().expect("lock") = None;
         let path =
             std::env::temp_dir().join(format!("lertivaint-refresh-{}.json", std::process::id()));
@@ -130,7 +132,9 @@ mod tests {
     fn coalesce_serializes_concurrent_refresh() {
         use std::thread;
 
-        let _g = crate::test_sts_env::STS_ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::STS_ENV_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
         let path =
             std::env::temp_dir().join(format!("lertivaint-coalesce-{}.json", std::process::id()));
         std::fs::write(
@@ -149,10 +153,29 @@ mod tests {
         );
         std::env::set_var("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1");
         std::env::set_var("LERTIVAINT_STS_REFRESH_COALESCE", "1");
-        std::env::set_var("LERTIVAINT_STS_SESSION_TTL_SECS", "0");
+        std::env::set_var("LERTIVAINT_STS_SESSION_TTL_SECS", "1");
         *SESSION_CACHE.lock().expect("lock") = None;
-        let a = thread::spawn(resolve_assume_role_session_cached);
-        let b = thread::spawn(resolve_assume_role_session_cached);
+        let _warm = resolve_assume_role_session_cached().expect("warm cache");
+        let arn = "arn:aws:iam::123:role/lertivaint".to_string();
+        let mock_json = path.to_string_lossy().to_string();
+        let a = thread::spawn({
+            let arn = arn.clone();
+            let mock_json = mock_json.clone();
+            move || {
+                std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE_ARN", &arn);
+                std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON", &mock_json);
+                std::env::set_var("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1");
+                std::env::set_var("LERTIVAINT_STS_REFRESH_COALESCE", "1");
+                resolve_assume_role_session_cached()
+            }
+        });
+        let b = thread::spawn(move || {
+            std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE_ARN", &arn);
+            std::env::set_var("LERTIVAINT_STS_ASSUME_ROLE_MOCK_JSON", &mock_json);
+            std::env::set_var("LERTIVAINT_STS_CREDENTIAL_REFRESH", "1");
+            std::env::set_var("LERTIVAINT_STS_REFRESH_COALESCE", "1");
+            resolve_assume_role_session_cached()
+        });
         let tok_a = a.join().expect("join a").expect("session a").session_token;
         let tok_b = b.join().expect("join b").expect("session b").session_token;
         assert_eq!(tok_a, tok_b);

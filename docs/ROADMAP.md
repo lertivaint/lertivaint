@@ -5014,6 +5014,18 @@ Sonraki: **Faz 409** — present queue display phase lock stretch (tur 36, 4/8);
 
 ---
 
+## Faz 409 — display phase lock stretch (tur 36, 4/8) + access log stale + Splunk (plan)
+
+- [x] `vulkan_present_queue_display_phase_lock_stretch_spike` + Tauri command (ADR-450)
+- [x] `notify-grafana-audit-access-log-gap-stale.mjs` (ADR-450 verify bundle)
+- [x] `bridge-branch-drift-splunk-saved-search-tag-sync.mjs` (ADR-450 verify bundle)
+
+## Faz 409 tamamlandı (spike)
+
+Sonraki: **Faz 410** — present queue frame pacing latch stretch (tur 36, 5/8); audit inventory stale notify; drift Sumo Logic event tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

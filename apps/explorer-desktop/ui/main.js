@@ -1262,6 +1262,19 @@ async function applyNavigateView(view) {
                 );
               }
             }
+            try {
+              r.osr_gpu_vk_present_queue_swapchain_tick_align_stretch = await invoke(
+                "stage_osr_gpu_vk_present_queue_swapchain_tick_align_stretch_view",
+                { path: r.osr_full_shm_path }
+              );
+            } catch (swapchainTickAlignStretchErr) {
+              if (!String(swapchainTickAlignStretchErr).includes("SWAPCHAIN_TICK_ALIGN_STRETCH")) {
+                console.warn(
+                  "stage_osr_gpu_vk_present_queue_swapchain_tick_align_stretch_view skipped",
+                  swapchainTickAlignStretchErr
+                );
+              }
+            }
           } catch (gpuErr) {
             try {
               r.osr_gpu_texture = await invoke("stage_osr_gpu_texture", {
@@ -1756,6 +1769,11 @@ async function applyNavigateView(view) {
           label: g.vk_present_queue_frame_pacing_latch_stretch,
         });
       }
+      if (g.vk_present_queue_swapchain_tick_align_stretch) {
+        extra += t("render-status-vk-present-queue-swapchain-tick-align-stretch", {
+          label: g.vk_present_queue_swapchain_tick_align_stretch,
+        });
+      }
     }
     if (r.osr_gpu_vk_present_vsync_arm?.vsync_arm_outcome) {
       extra += t("render-status-vk-present-vsync-arm-outcome", {
@@ -1982,6 +2000,12 @@ async function applyNavigateView(view) {
       extra += t("render-status-vk-present-queue-frame-pacing-latch-stretch-outcome", {
         label:
           r.osr_gpu_vk_present_queue_frame_pacing_latch_stretch.queue_frame_pacing_latch_stretch_outcome,
+      });
+    }
+    if (r.osr_gpu_vk_present_queue_swapchain_tick_align_stretch?.queue_swapchain_tick_align_stretch_outcome) {
+      extra += t("render-status-vk-present-queue-swapchain-tick-align-stretch-outcome", {
+        label:
+          r.osr_gpu_vk_present_queue_swapchain_tick_align_stretch.queue_swapchain_tick_align_stretch_outcome,
       });
     }
     if (r.osr_gpu_vk_present_display_refresh_tick?.display_refresh_tick_outcome) {

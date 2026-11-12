@@ -164,5 +164,7 @@ render-status-vk-present-queue-display-phase-lock = · display phase lock { $lab
 render-status-vk-present-queue-display-phase-lock-outcome = · phase lock { $label }
 render-status-vk-present-queue-refresh-cadence-gate = · refresh cadence gate { $label }
 render-status-vk-present-queue-refresh-cadence-gate-outcome = · cadence gate { $label }
+render-status-vk-present-queue-compositor-yield-gate = · compositor yield gate { $label }
+render-status-vk-present-queue-compositor-yield-gate-outcome = · yield gate { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

@@ -1210,6 +1210,18 @@ Sonraki: **Faz 92** — present queue compositor yield gate; audit checksum mani
 
 ---
 
+## Faz 92 — compositor yield gate + checksum manifest stale + VictorOps tags (plan)
+
+- [x] `vulkan_present_queue_compositor_yield_gate_spike` + Tauri command (ADR-133)
+- [x] `notify-grafana-audit-checksum-manifest-stale.mjs` (ADR-133 verify bundle)
+- [x] `bridge-branch-drift-victorops-timeline-tag-sync.mjs` (ADR-133)
+
+## Faz 92 tamamlandı (spike)
+
+Sonraki: **Faz 93** — present queue submit throttle gate; audit presign expiry stale notify; drift Jira component tag sync.
+
+---
+
 ## Rakip referansları
 
 | Ürün | Öğrenilecek |

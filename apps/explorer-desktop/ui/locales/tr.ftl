@@ -130,5 +130,7 @@ render-status-vk-present-display-refresh-tick = · refresh tick { $label }
 render-status-vk-present-display-refresh-tick-outcome = · display tick { $label }
 render-status-vk-present-vsync-arm = · vsync arm { $label }
 render-status-vk-present-vsync-arm-outcome = · FIFO arm { $label }
+render-status-vk-present-swapchain-retire-handshake = · swapchain emekliye ayırma { $label }
+render-status-vk-present-swapchain-retire-handshake-outcome = · emekliye ayırma el sıkışması { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }

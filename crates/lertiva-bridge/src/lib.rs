@@ -5,6 +5,7 @@ mod branch_drift_azure_devops;
 mod branch_drift_azure_devops_work_item_label_sync;
 mod branch_drift_datadog;
 mod branch_drift_datadog_monitor_mute;
+mod branch_drift_datadog_monitor_tag_sync;
 mod branch_drift_dynatrace;
 mod branch_drift_dynatrace_event_tag_sync;
 mod branch_drift_gitlab;
@@ -61,6 +62,7 @@ mod grafana_audit_glacier_archive_notify;
 mod grafana_audit_glacier_restore_notify;
 mod grafana_audit_inventory;
 mod grafana_audit_inventory_delivery_notify;
+mod grafana_audit_inventory_delivery_stale_notify;
 mod grafana_audit_inventory_stale_notify;
 mod grafana_audit_inventory_verify;
 mod grafana_audit_legal_hold;
@@ -134,6 +136,10 @@ pub use branch_drift_datadog::{
 pub use branch_drift_datadog_monitor_mute::{
     branch_drift_datadog_monitor_mute_enabled, branch_drift_datadog_monitor_mute_status,
     BranchDriftDatadogMonitorMuteStatus,
+};
+pub use branch_drift_datadog_monitor_tag_sync::{
+    branch_drift_datadog_monitor_tag_sync_enabled, branch_drift_datadog_monitor_tag_sync_status,
+    BranchDriftDatadogMonitorTagSyncStatus,
 };
 pub use branch_drift_dynatrace::{
     branch_drift_dynatrace_events_enabled, branch_drift_dynatrace_events_status,
@@ -336,6 +342,11 @@ pub use grafana_audit_inventory::{
 pub use grafana_audit_inventory_delivery_notify::{
     grafana_audit_inventory_delivery_notify_enabled,
     grafana_audit_inventory_delivery_notify_status, GrafanaAuditInventoryDeliveryNotifyStatus,
+};
+pub use grafana_audit_inventory_delivery_stale_notify::{
+    grafana_audit_inventory_delivery_stale_notify_enabled,
+    grafana_audit_inventory_delivery_stale_notify_status,
+    GrafanaAuditInventoryDeliveryStaleNotifyStatus,
 };
 pub use grafana_audit_inventory_stale_notify::{
     grafana_audit_inventory_stale_notify_enabled, grafana_audit_inventory_stale_notify_status,

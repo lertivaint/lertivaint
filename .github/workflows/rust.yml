@@ -2,7 +2,9 @@ name: rust
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - cursor/program-e1-e13-integration-7ba5
   push:
     branches: [main]
 

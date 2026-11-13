@@ -1,0 +1,713 @@
+/**
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S68 — klavye-only chrome turu (Playwright, Tauri mock).
+ */
+import { test, expect } from "@playwright/test";
+
+const MOCK_SHELL = {
+  tabs: [
+    {
+      id: 1,
+      title: "Example",
+      location: "https://example.com/",
+      is_active: true,
+      pinned: false,
+      group_id: null,
+      group_label: null,
+      group_color: null,
+      group_collapsed: null,
+    },
+    {
+      id: 2,
+      title: "Second",
+      location: "https://example.org/",
+      is_active: false,
+      pinned: false,
+      group_id: null,
+      group_label: null,
+      group_color: null,
+      group_collapsed: null,
+    },
+  ],
+  active_tab_id: 1,
+  can_go_back: true,
+  can_go_forward: true,
+  active_location: "https://example.com/",
+  bookmarks: [],
+  find: {
+    bar_open: false,
+    match_count: 0,
+    active_match: 0,
+    query: "",
+    renderer_sourced: false,
+  },
+  zoom_factor: 1,
+  tab_groups: { groups: [] },
+  downloads: { item_count: 0, items: [] },
+  settings: {
+    home_keyboard_shortcut: true,
+    show_home_button: true,
+    bookmark_bar_visible: true,
+    remember_site_zoom: true,
+    downloads_shelf_keyboard_shortcut: true,
+    history_keyboard_shortcut: true,
+    site_permissions_keyboard_shortcut: true,
+    active_download_keyboard_shortcut: true,
+    find_in_page_keyboard_shortcut: true,
+    omnibox_keyboard_shortcut: true,
+    refresh_keyboard_shortcut: true,
+    close_tab_keyboard_shortcut: true,
+    history_navigation_keyboard_shortcut: true,
+    zoom_keyboard_shortcut: true,
+    tab_shift_chord_keyboard_shortcut: true,
+    shell_settings_keyboard_shortcut: true,
+  },
+};
+
+function navigateView() {
+  return {
+    location: "https://example.com/",
+    document_title: "Example",
+    tab_kind: "web",
+    lertiva_product: null,
+    use_iframe: true,
+    preview_json: null,
+    render: null,
+    shell: MOCK_SHELL,
+  };
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((shell) => {
+    window.__keyboardTourInvokeLog = [];
+    window.__TAURI__ = {
+      core: {
+        invoke: async (cmd, args = {}) => {
+          window.__keyboardTourInvokeLog.push(cmd);
+          switch (cmd) {
+            case "shell_snapshot":
+              return shell;
+            case "shell_browsing_history":
+              return { entries: [] };
+            case "shell_site_permissions_panel":
+              return {
+                active_origin: "https://example.com/",
+                rows: [],
+              };
+            case "shell_download_active_tab":
+              return shell;
+            case "shell_find_close":
+            case "shell_remove_bookmark":
+            case "shell_rename_bookmark":
+            case "shell_create_tab_group":
+            case "shell_ungroup_active_tab":
+            case "shell_toggle_pin_tab":
+            case "shell_reorder_tab":
+            case "shell_remove_download":
+              return shell;
+            case "shell_find_in_page":
+              return {
+                find: {
+                  bar_open: true,
+                  match_count: 1,
+                  active_match: 1,
+                  query: args.query || "",
+                  renderer_sourced: false,
+                },
+                shell,
+              };
+            case "shell_omnibox_suggestions":
+              return { query: args.query || "", items: [] };
+            case "refresh_tab":
+            case "shell_go_back":
+            case "shell_go_forward":
+            case "shell_navigate_home":
+            case "shell_zoom_adjust":
+            case "shell_zoom_reset":
+            case "navigate":
+            case "new_tab":
+            case "activate_tab":
+            case "close_tab":
+            case "shell_reopen_closed_tab":
+              return navigateView();
+            default:
+              if (
+                cmd.includes("gate") ||
+                cmd.startsWith("macos_") ||
+                cmd.startsWith("osr_") ||
+                cmd.startsWith("stage_osr") ||
+                cmd.startsWith("read_osr")
+              ) {
+                return {};
+              }
+              return shell;
+          }
+        },
+      },
+    };
+  }, MOCK_SHELL);
+});
+
+test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#omnibox")).toBeVisible();
+  await expect(page.locator("#tabs .tab.active")).toBeVisible();
+
+  await page.keyboard.press("Control+l");
+  await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour
+
+  await page.keyboard.press("Control+f");
+  await expect(page.locator("#find-bar")).toBeVisible(); // P7 S65 find-in-page tour
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#find-bar")).toHaveClass(/hidden/);
+
+  await page.keyboard.press("Control+r");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("refresh_tab"); // P7 S66 refresh tour
+
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_go_back"); // P7 S67 history back tour
+
+  await page.keyboard.press("Control+ArrowRight");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_go_forward");
+
+  await page.keyboard.press("Control+=");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_zoom_adjust");
+
+  await page.keyboard.press("Control+-");
+  await expect
+    .poll(async () =>
+      page.evaluate(() =>
+        window.__keyboardTourInvokeLog.filter((c) => c === "shell_zoom_adjust").length,
+      ),
+    )
+    .toBeGreaterThanOrEqual(2);
+
+  await page.keyboard.press("Control+0");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_zoom_reset");
+
+  await page.keyboard.press("Alt+Home");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_navigate_home"); // P7 S59 home shortcut tour
+
+  await page.keyboard.press("Control+j");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("focus_download_shelf"); // P7 S61 downloads shelf tour
+
+  await page.keyboard.press("Control+h");
+  await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/); // P7 S60 history tour
+
+  await page.keyboard.press("Control+Shift+e");
+  await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_site_permissions_panel");
+
+  await page.keyboard.press("Control+Shift+j");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_download_active_tab"); // P7 S62 active download tour
+
+  await page.keyboard.press("Control+w");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("close_tab");
+
+  await page.keyboard.press("Control+,");
+  await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/); // P7 S63 settings tour
+  await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
+  await expect(
+    page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),
+  ).toBeVisible(); // P8 S71 home shortcut in group
+  await expect(page.locator("#shell-settings-profile-group")).toBeVisible(); // P8 S73 profile group
+  await expect(page.locator("#shell-settings-appearance-group")).toBeVisible(); // P8 S74 appearance group
+  await expect(
+    page.locator("#shell-settings-appearance-group #settings-homepage"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-profile-group #settings-startup-mode"),
+  ).toBeVisible();
+  await expect(page.locator("#shell-settings-downloads-group")).toBeVisible(); // P8 S72 downloads group
+  await expect(
+    page.locator("#shell-settings-downloads-group #settings-download-failed-enter-retries"),
+  ).toBeVisible();
+  await expect(page.locator("#shell-settings-actions-group")).toBeVisible(); // P9 S76 actions group
+  await expect(
+    page.locator("#shell-settings-actions-group #shell-settings-save"),
+  ).toBeVisible();
+  await expect(page.locator("#shell-settings-body")).toBeVisible(); // P9 S77 scroll body
+  await expect(
+    page.locator("#shell-settings-body #shell-settings-profile-group"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-appearance-group ~ #shell-settings-shortcuts-group"),
+  ).toBeVisible(); // P9 S78 section order
+  await expect(
+    page.locator("#shell-settings-shortcuts-group ~ #shell-settings-downloads-group"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-downloads-group ~ #shell-settings-profile-group"),
+  ).toBeVisible();
+  await expect(page.locator("#shell-settings-body #shell-settings-actions-group")).toHaveCount(0); // P9 S79 sticky save
+  await expect(
+    page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
+  ).toBeVisible();
+  await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
+
+  await page.keyboard.press("Control+Shift+t");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_reopen_closed_tab"); // P7 S68 tab chord tour
+
+  await page.keyboard.press("Control+Shift+p");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_toggle_pin_tab");
+
+  await page.keyboard.press("Control+Shift+g");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_ungroup_active_tab");
+
+  await page.locator(".skip-link").focus();
+  await expect(page.locator(".skip-link")).toBeFocused();
+
+  await page.locator("#nav-back").focus();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length))
+    .toBeGreaterThanOrEqual(2);
+});
+
+test.describe("P6 S54 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledClose = structuredClone(MOCK_SHELL);
+    shellDisabledClose.settings.close_tab_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledClose);
+  });
+
+  test("P6 S54 ignores Ctrl+W when close_tab_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+w");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "close_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S56 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledSitePerms = structuredClone(MOCK_SHELL);
+    shellDisabledSitePerms.settings.site_permissions_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledSitePerms);
+  });
+
+  test("P7 S56 site_permissions_keyboard_shortcut is off", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+Shift+e");
+    await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter(
+            (c) => c === "shell_site_permissions_panel",
+          ).length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S57 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledZoom = structuredClone(MOCK_SHELL);
+    shellDisabledZoom.settings.zoom_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledZoom);
+  });
+
+  test("P7 S57 zoom_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+=");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_zoom_adjust").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S58 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistoryNav = structuredClone(MOCK_SHELL);
+    shellDisabledHistoryNav.settings.history_navigation_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistoryNav);
+  });
+
+  test("P7 S58 history_navigation_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+ArrowRight");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_forward").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S59 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHome = structuredClone(MOCK_SHELL);
+    shellDisabledHome.settings.home_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHome);
+  });
+
+  test("P7 S59 home_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Alt+Home");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_navigate_home").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S60 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistory = structuredClone(MOCK_SHELL);
+    shellDisabledHistory.settings.history_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistory);
+  });
+
+  test("P7 S60 history_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+h");
+    await expect(page.locator("#history-panel")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_browsing_history").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S61 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledShelf = structuredClone(MOCK_SHELL);
+    shellDisabledShelf.settings.downloads_shelf_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledShelf);
+  });
+
+  test("P7 S61 downloads_shelf_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+j");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "focus_download_shelf").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S62 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledActiveDownload = structuredClone(MOCK_SHELL);
+    shellDisabledActiveDownload.settings.active_download_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledActiveDownload);
+  });
+
+  test("P7 S62 active_download_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+Shift+j");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_download_active_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S63 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledSettings = structuredClone(MOCK_SHELL);
+    shellDisabledSettings.settings.shell_settings_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledSettings);
+  });
+
+  test("P7 S63 shell_settings_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+,");
+    await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/);
+  });
+});
+
+test.describe("P7 S64 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledOmnibox = structuredClone(MOCK_SHELL);
+    shellDisabledOmnibox.settings.omnibox_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledOmnibox);
+  });
+
+  test("P7 S64 omnibox_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("body").click();
+    await page.keyboard.press("Control+l");
+    await expect(page.locator("#omnibox")).not.toBeFocused();
+  });
+});
+
+test.describe("P7 S65 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledFind = structuredClone(MOCK_SHELL);
+    shellDisabledFind.settings.find_in_page_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledFind);
+  });
+
+  test("P7 S65 find_in_page_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+f");
+    await expect(page.locator("#find-bar")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_find_in_page").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S66 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledRefresh = structuredClone(MOCK_SHELL);
+    shellDisabledRefresh.settings.refresh_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledRefresh);
+  });
+
+  test("P7 S66 refresh_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+r");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "refresh_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S67 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistoryBack = structuredClone(MOCK_SHELL);
+    shellDisabledHistoryBack.settings.history_navigation_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistoryBack);
+  });
+
+  test("P7 S67 history_navigation_keyboard_shortcut is off for back", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+ArrowLeft");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S68 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledTabChords = structuredClone(MOCK_SHELL);
+    shellDisabledTabChords.settings.tab_shift_chord_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledTabChords);
+  });
+
+  test("P7 S68 tab_shift_chord_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    for (const combo of ["Control+Shift+t", "Control+Shift+p", "Control+Shift+g"]) {
+      await page.keyboard.press(combo);
+    }
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const log = window.__keyboardTourInvokeLog;
+          return (
+            log.filter((c) => c === "shell_reopen_closed_tab").length +
+            log.filter((c) => c === "shell_toggle_pin_tab").length +
+            log.filter((c) => c === "shell_ungroup_active_tab").length
+          );
+        }),
+      )
+      .toBe(0);
+  });
+});

@@ -7,9 +7,30 @@
 #477 integration → main (A0 + program)
 #538 b1-rust-product → integration (ürün B1–B13, 13/13)
 #543 product-development-wave-1 → main (UD0–UD6; A0.PD)
+#571…#581 shell-product S0–S10 → main (yığın; tepe #581 · `cursor/shell-product-s10-7ba5`)
 ```
 
-Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md).
+Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md).  
+Kabuk ürün: [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md).  
+Chrome P0 (S12–S14): [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) · `cursor/shell-chrome-p0-s14-7ba5`
+
+Chrome P1 (S16–S19): [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md) · `cursor/shell-chrome-p1-s19-7ba5`
+
+Chrome P2 (S21–S26): [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md) · `cursor/shell-chrome-p2-s26-7ba5`
+
+Chrome P3 (S28–S35): [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md) · `cursor/shell-chrome-p3-s35-7ba5`
+
+Chrome P4 (S37–S41): [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md) · `cursor/shell-chrome-p4-s41-7ba5`
+
+Chrome P5 (S43–S50): [SHELL_CHROME_P5_MERGE.md](SHELL_CHROME_P5_MERGE.md) · `cursor/shell-chrome-p5-s50-7ba5`
+
+Chrome P6 (S52–S54): [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md) · `cursor/shell-chrome-p6-s54-7ba5`
+
+Chrome P7 (S56–S68): [SHELL_CHROME_P7_MERGE.md](SHELL_CHROME_P7_MERGE.md) · `cursor/shell-chrome-p7-s68-7ba5`
+
+Chrome P8 (S70–S74): [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md) · `cursor/shell-chrome-p8-s74-7ba5`
+
+Chrome P9 (S76–S80): [SHELL_CHROME_P9_MERGE.md](SHELL_CHROME_P9_MERGE.md) · `cursor/shell-chrome-p9-s80-7ba5`
 
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 

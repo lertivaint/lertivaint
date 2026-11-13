@@ -2,6 +2,68 @@ import { t } from "./i18n.js";
 
 let tabsEl;
 let navErrorEl;
+let chromeShellSettings = {};
+
+export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
+  if (!input || !list) return;
+
+  const hide = () => {
+    list.classList.add("hidden");
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+  };
+
+  const render = (payload) => {
+    list.replaceChildren();
+    const items = payload?.items ?? [];
+    if (!items.length) {
+      hide();
+      return;
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const li = document.createElement("li");
+      li.className = `omnibox-suggestion omnibox-suggestion-${item.source}`;
+      li.setAttribute("role", "option");
+      li.dataset.url = item.url;
+      const title = document.createElement("span");
+      title.className = "omnibox-suggestion-title";
+      title.textContent = item.title || item.url;
+      const url = document.createElement("span");
+      url.className = "omnibox-suggestion-url";
+      url.textContent = item.url;
+      li.append(title, url);
+      li.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        onPick?.(item.url);
+        hide();
+      });
+      list.appendChild(li);
+    }
+    list.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  };
+
+  let debounce = 0;
+  const refresh = () => {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(async () => {
+      try {
+        const payload = await fetchSuggestions(input.value ?? "");
+        render(payload);
+      } catch {
+        hide();
+      }
+    }, 120);
+  };
+
+  input.addEventListener("input", refresh);
+  input.addEventListener("focus", refresh);
+  input.addEventListener("blur", () => window.setTimeout(hide, 150));
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") hide();
+  });
+}
 
 export function initShellChrome({
   tabs,
@@ -11,6 +73,11 @@ export function initShellChrome({
   onRefresh,
   onBack,
   onForward,
+  onHome,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+  onReorderTab,
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
@@ -25,31 +92,331 @@ export function initShellChrome({
   const forwardBtn = document.getElementById("nav-forward");
   backBtn?.addEventListener("click", () => onBack?.());
   forwardBtn?.addEventListener("click", () => onForward?.());
+  document.getElementById("nav-home")?.addEventListener("click", () => onHome?.());
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
     const mod = ev.ctrlKey || ev.metaKey;
     if (mod && ev.key === "ArrowLeft") {
+      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
       ev.preventDefault();
       onBack?.();
     } else if (mod && ev.key === "ArrowRight") {
+      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
       ev.preventDefault();
       onForward?.();
     } else if (mod && ev.key.toLowerCase() === "l") {
+      if (chromeShellSettings.omnibox_keyboard_shortcut === false) return;
       ev.preventDefault();
       const omnibox = document.getElementById("omnibox");
       omnibox?.focus();
       omnibox?.select();
     } else if (mod && ev.key.toLowerCase() === "r") {
+      if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
       ev.preventDefault();
       onRefresh();
     } else if (mod && ev.key.toLowerCase() === "w") {
+      if (chromeShellSettings.close_tab_keyboard_shortcut === false) return;
       ev.preventDefault();
       const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
       const id = active?.dataset?.tabId;
       if (id) onClose(Number(id));
+    } else if (mod && ev.key.toLowerCase() === "f") {
+      if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      window.__lertivaShellOpenFind?.();
+    } else if (mod && (ev.key === "=" || ev.key === "+")) {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      onZoomIn?.();
+    } else if (mod && ev.key === "-") {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      onZoomOut?.();
+    } else if (mod && ev.key === "0") {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      onZoomReset?.();
+    } else if (ev.altKey && ev.key === "Home") {
+      if (chromeShellSettings.home_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      onHome?.();
     }
   });
+}
+
+export function initFindBar({ onFind, onClose }) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const prev = document.getElementById("find-prev");
+  const next = document.getElementById("find-next");
+  const closeBtn = document.getElementById("find-close");
+
+  window.__lertivaShellOpenFind = () => {
+    bar?.classList.remove("hidden");
+    input?.focus();
+    input?.select();
+  };
+
+  const runFind = (forward) => {
+    const q = input?.value ?? "";
+    onFind?.(q, forward);
+  };
+
+  input?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      runFind(!ev.shiftKey);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      onClose?.();
+    }
+  });
+  input?.addEventListener("input", () => runFind(true));
+  prev?.addEventListener("click", () => runFind(false));
+  next?.addEventListener("click", () => runFind(true));
+  closeBtn?.addEventListener("click", () => onClose?.());
+}
+
+function downloadStateLabel(state) {
+  switch (state) {
+    case "queued":
+      return "…";
+    case "in_progress":
+      return "↓";
+    case "complete":
+      return "✓";
+    case "failed":
+      return "!";
+    default:
+      return "?";
+  }
+}
+
+export function chromeDownloadsShelfShortcutEnabled() {
+  return chromeShellSettings.downloads_shelf_keyboard_shortcut !== false;
+}
+
+export function chromeHistoryKeyboardShortcutEnabled() {
+  return chromeShellSettings.history_keyboard_shortcut !== false;
+}
+
+export function chromeSitePermissionsKeyboardShortcutEnabled() {
+  return chromeShellSettings.site_permissions_keyboard_shortcut !== false;
+}
+
+export function chromeShellSettingsKeyboardShortcutEnabled() {
+  return chromeShellSettings.shell_settings_keyboard_shortcut !== false;
+}
+
+export function chromeDownloadFailedEnterRetryEnabled() {
+  return chromeShellSettings.download_failed_enter_retries !== false;
+}
+
+export function chromeActiveDownloadKeyboardShortcutEnabled() {
+  return chromeShellSettings.active_download_keyboard_shortcut !== false;
+}
+
+export function chromeFindInPageKeyboardShortcutEnabled() {
+  return chromeShellSettings.find_in_page_keyboard_shortcut !== false;
+}
+
+export function chromeOmniboxKeyboardShortcutEnabled() {
+  return chromeShellSettings.omnibox_keyboard_shortcut !== false;
+}
+
+export function chromeRefreshKeyboardShortcutEnabled() {
+  return chromeShellSettings.refresh_keyboard_shortcut !== false;
+}
+
+export function chromeCloseTabKeyboardShortcutEnabled() {
+  return chromeShellSettings.close_tab_keyboard_shortcut !== false;
+}
+
+export function chromeHistoryNavigationKeyboardShortcutEnabled() {
+  return chromeShellSettings.history_navigation_keyboard_shortcut !== false;
+}
+
+export function chromeZoomKeyboardShortcutEnabled() {
+  return chromeShellSettings.zoom_keyboard_shortcut !== false;
+}
+
+export function chromeTabShiftChordKeyboardShortcutEnabled() {
+  return chromeShellSettings.tab_shift_chord_keyboard_shortcut !== false;
+}
+
+export function focusDownloadShelf() {
+  const shelf = document.getElementById("download-shelf");
+  if (!shelf) return;
+  shelf.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  shelf.focus({ preventScroll: true });
+  window.__keyboardTourInvokeLog?.push("focus_download_shelf");
+}
+
+export function renderDownloadShelf(downloads) {
+  const shelf = document.getElementById("download-shelf");
+  const toolbar = document.getElementById("download-shelf-toolbar");
+  const badge = document.getElementById("download-badge");
+  if (!shelf) return;
+  const items = downloads?.items ?? [];
+  const completedCount = items.filter((d) => d.state === "complete").length;
+  const failedCount = items.filter((d) => d.state === "failed").length;
+  const pendingCount = items.filter(
+    (d) => d.state === "queued" || d.state === "in_progress",
+  ).length;
+  const totalCount = items.length;
+  if (toolbar) {
+    toolbar.classList.toggle("hidden", totalCount === 0);
+  }
+  document
+    .getElementById("download-clear-all")
+    ?.classList.toggle("hidden", totalCount === 0);
+  document
+    .getElementById("download-clear-completed")
+    ?.classList.toggle("hidden", completedCount === 0);
+  document
+    .getElementById("download-clear-failed")
+    ?.classList.toggle("hidden", failedCount === 0);
+  document
+    .getElementById("download-clear-pending")
+    ?.classList.toggle("hidden", pendingCount === 0);
+  if (badge) {
+    const active = items.filter(
+      (d) => d.state === "queued" || d.state === "in_progress",
+    ).length;
+    badge.textContent = active > 0 ? String(active) : "";
+    badge.classList.toggle("hidden", active === 0);
+  }
+  shelf.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.className = `download-row download-${item.state}`;
+    const label = document.createElement("span");
+    label.className = "download-filename";
+    if (item.state === "complete") {
+      label.classList.add("download-filename-openable");
+      label.tabIndex = 0;
+      label.setAttribute("role", "button");
+    } else if (item.state === "failed") {
+      label.classList.add("download-filename-retryable");
+      label.tabIndex = 0;
+      label.setAttribute("role", "button");
+    }
+    label.textContent = `${downloadStateLabel(item.state)} ${item.filename}`;
+    label.title = item.path || item.url;
+    if (item.state === "complete") {
+      const open = () => window.__lertivaShellOpenDownload?.(item.id);
+      const reveal = () => window.__lertivaShellShowDownloadInFolder?.(item.id);
+      const copyPath = () => window.__lertivaShellCopyDownloadPath?.(item.id);
+      label.addEventListener("click", open);
+      label.addEventListener("keydown", (ev) => {
+        if (
+          (ev.ctrlKey || ev.metaKey) &&
+          ev.shiftKey &&
+          ev.key.toLowerCase() === "c"
+        ) {
+          ev.preventDefault();
+          copyPath();
+          return;
+        }
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        if (ev.shiftKey) {
+          reveal();
+        } else {
+          open();
+        }
+      });
+    }
+    if (item.state === "failed") {
+      const retry = () => window.__lertivaShellRetryDownload?.(item.id);
+      label.addEventListener("click", () => {
+        if (chromeDownloadFailedEnterRetryEnabled()) retry();
+      });
+      label.addEventListener("keydown", (ev) => {
+        if (!chromeDownloadFailedEnterRetryEnabled()) return;
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        retry();
+      });
+    }
+    const actions = document.createElement("span");
+    actions.className = "download-row-actions";
+    if (item.state === "complete") {
+      const folder = document.createElement("button");
+      folder.type = "button";
+      folder.className = "download-show-in-folder";
+      folder.textContent = "📁";
+      folder.title = t("download-show-in-folder");
+      folder.setAttribute("aria-label", t("download-show-in-folder"));
+      folder.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellShowDownloadInFolder?.(item.id);
+      });
+      actions.appendChild(folder);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "download-copy-path";
+      copyBtn.textContent = "⎘";
+      copyBtn.title = t("download-copy-path");
+      copyBtn.setAttribute("aria-label", t("download-copy-path"));
+      copyBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellCopyDownloadPath?.(item.id);
+      });
+      actions.appendChild(copyBtn);
+    }
+    if (item.state === "failed") {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "download-retry";
+      retry.textContent = "↻";
+      retry.title = t("download-retry");
+      retry.setAttribute("aria-label", t("download-retry"));
+      retry.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellRetryDownload?.(item.id);
+      });
+      actions.appendChild(retry);
+    }
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "download-dismiss";
+    dismiss.textContent = "×";
+    dismiss.addEventListener("click", () =>
+      window.__lertivaShellRemoveDownload?.(item.id),
+    );
+    row.append(label, actions, dismiss);
+    shelf.appendChild(row);
+  }
+}
+
+export function renderZoomIndicator(shell) {
+  const el = document.getElementById("zoom-indicator");
+  if (!el) return;
+  const factor = shell?.zoom_factor ?? 1;
+  el.textContent = t("zoom-percent", { percent: Math.round(factor * 100) });
+}
+
+export function renderFindBar(find) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const status = document.getElementById("find-status");
+  if (!bar) return;
+  if (find?.bar_open) {
+    bar.classList.remove("hidden");
+    if (input && document.activeElement !== input) {
+      input.value = find.query ?? "";
+    }
+  } else {
+    bar.classList.add("hidden");
+  }
+  if (status && find) {
+    status.textContent = t("find-status", {
+      count: find.match_count ?? 0,
+      active: find.active_match ?? 0,
+    });
+  }
 }
 
 export function updateHistoryButtons(shell) {
@@ -63,45 +430,169 @@ export function updateHistoryButtons(shell) {
   }
 }
 
+export function updateHomeButton(shell) {
+  const homeBtn = document.getElementById("nav-home");
+  if (!homeBtn) return;
+  const visible = shell?.settings?.show_home_button !== false;
+  homeBtn.classList.toggle("hidden", !visible);
+}
+
+function buildBookmarkFolderMenu(folderBtn, folderId, label) {
+  folderBtn.type = "button";
+  folderBtn.className = "bookmark-chip bookmark-folder";
+  folderBtn.textContent = `${label} ▾`;
+  folderBtn.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    if (!window.__TAURI__?.core) return;
+    const { invoke } = window.__TAURI__.core;
+    const menu = folderBtn.parentElement?.querySelector(".bookmark-folder-menu");
+    if (menu && !menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+      return;
+    }
+  document.querySelectorAll(".bookmark-folder-menu").forEach((el) => {
+      el.classList.add("hidden");
+    });
+    try {
+      const kids = await invoke("shell_bookmark_folder_children", { folderId });
+      let menuEl = folderBtn.parentElement?.querySelector(".bookmark-folder-menu");
+      if (!menuEl) {
+        menuEl = document.createElement("div");
+        menuEl.className = "bookmark-folder-menu hidden";
+        folderBtn.parentElement?.appendChild(menuEl);
+      }
+      menuEl.replaceChildren();
+      for (const child of kids) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "bookmark-folder-row";
+        row.textContent =
+          child.kind === "folder"
+            ? `${child.title} ›`
+            : child.title || child.url || "";
+        row.disabled = child.kind === "folder";
+        row.addEventListener("click", () => {
+          menuEl.classList.add("hidden");
+          if (child.kind === "url") {
+            window.__lertivaShellOpenBookmarkById?.(child.id);
+          }
+        });
+        menuEl.appendChild(row);
+      }
+      menuEl.classList.remove("hidden");
+    } catch (err) {
+      console.warn("folder_children", err);
+    }
+  });
+}
+
+function buildBookmarkChip(bm, index) {
+  const wrap = document.createElement("div");
+  wrap.className = "bookmark-chip-wrap";
+
+  if (bm.kind === "folder") {
+    const btn = document.createElement("button");
+    buildBookmarkFolderMenu(btn, bm.id, bm.title || "Folder");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "bookmark-chip-close";
+    close.setAttribute(
+      "aria-label",
+      t("bookmark-remove-label", { title: bm.title || "Folder" }),
+    );
+    close.textContent = "×";
+    close.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      window.__lertivaShellRemoveBookmark?.(index);
+    });
+    wrap.append(btn, close);
+    return wrap;
+  }
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "bookmark-chip";
+  btn.title = bm.url || "";
+  btn.textContent = bm.title || bm.url || "";
+  btn.addEventListener("click", (ev) => {
+    if (ev.shiftKey) {
+      ev.preventDefault();
+      window.__lertivaShellRenameBookmark?.(index, bm.title || bm.url);
+      return;
+    }
+    window.__lertivaShellOpenBookmark?.(index);
+  });
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "bookmark-chip-close";
+  close.setAttribute(
+    "aria-label",
+    t("bookmark-remove-label", { title: bm.title || bm.url }),
+  );
+  close.textContent = "×";
+  close.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    window.__lertivaShellRemoveBookmark?.(index);
+  });
+
+  wrap.append(btn, close);
+  return wrap;
+}
+
 export function renderBookmarkBar(shell) {
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
+  const visible = shell?.settings?.bookmark_bar_visible !== false;
+  bar.classList.toggle("hidden", !visible);
+  if (!visible) {
+    bar.replaceChildren();
+    return;
+  }
   bar.replaceChildren();
-  const items = shell?.bookmarks ?? [];
+  const items = shell?.bookmark_bar ?? [];
   for (let i = 0; i < items.length; i += 1) {
-    const bm = items[i];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "bookmark-chip";
-    btn.title = bm.url;
-    btn.textContent = bm.title || bm.url;
-    btn.addEventListener("click", () => {
-      window.__lertivaShellOpenBookmark?.(i);
-    });
-    bar.appendChild(btn);
+    bar.appendChild(buildBookmarkChip(items[i], items[i].bar_index ?? i));
   }
 }
 
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
+  chromeShellSettings = shell?.settings ?? {};
 
   updateHistoryButtons(shell);
+  updateHomeButton(shell);
   renderBookmarkBar(shell);
+  renderFindBar(shell?.find);
+  renderZoomIndicator(shell);
+  renderDownloadShelf(shell?.downloads);
 
   tabsEl.replaceChildren();
 
   for (const tab of shell.tabs) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `tab${tab.is_active ? " active" : ""}`;
+    const groupClass =
+      tab.group_id != null && tab.group_color
+        ? ` grouped group-${tab.group_color}`
+        : "";
+    btn.className = `tab${tab.is_active ? " active" : ""}${tab.pinned ? " pinned" : ""}${groupClass}`;
     btn.dataset.tabId = String(tab.id);
+    btn.draggable = true;
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
     btn.setAttribute("id", `tab-${tab.id}`);
 
     const label = document.createElement("span");
     label.className = "tab-label";
-    label.textContent = tab.title || tab.location;
+    if (tab.pinned) {
+      label.textContent = (tab.title || tab.location).slice(0, 1).toUpperCase();
+      label.title = tab.title || tab.location;
+    } else if (tab.group_label && tab.group_collapsed && tab.is_active) {
+      label.textContent = `${tab.group_label}: ${tab.title || tab.location}`;
+    } else {
+      label.textContent = tab.title || tab.location;
+    }
 
     const close = document.createElement("button");
     close.type = "button";
@@ -115,8 +606,38 @@ export function renderShellChrome(shell) {
 
     btn.append(label, close);
     btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
+    btn.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer?.setData("text/tab-id", String(tab.id));
+      ev.dataTransfer?.setData("text/plain", String(tab.id));
+    });
+    btn.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+    });
+    btn.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const raw =
+        ev.dataTransfer?.getData("text/tab-id") ||
+        ev.dataTransfer?.getData("text/plain");
+      const movedId = Number(raw);
+      if (Number.isFinite(movedId) && movedId !== tab.id) {
+        onReorderTab?.(movedId, tab.id);
+      }
+    });
     tabsEl.appendChild(btn);
   }
+
+  tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
+  tabsEl.addEventListener("drop", (ev) => {
+    if (ev.target !== tabsEl) return;
+    ev.preventDefault();
+    const raw =
+      ev.dataTransfer?.getData("text/tab-id") ||
+      ev.dataTransfer?.getData("text/plain");
+    const movedId = Number(raw);
+    if (Number.isFinite(movedId)) {
+      onReorderTab?.(movedId, null);
+    }
+  });
 }
 
 export function showNavError(message) {
@@ -127,4 +648,255 @@ export function showNavError(message) {
 
 export function clearNavError() {
   navErrorEl?.classList.add("hidden");
+}
+
+const PERM_KIND_LABEL = {
+  cookies: "Cookies",
+  javascript: "JavaScript",
+  notifications: "Notifications",
+};
+
+function toggleSidePanel(id, open) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const show = open ?? el.classList.contains("hidden");
+  if (show) {
+    document
+      .querySelectorAll(".chrome-side-panel")
+      .forEach((p) => p.classList.add("hidden"));
+    el.classList.remove("hidden");
+  } else {
+    el.classList.add("hidden");
+  }
+}
+
+export async function refreshHistoryPanel() {
+  const list = document.getElementById("history-list");
+  const search = document.getElementById("history-search");
+  if (!list || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const query = search?.value ?? "";
+  const payload = await invoke("shell_browsing_history", { query, limit: 50 });
+  list.replaceChildren();
+  for (const entry of payload?.entries ?? []) {
+    const row = document.createElement("div");
+    row.className = "history-row";
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "history-open";
+    openBtn.innerHTML = `<span class="history-title">${entry.title || entry.url}</span><span class="history-url">${entry.url}</span>`;
+    openBtn.addEventListener("click", () =>
+      window.__lertivaShellOpenHistoryUrl?.(entry.url),
+    );
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "history-remove";
+    del.textContent = "×";
+    del.addEventListener("click", () =>
+      window.__lertivaShellRemoveHistory?.(entry.url),
+    );
+    row.append(openBtn, del);
+    list.appendChild(row);
+  }
+}
+
+export async function refreshSitePermissionsPanel() {
+  const rowsEl = document.getElementById("site-permissions-rows");
+  const originEl = document.getElementById("site-permissions-origin");
+  if (!rowsEl || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const panel = await invoke("shell_site_permissions_panel");
+  originEl.textContent = panel?.active_origin ?? t("site-permissions-no-origin");
+  rowsEl.replaceChildren();
+  for (const row of panel?.rows ?? []) {
+    const line = document.createElement("div");
+    line.className = "site-permission-row";
+    const label = document.createElement("span");
+    label.textContent = PERM_KIND_LABEL[row.kind] ?? row.kind;
+    const select = document.createElement("select");
+    select.className = "site-permission-select";
+    for (const decision of ["default", "allow", "block"]) {
+      const opt = document.createElement("option");
+      opt.value = decision;
+      opt.textContent = decision;
+      opt.selected = row.decision === decision;
+      select.appendChild(opt);
+    }
+    select.addEventListener("change", () =>
+      window.__lertivaShellSetSitePermission?.(
+        panel.active_origin,
+        row.kind,
+        select.value,
+      ),
+    );
+    line.append(label, select);
+    rowsEl.appendChild(line);
+  }
+}
+
+export async function refreshSettingsPanel() {
+  const saveStatus = document.getElementById("shell-settings-save-status");
+  if (saveStatus) saveStatus.textContent = "";
+  const homepage = document.getElementById("settings-homepage");
+  const engine = document.getElementById("settings-search-engine");
+  const bar = document.getElementById("settings-bookmark-bar");
+  const downloadDir = document.getElementById("settings-download-dir");
+  const startupMode = document.getElementById("settings-startup-mode");
+  const profileSelect = document.getElementById("settings-profile");
+  const defaultZoom = document.getElementById("settings-default-zoom");
+  const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
+  const showHomeButton = document.getElementById("settings-show-home-button");
+  const askWhereSave = document.getElementById("settings-ask-where-save");
+  const homeKeyboardShortcut = document.getElementById("settings-home-keyboard-shortcut");
+  const downloadsShelfShortcut = document.getElementById("settings-downloads-shelf-shortcut");
+  const historyKeyboardShortcut = document.getElementById("settings-history-keyboard-shortcut");
+  const sitePermissionsKeyboardShortcut = document.getElementById(
+    "settings-site-permissions-keyboard-shortcut",
+  );
+  const shellSettingsKeyboardShortcut = document.getElementById(
+    "settings-shell-settings-keyboard-shortcut",
+  );
+  const downloadFailedEnterRetries = document.getElementById(
+    "settings-download-failed-enter-retries",
+  );
+  const activeDownloadShortcut = document.getElementById(
+    "settings-active-download-shortcut",
+  );
+  const findInPageShortcut = document.getElementById(
+    "settings-find-in-page-shortcut",
+  );
+  const omniboxShortcut = document.getElementById("settings-omnibox-shortcut");
+  const refreshShortcut = document.getElementById("settings-refresh-shortcut");
+  const closeTabShortcut = document.getElementById("settings-close-tab-shortcut");
+  const historyNavShortcut = document.getElementById(
+    "settings-history-navigation-shortcut",
+  );
+  const zoomShortcut = document.getElementById("settings-zoom-shortcut");
+  const tabShiftChordShortcut = document.getElementById(
+    "settings-tab-shift-chord-shortcut",
+  );
+  if (!homepage || !engine || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const snap = await invoke("shell_snapshot");
+  const prof = await invoke("shell_profiles_status");
+  const settings = snap?.settings ?? {};
+  homepage.value = settings.homepage_url ?? "";
+  engine.value = settings.search_engine ?? "default_host";
+  if (bar) bar.checked = settings.bookmark_bar_visible !== false;
+  if (downloadDir) downloadDir.value = settings.download_directory ?? "";
+  if (askWhereSave) {
+    askWhereSave.checked = settings.ask_where_to_save_each_time === true;
+  }
+  if (homeKeyboardShortcut) {
+    homeKeyboardShortcut.checked = settings.home_keyboard_shortcut !== false;
+  }
+  if (downloadsShelfShortcut) {
+    downloadsShelfShortcut.checked = settings.downloads_shelf_keyboard_shortcut !== false;
+  }
+  if (historyKeyboardShortcut) {
+    historyKeyboardShortcut.checked = settings.history_keyboard_shortcut !== false;
+  }
+  if (sitePermissionsKeyboardShortcut) {
+    sitePermissionsKeyboardShortcut.checked =
+      settings.site_permissions_keyboard_shortcut !== false;
+  }
+  if (shellSettingsKeyboardShortcut) {
+    shellSettingsKeyboardShortcut.checked =
+      settings.shell_settings_keyboard_shortcut !== false;
+  }
+  if (downloadFailedEnterRetries) {
+    downloadFailedEnterRetries.checked = settings.download_failed_enter_retries !== false;
+  }
+  if (activeDownloadShortcut) {
+    activeDownloadShortcut.checked = settings.active_download_keyboard_shortcut !== false;
+  }
+  if (findInPageShortcut) {
+    findInPageShortcut.checked = settings.find_in_page_keyboard_shortcut !== false;
+  }
+  if (omniboxShortcut) {
+    omniboxShortcut.checked = settings.omnibox_keyboard_shortcut !== false;
+  }
+  if (refreshShortcut) {
+    refreshShortcut.checked = settings.refresh_keyboard_shortcut !== false;
+  }
+  if (closeTabShortcut) {
+    closeTabShortcut.checked = settings.close_tab_keyboard_shortcut !== false;
+  }
+  if (historyNavShortcut) {
+    historyNavShortcut.checked =
+      settings.history_navigation_keyboard_shortcut !== false;
+  }
+  if (zoomShortcut) {
+    zoomShortcut.checked = settings.zoom_keyboard_shortcut !== false;
+  }
+  if (tabShiftChordShortcut) {
+    tabShiftChordShortcut.checked =
+      settings.tab_shift_chord_keyboard_shortcut !== false;
+  }
+  if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
+  if (defaultZoom) {
+    defaultZoom.value = String(settings.default_zoom_factor ?? 1);
+  }
+  if (rememberSiteZoom) {
+    rememberSiteZoom.checked = settings.remember_site_zoom !== false;
+  }
+  if (showHomeButton) {
+    showHomeButton.checked = settings.show_home_button !== false;
+  }
+  if (profileSelect) {
+    profileSelect.replaceChildren();
+    for (const p of prof?.profiles ?? []) {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.label} (${p.id})`;
+      opt.selected = p.id === (prof?.active_profile_id ?? p.id);
+      profileSelect.appendChild(opt);
+    }
+  }
+}
+
+export function initChromeSidePanels({
+  onHistoryRefresh,
+  onPermissionsRefresh,
+  onSettingsRefresh,
+}) {
+  document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("history-panel", true);
+    await onHistoryRefresh?.();
+  });
+  document.getElementById("site-permissions-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("site-permissions-panel", true);
+    await onPermissionsRefresh?.();
+  });
+  document.getElementById("shell-settings-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("shell-settings-panel", true);
+    await onSettingsRefresh?.();
+  });
+  document.getElementById("shell-settings-save")?.addEventListener("click", () =>
+    window.__lertivaShellSaveSettings?.(),
+  );
+  document.getElementById("shell-profile-switch")?.addEventListener("click", () =>
+    window.__lertivaShellSwitchProfile?.(),
+  );
+  document.getElementById("shell-profile-create")?.addEventListener("click", () =>
+    window.__lertivaShellCreateProfile?.(),
+  );
+  document.getElementById("history-clear")?.addEventListener("click", () =>
+    window.__lertivaShellClearHistory?.(),
+  );
+  document.getElementById("history-search")?.addEventListener("input", () =>
+    onHistoryRefresh?.(),
+  );
+}
+
+export function openHistoryPanel() {
+  toggleSidePanel("history-panel", true);
+}
+
+export function openSitePermissionsPanel() {
+  toggleSidePanel("site-permissions-panel", true);
+}
+
+export function openShellSettingsPanel() {
+  toggleSidePanel("shell-settings-panel", true);
 }

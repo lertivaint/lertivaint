@@ -47,13 +47,21 @@
           name="url"
           type="url"
           inputmode="url"
-          autocomplete="url"
+          autocomplete="off"
           value="https://example.com/"
           spellcheck="false"
+          aria-autocomplete="list"
+          aria-controls="omnibox-suggestions"
+          aria-expanded="false"
           data-i18n="omnibox-label"
           data-i18n-attr="aria-label"
           aria-label="Adres veya arama"
         />
+        <ul
+          id="omnibox-suggestions"
+          class="omnibox-suggestions hidden"
+          role="listbox"
+        ></ul>
         <button type="submit" data-i18n="nav-go">Git</button>
         <button
           type="button"
@@ -79,6 +87,16 @@
         </button>
         <button
           type="button"
+          id="nav-home"
+          class="chrome-action"
+          data-i18n="nav-home"
+          data-i18n-attr="aria-label"
+          aria-label="Home"
+        >
+          ⌂
+        </button>
+        <button
+          type="button"
           id="refresh-tab"
           class="chrome-action"
           data-i18n="nav-refresh"
@@ -97,6 +115,83 @@
         >
           ★
         </button>
+        <button
+          type="button"
+          id="bookmark-folder-add"
+          class="chrome-action"
+          data-i18n="bookmark-folder-add"
+          data-i18n-attr="aria-label"
+          aria-label="New bookmark folder"
+        >
+          📁+
+        </button>
+        <button
+          type="button"
+          id="history-panel-toggle"
+          class="chrome-action"
+          data-i18n="history-panel-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="History"
+        >
+          ⌚
+        </button>
+        <button
+          type="button"
+          id="site-permissions-toggle"
+          class="chrome-action"
+          data-i18n="site-permissions-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="Site permissions"
+        >
+          🔒
+        </button>
+        <button
+          type="button"
+          id="shell-settings-toggle"
+          class="chrome-action"
+          data-i18n="shell-settings-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="Browser settings"
+        >
+          ⚙
+        </button>
+        <span
+          id="zoom-indicator"
+          class="zoom-indicator"
+          role="status"
+          aria-live="polite"
+          title="Zoom"
+        ></span>
+        <button
+          type="button"
+          id="tab-group-add"
+          class="chrome-action"
+          data-i18n="tab-group-add"
+          data-i18n-attr="aria-label"
+          aria-label="Group tabs"
+        >
+          ⊞
+        </button>
+        <button
+          type="button"
+          id="tab-pin-active"
+          class="chrome-action"
+          data-i18n="tab-pin-active"
+          data-i18n-attr="aria-label"
+          aria-label="Pin tab"
+        >
+          📌
+        </button>
+        <button
+          type="button"
+          id="download-active"
+          class="chrome-action download-trigger"
+          data-i18n="download-active"
+          data-i18n-attr="aria-label"
+          aria-label="Download page"
+        >
+          ⬇<span id="download-badge" class="download-badge hidden" aria-hidden="true"></span>
+        </button>
       </form>
       <div
         id="bookmark-bar"
@@ -106,6 +201,341 @@
         data-i18n-attr="aria-label"
         aria-label="Yer imleri"
       ></div>
+      <div
+        id="download-shelf-toolbar"
+        class="download-shelf-toolbar hidden"
+        role="toolbar"
+        data-i18n="download-shelf-label"
+        data-i18n-attr="aria-label"
+        aria-label="Downloads"
+      >
+        <span class="download-shelf-title" data-i18n="download-shelf-label">Downloads</span>
+        <span class="download-shelf-actions">
+          <button
+            type="button"
+            id="download-clear-completed"
+            class="chrome-action download-clear-completed hidden"
+            data-i18n="download-clear-completed"
+          >
+            Clear completed
+          </button>
+          <button
+            type="button"
+            id="download-clear-failed"
+            class="chrome-action download-clear-failed hidden"
+            data-i18n="download-clear-failed"
+          >
+            Clear failed
+          </button>
+          <button
+            type="button"
+            id="download-clear-pending"
+            class="chrome-action download-clear-pending hidden"
+            data-i18n="download-clear-pending"
+          >
+            Clear pending
+          </button>
+          <button
+            type="button"
+            id="download-clear-all"
+            class="chrome-action download-clear-all hidden"
+            data-i18n="download-clear-all"
+          >
+            Clear all
+          </button>
+        </span>
+      </div>
+      <div
+        id="download-shelf"
+        class="download-shelf"
+        tabindex="-1"
+        role="region"
+        aria-label="Download items"
+      ></div>
+      <div
+        id="history-panel"
+        class="chrome-side-panel hidden"
+        role="region"
+        data-i18n="history-panel-label"
+        data-i18n-attr="aria-label"
+        aria-label="Browsing history"
+      >
+        <div class="chrome-side-panel-header">
+          <span data-i18n="history-panel-title">History</span>
+          <button type="button" id="history-clear" class="chrome-action" data-i18n="history-clear">
+            Clear all
+          </button>
+        </div>
+        <input
+          id="history-search"
+          class="history-search"
+          type="search"
+          data-i18n="history-search-placeholder"
+          data-i18n-attr="placeholder"
+          placeholder="Search history"
+        />
+        <div id="history-list" class="history-list"></div>
+      </div>
+      <div
+        id="site-permissions-panel"
+        class="chrome-side-panel hidden"
+        role="region"
+        data-i18n="site-permissions-label"
+        data-i18n-attr="aria-label"
+        aria-label="Site permissions"
+      >
+        <div class="chrome-side-panel-header">
+          <span data-i18n="site-permissions-title">Site permissions</span>
+          <span id="site-permissions-origin" class="site-permissions-origin"></span>
+        </div>
+        <div id="site-permissions-rows" class="site-permissions-rows"></div>
+      </div>
+      <div
+        id="shell-settings-panel"
+        class="chrome-side-panel shell-settings-panel hidden"
+        role="region"
+        data-i18n="shell-settings-label"
+        data-i18n-attr="aria-label"
+        aria-label="Browser settings"
+      >
+        <div class="chrome-side-panel-header">
+          <span data-i18n="shell-settings-title">Settings</span>
+        </div>
+        <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
+        <fieldset id="shell-settings-appearance-group" class="shell-settings-appearance-group">
+          <legend data-i18n="shell-settings-appearance-heading">Appearance</legend>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-default-zoom">Default zoom</span>
+            <input
+              id="settings-default-zoom"
+              type="number"
+              class="shell-settings-input"
+              min="0.5"
+              max="3"
+              step="0.05"
+              value="1"
+            />
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-homepage">Homepage</span>
+            <input id="settings-homepage" type="url" class="shell-settings-input" autocomplete="off" />
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-search-engine">Search engine</span>
+            <select id="settings-search-engine" class="shell-settings-input">
+              <option value="default_host" data-i18n="shell-settings-search-default">Default (host)</option>
+              <option value="duck_duck_go" data-i18n="shell-settings-search-ddg">DuckDuckGo</option>
+            </select>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-bookmark-bar" type="checkbox" />
+            <span data-i18n="shell-settings-bookmark-bar">Show bookmark bar</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-show-home-button" type="checkbox" checked />
+            <span data-i18n="shell-settings-show-home-button">Show home button</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-remember-site-zoom" type="checkbox" checked />
+            <span data-i18n="shell-settings-remember-site-zoom">Remember zoom for each site</span>
+          </label>
+        </fieldset>
+        <fieldset id="shell-settings-shortcuts-group" class="shell-settings-shortcuts-group">
+          <legend data-i18n="shell-settings-shortcuts-heading">Keyboard shortcuts</legend>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-home-keyboard-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-home-keyboard-shortcut">Alt+Home opens the homepage</span>
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-downloads-shelf-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-downloads-shelf-shortcut">Ctrl+J focuses the downloads shelf</span>
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-active-download-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-active-download-shortcut"
+            >Ctrl+Shift+J downloads the current page</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-find-in-page-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-find-in-page-shortcut"
+            >Ctrl+F opens find in page</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-omnibox-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-omnibox-shortcut"
+            >Ctrl+L focuses the address bar</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-refresh-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-refresh-shortcut"
+            >Ctrl+R reloads the page</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-close-tab-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-close-tab-shortcut"
+            >Ctrl+W closes the active tab</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-history-navigation-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-history-navigation-shortcut"
+            >Ctrl+Left/Right go back and forward</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-zoom-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-zoom-shortcut"
+            >Ctrl+Plus/Minus/0 controls zoom</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-tab-shift-chord-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-tab-shift-chord-shortcut"
+            >Ctrl+Shift+T/P/G tab shortcuts</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-history-keyboard-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-history-keyboard-shortcut">Ctrl+H opens browsing history</span>
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-site-permissions-keyboard-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-site-permissions-keyboard-shortcut"
+            >Ctrl+Shift+E opens site permissions</span
+          >
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-shell-settings-keyboard-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-shell-settings-keyboard-shortcut"
+            >Ctrl+, opens browser settings</span
+          >
+        </label>
+        </fieldset>
+        <fieldset id="shell-settings-downloads-group" class="shell-settings-downloads-group">
+          <legend data-i18n="shell-settings-downloads-heading">Downloads</legend>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-ask-where-save" type="checkbox" />
+            <span data-i18n="shell-settings-ask-where-save">Ask where to save each file before downloading</span>
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-download-dir">Download directory</span>
+            <input
+              id="settings-download-dir"
+              type="text"
+              class="shell-settings-input"
+              data-i18n="shell-settings-download-dir-placeholder"
+              data-i18n-attr="placeholder"
+              placeholder="Default platform folder"
+              autocomplete="off"
+            />
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-download-failed-enter-retries" type="checkbox" checked />
+            <span data-i18n="shell-settings-download-failed-enter-retries"
+              >Enter on a failed download row retries</span
+            >
+          </label>
+        </fieldset>
+        <fieldset id="shell-settings-profile-group" class="shell-settings-profile-group">
+          <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-profile">Profile</span>
+            <select id="settings-profile" class="shell-settings-input"></select>
+          </label>
+          <div class="shell-settings-profile-actions">
+            <button type="button" id="shell-profile-switch" class="chrome-action" data-i18n="shell-settings-profile-switch">
+              Switch profile
+            </button>
+            <button type="button" id="shell-profile-create" class="chrome-action" data-i18n="shell-settings-profile-create">
+              New profile
+            </button>
+          </div>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-startup">On startup</span>
+            <select id="settings-startup-mode" class="shell-settings-input">
+              <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
+                Continue where you left off
+              </option>
+              <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
+                Open the homepage
+              </option>
+            </select>
+          </label>
+        </fieldset>
+        </div>
+        <fieldset id="shell-settings-actions-group" class="shell-settings-actions-group">
+          <legend data-i18n="shell-settings-actions-heading">Apply changes</legend>
+          <button type="button" id="shell-settings-save" class="chrome-action shell-settings-save" data-i18n="shell-settings-save">
+            Save
+          </button>
+          <span
+            id="shell-settings-save-status"
+            class="shell-settings-save-status"
+            role="status"
+            aria-live="polite"
+          ></span>
+        </fieldset>
+      </div>
+      <div
+        id="find-bar"
+        class="find-bar hidden"
+        role="search"
+        aria-label="Find in page"
+      >
+        <label class="find-bar-label" for="find-input" data-i18n="find-input-label"
+          >Find</label
+        >
+        <input
+          id="find-input"
+          class="find-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          data-i18n="find-input-placeholder"
+          data-i18n-attr="placeholder"
+          placeholder="Find in page"
+        />
+        <span
+          id="find-status"
+          class="find-status"
+          role="status"
+          aria-live="polite"
+        ></span>
+        <button
+          type="button"
+          id="find-prev"
+          class="chrome-action find-action"
+          data-i18n="find-previous"
+          data-i18n-attr="aria-label"
+          aria-label="Previous"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          id="find-next"
+          class="chrome-action find-action"
+          data-i18n="find-next"
+          data-i18n-attr="aria-label"
+          aria-label="Next"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          id="find-close"
+          class="chrome-action find-action"
+          data-i18n="find-close"
+          data-i18n-attr="aria-label"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
       <div class="chrome-panels">
         <details id="extensions-panel" class="devtools-panel extensions-panel">
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>

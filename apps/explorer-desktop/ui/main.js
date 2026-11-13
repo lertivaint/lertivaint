@@ -1,9 +1,25 @@
 import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
+  initChromeSidePanels,
+  refreshHistoryPanel,
+  refreshSitePermissionsPanel,
+  refreshSettingsPanel,
+  openHistoryPanel,
+  initOmniboxSuggestions,
+  initFindBar,
   renderShellChrome,
   showNavError,
   clearNavError,
+  focusDownloadShelf,
+  chromeDownloadsShelfShortcutEnabled,
+  chromeHistoryKeyboardShortcutEnabled,
+  chromeSitePermissionsKeyboardShortcutEnabled,
+  chromeShellSettingsKeyboardShortcutEnabled,
+  chromeActiveDownloadKeyboardShortcutEnabled,
+  chromeTabShiftChordKeyboardShortcutEnabled,
+  openSitePermissionsPanel,
+  openShellSettingsPanel,
 } from "./shell-chrome.js";
 
 await initI18n();
@@ -2515,6 +2531,14 @@ async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }));
 }
 
+initOmniboxSuggestions({
+  input: omnibox,
+  list: document.getElementById("omnibox-suggestions"),
+  onPick: (url) => navigate(url),
+  fetchSuggestions: (query) =>
+    invoke("shell_omnibox_suggestions", { query, limit: 8 }),
+});
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   navigate(omnibox.value);
@@ -2534,15 +2558,451 @@ initShellChrome({
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
+  onHome: () => runNavigate(() => invoke("shell_navigate_home")),
+  onZoomIn: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: 0.1 })),
+  onZoomOut: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: -0.1 })),
+  onZoomReset: () => runNavigate(() => invoke("shell_zoom_reset")),
+  onReorderTab: async (tabId, beforeTabId) => {
+    try {
+      const shell = await invoke("shell_reorder_tab", {
+        tabId,
+        beforeTabId,
+      });
+      renderShellChrome(shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
 });
+
+initFindBar({
+  onFind: async (query, forward) => {
+    try {
+      const res = await invoke("shell_find_in_page", { query, forward });
+      renderShellChrome(res.shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
+  onClose: async () => {
+    try {
+      const shell = await invoke("shell_find_close");
+      renderShellChrome(shell);
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
+});
+
+initChromeSidePanels({
+  onHistoryRefresh: () => refreshHistoryPanel(),
+  onPermissionsRefresh: () => refreshSitePermissionsPanel(),
+  onSettingsRefresh: () => refreshSettingsPanel(),
+});
+
+window.__lertivaShellSwitchProfile = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId) return;
+  try {
+    const view = await invoke("shell_switch_profile", { profile_id: profileId });
+    if (view?.shell) renderShellChrome(view.shell);
+    if (view?.location && document.getElementById("url-input")) {
+      document.getElementById("url-input").value = view.location;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellCreateProfile = async () => {
+  const label = window.prompt(t("shell-settings-profile-create-prompt"), "Work");
+  if (label == null || !label.trim()) return;
+  try {
+    const view = await invoke("shell_create_profile", { label: label.trim() });
+    await refreshSettingsPanel();
+    if (view?.shell) renderShellChrome(view.shell);
+    if (view?.location && document.getElementById("url-input")) {
+      document.getElementById("url-input").value = view.location;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellSaveSettings = async () => {
+  const homepage = document.getElementById("settings-homepage")?.value?.trim() ?? "";
+  const searchEngine = document.getElementById("settings-search-engine")?.value ?? "default_host";
+  const bookmarkBarVisible = document.getElementById("settings-bookmark-bar")?.checked ?? true;
+  const downloadDirectory =
+    document.getElementById("settings-download-dir")?.value?.trim() ?? "";
+  const startupMode =
+    document.getElementById("settings-startup-mode")?.value ?? "restore_last_session";
+  const defaultZoom = Number.parseFloat(
+    document.getElementById("settings-default-zoom")?.value ?? "1",
+  );
+  try {
+    const shell = await invoke("shell_update_settings", {
+      settings: {
+        homepage_url: homepage,
+        search_engine: searchEngine,
+        bookmark_bar_visible: bookmarkBarVisible,
+        download_directory: downloadDirectory,
+        startup_mode: startupMode,
+        default_zoom_factor: Number.isFinite(defaultZoom) ? defaultZoom : 1,
+        remember_site_zoom:
+          document.getElementById("settings-remember-site-zoom")?.checked !== false,
+        show_home_button:
+          document.getElementById("settings-show-home-button")?.checked !== false,
+        ask_where_to_save_each_time:
+          document.getElementById("settings-ask-where-save")?.checked === true,
+        home_keyboard_shortcut:
+          document.getElementById("settings-home-keyboard-shortcut")?.checked !== false,
+        downloads_shelf_keyboard_shortcut:
+          document.getElementById("settings-downloads-shelf-shortcut")?.checked !== false,
+        history_keyboard_shortcut:
+          document.getElementById("settings-history-keyboard-shortcut")?.checked !== false,
+        site_permissions_keyboard_shortcut:
+          document.getElementById("settings-site-permissions-keyboard-shortcut")
+            ?.checked !== false,
+        shell_settings_keyboard_shortcut:
+          document.getElementById("settings-shell-settings-keyboard-shortcut")
+            ?.checked !== false,
+        download_failed_enter_retries:
+          document.getElementById("settings-download-failed-enter-retries")
+            ?.checked !== false,
+        active_download_keyboard_shortcut:
+          document.getElementById("settings-active-download-shortcut")?.checked !== false,
+        find_in_page_keyboard_shortcut:
+          document.getElementById("settings-find-in-page-shortcut")?.checked !== false,
+        omnibox_keyboard_shortcut:
+          document.getElementById("settings-omnibox-shortcut")?.checked !== false,
+        refresh_keyboard_shortcut:
+          document.getElementById("settings-refresh-shortcut")?.checked !== false,
+        close_tab_keyboard_shortcut:
+          document.getElementById("settings-close-tab-shortcut")?.checked !== false,
+        history_navigation_keyboard_shortcut:
+          document.getElementById("settings-history-navigation-shortcut")
+            ?.checked !== false,
+        zoom_keyboard_shortcut:
+          document.getElementById("settings-zoom-shortcut")?.checked !== false,
+        tab_shift_chord_keyboard_shortcut:
+          document.getElementById("settings-tab-shift-chord-shortcut")
+            ?.checked !== false,
+      },
+    });
+    renderShellChrome(shell);
+    const saveStatus = document.getElementById("shell-settings-save-status");
+    if (saveStatus) saveStatus.textContent = t("shell-settings-saved-status");
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellOpenHistoryUrl = (url) =>
+  runNavigate(() => invoke("navigate", { url }));
+
+window.__lertivaShellRemoveHistory = async (url) => {
+  try {
+    const shell = await invoke("shell_remove_browsing_history", { url });
+    renderShellChrome(shell);
+    await refreshHistoryPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellClearHistory = async () => {
+  try {
+    const shell = await invoke("shell_clear_browsing_history");
+    renderShellChrome(shell);
+    await refreshHistoryPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellSetSitePermission = async (origin, kind, decision) => {
+  if (!origin) {
+    showNavError(t("site-permissions-no-origin"));
+    return;
+  }
+  try {
+    const shell = await invoke("shell_set_site_permission", {
+      origin,
+      kind,
+      decision,
+    });
+    renderShellChrome(shell);
+    await refreshSitePermissionsPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
 
 window.__lertivaShellOpenBookmark = (index) =>
   runNavigate(() => invoke("shell_open_bookmark", { index }));
+
+window.__lertivaShellOpenBookmarkById = (id) =>
+  runNavigate(() => invoke("shell_open_bookmark_by_id", { id }));
+
+window.__lertivaShellRemoveBookmark = async (index) => {
+  try {
+    const shell = await invoke("shell_remove_bookmark", { index });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
+  const next = window.prompt(t("bookmark-rename-prompt"), currentTitle);
+  if (next == null) return;
+  try {
+    const shell = await invoke("shell_rename_bookmark", { index, title: next });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRemoveDownload = async (id) => {
+  try {
+    const shell = await invoke("shell_remove_download", { id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+document.getElementById("download-clear-completed")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_completed_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("download-clear-failed")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_failed_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("download-clear-pending")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_pending_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+window.__lertivaShellRetryDownload = async (id) => {
+  try {
+    const shell = await invoke("shell_retry_download", { id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+document.getElementById("download-clear-all")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_all_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+window.__lertivaShellOpenDownload = async (id) => {
+  try {
+    await invoke("shell_open_download", { id });
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellShowDownloadInFolder = async (id) => {
+  try {
+    await invoke("shell_show_download_in_folder", { id });
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellCopyDownloadPath = async (id) => {
+  try {
+    const path = await invoke("shell_copyable_download_path", { id });
+    if (!navigator.clipboard?.writeText) {
+      showNavError(t("download-copy-path-unavailable"));
+      return;
+    }
+    await navigator.clipboard.writeText(path);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_toggle_pin_tab", { tabId: null });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("download-active")?.addEventListener("click", async () => {
+  try {
+    const snap = await invoke("shell_snapshot");
+    const settings = snap?.settings ?? {};
+    let destinationPath = null;
+    if (settings.ask_where_to_save_each_time) {
+      const fallbackDir = settings.download_directory?.trim() || "/tmp";
+      const suggested = `${fallbackDir}/download.bin`;
+      const picked = window.prompt(t("download-save-path-prompt"), suggested);
+      if (picked == null || !picked.trim()) {
+        return;
+      }
+      destinationPath = picked.trim();
+    }
+    const shell = await invoke("shell_download_active_tab", {
+      filename: null,
+      destinationPath,
+    });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("tab-group-add")?.addEventListener("click", async () => {
+  const label = window.prompt(t("tab-group-prompt"), "Group");
+  if (label == null) return;
+  try {
+    const shell = await invoke("shell_create_tab_group", { label });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  const mod = ev.ctrlKey || ev.metaKey;
+  const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "t") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    invoke("shell_reopen_closed_tab")
+      .then((view) => {
+        applyNavigateView(view);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "p") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    invoke("shell_toggle_pin_tab", { tabId: null })
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "j") {
+    if (!chromeActiveDownloadKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    document.getElementById("download-active")?.click();
+    return;
+  }
+  if (mod && !shift && ev.key.toLowerCase() === "j") {
+    if (!chromeDownloadsShelfShortcutEnabled()) return;
+    ev.preventDefault();
+    focusDownloadShelf();
+    return;
+  }
+  if (mod && ev.key.toLowerCase() === "h") {
+    if (!chromeHistoryKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    openHistoryPanel();
+    refreshHistoryPanel();
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "e") {
+    if (!chromeSitePermissionsKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    openSitePermissionsPanel();
+    refreshSitePermissionsPanel();
+    return;
+  }
+  if (mod && !shift && ev.key === ",") {
+    if (!chromeShellSettingsKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    openShellSettingsPanel();
+    refreshSettingsPanel();
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "g") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    invoke("shell_ungroup_active_tab")
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+  }
+});
 
 document.getElementById("bookmark-add")?.addEventListener("click", async () => {
   try {
     await invoke("shell_add_bookmark");
     const shell = await invoke("shell_snapshot");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("bookmark-folder-add")?.addEventListener("click", async () => {
+  const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
+  if (label == null) return;
+  try {
+    const shell = await invoke("shell_create_bookmark_folder", {
+      title: label,
+      parentId: null,
+    });
     renderShellChrome(shell);
     clearNavError();
   } catch (err) {

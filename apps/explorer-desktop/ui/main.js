@@ -294,6 +294,7 @@ function installOsrInputHandlers() {
 
 async function applyNavigateView(view) {
   clearNavError();
+  void refreshShellDepthLine();
   if (view.shell) {
     renderShellChrome(view.shell);
   }
@@ -2536,12 +2537,36 @@ initShellChrome({
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
 });
 
+async function refreshShellDepthLine() {
+  const depthEl = document.getElementById("shell-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("shell_depth_host_status");
+    if (!depth.depth_ready) {
+      depthEl.textContent = depth.error || t("shell-depth-idle");
+    } else {
+      depthEl.textContent = t("shell-depth-line", {
+        bookmarks: depth.bookmark_items ?? 0,
+        zoom: depth.zoom_factor ?? 1,
+        find: depth.find_matches ?? 0,
+        group: depth.tab_group_label || "?",
+        downloads: depth.download_count ?? 0,
+        session: depth.session_tab_count ?? 0,
+      });
+    }
+  } catch (err) {
+    depthEl.textContent = t("shell-depth-idle");
+    console.warn("shell_depth_host_status", err);
+  }
+}
+
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);
   if (shell.active_location) {
     omnibox.value = shell.active_location;
   }
+  await refreshShellDepthLine();
 } catch (err) {
   console.warn("shell_snapshot", err);
 }

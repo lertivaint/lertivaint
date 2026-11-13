@@ -15,6 +15,9 @@ nav-error-renderer =
     Sayfa henüz işlenemedi. explorer-renderer başlatın veya önizleme için LERTIVAINT_SHELL_IFRAME_FALLBACK=1 kullanın.
 nav-error-texture =
     Renderer veya texture yolu başarısız ({ $detail }). docs/CEF_PRODUCTION.md yollarını kontrol edin veya iframe fallback kullanın.
+shell-depth-idle = Kabuk derinlik: yükleniyor…
+shell-depth-line =
+    Kabuk derinlik: bookmarks={ $bookmarks } · zoom={ $zoom } · find={ $find } · group={ $group } · downloads={ $downloads } · session={ $session }
 tab-example = Örnek
 integration-panel-label = Lertiva entegrasyon önizleme
 lertiva-presign-unconfigured =

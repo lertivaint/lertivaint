@@ -16,7 +16,7 @@ pub fn c2_shell_depth_competitor_gate() -> bool {
         && !shell.active_tab_group_stub().is_empty()
         && {
             shell.push_download_stub("sample.bin");
-            shell.download_shelf_stub().len() >= 1
+            !shell.download_shelf_stub().is_empty()
         }
         && shell.session_restore_snapshot().tab_count >= 1
         && shell.navigate_active("https://example.org/").is_ok()

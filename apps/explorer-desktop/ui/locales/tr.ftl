@@ -247,6 +247,12 @@ extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+cef-engine-panel-summary = CEF motor
+cef-engine-panel-warning =
+    Chromium Embedded Framework: binary keşfi, subprocess modeli ve OSR üretim yolu.
+cef-engine-depth-idle = CEF derinlik: yükleniyor…
+cef-engine-depth-line =
+    CEF derinlik: binary={ $present } · profiller={ $profiles } · aktif={ $profile } · paint={ $paint } · subprocess={ $subprocess }
 sandbox-panel-summary = Sandbox
 sandbox-panel-warning =
     Linux capability matrisi ve seccomp BPF; Windows/macOS stub aşaması.

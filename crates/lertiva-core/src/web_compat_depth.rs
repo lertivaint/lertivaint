@@ -93,7 +93,6 @@ pub fn web_compat_depth_host_status() -> WebCompatDepthHostStatus {
 pub fn c9_web_compat_depth_competitor_gate() -> bool {
     let (fixtures, categories, public_count) = fixture_category_stats().unwrap_or((0, 0, 0));
     fixtures >= D100_FIXTURE_MIN
-        && fixtures >= FIXTURE_MIN_COUNT
         && categories >= D100_CATEGORY_MIN
         && public_count >= 10
         && validate_fixtures()

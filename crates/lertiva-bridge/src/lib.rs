@@ -57,6 +57,7 @@ mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
 mod cef;
+mod cef_engine_depth;
 mod data_root;
 mod deploy_profile;
 mod github_branch_protection;
@@ -357,6 +358,11 @@ pub use branch_protection_link::{
 };
 pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
+pub use cef_engine_depth::{
+    c3_cef_depth_competitor_gate, cef_engine_depth_host_status, cef_osr_paint_path_stub,
+    cef_subprocess_model_stub, CefEngineDepthHostStatus, CefOsrPaintPathStub,
+    CefSubprocessModelStub, D100_CEF_SURFACES,
+};
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{
     deploy_renderer_profile_from_env, deploy_renderer_profile_status, DeployRendererProfileStatus,

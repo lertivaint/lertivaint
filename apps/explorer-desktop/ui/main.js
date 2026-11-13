@@ -2712,6 +2712,27 @@ async function initWebCompatV2Panel() {
 
 void initWebCompatV2Panel();
 
+async function initOsrGpuV2Panel() {
+  const depthEl = document.getElementById("osr-gpu-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("osr_depth_host_status");
+    depthEl.textContent = depth.depth_ready
+      ? t("osr-gpu-depth-line", {
+          budget: depth.frame_budget_ms ?? 33,
+          transport: depth.transport_paths ?? 0,
+          prod: depth.production_gate_ready ? "yes" : "no",
+          fallback: depth.cpu_fallback ? "yes" : "no",
+          gpu: depth.gpu_bind ? "yes" : "no",
+        })
+      : depth.error || t("osr-gpu-depth-idle");
+  } catch {
+    depthEl.textContent = t("osr-gpu-depth-idle");
+  }
+}
+
+void initOsrGpuV2Panel();
+
 async function initCefEngineV2Panel() {
   const depthEl = document.getElementById("cef-engine-depth-line");
   if (!depthEl || !window.__TAURI__?.core) return;

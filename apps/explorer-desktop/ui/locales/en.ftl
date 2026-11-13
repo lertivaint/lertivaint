@@ -247,6 +247,12 @@ extensions-status-ready = Sideload acknowledgment saved
 extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+osr-gpu-panel-summary = OSR → GPU
+osr-gpu-panel-warning =
+    Off-screen rendering chain: shared memory, dma-buf, WGPU bind, and CPU fallback.
+osr-gpu-depth-idle = OSR depth: loading…
+osr-gpu-depth-line =
+    OSR depth: budget={ $budget }ms · transport={ $transport } · prod_gate={ $prod } · cpu={ $fallback } · gpu={ $gpu }
 cef-engine-panel-summary = CEF engine
 cef-engine-panel-warning =
     Chromium Embedded Framework: binary detection, subprocess model, and OSR production path.

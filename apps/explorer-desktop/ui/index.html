@@ -249,6 +249,21 @@
             aria-live="polite"
           ></p>
         </details>
+        <details id="osr-gpu-panel" class="devtools-panel osr-gpu-panel">
+          <summary data-i18n="osr-gpu-panel-summary">OSR → GPU</summary>
+          <p class="devtools-warning" data-i18n="osr-gpu-panel-warning">
+            Off-screen rendering: shm, dma-buf, WGPU bind ve CPU fallback.
+          </p>
+          <p
+            id="osr-gpu-depth-line"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="osr-gpu-depth-idle"
+          >
+            OSR depth: …
+          </p>
+        </details>
         <details id="cef-engine-panel" class="devtools-panel cef-engine-panel">
           <summary data-i18n="cef-engine-panel-summary">CEF motor</summary>
           <p class="devtools-warning" data-i18n="cef-engine-panel-warning">

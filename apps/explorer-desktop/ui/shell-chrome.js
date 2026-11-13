@@ -698,6 +698,11 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
 }
 
+export function initChromeSidePanelA11y() {
+  syncChromeSidePanelA11y(null);
+  window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
+}
+
 function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -966,6 +971,8 @@ export function initChromeSidePanels({
   document.getElementById("history-search")?.addEventListener("input", () =>
     onHistoryRefresh?.(),
   );
+
+  initChromeSidePanelA11y();
 }
 
 export function openHistoryPanel() {

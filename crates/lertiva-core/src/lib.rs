@@ -8,6 +8,7 @@ pub mod osr_dmabuf;
 pub mod osr_e2e_metrics;
 pub mod osr_fd;
 pub mod osr_fd_memfd;
+pub mod osr_macos;
 pub mod osr_production;
 pub mod osr_shm;
 

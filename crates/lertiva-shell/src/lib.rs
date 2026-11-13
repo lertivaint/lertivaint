@@ -578,4 +578,14 @@ mod tests {
         std::env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = std::fs::remove_file(&path);
     }
+
+    #[test]
+    fn dbeta4_macos_beta_sites_minimum() {
+        let doc = include_str!("../../../docs/MACOS_BETA_SITES.md");
+        let urls = doc.lines().filter(|l| l.contains("https://")).count();
+        assert!(
+            urls >= 10,
+            "MACOS_BETA_SITES.md needs at least 10 HTTPS URLs for beta acceptance"
+        );
+    }
 }

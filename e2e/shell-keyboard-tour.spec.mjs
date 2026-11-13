@@ -227,6 +227,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "aria-labelledby",
     "history-panel-title",
   ); // P17 S106
+  await expect(page.locator("#history-panel")).toHaveAttribute(
+    "aria-describedby",
+    "history-panel-desc",
+  ); // P18 S109
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("sync_side_panel_a11y"); // P14 S97 unified a11y sync
@@ -239,6 +243,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S103
   await expect(page.locator("#history-panel")).not.toHaveAttribute("aria-modal"); // P16 S103
   await expect(page.locator("#history-panel")).not.toHaveAttribute("aria-labelledby"); // P17 S106
+  await expect(page.locator("#history-panel")).not.toHaveAttribute("aria-describedby"); // P18 S109
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S91
   await expect(page.locator("#history-panel-toggle")).toBeFocused(); // P11 S88 panel toggle focus restore

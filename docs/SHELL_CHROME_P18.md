@@ -1,0 +1,24 @@
+# Kabuk Chrome P18 (P17 merge sonrası)
+
+**Öncelik:** yan panel `aria-describedby` (kısa yardım metni).
+
+| Faz | Konu | Durum |
+|-----|------|--------|
+| **S109** | Açık panel `aria-describedby` + gizli açıklama (persist v39) | ✓ (bu dal) |
+
+**Önkoşul:** [SHELL_CHROME_P17_MERGE.md](SHELL_CHROME_P17_MERGE.md).
+
+## S109 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `syncChromeSidePanelDescribedBy` + `CHROME_SIDE_PANEL_DESC` | `shell-chrome.js` |
+| 2 | `#*-panel-desc` + i18n | `index.html`, `locales/*.ftl` |
+| 3 | Klavye turu (geçmiş) | `e2e/shell-keyboard-tour.spec.mjs` |
+| 4 | persist değişmez (v39) | `s109_chrome_p18_side_panel_describedby` |
+| 5 | `side_panel_describedby_stub` yasak | `verify-shell-chrome-p18-s109.mjs` |
+
+```bash
+cargo test -p lertiva-shell s109_
+node scripts/verify-shell-chrome-p18-s109.mjs
+```

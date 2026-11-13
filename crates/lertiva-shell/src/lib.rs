@@ -2597,6 +2597,20 @@ mod tests {
     }
 
     #[test]
+    fn s109_chrome_p18_side_panel_describedby() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelDescribedBy"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_DESC"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("history-panel-desc"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P18 S109"));
+        assert!(root.join("docs/SHELL_CHROME_P18.md").is_file());
+    }
+
+    #[test]
     fn s108_chrome_p17_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P17_MERGE.md").is_file());

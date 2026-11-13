@@ -154,10 +154,57 @@ body {
 }
 
 .omnibox-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.omnibox-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid #3a4050;
+  border-radius: 6px;
+  background: #1a1f2b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.omnibox-suggestions.hidden {
+  display: none;
+}
+
+.omnibox-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.omnibox-suggestion:hover,
+.omnibox-suggestion:focus {
+  background: #2a3140;
+}
+
+.omnibox-suggestion-title {
+  font-size: 0.9rem;
+}
+
+.omnibox-suggestion-url {
+  font-size: 0.75rem;
+  color: #9aa3b5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bookmark-bar {
@@ -169,6 +216,156 @@ body {
   border-bottom: 1px solid #2a2f3f;
 }
 
+.download-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid #2a2f3f;
+  font-size: 0.85rem;
+}
+
+.download-shelf:empty {
+  display: none;
+}
+
+.download-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #1a1f2b;
+}
+
+.download-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-dismiss {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.download-trigger {
+  position: relative;
+}
+
+.download-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 1rem;
+  padding: 0 3px;
+  font-size: 0.65rem;
+  line-height: 1rem;
+  text-align: center;
+  border-radius: 8px;
+  background: #5b8def;
+  color: #fff;
+}
+
+.download-badge.hidden {
+  display: none;
+}
+
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #2a2f3f;
+  background: #1a1f2b;
+}
+
+.find-bar.hidden {
+  display: none;
+}
+
+.find-input {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 20rem;
+  padding: 4px 8px;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #12151c;
+  color: inherit;
+}
+
+.find-status {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 5rem;
+}
+
+.find-bar-label {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+}
+
+.zoom-indicator {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 3rem;
+  text-align: center;
+  user-select: none;
+}
+
+.tab.pinned {
+  min-width: 2.25rem;
+  max-width: 2.75rem;
+  padding-inline: 6px;
+  justify-content: center;
+}
+
+.tab.pinned .tab-label {
+  font-weight: 600;
+}
+
+.tab.pinned .tab-close {
+  display: none;
+}
+
+.tab.grouped {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+.tab.group-blue {
+  border-left-color: #5b8def;
+}
+
+.tab.group-pink {
+  border-left-color: #e879a8;
+}
+
+.tab.group-green {
+  border-left-color: #4ade80;
+}
+
+.tab.group-orange {
+  border-left-color: #fb923c;
+}
+
+.tab.group-purple {
+  border-left-color: #a78bfa;
+}
+
+.bookmark-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 16rem;
+}
+
 .bookmark-chip {
   font-size: 0.8rem;
   padding: 4px 10px;
@@ -177,7 +374,8 @@ body {
   background: #252a38;
   color: var(--text);
   cursor: pointer;
-  max-width: 14rem;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,6 +383,23 @@ body {
 
 .bookmark-chip:hover {
   border-color: var(--accent);
+}
+
+.bookmark-chip-close {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 2px 5px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.bookmark-chip-close:hover {
+  color: var(--text);
+  background: #3b4258;
 }
 
 .extensions-policy-list {

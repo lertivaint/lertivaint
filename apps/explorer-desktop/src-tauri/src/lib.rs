@@ -54,6 +54,17 @@ struct ShellChromeView {
     /// UD2.2 — omnibox başlangıç / snapshot senkronu.
     active_location: String,
     bookmarks: Vec<lertiva_shell::BookmarkEntry>,
+    find: lertiva_shell::FindInPageStatus,
+    zoom_factor: f32,
+    tab_groups: lertiva_shell::TabGroupsStatus,
+    downloads: lertiva_shell::DownloadShelfStatus,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellFindView {
+    find: lertiva_shell::FindInPageStatus,
+    shell: ShellChromeView,
 }
 
 #[derive(Serialize)]
@@ -91,6 +102,116 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         can_go_forward: shell.active_can_go_forward(),
         active_location,
         bookmarks: shell.bookmark_entries().to_vec(),
+        find: shell.find_in_page_status(),
+        zoom_factor: shell.active_zoom_factor(),
+        tab_groups: shell.tab_groups_status(),
+        downloads: shell.download_shelf_status(),
+    }
+}
+
+fn unique_download_path(dir: &std::path::Path, filename: &str) -> std::path::PathBuf {
+    let base = dir.join(filename);
+    if !base.exists() {
+        return base;
+    }
+    let stem = std::path::Path::new(filename)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("download");
+    let ext = std::path::Path::new(filename)
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|e| format!(".{e}"))
+        .unwrap_or_default();
+    for n in 1..1000 {
+        let candidate = dir.join(format!("{stem}-{n}{ext}"));
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    dir.join(format!("{stem}-dup{ext}"))
+}
+
+fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
+    let response = ureq::get(url)
+        .call()
+        .map_err(|e| format!("download request failed: {e}"))?;
+    let status = response.status();
+    if !(200..300).contains(&status) {
+        return Err(format!("download http status {status}"));
+    }
+    let mut reader = response.into_reader();
+    let mut file = std::fs::File::create(dest).map_err(|e| format!("create download file: {e}"))?;
+    let mut total: u64 = 0;
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = std::io::Read::read(&mut reader, &mut buf).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        std::io::Write::write_all(&mut file, &buf[..n]).map_err(|e| e.to_string())?;
+        total += n as u64;
+    }
+    Ok(total)
+}
+
+fn push_renderer_zoom(
+    _shell: &ShellState,
+    host: &mut RendererHost,
+    tab_id: u32,
+    url: &str,
+    zoom: f32,
+) {
+    let _ = host.set_zoom_tab(tab_id, url, zoom);
+}
+
+fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Result<(), String> {
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Ok(());
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let zoom = tab.zoom_factor;
+    push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    let nav = host
+        .paint_tick_tab(tab_id, &url)
+        .map_err(|e| e.to_string())?;
+    let meta = TabRenderMeta::from_navigation(&nav);
+    shell
+        .set_active_render_meta(meta)
+        .map_err(|e| e.to_string())?;
+    let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+    Ok(())
+}
+
+fn shell_find_impl(
+    shell: &mut ShellState,
+    host: &mut RendererHost,
+    query: &str,
+    forward: bool,
+    match_case: bool,
+) -> Result<lertiva_shell::FindInPageStatus, String> {
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let tab_id = tab.id;
+    match &tab.kind {
+        TabKind::Web(url) => {
+            let url = url.to_string();
+            let result = host
+                .find_in_page_tab(tab_id, &url, query, forward, match_case)
+                .map_err(|e| e.to_string())?;
+            shell
+                .apply_active_find_from_renderer(&result)
+                .map_err(|e| e.to_string())?;
+            Ok(shell.find_in_page_status())
+        }
+        TabKind::Lertiva { .. } => shell
+            .find_in_page_active_local(query, forward, match_case)
+            .map_err(|e| e.to_string()),
     }
 }
 
@@ -183,13 +304,15 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let zoom = tab.zoom_factor;
+    push_renderer_zoom(shell, host, tab_id, &url, zoom);
     if policy == SyncRendererPolicy::PreferCachedRender
         && shell.active_render_meta_cached().is_some()
     {
         return;
     }
-    let tab_id = tab.id;
-    let url = url.to_string();
     if let Ok(nav) = host.navigate_tab(tab_id, &url) {
         let meta = TabRenderMeta::from_navigation(&nav);
         let _ = shell.set_active_render_meta(meta);
@@ -314,6 +437,227 @@ fn shell_open_bookmark(state: State<AppState>, index: usize) -> Result<NavigateV
     sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_remove_bookmark(state: State<AppState>, index: usize) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.remove_bookmark(index).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_rename_bookmark(
+    state: State<AppState>,
+    index: usize,
+    title: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .rename_bookmark(index, &title)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_session_restore_snapshot(
+    state: State<AppState>,
+) -> Result<lertiva_shell::SessionRestoreSnapshot, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.session_restore_snapshot())
+}
+
+/// S3 — sayfada bul (renderer IPC veya lertiva sekmesi yerel).
+#[tauri::command]
+fn shell_find_in_page(
+    state: State<AppState>,
+    query: String,
+    forward: bool,
+    match_case: Option<bool>,
+) -> Result<ShellFindView, String> {
+    let match_case = match_case.unwrap_or(false);
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    // Ensure renderer knows tab URL/title before find (subprocess + in-memory).
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
+    let find = shell_find_impl(&mut shell, &mut host, &query, forward, match_case)?;
+    Ok(ShellFindView {
+        find,
+        shell: shell_chrome(&shell),
+    })
+}
+
+#[tauri::command]
+fn shell_find_close(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.close_find_in_page();
+    Ok(shell_chrome(&shell))
+}
+
+/// S4 — zoom → renderer + paint tick.
+#[tauri::command]
+fn shell_set_zoom(state: State<AppState>, zoom_factor: f32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .set_active_zoom(zoom_factor)
+        .map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_zoom_adjust(state: State<AppState>, delta: f32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.adjust_active_zoom(delta).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_zoom_reset(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.reset_active_zoom().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_create_tab_group(
+    state: State<AppState>,
+    label: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.create_tab_group(&label).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_ungroup_active_tab(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.ungroup_active_tab().map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_toggle_tab_group_collapsed(
+    state: State<AppState>,
+    group_id: u32,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .toggle_tab_group_collapsed(group_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_rename_tab_group(
+    state: State<AppState>,
+    group_id: u32,
+    label: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .rename_tab_group(group_id, &label)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+/// S6 — aktif sekmeden indirme kuyruğa al + HTTP GET ile diske yaz.
+#[tauri::command]
+fn shell_download_active_tab(
+    state: State<AppState>,
+    filename: Option<String>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let item = shell
+        .queue_download_active_tab(filename.as_deref())
+        .map_err(|e| e.to_string())?;
+    let download_id = item.id;
+    let url = item.url.clone();
+    let name = item.filename.clone();
+    shell
+        .mark_download_in_progress(download_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+
+    let dir = lertiva_shell::download_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("download dir: {e}"))?;
+    let path = unique_download_path(&dir, &name);
+
+    match fetch_url_to_path(&url, &path) {
+        Ok(bytes) => {
+            shell
+                .mark_download_complete(download_id, path.display().to_string(), bytes)
+                .map_err(|e| e.to_string())?;
+        }
+        Err(message) => {
+            let _ = shell.mark_download_failed(download_id, &message);
+        }
+    }
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.remove_download(id).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+/// S7 — omnibox typedown (history + bookmarks).
+#[tauri::command]
+fn shell_toggle_pin_tab(
+    state: State<AppState>,
+    tab_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let id = tab_id.unwrap_or(shell.active_tab_id);
+    shell.toggle_pin_tab(id).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_reorder_tab(
+    state: State<AppState>,
+    tab_id: u32,
+    before_tab_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .reorder_tab(tab_id, before_tab_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_omnibox_suggestions(
+    state: State<AppState>,
+    query: String,
+    limit: Option<usize>,
+) -> Result<lertiva_shell::OmniboxSuggestions, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.omnibox_suggestions(&query, limit.unwrap_or(8)))
 }
 
 #[tauri::command]
@@ -3761,6 +4105,23 @@ pub fn run() {
             shell_snapshot,
             shell_add_bookmark,
             shell_open_bookmark,
+            shell_remove_bookmark,
+            shell_rename_bookmark,
+            shell_session_restore_snapshot,
+            shell_find_in_page,
+            shell_find_close,
+            shell_set_zoom,
+            shell_zoom_adjust,
+            shell_zoom_reset,
+            shell_create_tab_group,
+            shell_ungroup_active_tab,
+            shell_toggle_tab_group_collapsed,
+            shell_rename_tab_group,
+            shell_download_active_tab,
+            shell_remove_download,
+            shell_omnibox_suggestions,
+            shell_toggle_pin_tab,
+            shell_reorder_tab,
             ui_locale,
             updater_config,
             check_for_update,

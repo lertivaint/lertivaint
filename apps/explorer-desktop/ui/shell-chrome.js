@@ -3,6 +3,67 @@ import { t } from "./i18n.js";
 let tabsEl;
 let navErrorEl;
 
+export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
+  if (!input || !list) return;
+
+  const hide = () => {
+    list.classList.add("hidden");
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+  };
+
+  const render = (payload) => {
+    list.replaceChildren();
+    const items = payload?.items ?? [];
+    if (!items.length) {
+      hide();
+      return;
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const li = document.createElement("li");
+      li.className = `omnibox-suggestion omnibox-suggestion-${item.source}`;
+      li.setAttribute("role", "option");
+      li.dataset.url = item.url;
+      const title = document.createElement("span");
+      title.className = "omnibox-suggestion-title";
+      title.textContent = item.title || item.url;
+      const url = document.createElement("span");
+      url.className = "omnibox-suggestion-url";
+      url.textContent = item.url;
+      li.append(title, url);
+      li.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        onPick?.(item.url);
+        hide();
+      });
+      list.appendChild(li);
+    }
+    list.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  };
+
+  let debounce = 0;
+  const refresh = () => {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(async () => {
+      try {
+        const payload = await fetchSuggestions(input.value ?? "");
+        render(payload);
+      } catch {
+        hide();
+      }
+    }, 120);
+  };
+
+  input.addEventListener("input", refresh);
+  input.addEventListener("focus", refresh);
+  input.addEventListener("blur", () => window.setTimeout(hide, 150));
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") hide();
+  });
+}
+
 export function initShellChrome({
   tabs,
   navError,
@@ -11,6 +72,10 @@ export function initShellChrome({
   onRefresh,
   onBack,
   onForward,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
+  onReorderTab,
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
@@ -48,8 +113,128 @@ export function initShellChrome({
       const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
       const id = active?.dataset?.tabId;
       if (id) onClose(Number(id));
+    } else if (mod && ev.key.toLowerCase() === "f") {
+      ev.preventDefault();
+      window.__lertivaShellOpenFind?.();
+    } else if (mod && (ev.key === "=" || ev.key === "+")) {
+      ev.preventDefault();
+      onZoomIn?.();
+    } else if (mod && ev.key === "-") {
+      ev.preventDefault();
+      onZoomOut?.();
+    } else if (mod && ev.key === "0") {
+      ev.preventDefault();
+      onZoomReset?.();
     }
   });
+}
+
+export function initFindBar({ onFind, onClose }) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const prev = document.getElementById("find-prev");
+  const next = document.getElementById("find-next");
+  const closeBtn = document.getElementById("find-close");
+
+  window.__lertivaShellOpenFind = () => {
+    bar?.classList.remove("hidden");
+    input?.focus();
+    input?.select();
+  };
+
+  const runFind = (forward) => {
+    const q = input?.value ?? "";
+    onFind?.(q, forward);
+  };
+
+  input?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      runFind(!ev.shiftKey);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      onClose?.();
+    }
+  });
+  input?.addEventListener("input", () => runFind(true));
+  prev?.addEventListener("click", () => runFind(false));
+  next?.addEventListener("click", () => runFind(true));
+  closeBtn?.addEventListener("click", () => onClose?.());
+}
+
+function downloadStateLabel(state) {
+  switch (state) {
+    case "queued":
+      return "…";
+    case "in_progress":
+      return "↓";
+    case "complete":
+      return "✓";
+    case "failed":
+      return "!";
+    default:
+      return "?";
+  }
+}
+
+export function renderDownloadShelf(downloads) {
+  const shelf = document.getElementById("download-shelf");
+  const badge = document.getElementById("download-badge");
+  if (!shelf) return;
+  const items = downloads?.items ?? [];
+  if (badge) {
+    const active = items.filter(
+      (d) => d.state === "queued" || d.state === "in_progress",
+    ).length;
+    badge.textContent = active > 0 ? String(active) : "";
+    badge.classList.toggle("hidden", active === 0);
+  }
+  shelf.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.className = `download-row download-${item.state}`;
+    const label = document.createElement("span");
+    label.className = "download-filename";
+    label.textContent = `${downloadStateLabel(item.state)} ${item.filename}`;
+    label.title = item.path || item.url;
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "download-dismiss";
+    dismiss.textContent = "×";
+    dismiss.addEventListener("click", () =>
+      window.__lertivaShellRemoveDownload?.(item.id),
+    );
+    row.append(label, dismiss);
+    shelf.appendChild(row);
+  }
+}
+
+export function renderZoomIndicator(shell) {
+  const el = document.getElementById("zoom-indicator");
+  if (!el) return;
+  const factor = shell?.zoom_factor ?? 1;
+  el.textContent = t("zoom-percent", { percent: Math.round(factor * 100) });
+}
+
+export function renderFindBar(find) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const status = document.getElementById("find-status");
+  if (!bar) return;
+  if (find?.bar_open) {
+    bar.classList.remove("hidden");
+    if (input && document.activeElement !== input) {
+      input.value = find.query ?? "";
+    }
+  } else {
+    bar.classList.add("hidden");
+  }
+  if (status && find) {
+    status.textContent = t("find-status", {
+      count: find.match_count ?? 0,
+      active: find.active_match ?? 0,
+    });
+  }
 }
 
 export function updateHistoryButtons(shell) {
@@ -63,22 +248,48 @@ export function updateHistoryButtons(shell) {
   }
 }
 
+function buildBookmarkChip(bm, index) {
+  const wrap = document.createElement("div");
+  wrap.className = "bookmark-chip-wrap";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "bookmark-chip";
+  btn.title = bm.url;
+  btn.textContent = bm.title || bm.url;
+  btn.addEventListener("click", (ev) => {
+    if (ev.shiftKey) {
+      ev.preventDefault();
+      window.__lertivaShellRenameBookmark?.(index, bm.title || bm.url);
+      return;
+    }
+    window.__lertivaShellOpenBookmark?.(index);
+  });
+
+  const close = document.createElement("button");
+  close.type = "button";
+  close.className = "bookmark-chip-close";
+  close.setAttribute(
+    "aria-label",
+    t("bookmark-remove-label", { title: bm.title || bm.url }),
+  );
+  close.textContent = "×";
+  close.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    window.__lertivaShellRemoveBookmark?.(index);
+  });
+
+  wrap.append(btn, close);
+  return wrap;
+}
+
 export function renderBookmarkBar(shell) {
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
   bar.replaceChildren();
   const items = shell?.bookmarks ?? [];
   for (let i = 0; i < items.length; i += 1) {
-    const bm = items[i];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "bookmark-chip";
-    btn.title = bm.url;
-    btn.textContent = bm.title || bm.url;
-    btn.addEventListener("click", () => {
-      window.__lertivaShellOpenBookmark?.(i);
-    });
-    bar.appendChild(btn);
+    bar.appendChild(buildBookmarkChip(items[i], i));
   }
 }
 
@@ -87,21 +298,36 @@ export function renderShellChrome(shell) {
 
   updateHistoryButtons(shell);
   renderBookmarkBar(shell);
+  renderFindBar(shell?.find);
+  renderZoomIndicator(shell);
+  renderDownloadShelf(shell?.downloads);
 
   tabsEl.replaceChildren();
 
   for (const tab of shell.tabs) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `tab${tab.is_active ? " active" : ""}`;
+    const groupClass =
+      tab.group_id != null && tab.group_color
+        ? ` grouped group-${tab.group_color}`
+        : "";
+    btn.className = `tab${tab.is_active ? " active" : ""}${tab.pinned ? " pinned" : ""}${groupClass}`;
     btn.dataset.tabId = String(tab.id);
+    btn.draggable = true;
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
     btn.setAttribute("id", `tab-${tab.id}`);
 
     const label = document.createElement("span");
     label.className = "tab-label";
-    label.textContent = tab.title || tab.location;
+    if (tab.pinned) {
+      label.textContent = (tab.title || tab.location).slice(0, 1).toUpperCase();
+      label.title = tab.title || tab.location;
+    } else if (tab.group_label && tab.group_collapsed && tab.is_active) {
+      label.textContent = `${tab.group_label}: ${tab.title || tab.location}`;
+    } else {
+      label.textContent = tab.title || tab.location;
+    }
 
     const close = document.createElement("button");
     close.type = "button";
@@ -115,8 +341,38 @@ export function renderShellChrome(shell) {
 
     btn.append(label, close);
     btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
+    btn.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer?.setData("text/tab-id", String(tab.id));
+      ev.dataTransfer?.setData("text/plain", String(tab.id));
+    });
+    btn.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+    });
+    btn.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const raw =
+        ev.dataTransfer?.getData("text/tab-id") ||
+        ev.dataTransfer?.getData("text/plain");
+      const movedId = Number(raw);
+      if (Number.isFinite(movedId) && movedId !== tab.id) {
+        onReorderTab?.(movedId, tab.id);
+      }
+    });
     tabsEl.appendChild(btn);
   }
+
+  tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
+  tabsEl.addEventListener("drop", (ev) => {
+    if (ev.target !== tabsEl) return;
+    ev.preventDefault();
+    const raw =
+      ev.dataTransfer?.getData("text/tab-id") ||
+      ev.dataTransfer?.getData("text/plain");
+    const movedId = Number(raw);
+    if (Number.isFinite(movedId)) {
+      onReorderTab?.(movedId, null);
+    }
+  });
 }
 
 export function showNavError(message) {

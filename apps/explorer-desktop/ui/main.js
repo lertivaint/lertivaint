@@ -1,6 +1,8 @@
 import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
+  initOmniboxSuggestions,
+  initFindBar,
   renderShellChrome,
   showNavError,
   clearNavError,
@@ -2515,6 +2517,14 @@ async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }));
 }
 
+initOmniboxSuggestions({
+  input: omnibox,
+  list: document.getElementById("omnibox-suggestions"),
+  onPick: (url) => navigate(url),
+  fetchSuggestions: (query) =>
+    invoke("shell_omnibox_suggestions", { query, limit: 8 }),
+});
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   navigate(omnibox.value);
@@ -2534,10 +2544,138 @@ initShellChrome({
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
+  onZoomIn: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: 0.1 })),
+  onZoomOut: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: -0.1 })),
+  onZoomReset: () => runNavigate(() => invoke("shell_zoom_reset")),
+  onReorderTab: async (tabId, beforeTabId) => {
+    try {
+      const shell = await invoke("shell_reorder_tab", {
+        tabId,
+        beforeTabId,
+      });
+      renderShellChrome(shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
+});
+
+initFindBar({
+  onFind: async (query, forward) => {
+    try {
+      const res = await invoke("shell_find_in_page", { query, forward });
+      renderShellChrome(res.shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
+  onClose: async () => {
+    try {
+      const shell = await invoke("shell_find_close");
+      renderShellChrome(shell);
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
 });
 
 window.__lertivaShellOpenBookmark = (index) =>
   runNavigate(() => invoke("shell_open_bookmark", { index }));
+
+window.__lertivaShellRemoveBookmark = async (index) => {
+  try {
+    const shell = await invoke("shell_remove_bookmark", { index });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
+  const next = window.prompt(t("bookmark-rename-prompt"), currentTitle);
+  if (next == null) return;
+  try {
+    const shell = await invoke("shell_rename_bookmark", { index, title: next });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRemoveDownload = async (id) => {
+  try {
+    const shell = await invoke("shell_remove_download", { id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_toggle_pin_tab", { tabId: null });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("download-active")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_download_active_tab", { filename: null });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("tab-group-add")?.addEventListener("click", async () => {
+  const label = window.prompt(t("tab-group-prompt"), "Group");
+  if (label == null) return;
+  try {
+    const shell = await invoke("shell_create_tab_group", { label });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  const mod = ev.ctrlKey || ev.metaKey;
+  const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "p") {
+    ev.preventDefault();
+    invoke("shell_toggle_pin_tab", { tabId: null })
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+    return;
+  }
+  if (mod && ev.key.toLowerCase() === "j") {
+    ev.preventDefault();
+    document.getElementById("download-active")?.click();
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "g") {
+    ev.preventDefault();
+    invoke("shell_ungroup_active_tab")
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+  }
+});
 
 document.getElementById("bookmark-add")?.addEventListener("click", async () => {
   try {

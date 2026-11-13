@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S106** | Açık panel `aria-labelledby` → başlık id (persist v39) | ✓ (bu dal) |
+| **S106** | Açık panel `aria-labelledby` → başlık id (persist v39) | ✓ |
+| **S107** | Tur: üç panel labelledby geçişleri | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P16_MERGE.md](SHELL_CHROME_P16_MERGE.md).
 
@@ -21,4 +22,18 @@
 ```bash
 cargo test -p lertiva-shell s106_
 node scripts/verify-shell-chrome-p17-s106.mjs
+```
+
+## S107 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Başlangıç üç panel `aria-labelledby` yok | `shell-keyboard-tour.spec.mjs` |
+| 2 | Site izinleri + ayarlar açık labelledby | aynı dosya |
+| 3 | persist değişmez (v39) | `s107_chrome_p17_labelledby_tour` |
+| 4 | `labelledby_tour_stub` yasak | `verify-shell-chrome-p17-s107.mjs` |
+
+```bash
+cargo test -p lertiva-shell s107_
+node scripts/verify-shell-chrome-p17-s107.mjs
 ```

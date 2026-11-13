@@ -45,6 +45,22 @@ pub fn url_allowed(url: &str) -> bool {
     url.len() <= max_url_bytes()
 }
 
+pub const TENANT_HEADER: &str = "X-Lertiva-Tenant";
+
+pub fn tenant_required() -> bool {
+    env::var("LERTIVAINT_TENANT_REQUIRED")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// C6 — optional multi-tenant header when `LERTIVAINT_TENANT_REQUIRED=1`.
+pub fn tenant_authorized(tenant_header: Option<&str>) -> bool {
+    if !tenant_required() {
+        return true;
+    }
+    tenant_header.is_some_and(|t| !t.trim().is_empty())
+}
+
 pub fn safe_query_value(value: &str) -> bool {
     !value.is_empty()
         && value.len() <= DEFAULT_MAX_PARAM
@@ -88,7 +104,17 @@ mod tests {
         env::remove_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN");
     }
 
-    /// B6 — test kullanıcı auth (401 vs Bearer OK).
+    #[test]
+    fn c6_tenant_header_required_when_enabled() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        env::remove_var("LERTIVAINT_TENANT_REQUIRED");
+        assert!(tenant_authorized(None));
+        env::set_var("LERTIVAINT_TENANT_REQUIRED", "1");
+        assert!(!tenant_authorized(None));
+        assert!(tenant_authorized(Some("acme")));
+        env::remove_var("LERTIVAINT_TENANT_REQUIRED");
+    }
+
     #[test]
     fn b6_product_auth_test_user() {
         let _g = ENV_LOCK.lock().expect("env lock");

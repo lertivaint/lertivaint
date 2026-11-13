@@ -299,6 +299,19 @@ mod tests {
     }
 
     #[test]
+    fn c13_sync_competitor_gate() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let (imported, on_b) = simulate_two_profile_sync("c13-a", "c13-b").unwrap();
+        assert_eq!(imported, 2);
+        assert_eq!(on_b, 2);
+        assert!(auth_stub_documented());
+        clear_reading_list();
+    }
+
+    #[test]
     fn b13_two_profile_export_import() {
         let _guard = READING_LIST_TEST_LOCK
             .lock()

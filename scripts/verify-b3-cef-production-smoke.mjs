@@ -22,6 +22,12 @@ if (!matrix.includes("LERTIVAINT_CEF_PIN")) {
   console.error("verify-b3-cef-production-smoke: CEF_BINARY_MATRIX must document CEF pin");
   process.exit(1);
 }
+if (!matrix.includes("macOS arm64")) {
+  console.error(
+    "verify-b3-cef-production-smoke: CEF_BINARY_MATRIX must list macOS arm64 (Dβ2)"
+  );
+  process.exit(1);
+}
 
 const fixtures = JSON.parse(
   readFileSync("testdata/cef/production-smoke-urls.json", "utf8")

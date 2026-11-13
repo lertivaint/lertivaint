@@ -59,12 +59,48 @@ impl TabRenderMeta {
     }
 }
 
+/// C2 — Chrome-like per-tab back/forward stack (in-memory; not persisted in v1).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TabNavHistory {
+    pub entries: Vec<Url>,
+    pub index: usize,
+}
+
+impl TabNavHistory {
+    fn reset_with(url: Url) -> Self {
+        Self {
+            entries: vec![url],
+            index: 0,
+        }
+    }
+
+    fn commit(&mut self, url: Url) {
+        if self.entries.is_empty() {
+            self.entries.push(url);
+            self.index = 0;
+            return;
+        }
+        self.entries.truncate(self.index.saturating_add(1));
+        self.entries.push(url);
+        self.index = self.entries.len().saturating_sub(1);
+    }
+
+    fn can_go_back(&self) -> bool {
+        self.index > 0
+    }
+
+    fn can_go_forward(&self) -> bool {
+        self.index + 1 < self.entries.len()
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
+    pub(crate) nav_history: TabNavHistory,
 }
 
 impl Tab {
@@ -87,11 +123,13 @@ pub struct ShellState {
 impl Default for ShellState {
     fn default() -> Self {
         let url = parse_url("https://example.com/").expect("static url");
+        let nav_history = TabNavHistory::reset_with(url.clone());
         let tab = Tab {
             id: 1,
             kind: TabKind::Web(url),
             title: "Example".into(),
             render_meta: None,
+            nav_history,
         };
         Self {
             tabs: vec![tab],
@@ -125,11 +163,13 @@ impl ShellState {
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
+        let nav_history = TabNavHistory::reset_with(url.clone());
         self.tabs.push(Tab {
             id,
             kind: TabKind::Web(url),
             title,
             render_meta: None,
+            nav_history,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -147,6 +187,48 @@ impl ShellState {
             .iter_mut()
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
+        tab.title = url.host.clone();
+        if !matches!(&tab.kind, TabKind::Web(_)) {
+            tab.nav_history = TabNavHistory::reset_with(url.clone());
+        }
+        tab.nav_history.commit(url.clone());
+        tab.kind = TabKind::Web(url);
+        tab.render_meta = None;
+        Ok(())
+    }
+
+    /// C2 — navigate back on the active web tab.
+    pub fn go_back_active(&mut self) -> Result<(), ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        if !tab.nav_history.can_go_back() {
+            return Err(ShellError::HistoryBoundary);
+        }
+        tab.nav_history.index -= 1;
+        let url = tab.nav_history.entries[tab.nav_history.index].clone();
+        tab.title = url.host.clone();
+        tab.kind = TabKind::Web(url);
+        tab.render_meta = None;
+        Ok(())
+    }
+
+    /// C2 — navigate forward on the active web tab.
+    pub fn go_forward_active(&mut self) -> Result<(), ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        if !tab.nav_history.can_go_forward() {
+            return Err(ShellError::HistoryBoundary);
+        }
+        tab.nav_history.index += 1;
+        let url = tab.nav_history.entries[tab.nav_history.index].clone();
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
@@ -383,11 +465,16 @@ impl ShellPersistV1 {
             } else {
                 continue;
             };
+            let nav_history = match &kind {
+                TabKind::Web(u) => TabNavHistory::reset_with(u.clone()),
+                TabKind::Lertiva { .. } => TabNavHistory::default(),
+            };
             tabs.push(Tab {
                 id: p.id,
                 kind,
                 title: p.title,
                 render_meta: None,
+                nav_history,
             });
         }
         if tabs.is_empty() {
@@ -447,6 +534,8 @@ pub enum ShellError {
     InsecureNavigationBlocked,
     #[error("maximum tab count reached")]
     TabLimitReached,
+    #[error("history boundary")]
+    HistoryBoundary,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -517,6 +606,26 @@ mod tests {
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.
+    /// C2 — back/forward stack matches Chrome-like minimal session history.
+    #[test]
+    fn c2_shell_competitor_gate() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.go_back_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.com");
+        shell.go_forward_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.org");
+    }
+
     #[test]
     fn b2_navigation_smoke() {
         let mut shell = ShellState::new();
@@ -577,5 +686,15 @@ mod tests {
 
         std::env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn dbeta4_macos_beta_sites_minimum() {
+        let doc = include_str!("../../../docs/MACOS_BETA_SITES.md");
+        let urls = doc.lines().filter(|l| l.contains("https://")).count();
+        assert!(
+            urls >= 10,
+            "MACOS_BETA_SITES.md needs at least 10 HTTPS URLs for beta acceptance"
+        );
     }
 }

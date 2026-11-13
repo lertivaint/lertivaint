@@ -39,6 +39,9 @@ jobs:
         shell: bash
         run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings $EXTRA_CLIPPY
 
+      - name: Fuzz smoke (PF06)
+        run: bash scripts/run-fuzz-smoke.sh
+
       - name: Test (crates)
         shell: bash
         run: |

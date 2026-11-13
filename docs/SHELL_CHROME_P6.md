@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S52** | Playwright turu: Ctrl+J / Ctrl+H / Ctrl+Shift+J (persist v39) | ✓ (bu dal) |
+| **S52** | Playwright turu: Ctrl+J / Ctrl+H / Ctrl+Shift+J (persist v39) | ✓ |
+| **S53** | Tur: Ctrl+W / Ctrl+, (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P5_MERGE.md](SHELL_CHROME_P5_MERGE.md).
 
@@ -21,4 +22,19 @@
 ```bash
 cargo test -p lertiva-shell s52_
 node scripts/verify-shell-chrome-p6-s52.mjs
+```
+
+## S53 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur S53 işaretçisi | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Ctrl+W / Ctrl+, adımları | aynı spec |
+| 3 | persist değişmez (v39) | `s53_chrome_p6_keyboard_tour_close_settings` |
+| 4 | Yerel tur | `node scripts/run-shell-keyboard-tour.mjs` |
+| 5 | `keyboard_tour_s53_stub` yasak | `verify-shell-chrome-p6-s53.mjs` |
+
+```bash
+cargo test -p lertiva-shell s53_
+node scripts/verify-shell-chrome-p6-s53.mjs
 ```

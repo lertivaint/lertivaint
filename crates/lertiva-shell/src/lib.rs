@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s53_chrome_p6_keyboard_tour_close_settings() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P6 S53") || spec.contains("S52–S53"));
+        assert!(spec.contains("Control+w"));
+        assert!(spec.contains("shell-settings-panel"));
+    }
+
+    #[test]
     fn s51_chrome_p5_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P5_MERGE.md").is_file());

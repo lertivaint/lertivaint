@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S53 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -58,6 +58,8 @@ const MOCK_SHELL = {
     history_navigation_keyboard_shortcut: true,
     zoom_keyboard_shortcut: true,
     tab_shift_chord_keyboard_shortcut: true,
+    shell_settings_keyboard_shortcut: true,
+    close_tab_keyboard_shortcut: true,
   },
 };
 
@@ -181,6 +183,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_download_active_tab");
+
+  await page.keyboard.press("Control+w");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("close_tab");
+
+  await page.keyboard.press("Control+,");
+  await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/);
 
   await page.locator(".skip-link").focus();
   await expect(page.locator(".skip-link")).toBeFocused();

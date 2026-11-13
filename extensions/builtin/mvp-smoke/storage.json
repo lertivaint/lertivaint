@@ -2,10 +2,24 @@
   "storage_local": {
     "mvp_smoke_key": "mvp_smoke_value"
   },
+  "storage_sync": {
+    "sync_smoke_key": "sync_smoke_value"
+  },
   "runtime_on_load": "mvp-ready",
+  "runtime_message_echo": "mvp-runtime-host",
   "tabs_query_fixture": {
     "active": true,
     "url": "https://example.com/",
     "tab_id": 1
-  }
+  },
+  "content_script_fixture": {
+    "matches": ["https://example.com/*"],
+    "js": "content-smoke.js",
+    "ping_response": "content-script-ready"
+  },
+  "action_fixture": {
+    "default_title": "Lertivaint",
+    "badge_text": "1"
+  },
+  "options_page": "options.html"
 }

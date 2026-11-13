@@ -2587,7 +2587,13 @@ async function initExtensionsV2Panel() {
         id: host.extension_id || "?",
         runtime: host.runtime_on_load || "?",
         storage: `${host.storage_key}=${host.storage_value}`,
+        sync: `${host.storage_sync_key}=${host.storage_sync_value}`,
         tab: `${host.tabs_url} (active=${host.tabs_active})`,
+        action: `${host.action_title} badge=${host.action_badge}`,
+        options: host.options_page || "?",
+        message: host.runtime_message_echo || "?",
+        tabmsg: host.tabs_message_echo || "?",
+        content: host.content_script_response || "?",
       });
     }
   };

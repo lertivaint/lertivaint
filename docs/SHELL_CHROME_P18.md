@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S109** | Açık panel `aria-describedby` + gizli açıklama (persist v39) | ✓ |
-| **S110** | Tur: üç panel describedby geçişleri | ✓ (bu dal) |
+| **S110** | Tur: üç panel describedby geçişleri | ✓ |
+| **S111** | P18 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P17_MERGE.md](SHELL_CHROME_P17_MERGE.md).
 
@@ -36,4 +37,19 @@ node scripts/verify-shell-chrome-p18-s109.mjs
 ```bash
 cargo test -p lertiva-shell s110_
 node scripts/verify-shell-chrome-p18-s110.mjs
+```
+
+## S111 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P18_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p18-merge.mjs` |
+| 3 | Rust kapı testi | `s111_chrome_p18_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p18_merge_stub` yasak | `verify-shell-chrome-p18-s111.mjs` |
+
+```bash
+cargo test -p lertiva-shell s111_
+node scripts/verify-shell-chrome-p18-s111.mjs
 ```

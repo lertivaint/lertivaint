@@ -692,6 +692,12 @@ export function syncChromeSidePanelAriaHidden(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelA11y(openPanelId) {
+  syncChromeSidePanelToggleExpanded(openPanelId);
+  syncChromeSidePanelAriaHidden(openPanelId);
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
+}
+
 function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -701,13 +707,11 @@ function toggleSidePanel(id, open) {
       .querySelectorAll(".chrome-side-panel")
       .forEach((p) => p.classList.add("hidden"));
     el.classList.remove("hidden");
-    syncChromeSidePanelToggleExpanded(id);
-    syncChromeSidePanelAriaHidden(id);
+    syncChromeSidePanelA11y(id);
     focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
-    syncChromeSidePanelToggleExpanded(null);
-    syncChromeSidePanelAriaHidden(null);
+    syncChromeSidePanelA11y(null);
     focusChromeSidePanelToggle(id);
   }
 }

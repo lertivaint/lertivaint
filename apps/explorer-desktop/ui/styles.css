@@ -364,6 +364,7 @@ body {
   align-items: center;
   gap: 2px;
   max-width: 16rem;
+  position: relative;
 }
 
 .bookmark-chip {
@@ -395,6 +396,46 @@ body {
   background: transparent;
   color: var(--muted);
   cursor: pointer;
+}
+
+.bookmark-folder-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  min-width: 10rem;
+  margin-top: 2px;
+  padding: 4px;
+  background: var(--surface-elevated, #2a2a2e);
+  border: 1px solid var(--border-subtle, #444);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.bookmark-folder-menu.hidden {
+  display: none;
+}
+
+.bookmark-folder-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.bookmark-folder-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bookmark-folder-row:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 
 .bookmark-chip-close:hover {

@@ -1,5 +1,6 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod bookmarks;
 mod closed_tabs;
 mod downloads;
 mod find;
@@ -15,6 +16,9 @@ use lertiva_bridge::{
     NavigationResult,
 };
 
+pub use bookmarks::{
+    BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
+};
 pub use find::FindInPageStatus;
 pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
 pub use omnibox_history::{
@@ -182,21 +186,6 @@ impl Tab {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-pub struct BookmarkEntry {
-    pub url: String,
-    pub title: String,
-}
-
-/// S1 — yer imi çubuğu (yalnızca kalıcı `bookmarks`; stub yok).
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub struct BookmarkBarStatus {
-    pub bar_visible: bool,
-    pub item_count: usize,
-    pub items: Vec<BookmarkEntry>,
-}
-
 /// S2 — oturum özet (startup / IPC).
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -218,7 +207,7 @@ pub struct ShellState {
     pub tabs: Vec<Tab>,
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
-    pub bookmarks: Vec<BookmarkEntry>,
+    bookmarks: bookmarks::BookmarkStore,
     pub tab_groups: Vec<TabGroup>,
     pub downloads: Vec<DownloadItem>,
     omnibox_history: Vec<OmniboxHistoryEntry>,
@@ -247,7 +236,7 @@ impl Default for ShellState {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
-            bookmarks: Vec::new(),
+            bookmarks: bookmarks::BookmarkStore::default(),
             tab_groups: Vec::new(),
             downloads: Vec::new(),
             omnibox_history: Vec::new(),
@@ -274,55 +263,65 @@ impl ShellState {
         self.tabs.iter().find(|t| t.id == self.active_tab_id)
     }
 
-    pub fn bookmark_entries(&self) -> &[BookmarkEntry] {
-        &self.bookmarks
+    pub fn bookmark_entries(&self) -> Vec<BookmarkEntry> {
+        self.bookmarks.all_url_entries()
     }
 
     /// Chrome-like: bookmark active tab URL + title (dedupe by URL).
     pub fn add_bookmark_active_tab(&mut self) -> Result<BookmarkEntry, ShellError> {
+        self.add_bookmark_active_tab_in_folder(None)
+    }
+
+    pub fn add_bookmark_active_tab_in_folder(
+        &mut self,
+        parent_id: Option<u32>,
+    ) -> Result<BookmarkEntry, ShellError> {
         let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
         let url = match &tab.kind {
             TabKind::Web(u) => u.to_string(),
             TabKind::Lertiva { link, .. } => link.to_string(),
         };
-        if self.bookmarks.iter().any(|b| b.url == url) {
-            return Err(ShellError::BookmarkDuplicate);
-        }
         let title = if tab.title.trim().is_empty() {
             url.clone()
         } else {
             tab.title.clone()
         };
-        let entry = BookmarkEntry { url, title };
-        self.bookmarks.push(entry.clone());
-        Ok(entry)
+        self.bookmarks.add_url_active(parent_id, url, title)
+    }
+
+    pub fn create_bookmark_folder(
+        &mut self,
+        parent_id: Option<u32>,
+        title: &str,
+    ) -> Result<u32, ShellError> {
+        self.bookmarks.create_folder(parent_id, title)
+    }
+
+    pub fn bookmark_folder_children(
+        &self,
+        folder_id: u32,
+    ) -> Result<Vec<BookmarkFolderChild>, ShellError> {
+        self.bookmarks.folder_children(folder_id)
     }
 
     pub fn navigate_bookmark(&mut self, index: usize) -> Result<u32, ShellError> {
-        let url = self
-            .bookmarks
-            .get(index)
-            .ok_or(ShellError::BookmarkNotFound)?
-            .url
-            .clone();
+        let url = self.bookmarks.navigate_bar_index(index)?;
+        self.navigate_active(&url)?;
+        Ok(self.active_tab_id)
+    }
+
+    pub fn navigate_bookmark_by_id(&mut self, id: u32) -> Result<u32, ShellError> {
+        let url = self.bookmarks.navigate_node_id(id)?;
         self.navigate_active(&url)?;
         Ok(self.active_tab_id)
     }
 
     pub fn bookmark_bar_status(&self) -> BookmarkBarStatus {
-        BookmarkBarStatus {
-            bar_visible: true,
-            item_count: self.bookmarks.len(),
-            items: self.bookmarks.clone(),
-        }
+        self.bookmarks.bar_status()
     }
 
     pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
-        if index >= self.bookmarks.len() {
-            return Err(ShellError::BookmarkNotFound);
-        }
-        self.bookmarks.remove(index);
-        Ok(())
+        self.bookmarks.remove_bar_index(index)
     }
 
     pub fn rename_bookmark(
@@ -330,16 +329,7 @@ impl ShellState {
         index: usize,
         title: &str,
     ) -> Result<BookmarkEntry, ShellError> {
-        let trimmed = title.trim();
-        if trimmed.is_empty() {
-            return Err(ShellError::InvalidBookmarkTitle);
-        }
-        let entry = self
-            .bookmarks
-            .get_mut(index)
-            .ok_or(ShellError::BookmarkNotFound)?;
-        entry.title = trimmed.to_string();
-        Ok(entry.clone())
+        self.bookmarks.rename_bar_index(index, title)
     }
 
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
@@ -537,9 +527,9 @@ impl ShellState {
 
     pub fn omnibox_suggestions(&self, query: &str, limit: usize) -> OmniboxSuggestions {
         let bookmarks: Vec<(String, String)> = self
-            .bookmarks
-            .iter()
-            .map(|b| (b.url.clone(), b.title.clone()))
+            .bookmark_entries()
+            .into_iter()
+            .map(|b| (b.url, b.title))
             .collect();
         omnibox_history::build_suggestions(&self.omnibox_history, &bookmarks, query, limit)
     }
@@ -1058,7 +1048,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 7;
+const PERSIST_VERSION: u32 = 8;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1072,6 +1062,10 @@ struct ShellPersistFile {
     tabs: Vec<PersistedTabV2>,
     #[serde(default)]
     bookmarks: Vec<BookmarkEntry>,
+    #[serde(default)]
+    bookmark_nodes: Vec<BookmarkNode>,
+    #[serde(default)]
+    next_bookmark_id: u32,
     #[serde(default)]
     tab_groups: Vec<TabGroup>,
     #[serde(default)]
@@ -1142,7 +1136,9 @@ impl ShellPersistFile {
             active_tab_id: state.active_tab_id,
             next_id: state.next_id,
             tabs,
-            bookmarks: state.bookmarks.clone(),
+            bookmarks: Vec::new(),
+            bookmark_nodes: state.bookmarks.nodes.clone(),
+            next_bookmark_id: state.bookmarks.next_id,
             tab_groups: state.tab_groups.clone(),
             next_group_id: state.next_group_id,
             downloads: state.downloads.clone(),
@@ -1159,6 +1155,7 @@ impl ShellPersistFile {
             && self.version != 4
             && self.version != 5
             && self.version != 6
+            && self.version != 7
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1257,11 +1254,19 @@ impl ShellPersistFile {
         } else {
             Vec::new()
         };
+        let bookmarks = if self.version >= 8 {
+            bookmarks::BookmarkStore {
+                nodes: self.bookmark_nodes,
+                next_id: self.next_bookmark_id.max(1),
+            }
+        } else {
+            bookmarks::BookmarkStore::from_legacy(&self.bookmarks)
+        };
         ShellState {
             tabs,
             active_tab_id,
             integrations: hub,
-            bookmarks: self.bookmarks,
+            bookmarks,
             tab_groups,
             downloads,
             omnibox_history,
@@ -1348,6 +1353,10 @@ pub enum ShellError {
     BookmarkNotFound,
     #[error("bookmark title empty")]
     InvalidBookmarkTitle,
+    #[error("bookmark folder not found")]
+    BookmarkFolderNotFound,
+    #[error("bookmark is a folder")]
+    BookmarkIsFolder,
     #[error("tab group not found")]
     TabGroupNotFound,
     #[error("tab group label empty")]
@@ -1502,8 +1511,8 @@ mod tests {
             .contains("example.org"));
         let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
-        assert_eq!(restored.bookmarks.len(), 1);
-        assert_eq!(restored.bookmarks[0].title, "Org");
+        assert_eq!(restored.bookmark_entries().len(), 1);
+        assert_eq!(restored.bookmark_entries()[0].title, "Org");
     }
 
     #[test]
@@ -1515,8 +1524,8 @@ mod tests {
         let bar = shell.bookmark_bar_status();
         assert!(bar.bar_visible);
         assert_eq!(bar.item_count, 1);
-        assert_eq!(bar.items, shell.bookmarks);
-        assert!(!bar.items[0].url.contains("developer.mozilla.org"));
+        assert_eq!(bar.items[0].url.as_deref(), Some("https://example.org/"));
+        assert_eq!(bar.items[0].title, "Org");
     }
 
     #[test]
@@ -1526,16 +1535,16 @@ mod tests {
         shell.tabs[0].title = "A".into();
         shell.add_bookmark_active_tab().unwrap();
         shell.rename_bookmark(0, "Alpha").expect("rename");
-        assert_eq!(shell.bookmarks[0].title, "Alpha");
+        assert_eq!(shell.bookmark_entries()[0].title, "Alpha");
         assert_eq!(
             shell.rename_bookmark(0, "  "),
             Err(ShellError::InvalidBookmarkTitle)
         );
         shell.remove_bookmark(0).unwrap();
-        assert!(shell.bookmarks.is_empty());
+        assert!(shell.bookmark_entries().is_empty());
         let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
-        assert!(restored.bookmarks.is_empty());
+        assert!(restored.bookmark_entries().is_empty());
     }
 
     #[test]
@@ -1580,6 +1589,39 @@ mod tests {
         assert_eq!(restored.downloads[0].filename, "sample.txt");
         shell.remove_download(item.id).unwrap();
         assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s13_bookmark_folder_persist_v8() {
+        let mut shell = ShellState::new();
+        let folder = shell.create_bookmark_folder(None, "Reading").unwrap();
+        shell.navigate_active("https://news.example/").unwrap();
+        shell.tabs[0].title = "News".into();
+        shell
+            .add_bookmark_active_tab_in_folder(Some(folder))
+            .unwrap();
+        assert_eq!(
+            shell.add_bookmark_active_tab(),
+            Err(ShellError::BookmarkDuplicate)
+        );
+        shell.navigate_active("https://other.example/").unwrap();
+        shell.add_bookmark_active_tab().unwrap();
+        let bar = shell.bookmark_bar_status();
+        assert_eq!(bar.item_count, 2);
+        assert_eq!(bar.items[0].kind, "folder");
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.bookmark_nodes.len(), 3);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        let kids = restored.bookmark_folder_children(folder).unwrap();
+        assert_eq!(kids.len(), 1);
+        restored.navigate_bookmark_by_id(kids[0].id).unwrap();
+        assert!(restored
+            .active_tab()
+            .unwrap()
+            .display_location()
+            .contains("news.example"));
     }
 
     #[test]
@@ -1803,6 +1845,8 @@ mod tests {
             next_download_id: 1,
             omnibox_history: Vec::new(),
             closed_tabs: Vec::new(),
+            bookmark_nodes: Vec::new(),
+            next_bookmark_id: 1,
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

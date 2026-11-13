@@ -51,6 +51,7 @@ const forbidden = [
   "tab_drag_stub",
   "keyboard_tour_stub",
   "closed_tab_reopen_stub",
+  "bookmark_folder_stub",
 ];
 
 function walkRustFiles(dir) {

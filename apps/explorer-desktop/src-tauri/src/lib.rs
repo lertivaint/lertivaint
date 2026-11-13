@@ -53,7 +53,7 @@ struct ShellChromeView {
     can_go_forward: bool,
     /// UD2.2 — omnibox başlangıç / snapshot senkronu.
     active_location: String,
-    bookmarks: Vec<lertiva_shell::BookmarkEntry>,
+    bookmark_bar: Vec<lertiva_shell::BookmarkBarItem>,
     find: lertiva_shell::FindInPageStatus,
     zoom_factor: f32,
     tab_groups: lertiva_shell::TabGroupsStatus,
@@ -102,7 +102,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         can_go_back: shell.active_can_go_back(),
         can_go_forward: shell.active_can_go_forward(),
         active_location,
-        bookmarks: shell.bookmark_entries().to_vec(),
+        bookmark_bar: shell.bookmark_bar_status().items,
         find: shell.find_in_page_status(),
         zoom_factor: shell.active_zoom_factor(),
         tab_groups: shell.tab_groups_status(),
@@ -475,6 +475,43 @@ fn shell_rename_bookmark(
         .map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_create_bookmark_folder(
+    state: State<AppState>,
+    title: String,
+    parent_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .create_bookmark_folder(parent_id, &title)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_bookmark_folder_children(
+    state: State<AppState>,
+    folder_id: u32,
+) -> Result<Vec<lertiva_shell::BookmarkFolderChild>, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .bookmark_folder_children(folder_id)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn shell_open_bookmark_by_id(state: State<AppState>, id: u32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .navigate_bookmark_by_id(id)
+        .map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
 }
 
 #[tauri::command]
@@ -4077,9 +4114,9 @@ fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
 fn reading_list_export(state: State<'_, AppState>, profile_id: String) -> Result<String, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     let bookmarks: Vec<(String, String)> = shell
-        .bookmarks
-        .iter()
-        .map(|b| (b.url.clone(), b.title.clone()))
+        .bookmark_entries()
+        .into_iter()
+        .map(|b| (b.url, b.title))
         .collect();
     drop(shell);
     lertiva_sync::merge_shell_bookmarks_into_reading_list(&bookmarks);
@@ -4131,6 +4168,9 @@ pub fn run() {
             shell_open_bookmark,
             shell_remove_bookmark,
             shell_rename_bookmark,
+            shell_create_bookmark_folder,
+            shell_bookmark_folder_children,
+            shell_open_bookmark_by_id,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

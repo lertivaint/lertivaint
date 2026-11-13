@@ -2584,6 +2584,9 @@ initFindBar({
 window.__lertivaShellOpenBookmark = (index) =>
   runNavigate(() => invoke("shell_open_bookmark", { index }));
 
+window.__lertivaShellOpenBookmarkById = (id) =>
+  runNavigate(() => invoke("shell_open_bookmark_by_id", { id }));
+
 window.__lertivaShellRemoveBookmark = async (index) => {
   try {
     const shell = await invoke("shell_remove_bookmark", { index });
@@ -2691,6 +2694,21 @@ document.getElementById("bookmark-add")?.addEventListener("click", async () => {
   try {
     await invoke("shell_add_bookmark");
     const shell = await invoke("shell_snapshot");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.getElementById("bookmark-folder-add")?.addEventListener("click", async () => {
+  const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
+  if (label == null) return;
+  try {
+    const shell = await invoke("shell_create_bookmark_folder", {
+      title: label,
+      parentId: null,
+    });
     renderShellChrome(shell);
     clearNavError();
   } catch (err) {

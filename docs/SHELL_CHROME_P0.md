@@ -4,8 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S12** | Kapatılan sekmeyi geri aç (Ctrl+Shift+T, persist v7) | ✓ (bu dal) |
-| S13 | Yer imi klasörü (plan) | — |
+| **S12** | Kapatılan sekmeyi geri aç (Ctrl+Shift+T, persist v7) | ✓ |
+| **S13** | Yer imi klasörü (persist v8, çubuk menüsü) | ✓ (bu dal) |
 | S14 | Geçmiş / izinler UI (plan) | — |
 
 ## S12 kabul
@@ -20,5 +20,20 @@
 
 ```bash
 cargo test -p lertiva-shell s12_
+node scripts/verify-b2-shell-e2e.mjs
+```
+
+## S13 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `BookmarkNode` url/folder ağacı | `bookmarks.rs` |
+| 2 | persist v8 `bookmark_nodes` | `s13_bookmark_folder_persist_v8` |
+| 3 | Tauri folder + `shell_open_bookmark_by_id` | `explorer-desktop` |
+| 4 | Çubukta klasör menüsü | `shell-chrome.js` |
+| 5 | `bookmark_folder_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s13_
 node scripts/verify-b2-shell-e2e.mjs
 ```

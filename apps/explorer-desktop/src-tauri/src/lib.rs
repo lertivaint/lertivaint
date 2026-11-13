@@ -3639,6 +3639,11 @@ fn devtools_health_check() -> lertiva_core::devtools::DevToolsHealth {
 }
 
 #[tauri::command]
+fn devtools_depth_host_status() -> lertiva_core::devtools::DevToolsDepthHostStatus {
+    lertiva_core::devtools::devtools_depth_host_status()
+}
+
+#[tauri::command]
 fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
     lertiva_mobile::evaluate_mobile_production_gate()
 }
@@ -3746,6 +3751,7 @@ pub fn run() {
             devtools_status,
             set_devtools_user_enabled,
             devtools_health_check,
+            devtools_depth_host_status,
             mobile_production_gate,
             mobile_parity_table,
             mobile_navigate_stub,

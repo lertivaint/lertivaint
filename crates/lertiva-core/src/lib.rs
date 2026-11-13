@@ -16,6 +16,7 @@ pub mod osr_windows;
 pub mod competitor_parity;
 pub mod core_production;
 pub mod devtools;
+pub use devtools::c11_devtools_depth_competitor_gate;
 pub mod macos_seatbelt;
 pub mod perf_budget;
 pub mod process_model;

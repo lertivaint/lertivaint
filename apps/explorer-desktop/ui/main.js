@@ -2797,6 +2797,7 @@ async function initDevToolsSettings() {
   const portInput = document.getElementById("devtools-port");
   const portRow = document.getElementById("devtools-port-row");
   const bindLine = document.getElementById("devtools-bind-line");
+  const depthEl = document.getElementById("devtools-depth-line");
   if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
 
   const syncOptInUi = (acknowledged) => {
@@ -2841,11 +2842,28 @@ async function initDevToolsSettings() {
     }
     if (!s.enabled) {
       statusEl.textContent = t("devtools-status-off");
-      return;
+    } else {
+      statusEl.textContent = s.inspector_url
+        ? t("devtools-status-on", { url: s.inspector_url })
+        : t("devtools-status-blocked");
     }
-    statusEl.textContent = s.inspector_url
-      ? t("devtools-status-on", { url: s.inspector_url })
-      : t("devtools-status-blocked");
+    if (depthEl) {
+      try {
+        const depth = await invoke("devtools_depth_host_status");
+        depthEl.textContent = depth.depth_ready
+          ? t("devtools-depth-line", {
+              domains: depth.cdp_domains ?? 0,
+              targets: depth.target_count ?? 0,
+              protocol: depth.protocol_version || "?",
+              network: depth.network_profile || "?",
+              console: depth.console_events ?? 0,
+              cmd: depth.command_ok ? "ok" : "no",
+            })
+          : depth.error || t("devtools-depth-idle");
+      } catch {
+        depthEl.textContent = t("devtools-depth-idle");
+      }
+    }
   };
 
   applyBtn.addEventListener("click", async () => {

@@ -5,11 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 use crate::ENTERPRISE_API_V1;
 
-pub const MVP_API_IDS: &[&str] = &[
-    "runtime",
-    "storage.local",
-    "tabs.query",
-];
+pub const MVP_API_IDS: &[&str] = &["runtime", "storage.local", "tabs.query"];
 
 /// C10 ölçek D — genişletilmiş MV3 yüzey (sideload / kurumsal).
 pub const D100_API_IDS: &[&str] = &[

@@ -79,7 +79,9 @@ pub fn cdp_dispatch_stub(method: &str) -> Result<String, &'static str> {
         "Page.enable" | "Runtime.enable" | "Network.enable" | "DOM.enable" | "Debugger.enable" => {
             Ok(format!(r#"{{"id":1,"result":{{}},"method":"{m}"}}"#))
         }
-        "Runtime.evaluate" => Ok(r#"{"id":2,"result":{"result":{"type":"string","value":"ok"}}}"#.into()),
+        "Runtime.evaluate" => {
+            Ok(r#"{"id":2,"result":{"result":{"type":"string","value":"ok"}}}"#.into())
+        }
         "Network.setEmulatedNetworkConditions" => Ok(r#"{"id":3,"result":{}}"#.into()),
         _ => Err("unknown_method"),
     }
@@ -90,10 +92,7 @@ pub fn network_throttle_profile_stub() -> &'static str {
 }
 
 pub fn console_capture_stub() -> Vec<String> {
-    vec![
-        "console: log example".into(),
-        "console: warn stub".into(),
-    ]
+    vec!["console: log example".into(), "console: warn stub".into()]
 }
 
 pub fn devtools_depth_host_status() -> DevToolsDepthHostStatus {
@@ -101,9 +100,10 @@ pub fn devtools_depth_host_status() -> DevToolsDepthHostStatus {
     let version = cdp_version_fixture();
     let targets = cdp_list_targets_stub();
     let console_events = console_capture_stub().len();
-    let command_ok = cdp_dispatch_stub("Page.enable").is_ok()
-        && cdp_dispatch_stub("Network.enable").is_ok();
-    let localhost_bind = bind_allowed(&status.bind_host) && crate::devtools::is_loopback_host(&status.bind_host);
+    let command_ok =
+        cdp_dispatch_stub("Page.enable").is_ok() && cdp_dispatch_stub("Network.enable").is_ok();
+    let localhost_bind =
+        bind_allowed(&status.bind_host) && crate::devtools::is_loopback_host(&status.bind_host);
     let depth_ready = D100_CDP_SURFACES.len() >= 6
         && version.protocol_version == CDP_PROTOCOL_VERSION
         && !targets.is_empty()

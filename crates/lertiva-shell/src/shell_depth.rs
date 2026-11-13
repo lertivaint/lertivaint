@@ -19,8 +19,6 @@ pub fn c2_shell_depth_competitor_gate() -> bool {
             shell.download_shelf_stub().len() >= 1
         }
         && shell.session_restore_snapshot().tab_count >= 1
-        && shell
-            .navigate_active("https://example.org/")
-            .is_ok()
-            && shell.go_back_active().is_ok()
+        && shell.navigate_active("https://example.org/").is_ok()
+        && shell.go_back_active().is_ok()
 }

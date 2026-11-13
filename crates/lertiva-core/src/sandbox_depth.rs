@@ -3,9 +3,9 @@
 use serde::Serialize;
 
 use crate::sandbox::{
-    linux_seccomp_profile_label, platform_sandbox_phase,
-    platform_stub_gate_v2_ready, sandbox_enforcement_enabled, PlatformSandboxPhase,
-    SitePerProcessStatus, BPF_RENDERER_MINIMAL_SYSCALLS, LINUX_CAPABILITY_MATRIX,
+    linux_seccomp_profile_label, platform_sandbox_phase, platform_stub_gate_v2_ready,
+    sandbox_enforcement_enabled, PlatformSandboxPhase, SitePerProcessStatus,
+    BPF_RENDERER_MINIMAL_SYSCALLS, LINUX_CAPABILITY_MATRIX,
 };
 
 fn platform_phase_label() -> &'static str {

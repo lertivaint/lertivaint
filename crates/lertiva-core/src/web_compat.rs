@@ -8,8 +8,8 @@ use serde::Serialize;
 
 pub use web_compat_depth::{
     c9_web_compat_depth_competitor_gate, feature_detection_stubs, fixture_category_stats,
-    web_compat_depth_host_status, D100_CATEGORY_MIN, D100_FIXTURE_MIN, D100_WEB_SURFACES,
-    WebCompatDepthHostStatus, WebFeatureStub,
+    web_compat_depth_host_status, WebCompatDepthHostStatus, WebFeatureStub, D100_CATEGORY_MIN,
+    D100_FIXTURE_MIN, D100_WEB_SURFACES,
 };
 
 /// Program E9 floor; B9 product target (see `verify-b9-web-compat-product.mjs`).

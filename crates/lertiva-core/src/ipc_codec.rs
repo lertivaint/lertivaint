@@ -12,7 +12,7 @@ pub fn encode_json(envelope: &IpcEnvelope) -> Result<Vec<u8>, BrowserError> {
 }
 
 pub fn decode_json(bytes: &[u8]) -> Result<IpcEnvelope, BrowserError> {
-  decode_json_bounded(bytes)
+    decode_json_bounded(bytes)
 }
 
 /// Decode with üretim boyut ve boş çerçeve kontrolleri (C1 D100).

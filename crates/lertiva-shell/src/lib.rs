@@ -2597,6 +2597,21 @@ mod tests {
     }
 
     #[test]
+    fn s72_chrome_p8_settings_downloads_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-downloads-group"));
+        let group_start = html.find("shell-settings-downloads-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        for needle in ["settings-download-dir", "settings-download-failed-enter-retries"] {
+            let pos = html.find(needle).expect(needle);
+            assert!(pos > group_start && pos < group_end);
+        }
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S72"));
+    }
+
+    #[test]
     fn s71_chrome_p8_home_shortcut_in_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

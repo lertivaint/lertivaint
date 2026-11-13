@@ -229,6 +229,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(
     page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),
   ).toBeVisible(); // P8 S71 home shortcut in group
+  await expect(page.locator("#shell-settings-downloads-group")).toBeVisible(); // P8 S72 downloads group
+  await expect(
+    page.locator("#shell-settings-downloads-group #settings-download-failed-enter-retries"),
+  ).toBeVisible();
 
   await page.keyboard.press("Control+Shift+t");
   await expect

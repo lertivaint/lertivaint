@@ -359,10 +359,6 @@
             </option>
           </select>
         </label>
-        <label class="shell-settings-field shell-settings-check">
-          <input id="settings-ask-where-save" type="checkbox" />
-          <span data-i18n="shell-settings-ask-where-save">Ask where to save each file before downloading</span>
-        </label>
         <fieldset id="shell-settings-shortcuts-group" class="shell-settings-shortcuts-group">
           <legend data-i18n="shell-settings-shortcuts-heading">Keyboard shortcuts</legend>
         <label class="shell-settings-field shell-settings-check">
@@ -438,24 +434,31 @@
           >
         </label>
         </fieldset>
-        <label class="shell-settings-field shell-settings-check">
-          <input id="settings-download-failed-enter-retries" type="checkbox" checked />
-          <span data-i18n="shell-settings-download-failed-enter-retries"
-            >Enter on a failed download row retries</span
-          >
-        </label>
-        <label class="shell-settings-field">
-          <span data-i18n="shell-settings-download-dir">Download directory</span>
-          <input
-            id="settings-download-dir"
-            type="text"
-            class="shell-settings-input"
-            data-i18n="shell-settings-download-dir-placeholder"
-            data-i18n-attr="placeholder"
-            placeholder="Default platform folder"
-            autocomplete="off"
-          />
-        </label>
+        <fieldset id="shell-settings-downloads-group" class="shell-settings-downloads-group">
+          <legend data-i18n="shell-settings-downloads-heading">Downloads</legend>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-ask-where-save" type="checkbox" />
+            <span data-i18n="shell-settings-ask-where-save">Ask where to save each file before downloading</span>
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-download-dir">Download directory</span>
+            <input
+              id="settings-download-dir"
+              type="text"
+              class="shell-settings-input"
+              data-i18n="shell-settings-download-dir-placeholder"
+              data-i18n-attr="placeholder"
+              placeholder="Default platform folder"
+              autocomplete="off"
+            />
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-download-failed-enter-retries" type="checkbox" checked />
+            <span data-i18n="shell-settings-download-failed-enter-retries"
+              >Enter on a failed download row retries</span
+            >
+          </label>
+        </fieldset>
         <button type="button" id="shell-settings-save" class="chrome-action shell-settings-save" data-i18n="shell-settings-save">
           Save
         </button>

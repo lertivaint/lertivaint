@@ -10,7 +10,8 @@
 | **S31** | İndirme yolunu kopyala (persist v22) | ✓ |
 | **S32** | Ctrl+H geçmiş kısayolu ayarı (persist v23) | ✓ |
 | **S33** | Tamamlanan indirmeleri raftan temizle (persist v24) | ✓ |
-| **S34** | Başarısız indirmeleri raftan temizle (persist v25) | ✓ (bu dal) |
+| **S34** | Başarısız indirmeleri raftan temizle (persist v25) | ✓ |
+| **S35** | Ctrl+Shift+E site izinleri kısayolu (persist v26) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md).
 
@@ -117,4 +118,19 @@ node scripts/verify-shell-chrome-p3-s33.mjs
 ```bash
 cargo test -p lertiva-shell s34_
 node scripts/verify-shell-chrome-p3-s34.mjs
+```
+
+## S35 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `site_permissions_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+Shift+E + ayar | `main.js`, `shell-chrome.js` |
+| 3 | persist v26 | `s35_site_permissions_keyboard_shortcut_persist_v26` |
+| 4 | Ayarlar paneli | `settings-site-permissions-keyboard-shortcut` |
+| 5 | `site_permissions_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p3-s35.mjs` |
+
+```bash
+cargo test -p lertiva-shell s35_
+node scripts/verify-shell-chrome-p3-s35.mjs
 ```

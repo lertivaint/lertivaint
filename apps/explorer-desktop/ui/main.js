@@ -14,6 +14,8 @@ import {
   focusDownloadShelf,
   chromeDownloadsShelfShortcutEnabled,
   chromeHistoryKeyboardShortcutEnabled,
+  chromeSitePermissionsKeyboardShortcutEnabled,
+  openSitePermissionsPanel,
 } from "./shell-chrome.js";
 
 await initI18n();
@@ -2659,6 +2661,9 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-downloads-shelf-shortcut")?.checked !== false,
         history_keyboard_shortcut:
           document.getElementById("settings-history-keyboard-shortcut")?.checked !== false,
+        site_permissions_keyboard_shortcut:
+          document.getElementById("settings-site-permissions-keyboard-shortcut")
+            ?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2888,6 +2893,13 @@ document.addEventListener("keydown", (ev) => {
     ev.preventDefault();
     openHistoryPanel();
     refreshHistoryPanel();
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "e") {
+    if (!chromeSitePermissionsKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    openSitePermissionsPanel();
+    refreshSitePermissionsPanel();
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "g") {

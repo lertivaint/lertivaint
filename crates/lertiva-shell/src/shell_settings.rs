@@ -50,6 +50,13 @@ pub struct ShellSettings {
     /// Ctrl+H ile tarama geçmişi panelini aç (S32).
     #[serde(default = "default_history_keyboard_shortcut")]
     pub history_keyboard_shortcut: bool,
+    /// Ctrl+Shift+E ile site izinleri panelini aç (S35).
+    #[serde(default = "default_site_permissions_keyboard_shortcut")]
+    pub site_permissions_keyboard_shortcut: bool,
+}
+
+fn default_site_permissions_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_history_keyboard_shortcut() -> bool {
@@ -87,6 +94,7 @@ impl Default for ShellSettings {
             home_keyboard_shortcut: true,
             downloads_shelf_keyboard_shortcut: true,
             history_keyboard_shortcut: true,
+            site_permissions_keyboard_shortcut: true,
         }
     }
 }

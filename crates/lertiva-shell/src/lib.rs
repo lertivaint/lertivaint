@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s64_chrome_p7_keyboard_tour_omnibox() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S64"));
+        assert!(spec.contains("Control+l"));
+        assert!(spec.contains("omnibox_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s63_chrome_p7_keyboard_tour_shell_settings() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

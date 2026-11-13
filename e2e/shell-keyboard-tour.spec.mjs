@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S63 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S64 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -153,7 +153,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#tabs .tab.active")).toBeVisible();
 
   await page.keyboard.press("Control+l");
-  await expect(page.locator("#omnibox")).toBeFocused();
+  await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour
 
   await page.keyboard.press("Control+f");
   await expect(page.locator("#find-bar")).toBeVisible();
@@ -518,5 +518,30 @@ test.describe("P7 S63 shortcut setting gates", () => {
     await page.goto("/");
     await page.keyboard.press("Control+,");
     await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/);
+  });
+});
+
+test.describe("P7 S64 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledOmnibox = structuredClone(MOCK_SHELL);
+    shellDisabledOmnibox.settings.omnibox_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledOmnibox);
+  });
+
+  test("P7 S64 omnibox_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.locator("body").click();
+    await page.keyboard.press("Control+l");
+    await expect(page.locator("#omnibox")).not.toBeFocused();
   });
 });

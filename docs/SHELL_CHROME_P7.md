@@ -11,7 +11,8 @@
 | **S60** | Tur: Ctrl+H geçmiş + kapı (persist v39) | ✓ |
 | **S61** | Tur: Ctrl+J indirme rafı + kapı (persist v39) | ✓ |
 | **S62** | Tur: Ctrl+Shift+J sayfa indir + kapı (persist v39) | ✓ |
-| **S63** | Tur: Ctrl+, ayarlar + kapı (persist v39) | ✓ (bu dal) |
+| **S63** | Tur: Ctrl+, ayarlar + kapı (persist v39) | ✓ |
+| **S64** | Tur: Ctrl+L omnibox + kapı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md).
 
@@ -131,4 +132,18 @@ node scripts/verify-shell-chrome-p7-s62.mjs
 ```bash
 cargo test -p lertiva-shell s63_
 node scripts/verify-shell-chrome-p7-s63.mjs
+```
+
+## S64 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur Ctrl+L odak | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Kapalı ayar → omnibox odaklanmaz | `P7 S64 shortcut setting gates` |
+| 3 | persist değişmez (v39) | `s64_chrome_p7_keyboard_tour_omnibox` |
+| 4 | `keyboard_tour_p7_s64_stub` yasak | `verify-shell-chrome-p7-s64.mjs` |
+
+```bash
+cargo test -p lertiva-shell s64_
+node scripts/verify-shell-chrome-p7-s64.mjs
 ```

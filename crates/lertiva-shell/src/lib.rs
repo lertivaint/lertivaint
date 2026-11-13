@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s82_chrome_p10_settings_escape_dismiss() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("shell-settings-panel"));
+        assert!(chrome.contains("toggleSidePanel(\"shell-settings-panel\", false)"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S82"));
+        assert!(root.join("docs/SHELL_CHROME_P10.md").is_file());
+    }
+
+    #[test]
     fn s81_chrome_p9_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P9_MERGE.md").is_file());

@@ -860,6 +860,14 @@ export function initChromeSidePanels({
   onPermissionsRefresh,
   onSettingsRefresh,
 }) {
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || ev.defaultPrevented) return;
+    const panel = document.getElementById("shell-settings-panel");
+    if (!panel || panel.classList.contains("hidden")) return;
+    ev.preventDefault();
+    toggleSidePanel("shell-settings-panel", false);
+  });
+
   document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
     toggleSidePanel("history-panel", true);
     await onHistoryRefresh?.();

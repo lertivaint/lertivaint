@@ -2597,6 +2597,20 @@ mod tests {
     }
 
     #[test]
+    fn s94_chrome_p13_side_panel_aria_hidden() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelAriaHidden"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("history-panel"));
+        assert!(html.contains("aria-hidden=\"true\""));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P13 S94"));
+        assert!(root.join("docs/SHELL_CHROME_P13.md").is_file());
+    }
+
+    #[test]
     fn s93_chrome_p12_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P12_MERGE.md").is_file());

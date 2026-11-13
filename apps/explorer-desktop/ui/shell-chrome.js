@@ -683,6 +683,15 @@ export function syncChromeSidePanelToggleExpanded(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelAriaHidden(openPanelId) {
+  for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
+    const panel = document.getElementById(panelId);
+    if (!panel) continue;
+    const visible = openPanelId != null && panelId === openPanelId;
+    panel.setAttribute("aria-hidden", visible ? "false" : "true");
+  }
+}
+
 function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -693,10 +702,12 @@ function toggleSidePanel(id, open) {
       .forEach((p) => p.classList.add("hidden"));
     el.classList.remove("hidden");
     syncChromeSidePanelToggleExpanded(id);
+    syncChromeSidePanelAriaHidden(id);
     focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
     syncChromeSidePanelToggleExpanded(null);
+    syncChromeSidePanelAriaHidden(null);
     focusChromeSidePanelToggle(id);
   }
 }

@@ -803,6 +803,34 @@ export function dismissOpenChromeSidePanel() {
   return true;
 }
 
+function chromeSidePanelFocusables(panel) {
+  if (!panel) return [];
+  const selector =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return Array.from(panel.querySelectorAll(selector)).filter(
+    (el) => !el.classList.contains("hidden") && el.getClientRects().length > 0,
+  );
+}
+
+export function handleChromeSidePanelTabTrap(ev) {
+  if (ev.key !== "Tab" || ev.defaultPrevented) return;
+  const open = document.querySelector(".chrome-side-panel:not(.hidden)");
+  if (!open || !open.contains(ev.target)) return;
+  const stops = chromeSidePanelFocusables(open);
+  if (stops.length === 0) return;
+  const first = stops[0];
+  const last = stops[stops.length - 1];
+  if (ev.shiftKey && ev.target === first) {
+    ev.preventDefault();
+    last.focus({ preventScroll: true });
+    window.__keyboardTourInvokeLog?.push("side_panel_tab_trap");
+  } else if (!ev.shiftKey && ev.target === last) {
+    ev.preventDefault();
+    first.focus({ preventScroll: true });
+    window.__keyboardTourInvokeLog?.push("side_panel_tab_trap");
+  }
+}
+
 export async function refreshHistoryPanel() {
   const list = document.getElementById("history-list");
   const search = document.getElementById("history-search");
@@ -998,6 +1026,8 @@ export function initChromeSidePanels({
     if (!dismissOpenChromeSidePanel()) return;
     ev.preventDefault();
   });
+
+  document.addEventListener("keydown", handleChromeSidePanelTabTrap);
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;

@@ -245,6 +245,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S91
   await expect(page.locator("#history-panel-close")).toBeFocused(); // P11 S87 panel close focus
+  await page.locator("#history-search").focus();
+  await page.keyboard.press("Tab");
+  await expect
+    .poll(async () => {
+      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
+      return log[log.length - 1];
+    })
+    .toBe("side_panel_tab_trap"); // P20 S115
   await page.keyboard.press("Escape");
   await expect(page.locator("#history-panel")).toHaveClass(/hidden/); // P10 S83 side panel escape
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S103

@@ -127,6 +127,7 @@ on:
       - cursor/shell-chrome-p19-s113-7ba5
       - cursor/shell-chrome-p19-merge-7ba5
       - cursor/shell-chrome-p19-s114-7ba5
+      - cursor/shell-chrome-p20-s115-7ba5
   push:
     branches: [main]
 

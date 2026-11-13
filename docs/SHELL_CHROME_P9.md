@@ -8,7 +8,8 @@
 | **S77** | Kaydırılabilir ayarlar gövdesi (persist v39) | ✓ |
 | **S78** | Fieldset sırası (Görünüm→…→Profil) (persist v39) | ✓ |
 | **S79** | Sabit Kaydet çubuğu (gövde dışı) (persist v39) | ✓ |
-| **S80** | Kaydet sonrası durum metni (persist v39) | ✓ (bu dal) |
+| **S80** | Kaydet sonrası durum metni (persist v39) | ✓ |
+| **S81** | P9 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md).
 
@@ -87,4 +88,21 @@ node scripts/verify-shell-chrome-p9-s79.mjs
 ```bash
 cargo test -p lertiva-shell s80_
 node scripts/verify-shell-chrome-p9-s80.mjs
+```
+
+**Merge:** [SHELL_CHROME_P9_MERGE.md](SHELL_CHROME_P9_MERGE.md) · `node scripts/verify-shell-chrome-p9-merge.mjs`
+
+## S81 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P9_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p9-merge.mjs` |
+| 3 | Rust kapı testi | `s81_chrome_p9_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p9_merge_stub` yasak | `verify-shell-chrome-p9-s81.mjs` |
+
+```bash
+cargo test -p lertiva-shell s81_
+node scripts/verify-shell-chrome-p9-s81.mjs
 ```

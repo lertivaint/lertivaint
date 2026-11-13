@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s92_chrome_p12_side_panel_aria_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains(r#"aria-controls="site-permissions-panel""#));
+        assert!(html.contains(r#"aria-controls="shell-settings-panel""#));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P12 S92"));
+        assert!(spec.contains("#site-permissions-toggle"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P12.md")).expect("p12");
+        assert!(doc.contains("**S92**"));
+    }
+
+    #[test]
     fn s91_chrome_p12_side_panel_aria_expanded() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

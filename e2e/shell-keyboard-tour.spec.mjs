@@ -215,14 +215,17 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#site-permissions-panel-close")).toBeFocused(); // P11 S89 site perms focus
   await page.keyboard.press("Escape");
   await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S83
+  await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
   await page.locator("#site-permissions-panel-close").click();
   await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S84 close button
+  await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
@@ -242,6 +245,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+,");
   await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/); // P7 S63 settings tour
+  await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#shell-settings-panel-close")).toBeFocused(); // P11 S89 settings focus
   await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
   await expect(
@@ -288,11 +292,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#shell-settings-save-status")).not.toBeEmpty();
   await page.locator("#shell-settings-panel-close").click();
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S84 close button
+  await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+,");
   await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/);
+  await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await page.keyboard.press("Escape");
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S82 escape dismiss
+  await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89
 
   await page.keyboard.press("Control+Shift+t");

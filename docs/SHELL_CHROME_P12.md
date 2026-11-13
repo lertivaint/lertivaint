@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S91** | Toggle `aria-expanded` + `aria-controls` (persist v39) | ✓ (bu dal) |
+| **S91** | Toggle `aria-expanded` + `aria-controls` (persist v39) | ✓ |
+| **S92** | Tur: site izinleri + ayarlar `aria-expanded` (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P11_MERGE.md](SHELL_CHROME_P11_MERGE.md).
 
@@ -22,4 +23,19 @@
 ```bash
 cargo test -p lertiva-shell s91_
 node scripts/verify-shell-chrome-p12-s91.mjs
+```
+
+## S92 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Üç toggle `aria-controls` | `index.html` |
+| 2 | Site izinleri `aria-expanded` turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | Ayarlar `aria-expanded` turu | aynı spec |
+| 4 | persist değişmez (v39) | `s92_chrome_p12_side_panel_aria_tour_extend` |
+| 5 | `side_panel_aria_tour_extend_stub` yasak | `verify-shell-chrome-p12-s92.mjs` |
+
+```bash
+cargo test -p lertiva-shell s92_
+node scripts/verify-shell-chrome-p12-s92.mjs
 ```

@@ -247,6 +247,13 @@ extensions-status-ready = Sideload acknowledgment saved
 extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+web-compat-panel-summary = Web compatibility
+web-compat-panel-warning =
+    Fixture catalog targets the CEF/Chromium engine; not a full WPT matrix.
+web-compat-gate-status = Fixtures { $count } · production={ $ready }
+web-compat-depth-idle = Web depth: loading…
+web-compat-depth-line =
+    Web depth: fixtures={ $fixtures } · categories={ $categories } · public={ $public } · features={ $features }
 mobile-panel-summary = Mobile (v2)
 mobile-v2-warning =
     Android/iOS MVP is not controlled from this desktop shell; parity table is informational.

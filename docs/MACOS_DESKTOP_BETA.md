@@ -8,7 +8,7 @@ Kapsam: **yalnızca** `explorer-desktop` kapalı beta; öncelik **macOS arm64**.
 node scripts/verify-macos-desktop-beta-100.mjs
 ```
 
-İlerleme: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · CEF: [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md)
+İlerleme: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · **Ürün maddeleri:** [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md) · CEF: [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md)
 
 ## Faz durumu (kod)
 

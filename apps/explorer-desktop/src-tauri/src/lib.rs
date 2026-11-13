@@ -42,6 +42,8 @@ struct OsrShmFrame {
 struct ShellChromeView {
     tabs: Vec<TabSummary>,
     active_tab_id: u32,
+    can_go_back: bool,
+    can_go_forward: bool,
 }
 
 #[derive(Serialize)]
@@ -69,6 +71,8 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
     ShellChromeView {
         tabs: shell.tab_summaries(),
         active_tab_id: shell.active_tab_id,
+        can_go_back: shell.active_can_go_back(),
+        can_go_forward: shell.active_can_go_forward(),
     }
 }
 
@@ -188,6 +192,28 @@ fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+/// UD2.1 — geri (shell geçmişi).
+#[tauri::command]
+fn shell_go_back(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.go_back_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+/// UD2.1 — ileri (shell geçmişi).
+#[tauri::command]
+fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.go_forward_active().map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host);
     shell.persist_if_enabled();
@@ -3415,6 +3441,8 @@ pub fn run() {
             activate_tab,
             close_tab,
             refresh_tab,
+            shell_go_back,
+            shell_go_forward,
             shell_snapshot,
             ui_locale,
             updater_config,

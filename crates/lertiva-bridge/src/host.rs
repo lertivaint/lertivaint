@@ -18,12 +18,36 @@ pub struct RendererHostConfig {
     pub renderer_bin: PathBuf,
 }
 
+/// UD1.2 — bundle yanındaki `explorer-renderer`, sonra geliştirici `target/debug`.
+pub fn resolve_renderer_bin() -> PathBuf {
+    if let Ok(p) = std::env::var("LERTIVAINT_RENDERER_BIN") {
+        let path = PathBuf::from(&p);
+        if path.is_file() {
+            return path;
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            #[cfg(windows)]
+            let names = ["explorer-renderer.exe"];
+            #[cfg(not(windows))]
+            let names = ["explorer-renderer"];
+            for name in names {
+                let candidate = dir.join(name);
+                if candidate.is_file() {
+                    return candidate;
+                }
+            }
+        }
+    }
+    PathBuf::from("target/debug/explorer-renderer")
+}
+
 impl Default for RendererHostConfig {
     fn default() -> Self {
-        let bin = std::env::var("LERTIVAINT_RENDERER_BIN")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("target/debug/explorer-renderer"));
-        Self { renderer_bin: bin }
+        Self {
+            renderer_bin: resolve_renderer_bin(),
+        }
     }
 }
 
@@ -283,6 +307,12 @@ mod tests {
         let r = navigate_in_memory(1, "https://example.com/").unwrap();
         assert_eq!(r.title, "example.com");
         assert!(r.url.starts_with("https://"));
+    }
+
+    #[test]
+    fn ud1_renderer_bin_resolves_without_panic() {
+        let path = resolve_renderer_bin();
+        assert!(!path.as_os_str().is_empty());
     }
 
     #[test]

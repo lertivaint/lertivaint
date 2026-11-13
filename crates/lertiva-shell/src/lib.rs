@@ -286,6 +286,16 @@ impl ShellState {
     }
 
     /// Re-run navigation for the active tab (same URL / lertiva link).
+    pub fn active_can_go_back(&self) -> bool {
+        self.active_tab()
+            .is_some_and(|t| t.nav_history.can_go_back())
+    }
+
+    pub fn active_can_go_forward(&self) -> bool {
+        self.active_tab()
+            .is_some_and(|t| t.nav_history.can_go_forward())
+    }
+
     pub fn refresh_active(&mut self) -> Result<String, ShellError> {
         let active_id = self.active_tab_id;
         let tab = self

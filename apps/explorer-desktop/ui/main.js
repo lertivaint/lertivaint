@@ -2396,6 +2396,8 @@ initShellChrome({
   onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
   onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
+  onBack: () => runNavigate(() => invoke("shell_go_back")),
+  onForward: () => runNavigate(() => invoke("shell_go_forward")),
 });
 
 try {

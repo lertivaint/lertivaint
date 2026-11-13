@@ -115,6 +115,7 @@ mod tests {
         env::remove_var("LERTIVAINT_TENANT_REQUIRED");
     }
 
+    /// B6 — test kullanıcı auth (401 vs Bearer OK).
     #[test]
     fn b6_product_auth_test_user() {
         let _g = ENV_LOCK.lock().expect("env lock");

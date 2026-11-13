@@ -35,7 +35,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 12",
+  "PERSIST_VERSION: u32 = 13",
   "load_persisted_for_profile",
   "persist_path_for_profile",
   "s2_session",
@@ -180,5 +180,7 @@ execSync("node scripts/verify-shell-chrome-p1-s16.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s17.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s18.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s19.mjs", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s21_ --quiet", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p2-s21.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

@@ -30,6 +30,8 @@ pub struct ShellSettings {
     /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
     pub download_directory: String,
     pub startup_mode: ShellStartupMode,
+    /// Yeni sekmeler için varsayılan yakınlaştırma (0.5–3.0).
+    pub default_zoom_factor: f32,
 }
 
 impl Default for ShellSettings {
@@ -40,6 +42,7 @@ impl Default for ShellSettings {
             bookmark_bar_visible: true,
             download_directory: String::new(),
             startup_mode: ShellStartupMode::default(),
+            default_zoom_factor: 1.0,
         }
     }
 }
@@ -53,7 +56,15 @@ impl ShellSettings {
         if self.download_directory.contains('\0') {
             return Err(ShellError::InvalidDownloadDirectory);
         }
+        if !self.default_zoom_factor.is_finite() {
+            return Err(ShellError::InvalidZoomFactor);
+        }
+        let _ = self.clamped_default_zoom();
         Ok(())
+    }
+
+    pub fn clamped_default_zoom(&self) -> f32 {
+        self.default_zoom_factor.clamp(0.5, 3.0)
     }
 
     /// `LERTIVAINT_DOWNLOADS` → ayar → platform varsayılanı.

@@ -29,6 +29,7 @@ site-permissions-no-origin = Site seçili değil
 shell-settings-toggle = Ayarlar
 shell-settings-label = Tarayıcı ayarları
 shell-settings-title = Ayarlar
+shell-settings-default-zoom = Varsayılan yakınlaştırma
 shell-settings-homepage = Ana sayfa
 shell-settings-search-engine = Arama motoru
 shell-settings-search-default = Varsayılan (host)

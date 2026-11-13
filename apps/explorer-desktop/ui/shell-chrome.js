@@ -550,6 +550,7 @@ export async function refreshSettingsPanel() {
   const downloadDir = document.getElementById("settings-download-dir");
   const startupMode = document.getElementById("settings-startup-mode");
   const profileSelect = document.getElementById("settings-profile");
+  const defaultZoom = document.getElementById("settings-default-zoom");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -560,6 +561,9 @@ export async function refreshSettingsPanel() {
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
+  if (defaultZoom) {
+    defaultZoom.value = String(settings.default_zoom_factor ?? 1);
+  }
   if (profileSelect) {
     profileSelect.replaceChildren();
     for (const p of prof?.profiles ?? []) {

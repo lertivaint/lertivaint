@@ -237,6 +237,8 @@ pub struct ShellState {
 
 impl Default for ShellState {
     fn default() -> Self {
+        let settings = ShellSettings::default();
+        let default_zoom = settings.clamped_default_zoom();
         let url = parse_url("https://example.com/").expect("static url");
         let nav_history = TabNavHistory::reset_with(url.clone());
         let tab = Tab {
@@ -245,7 +247,7 @@ impl Default for ShellState {
             title: "Example".into(),
             render_meta: None,
             nav_history,
-            zoom_factor: 1.0,
+            zoom_factor: default_zoom,
             find_in_page: TabFindInPage::default(),
             group_id: None,
             pinned: false,
@@ -260,7 +262,7 @@ impl Default for ShellState {
             omnibox_history: Vec::new(),
             closed_tabs: Vec::new(),
             site_permissions: SitePermissionsStore::default(),
-            settings: ShellSettings::default(),
+            settings,
             profile_id: DEFAULT_PROFILE_ID.into(),
             next_id: 2,
             next_group_id: 1,
@@ -376,7 +378,7 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
-            zoom_factor: 1.0,
+            zoom_factor: self.settings.clamped_default_zoom(),
             find_in_page: TabFindInPage::default(),
             group_id: None,
             pinned: false,
@@ -416,7 +418,7 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
-            zoom_factor: 1.0,
+            zoom_factor: self.settings.clamped_default_zoom(),
             find_in_page: TabFindInPage::default(),
             group_id,
             pinned: false,
@@ -507,7 +509,7 @@ impl ShellState {
     }
 
     pub fn reset_active_zoom(&mut self) -> Result<f32, ShellError> {
-        self.set_active_zoom(1.0)
+        self.set_active_zoom(self.settings.clamped_default_zoom())
     }
 
     pub fn active_zoom_factor(&self) -> f32 {
@@ -1163,7 +1165,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 12;
+const PERSIST_VERSION: u32 = 13;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1281,6 +1283,7 @@ impl ShellPersistFile {
             && self.version != 9
             && self.version != 10
             && self.version != 11
+            && self.version != 12
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1531,6 +1534,8 @@ pub enum ShellError {
     ProfileNotFound,
     #[error("profile label empty")]
     ProfileLabelEmpty,
+    #[error("invalid zoom factor")]
+    InvalidZoomFactor,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1973,6 +1978,26 @@ mod tests {
         assert_eq!(restored.shell_settings(), settings);
         let home = shell_settings::resolve_omnibox_input(&restored.shell_settings(), "").unwrap();
         assert!(home.to_string().contains("start.example"));
+    }
+
+    #[test]
+    fn s21_default_zoom_new_tab_persist_v13() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.default_zoom_factor = 1.25;
+        shell.update_shell_settings(settings).unwrap();
+        let id = shell.new_tab("https://zoom-new-tab.example/").unwrap();
+        let tab = shell.tabs.iter().find(|t| t.id == id).unwrap();
+        assert!((tab.zoom_factor - 1.25).abs() < f32::EPSILON);
+        assert!((shell.reset_active_zoom().unwrap() - 1.25).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!((snap.shell_settings.default_zoom_factor - 1.25).abs() < f32::EPSILON);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        let id2 = restored.new_tab("https://zoom-new-tab-2.example/").unwrap();
+        let t2 = restored.tabs.iter().find(|t| t.id == id2).unwrap();
+        assert!((t2.zoom_factor - 1.25).abs() < f32::EPSILON);
     }
 
     #[test]

@@ -2631,6 +2631,9 @@ window.__lertivaShellSaveSettings = async () => {
     document.getElementById("settings-download-dir")?.value?.trim() ?? "";
   const startupMode =
     document.getElementById("settings-startup-mode")?.value ?? "restore_last_session";
+  const defaultZoom = Number.parseFloat(
+    document.getElementById("settings-default-zoom")?.value ?? "1",
+  );
   try {
     const shell = await invoke("shell_update_settings", {
       settings: {
@@ -2639,6 +2642,7 @@ window.__lertivaShellSaveSettings = async () => {
         bookmark_bar_visible: bookmarkBarVisible,
         download_directory: downloadDirectory,
         startup_mode: startupMode,
+        default_zoom_factor: Number.isFinite(defaultZoom) ? defaultZoom : 1,
       },
     });
     renderShellChrome(shell);

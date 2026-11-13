@@ -11,7 +11,8 @@
 | **S32** | Ctrl+H geçmiş kısayolu ayarı (persist v23) | ✓ |
 | **S33** | Tamamlanan indirmeleri raftan temizle (persist v24) | ✓ |
 | **S34** | Başarısız indirmeleri raftan temizle (persist v25) | ✓ |
-| **S35** | Ctrl+Shift+E site izinleri kısayolu (persist v26) | ✓ (bu dal) |
+| **S35** | Ctrl+Shift+E site izinleri kısayolu (persist v26) | ✓ |
+| **S36** | P3 merge kapısı + CI | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md).
 
@@ -133,4 +134,21 @@ node scripts/verify-shell-chrome-p3-s34.mjs
 ```bash
 cargo test -p lertiva-shell s35_
 node scripts/verify-shell-chrome-p3-s35.mjs
+```
+
+**Merge:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md) · `node scripts/verify-shell-chrome-p3-merge.mjs`
+
+## S36 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P3_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p3-merge.mjs` |
+| 3 | Rust kapı testi | `s36_chrome_p3_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p3_merge_stub` yasak | `verify-shell-chrome-p3-s36.mjs` |
+
+```bash
+cargo test -p lertiva-shell s36_
+node scripts/verify-shell-chrome-p3-s36.mjs
 ```

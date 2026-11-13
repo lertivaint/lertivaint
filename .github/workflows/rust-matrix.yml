@@ -31,6 +31,8 @@ on:
       - cursor/shell-chrome-p3-s33-7ba5
       - cursor/shell-chrome-p3-s34-7ba5
       - cursor/shell-chrome-p3-s35-7ba5
+      - cursor/shell-chrome-p3-merge-7ba5
+      - cursor/shell-chrome-p3-s36-7ba5
   push:
     branches: [main]
 

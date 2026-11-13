@@ -242,6 +242,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#integration-panel")).toHaveAttribute("inert", ""); // P19 S112
   await expect(page.locator("#nav-error")).toHaveAttribute("inert", ""); // P22 S121
   await expect(page.locator("#render-status")).toHaveAttribute("inert", ""); // P22 S121
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-open",
+    "history-panel",
+  ); // P23 S124
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("sync_side_panel_a11y"); // P14 S97 unified a11y sync
@@ -267,6 +271,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#integration-panel")).not.toHaveAttribute("inert"); // P19 S112
   await expect(page.locator("#nav-error")).not.toHaveAttribute("inert"); // P22 S121
   await expect(page.locator("#render-status")).not.toHaveAttribute("inert"); // P22 S121
+  await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S124
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S91
   await expect(page.locator("#history-panel-toggle")).toBeFocused(); // P11 S88 panel toggle focus restore

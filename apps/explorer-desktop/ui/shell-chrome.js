@@ -768,6 +768,14 @@ export function syncChromeSidePanelDialogRole(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelOpenFlag(openPanelId) {
+  if (openPanelId) {
+    document.documentElement.dataset.chromeSidePanelOpen = openPanelId;
+  } else {
+    delete document.documentElement.dataset.chromeSidePanelOpen;
+  }
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelAriaHidden(openPanelId);
@@ -775,6 +783,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelLabelledBy(openPanelId);
   syncChromeSidePanelDescribedBy(openPanelId);
   syncChromeSidePanelInert(openPanelId);
+  syncChromeSidePanelOpenFlag(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
 }
 

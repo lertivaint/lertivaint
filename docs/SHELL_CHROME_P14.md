@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S97** | `syncChromeSidePanelA11y` (persist v39) | ✓ (bu dal) |
+| **S97** | `syncChromeSidePanelA11y` (persist v39) | ✓ |
+| **S98** | Tur: site izinleri + ayarlar a11y senkronu (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P13_MERGE.md](SHELL_CHROME_P13_MERGE.md).
 
@@ -21,4 +22,19 @@
 ```bash
 cargo test -p lertiva-shell s97_
 node scripts/verify-shell-chrome-p14-s97.mjs
+```
+
+## S98 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `syncChromeSidePanelA11y` | `shell-chrome.js` |
+| 2 | Site izinleri turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | Ayarlar açılış + Escape turu | aynı spec |
+| 4 | persist değişmez (v39) | `s98_chrome_p14_a11y_sync_tour_extend` |
+| 5 | `a11y_sync_tour_extend_stub` yasak | `verify-shell-chrome-p14-s98.mjs` |
+
+```bash
+cargo test -p lertiva-shell s98_
+node scripts/verify-shell-chrome-p14-s98.mjs
 ```

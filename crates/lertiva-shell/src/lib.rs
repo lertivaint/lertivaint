@@ -2597,6 +2597,16 @@ mod tests {
     }
 
     #[test]
+    fn s98_chrome_p14_a11y_sync_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P14 S98"));
+        assert!(spec.contains("sync_side_panel_a11y"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P14.md")).expect("p14");
+        assert!(doc.contains("**S98**"));
+    }
+
+    #[test]
     fn s97_chrome_p14_side_panel_a11y_sync() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

@@ -221,6 +221,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const log = window.__keyboardTourInvokeLog ?? [];
+        return log[log.length - 1];
+      }),
+    )
+    .toBe("sync_side_panel_a11y"); // P14 S98 site perms a11y sync
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S94
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
@@ -253,6 +261,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+,");
   await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/); // P7 S63 settings tour
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const log = window.__keyboardTourInvokeLog ?? [];
+        return log[log.length - 1];
+      }),
+    )
+    .toBe("sync_side_panel_a11y"); // P14 S98 settings a11y sync
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S95
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
@@ -311,6 +327,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await page.keyboard.press("Escape");
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S82 escape dismiss
+  await expect
+    .poll(async () =>
+      page.evaluate(() => {
+        const log = window.__keyboardTourInvokeLog ?? [];
+        return log[log.length - 1];
+      }),
+    )
+    .toBe("sync_side_panel_a11y"); // P14 S98 settings dismiss a11y sync
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89

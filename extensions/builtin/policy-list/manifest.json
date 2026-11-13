@@ -1,0 +1,10 @@
+{
+  "id": "lertivaint.policy-list",
+  "version": "0.0.1",
+  "api": "enterprise-v1",
+  "capabilities": ["policy.list"],
+  "rules_file": "rules.json",
+  "rules_sha256_hex": "c174756c81ffdfac50d346847b96d66250c9a689fd8b7ecde72ab03ecee54f25",
+  "sideload": true,
+  "store": false
+}

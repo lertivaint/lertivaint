@@ -3,6 +3,7 @@ resolver = "2"
 members = [
   "crates/lertiva-core",
   "crates/lertiva-policy",
+  "crates/lertiva-extensions",
   "crates/lertiva-net",
   "crates/lertiva-shell",
   "crates/lertiva-bridge",
@@ -11,6 +12,8 @@ members = [
   "crates/lertiva-integration-http",
   "crates/lertiva-integration-store",
   "crates/lertiva-osr-gpu",
+  "crates/lertiva-mobile",
+  "crates/lertiva-sync",
   "apps/explorer-renderer",
   "apps/integration-mock-server",
   "apps/integration-production-server",
@@ -20,6 +23,7 @@ members = [
   "integrations/lertiva-page",
   "integrations/lertiva-bootstrap",
 ]
+exclude = ["crates/lertiva-net/fuzz"]
 default-members = [
   "crates/lertiva-core",
   "crates/lertiva-policy",

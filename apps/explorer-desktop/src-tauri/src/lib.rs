@@ -1,5 +1,5 @@
 use lertiva_bridge::{RendererHost, RendererHostConfig};
-use lertiva_shell::{ShellState, TabKind, TabRenderMeta};
+use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::State;
@@ -39,6 +39,13 @@ struct OsrShmFrame {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellChromeView {
+    tabs: Vec<TabSummary>,
+    active_tab_id: u32,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct NavigateView {
     location: String,
     tab_kind: String,
@@ -46,6 +53,23 @@ struct NavigateView {
     use_iframe: bool,
     preview_json: Option<String>,
     render: Option<RenderView>,
+    shell: ShellChromeView,
+}
+
+fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
+    if tab.render_meta.is_some() {
+        return false;
+    }
+    std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+fn shell_chrome(shell: &ShellState) -> ShellChromeView {
+    ShellChromeView {
+        tabs: shell.tab_summaries(),
+        active_tab_id: shell.active_tab_id,
+    }
 }
 
 fn lertiva_product_from_preview(preview: &str) -> Option<String> {
@@ -65,7 +89,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             location: tab.display_location(),
             tab_kind: "web".into(),
             lertiva_product: None,
-            use_iframe: true,
+            use_iframe: shell_iframe_fallback(tab),
             preview_json: None,
             render: tab.render_meta.as_ref().map(|m| RenderView {
                 paint_backend: m.paint_backend.clone(),
@@ -84,6 +108,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
                 osr_accelerated_fd: m.osr_accelerated_fd,
             }),
+            shell: shell_chrome(shell),
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
@@ -92,6 +117,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             use_iframe: false,
             preview_json: Some(preview_json.clone()),
             render: None,
+            shell: shell_chrome(shell),
         }),
     }
 }
@@ -119,6 +145,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
 
@@ -128,6 +155,42 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.close_tab(tab_id).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.refresh_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host);
+    shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
 
@@ -3132,6 +3195,11 @@ fn stage_osr_gpu_live_surface_view(path: String) -> Result<OsrGpuLiveSurfaceView
 }
 
 #[tauri::command]
+fn osr_production_gate() -> lertiva_core::osr_production::OsrProductionGate {
+    lertiva_core::osr_production::evaluate_osr_production_gate()
+}
+
+#[tauri::command]
 fn stage_osr_gpu_e2e_texture_view(path: String) -> Result<OsrGpuE2eTextureView, String> {
     if !lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_enabled() {
         return Err("set LERTIVAINT_CEF_SCM_WGPU_E2E=1 for E2E texture view".into());
@@ -3214,6 +3282,117 @@ async fn check_for_update(app: tauri::AppHandle) -> Result<String, String> {
 }
 
 #[tauri::command]
+fn lertiva_production_gate(
+    state: State<AppState>,
+) -> Result<lertiva_bridge::LertivaProductionGate, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let count = shell.integrations.registered_handler_count();
+    Ok(lertiva_bridge::evaluate_lertiva_production_gate(count >= 3))
+}
+
+#[tauri::command]
+fn distribution_production_gate() -> lertiva_core::distribution::DistributionProductionGate {
+    lertiva_core::distribution::evaluate_distribution_production_gate()
+}
+
+#[tauri::command]
+fn sdl_production_gate() -> lertiva_core::sdl::SdlProductionGate {
+    lertiva_core::sdl::evaluate_sdl_production_gate()
+}
+
+#[tauri::command]
+fn web_compat_production_gate() -> lertiva_core::web_compat::WebCompatProductionGate {
+    lertiva_core::web_compat::evaluate_web_compat_production_gate()
+}
+
+#[tauri::command]
+fn extensions_production_gate() -> lertiva_extensions::ExtensionsProductionGate {
+    lertiva_extensions::evaluate_extensions_production_gate()
+}
+
+#[tauri::command]
+fn policy_list_extension_entries() -> Vec<lertiva_extensions::PolicyListEntry> {
+    lertiva_extensions::builtin_policy_list_entries()
+}
+
+#[tauri::command]
+fn devtools_production_gate() -> lertiva_core::devtools::DevToolsProductionGate {
+    lertiva_core::devtools::evaluate_devtools_production_gate()
+}
+
+#[tauri::command]
+fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
+    lertiva_core::devtools::devtools_status()
+}
+
+#[tauri::command]
+fn set_devtools_user_enabled(
+    enable: bool,
+    security_ack: bool,
+) -> Result<lertiva_core::devtools::DevToolsStatus, String> {
+    lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn devtools_health_check() -> lertiva_core::devtools::DevToolsHealth {
+    lertiva_core::devtools::devtools_health_check()
+}
+
+#[tauri::command]
+fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
+    lertiva_mobile::evaluate_mobile_production_gate()
+}
+
+#[tauri::command]
+fn mobile_parity_table() -> Vec<lertiva_mobile::DesktopParityRow> {
+    lertiva_mobile::desktop_parity_table()
+}
+
+#[tauri::command]
+fn mobile_navigate_stub(
+    tab_id: u32,
+    url: String,
+) -> Result<lertiva_mobile::MobileNavigationStub, String> {
+    lertiva_mobile::navigate_stub(tab_id, &url).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn sync_pwa_production_gate() -> lertiva_sync::SyncPwaProductionGate {
+    lertiva_sync::evaluate_sync_pwa_production_gate()
+}
+
+#[tauri::command]
+fn pwa_install_status() -> lertiva_sync::PwaInstallStatus {
+    lertiva_sync::pwa_install_status()
+}
+
+#[tauri::command]
+fn reading_list_add(url: String, title: String) -> Result<lertiva_sync::ReadingListEntry, String> {
+    lertiva_sync::add_reading_list_item(&url, &title).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
+    lertiva_sync::reading_list_items()
+}
+
+#[tauri::command]
+fn reading_list_export(profile_id: String) -> Result<String, String> {
+    lertiva_sync::export_reading_list(&profile_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn reading_list_import(json: String, merge: bool) -> Result<usize, String> {
+    lertiva_sync::import_reading_list(&json, merge).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn auth_stub_status() -> lertiva_sync::AuthStubStatus {
+    lertiva_sync::auth_stub_status()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3221,10 +3400,11 @@ fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    lertiva_bridge::bootstrap_desktop_engine_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(AppState {
-            shell: Mutex::new(ShellState::with_integrations(
+            shell: Mutex::new(ShellState::load_persisted_or_default(
                 lertiva_integration_bootstrap::default_hub(),
             )),
             renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
@@ -3232,14 +3412,39 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             navigate,
             new_tab,
+            activate_tab,
+            close_tab,
+            refresh_tab,
+            shell_snapshot,
             ui_locale,
             updater_config,
             check_for_update,
+            lertiva_production_gate,
+            distribution_production_gate,
             tab_titles,
+            sdl_production_gate,
+            web_compat_production_gate,
+            extensions_production_gate,
+            policy_list_extension_entries,
+            devtools_production_gate,
+            devtools_status,
+            set_devtools_user_enabled,
+            devtools_health_check,
+            mobile_production_gate,
+            mobile_parity_table,
+            mobile_navigate_stub,
+            sync_pwa_production_gate,
+            pwa_install_status,
+            reading_list_add,
+            reading_list_get,
+            reading_list_export,
+            reading_list_import,
+            auth_stub_status,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,
+            osr_production_gate,
             stage_osr_gpu_e2e_texture_view,
             stage_osr_gpu_live_surface_view,
             stage_osr_gpu_window_present_view,

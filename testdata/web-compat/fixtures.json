@@ -1,0 +1,352 @@
+[
+  {
+    "id": "public-example-root",
+    "url": "https://example.com/",
+    "tier": "public",
+    "notes": "ICANN example",
+    "category": "navigation"
+  },
+  {
+    "id": "public-example-deep",
+    "url": "https://example.com/path?q=1",
+    "tier": "public",
+    "notes": "query + path",
+    "category": "navigation"
+  },
+  {
+    "id": "public-w3c",
+    "url": "https://www.w3.org/",
+    "tier": "public",
+    "notes": "standards body",
+    "category": "navigation"
+  },
+  {
+    "id": "public-mdn",
+    "url": "https://developer.mozilla.org/",
+    "tier": "public",
+    "notes": "docs surface",
+    "category": "navigation"
+  },
+  {
+    "id": "public-httpbin",
+    "url": "https://httpbin.org/html",
+    "tier": "public",
+    "notes": "static HTML fixture",
+    "category": "navigation"
+  },
+  {
+    "id": "public-json",
+    "url": "https://httpbin.org/json",
+    "tier": "public",
+    "notes": "JSON response",
+    "category": "navigation"
+  },
+  {
+    "id": "public-status-200",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "status line",
+    "category": "navigation"
+  },
+  {
+    "id": "public-redirect",
+    "url": "https://httpbin.org/redirect/1",
+    "tier": "public",
+    "notes": "redirect chain",
+    "category": "navigation"
+  },
+  {
+    "id": "public-utf8",
+    "url": "https://httpbin.org/encoding/utf8",
+    "tier": "public",
+    "notes": "encoding",
+    "category": "navigation"
+  },
+  {
+    "id": "public-headers",
+    "url": "https://httpbin.org/headers",
+    "tier": "public",
+    "notes": "request echo",
+    "category": "navigation"
+  },
+  {
+    "id": "internal-localhost",
+    "url": "https://localhost:8080/smoke",
+    "tier": "internal",
+    "notes": "integration server",
+    "category": "integration"
+  },
+  {
+    "id": "internal-localhost-health",
+    "url": "https://127.0.0.1:3000/health",
+    "tier": "internal",
+    "notes": "prod services health",
+    "category": "integration"
+  },
+  {
+    "id": "internal-mock-renderer",
+    "url": "https://localhost/mock-renderer/ping",
+    "tier": "internal",
+    "notes": "mock CEF child",
+    "category": "integration"
+  },
+  {
+    "id": "internal-fixture-static",
+    "url": "https://localhost/fixtures/static.html",
+    "tier": "internal",
+    "notes": "checked-in HTML",
+    "category": "integration"
+  },
+  {
+    "id": "internal-grafana",
+    "url": "https://localhost:9090/",
+    "tier": "internal",
+    "notes": "metrics smoke",
+    "category": "integration"
+  },
+  {
+    "id": "lertiva-zip",
+    "url": "lertiva://zip/preview/bundle.zip",
+    "tier": "internal",
+    "notes": "Zip integration",
+    "category": "lertiva"
+  },
+  {
+    "id": "lertiva-arc",
+    "url": "lertiva://arc/graph?depth=2",
+    "tier": "internal",
+    "notes": "Arc graph",
+    "category": "lertiva"
+  },
+  {
+    "id": "lertiva-page",
+    "url": "lertiva://page/edit?doc=smoke",
+    "tier": "internal",
+    "notes": "Page editor",
+    "category": "lertiva"
+  },
+  {
+    "id": "public-ipv4",
+    "url": "https://93.184.216.34/",
+    "tier": "public",
+    "notes": "numeric host",
+    "category": "navigation"
+  },
+  {
+    "id": "public-subdomain",
+    "url": "https://www.example.com/",
+    "tier": "public",
+    "notes": "subdomain",
+    "category": "navigation"
+  },
+  {
+    "id": "public-port",
+    "url": "https://example.com:8443/secure",
+    "tier": "public",
+    "notes": "non-default port in path host",
+    "category": "navigation"
+  },
+  {
+    "id": "public-long-path",
+    "url": "https://example.com/a/b/c/d/e/f",
+    "tier": "public",
+    "notes": "deep path",
+    "category": "navigation"
+  },
+  {
+    "id": "b9-synthetic-23",
+    "url": "https://example.com/b9/encoding/23",
+    "tier": "public",
+    "category": "encoding",
+    "notes": "B9 synthetic encoding"
+  },
+  {
+    "id": "b9-synthetic-24",
+    "url": "https://example.com/b9/headers/24",
+    "tier": "public",
+    "category": "headers",
+    "notes": "B9 synthetic headers"
+  },
+  {
+    "id": "b9-synthetic-25",
+    "url": "https://example.com/b9/security/25",
+    "tier": "public",
+    "category": "security",
+    "notes": "B9 synthetic security"
+  },
+  {
+    "id": "b9-synthetic-26",
+    "url": "https://example.com/b9/lertiva/26",
+    "tier": "public",
+    "category": "lertiva",
+    "notes": "B9 synthetic lertiva"
+  },
+  {
+    "id": "b9-synthetic-27",
+    "url": "https://example.com/b9/integration/27",
+    "tier": "public",
+    "category": "integration",
+    "notes": "B9 synthetic integration"
+  },
+  {
+    "id": "b9-synthetic-28",
+    "url": "https://example.com/b9/static/28",
+    "tier": "public",
+    "category": "static",
+    "notes": "B9 synthetic static"
+  },
+  {
+    "id": "b9-synthetic-29",
+    "url": "https://example.com/b9/api/29",
+    "tier": "public",
+    "category": "api",
+    "notes": "B9 synthetic api"
+  },
+  {
+    "id": "b9-synthetic-30",
+    "url": "https://example.com/b9/status/30",
+    "tier": "public",
+    "category": "status",
+    "notes": "B9 synthetic status"
+  },
+  {
+    "id": "b9-synthetic-31",
+    "url": "https://example.com/b9/navigation/31",
+    "tier": "public",
+    "category": "navigation",
+    "notes": "B9 synthetic navigation"
+  },
+  {
+    "id": "b9-synthetic-32",
+    "url": "https://example.com/b9/redirect/32",
+    "tier": "public",
+    "category": "redirect",
+    "notes": "B9 synthetic redirect"
+  },
+  {
+    "id": "b9-synthetic-33",
+    "url": "https://example.com/b9/encoding/33",
+    "tier": "public",
+    "category": "encoding",
+    "notes": "B9 synthetic encoding"
+  },
+  {
+    "id": "b9-synthetic-34",
+    "url": "https://example.com/b9/headers/34",
+    "tier": "public",
+    "category": "headers",
+    "notes": "B9 synthetic headers"
+  },
+  {
+    "id": "b9-synthetic-35",
+    "url": "https://example.com/b9/security/35",
+    "tier": "public",
+    "category": "security",
+    "notes": "B9 synthetic security"
+  },
+  {
+    "id": "b9-synthetic-36",
+    "url": "https://example.com/b9/lertiva/36",
+    "tier": "public",
+    "category": "lertiva",
+    "notes": "B9 synthetic lertiva"
+  },
+  {
+    "id": "b9-synthetic-37",
+    "url": "https://example.com/b9/integration/37",
+    "tier": "public",
+    "category": "integration",
+    "notes": "B9 synthetic integration"
+  },
+  {
+    "id": "b9-synthetic-38",
+    "url": "https://example.com/b9/static/38",
+    "tier": "public",
+    "category": "static",
+    "notes": "B9 synthetic static"
+  },
+  {
+    "id": "b9-synthetic-39",
+    "url": "https://example.com/b9/api/39",
+    "tier": "public",
+    "category": "api",
+    "notes": "B9 synthetic api"
+  },
+  {
+    "id": "b9-synthetic-40",
+    "url": "https://example.com/b9/status/40",
+    "tier": "public",
+    "category": "status",
+    "notes": "B9 synthetic status"
+  },
+  {
+    "id": "b9-synthetic-41",
+    "url": "https://example.com/b9/navigation/41",
+    "tier": "public",
+    "category": "navigation",
+    "notes": "B9 synthetic navigation"
+  },
+  {
+    "id": "b9-synthetic-42",
+    "url": "https://example.com/b9/redirect/42",
+    "tier": "public",
+    "category": "redirect",
+    "notes": "B9 synthetic redirect"
+  },
+  {
+    "id": "b9-synthetic-43",
+    "url": "https://example.com/b9/encoding/43",
+    "tier": "public",
+    "category": "encoding",
+    "notes": "B9 synthetic encoding"
+  },
+  {
+    "id": "b9-synthetic-44",
+    "url": "https://example.com/b9/headers/44",
+    "tier": "public",
+    "category": "headers",
+    "notes": "B9 synthetic headers"
+  },
+  {
+    "id": "b9-synthetic-45",
+    "url": "https://example.com/b9/security/45",
+    "tier": "public",
+    "category": "security",
+    "notes": "B9 synthetic security"
+  },
+  {
+    "id": "b9-synthetic-46",
+    "url": "https://example.com/b9/lertiva/46",
+    "tier": "public",
+    "category": "lertiva",
+    "notes": "B9 synthetic lertiva"
+  },
+  {
+    "id": "b9-synthetic-47",
+    "url": "https://example.com/b9/integration/47",
+    "tier": "public",
+    "category": "integration",
+    "notes": "B9 synthetic integration"
+  },
+  {
+    "id": "b9-synthetic-48",
+    "url": "https://example.com/b9/static/48",
+    "tier": "public",
+    "category": "static",
+    "notes": "B9 synthetic static"
+  },
+  {
+    "id": "b9-synthetic-49",
+    "url": "https://example.com/b9/api/49",
+    "tier": "public",
+    "category": "api",
+    "notes": "B9 synthetic api"
+  },
+  {
+    "id": "b9-synthetic-50",
+    "url": "https://example.com/b9/status/50",
+    "tier": "public",
+    "category": "status",
+    "notes": "B9 synthetic status"
+  }
+]

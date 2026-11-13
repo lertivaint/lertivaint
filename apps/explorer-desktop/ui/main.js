@@ -1,4 +1,10 @@
 import { initI18n, t } from "./i18n.js";
+import {
+  initShellChrome,
+  renderShellChrome,
+  showNavError,
+  clearNavError,
+} from "./shell-chrome.js";
 
 await initI18n();
 
@@ -21,6 +27,7 @@ const arcGraph = document.getElementById("arc-graph");
 const arcArchives = document.getElementById("arc-archives");
 const integrationJson = document.getElementById("integration-json");
 const integrationJsonWrap = document.getElementById("integration-json-wrap");
+const integrationPresignBanner = document.getElementById("integration-presign-banner");
 
 function renderArcGraph(preview, onOpen) {
   const nodes = preview.labels ?? [];
@@ -79,8 +86,27 @@ function renderArcGraph(preview, onOpen) {
   });
 }
 
+async function updateLertivaPresignBanner() {
+  if (!integrationPresignBanner) return;
+  try {
+    const gate = await invoke("lertiva_production_gate");
+    if (!gate.object_store_presign_prod) {
+      integrationPresignBanner.textContent = t("lertiva-presign-unconfigured");
+      integrationPresignBanner.classList.remove("hidden");
+    } else {
+      integrationPresignBanner.classList.add("hidden");
+    }
+  } catch (err) {
+    integrationPresignBanner.textContent = t("lertiva-presign-error", {
+      detail: String(err),
+    });
+    integrationPresignBanner.classList.remove("hidden");
+  }
+}
+
 function showLertivaIntegration(view) {
   integrationPanel.classList.remove("hidden");
+  void updateLertivaPresignBanner();
   renderStatus.classList.add("hidden");
   let preview = {};
   try {
@@ -161,6 +187,10 @@ function paintBgraPreview(canvas, base64, width, height) {
 }
 
 async function applyNavigateView(view) {
+  clearNavError();
+  if (view.shell) {
+    renderShellChrome(view.shell);
+  }
   omnibox.value = view.location;
 
   if (view.tab_kind === "lertiva") {
@@ -174,6 +204,9 @@ async function applyNavigateView(view) {
   integrationPanel.classList.add("hidden");
 
   const r = view.render;
+  if (r?.paint_backend?.startsWith("cef-embed-error:")) {
+    showNavError(t("nav-error-texture", { detail: r.paint_backend }));
+  }
   let paintedOsr = false;
 
   if (r?.osr_full_shm_path) {
@@ -1346,9 +1379,12 @@ async function applyNavigateView(view) {
   } else if (!paintedOsr) {
     osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
-    frame.classList.remove("hidden");
     if (view.use_iframe) {
+      frame.classList.remove("hidden");
       frame.src = view.location;
+    } else {
+      frame.classList.add("hidden");
+      showNavError(t("nav-error-renderer"));
     }
   }
 
@@ -2332,9 +2368,17 @@ async function applyNavigateView(view) {
   }
 }
 
+async function runNavigate(fn) {
+  try {
+    const view = await fn();
+    await applyNavigateView(view);
+  } catch (err) {
+    showNavError(String(err));
+  }
+}
+
 async function navigate(raw) {
-  const view = await invoke("navigate", { url: raw });
-  await applyNavigateView(view);
+  await runNavigate(() => invoke("navigate", { url: raw }));
 }
 
 form.addEventListener("submit", (e) => {
@@ -2343,6 +2387,145 @@ form.addEventListener("submit", (e) => {
 });
 
 newTab.addEventListener("click", async () => {
-  const view = await invoke("new_tab", { url: "https://example.com/" });
-  await applyNavigateView(view);
+  await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
+
+initShellChrome({
+  tabs: document.getElementById("tabs"),
+  navError: document.getElementById("nav-error"),
+  onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
+  onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
+  onRefresh: () => runNavigate(() => invoke("refresh_tab")),
+});
+
+try {
+  const shell = await invoke("shell_snapshot");
+  renderShellChrome(shell);
+} catch (err) {
+  console.warn("shell_snapshot", err);
+}
+
+async function registerPwaServiceWorkerStub() {
+  if (!("serviceWorker" in navigator)) return false;
+  if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return false;
+  try {
+    await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function initPwaSyncSettings() {
+  const statusEl = document.getElementById("pwa-sync-status");
+  const ack = document.getElementById("pwa-ack");
+  const installBtn = document.getElementById("pwa-install");
+  const exportBtn = document.getElementById("reading-export");
+  const importBtn = document.getElementById("reading-import");
+  const profileInput = document.getElementById("sync-profile-id");
+  if (!statusEl || !window.__TAURI__?.core) return;
+
+  if (localStorage.getItem("lertivaint-pwa-opt-in") === "1" && ack) {
+    ack.checked = true;
+  }
+
+  installBtn?.addEventListener("click", async () => {
+    if (!ack?.checked) {
+      showNavError(t("pwa-ack-label"));
+      return;
+    }
+    localStorage.setItem("lertivaint-pwa-opt-in", "1");
+    const ok = await registerPwaServiceWorkerStub();
+    statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+  });
+
+  exportBtn?.addEventListener("click", async () => {
+    const profile = profileInput?.value?.trim() || "device-a";
+    try {
+      const json = await invoke("reading_list_export", { profile_id: profile });
+      localStorage.setItem("lertivaint-reading-export", json);
+      const count = JSON.parse(json).entries?.length ?? 0;
+      statusEl.textContent = t("pwa-status-export", { count });
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  importBtn?.addEventListener("click", async () => {
+    const json =
+      localStorage.getItem("lertivaint-reading-export") ||
+      (await invoke("reading_list_export", { profile_id: "device-a" }).catch(() => ""));
+    if (!json) {
+      showNavError("no export payload");
+      return;
+    }
+    try {
+      const count = await invoke("reading_list_import", { json, merge: false });
+      statusEl.textContent = t("pwa-status-import", { count });
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+}
+
+void initPwaSyncSettings();
+
+async function initDevToolsSettings() {
+  const applyBtn = document.getElementById("devtools-apply");
+  const healthBtn = document.getElementById("devtools-health");
+  const statusEl = document.getElementById("devtools-status-line");
+  const toggle = document.getElementById("devtools-enable");
+  const ack = document.getElementById("devtools-ack");
+  if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
+
+  const formatHealth = (h) => {
+    const labels = {
+      disabled: t("devtools-status-off"),
+      inspector_port_open: t("devtools-health-open"),
+      configured_pending_listener: t("devtools-health-pending"),
+      bind_not_allowed: t("devtools-status-blocked"),
+    };
+    let msg = labels[h.message] ?? h.message;
+    if (h.inspector_url) msg += ` · ${h.inspector_url}`;
+    if (h.tcp_reachable) msg += " (tcp)";
+    return msg;
+  };
+
+  const refreshStatus = async () => {
+    const s = await invoke("devtools_status");
+    toggle.checked = Boolean(s.enabled);
+    if (!s.enabled) {
+      statusEl.textContent = t("devtools-status-off");
+      return;
+    }
+    statusEl.textContent = s.inspector_url
+      ? t("devtools-status-on", { url: s.inspector_url })
+      : t("devtools-status-blocked");
+  };
+
+  applyBtn.addEventListener("click", async () => {
+    try {
+      await invoke("set_devtools_user_enabled", {
+        enable: toggle.checked,
+        security_ack: Boolean(ack?.checked),
+      });
+      clearNavError();
+      await refreshStatus();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  healthBtn?.addEventListener("click", async () => {
+    try {
+      const h = await invoke("devtools_health_check");
+      statusEl.textContent = formatHealth(h);
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  await refreshStatus();
+}
+
+void initDevToolsSettings();

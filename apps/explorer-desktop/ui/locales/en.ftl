@@ -4,8 +4,20 @@ skip-to-content = Skip to content
 omnibox-label = Address or search
 nav-go = Go
 new-tab-label = New tab
+tablist-label = Tabs
+tab-close-label = Close tab { $title }
+nav-refresh = Reload
+nav-error-label = Navigation error
+nav-error-generic = Navigation failed. Check the address and try again.
+nav-error-renderer =
+    Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
+nav-error-texture =
+    Renderer or texture pipeline failed ({ $detail }). Check CEF paths in docs/CEF_PRODUCTION.md or use iframe fallback.
 tab-example = Example
 integration-panel-label = Lertiva integration preview
+lertiva-presign-unconfigured =
+    Object store presign is not configured for production. Set LERTIVAINT_OBJECT_STORE_PRESIGN and template credentials.
+lertiva-presign-error = Presign or production gate check failed ({ $detail }).
 integration-title = Integration
 integration-title-arc = Lertiva Arc
 integration-arc-section = Lertiva Arc workspace
@@ -218,3 +230,27 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+devtools-panel-summary = DevTools
+devtools-security-warning =
+    Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.
+devtools-ack-label = I have read the security warning
+devtools-enable-label = Open inspector port
+devtools-apply = Apply
+devtools-health-btn = Health check
+devtools-status-off = Off
+devtools-status-on = On · { $url }
+devtools-status-blocked = Bind blocked by policy
+devtools-health-open = Inspector port is responding
+devtools-health-pending = Configured (waiting for listener)
+pwa-panel-summary = PWA / Sync
+pwa-local-first-warning =
+    Bookmarks stay on this device by default (local-first). Cloud sync requires a separate opt-in.
+pwa-ack-label = I have read the PWA install notice
+sync-profile-label = Profile id
+pwa-install-btn = Install PWA
+reading-export-btn = Export
+reading-import-btn = Import
+pwa-status-idle = Ready
+pwa-status-installed = Service worker registered
+pwa-status-export = Export OK ({ $count } items)
+pwa-status-import = Import OK ({ $count } new)

@@ -11,6 +11,7 @@ for (const name of [
   "MAX_TABS_DEFAULT",
   "TAB_MEMORY_BUDGET_MB",
   "MAIN_THREAD_FRAME_BUDGET_MS",
+  "OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS",
 ]) {
   if (!src.includes(name)) {
     console.error(`[perf-budget] missing ${name}`);

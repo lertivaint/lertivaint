@@ -2,17 +2,23 @@
 
 use std::fmt;
 
+pub mod distribution;
 pub mod ipc_codec;
 pub mod osr_dmabuf;
 pub mod osr_e2e_metrics;
 pub mod osr_fd;
 pub mod osr_fd_memfd;
+pub mod osr_production;
 pub mod osr_shm;
 
+pub mod devtools;
 pub mod perf_budget;
 pub mod process_model;
+pub mod sandbox;
+pub mod sdl;
 #[cfg(test)]
 mod test_util;
+pub mod web_compat;
 
 /// Privilege boundary for multi-process browser architecture.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, serde::Serialize, serde::Deserialize)]
@@ -100,6 +106,13 @@ pub enum IpcPayload {
 
 impl IpcEnvelope {
     pub const PROTOCOL_VERSION: u16 = 1;
+    /// Lowest envelope version accepted on the wire (v1+).
+    pub const MIN_PROTOCOL_VERSION: u16 = 1;
+
+    /// Whether `version` is supported without migration (E1 — protocol gate).
+    pub fn protocol_version_supported(version: u16) -> bool {
+        (Self::MIN_PROTOCOL_VERSION..=Self::PROTOCOL_VERSION).contains(&version)
+    }
 
     pub fn ping(from: ProcessRole, nonce: u64) -> Self {
         Self {
@@ -110,13 +123,25 @@ impl IpcEnvelope {
     }
 
     pub fn validate_version(&self) -> Result<(), BrowserError> {
-        if self.version != Self::PROTOCOL_VERSION {
+        if !Self::protocol_version_supported(self.version) {
             return Err(BrowserError::UnsupportedProtocol {
                 got: self.version,
                 expected: Self::PROTOCOL_VERSION,
             });
         }
         Ok(())
+    }
+
+    /// Future minor bumps: normalize in-process before validate (v1 no-op).
+    pub fn migrate_toward_latest(&mut self) -> bool {
+        if self.version < Self::MIN_PROTOCOL_VERSION {
+            return false;
+        }
+        if self.version < Self::PROTOCOL_VERSION {
+            self.version = Self::PROTOCOL_VERSION;
+            return true;
+        }
+        false
     }
 }
 

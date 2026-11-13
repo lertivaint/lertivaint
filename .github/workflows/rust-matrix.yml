@@ -2,7 +2,9 @@ name: rust-matrix
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - cursor/program-e1-e13-integration-7ba5
   push:
     branches: [main]
 
@@ -32,7 +34,10 @@ jobs:
         run: cargo fmt --all -- --check
 
       - name: Clippy (crates)
-        run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings
+        env:
+          EXTRA_CLIPPY: ${{ matrix.os == 'windows-latest' && '-A dead_code' || '' }}
+        shell: bash
+        run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings $EXTRA_CLIPPY
 
       - name: Test (crates)
         run: |

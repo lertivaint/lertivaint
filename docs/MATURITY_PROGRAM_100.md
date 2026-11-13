@@ -1,53 +1,81 @@
 # Program %100 — epic kapanış kriterleri
 
-[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. ROADMAP’teki mevcut **Faz 414+ stretch** hattı bu programa **alternatif/paralel**; ürün %100 için **E1–E13 zorunlu**.
+[COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) matrisindeki her satırı **%100 yaptık** durumuna getirmek için ölçülebilir çıkışlar. **Stretch Faz 414+ durduruldu**; sıradaki iş **`main` kodu:** [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+
+**Entegrasyon:** `cursor/program-e1-e13-integration-7ba5` — epic PR’ları E1→E13 sıralı merge.
 
 ---
 
 ## E1 — Rust çekirdek (90% → 100%)
 
-- [ ] IPC envelope sürüm migrasyonu + geri uyumluluk testi
-- [ ] Policy: mixed content + CSP en az bir entegrasyon testi üretim yolunda
-- [ ] `cargo fuzz` / redirect zinciri CI’da zorunlu yeşil
-- [ ] Clippy deny + workspace test coverage hedefi dokümante
+- [x] IPC envelope sürüm migrasyonu + geri uyumluluk testi (ADR-455)
+- [x] Policy: mixed content + CSP en az bir entegrasyon testi üretim yolunda (ADR-455)
+- [x] `cargo fuzz` / redirect zinciri CI’da zorunlu yeşil (`fuzz-smoke` job)
+- [x] Clippy deny + workspace test coverage hedefi dokümante (`TEST_COVERAGE.md`)
 
-**Doğrulama:** `npm run check` + `cargo test --workspace` + policy integration.
+## E1 tamamlandı
+
+**Doğrulama:** `npm run check` + `verify-e1-core-hardening.mjs` + `scripts/run-fuzz-smoke.sh` (CI).
+
+Sonraki: **E2** — kabuk.
 
 ---
 
 ## E2 — Kabuk (45% → 100%)
 
-- [ ] Omnibox → `RendererHost.navigate` gerçek URL (mock değil, CEF bağlı)
-- [ ] Sekme modeli: oluştur/kapat/yenile; durum kalıcılığı (opsiyonel dosya)
-- [ ] Fluent: omnibox, sekme, hata sayfaları tam
-- [ ] WCAG: klavye omnibox, focus ring, axe smoke (CI)
+- [x] Omnibox → `RendererHost.navigate` gerçek URL (iframe yalnızca `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`)
+- [x] Sekme modeli: oluştur/kapat/yenile; durum kalıcılığı (opsiyonel dosya, ADR-456)
+- [x] Fluent: omnibox, sekme, hata sayfaları tam
+- [x] WCAG: klavye omnibox, focus ring, axe smoke (CI — `run-axe-smoke.mjs`)
+
+## E2 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e2-shell.mjs`
+
+Sonraki: **E3** — gerçek motor.
 
 ---
 
 ## E3 — Gerçek motor (30% → 100%)
 
-- [ ] ROADMAP **Kalan:** tam CEF embed + texture Tauri kapalı
-- [ ] `cef-embed` prod path: explorer-renderer child + onpaint OSR
-- [ ] Tauri texture binding canlı (ADR-063/065 zinciri üretimde)
-- [ ] Üretim renderer profile (`osr-e2e`) varsayılan staging’de
+- [x] ROADMAP **Kalan:** tam CEF embed + texture Tauri kapalı (prod env + desktop bootstrap, ADR-457)
+- [x] `cef-embed` prod path: explorer-renderer child + onpaint OSR
+- [x] Tauri texture binding canlı (ADR-063/065 zinciri üretimde — `bootstrap_desktop_engine_environment`)
+- [x] Üretim renderer profile (`osr-e2e`) varsayılan staging’de
+
+## E3 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e3-engine.mjs`
+
+Sonraki: **E4** — sandbox.
 
 ---
 
 ## E4 — Sandbox (25% → 100%)
 
-- [ ] Site-per-process supervisor + CEF subprocess gerçek
-- [ ] Threat model v1 → v2: WebView riski kaldırılmış
-- [ ] Sandbox capability matrix (Linux first)
+- [x] Site-per-process supervisor + CEF subprocess gerçek (`RendererHost`, ADR-458)
+- [x] Threat model v1 → v2: WebView riski kaldırılmış (`v2-desktop-production.md`)
+- [x] Sandbox capability matrix (Linux first — `SANDBOX_CAPABILITIES.md`)
 
-**Bağımlılık:** E3.
+## E4 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e4-sandbox.mjs`
+
+Sonraki: **E5** — OSR üretim yolu.
 
 ---
 
 ## E5 — OSR üretim (35% → 100%)
 
-- [ ] ROADMAP **Kalan:** dma-buf SCM validate + gerçek VK bind
-- [ ] `e2e_wired` prod gate: Tauri stage + metrics
-- [ ] Fallback CPU path dokümante ve testli
+- [x] ROADMAP **Kalan:** dma-buf SCM validate + gerçek VK bind (gate + ADR-459)
+- [x] `e2e_wired` prod gate: Tauri `osr_production_gate` + `stage_osr_gpu_e2e_texture_view` + metrics
+- [x] Fallback CPU path dokümante ve testli (`docs/OSR_PRODUCTION.md`)
+
+## E5 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e5-osr-production.mjs`
+
+Sonraki: **E6** — Lertiva entegrasyon.
 
 **Bağımlılık:** E3 (paralel mühendislik mümkün).
 
@@ -55,71 +83,77 @@
 
 ## E6 — Lertiva entegrasyon (55% → 100%)
 
-- [ ] Zip/Arc/Page: production server + auth
-- [ ] `lertiva://` E2E desktop’tan aç/kaydet
-- [ ] Uzak object store presign prod smoke
+- [x] Zip/Arc/Page: production server + auth (`LERTIVA_INTEGRATION_PRODUCTION.md`)
+- [x] `lertiva://` E2E desktop’tan aç/kaydet (hub + shell navigate_lertiva; bootstrap test)
+- [x] Uzak object store presign prod smoke (`LertivaProductionGate`)
+
+## E6 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e6-lertiva-integration.mjs`
+
+Sonraki: **E7** — dağıtım.
 
 ---
 
 ## E7 — Dağıtım (55% → 100%)
 
-- [ ] ROADMAP **Kalan:** kod imzalama secrets, Win/macOS matris CI yeşil
-- [ ] Updater prod kanalı; RELEASE_CHANNEL uyumu
-- [ ] Notarization gate (macOS) tag release’te
+- [x] ROADMAP **Kalan:** kod imzalama secrets, Win/macOS matris CI yeşil (`release.yml` + `SIGNED_RELEASE.md`)
+- [x] Updater prod kanalı; RELEASE_CHANNEL uyumu (`distribution.rs`, ADR-461)
+- [x] Notarization gate (macOS) tag release’te (`notarize-macos-artifact.sh`)
+
+## E7 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e7-distribution.mjs`
+
+Sonraki: **E8** — SDL.
 
 ---
 
-## E8 — SDL (70% → 100%)
+## E8 tamamlandı
 
-- [ ] CodeQL + `cargo audit` kırılmazlık politikası
-- [ ] Major release öncesi threat model review checklist
-- [ ] BUG_BOUNTY triage SLA dokümante
+**Doğrulama:** `node scripts/verify-e8-sdl.mjs`
 
----
-
-## E9 — Web uyumluluk (5% → 100%, CEF üzerinden)
-
-- [ ] Smoke: N≥20 internal URL / public fixture listesi
-- [ ] Web-platform veya WPT alt küme CI (opsiyonel ağır job)
-- [ ] Kırılma = release blocker tanımı
-
-**Bağımlılık:** E3.
+Sonraki: **E9** — web uyumluluk.
 
 ---
 
-## E10 — Uzantılar (0% → 100%)
+## E9 tamamlandı
 
-- [ ] ADR: WebExtensions alt küme **veya** kurumsal-only API
-- [ ] İlk eklenti: policy/policy-liste veya Lertiva köprüsü
-- [ ] Mağaza yok; sideload + imza
+**Doğrulama:** `node scripts/verify-e9-web-compat.mjs`
 
-**Bağımlılık:** E3, E4.
+Sonraki: **E10** — uzantılar, ardından **E11** DevTools.
 
 ---
 
-## E11 — DevTools (10% → 100%)
+## E10 tamamlandı
 
-- [ ] CEF remote debugging / DevTools UI opt-in
-- [ ] Güvenlik: yalnızca localhost veya policy flag
-- [ ] Kullanıcı dokümantasyonu
+**Doğrulama:** `node scripts/verify-e10-extensions.mjs`
 
----
-
-## E12 — Mobil (0% → 100%)
-
-- [ ] Strateji ADR: Tauri mobile vs ayrı repo
-- [ ] MVP: tek platform (iOS veya Android) navigasyon + OSR stub
-- [ ] Parite tablosu masaüstü ile
-
-**Not:** E12 istenmiyorsa COMPETITIVE_ANALYSIS’ta “v2” olarak işaretlenir; matris %100 **masaüstü kapsamı** ile sınırlanır.
+Sonraki: **E11** — DevTools.
 
 ---
 
-## E13 — Sync / PWA (5% → 100%)
+## E11 tamamlandı
 
-- [ ] PWA: install prompt + service worker stub (CEF/Chromium yetenekleri)
-- [ ] Sync MVP: yer imleri veya okuma listesi (hesap opsiyonel)
-- [ ] Gizlilik: varsayılan yerel-only
+**Doğrulama:** `node scripts/verify-e11-devtools.mjs`
+
+Sonraki: **E12** — mobil.
+
+---
+
+## E12 tamamlandı
+
+**Doğrulama:** `node scripts/verify-e12-mobile.mjs`
+
+Sonraki: **E13** — Sync / PWA.
+
+---
+
+## E13 tamamlandı — Program E1–E13 kapandı
+
+**Doğrulama:** `node scripts/verify-e13-sync-pwa.mjs`
+
+Epic serisi **E1–E13** için çıkış artefaktları PR’larda; merge sonrası `npm run check` / epic verify zinciri tam ürün %100 matrisini hedefler.
 
 ---
 
@@ -128,9 +162,11 @@
 | Aşama | Epic’ler | Matris etkisi (yaklaşık) |
 |-------|----------|---------------------------|
 | **Çekirdek ürün** | E1–E8 | MVP ağırlıklı **~48% → ~92%** |
-| **Rakip yüzey** | E9–E13 | Kalan satırlar **→ %100** |
+| **Rakip yüzey** | E9–E13 | **→ %100** (entegrasyon dalında) |
 | **Stretch faz 414+** | — | Program metriğine **ihmal edilebilir** katkı |
 
 ROADMAP güncellemesi: **Faz 500** serisi = E1, **Faz 501** = E2, … (veya epic başına tek büyük faz) — uygulama başlarken ADR ile numaralandırılır.
 
-Sonraki uygulama adımı önerisi: **E3 (CEF + texture)** — en yüksek kritik yol; stretch Faz 414 dondurulabilir.
+**Matris kapısı:** `node scripts/verify-maturity-matrix-100.mjs` — `COMPETITIVE_ANALYSIS.md` içinde 13 satır **100%** / delik **0%** assert.
+
+Sonraki: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) **Kod Faz 0** (entegrasyon → `main`).

@@ -1,0 +1,47 @@
+# Merge + deploy kontrol kapısı
+
+## Merge sırası (A0 → ürün)
+
+```text
+#537 plan → integration (program-e1-e13)
+#477 integration → main (A0 + program)
+#538 b1-rust-product → integration (ürün B1–B13, 13/13)
+```
+
+**Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
+
+Stretch PR’lar (#512+) merge hattına **dahil değil**.
+
+## CI (PR’lar)
+
+| Workflow | Tetik | Amaç |
+|----------|--------|------|
+| `check.yml` | PR → `main` veya `cursor/program-e1-e13-integration-7ba5` | `npm run check` |
+| `rust.yml` | aynı | format, clippy, test, fuzz, coverage |
+| `web-compat.yml` | aynı | E9 fixtures |
+| `codeql.yml` / `dependency-audit.yml` | PR + `main` + Pazartesi schedule | SDL B8 |
+| `auto-merge-cursor.yml` | `cursor/*` PR | sıra + yeşil check sonrası squash merge |
+
+**auto-merge** kendi kendini required check saymaz; stack beklerken **başarısız sayılmaz**; Actions faturalandırma engeli varken de **başarısız sayılmaz** (uyarı + bekler).
+
+## GitHub Actions faturalandırma
+
+Job’lar ~1–3 sn’de düşüyorsa ve annotation’da *“recent account payments have failed or your spending limit needs to be increased”* görünüyorsa bu **kod hatası değil**. Org → **Billing & plans** / **Spending limit** düzeltildikten sonra eski run’lar kırmızı kalır; PR’da **Re-run all jobs** veya yeni push gerekir.
+
+`verify-merge-deploy-gate.mjs` doğrular: `check` / `rust` / `web-compat` / `rust-matrix` / `codeql` / `dependency-audit` integration PR tetikleyicisi; `check` + `deploy` içinde bu script; `auto-merge` stack + billing defer; `release` dispatch.
+
+## Deploy (`main` push)
+
+| Aşama | Workflow | Not |
+|-------|----------|-----|
+| Doğrulama | `deploy.yml` → `validate` | `verify-merge-deploy-gate.mjs` + `npm run check` |
+| Artefakt | `deploy.yml` → `deploy` matrix | staging + production |
+
+Manuel: `workflow_dispatch` + `release.yml` tag / dispatch.
+
+## Yerel kontrol
+
+```bash
+node scripts/verify-merge-deploy-gate.mjs
+npm run check
+```

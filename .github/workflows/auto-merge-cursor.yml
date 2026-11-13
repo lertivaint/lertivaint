@@ -7,6 +7,7 @@ on:
     types: [completed]
 
 permissions:
+  actions: read
   contents: write
   pull-requests: write
 
@@ -25,7 +26,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Detect Actions billing block
+        id: billing
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          REF="${{ github.head_ref }}"
+          if [ -z "$REF" ]; then
+            REF=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+          fi
+          BLOCKED="false"
+          if [ -n "$REF" ]; then
+            set +e
+            LOG=$(gh run list --repo "$GH_REPO" --branch "$REF" --limit 3 --json databaseId \
+              -q '.[].databaseId' 2>/dev/null | head -1)
+            set -e
+            if [ -n "$LOG" ]; then
+              VIEW=$(gh run view "$LOG" --repo "$GH_REPO" 2>&1 || true)
+              if echo "$VIEW" | grep -qiE 'spending limit|payments have failed'; then
+                BLOCKED="true"
+              fi
+            fi
+          fi
+          echo "blocked=$BLOCKED" >> "$GITHUB_OUTPUT"
+          if [ "$BLOCKED" = "true" ]; then
+            echo "::warning::GitHub Actions faturalandırma engeli — CI job'ları başlamıyor. Billing düzeltilene kadar auto-merge bekler."
+          fi
+
+      - name: Billing defer (not a failure)
+        if: steps.billing.outputs.blocked == 'true'
+        run: echo "Actions billing blocked — merge/deploy requires account billing fix (see MERGE_DEPLOY_GATE.md)"
+
       - name: Resolve PR number
+        if: steps.billing.outputs.blocked != 'true'
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -51,7 +86,10 @@ jobs:
 
       - name: Validate Cursor agent PR
         id: validate
-        if: steps.pr.outputs.skip != 'true'
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.pr.outcome == 'success' &&
+          steps.pr.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -79,7 +117,10 @@ jobs:
 
       - name: Sequential stack gate (lowest open cursor PR merges first)
         id: stack
-        if: steps.validate.outputs.skip == 'false'
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outcome == 'success' &&
+          steps.validate.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -101,7 +142,10 @@ jobs:
           echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Mark ready if draft
-        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outputs.skip == 'false' &&
+          steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -112,27 +156,59 @@ jobs:
             gh pr ready "$PR_NUMBER" --repo "$GH_REPO"
           fi
 
+      - name: Stack defer (not a failure)
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outputs.skip == 'false' &&
+          steps.stack.outputs.skip == 'true'
+        run: |
+          echo "Stack defer: lower numbered cursor PR must merge first — exiting successfully"
+
       - name: Wait for required check
-        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
+        id: wait
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outputs.skip == 'false' &&
+          steps.stack.outputs.skip == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
         run: |
           set -euo pipefail
-          for i in $(seq 1 30); do
-            FAILING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '[.[] | select(.state != "SUCCESS" and .state != "SKIPPED" and .name != "auto-merge" and (.name | test("^analyze ") | not))] | length' 2>/dev/null || echo "1")
-            if [ "$FAILING" = "0" ]; then
-              echo "All checks passed"
+          for i in $(seq 1 45); do
+            BLOCKERS=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state,workflow --jq '
+              [.[] |
+                select(.name != "auto-merge") |
+                select(.name | test("^analyze ") | not) |
+                select(.state == "FAILURE" or .state == "ERROR")
+              ] | length' 2>/dev/null || echo "99")
+            PENDING=$(gh pr checks "$PR_NUMBER" --repo "$GH_REPO" --json name,state --jq '
+              [.[] |
+                select(.name != "auto-merge") |
+                select(.state == "PENDING" or .state == "IN_PROGRESS" or .state == "QUEUED")
+              ] | length' 2>/dev/null || echo "0")
+            if [ "$BLOCKERS" = "0" ] && [ "$PENDING" = "0" ]; then
+              echo "All required checks completed successfully"
               exit 0
             fi
-            sleep 10
+            if [ "$PENDING" != "0" ]; then
+              echo "Waiting for $PENDING check(s)… ($i/45)"
+            else
+              echo "Blockers=$BLOCKERS — waiting for CI retry ($i/45)"
+            fi
+            sleep 20
           done
-          echo "Checks not green yet"
+          echo "Required checks not green after wait window"
           exit 1
 
-      - name: Merge stacked PR (async squash)
-        if: steps.validate.outputs.skip == 'false' && steps.stack.outputs.skip == 'false'
+      - name: Merge stacked PR (squash)
+        id: merge
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outputs.skip == 'false' &&
+          steps.stack.outputs.skip == 'false' &&
+          steps.wait.outcome == 'success'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
@@ -140,27 +216,36 @@ jobs:
         run: |
           set -euo pipefail
           SHA=$(gh pr view "$PR_NUMBER" --repo "$GH_REPO" --json headRefOid --jq .headRefOid)
-          RESP=$(gh api -X PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
-            -f merge_method=squash -f merge_action=direct_merge -f sha="$SHA")
-          STATUS=$(echo "$RESP" | jq -r .status)
-          if [ "$STATUS" = "merged" ]; then
-            echo "Pull request already merged"
-            exit 0
+          if gh api -X PUT "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async" \
+            -f merge_method=squash -f merge_action=direct_merge -f sha="$SHA" 2>/tmp/merge-async.json; then
+            STATUS=$(jq -r .status /tmp/merge-async.json)
+            if [ "$STATUS" = "merged" ]; then
+              echo "Already merged"
+              exit 0
+            fi
+            UUID=$(jq -r '.details.uuid // empty' /tmp/merge-async.json)
+            if [ -n "$UUID" ]; then
+              for _ in $(seq 1 60); do
+                R=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async/$UUID")
+                STATUS=$(echo "$R" | jq -r .status)
+                echo "merge-async status=$STATUS"
+                case "$STATUS" in
+                  merged) exit 0 ;;
+                  failed) echo "$R" | jq .; break ;;
+                esac
+                sleep 10
+              done
+            fi
           fi
-          UUID=$(echo "$RESP" | jq -r '.details.uuid // empty')
-          if [ -z "$UUID" ]; then
-            echo "$RESP"
-            exit 1
-          fi
-          for _ in $(seq 1 60); do
-            R=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER/merge-async/$UUID")
-            STATUS=$(echo "$R" | jq -r .status)
-            echo "merge-async status=$STATUS"
-            case "$STATUS" in
-              merged) exit 0 ;;
-              failed) echo "$R" | jq .; exit 1 ;;
-            esac
-            sleep 10
-          done
-          echo "Timed out waiting for async merge"
+          echo "merge-async unavailable or failed — fallback gh pr merge"
+          gh pr merge "$PR_NUMBER" --repo "$GH_REPO" --squash --delete-branch
+
+      - name: Merge blocked
+        if: >-
+          steps.billing.outputs.blocked != 'true' &&
+          steps.validate.outputs.skip == 'false' &&
+          steps.stack.outputs.skip == 'false' &&
+          steps.wait.outcome == 'failure'
+        run: |
+          echo "Required CI checks must pass before auto-merge"
           exit 1

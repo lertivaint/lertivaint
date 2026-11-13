@@ -1,5 +1,7 @@
 //! DMA-BUF / GPU texture handle spike — memfd PRIME staging on Linux.
 
+#![cfg_attr(not(target_os = "linux"), allow(dead_code))]
+
 use std::io;
 
 /// DRM fourcc `ABGR8888` (little-endian), matches BGRA byte order in LVOS.
@@ -518,6 +520,11 @@ pub fn close_fd(fd: i32) {
     }
 }
 
+#[cfg(not(target_os = "linux"))]
+pub fn close_fd(fd: i32) {
+    let _ = fd;
+}
+
 pub fn validate_drm_prime_fd(fd: i32) -> io::Result<()> {
     if fd < 0 {
         return Err(io::Error::new(
@@ -931,6 +938,7 @@ mod linux {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "linux")]
     use crate::osr_shm;
     use crate::test_util::ENV_LOCK;
     use std::env;
@@ -1275,6 +1283,7 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_DMABUF_ZERO_COPY");
     }
 
+    #[cfg(target_os = "linux")]
     #[test]
     fn drm_prime_real_fd_dup_on_export() {
         let _lock = ENV_LOCK.lock().expect("env lock");

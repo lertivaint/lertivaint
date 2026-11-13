@@ -8,3 +8,6 @@ pub const TAB_MEMORY_BUDGET_MB: u32 = 150;
 
 /// Main-thread frame budget (ms) for chrome UI work per tick.
 pub const MAIN_THREAD_FRAME_BUDGET_MS: u32 = 16;
+
+/// OSR frame submit → present (ms) at 60 Hz — B5 product gate (documented; not enforced in-process yet).
+pub const OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS: u32 = 33;

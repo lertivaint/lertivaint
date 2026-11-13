@@ -1,0 +1,10 @@
+{
+  "id": "lertivaint.mvp-smoke",
+  "version": "0.0.1",
+  "api": "enterprise-v1",
+  "capabilities": ["runtime", "storage.local", "tabs.query"],
+  "rules_file": "storage.json",
+  "rules_sha256_hex": "95294e52b3b24910604dc0da142232d86f5eec08fcb89ba38e9435ade040a397",
+  "sideload": true,
+  "store": false
+}

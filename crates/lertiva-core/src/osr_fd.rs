@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+#[cfg(target_os = "linux")]
 pub(crate) const META_LEN: usize = 12;
 
 pub use crate::osr_fd_memfd::memfd_enabled;
@@ -80,6 +81,14 @@ mod linux {
     }
 }
 
+/// Platform listener handle (Unix domain socket on Linux).
+#[cfg(target_os = "linux")]
+pub type OsrFdListener = std::os::unix::net::UnixListener;
+
+#[cfg(not(target_os = "linux"))]
+#[derive(Debug)]
+pub struct OsrFdListener;
+
 #[cfg(target_os = "linux")]
 pub use linux::{accept_materialize, bind_listener, send_frame};
 
@@ -92,7 +101,7 @@ pub fn send_frame(_tab_id: u32, _width: u32, _height: u32, _bgra: &[u8]) -> std:
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn bind_listener(_path: &std::path::Path) -> std::io::Result<std::os::unix::net::UnixListener> {
+pub fn bind_listener(_path: &std::path::Path) -> std::io::Result<OsrFdListener> {
     Err(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
         "LERTIVAINT_OSR_FD is Linux-only",
@@ -100,9 +109,7 @@ pub fn bind_listener(_path: &std::path::Path) -> std::io::Result<std::os::unix::
 }
 
 #[cfg(not(target_os = "linux"))]
-pub fn accept_materialize(
-    _listener: &std::os::unix::net::UnixListener,
-) -> std::io::Result<(u32, String)> {
+pub fn accept_materialize(_listener: &OsrFdListener) -> std::io::Result<(u32, String)> {
     Err(std::io::Error::new(
         std::io::ErrorKind::Unsupported,
         "LERTIVAINT_OSR_FD is Linux-only",

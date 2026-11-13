@@ -2,10 +2,11 @@
 
 use lertiva_net::{
     parse_url, HttpClient, HttpMethod, HttpRequest, HttpResponse, MockHttpClient, NetError,
-    ResourceKind, Scheme,
+    ResourceKind, Scheme, Url,
 };
 use lertiva_policy::{
-    mixed_content_decision, MixedContentDecision, SubresourceKind, TransportSecurity,
+    mixed_content_decision, ContentSecurityPolicy, CspDirective, CspSource, MixedContentDecision,
+    SitePolicy, SubresourceKind, TransportSecurity,
 };
 
 fn scheme_transport(scheme: Scheme) -> TransportSecurity {
@@ -118,4 +119,37 @@ fn allows_passive_http_image_on_https_page() {
     };
 
     assert!(gated.send(&req).is_ok());
+}
+
+fn production_connect_allowed(policy: &ContentSecurityPolicy, url: &Url) -> bool {
+    let https_only = policy.directives.iter().any(|d| {
+        matches!(
+            d,
+            CspDirective::ConnectSrc(sources)
+                if sources.iter().any(|src| matches!(src, CspSource::Https))
+        )
+    });
+    https_only && url.scheme == Scheme::Https
+}
+
+#[test]
+fn production_path_strict_site_policy_and_mixed_content() {
+    let site = SitePolicy::default();
+    assert!(site.site_isolation);
+    assert!(site.csp.blocks_inline_script());
+
+    let gated = PolicyGatedClient {
+        page: TransportSecurity::Secure,
+        inner: &MockHttpClient::new(),
+    };
+
+    let https = parse_url("https://api.example/data").unwrap();
+    assert!(production_connect_allowed(&site.csp, &https));
+
+    let script = HttpRequest {
+        method: HttpMethod::Get,
+        url: parse_url("http://evil.example/inject.js").unwrap(),
+        resource_kind: ResourceKind::Script,
+    };
+    assert_eq!(gated.send(&script).unwrap_err(), NetError::PolicyBlocked);
 }

@@ -7,6 +7,6 @@
 - `ProcessSupervisor` host başına renderer slot
 - Cross-site `window.opener` yok (CEF aşamasında)
 
-## Açık risk
+## Durum (E4)
 
-Masaüstü MVP hâlâ tek WebView — v1 riskleri geçerli ta ki CEF devreye girsin.
+`RendererHost` fiziksel subprocess eşlemesi uygulandı; üretim threat modeli: [v2-desktop-production.md](v2-desktop-production.md).

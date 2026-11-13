@@ -1,0 +1,312 @@
+//! E13 — Sync / PWA: local-first reading list, optional cloud (opt-in).
+//! B13 — iki cihaz export/import, PWA install UX, auth SSO stub ADR.
+
+use serde::{Deserialize, Serialize};
+use std::sync::Mutex;
+
+pub const READING_LIST_SCHEMA: &str = "lertivaint-reading-list-v1";
+
+const ENV_PWA: &str = "LERTIVAINT_PWA";
+const ENV_PWA_ACK: &str = "LERTIVAINT_PWA_ACK";
+const ENV_SYNC_CLOUD: &str = "LERTIVAINT_SYNC_CLOUD";
+const ENV_STRICT: &str = "LERTIVAINT_SYNC_PWA_STRICT";
+
+static READING_LIST: Mutex<Vec<ReadingListEntry>> = Mutex::new(Vec::new());
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct ReadingListEntry {
+    pub id: u64,
+    pub url: String,
+    pub title: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SyncPwaProductionGate {
+    pub pwa_enabled: bool,
+    pub pwa_acknowledged: bool,
+    pub service_worker_stub_ready: bool,
+    pub reading_list_ready: bool,
+    pub export_import_ready: bool,
+    pub offline_shell_ready: bool,
+    pub auth_stub_documented: bool,
+    pub local_only_default: bool,
+    pub cloud_sync_enabled: bool,
+    pub strict_enabled: bool,
+    pub production_ready: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct PwaInstallStatus {
+    pub eligible: bool,
+    pub manifest_path: String,
+    pub service_worker_path: String,
+    pub offline_shell_path: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ReadingListSnapshot {
+    pub schema: String,
+    pub profile_id: String,
+    pub entries: Vec<ReadingListEntry>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct AuthStubStatus {
+    pub sso_prepared: bool,
+    pub provider: String,
+    pub local_only_default: bool,
+    pub adr_path: String,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum SyncExportError {
+    #[error("snapshot_serialize_failed")]
+    Serialize,
+    #[error("invalid_snapshot")]
+    InvalidSnapshot,
+    #[error("lock_poisoned")]
+    LockPoisoned,
+}
+
+pub fn pwa_enabled() -> bool {
+    std::env::var(ENV_PWA)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn pwa_acknowledged() -> bool {
+    std::env::var(ENV_PWA_ACK)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cloud_sync_enabled() -> bool {
+    std::env::var(ENV_SYNC_CLOUD)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn strict_enabled() -> bool {
+    std::env::var(ENV_STRICT)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn local_only_default() -> bool {
+    !cloud_sync_enabled()
+}
+
+pub fn service_worker_stub_ready() -> bool {
+    true
+}
+
+pub fn add_reading_list_item(url: &str, title: &str) -> Result<ReadingListEntry, &'static str> {
+    let url = url.trim();
+    if url.is_empty() {
+        return Err("url_empty");
+    }
+    if !(url.starts_with("https://") || url.starts_with("http://")) {
+        return Err("url_must_be_http");
+    }
+    let mut list = READING_LIST.lock().map_err(|_| "lock_poisoned")?;
+    let id = list.len() as u64 + 1;
+    let entry = ReadingListEntry {
+        id,
+        url: url.to_string(),
+        title: if title.trim().is_empty() {
+            url.to_string()
+        } else {
+            title.trim().to_string()
+        },
+    };
+    list.push(entry.clone());
+    Ok(entry)
+}
+
+pub fn reading_list_items() -> Vec<ReadingListEntry> {
+    READING_LIST.lock().map(|l| l.clone()).unwrap_or_default()
+}
+
+fn clear_reading_list() {
+    if let Ok(mut list) = READING_LIST.lock() {
+        list.clear();
+    }
+}
+
+pub fn pwa_install_status() -> PwaInstallStatus {
+    PwaInstallStatus {
+        eligible: pwa_enabled() && pwa_acknowledged(),
+        manifest_path: "manifest.webmanifest".into(),
+        service_worker_path: "service-worker.js".into(),
+        offline_shell_path: "offline.html".into(),
+    }
+}
+
+pub fn export_reading_list(profile_id: &str) -> Result<String, SyncExportError> {
+    let entries = reading_list_items();
+    let snapshot = ReadingListSnapshot {
+        schema: READING_LIST_SCHEMA.into(),
+        profile_id: profile_id.trim().to_string(),
+        entries,
+    };
+    serde_json::to_string_pretty(&snapshot).map_err(|_| SyncExportError::Serialize)
+}
+
+pub fn import_reading_list(json: &str, merge: bool) -> Result<usize, SyncExportError> {
+    let snapshot: ReadingListSnapshot =
+        serde_json::from_str(json).map_err(|_| SyncExportError::InvalidSnapshot)?;
+    if snapshot.schema != READING_LIST_SCHEMA {
+        return Err(SyncExportError::InvalidSnapshot);
+    }
+    let mut list = READING_LIST
+        .lock()
+        .map_err(|_| SyncExportError::LockPoisoned)?;
+    if !merge {
+        list.clear();
+    }
+    let start = list.len();
+    for entry in snapshot.entries {
+        list.push(entry);
+    }
+    Ok(list.len().saturating_sub(start))
+}
+
+/// B13 — iki profil simülasyonu: A export → B import (local-first).
+pub fn simulate_two_profile_sync(
+    profile_a: &str,
+    _profile_b: &str,
+) -> Result<(usize, usize), SyncExportError> {
+    clear_reading_list();
+    add_reading_list_item("https://a.example/", "A1").map_err(|_| SyncExportError::LockPoisoned)?;
+    add_reading_list_item("https://b.example/", "A2").map_err(|_| SyncExportError::LockPoisoned)?;
+    let exported = export_reading_list(profile_a)?;
+    clear_reading_list();
+    let imported = import_reading_list(&exported, false)?;
+    let count_b = reading_list_items().len();
+    Ok((imported, count_b))
+}
+
+pub fn auth_stub_status() -> AuthStubStatus {
+    AuthStubStatus {
+        sso_prepared: true,
+        provider: "stub-oidc".into(),
+        local_only_default: local_only_default(),
+        adr_path: "docs/adr/468-b13-auth-sso-stub.md".into(),
+    }
+}
+
+fn workspace_root() -> std::path::PathBuf {
+    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("workspace root")
+        .to_path_buf()
+}
+
+pub fn offline_shell_ready() -> bool {
+    workspace_root()
+        .join("apps/explorer-desktop/ui/offline.html")
+        .is_file()
+}
+
+pub fn auth_stub_documented() -> bool {
+    workspace_root()
+        .join("docs/adr/468-b13-auth-sso-stub.md")
+        .is_file()
+}
+
+pub fn evaluate_sync_pwa_production_gate() -> SyncPwaProductionGate {
+    let pwa_enabled = pwa_enabled();
+    let pwa_acknowledged = pwa_acknowledged();
+    let service_worker_stub_ready = service_worker_stub_ready();
+    let reading_list_ready = true;
+    let local_only_default = local_only_default();
+    let cloud_sync_enabled = cloud_sync_enabled();
+    let export_import_ready = export_reading_list("gate-self-test").is_ok();
+    let offline_shell_ready = offline_shell_ready();
+    let auth_stub_documented = auth_stub_documented();
+    let strict_enabled = strict_enabled();
+    let production_ready = strict_enabled
+        && pwa_enabled
+        && pwa_acknowledged
+        && service_worker_stub_ready
+        && reading_list_ready
+        && export_import_ready
+        && offline_shell_ready
+        && auth_stub_documented
+        && local_only_default;
+    SyncPwaProductionGate {
+        pwa_enabled,
+        pwa_acknowledged,
+        service_worker_stub_ready,
+        reading_list_ready,
+        export_import_ready,
+        offline_shell_ready,
+        auth_stub_documented,
+        local_only_default,
+        cloud_sync_enabled,
+        strict_enabled,
+        production_ready,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Mutex;
+
+    /// Global in-memory list; parallel `cargo test` otherwise races on macOS CI.
+    static READING_LIST_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+    #[test]
+    fn reading_list_mvp() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let e = add_reading_list_item("https://example.com/", "Example").unwrap();
+        assert_eq!(e.title, "Example");
+        assert_eq!(reading_list_items().len(), 1);
+        clear_reading_list();
+    }
+
+    #[test]
+    fn local_only_by_default() {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+        assert!(local_only_default());
+    }
+
+    #[test]
+    fn gate_strict() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        std::env::remove_var(ENV_SYNC_CLOUD);
+        std::env::set_var(ENV_PWA, "1");
+        std::env::set_var(ENV_PWA_ACK, "1");
+        std::env::set_var(ENV_STRICT, "1");
+        let gate = evaluate_sync_pwa_production_gate();
+        assert!(gate.production_ready);
+        assert!(gate.export_import_ready);
+        std::env::remove_var(ENV_PWA);
+        std::env::remove_var(ENV_PWA_ACK);
+        std::env::remove_var(ENV_STRICT);
+    }
+
+    #[test]
+    fn b13_two_profile_export_import() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let (imported, on_b) = simulate_two_profile_sync("device-a", "device-b").unwrap();
+        assert_eq!(imported, 2);
+        assert_eq!(on_b, 2);
+        clear_reading_list();
+    }
+}

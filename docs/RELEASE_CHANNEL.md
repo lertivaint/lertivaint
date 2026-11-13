@@ -9,6 +9,7 @@
 | **Stable** | `v0.1.0` | Üretim masaüstü + servisler |
 | **Patch / security** | `v0.1.1` | Yalnızca güvenlik düzeltmeleri |
 | **Dev** | `main` branch artefactları | CI artifact (imasız) |
+| **Staging** | `LERTIVAINT_RELEASE_CHANNEL=staging` | B7 updater dry-run (`dry-run-updater-staging.mjs`) |
 
 ## Release akışı
 
@@ -31,3 +32,13 @@ node scripts/render-release-notes.mjs v0.1.0
 ## Otomatik güncelleme
 
 Tauri updater spike: bkz. [UPDATER.md](UPDATER.md). Release asset **`updater.json`**; runtime `LERTIVAINT_UPDATER=1` ile opt-in kontrol.
+
+Üretim kanalı env:
+
+```bash
+export LERTIVAINT_RELEASE_CHANNEL=stable   # veya tag ile eşleşen v1.2.3
+export LERTIVAINT_UPDATER=1
+export LERTIVAINT_UPDATER_ENDPOINT=https://github.com/OWNER/REPO/releases/download/v1.2.3/updater.json
+```
+
+E7 gate: `evaluate_distribution_production_gate()` — bkz. [DISTRIBUTION_PRODUCTION.md](DISTRIBUTION_PRODUCTION.md).

@@ -8,6 +8,10 @@
         "crates/",
         "apps/explorer-renderer",
         "apps/explorer-desktop",
+        "apps/explorer-mobile",
+        "extensions/",
+        "testdata/web-compat/",
+        "testdata/cef/",
         "apps/integration-mock-server",
         "apps/integration-production-server",
         "docs/",
@@ -51,6 +55,7 @@
     ".dockerignore",
     ".env.example",
     ".gitignore",
+    ".gitattributes",
     "AGENTS.md",
     "CHANGELOG.md"
   ]

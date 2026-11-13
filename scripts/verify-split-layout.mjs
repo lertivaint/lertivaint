@@ -11,6 +11,7 @@ const paths = [...split.matchAll(/`([^`]+)`/g)]
   .filter(
     (p) =>
       p.includes("/") &&
+      !p.startsWith("dist/") &&
       !p.includes(" ") &&
       !p.startsWith("http") &&
       !p.includes("*")

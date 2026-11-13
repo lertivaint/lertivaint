@@ -18,6 +18,64 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-split-dry-run-workflow.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-gate.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-cef-production.mjs", { stdio: "inherit" });
+  const epicVerifiers = [
+    "verify-e1-core-hardening",
+    "verify-e2-shell",
+    "verify-e3-engine",
+    "verify-e4-sandbox",
+    "verify-e5-osr-production",
+    "verify-e6-lertiva-integration",
+    "verify-e7-distribution",
+    "verify-e8-sdl",
+    "verify-e9-web-compat",
+    "verify-e10-extensions",
+    "verify-e11-devtools",
+    "verify-e12-mobile",
+    "verify-e13-sync-pwa",
+  ];
+  for (const name of epicVerifiers) {
+    const scriptPath = `scripts/${name}.mjs`;
+    if (existsSync(scriptPath)) {
+      execSync(`node ${scriptPath}`, { stdio: "inherit" });
+    }
+  }
+  if (existsSync("scripts/verify-b1-core-product.mjs")) {
+    execSync("node scripts/verify-b1-core-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b2-shell-e2e.mjs")) {
+    execSync("node scripts/verify-b2-shell-e2e.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b3-cef-production-smoke.mjs")) {
+    execSync("node scripts/verify-b3-cef-production-smoke.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b4-sandbox-linux-parity.mjs")) {
+    execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b5-osr-product.mjs")) {
+    execSync("node scripts/verify-b5-osr-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b6-lertiva-roundtrip.mjs")) {
+    execSync("node scripts/verify-b6-lertiva-roundtrip.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b7-distribution-product.mjs")) {
+    execSync("node scripts/verify-b7-distribution-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b8-sdl-product.mjs")) {
+    execSync("node scripts/verify-b8-sdl-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b9-web-compat-product.mjs")) {
+    execSync("node scripts/verify-b9-web-compat-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b10-extensions-mvp.mjs")) {
+    execSync("node scripts/verify-b10-extensions-mvp.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-merge-deploy-gate.mjs")) {
+    execSync("node scripts/verify-merge-deploy-gate.mjs", { stdio: "inherit" });
+  }
+  execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-program-e1-e13.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz6-dmabuf-s3.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz7-cef-wgpu-presign.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-faz8-accel-vulkan-sigv4.mjs", { stdio: "inherit" });
@@ -1223,6 +1281,7 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-production-renderer-profiles.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-signed-release-docs.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-updater-config.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-e7-distribution.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });
   console.log("[lint] Rust fmt + clippy OK");
 } else {

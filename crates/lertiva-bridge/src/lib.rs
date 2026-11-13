@@ -1,5 +1,10 @@
 //! Browser-side bridge to renderer subprocess and future Lertiva products.
 
+#![cfg_attr(
+    not(target_os = "linux"),
+    allow(dead_code, unused_imports, unused_mut, unused_variables)
+)]
+
 mod branch_drift_azure;
 mod branch_drift_azure_devops;
 mod branch_drift_azure_devops_work_item_label_sync;
@@ -116,6 +121,7 @@ mod grafana_schedule;
 mod host;
 mod http_service;
 mod integration;
+mod lertiva_integration_production;
 mod object_store;
 mod object_store_presign_iam;
 mod object_store_presign_refresh;
@@ -126,7 +132,29 @@ mod object_store_sts_live;
 mod object_store_sts_refresh;
 mod object_store_sts_sigv4;
 mod object_store_unified_refresh;
+#[cfg(target_os = "linux")]
 mod osr_fd_gateway;
+#[cfg(not(target_os = "linux"))]
+mod osr_fd_gateway {
+    use std::io;
+    use std::path::PathBuf;
+
+    /// Linux-only memfd OSR gateway (stub on other platforms).
+    #[derive(Debug)]
+    pub struct OsrFdGateway {
+        pub socket_path: PathBuf,
+    }
+
+    impl OsrFdGateway {
+        pub fn try_start() -> io::Result<Option<Self>> {
+            Ok(None)
+        }
+
+        pub fn take_path_for_tab(&self, _tab_id: u32) -> Option<String> {
+            None
+        }
+    }
+}
 mod protocol;
 mod renderer_env;
 mod transport;
@@ -570,6 +598,10 @@ pub use lertiva_core::osr_e2e_metrics::{
     osr_e2e_metrics_enabled, prometheus_text as osr_e2e_prometheus_text,
     snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
 };
+pub use lertiva_integration_production::{
+    evaluate_lertiva_production_gate, integration_server_auth_configured,
+    object_store_presign_prod_configured, LertivaProductionGate,
+};
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,
     resolve_object_store_base, s3_compat_enabled,
@@ -590,6 +622,7 @@ pub use object_store_unified_refresh::{
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
 pub use renderer_env::{
+    bootstrap_desktop_engine_environment, effective_production_renderer_profile,
     production_renderer_profile_applied, production_renderer_profile_catalog,
     production_renderer_profile_status, ProductionRendererProfileStatus,
 };

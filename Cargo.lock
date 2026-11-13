@@ -1018,9 +1018,12 @@ version = "0.0.1"
 dependencies = [
  "lertiva-bridge",
  "lertiva-core",
+ "lertiva-extensions",
  "lertiva-integration-bootstrap",
+ "lertiva-mobile",
  "lertiva-osr-gpu",
  "lertiva-shell",
+ "lertiva-sync",
  "serde",
  "serde_json",
  "tauri",
@@ -2268,6 +2271,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "lertiva-extensions"
+version = "0.0.1"
+dependencies = [
+ "lertiva-policy",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "lertiva-integration-arc"
 version = "0.0.1"
 dependencies = [
@@ -2327,6 +2341,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "lertiva-mobile"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "lertiva-net"
 version = "0.0.1"
 dependencies = [
@@ -2362,6 +2384,7 @@ dependencies = [
  "lertiva-core",
  "lertiva-net",
  "libloading 0.8.9",
+ "serde_json",
 ]
 
 [[package]]
@@ -2372,6 +2395,17 @@ dependencies = [
  "lertiva-core",
  "lertiva-integration-bootstrap",
  "lertiva-net",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "lertiva-sync"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
  "thiserror 2.0.21",
 ]
 

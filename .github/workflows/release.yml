@@ -10,11 +10,35 @@ permissions:
   contents: write
 
 jobs:
+  web-compat-release-gate:
+    name: web-compat release gate (B9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B9 web-compat product verify
+        run: node scripts/verify-b9-web-compat-product.mjs
+
   crates:
+    needs: web-compat-release-gate
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      - name: SDL major release checklist (B8)
+        run: |
+          test -f docs/threat-models/MAJOR_RELEASE_REVIEW.md
+          grep -q "MAJOR_RELEASE_REVIEW" .github/pull_request_template.md
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
@@ -32,6 +56,7 @@ jobs:
           path: dist/
 
   desktop-windows:
+    needs: web-compat-release-gate
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -76,6 +101,7 @@ jobs:
           path: dist/
 
   desktop-macos:
+    needs: web-compat-release-gate
     runs-on: macos-latest
     timeout-minutes: 45
     steps:
@@ -131,6 +157,7 @@ jobs:
           path: dist/
 
   desktop-linux:
+    needs: web-compat-release-gate
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -159,7 +186,12 @@ jobs:
           path: dist/
 
   publish:
-    needs: [crates, desktop-linux, desktop-windows, desktop-macos]
+    needs:
+      - web-compat-release-gate
+      - crates
+      - desktop-linux
+      - desktop-windows
+      - desktop-macos
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:

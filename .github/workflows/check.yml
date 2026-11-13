@@ -2,7 +2,9 @@ name: check
 
 on:
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - cursor/program-e1-e13-integration-7ba5
   push:
     branches: [main]
 
@@ -27,6 +29,9 @@ jobs:
 
       - name: Install
         run: npm ci 2>/dev/null || npm install --ignore-scripts
+
+      - name: Merge + deploy contract
+        run: node scripts/verify-merge-deploy-gate.mjs
 
       - name: Lint, test, build
         run: npm run check
@@ -93,3 +98,171 @@ jobs:
 
       - name: Profile-aware production server smoke
         run: node scripts/smoke-integration-production-profiles.mjs
+
+  cef-production-smoke:
+    name: cef production smoke (B3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B3 CEF production smoke
+        run: bash scripts/run-cef-production-smoke.sh
+
+  osr-e2e-wired:
+    name: osr e2e wired (B5)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B5 e2e_wired smoke (GPU skip documented)
+        run: bash scripts/run-osr-e2e-wired-smoke.sh
+
+  lertiva-roundtrip:
+    name: lertiva roundtrip (B6)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B6 Lertiva auth + round-trip smoke
+        run: bash scripts/run-lertiva-roundtrip-smoke.sh
+
+  distribution-product:
+    name: distribution product (B7)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B7 distribution smoke (unsigned)
+        run: bash scripts/run-distribution-product-smoke.sh
+
+  sdl-product:
+    name: sdl product (B8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B8 SDL product smoke
+        run: bash scripts/run-sdl-product-smoke.sh
+
+  web-compat-product:
+    name: web-compat product (B9)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B9 web-compat product smoke
+        run: bash scripts/run-web-compat-product-smoke.sh
+
+  extensions-product:
+    name: extensions product (B10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B10 extensions MVP smoke
+        run: bash scripts/run-extensions-product-smoke.sh
+
+  devtools-product:
+    name: devtools product (B11)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B11 DevTools product smoke
+        run: bash scripts/run-devtools-product-smoke.sh
+
+  mobile-product:
+    name: mobile product (B12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: B12 mobile ship gate smoke
+        run: bash scripts/run-mobile-product-smoke.sh
+
+  sync-pwa-product:
+    name: sync/pwa product (B13)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: B13 sync/PWA MVP smoke
+        run: bash scripts/run-sync-pwa-product-smoke.sh

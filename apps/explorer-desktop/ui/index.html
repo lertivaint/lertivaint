@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
+    <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -17,17 +18,15 @@
       data-i18n-attr="aria-label"
       aria-label="Tarayıcı araç çubuğu"
     >
-      <div class="tabs" id="tabs" role="tablist" aria-label="Sekmeler">
-        <button
-          type="button"
-          class="tab active"
-          data-tab="1"
-          role="tab"
-          aria-selected="true"
-          data-i18n="tab-example"
-        >
-          Example
-        </button>
+      <div class="tab-strip">
+        <div
+          class="tabs"
+          id="tabs"
+          role="tablist"
+          data-i18n="tablist-label"
+          data-i18n-attr="aria-label"
+          aria-label="Sekmeler"
+        ></div>
         <button
           type="button"
           class="tab new"
@@ -56,8 +55,96 @@
           aria-label="Adres veya arama"
         />
         <button type="submit" data-i18n="nav-go">Git</button>
+        <button
+          type="button"
+          id="refresh-tab"
+          class="chrome-action"
+          data-i18n="nav-refresh"
+          data-i18n-attr="aria-label"
+          aria-label="Yenile"
+        >
+          ↻
+        </button>
+        <details id="devtools-panel" class="devtools-panel">
+          <summary data-i18n="devtools-panel-summary">DevTools</summary>
+          <p class="devtools-warning" data-i18n="devtools-security-warning">
+            Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır;
+            önerilen bağlama: 127.0.0.1.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="devtools-ack" name="devtools-ack" />
+            <span data-i18n="devtools-ack-label">Güvenlik uyarısını okudum</span>
+          </label>
+          <label class="devtools-row">
+            <input type="checkbox" id="devtools-enable" name="devtools-enable" />
+            <span data-i18n="devtools-enable-label">Inspector portunu aç</span>
+          </label>
+          <input
+            type="number"
+            id="devtools-port"
+            class="devtools-port hidden"
+            min="1024"
+            max="65535"
+            value="9222"
+            aria-hidden="true"
+            tabindex="-1"
+          />
+          <div class="devtools-actions">
+            <button type="button" id="devtools-apply" data-i18n="devtools-apply">Uygula</button>
+            <button type="button" id="devtools-health" data-i18n="devtools-health-btn">
+              Sağlık kontrolü
+            </button>
+          </div>
+          <p
+            id="devtools-status-line"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="devtools-status-off"
+          >
+            Kapalı
+          </p>
+        </details>
+        <details id="pwa-sync-panel" class="devtools-panel pwa-sync-panel">
+          <summary data-i18n="pwa-panel-summary">PWA / Sync</summary>
+          <p class="devtools-warning" data-i18n="pwa-local-first-warning">
+            Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in
+            gerekir.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="pwa-ack" name="pwa-ack" />
+            <span data-i18n="pwa-ack-label">PWA kurulum uyarısını okudum</span>
+          </label>
+          <label class="devtools-row" for="sync-profile-id">
+            <span data-i18n="sync-profile-label">Profil kimliği</span>
+            <input type="text" id="sync-profile-id" value="device-a" autocomplete="off" />
+          </label>
+          <div class="devtools-actions">
+            <button type="button" id="pwa-install" data-i18n="pwa-install-btn">PWA kaydet</button>
+            <button type="button" id="reading-export" data-i18n="reading-export-btn">Dışa aktar</button>
+            <button type="button" id="reading-import" data-i18n="reading-import-btn">İçe aktar</button>
+          </div>
+          <p
+            id="pwa-sync-status"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="pwa-status-idle"
+          >
+            Hazır
+          </p>
+        </details>
       </form>
     </header>
+    <div
+      id="nav-error"
+      class="nav-error hidden"
+      role="alert"
+      data-i18n="nav-error-label"
+      data-i18n-attr="aria-label"
+      aria-live="assertive"
+      aria-label="Navigasyon hatası"
+    ></div>
     <div
       id="render-status"
       class="render-status hidden"
@@ -75,6 +162,11 @@
       aria-label="Lertiva entegrasyon önizleme"
     >
       <h2 id="integration-title" class="panel-title">Entegrasyon</h2>
+      <p
+        id="integration-presign-banner"
+        class="integration-presign-banner hidden"
+        role="alert"
+      ></p>
       <section
         id="integration-arc"
         class="integration-arc hidden"

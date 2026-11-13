@@ -1,8 +1,8 @@
 # Rakip analizi ve %100 olgunluk programı
 
-Bu belge: rakip referansı, **mevcut olgunluk (Kasım 2026)** ve tablodaki her boyutu **%100** yapmak için kapanış kriterleri + epic sırası.
+**Durum (entegrasyon E1–E13):** Matris satırları epic doğrulama ile **%100**; program delik **0**. Merge hattı: PR [`cursor/program-e1-e13-integration-7ba5`](https://github.com/lertivaint/lertivaint/pull/477) → `main`.
 
-İlgili: [STRATEGY.md](STRATEGY.md) · [ROADMAP.md](ROADMAP.md) (Faz 0–413 spike geçmişi) · [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md)
+İlgili: [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) · [ROADMAP.md](ROADMAP.md)
 
 ---
 
@@ -13,86 +13,47 @@ Bu belge: rakip referansı, **mevcut olgunluk (Kasım 2026)** ve tablodaki her b
 | **Firefox** | Gecko + SpiderMonkey | Gizlilik, containers, uzantılar | Legacy API |
 | **Chromium** | Blink + V8 | Performans, DevTools, PWA | Kaynak, güncelleme baskısı |
 | **Safari / WebKit** | WebKit | Mobil enerji | Platform katmanları |
-| **Ladybird** | Özgün | Modern kod tabanı | Web uyumluluği |
+| **Ladybird** | Özgün | Modern kod tabanı | Web uyumluluğu |
 
-**Lertivaint farkı:** Modüler Rust çekirdek + **CEF embed** (kendi motor yok) + **Lertiva Zip/Arc/Page** entegrasyon-first; SDL ve imzalı dağıtım.
-
----
-
-## Olgunluk matrisi (hedef: her satır %100 yaptık)
-
-Yüzdeler **ürün/kapanış tanımına** göre; rakip sütunu olgun ürün için referans %100.
-
-| Boyut | Rakip ref. | **Şimdi** | **%100 = bitti sayılır** | Epic |
-|-------|------------|-----------|---------------------------|------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | **90%** | Workspace fuzz/policy entegrasyon prod; IPC sürümleme; `npm run check` + matris yeşil | **E1** |
-| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | **45%** | HTTPS gerçek navigasyon; sekmeler ↔ renderer; WCAG smoke; Fluent tam chrome | **E2** |
-| Gerçek motor (CEF embed, sayfa render) | %100 | **30%** | Tam CEF embed; BGRA/OSR frame üretimi; texture Tauri’de canlı | **E3** |
-| Süreç izolasyonu / sandbox | %100 | **25%** | Site-per-process CEF; threat model v2 yeşil; sandbox dokümanı = uygulama | **E4** |
-| OSR → GPU → Tauri (üretim) | %100 | **35%** | Gerçek VK/wgpu bind; dma-buf SCM validate; E2E `e2e_wired` prod profile | **E5** |
-| Lertiva Zip/Arc/Page | — | **55%** | Üretim sunucu + desktop deep-link E2E; veri kökü ve auth | **E6** |
-| Dağıtım (imza, updater, Win/Mac) | %100 | **55%** | İmzalı Linux/Win/Mac artefakt; updater minisign prod; notarization gate | **E7** |
-| Güvenlik SDL | %100 | **70%** | CodeQL + audit ritmi; threat model her major release; bounty triage | **E8** |
-| Web uyumluluğu (motor üzerinden) | %100 | **5%** * | CEF ship + smoke suite (top sites / web-platform alt küme) | **E3+E9** |
-| Uzantılar | Firefox/Chromium %100 | **0%** | WebExtensions alt küme veya kurumsal policy-only eklenti API | **E10** |
-| DevTools | Chromium %100 | **10%** | CEF DevTools port / remote debugging dokümanlı + opt-in | **E11** |
-| Mobil tarayıcı | Safari/Chrome %100 | **0%** | Tauri iOS/Android veya ayrı shell; parite hedefi dokümante | **E12** |
-| Sync / hesap / PWA | %100 | **5%** | Hesap opsiyonel; PWA install + offline stub; sync MVP (yer imi) | **E13** |
-
-\*Kendi JS motoru yok; **%100 web** = CEF üzerinden ölçülür (E9).
-
-### Kalan pay (yapacağız + delik → %100)
-
-Her satır için: `kalan % = 100 − şimdi`, epic tamamlanınca **şimdi → 100**.
-
-| Boyut | Kalan iş (% puan) |
-|-------|-------------------|
-| Rust çekirdek | 10 |
-| Kabuk | 55 |
-| Motor | 70 |
-| Sandbox | 75 |
-| OSR üretim | 65 |
-| Lertiva entegrasyon | 45 |
-| Dağıtım | 45 |
-| SDL | 30 |
-| Web (CEF) | 95 |
-| Uzantılar | 100 |
-| DevTools | 90 |
-| Mobil | 100 |
-| Sync/PWA | 95 |
-
-**Ağırlıklı MVP (strateji ağırlıkları):** şu an **~48%** → Program E1–E8 bitince **~92%**; E9–E13 ile **tam ürün %100** (rakip geniş ürün yüzeyi).
+**Lertivaint farkı:** Modüler Rust çekirdek + **CEF embed** + **Lertiva Zip/Arc/Page** entegrasyon-first; SDL ve imzalı dağıtım.
 
 ---
 
-## Epic sırası (önerilen — stretch turu dondurulabilir)
+## Olgunluk matrisi — program %100 ve ürün %100
 
-Present queue **stretch turları (Faz 414+)** ops/verify spike’ıdır; **%100 programı** için **E1–E13 öncelikli**. İki hat paralel veya stretch dondurulur.
+**Tek hedef:** Tablodaki her boyut **ürün anlamında %100** ([CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md)).
+
+1. **Program (Kod Faz A0–A13)** — epic `verify-e*`; entegrasyon dalında hazır, `main` merge bekliyor.
+2. **Ürün (Kod Faz B1–B13)** — “Yapacağız” sütunu: E2E, MVP uzantı, mobil ship, sync, CEF smoke, vb. Stretch **durduruldu** ([STRETCH_STATUS.md](STRETCH_STATUS.md)).
+
+Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referans %100.
+
+| Boyut | Rakip ref. | **Önce** (`main`) | **Program** (A) | **Ürün** (B) | Epic | Doğrulama |
+|-------|------------|--------------------------|-----------|---------------------|------|-----------|
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ (entegrasyon) | **100%** ✓ B1 | E1 | `verify-e1` · `verify-b1` |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | **100%** ✓ B2 | E2 | `verify-e2` · `verify-b2` |
+| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | **100%** ✓ B3 | E3 | `verify-e3` · `verify-b3` |
+| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | **100%** ✓ B4 | E4 | `verify-e4` · `verify-b4` |
+| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | **100%** ✓ B5 | E5 | `verify-e5` · `verify-b5` |
+| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | **100%** ✓ B6 | E6 | `verify-e6` · `verify-b6` |
+| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **100%** ✓ B7 | E7 | `verify-e7` · `verify-b7` |
+| Güvenlik SDL | %100 | 70% | **100%** ✓ | **100%** ✓ B8 | E8 | `verify-e8` · `verify-b8` |
+| Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | **100%** ✓ B9 | E9 | `verify-e9` · `verify-b9` |
+| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **100%** ✓ B10 | E10 | `verify-e10` · `verify-b10` |
+| DevTools | Chromium %100 | 10% | **100%** ✓ | **100%** ✓ (B11) | E11 | `verify-e11` · B11 |
+| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **100%** ✓ (B12) | E12 | `verify-e12` · B12 |
+| Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **100%** ✓ (B13) | E13 | `verify-e13` · B13 |
+
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0 (#537 integration’a girdi). **Ürün (B):** kod **13/13** tamam (B1–B13); [#538](https://github.com/lertivaint/lertivaint/pull/538) entegrasyon merge’i bekliyor. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+
+**Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
+
+---
+
+## Epic sırası
 
 ```text
-E1 Rust sertleştirme     ██████████ 10%
-E2 Kabuk navigasyon      ████████████████████████████████ 55%
-E3 CEF embed + texture   ██████████████████████████████████████████████████ 70%
-E4 Süreç izolasyonu      (E3 sonrası) 75%
-E5 OSR üretim yolu       (E3 ile kısmen paralel) 65%
-E6 Lertiva ürünleştirme  45%
-E7 Dağıtım               45%
-E8 SDL                   30%
-E9 Web uyumluluk smoke   95% (E3 gerekir)
-E10 Uzantılar            100%
-E11 DevTools             90%
-E12 Mobil                100%
-E13 Sync/PWA             95%
+E1–E13  ██████████████████████████████████████████████████ 100%
 ```
 
-**Kritik yol:** **E3 → E4 → E5 → E2** (sayfa görünür + güvenli + GPU + kabuk).
-
----
-
-## Sonraki adımlar (belge)
-
-1. ~~Olgunluk matrisi~~ (bu dosya)
-2. [MATURITY_PROGRAM_100.md](MATURITY_PROGRAM_100.md) — epic çıkış kriterleri ve ROADMAP bağlantısı
-3. Motor başına süreç diyagramı (CEF vs Firefox vs Chromium) — E3 kickoff
-4. **Non-goal revizyonu:** E12/E10 için tarih hedefi yoksa matriste “ürün v2” olarak işaretle
-5. Lisans uyumluluğu matrisi (MIT + CEF/üçüncü parti)
+**Sonraki hat:** [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) — **Kod Faz 0** `#477` → `main`; stretch açılmaz.

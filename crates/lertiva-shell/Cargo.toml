@@ -10,6 +10,8 @@ license.workspace = true
 lertiva-bridge = { path = "../lertiva-bridge" }
 lertiva-core = { path = "../lertiva-core" }
 lertiva-net = { path = "../lertiva-net" }
+serde = { workspace = true }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]

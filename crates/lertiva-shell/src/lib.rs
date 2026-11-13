@@ -5,6 +5,9 @@ use lertiva_bridge::{
 };
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
+use serde::{Deserialize, Serialize};
+use std::fs;
+use std::path::PathBuf;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TabKind {
@@ -160,6 +163,96 @@ impl ShellState {
         Ok(())
     }
 
+    pub fn tab_summaries(&self) -> Vec<TabSummary> {
+        self.tabs
+            .iter()
+            .map(|t| TabSummary {
+                id: t.id,
+                title: t.title.clone(),
+                location: t.display_location(),
+                is_active: t.id == self.active_tab_id,
+            })
+            .collect()
+    }
+
+    pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
+        if !self.tabs.iter().any(|t| t.id == tab_id) {
+            return Err(ShellError::TabNotFound);
+        }
+        self.active_tab_id = tab_id;
+        Ok(())
+    }
+
+    pub fn close_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
+        if self.tabs.len() <= 1 {
+            return Err(ShellError::LastTab);
+        }
+        let pos = self
+            .tabs
+            .iter()
+            .position(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        self.tabs.remove(pos);
+        if self.active_tab_id == tab_id {
+            self.active_tab_id = self
+                .tabs
+                .last()
+                .map(|t| t.id)
+                .ok_or(ShellError::NoActiveTab)?;
+        }
+        Ok(())
+    }
+
+    /// Re-run navigation for the active tab (same URL / lertiva link).
+    pub fn refresh_active(&mut self) -> Result<String, ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        let location = tab.display_location();
+        if matches!(&tab.kind, TabKind::Lertiva { .. }) {
+            return self.navigate_lertiva(&location).map(|()| location);
+        }
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == active_id) {
+            tab.render_meta = None;
+        }
+        Ok(location)
+    }
+
+    pub fn persist_if_enabled(&self) {
+        if !persist_enabled() {
+            return;
+        }
+        let Ok(path) = persist_path() else {
+            return;
+        };
+        let snapshot = ShellPersistV1::from_state(self);
+        if let Ok(json) = serde_json::to_string_pretty(&snapshot) {
+            if let Some(parent) = path.parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::write(path, json);
+        }
+    }
+
+    pub fn load_persisted_or_default(hub: IntegrationHub) -> Self {
+        if !persist_enabled() {
+            return Self::with_integrations(hub);
+        }
+        let Ok(path) = persist_path() else {
+            return Self::with_integrations(hub);
+        };
+        let Ok(text) = fs::read_to_string(path) else {
+            return Self::with_integrations(hub);
+        };
+        match serde_json::from_str::<ShellPersistV1>(&text) {
+            Ok(p) => p.into_state(hub),
+            Err(_) => Self::with_integrations(hub),
+        }
+    }
+
     fn navigate_lertiva(&mut self, raw: &str) -> Result<(), ShellError> {
         let link = parse_lertiva_url(raw).map_err(ShellError::Lertiva)?;
         let response: LertivaResponse = self
@@ -211,12 +304,145 @@ fn policy_check_top_level(url: &Url) -> Result<(), ShellError> {
     Ok(())
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+pub struct TabSummary {
+    pub id: u32,
+    pub title: String,
+    pub location: String,
+    pub is_active: bool,
+}
+
+const PERSIST_VERSION: u32 = 1;
+
+#[derive(Debug, Serialize, Deserialize)]
+struct ShellPersistV1 {
+    version: u32,
+    active_tab_id: u32,
+    next_id: u32,
+    tabs: Vec<PersistedTabV1>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+struct PersistedTabV1 {
+    id: u32,
+    title: String,
+    web_url: Option<String>,
+    lertiva_url: Option<String>,
+    lertiva_preview: Option<String>,
+}
+
+impl ShellPersistV1 {
+    fn from_state(state: &ShellState) -> Self {
+        let tabs = state
+            .tabs
+            .iter()
+            .map(|t| match &t.kind {
+                TabKind::Web(u) => PersistedTabV1 {
+                    id: t.id,
+                    title: t.title.clone(),
+                    web_url: Some(u.to_string()),
+                    lertiva_url: None,
+                    lertiva_preview: None,
+                },
+                TabKind::Lertiva { link, preview_json } => PersistedTabV1 {
+                    id: t.id,
+                    title: t.title.clone(),
+                    web_url: None,
+                    lertiva_url: Some(link.to_string()),
+                    lertiva_preview: Some(preview_json.clone()),
+                },
+            })
+            .collect();
+        Self {
+            version: PERSIST_VERSION,
+            active_tab_id: state.active_tab_id,
+            next_id: state.next_id,
+            tabs,
+        }
+    }
+
+    fn into_state(self, hub: IntegrationHub) -> ShellState {
+        if self.version != PERSIST_VERSION {
+            return ShellState::with_integrations(hub);
+        }
+        let mut tabs = Vec::new();
+        for p in self.tabs {
+            let kind = if let Some(url) = p.web_url {
+                TabKind::Web(
+                    parse_url(&url)
+                        .unwrap_or_else(|_| parse_url("https://example.com/").expect("static url")),
+                )
+            } else if let (Some(raw), Some(preview)) = (p.lertiva_url, p.lertiva_preview) {
+                let link = parse_lertiva_url(&raw).unwrap_or_else(|_| {
+                    parse_lertiva_url("lertiva://zip/preview/bundle.zip").expect("static")
+                });
+                TabKind::Lertiva {
+                    link,
+                    preview_json: preview,
+                }
+            } else {
+                continue;
+            };
+            tabs.push(Tab {
+                id: p.id,
+                kind,
+                title: p.title,
+                render_meta: None,
+            });
+        }
+        if tabs.is_empty() {
+            return ShellState::with_integrations(hub);
+        }
+        let active_tab_id = if tabs.iter().any(|t| t.id == self.active_tab_id) {
+            self.active_tab_id
+        } else {
+            tabs[0].id
+        };
+        let next_id = self
+            .next_id
+            .max(tabs.iter().map(|t| t.id).max().unwrap_or(0) + 1);
+        ShellState {
+            tabs,
+            active_tab_id,
+            integrations: hub,
+            next_id,
+        }
+    }
+}
+
+fn persist_enabled() -> bool {
+    match std::env::var("LERTIVAINT_SHELL_PERSIST") {
+        Ok(v) if v == "0" || v.eq_ignore_ascii_case("false") || v.eq_ignore_ascii_case("off") => {
+            false
+        }
+        Ok(_) => true,
+        Err(_) => true, // B2: varsayılan açık; kullanıcı `LERTIVAINT_SHELL_PERSIST=off` ile kapatır
+    }
+}
+
+fn persist_path() -> Result<PathBuf, ShellError> {
+    if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
+        return Ok(PathBuf::from(p));
+    }
+    let base = std::env::var("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".config")))
+        .map_err(|_| ShellError::PersistPathUnavailable)?;
+    Ok(base.join("lertivaint").join("shell-state.json"))
+}
+
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ShellError {
     #[error("empty URL")]
     EmptyUrl,
     #[error("no active tab")]
     NoActiveTab,
+    #[error("tab not found")]
+    TabNotFound,
+    #[error("cannot close the last tab")]
+    LastTab,
+    #[error("shell state path unavailable")]
+    PersistPathUnavailable,
     #[error("insecure top-level navigation blocked in strict mode")]
     InsecureNavigationBlocked,
     #[error("maximum tab count reached")]
@@ -263,5 +489,93 @@ mod tests {
             panic!("expected lertiva tab");
         };
         assert!(preview_json.contains("bundle.zip"));
+    }
+
+    #[test]
+    fn tabs_close_and_activate() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        assert_eq!(shell.active_tab_id, second);
+        shell.close_tab(second).unwrap();
+        assert_eq!(shell.tabs.len(), 1);
+        assert_eq!(shell.active_tab_id, 1);
+    }
+
+    #[test]
+    fn cannot_close_last_tab() {
+        let mut shell = ShellState::new();
+        assert_eq!(shell.close_tab(1), Err(ShellError::LastTab));
+    }
+
+    #[test]
+    fn refresh_web_clears_render_meta() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].render_meta = Some(TabRenderMeta::default());
+        shell.refresh_active().unwrap();
+        assert!(shell.active_tab().unwrap().render_meta.is_none());
+    }
+
+    /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.
+    #[test]
+    fn b2_navigation_smoke() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("example.com").unwrap();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        shell.close_tab(second).unwrap();
+        shell.refresh_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.com");
+    }
+
+    #[test]
+    fn b6_lertiva_zip_arc_page_roundtrip() {
+        let hub = lertiva_integration_bootstrap::default_hub();
+        let mut shell = ShellState::with_integrations(hub);
+        shell
+            .navigate_active("lertiva://zip/preview/bundle.zip")
+            .unwrap();
+        shell.navigate_active("lertiva://arc/graph").unwrap();
+        let arc = shell.active_tab().unwrap();
+        let TabKind::Lertiva { preview_json, .. } = &arc.kind else {
+            panic!("expected arc lertiva tab");
+        };
+        assert!(preview_json.contains("lertiva-arc"));
+        shell.navigate_active("lertiva://page/edit?doc=42").unwrap();
+        let page = shell.active_tab().unwrap();
+        let TabKind::Lertiva { preview_json, .. } = &page.kind else {
+            panic!("expected page tab");
+        };
+        assert!(preview_json.contains("42"));
+    }
+
+    #[test]
+    fn b2_persist_default_on_roundtrip() {
+        let path =
+            std::env::temp_dir().join(format!("lertiva-shell-b2-{}.json", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        std::env::set_var("LERTIVAINT_SHELL_STATE", &path);
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.new_tab("https://example.org/").unwrap();
+        shell.persist_if_enabled();
+        assert!(path.is_file());
+
+        let hub = lertiva_integration_bootstrap::default_hub();
+        let loaded = ShellState::load_persisted_or_default(hub);
+        assert_eq!(loaded.tabs.len(), 2);
+        assert!(loaded
+            .tabs
+            .iter()
+            .any(|t| matches!(&t.kind, TabKind::Web(u) if u.host == "example.org")));
+
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _ = std::fs::remove_file(&path);
     }
 }

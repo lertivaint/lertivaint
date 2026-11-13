@@ -4,8 +4,20 @@ skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 nav-go = Git
 new-tab-label = Yeni sekme
+tablist-label = Sekmeler
+tab-close-label = { $title } sekmesini kapat
+nav-refresh = Yenile
+nav-error-label = Navigasyon hatası
+nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
+nav-error-renderer =
+    Sayfa henüz işlenemedi. explorer-renderer başlatın veya önizleme için LERTIVAINT_SHELL_IFRAME_FALLBACK=1 kullanın.
+nav-error-texture =
+    Renderer veya texture yolu başarısız ({ $detail }). docs/CEF_PRODUCTION.md yollarını kontrol edin veya iframe fallback kullanın.
 tab-example = Örnek
 integration-panel-label = Lertiva entegrasyon önizleme
+lertiva-presign-unconfigured =
+    Üretim için object store presign yapılandırılmadı. LERTIVAINT_OBJECT_STORE_PRESIGN ve şablon kimlik bilgilerini ayarlayın.
+lertiva-presign-error = Presign veya üretim kapısı kontrolü başarısız ({ $detail }).
 integration-title = Entegrasyon
 integration-title-arc = Lertiva Arc
 integration-arc-section = Lertiva Arc çalışma alanı
@@ -218,3 +230,27 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+devtools-panel-summary = DevTools
+devtools-security-warning =
+    Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.
+devtools-ack-label = Güvenlik uyarısını okudum
+devtools-enable-label = Inspector portunu aç
+devtools-apply = Uygula
+devtools-health-btn = Sağlık kontrolü
+devtools-status-off = Kapalı
+devtools-status-on = Açık · { $url }
+devtools-status-blocked = Bağlama policy nedeniyle engellendi
+devtools-health-open = Inspector portu yanıt veriyor
+devtools-health-pending = Yapılandırıldı (dinleyici bekleniyor)
+pwa-panel-summary = PWA / Sync
+pwa-local-first-warning =
+    Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in gerekir.
+pwa-ack-label = PWA kurulum uyarısını okudum
+sync-profile-label = Profil kimliği
+pwa-install-btn = PWA kaydet
+reading-export-btn = Dışa aktar
+reading-import-btn = İçe aktar
+pwa-status-idle = Hazır
+pwa-status-installed = Service worker kayıtlı
+pwa-status-export = Dışa aktarma tamam ({ $count } öğe)
+pwa-status-import = İçe aktarma tamam ({ $count } yeni)

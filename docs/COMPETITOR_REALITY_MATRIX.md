@@ -24,7 +24,7 @@
 | **Uzantılar** | **~18** | Mağaza, tam MV3; C+.10.1–2 messaging stub ✓ |
 | DevTools | ~22 | Tam CDP, panel entegrasyonu |
 | Mobil | ~8 | Native iOS/Android tarayıcı |
-| Sync / PWA | ~20 | OAuth, çok cihaz, gerçek sync |
+| Sync / PWA | ~24 | OAuth, çok cihaz; C+.13.1 profil export ✓ |
 
 **Ağırlıklı orta (D):** ~**42%** — en büyük açık: **C10 uzantı**, **C12 mobil**, **C13 sync**, ardından **C9 derinlik** ve **C7 dağıtım**.
 

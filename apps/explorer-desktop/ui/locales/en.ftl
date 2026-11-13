@@ -281,4 +281,5 @@ reading-import-btn = Import
 pwa-status-idle = Ready
 pwa-status-installed = Service worker registered
 pwa-status-export = Export OK ({ $count } items)
+pwa-status-export-profile = Export OK ({ $profile }) · { $count } items
 pwa-status-import = Import OK ({ $count } new)

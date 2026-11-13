@@ -281,4 +281,5 @@ reading-import-btn = İçe aktar
 pwa-status-idle = Hazır
 pwa-status-installed = Service worker kayıtlı
 pwa-status-export = Dışa aktarma tamam ({ $count } öğe)
+pwa-status-export-profile = Dışa aktarma ({ $profile }) · { $count } öğe
 pwa-status-import = İçe aktarma tamam ({ $count } yeni)

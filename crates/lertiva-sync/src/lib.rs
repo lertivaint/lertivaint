@@ -304,6 +304,8 @@ mod tests {
 
     /// Global in-memory list; parallel `cargo test` otherwise races on macOS CI.
     static READING_LIST_TEST_LOCK: Mutex<()> = Mutex::new(());
+    /// `LERTIVAINT_SYNC_*` env — paralel testlerde ud74/ud63 flake önleme.
+    static SYNC_ENV_TEST_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn reading_list_mvp() {
@@ -319,12 +321,14 @@ mod tests {
 
     #[test]
     fn local_only_by_default() {
+        let _g = SYNC_ENV_TEST_LOCK.lock().expect("sync env test lock");
         std::env::remove_var(ENV_SYNC_CLOUD);
         assert!(local_only_default());
     }
 
     #[test]
     fn ud74_auth_stub_hidden_when_local_first() {
+        let _g = SYNC_ENV_TEST_LOCK.lock().expect("sync env test lock");
         std::env::remove_var(ENV_SYNC_CLOUD);
         let off = auth_stub_status();
         assert!(off.local_only_default);
@@ -338,6 +342,7 @@ mod tests {
 
     #[test]
     fn ud63_cloud_sync_opt_in_requires_ack() {
+        let _g = SYNC_ENV_TEST_LOCK.lock().expect("sync env test lock");
         std::env::remove_var(ENV_SYNC_CLOUD);
         assert_eq!(
             set_user_cloud_sync(true, false),
@@ -352,6 +357,7 @@ mod tests {
 
     #[test]
     fn gate_strict() {
+        let _env = SYNC_ENV_TEST_LOCK.lock().expect("sync env test lock");
         let _guard = READING_LIST_TEST_LOCK
             .lock()
             .expect("reading list test lock");

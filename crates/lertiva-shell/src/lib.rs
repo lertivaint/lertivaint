@@ -2597,6 +2597,16 @@ mod tests {
     }
 
     #[test]
+    fn s122_chrome_p22_inert_status_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P22 S122"));
+        assert!(spec.contains("#render-status"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P22.md")).expect("doc");
+        assert!(doc.contains("**S122**"));
+    }
+
+    #[test]
     fn s121_chrome_p22_inert_status_regions() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

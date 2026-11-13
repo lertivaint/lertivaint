@@ -136,6 +136,7 @@ on:
       - cursor/shell-chrome-p21-merge-7ba5
       - cursor/shell-chrome-p21-s120-7ba5
       - cursor/shell-chrome-p22-s121-7ba5
+      - cursor/shell-chrome-p22-s122-7ba5
   push:
     branches: [main]
 

@@ -171,6 +171,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("aria-describedby"); // P18 S110
   await expect(page.locator("main.viewport")).not.toHaveAttribute("inert"); // P19 S113
   await expect(page.locator("#integration-panel")).not.toHaveAttribute("inert"); // P19 S113
+  await expect(page.locator("#nav-error")).not.toHaveAttribute("inert"); // P22 S122
+  await expect(page.locator("#render-status")).not.toHaveAttribute("inert"); // P22 S122
 
   await page.keyboard.press("Control+l");
   await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour
@@ -293,6 +295,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   ); // P18 S110
   await expect(page.locator("main.viewport")).toHaveAttribute("inert", ""); // P19 S113
   await expect(page.locator("#integration-panel")).toHaveAttribute("inert", ""); // P19 S113
+  await expect(page.locator("#nav-error")).toHaveAttribute("inert", ""); // P22 S122
+  await expect(page.locator("#render-status")).toHaveAttribute("inert", ""); // P22 S122
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#site-permissions-panel-close")).toBeFocused(); // P11 S89 site perms focus
@@ -318,6 +322,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).not.toHaveAttribute("aria-describedby"); // P18 S110
   await expect(page.locator("main.viewport")).not.toHaveAttribute("inert"); // P19 S113
   await expect(page.locator("#integration-panel")).not.toHaveAttribute("inert"); // P19 S113
+  await expect(page.locator("#nav-error")).not.toHaveAttribute("inert"); // P22 S122
+  await expect(page.locator("#render-status")).not.toHaveAttribute("inert"); // P22 S122
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+Shift+e");
@@ -379,6 +385,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   ); // P18 S110
   await expect(page.locator("main.viewport")).toHaveAttribute("inert", ""); // P19 S113
   await expect(page.locator("#integration-panel")).toHaveAttribute("inert", ""); // P19 S113
+  await expect(page.locator("#nav-error")).toHaveAttribute("inert", ""); // P22 S122
+  await expect(page.locator("#render-status")).toHaveAttribute("inert", ""); // P22 S122
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#shell-settings-panel-close")).toBeFocused(); // P11 S89 settings focus
@@ -464,6 +472,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("aria-describedby"); // P18 S110
   await expect(page.locator("main.viewport")).not.toHaveAttribute("inert"); // P19 S113
   await expect(page.locator("#integration-panel")).not.toHaveAttribute("inert"); // P19 S113
+  await expect(page.locator("#nav-error")).not.toHaveAttribute("inert"); // P22 S122
+  await expect(page.locator("#render-status")).not.toHaveAttribute("inert"); // P22 S122
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89
 

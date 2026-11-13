@@ -16,6 +16,8 @@
         "apps/integration-production-server",
         "docs/",
         "scripts/",
+        "e2e/",
+        "playwright.config.mjs",
         ".github/",
         "packages/",
         "third_party/",

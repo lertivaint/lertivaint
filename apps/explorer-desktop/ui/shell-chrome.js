@@ -126,12 +126,15 @@ export function initShellChrome({
       ev.preventDefault();
       window.__lertivaShellOpenFind?.();
     } else if (mod && (ev.key === "=" || ev.key === "+")) {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
       ev.preventDefault();
       onZoomIn?.();
     } else if (mod && ev.key === "-") {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
       ev.preventDefault();
       onZoomOut?.();
     } else if (mod && ev.key === "0") {
+      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
       ev.preventDefault();
       onZoomReset?.();
     } else if (ev.altKey && ev.key === "Home") {
@@ -232,6 +235,10 @@ export function chromeCloseTabKeyboardShortcutEnabled() {
 
 export function chromeHistoryNavigationKeyboardShortcutEnabled() {
   return chromeShellSettings.history_navigation_keyboard_shortcut !== false;
+}
+
+export function chromeZoomKeyboardShortcutEnabled() {
+  return chromeShellSettings.zoom_keyboard_shortcut !== false;
 }
 
 export function focusDownloadShelf() {
@@ -757,6 +764,7 @@ export async function refreshSettingsPanel() {
   const historyNavShortcut = document.getElementById(
     "settings-history-navigation-shortcut",
   );
+  const zoomShortcut = document.getElementById("settings-zoom-shortcut");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -807,6 +815,9 @@ export async function refreshSettingsPanel() {
   if (historyNavShortcut) {
     historyNavShortcut.checked =
       settings.history_navigation_keyboard_shortcut !== false;
+  }
+  if (zoomShortcut) {
+    zoomShortcut.checked = settings.zoom_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

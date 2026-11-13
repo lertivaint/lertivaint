@@ -9,7 +9,8 @@
 | **S45** | Ctrl+L omnibox kısayolu ayarı (persist v34) | ✓ |
 | **S46** | Ctrl+R yenile kısayolu ayarı (persist v35) | ✓ |
 | **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ |
-| **S48** | Ctrl+←/→ geçmiş gezinme kısayolu (persist v37) | ✓ (bu dal) |
+| **S48** | Ctrl+←/→ geçmiş gezinme kısayolu (persist v37) | ✓ |
+| **S49** | Ctrl++/−/0 yakınlaştırma kısayolu (persist v38) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -101,4 +102,19 @@ node scripts/verify-shell-chrome-p5-s47.mjs
 ```bash
 cargo test -p lertiva-shell s48_
 node scripts/verify-shell-chrome-p5-s48.mjs
+```
+
+## S49 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `zoom_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl++/−/0 + ayar kapalıyken yok say | `shell-chrome.js` (`initShellChrome`) |
+| 3 | persist v38 | `s49_zoom_keyboard_shortcut_persist_v38` |
+| 4 | Ayarlar paneli | `settings-zoom-shortcut` |
+| 5 | `zoom_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p5-s49.mjs` |
+
+```bash
+cargo test -p lertiva-shell s49_
+node scripts/verify-shell-chrome-p5-s49.mjs
 ```

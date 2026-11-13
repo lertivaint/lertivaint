@@ -2686,6 +2686,8 @@ window.__lertivaShellSaveSettings = async () => {
         history_navigation_keyboard_shortcut:
           document.getElementById("settings-history-navigation-shortcut")
             ?.checked !== false,
+        zoom_keyboard_shortcut:
+          document.getElementById("settings-zoom-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);

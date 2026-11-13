@@ -77,6 +77,13 @@ pub struct ShellSettings {
     /// Ctrl+← / Ctrl+→ ile geri/ileri (S48).
     #[serde(default = "default_history_navigation_keyboard_shortcut")]
     pub history_navigation_keyboard_shortcut: bool,
+    /// Ctrl++/Ctrl+-/Ctrl+0 ile yakınlaştırma (S49).
+    #[serde(default = "default_zoom_keyboard_shortcut")]
+    pub zoom_keyboard_shortcut: bool,
+}
+
+fn default_zoom_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_history_navigation_keyboard_shortcut() -> bool {
@@ -159,6 +166,7 @@ impl Default for ShellSettings {
             refresh_keyboard_shortcut: true,
             close_tab_keyboard_shortcut: true,
             history_navigation_keyboard_shortcut: true,
+            zoom_keyboard_shortcut: true,
         }
     }
 }

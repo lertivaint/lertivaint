@@ -53,6 +53,7 @@ struct ShellChromeView {
     can_go_forward: bool,
     /// UD2.2 — omnibox başlangıç / snapshot senkronu.
     active_location: String,
+    bookmarks: Vec<lertiva_shell::BookmarkEntry>,
 }
 
 #[derive(Serialize)]
@@ -89,6 +90,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         can_go_back: shell.active_can_go_back(),
         can_go_forward: shell.active_can_go_forward(),
         active_location,
+        bookmarks: shell.bookmark_entries().to_vec(),
     }
 }
 
@@ -293,6 +295,25 @@ fn stage_osr_macos_metal_product(
 fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_add_bookmark(state: State<AppState>) -> Result<lertiva_shell::BookmarkEntry, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let entry = shell.add_bookmark_active_tab().map_err(|e| e.to_string())?;
+    let _ = lertiva_sync::add_reading_list_item(&entry.url, &entry.title);
+    shell.persist_if_enabled();
+    Ok(entry)
+}
+
+#[tauri::command]
+fn shell_open_bookmark(state: State<AppState>, index: usize) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.navigate_bookmark(index).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
 }
 
 #[tauri::command]
@@ -3716,6 +3737,8 @@ pub fn run() {
             shell_go_back,
             shell_go_forward,
             shell_snapshot,
+            shell_add_bookmark,
+            shell_open_bookmark,
             ui_locale,
             updater_config,
             check_for_update,

@@ -87,6 +87,26 @@
         >
           ↻
         </button>
+        <button
+          type="button"
+          id="bookmark-add"
+          class="chrome-action"
+          data-i18n="bookmark-add"
+          data-i18n-attr="aria-label"
+          aria-label="Yer imi ekle"
+        >
+          ★
+        </button>
+      </form>
+      <div
+        id="bookmark-bar"
+        class="bookmark-bar"
+        role="toolbar"
+        data-i18n="bookmark-bar-label"
+        data-i18n-attr="aria-label"
+        aria-label="Yer imleri"
+      ></div>
+      <div class="chrome-panels">
         <details id="extensions-panel" class="devtools-panel extensions-panel">
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>
           <p class="devtools-warning" data-i18n="extensions-sideload-warning">
@@ -239,7 +259,7 @@
           <p id="mobile-gate-line" class="devtools-status" role="status"></p>
           <ul id="mobile-parity-list" class="extensions-policy-list" aria-label="mobile parity"></ul>
         </details>
-      </form>
+      </div>
     </header>
     <div
       id="nav-error"

@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S112** | `syncChromeSidePanelInert` → `main` + entegrasyon aside (persist v39) | ✓ |
-| **S113** | Tur: inert başlangıç / üç panel açık-kapalı | ✓ (bu dal) |
+| **S113** | Tur: inert başlangıç / üç panel açık-kapalı | ✓ |
+| **S114** | P19 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P18_MERGE.md](SHELL_CHROME_P18_MERGE.md).
 
@@ -36,4 +37,19 @@ node scripts/verify-shell-chrome-p19-s112.mjs
 ```bash
 cargo test -p lertiva-shell s113_
 node scripts/verify-shell-chrome-p19-s113.mjs
+```
+
+## S114 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P19_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p19-merge.mjs` |
+| 3 | Rust kapı testi | `s114_chrome_p19_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p19_merge_stub` yasak | `verify-shell-chrome-p19-s114.mjs` |
+
+```bash
+cargo test -p lertiva-shell s114_
+node scripts/verify-shell-chrome-p19-s114.mjs
 ```

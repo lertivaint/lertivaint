@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s85_chrome_p10_settings_ctrl_enter_save() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("__lertivaShellSaveSettings"));
+        assert!(chrome.contains("shell-settings-panel"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S85"));
+    }
+
+    #[test]
     fn s84_chrome_p10_side_panel_close_buttons() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

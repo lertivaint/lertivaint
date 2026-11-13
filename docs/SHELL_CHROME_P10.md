@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S82** | Escape ile ayarları kapat (persist v39) | ✓ |
 | **S83** | Escape ile tüm yan paneller (persist v39) | ✓ |
-| **S84** | Yan panel Kapat düğmeleri (persist v39) | ✓ (bu dal) |
+| **S84** | Yan panel Kapat düğmeleri (persist v39) | ✓ |
+| **S85** | Ctrl+Enter ile ayarları kaydet (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P9_MERGE.md](SHELL_CHROME_P9_MERGE.md).
 
@@ -52,4 +53,18 @@ node scripts/verify-shell-chrome-p10-s83.mjs
 ```bash
 cargo test -p lertiva-shell s84_
 node scripts/verify-shell-chrome-p10-s84.mjs
+```
+
+## S85 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Panel açıkken Ctrl+Enter → kaydet | `shell-chrome.js` |
+| 2 | Klavye turu + `shell_update_settings` | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | persist değişmez (v39) | `s85_chrome_p10_settings_ctrl_enter_save` |
+| 4 | `settings_ctrl_enter_save_stub` yasak | `verify-shell-chrome-p10-s85.mjs` |
+
+```bash
+cargo test -p lertiva-shell s85_
+node scripts/verify-shell-chrome-p10-s85.mjs
 ```

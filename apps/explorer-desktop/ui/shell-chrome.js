@@ -873,6 +873,16 @@ export function initChromeSidePanels({
     ev.preventDefault();
   });
 
+  document.addEventListener("keydown", (ev) => {
+    if (ev.defaultPrevented) return;
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (!mod || ev.key !== "Enter") return;
+    const panel = document.getElementById("shell-settings-panel");
+    if (!panel || panel.classList.contains("hidden")) return;
+    ev.preventDefault();
+    window.__lertivaShellSaveSettings?.();
+  });
+
   for (const panelId of [
     "history-panel",
     "site-permissions-panel",

@@ -273,6 +273,11 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
   ).toBeVisible();
   await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
+  await page.keyboard.press("Control+Enter");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_update_settings"); // P10 S85 ctrl+enter save
+  await expect(page.locator("#shell-settings-save-status")).not.toBeEmpty();
   await page.locator("#shell-settings-panel-close").click();
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S84 close button
   await page.keyboard.press("Control+,");

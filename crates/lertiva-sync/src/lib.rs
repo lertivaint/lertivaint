@@ -389,12 +389,16 @@ mod tests {
             ("https://bm2.example/".into(), "Two".into()),
         ]);
         assert_eq!(n, 2);
-        let dup = merge_shell_bookmarks_into_reading_list(&[("https://bm1.example/".into(), "Dup".into())]);
+        let dup = merge_shell_bookmarks_into_reading_list(&[(
+            "https://bm1.example/".into(),
+            "Dup".into(),
+        )]);
         assert_eq!(dup, 0);
         assert_eq!(reading_list_items().len(), 2);
         clear_reading_list();
     }
 
+    #[test]
     fn gate_strict() {
         let _env = SYNC_ENV_TEST_LOCK.lock().expect("sync env test lock");
         let _guard = READING_LIST_TEST_LOCK

@@ -3706,7 +3706,15 @@ fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
 }
 
 #[tauri::command]
-fn reading_list_export(profile_id: String) -> Result<String, String> {
+fn reading_list_export(state: State<'_, AppState>, profile_id: String) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let bookmarks: Vec<(String, String)> = shell
+        .bookmarks
+        .iter()
+        .map(|b| (b.url.clone(), b.title.clone()))
+        .collect();
+    drop(shell);
+    lertiva_sync::merge_shell_bookmarks_into_reading_list(&bookmarks);
     lertiva_sync::export_reading_list(&profile_id).map_err(|e| e.to_string())
 }
 

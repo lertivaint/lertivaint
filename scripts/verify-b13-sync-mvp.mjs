@@ -41,7 +41,12 @@ for (const needle of ["initPwaSyncSettings", "reading_list_export", "reading_lis
 }
 
 const desktop = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
-for (const needle of ["reading_list_export", "auth_stub_status", "simulate_two_profile"]) {
+for (const needle of [
+  "reading_list_export",
+  "merge_shell_bookmarks_into_reading_list",
+  "auth_stub_status",
+  "simulate_two_profile",
+]) {
   if (needle === "simulate_two_profile" && !readFileSync("crates/lertiva-sync/src/lib.rs", "utf8").includes(needle)) {
     console.error(`verify-b13-sync-mvp: sync crate missing ${needle}`);
     process.exit(1);

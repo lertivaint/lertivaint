@@ -241,6 +241,9 @@ extensions-ack-label = I accept sideload risk
 extensions-apply = Save acknowledgment
 extensions-status-idle = Policy list loaded; sideload ack pending
 extensions-status-ready = Sideload acknowledgment saved
+extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
+extensions-runtime-host-line =
+    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab }
 mobile-panel-summary = Mobile (v2)
 mobile-v2-warning =
     Android/iOS MVP is not controlled from this desktop shell; parity table is informational.
@@ -251,11 +254,14 @@ sync-cloud-apply = Apply sync setting
 sync-status-cloud-on = Cloud sync enabled (stub)
 sync-status-cloud-off = Cloud sync off (local-first)
 sync-auth-line = Auth stub: { $provider } · mode={ $local }
+sync-local-first-active = Local-first: cloud sync off; SSO stub hidden.
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.
 devtools-ack-label = I have read the security warning
 devtools-enable-label = Open inspector port
+devtools-port-label = Inspector port
+devtools-bind-line = Bind: { $host }:{ $port }
 devtools-apply = Apply
 devtools-health-btn = Health check
 devtools-status-off = Off

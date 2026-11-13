@@ -26,6 +26,11 @@
     "icon": ["icons/icon.png"],
     "resources": {
       "../../../dist/macos-beta-cef-resources/": "macos-beta-cef-resources/"
+    },
+    "linux": {
+      "appimage": {
+        "bundleMediaFramework": false
+      }
     }
   },
   "plugins": {

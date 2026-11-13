@@ -241,6 +241,9 @@ extensions-ack-label = Sideload riskini kabul ediyorum
 extensions-apply = Onayı kaydet
 extensions-status-idle = Policy listesi yüklü; sideload onayı bekleniyor
 extensions-status-ready = Sideload onayı kayıtlı
+extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
+extensions-runtime-host-line =
+    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab }
 mobile-panel-summary = Mobil (v2)
 mobile-v2-warning =
     Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
@@ -251,11 +254,14 @@ sync-cloud-apply = Sync ayarını uygula
 sync-status-cloud-on = Bulut sync açık (stub)
 sync-status-cloud-off = Bulut sync kapalı (local-first)
 sync-auth-line = Auth stub: { $provider } · mod={ $local }
+sync-local-first-active = Yerel-first: bulut sync kapalı; SSO stub gizli.
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.
 devtools-ack-label = Güvenlik uyarısını okudum
 devtools-enable-label = Inspector portunu aç
+devtools-port-label = Inspector portu
+devtools-bind-line = Bağlama: { $host }:{ $port }
 devtools-apply = Uygula
 devtools-health-btn = Sağlık kontrolü
 devtools-status-off = Kapalı

@@ -15,7 +15,10 @@ node scripts/verify-b2-shell-e2e.mjs
 
 ## Sekme kalıcılığı
 
-- **Varsayılan:** açık (`~/.config/lertivaint/shell-state.json` veya `LERTIVAINT_SHELL_STATE`)
+- **Varsayılan:** açık (`LERTIVAINT_SHELL_STATE` veya platform yolu)
+  - Linux: `$XDG_CONFIG_HOME/lertivaint/shell-state.json` (yoksa `~/.config/...`)
+  - macOS: `~/Library/Application Support/lertivaint/shell-state.json`
+  - Windows: `%APPDATA%\lertivaint\shell-state.json`
 - **Kapat:** `LERTIVAINT_SHELL_PERSIST=off`
 
 ## a11y / klavye (checklist)

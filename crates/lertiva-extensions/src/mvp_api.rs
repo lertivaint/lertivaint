@@ -1,6 +1,6 @@
 //! B10 — MV3 alt küme: `runtime`, `storage.local`, `tabs.query` (enterprise yükleme).
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 use crate::ENTERPRISE_API_V1;
@@ -29,7 +29,7 @@ struct MvpPayload {
     tabs_query_fixture: TabsFixture,
 }
 
-#[derive(Clone, Debug, Deserialize)]
+#[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct TabsFixture {
     pub active: bool,
     pub url: String,

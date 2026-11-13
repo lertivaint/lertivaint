@@ -2562,7 +2562,8 @@ async function initExtensionsV2Panel() {
   const ack = document.getElementById("extensions-ack");
   const listEl = document.getElementById("extensions-policy-list");
   const statusEl = document.getElementById("extensions-status");
-  if (!applyBtn || !listEl || !statusEl || !window.__TAURI__?.core) return;
+  const runtimeEl = document.getElementById("extensions-runtime-host");
+  if (!applyBtn || !listEl || !statusEl || !runtimeEl || !window.__TAURI__?.core) return;
 
   const refresh = async () => {
     const entries = await invoke("policy_list_extension_entries");
@@ -2576,6 +2577,19 @@ async function initExtensionsV2Panel() {
     statusEl.textContent = gate.sideload_acknowledged
       ? t("extensions-status-ready")
       : t("extensions-status-idle");
+    const host = await invoke("extension_runtime_host_status");
+    if (!host.sideload_acknowledged) {
+      runtimeEl.textContent = t("extensions-runtime-host-idle");
+    } else if (!host.host_ready) {
+      runtimeEl.textContent = host.error || "runtime host error";
+    } else {
+      runtimeEl.textContent = t("extensions-runtime-host-line", {
+        id: host.extension_id || "?",
+        runtime: host.runtime_on_load || "?",
+        storage: `${host.storage_key}=${host.storage_value}`,
+        tab: `${host.tabs_url} (active=${host.tabs_active})`,
+      });
+    }
   };
 
   applyBtn.addEventListener("click", async () => {
@@ -2622,6 +2636,7 @@ void initMobileV2Panel();
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");
+  const localFirstEl = document.getElementById("sync-local-first-line");
   const ack = document.getElementById("pwa-ack");
   const installBtn = document.getElementById("pwa-install");
   const exportBtn = document.getElementById("reading-export");
@@ -2638,11 +2653,21 @@ async function initPwaSyncSettings() {
     if (cloudEnable) {
       cloudEnable.checked = Boolean(gate.cloud_sync_enabled);
     }
+    const cloudOn = Boolean(gate.cloud_sync_enabled);
+    if (localFirstEl) {
+      localFirstEl.classList.toggle("hidden", cloudOn);
+    }
     if (authEl) {
-      authEl.textContent = t("sync-auth-line", {
-        provider: auth.provider,
-        local: auth.local_only_default ? "local" : "cloud",
-      });
+      if (cloudOn && auth.ui_visible !== false) {
+        authEl.classList.remove("hidden");
+        authEl.textContent = t("sync-auth-line", {
+          provider: auth.provider,
+          local: auth.local_only_default ? "local" : "cloud",
+        });
+      } else {
+        authEl.classList.add("hidden");
+        authEl.textContent = "";
+      }
     }
   };
 
@@ -2721,7 +2746,23 @@ async function initDevToolsSettings() {
   const statusEl = document.getElementById("devtools-status-line");
   const toggle = document.getElementById("devtools-enable");
   const ack = document.getElementById("devtools-ack");
+  const portInput = document.getElementById("devtools-port");
+  const portRow = document.getElementById("devtools-port-row");
+  const bindLine = document.getElementById("devtools-bind-line");
   if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
+
+  const syncOptInUi = (acknowledged) => {
+    toggle.disabled = !acknowledged;
+    if (portInput) portInput.disabled = !acknowledged;
+    if (portRow) portRow.classList.toggle("hidden", !acknowledged);
+    if (!acknowledged) {
+      toggle.checked = false;
+      if (bindLine) bindLine.classList.add("hidden");
+    }
+  };
+
+  ack?.addEventListener("change", () => syncOptInUi(Boolean(ack.checked)));
+  syncOptInUi(Boolean(ack?.checked));
 
   const formatHealth = (h) => {
     const labels = {
@@ -2739,6 +2780,17 @@ async function initDevToolsSettings() {
   const refreshStatus = async () => {
     const s = await invoke("devtools_status");
     toggle.checked = Boolean(s.enabled);
+    if (portInput && typeof s.port === "number") {
+      portInput.value = String(s.port);
+    }
+    if (bindLine) {
+      if (s.enabled && s.bind_host) {
+        bindLine.textContent = t("devtools-bind-line", { host: s.bind_host, port: s.port });
+        bindLine.classList.remove("hidden");
+      } else {
+        bindLine.classList.add("hidden");
+      }
+    }
     if (!s.enabled) {
       statusEl.textContent = t("devtools-status-off");
       return;
@@ -2750,9 +2802,16 @@ async function initDevToolsSettings() {
 
   applyBtn.addEventListener("click", async () => {
     try {
+      if (toggle.checked && !ack?.checked) {
+        showNavError(t("devtools-ack-label"));
+        return;
+      }
+      const portVal = portInput ? Number.parseInt(portInput.value, 10) : NaN;
+      const port = Number.isFinite(portVal) ? portVal : null;
       const applied = await invoke("set_devtools_user_enabled", {
         enable: toggle.checked,
         security_ack: Boolean(ack?.checked),
+        port,
       });
       clearNavError();
       if (applied.renderer_restarted) {

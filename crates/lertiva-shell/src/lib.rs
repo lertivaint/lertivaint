@@ -556,15 +556,35 @@ fn persist_enabled() -> bool {
     }
 }
 
+fn config_base_dir() -> Result<PathBuf, ShellError> {
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(app) = std::env::var("APPDATA") {
+            return Ok(PathBuf::from(app));
+        }
+    }
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            return Ok(PathBuf::from(home).join("Library/Application Support"));
+        }
+    }
+    if let Ok(xdg) = std::env::var("XDG_CONFIG_HOME") {
+        return Ok(PathBuf::from(xdg));
+    }
+    if let Ok(home) = std::env::var("HOME") {
+        return Ok(PathBuf::from(home).join(".config"));
+    }
+    Err(ShellError::PersistPathUnavailable)
+}
+
 fn persist_path() -> Result<PathBuf, ShellError> {
     if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
         return Ok(PathBuf::from(p));
     }
-    let base = std::env::var("XDG_CONFIG_HOME")
-        .map(PathBuf::from)
-        .or_else(|_| std::env::var("HOME").map(|h| PathBuf::from(h).join(".config")))
-        .map_err(|_| ShellError::PersistPathUnavailable)?;
-    Ok(base.join("lertivaint").join("shell-state.json"))
+    Ok(config_base_dir()?
+        .join("lertivaint")
+        .join("shell-state.json"))
 }
 
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
@@ -596,6 +616,9 @@ pub enum ShellError {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn smoke_open_example_com() {
@@ -745,7 +768,32 @@ mod tests {
     }
 
     #[test]
+    fn b2_persist_path_platform_default() {
+        let _g = ENV_LOCK.lock().unwrap();
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        #[cfg(target_os = "windows")]
+        {
+            let appdata =
+                std::env::temp_dir().join(format!("lertiva-appdata-{}", std::process::id()));
+            std::env::set_var("APPDATA", &appdata);
+            let path = persist_path().expect("persist path");
+            assert_eq!(path, appdata.join("lertivaint").join("shell-state.json"));
+            std::env::remove_var("APPDATA");
+        }
+        #[cfg(not(target_os = "windows"))]
+        {
+            let xdg = std::env::temp_dir().join(format!("lertiva-xdg-{}", std::process::id()));
+            std::env::set_var("XDG_CONFIG_HOME", &xdg);
+            std::env::remove_var("HOME");
+            let path = persist_path().expect("persist path");
+            assert_eq!(path, xdg.join("lertivaint").join("shell-state.json"));
+            std::env::remove_var("XDG_CONFIG_HOME");
+        }
+    }
+
+    #[test]
     fn b2_persist_default_on_roundtrip() {
+        let _g = ENV_LOCK.lock().unwrap();
         let path =
             std::env::temp_dir().join(format!("lertiva-shell-b2-{}.json", std::process::id()));
         let _ = std::fs::remove_file(&path);

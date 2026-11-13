@@ -43,6 +43,16 @@ if (manifest.store !== false) {
   process.exit(1);
 }
 
+const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+if (!tauri.includes("set_tabs_query_shell_context")) {
+  console.error("verify-b10-extensions-mvp: Tauri must wire shell tabs.query");
+  process.exit(1);
+}
+if (!tauri.includes("active_tabs_query_snapshot")) {
+  console.error("verify-b10-extensions-mvp: missing active_tabs_query_snapshot");
+  process.exit(1);
+}
+
 execSync("bash scripts/run-extensions-product-smoke.sh", { stdio: "inherit" });
 execSync("node scripts/verify-e10-extensions.mjs", { stdio: "inherit" });
 

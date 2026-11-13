@@ -490,6 +490,29 @@ pub fn pwa_install_status() -> PwaInstallStatus {
     }
 }
 
+/// B13 — kabuk yer imi çubuğu → okuma listesi (export öncesi; URL ile tekilleştir).
+pub fn merge_shell_bookmarks_into_reading_list(bookmarks: &[(String, String)]) -> usize {
+    let mut added = 0usize;
+    for (url, title) in bookmarks {
+        let url = url.trim();
+        if url.is_empty() {
+            continue;
+        }
+        if let Ok(list) = READING_LIST.lock() {
+            if list.iter().any(|e| e.url == url) {
+                continue;
+            }
+            drop(list);
+        } else {
+            continue;
+        }
+        if add_reading_list_item(url, title).is_ok() {
+            added += 1;
+        }
+    }
+    added
+}
+
 pub fn export_reading_list(profile_id: &str) -> Result<String, SyncExportError> {
     let entries = reading_list_items();
     let snapshot = ReadingListSnapshot {
@@ -660,6 +683,26 @@ mod tests {
         set_user_cloud_sync(false, false).expect("disable");
         assert!(local_only_default());
         std::env::remove_var(ENV_SYNC_CLOUD);
+    }
+
+    #[test]
+    fn b13_merge_shell_bookmarks_into_reading_list() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let n = merge_shell_bookmarks_into_reading_list(&[
+            ("https://bm1.example/".into(), "One".into()),
+            ("https://bm2.example/".into(), "Two".into()),
+        ]);
+        assert_eq!(n, 2);
+        let dup = merge_shell_bookmarks_into_reading_list(&[(
+            "https://bm1.example/".into(),
+            "Dup".into(),
+        )]);
+        assert_eq!(dup, 0);
+        assert_eq!(reading_list_items().len(), 2);
+        clear_reading_list();
     }
 
     #[test]

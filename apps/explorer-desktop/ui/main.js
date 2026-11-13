@@ -2560,6 +2560,20 @@ async function refreshShellDepthLine() {
   }
 }
 
+window.__lertivaShellOpenBookmark = (index) =>
+  runNavigate(() => invoke("shell_open_bookmark", { index }));
+
+document.getElementById("bookmark-add")?.addEventListener("click", async () => {
+  try {
+    await invoke("shell_add_bookmark");
+    const shell = await invoke("shell_snapshot");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);
@@ -2608,12 +2622,13 @@ async function initExtensionsV2Panel() {
     } else if (!host.host_ready) {
       runtimeEl.textContent = host.error || "runtime host error";
     } else {
+      const tabSrc = host.tabs_from_shell ? "shell" : "fixture";
       runtimeEl.textContent = t("extensions-runtime-host-line", {
         id: host.extension_id || "?",
         runtime: host.runtime_on_load || "?",
         storage: `${host.storage_key}=${host.storage_value}`,
         sync: `${host.storage_sync_key}=${host.storage_sync_value}`,
-        tab: `${host.tabs_url} (active=${host.tabs_active})`,
+        tab: `#${host.tabs_id ?? "?"} ${host.tabs_url} (active=${host.tabs_active}, ${tabSrc})`,
         action: `${host.action_title} badge=${host.action_badge}`,
         options: host.options_page || "?",
         message: host.runtime_message_echo || "?",

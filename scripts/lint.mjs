@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 if (existsSync("Cargo.toml")) {
   execSync("cargo fmt --all -- --check", { stdio: "inherit" });
@@ -82,6 +82,11 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });
   if (existsSync("scripts/verify-competitor-parity-100.mjs")) {
     execSync("node scripts/verify-competitor-parity-100.mjs", { stdio: "inherit" });
+    for (const script of readdirSync("scripts")
+      .filter((f) => /^verify-c\d+-deepening-d100\.mjs$/.test(f))
+      .sort()) {
+      execSync(`node scripts/${script}`, { stdio: "inherit" });
+    }
   }
   if (existsSync("scripts/verify-product-development-100.mjs")) {
     execSync("node scripts/verify-product-development-100.mjs", { stdio: "inherit" });

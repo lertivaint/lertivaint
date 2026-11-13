@@ -6,6 +6,7 @@
 #include <cstring>
 #include <string>
 #include <thread>
+#include <vector>
 
 #if defined(__linux__)
 #include <fcntl.h>
@@ -53,6 +54,27 @@ lertiva_on_accelerated_paint_t g_accel_cb = nullptr;
 void* g_paint_user = nullptr;
 std::atomic<bool> g_got_paint{false};
 cef_browser_t* g_browser = nullptr;
+char g_last_document_title[512]{};
+std::vector<uint8_t> g_last_bgra;
+int g_last_frame_w = 0;
+int g_last_frame_h = 0;
+
+void clear_last_document_title() { g_last_document_title[0] = '\0'; }
+
+void set_last_document_title(const cef_string_t* title) {
+    if (title == nullptr) {
+        clear_last_document_title();
+        return;
+    }
+    cef_string_utf8_t utf8{};
+    if (cef_string_utf8_copy(title, &utf8) != 1) {
+        clear_last_document_title();
+        return;
+    }
+    std::strncpy(g_last_document_title, utf8.str, sizeof(g_last_document_title) - 1);
+    g_last_document_title[sizeof(g_last_document_title) - 1] = '\0';
+    cef_string_utf8_clear(&utf8);
+}
 
 void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
                            struct _cef_browser_t* browser,
@@ -68,6 +90,13 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
     (void)dirtyRects;
     if (type != PET_VIEW || buffer == nullptr || width <= 0 || height <= 0) {
         return;
+    }
+    const size_t nbytes = static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
+    if (nbytes > 0) {
+        g_last_bgra.resize(nbytes);
+        std::memcpy(g_last_bgra.data(), buffer, nbytes);
+        g_last_frame_w = width;
+        g_last_frame_h = height;
     }
     if (g_paint_cb) {
         g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
@@ -115,6 +144,29 @@ struct _cef_render_handler_t* CEF_CALLBACK get_render_handler(
     return &handler;
 }
 
+void CEF_CALLBACK on_title_change(struct _cef_display_handler_t* self,
+                                  struct _cef_browser_t* browser,
+                                  const cef_string_t* title) {
+    (void)self;
+    (void)browser;
+    set_last_document_title(title);
+}
+
+struct _cef_display_handler_t* CEF_CALLBACK get_display_handler(
+    struct _cef_client_t* self) {
+    (void)self;
+    static cef_display_handler_t handler{};
+    if (handler.base.size == 0) {
+        handler.base.size = sizeof(cef_display_handler_t);
+        handler.base.add_ref = dummy_add_ref;
+        handler.base.release = dummy_release;
+        handler.base.has_one_ref = dummy_has_one_ref;
+        handler.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        handler.on_title_change = on_title_change;
+    }
+    return &handler;
+}
+
 cef_client_t g_client{};
 
 cef_client_t* client_instance() {
@@ -125,6 +177,7 @@ cef_client_t* client_instance() {
         g_client.base.has_one_ref = dummy_has_one_ref;
         g_client.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
         g_client.get_render_handler = get_render_handler;
+        g_client.get_display_handler = get_display_handler;
     }
     return &g_client;
 }
@@ -237,6 +290,7 @@ static lertiva_cef_status_t navigate_impl(
     g_accel_cb = on_accelerated;
     g_paint_user = user;
     g_got_paint.store(false, std::memory_order_release);
+    clear_last_document_title();
 
     if (g_browser != nullptr) {
         auto* host = g_browser->get_host(g_browser);
@@ -310,4 +364,26 @@ extern "C" void lertiva_cef_osr_shutdown(void) {
     g_browser = nullptr;
     cef_shutdown();
     g_initialized.store(false);
+}
+
+extern "C" const char* lertiva_cef_osr_last_document_title(void) {
+    return g_last_document_title;
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
+    lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
+    void* user) {
+    (void)on_accelerated;
+    if (!g_initialized.load()) {
+        return fail("call lertiva_cef_osr_init first");
+    }
+    if (on_paint == nullptr) {
+        return fail("missing on_paint");
+    }
+    if (g_last_bgra.empty() || g_last_frame_w <= 0 || g_last_frame_h <= 0) {
+        return fail("no cached OnPaint frame");
+    }
+    on_paint(user, g_last_bgra.data(), g_last_frame_w, g_last_frame_h);
+    return ok_status();
 }

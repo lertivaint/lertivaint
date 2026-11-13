@@ -2,7 +2,7 @@
 
 mod engine;
 
-pub use engine::{global_engine, navigate_with_global, NavigateOutcome};
+pub use engine::{global_engine, navigate_with_global, paint_tick_with_global, NavigateOutcome};
 
 use lertiva_core::ipc_codec::{decode_json, encode_json};
 use lertiva_core::process_model::SiteKey;
@@ -58,13 +58,21 @@ fn handle_osr_input(
     })
 }
 
-fn commit_tab_paint(tab_id: u32, url: &str) -> Result<Vec<IpcEnvelope>, BrowserError> {
+fn commit_tab_paint(
+    tab_id: u32,
+    url: &str,
+    tick_only: bool,
+) -> Result<Vec<IpcEnvelope>, BrowserError> {
     let parsed = lertiva_net::parse_url(url).map_err(|e| BrowserError::Codec {
         message: e.to_string(),
     })?;
     let site = SiteKey::from_host(&parsed.host);
     let renderer_id = site.0.len() as u32 % 10_000 + 1;
-    let paint = navigate_with_global(&parsed);
+    let paint = if tick_only {
+        paint_tick_with_global(&parsed)
+    } else {
+        navigate_with_global(&parsed)
+    };
     let mut osr_full_fd_sent = false;
     let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
     if let Some(accel_fd) = osr_accelerated_fd {
@@ -184,12 +192,11 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
         }),
         IpcPayload::Navigate { tab_id, url } => {
             remember_tab_url(*tab_id, url)?;
-            out.extend(commit_tab_paint(*tab_id, url)?);
+            out.extend(commit_tab_paint(*tab_id, url, false)?);
         }
         IpcPayload::PaintTick { tab_id } => {
             let url = tab_url(*tab_id)?;
-            engine::message_loop_tick(global_engine().name());
-            out.extend(commit_tab_paint(*tab_id, &url)?);
+            out.extend(commit_tab_paint(*tab_id, &url, true)?);
         }
         IpcPayload::OsrInput {
             tab_id,
@@ -429,6 +436,40 @@ mod tests {
         assert_eq!(*tab_id, 5);
         assert!(accepted);
         assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
+    }
+
+    #[test]
+    fn cef_embed_message_loop_tick_no_panic() {
+        engine::message_loop_tick("cef-embed:unit-test");
+    }
+
+    #[test]
+    fn b3_paint_tick_uses_paint_tick_backend() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
+        let nav = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 99,
+                url: "https://example.com/".into(),
+            },
+        };
+        handle_envelope(&nav).unwrap();
+        let tick = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id: 99 },
+        };
+        let replies = handle_envelope(&tick).unwrap();
+        let IpcPayload::NavigationCommitted { paint_backend, .. } = &replies[0].payload else {
+            panic!("expected commit");
+        };
+        assert!(
+            paint_backend.contains("paint-tick"),
+            "backend={paint_backend}"
+        );
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
     }
 
     #[test]

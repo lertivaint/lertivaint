@@ -179,11 +179,18 @@ impl Tab {
     }
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BookmarkEntry {
+    pub url: String,
+    pub title: String,
+}
+
 #[derive(Debug)]
 pub struct ShellState {
     pub tabs: Vec<Tab>,
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
+    pub bookmarks: Vec<BookmarkEntry>,
     next_id: u32,
     pub chrome_extras: ShellChromeExtras,
 }
@@ -204,6 +211,7 @@ impl Default for ShellState {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
+            bookmarks: Vec::new(),
             next_id: 2,
             chrome_extras: ShellChromeExtras::default(),
         }
@@ -223,6 +231,41 @@ impl ShellState {
 
     pub fn active_tab(&self) -> Option<&Tab> {
         self.tabs.iter().find(|t| t.id == self.active_tab_id)
+    }
+
+    pub fn bookmark_entries(&self) -> &[BookmarkEntry] {
+        &self.bookmarks
+    }
+
+    /// Chrome-like: bookmark active tab URL + title (dedupe by URL).
+    pub fn add_bookmark_active_tab(&mut self) -> Result<BookmarkEntry, ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
+        let url = match &tab.kind {
+            TabKind::Web(u) => u.to_string(),
+            TabKind::Lertiva { link, .. } => link.to_string(),
+        };
+        if self.bookmarks.iter().any(|b| b.url == url) {
+            return Err(ShellError::BookmarkDuplicate);
+        }
+        let title = if tab.title.trim().is_empty() {
+            url.clone()
+        } else {
+            tab.title.clone()
+        };
+        let entry = BookmarkEntry { url, title };
+        self.bookmarks.push(entry.clone());
+        Ok(entry)
+    }
+
+    pub fn navigate_bookmark(&mut self, index: usize) -> Result<u32, ShellError> {
+        let url = self
+            .bookmarks
+            .get(index)
+            .ok_or(ShellError::BookmarkNotFound)?
+            .url
+            .clone();
+        self.navigate_active(&url)?;
+        Ok(self.active_tab_id)
     }
 
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
@@ -345,6 +388,12 @@ impl ShellState {
                 .map(|m| m.document_title.clone())
                 .or_else(|| Some(t.title.clone()))
         })
+    }
+
+    /// B10 — `chrome.tabs.query({ active: true })` için aktif sekme özeti.
+    pub fn active_tabs_query_snapshot(&self) -> Result<(u32, String), ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?;
+        Ok((tab.id, tab.display_location()))
     }
 
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
@@ -656,6 +705,8 @@ struct ShellPersistV1 {
     active_tab_id: u32,
     next_id: u32,
     tabs: Vec<PersistedTabV1>,
+    #[serde(default)]
+    bookmarks: Vec<BookmarkEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -694,6 +745,7 @@ impl ShellPersistV1 {
             active_tab_id: state.active_tab_id,
             next_id: state.next_id,
             tabs,
+            bookmarks: state.bookmarks.clone(),
         }
     }
 
@@ -747,6 +799,7 @@ impl ShellPersistV1 {
             tabs,
             active_tab_id,
             integrations: hub,
+            bookmarks: self.bookmarks,
             next_id,
             chrome_extras: ShellChromeExtras::default(),
         }
@@ -812,6 +865,10 @@ pub enum ShellError {
     TabLimitReached,
     #[error("history boundary")]
     HistoryBoundary,
+    #[error("bookmark already exists")]
+    BookmarkDuplicate,
+    #[error("bookmark not found")]
+    BookmarkNotFound,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -915,6 +972,40 @@ mod tests {
             shell.active_render_meta_cached().unwrap().osr_checksum_hex,
             "cached-tab-1"
         );
+    }
+
+    #[test]
+    fn b10_active_tabs_query_snapshot() {
+        let mut shell = ShellState::new();
+        shell
+            .navigate_active("https://b10-shell.example/page")
+            .unwrap();
+        let (id, url) = shell.active_tabs_query_snapshot().unwrap();
+        assert_eq!(id, shell.active_tab_id);
+        assert!(url.contains("b10-shell.example"));
+    }
+
+    #[test]
+    fn c2_bookmark_bar_persist_roundtrip() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.org/path").unwrap();
+        shell.tabs[0].title = "Org".into();
+        let bm = shell.add_bookmark_active_tab().unwrap();
+        assert_eq!(bm.url, "https://example.org/path");
+        assert_eq!(
+            shell.add_bookmark_active_tab(),
+            Err(ShellError::BookmarkDuplicate)
+        );
+        shell.navigate_bookmark(0).unwrap();
+        assert!(shell
+            .active_tab()
+            .unwrap()
+            .display_location()
+            .contains("example.org"));
+        let snapshot = ShellPersistV1::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.bookmarks.len(), 1);
+        assert_eq!(restored.bookmarks[0].title, "Org");
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.

@@ -53,6 +53,7 @@ struct ShellChromeView {
     can_go_forward: bool,
     /// UD2.2 — omnibox başlangıç / snapshot senkronu.
     active_location: String,
+    bookmarks: Vec<lertiva_shell::BookmarkEntry>,
 }
 
 #[derive(Serialize)]
@@ -89,6 +90,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         can_go_back: shell.active_can_go_back(),
         can_go_forward: shell.active_can_go_forward(),
         active_location,
+        bookmarks: shell.bookmark_entries().to_vec(),
     }
 }
 
@@ -301,6 +303,25 @@ fn shell_depth_host_status(
 ) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.shell_depth_host_status())
+}
+
+#[tauri::command]
+fn shell_add_bookmark(state: State<AppState>) -> Result<lertiva_shell::BookmarkEntry, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let entry = shell.add_bookmark_active_tab().map_err(|e| e.to_string())?;
+    let _ = lertiva_sync::add_reading_list_item(&entry.url, &entry.title);
+    shell.persist_if_enabled();
+    Ok(entry)
+}
+
+#[tauri::command]
+fn shell_open_bookmark(state: State<AppState>, index: usize) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.navigate_bookmark(index).map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
 }
 
 #[tauri::command]
@@ -3571,8 +3592,22 @@ fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::Extens
 }
 
 #[tauri::command]
-fn extension_runtime_host_status() -> lertiva_extensions::ExtensionRuntimeHostStatus {
-    lertiva_extensions::extension_runtime_host_status()
+fn extension_runtime_host_status(
+    state: State<'_, AppState>,
+) -> lertiva_extensions::ExtensionRuntimeHostStatus {
+    let shell_guard = state.shell.lock().expect("shell mutex");
+    let tab_ctx = shell_guard
+        .active_tabs_query_snapshot()
+        .ok()
+        .map(|(id, url)| lertiva_extensions::TabsFixture {
+            active: true,
+            url,
+            tab_id: id,
+        });
+    lertiva_extensions::set_tabs_query_shell_context(tab_ctx);
+    let status = lertiva_extensions::extension_runtime_host_status();
+    lertiva_extensions::set_tabs_query_shell_context(None);
+    status
 }
 
 #[tauri::command]
@@ -3671,7 +3706,6 @@ fn mobile_parity_table() -> Vec<lertiva_mobile::DesktopParityRow> {
 }
 
 #[tauri::command]
-#[tauri::command]
 fn mobile_depth_host_status() -> lertiva_mobile::MobileDepthHostStatus {
     lertiva_mobile::mobile_depth_host_status()
 }
@@ -3705,7 +3739,15 @@ fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
 }
 
 #[tauri::command]
-fn reading_list_export(profile_id: String) -> Result<String, String> {
+fn reading_list_export(state: State<'_, AppState>, profile_id: String) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let bookmarks: Vec<(String, String)> = shell
+        .bookmarks
+        .iter()
+        .map(|b| (b.url.clone(), b.title.clone()))
+        .collect();
+    drop(shell);
+    lertiva_sync::merge_shell_bookmarks_into_reading_list(&bookmarks);
     lertiva_sync::export_reading_list(&profile_id).map_err(|e| e.to_string())
 }
 
@@ -3756,6 +3798,8 @@ pub fn run() {
             shell_go_forward,
             shell_snapshot,
             shell_depth_host_status,
+            shell_add_bookmark,
+            shell_open_bookmark,
             ui_locale,
             updater_config,
             check_for_update,

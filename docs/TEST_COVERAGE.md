@@ -18,14 +18,14 @@ Program **%100 — E1 Rust çekirdek** ile uyumlu workspace barları.
 | Crate | Hedef | Not |
 |-------|-------|-----|
 | `lertiva-core` | IPC + process model kritik yollar testli | `ipc_codec`, `ping_pong` |
-| `lertiva-policy` | Mixed content + CSP stub unit | `policy_integration` üretim yolu |
+| `lertiva-policy` | Mixed content + CSP stub unit + integration | `cargo test -p lertiva-policy --tests` |
 | `lertiva-net` | URL parse + redirect zinciri | fuzz + unit |
 
 ## B1 — ölçülen coverage (ürün)
 
 | Crate | Min satır % | Komut | CI |
 |-------|-------------|--------|-----|
-| `lertiva-policy` | **≥ 87** (D100 CSP genişlemesi) | `bash scripts/run-coverage-smoke.sh` | `rust.yml` job `coverage-smoke` |
+| `lertiva-policy` | **≥ 90** (B1 `coverage-smoke` job; ölçek C hedefi llvm **≥ 87**) / D100 C1 derinlikte **≥ 63** (`run-coverage-smoke-c1`) | `bash scripts/run-coverage-smoke.sh` | `rust.yml` job `coverage-smoke` |
 
 Ortam: `cargo-llvm-cov`; eşik `B1_MIN_LINE_COVER` (varsayılan 90).
 

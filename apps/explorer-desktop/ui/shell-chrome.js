@@ -63,10 +63,30 @@ export function updateHistoryButtons(shell) {
   }
 }
 
+export function renderBookmarkBar(shell) {
+  const bar = document.getElementById("bookmark-bar");
+  if (!bar) return;
+  bar.replaceChildren();
+  const items = shell?.bookmarks ?? [];
+  for (let i = 0; i < items.length; i += 1) {
+    const bm = items[i];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "bookmark-chip";
+    btn.title = bm.url;
+    btn.textContent = bm.title || bm.url;
+    btn.addEventListener("click", () => {
+      window.__lertivaShellOpenBookmark?.(i);
+    });
+    bar.appendChild(btn);
+  }
+}
+
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
 
   updateHistoryButtons(shell);
+  renderBookmarkBar(shell);
 
   tabsEl.replaceChildren();
 

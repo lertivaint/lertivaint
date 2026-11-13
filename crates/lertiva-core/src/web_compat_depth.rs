@@ -11,16 +11,7 @@ const FIXTURES_JSON: &str = include_str!(concat!(
 
 /// C9 ölçek D — rakip web platform yüzeyleri (CEF motor stub).
 pub const D100_WEB_SURFACES: &[&str] = &[
-    "html5",
-    "css3",
-    "es2020",
-    "fetch",
-    "storage",
-    "workers",
-    "wasm",
-    "media",
-    "forms",
-    "csp",
+    "html5", "css3", "es2020", "fetch", "storage", "workers", "wasm", "media", "forms", "csp",
 ];
 
 pub const D100_CATEGORY_MIN: usize = 15;
@@ -105,6 +96,8 @@ pub fn c9_web_compat_depth_competitor_gate() -> bool {
         && fixtures >= FIXTURE_MIN_COUNT
         && categories >= D100_CATEGORY_MIN
         && public_count >= 10
-        && validate_fixtures().map(|n| n >= FIXTURE_MIN_COUNT).unwrap_or(false)
+        && validate_fixtures()
+            .map(|n| n >= FIXTURE_MIN_COUNT)
+            .unwrap_or(false)
         && feature_detection_stubs().iter().all(|s| s.supported)
 }

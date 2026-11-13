@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use serde::Serialize;
 
 use crate::osr_dmabuf;
-use crate::osr_production::{cpu_fallback_available, evaluate_osr_production_gate, vk_or_wgpu_bind_configured};
+use crate::osr_production::{
+    cpu_fallback_available, evaluate_osr_production_gate, vk_or_wgpu_bind_configured,
+};
 use crate::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS;
 
 /// Chrome/Chromium OSR → compositor yüzeyleri (shm, PRIME, WGPU, e2e, fallback, matrix).
@@ -120,7 +122,9 @@ fn workspace_osr_docs_ready() -> bool {
     }
     let matrix_ok = read_to_string(&matrix)
         .map(|s| {
-            ["R1", "R2", "R3", "e2e_wired"].iter().all(|n| s.contains(n))
+            ["R1", "R2", "R3", "e2e_wired"]
+                .iter()
+                .all(|n| s.contains(n))
         })
         .unwrap_or(false);
     let perf_ok = read_to_string(&perf)

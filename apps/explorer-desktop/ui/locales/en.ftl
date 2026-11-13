@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR depth: loading…
 osr-gpu-depth-line =
     OSR depth: budget={ $budget }ms · transport={ $transport } · prod_gate={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+sdl-panel-summary = SDL (security lifecycle)
+sdl-panel-warning =
+    Cargo audit/deny, threat review stamp, bounty SLA, and weekly security CI.
+sdl-depth-idle = SDL depth: loading…
+sdl-depth-line =
+    SDL depth: pillars={ $pillars } · audit={ $audit } · deny={ $deny } · threat={ $threat } · bounty={ $bounty } · prod={ $prod }
 distribution-panel-summary = Distribution
 distribution-panel-warning =
     Release channel, updater endpoint, and signed-release matrix (no secrets in verify).

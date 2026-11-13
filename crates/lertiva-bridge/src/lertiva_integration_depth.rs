@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use serde::Serialize;
 
 use crate::capability::BridgeCapability;
-use crate::lertiva_integration_production::{evaluate_lertiva_production_gate, integration_server_auth_configured};
+use crate::lertiva_integration_production::{
+    evaluate_lertiva_production_gate, integration_server_auth_configured,
+};
 use crate::protocol::{parse_lertiva_url, product_scheme_name};
 
 /// Lertiva ürün entegrasyon yüzeyleri (scheme, auth, tenant, presign, hub, roundtrip).
@@ -49,10 +51,7 @@ pub fn lertiva_product_scheme_stub() -> LertivaProductSchemeStub {
     let zip_ok = parse_lertiva_url("lertiva://zip/preview/bundle.zip").is_ok();
     let arc_ok = parse_lertiva_url("lertiva://arc/graph").is_ok();
     let page_ok = parse_lertiva_url("lertiva://page/edit?doc=42").is_ok();
-    let products_registered = [zip_ok, arc_ok, page_ok]
-        .into_iter()
-        .filter(|v| *v)
-        .count();
+    let products_registered = [zip_ok, arc_ok, page_ok].into_iter().filter(|v| *v).count();
     LertivaProductSchemeStub {
         zip_ok,
         arc_ok,
@@ -62,10 +61,14 @@ pub fn lertiva_product_scheme_stub() -> LertivaProductSchemeStub {
 }
 
 pub fn lertiva_products_registered_count() -> usize {
-    [BridgeCapability::ZipPreview, BridgeCapability::ArcBookmarks, BridgeCapability::PageEditor]
-        .iter()
-        .filter(|cap| !product_scheme_name(**cap).is_empty())
-        .count()
+    [
+        BridgeCapability::ZipPreview,
+        BridgeCapability::ArcBookmarks,
+        BridgeCapability::PageEditor,
+    ]
+    .iter()
+    .filter(|cap| !product_scheme_name(**cap).is_empty())
+    .count()
 }
 
 pub fn lertiva_integration_depth_host_status() -> LertivaIntegrationDepthHostStatus {

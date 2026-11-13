@@ -2776,6 +2776,28 @@ async function initDistributionV2Panel() {
 
 void initDistributionV2Panel();
 
+async function initSdlV2Panel() {
+  const depthEl = document.getElementById("sdl-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("sdl_depth_host_status");
+    depthEl.textContent = depth.depth_ready
+      ? t("sdl-depth-line", {
+          pillars: depth.pillars ?? 0,
+          audit: depth.audit_strict ? "yes" : "no",
+          deny: depth.deny_strict ? "yes" : "no",
+          threat: depth.threat_review ? "yes" : "no",
+          bounty: depth.bounty_ack ? "yes" : "no",
+          prod: depth.production_ready ? "yes" : "no",
+        })
+      : depth.error || t("sdl-depth-idle");
+  } catch {
+    depthEl.textContent = t("sdl-depth-idle");
+  }
+}
+
+void initSdlV2Panel();
+
 async function initCefEngineV2Panel() {
   const depthEl = document.getElementById("cef-engine-depth-line");
   if (!depthEl || !window.__TAURI__?.core) return;

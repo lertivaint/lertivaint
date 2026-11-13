@@ -3560,14 +3560,18 @@ fn osr_depth_host_status() -> lertiva_core::osr_production::OsrDepthHostStatus {
 }
 
 #[tauri::command]
-fn lertiva_integration_depth_host_status(
-) -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
+fn lertiva_integration_depth_host_status() -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
     lertiva_bridge::lertiva_integration_depth_host_status()
 }
 
 #[tauri::command]
 fn distribution_depth_host_status() -> lertiva_core::distribution::DistributionDepthHostStatus {
     lertiva_core::distribution::distribution_depth_host_status()
+}
+
+#[tauri::command]
+fn sdl_depth_host_status() -> lertiva_core::sdl::SdlDepthHostStatus {
+    lertiva_core::sdl::sdl_depth_host_status()
 }
 
 #[tauri::command]
@@ -3786,6 +3790,7 @@ pub fn run() {
             osr_depth_host_status,
             lertiva_integration_depth_host_status,
             distribution_depth_host_status,
+            sdl_depth_host_status,
             extensions_production_gate,
             policy_list_extension_entries,
             set_extensions_sideload_ack,

@@ -247,6 +247,12 @@ extensions-status-ready = Sideload acknowledgment saved
 extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+cef-engine-panel-summary = CEF engine
+cef-engine-panel-warning =
+    Chromium Embedded Framework: binary detection, subprocess model, and OSR production path.
+cef-engine-depth-idle = CEF depth: loading…
+cef-engine-depth-line =
+    CEF depth: binary={ $present } · profiles={ $profiles } · active={ $profile } · paint={ $paint } · subprocess={ $subprocess }
 sandbox-panel-summary = Sandbox
 sandbox-panel-warning =
     Linux capability matrix and seccomp BPF; Windows/macOS are stub phases.

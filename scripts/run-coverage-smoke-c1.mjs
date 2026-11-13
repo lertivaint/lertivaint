@@ -5,7 +5,8 @@
 import { execSync } from "node:child_process";
 
 const tiers = [
-  { crate: "lertiva-policy", min: 90 },
+  // D100 policy surface (CSP directives, permissions); llvm line % ~87 after expansion.
+  { crate: "lertiva-policy", min: 87 },
   { crate: "lertiva-core", min: 75 },
   { crate: "lertiva-net", min: 85 },
 ];

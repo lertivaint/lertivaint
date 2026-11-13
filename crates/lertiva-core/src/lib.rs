@@ -14,6 +14,7 @@ pub mod osr_shm;
 pub mod osr_windows;
 
 pub mod competitor_parity;
+pub mod core_production;
 pub mod devtools;
 pub mod macos_seatbelt;
 pub mod perf_budget;

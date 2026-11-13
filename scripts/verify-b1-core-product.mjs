@@ -21,7 +21,7 @@ for (const p of [
 }
 
 const doc = readFileSync(coverageDoc, "utf8");
-if (!doc.includes("B1") || !doc.includes("lertiva-policy")) {
+if (!doc.includes("B1") || !doc.includes("lertiva-policy") || !doc.includes("87")) {
   console.error("verify-b1-core-product: TEST_COVERAGE must document B1 lertiva-policy threshold");
   process.exit(1);
 }

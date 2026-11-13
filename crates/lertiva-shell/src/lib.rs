@@ -97,6 +97,21 @@ impl TabNavHistory {
     }
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BookmarkBarItem {
+    pub title: String,
+    pub url: String,
+}
+
+/// C+.2.1 bookmark bar chrome stub surfaced to the desktop shell.
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BookmarkBarStubStatus {
+    pub bar_visible: bool,
+    pub items: Vec<BookmarkBarItem>,
+    pub status_line: String,
+    pub active_tab_url: String,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Tab {
     pub id: u32,
@@ -328,6 +343,54 @@ impl ShellState {
     pub fn active_can_go_forward(&self) -> bool {
         self.active_tab()
             .is_some_and(|t| t.nav_history.can_go_forward())
+    }
+
+    /// C+.2.1 — Chrome-like bookmark bar stub (fixed pins + optional active tab).
+    pub fn bookmark_bar_stub_status(&self) -> BookmarkBarStubStatus {
+        let active_url = self
+            .active_tab()
+            .map(|t| t.display_location())
+            .unwrap_or_else(|| "about:blank".into());
+        let mut items = vec![
+            BookmarkBarItem {
+                title: "Example".into(),
+                url: "https://example.com/".into(),
+            },
+            BookmarkBarItem {
+                title: "MDN".into(),
+                url: "https://developer.mozilla.org/".into(),
+            },
+            BookmarkBarItem {
+                title: "Arc".into(),
+                url: "lertiva://arc/bookmarks".into(),
+            },
+        ];
+        if (active_url.starts_with("http://") || active_url.starts_with("https://"))
+            && !items.iter().any(|i| i.url == active_url)
+        {
+            let title = self
+                .active_tab()
+                .map(|t| t.title.clone())
+                .unwrap_or_else(|| "Tab".into());
+            items.insert(
+                0,
+                BookmarkBarItem {
+                    title,
+                    url: active_url.clone(),
+                },
+            );
+        }
+        let status_line = format!(
+            "bookmark_bar_stub: {} items · active={}",
+            items.len(),
+            active_url
+        );
+        BookmarkBarStubStatus {
+            bar_visible: true,
+            items,
+            status_line,
+            active_tab_url: active_url,
+        }
     }
 
     /// UD2.3 — aktif sekmede önbellekli OSR meta.
@@ -729,6 +792,21 @@ mod tests {
             panic!("expected web");
         };
         assert_eq!(url.host, "example.org");
+    }
+
+    #[test]
+    fn cplus21_bookmark_bar_stub() {
+        let mut shell = ShellState::new();
+        let st = shell.bookmark_bar_stub_status();
+        assert!(st.bar_visible);
+        assert!(st.items.len() >= 3);
+        assert!(st.status_line.contains("bookmark_bar_stub"));
+        shell
+            .navigate_active("https://httpbin.org/get")
+            .expect("navigate");
+        let st2 = shell.bookmark_bar_stub_status();
+        assert!(st2.status_line.contains("httpbin.org"));
+        assert!(st2.items.iter().any(|i| i.url.contains("httpbin.org")));
     }
 
     #[test]

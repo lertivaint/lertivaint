@@ -1,5 +1,7 @@
 # Lertivaint Explorer — Türkçe (Fluent)
 chrome-navigation-label = Tarayıcı araç çubuğu
+bookmark-bar-label = Yer imi çubuğu
+bookmark-bar-stub-line = Yer imi stub: { $count } öğe · { $line }
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 nav-go = Git

@@ -1,5 +1,7 @@
 # Lertivaint Explorer — English (Fluent)
 chrome-navigation-label = Browser toolbar
+bookmark-bar-label = Bookmarks bar
+bookmark-bar-stub-line = Bookmark stub: { $count } items · { $line }
 skip-to-content = Skip to content
 omnibox-label = Address or search
 nav-go = Go

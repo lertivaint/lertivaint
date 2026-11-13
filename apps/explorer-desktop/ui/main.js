@@ -292,11 +292,40 @@ function installOsrInputHandlers() {
   });
 }
 
+async function refreshBookmarkBar() {
+  const list = document.getElementById("bookmark-bar-items");
+  const line = document.getElementById("bookmark-bar-stub-line");
+  if (!list || !line || !window.__TAURI__?.core) return;
+  try {
+    const bar = await invoke("bookmark_bar_stub_status");
+    list.replaceChildren();
+    for (const item of bar.items) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#";
+      a.textContent = item.title;
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        navigate(item.url);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+    line.textContent = t("bookmark-bar-stub-line", {
+      count: bar.items.length,
+      line: bar.status_line,
+    });
+  } catch (err) {
+    console.warn("bookmark_bar_stub_status", err);
+  }
+}
+
 async function applyNavigateView(view) {
   clearNavError();
   if (view.shell) {
     renderShellChrome(view.shell);
   }
+  void refreshBookmarkBar();
   omnibox.value = view.location;
   applyDocumentTitle(view);
 
@@ -2545,6 +2574,8 @@ try {
 } catch (err) {
   console.warn("shell_snapshot", err);
 }
+
+void refreshBookmarkBar();
 
 async function registerPwaServiceWorkerStub() {
   if (!("serviceWorker" in navigator)) return false;

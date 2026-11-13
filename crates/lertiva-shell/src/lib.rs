@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s120_chrome_p21_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P21_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p21-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P21_MERGE.md")).expect("p21 merge");
+        assert!(merge.contains("#709"));
+        assert!(merge.contains("cursor/shell-chrome-p21-s119-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p21-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p21-s120-7ba5"));
+    }
+
+    #[test]
     fn s119_chrome_p21_site_perms_shift_trap() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

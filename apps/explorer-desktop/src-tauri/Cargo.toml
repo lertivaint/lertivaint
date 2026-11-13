@@ -16,6 +16,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-updater = "2"
 serde = { workspace = true }
 serde_json = { workspace = true }
+base64 = "0.22"
 lertiva-core = { path = "../../../crates/lertiva-core" }
 lertiva-extensions = { path = "../../../crates/lertiva-extensions" }
 lertiva-mobile = { path = "../../../crates/lertiva-mobile" }

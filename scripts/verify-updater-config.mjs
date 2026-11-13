@@ -29,4 +29,17 @@ if (!lib.includes("tauri_plugin_updater") || !lib.includes("check_for_update")) 
   process.exit(1);
 }
 
-console.log("[updater] config OK");
+const fileText = readFileSync(pubkeyPath, "utf8").replace(/\r\n/g, "\n");
+const normalized = fileText.endsWith("\n") ? fileText : `${fileText}\n`;
+const fromConf = Buffer.from(updater.pubkey, "base64").toString("utf8");
+if (fromConf !== normalized) {
+  console.error("[updater] pubkey drift — run: node scripts/sync-tauri-updater-pubkey.mjs");
+  process.exit(1);
+}
+
+if (!existsSync("scripts/sync-tauri-updater-pubkey.mjs")) {
+  console.error("[updater] missing sync-tauri-updater-pubkey.mjs");
+  process.exit(1);
+}
+
+console.log("[updater] config OK (UD4.2 pubkey synced)");

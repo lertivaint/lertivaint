@@ -3424,6 +3424,9 @@ struct UpdaterConfigView {
     enabled: bool,
     endpoints: Vec<String>,
     app_version: String,
+    /// UD4.2 — minisign public key lives in repo, not a tauri placeholder.
+    repo_pubkey_path: &'static str,
+    updater_pubkey_synced: bool,
 }
 
 fn updater_enabled_from_env() -> bool {
@@ -3442,7 +3445,38 @@ fn updater_config() -> UpdaterConfigView {
         enabled: updater_enabled_from_env(),
         endpoints: extra,
         app_version: env!("CARGO_PKG_VERSION").to_string(),
+        repo_pubkey_path: "apps/explorer-desktop/updater.pubkey",
+        updater_pubkey_synced: updater_pubkey_matches_embedded_tauri_conf(),
     }
+}
+
+fn updater_pubkey_matches_embedded_tauri_conf() -> bool {
+    const REPO_PUBKEY: &str = include_str!("../../updater.pubkey");
+    const CONF: &str = include_str!("../tauri.conf.json");
+    let Ok(conf) = serde_json::from_str::<serde_json::Value>(CONF) else {
+        return false;
+    };
+    let Some(b64) = conf
+        .get("plugins")
+        .and_then(|p| p.get("updater"))
+        .and_then(|u| u.get("pubkey"))
+        .and_then(|v| v.as_str())
+    else {
+        return false;
+    };
+    let Ok(decoded) = base64::Engine::decode(
+        &base64::engine::general_purpose::STANDARD,
+        b64.as_bytes(),
+    ) else {
+        return false;
+    };
+  let repo = REPO_PUBKEY.replace("\r\n", "\n");
+  let repo = if repo.ends_with('\n') {
+    repo
+  } else {
+    format!("{repo}\n")
+  };
+  decoded == repo.as_bytes()
 }
 
 #[tauri::command]

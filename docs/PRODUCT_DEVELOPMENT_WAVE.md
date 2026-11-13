@@ -57,8 +57,8 @@ node scripts/verify-product-development-100.mjs
 | ID | Madde | Durum |
 |----|--------|--------|
 | UD4.1 | CEF Framework Tauri bundle’a gömülü | `stage-macos-cef-for-bundle.sh` | **tamam** ✓ wave-6 |
-| UD4.2 | Updater gerçek pubkey (placeholder kalkar) | `tauri.conf.json` | açık |
-| UD4.3 | Notarize CI secret’lı yol | `SIGNED_RELEASE.md` | açık |
+| UD4.2 | Updater gerçek pubkey (placeholder kalkar) | `updater.pubkey` ↔ `tauri.conf.json` | **tamam** ✓ wave-7 |
+| UD4.3 | Notarize CI secret’lı yol | `SIGNED_RELEASE.md` | **tamam** ✓ wave-7 |
 
 ---
 
@@ -66,7 +66,7 @@ node scripts/verify-product-development-100.mjs
 
 | ID | Madde | Durum |
 |----|--------|--------|
-| UD5.1 | macOS seatbelt renderer’da | sandbox | açık |
+| UD5.1 | macOS seatbelt renderer’da | `macos-renderer-seatbelt.sb` | **tamam** ✓ wave-7 |
 | UD5.2 | DevTools açınca renderer yeniden başlat | devtools + bridge | açık |
 
 ---

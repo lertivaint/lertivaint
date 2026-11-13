@@ -2,6 +2,16 @@
 
 Linux artefaktı bugün **imzasız**; Windows ve macOS için aynı `explorer-desktop` binary’si tag release’te üretilir. Kod imzalama ve notarization **CI secret’ları** ile (henüz zorunlu değil).
 
+## Ürün UD4.3 — notarize yolu
+
+| Bileşen | Rol |
+|---------|-----|
+| `scripts/notarize-macos-artifact.sh` | `APPLE_API_*` secret’ları varken `notarytool submit` + staple |
+| `.github/workflows/release.yml` | `desktop-macos` job’unda imza sonrası notarize çağrısı |
+| `node scripts/verify-macos-desktop-beta-dbeta6.mjs` | İmza + notarize + release gate dokümantasyonu |
+
+Secret yoksa notarize script **0 ile çıkar** (unsigned yükleme); secret varken tam ürün yolu.
+
 ## Artefakt adları
 
 | Platform | Dosya (tag `v*.*.*`) |

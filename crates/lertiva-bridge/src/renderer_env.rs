@@ -630,10 +630,24 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
     cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
 }
 
+fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
+    #[cfg(target_os = "macos")]
+    {
+        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
+            cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = cmd;
+    }
+}
+
 fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
         cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "1");
     }
+    apply_macos_seatbelt_renderer_default(cmd);
     if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
         let helper = std::path::Path::new("target/cef-shim/build/cef_subprocess_helper");
         if helper.is_file() {

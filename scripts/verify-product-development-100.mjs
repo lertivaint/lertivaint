@@ -14,6 +14,7 @@ const waves = [
   "verify-product-development-wave-4.mjs",
   "verify-product-development-wave-5.mjs",
   "verify-product-development-wave-6.mjs",
+  "verify-product-development-wave-7.mjs",
 ];
 for (const w of waves) {
   const path = `scripts/${w}`;

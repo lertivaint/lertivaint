@@ -1,8 +1,10 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod downloads;
 mod find;
 mod tab_groups;
 
+use downloads::sanitize_download_filename;
 use find::{advance_find, apply_renderer_result, TabFindInPage};
 use tab_groups::{color_for_group_id, sanitize_group_label};
 use lertiva_bridge::{
@@ -11,6 +13,7 @@ use lertiva_bridge::{
 };
 
 pub use find::FindInPageStatus;
+pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
 pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
@@ -196,6 +199,7 @@ pub struct SessionRestoreSnapshot {
     pub persist_version: u32,
     pub nav_history_entries: usize,
     pub tab_group_count: usize,
+    pub download_count: usize,
 }
 
 #[derive(Debug)]
@@ -205,8 +209,10 @@ pub struct ShellState {
     pub integrations: IntegrationHub,
     pub bookmarks: Vec<BookmarkEntry>,
     pub tab_groups: Vec<TabGroup>,
+    pub downloads: Vec<DownloadItem>,
     next_id: u32,
     next_group_id: u32,
+    next_download_id: u32,
 }
 
 impl Default for ShellState {
@@ -229,8 +235,10 @@ impl Default for ShellState {
             integrations: IntegrationHub::new(),
             bookmarks: Vec::new(),
             tab_groups: Vec::new(),
+            downloads: Vec::new(),
             next_id: 2,
             next_group_id: 1,
+            next_download_id: 1,
         }
     }
 }
@@ -498,6 +506,7 @@ impl ShellState {
             persist_version: PERSIST_VERSION,
             nav_history_entries,
             tab_group_count: self.tab_groups.len(),
+            download_count: self.downloads.len(),
         }
     }
 
@@ -709,6 +718,88 @@ impl ShellState {
             .retain(|g| self.tabs.iter().any(|t| t.group_id == Some(g.id)));
     }
 
+    pub fn download_shelf_status(&self) -> DownloadShelfStatus {
+        DownloadShelfStatus {
+            item_count: self.downloads.len(),
+            items: self.downloads.clone(),
+        }
+    }
+
+    /// S6 — aktif sekmeden kuyruğa ekle (CEF `OnBeforeDownload` sonraki).
+    pub fn queue_download_active_tab(&mut self, filename: Option<&str>) -> Result<DownloadItem, ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
+        let url = tab.display_location();
+        let name = sanitize_download_filename(filename.unwrap_or(""), &url);
+        Ok(self.queue_download(&url, &name, tab.id))
+    }
+
+    pub fn queue_download(&mut self, url: &str, filename: &str, tab_id: u32) -> DownloadItem {
+        let id = self.next_download_id;
+        self.next_download_id += 1;
+        let item = DownloadItem {
+            id,
+            url: url.to_string(),
+            filename: sanitize_download_filename(filename, url),
+            state: DownloadState::Queued,
+            path: None,
+            bytes_written: 0,
+            error: None,
+            tab_id,
+        };
+        self.downloads.push(item.clone());
+        item
+    }
+
+    pub fn mark_download_in_progress(&mut self, id: u32) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::InProgress;
+        item.error = None;
+        Ok(())
+    }
+
+    pub fn mark_download_complete(
+        &mut self,
+        id: u32,
+        path: String,
+        bytes_written: u64,
+    ) -> Result<DownloadItem, ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Complete;
+        item.path = Some(path);
+        item.bytes_written = bytes_written;
+        item.error = None;
+        Ok(item.clone())
+    }
+
+    pub fn mark_download_failed(&mut self, id: u32, message: &str) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Failed;
+        item.error = Some(message.to_string());
+        Ok(())
+    }
+
+    pub fn remove_download(&mut self, id: u32) -> Result<(), ShellError> {
+        let pos = self
+            .downloads
+            .iter()
+            .position(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        self.downloads.remove(pos);
+        Ok(())
+    }
+
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
         if !self.tabs.iter().any(|t| t.id == tab_id) {
             return Err(ShellError::TabNotFound);
@@ -869,7 +960,7 @@ pub struct TabSummary {
     pub group_collapsed: Option<bool>,
 }
 
-const PERSIST_VERSION: u32 = 3;
+const PERSIST_VERSION: u32 = 4;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -887,6 +978,10 @@ struct ShellPersistFile {
     tab_groups: Vec<TabGroup>,
     #[serde(default)]
     next_group_id: u32,
+    #[serde(default)]
+    downloads: Vec<DownloadItem>,
+    #[serde(default)]
+    next_download_id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -944,11 +1039,13 @@ impl ShellPersistFile {
             bookmarks: state.bookmarks.clone(),
             tab_groups: state.tab_groups.clone(),
             next_group_id: state.next_group_id,
+            downloads: state.downloads.clone(),
+            next_download_id: state.next_download_id,
         }
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != 1 && self.version != 2 && self.version != PERSIST_VERSION {
+        if self.version != 1 && self.version != 2 && self.version != 3 && self.version != PERSIST_VERSION {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -1024,14 +1121,26 @@ impl ShellPersistFile {
         } else {
             1
         };
+        let downloads = if self.version >= 4 {
+            self.downloads
+        } else {
+            Vec::new()
+        };
+        let next_download_id = if self.version >= 4 {
+            self.next_download_id.max(1)
+        } else {
+            1
+        };
         ShellState {
             tabs,
             active_tab_id,
             integrations: hub,
             bookmarks: self.bookmarks,
             tab_groups,
+            downloads,
             next_id,
             next_group_id,
+            next_download_id,
         }
     }
 }
@@ -1077,6 +1186,16 @@ fn persist_path() -> Result<PathBuf, ShellError> {
         .join("shell-state.json"))
 }
 
+/// S6 — Tauri yazma hedefi (`LERTIVAINT_DOWNLOADS` ile override).
+pub fn download_dir() -> Result<PathBuf, ShellError> {
+    if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
+        return Ok(PathBuf::from(p));
+    }
+    Ok(config_base_dir()?
+        .join("lertivaint")
+        .join("downloads"))
+}
+
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ShellError {
     #[error("empty URL")]
@@ -1105,6 +1224,8 @@ pub enum ShellError {
     TabGroupNotFound,
     #[error("tab group label empty")]
     InvalidTabGroupLabel,
+    #[error("download not found")]
+    DownloadNotFound,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1285,7 +1406,7 @@ mod tests {
         shell.set_active_zoom(1.5).unwrap();
         assert!(shell.active_can_go_forward());
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 3);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
         let restored = snapshot.into_state(IntegrationHub::new());
         let tab = restored.active_tab().unwrap();
         let TabKind::Web(url) = &tab.kind else {
@@ -1295,8 +1416,38 @@ mod tests {
         assert!(restored.active_can_go_forward());
         assert!((tab.zoom_factor - 1.5).abs() < f32::EPSILON);
         let snap = restored.session_restore_snapshot();
-        assert_eq!(snap.persist_version, 3);
+        assert_eq!(snap.persist_version, PERSIST_VERSION);
         assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s6_download_queue_persist_and_shelf() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/sample.txt").unwrap();
+        let tab_id = shell.active_tab().unwrap().id;
+        let item = shell
+            .queue_download("https://example.com/sample.txt", "sample.txt", tab_id);
+        assert_eq!(item.state, DownloadState::Queued);
+        shell.mark_download_complete(item.id, "/tmp/sample.txt".into(), 42).unwrap();
+        let shelf = shell.download_shelf_status();
+        assert_eq!(shelf.item_count, 1);
+        assert_eq!(shelf.items[0].bytes_written, 42);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 4);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.downloads.len(), 1);
+        assert_eq!(restored.downloads[0].filename, "sample.txt");
+        shell.remove_download(item.id).unwrap();
+        assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s6_sanitize_download_filename_from_url() {
+        assert_eq!(
+            sanitize_download_filename("", "https://cdn.example/assets/report.pdf?x=1"),
+            "report.pdf"
+        );
+        assert_eq!(sanitize_download_filename("my/file", "https://example.com/"), "my_file");
     }
 
     #[test]
@@ -1315,7 +1466,7 @@ mod tests {
         shell.ungroup_tab(second).unwrap();
         assert_eq!(shell.tab_summaries().len(), 3);
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 3);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.tab_groups.len(), 1);
         assert_eq!(
@@ -1394,6 +1545,8 @@ mod tests {
             bookmarks: Vec::new(),
             tab_groups: Vec::new(),
             next_group_id: 1,
+            downloads: Vec::new(),
+            next_download_id: 1,
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

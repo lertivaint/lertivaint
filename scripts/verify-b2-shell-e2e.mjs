@@ -35,7 +35,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 3",
+  "PERSIST_VERSION: u32 = 4",
   "s2_session",
   "find_in_page_status",
   "apply_active_find_from_renderer",
@@ -46,6 +46,9 @@ for (const needle of [
   "create_tab_group",
   "tab_groups_status",
   "s5_tab_group",
+  "download_shelf_status",
+  "queue_download",
+  "s6_download",
 ]) {
   if (!lib.includes(needle)) {
     console.error(`verify-b2-shell-e2e: shell product missing ${needle}`);
@@ -64,6 +67,10 @@ if (lib.includes("active_tab_group_stub") || lib.includes("tab_group_stub")) {
   console.error("verify-b2-shell-e2e: tab group stub forbidden (S5)");
   process.exit(1);
 }
+if (lib.includes("download_shelf_stub") || lib.includes("push_download_stub")) {
+  console.error("verify-b2-shell-e2e: download stub forbidden (S6)");
+  process.exit(1);
+}
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
 for (const cmd of [
   "shell_remove_bookmark",
@@ -77,6 +84,8 @@ for (const cmd of [
   "shell_create_tab_group",
   "shell_ungroup_active_tab",
   "shell_toggle_tab_group_collapsed",
+  "shell_download_active_tab",
+  "shell_remove_download",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -92,6 +101,7 @@ execSync("cargo test -p lertiva-renderer s4_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-bridge s4_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s4_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s5_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s6_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {

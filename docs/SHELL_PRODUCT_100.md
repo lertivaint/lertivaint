@@ -11,7 +11,7 @@
 | **S3** | Sayfada bul (CEF/renderer) | ~78% | ✓ |
 | **S4** | Zoom → renderer | ~82% | ✓ |
 | **S5** | Sekme grupları | ~88% | ✓ |
-| S6 | İndirmeler | ~92% | |
+| **S6** | İndirmeler | ~92% | ✓ |
 | S7 | Omnibox geçmiş / öneri | ~95% | |
 | S8 | Sekme ergonomisi (pin, drag) | ~98% | |
 | S9 | Playwright klavye turu (B2.1) | ~100% | |
@@ -21,6 +21,21 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S6 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell-state.json` sürüm **4**; v1–v3 yüklenir | `s6_download_queue_persist_and_shelf` |
+| 2 | İndirme kuyruğu + raf (`download_shelf_status`); persist roundtrip | aynı |
+| 3 | Tauri: `shell_download_active_tab` (HTTP → disk), `shell_remove_download` | `apps/explorer-desktop` |
+| 4 | Ctrl+J / indirme rafı UI | `shell-chrome.js` + `index.html` |
+| 5 | `download_shelf_stub` / `push_download_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s6_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S5 kabul kriterleri
 

@@ -100,6 +100,53 @@ export function initFindBar({ onFind, onClose }) {
   closeBtn?.addEventListener("click", () => onClose?.());
 }
 
+function downloadStateLabel(state) {
+  switch (state) {
+    case "queued":
+      return "…";
+    case "in_progress":
+      return "↓";
+    case "complete":
+      return "✓";
+    case "failed":
+      return "!";
+    default:
+      return "?";
+  }
+}
+
+export function renderDownloadShelf(downloads) {
+  const shelf = document.getElementById("download-shelf");
+  const badge = document.getElementById("download-badge");
+  if (!shelf) return;
+  const items = downloads?.items ?? [];
+  if (badge) {
+    const active = items.filter(
+      (d) => d.state === "queued" || d.state === "in_progress",
+    ).length;
+    badge.textContent = active > 0 ? String(active) : "";
+    badge.classList.toggle("hidden", active === 0);
+  }
+  shelf.replaceChildren();
+  for (const item of items) {
+    const row = document.createElement("div");
+    row.className = `download-row download-${item.state}`;
+    const label = document.createElement("span");
+    label.className = "download-filename";
+    label.textContent = `${downloadStateLabel(item.state)} ${item.filename}`;
+    label.title = item.path || item.url;
+    const dismiss = document.createElement("button");
+    dismiss.type = "button";
+    dismiss.className = "download-dismiss";
+    dismiss.textContent = "×";
+    dismiss.addEventListener("click", () =>
+      window.__lertivaShellRemoveDownload?.(item.id),
+    );
+    row.append(label, dismiss);
+    shelf.appendChild(row);
+  }
+}
+
 export function renderZoomIndicator(shell) {
   const el = document.getElementById("zoom-indicator");
   if (!el) return;
@@ -191,6 +238,7 @@ export function renderShellChrome(shell) {
   renderBookmarkBar(shell);
   renderFindBar(shell?.find);
   renderZoomIndicator(shell);
+  renderDownloadShelf(shell?.downloads);
 
   tabsEl.replaceChildren();
 

@@ -57,6 +57,7 @@ struct ShellChromeView {
     find: lertiva_shell::FindInPageStatus,
     zoom_factor: f32,
     tab_groups: lertiva_shell::TabGroupsStatus,
+    downloads: lertiva_shell::DownloadShelfStatus,
 }
 
 #[derive(Serialize)]
@@ -104,7 +105,55 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         find: shell.find_in_page_status(),
         zoom_factor: shell.active_zoom_factor(),
         tab_groups: shell.tab_groups_status(),
+        downloads: shell.download_shelf_status(),
     }
+}
+
+fn unique_download_path(dir: &std::path::Path, filename: &str) -> std::path::PathBuf {
+    let base = dir.join(filename);
+    if !base.exists() {
+        return base;
+    }
+    let stem = std::path::Path::new(filename)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("download");
+    let ext = std::path::Path::new(filename)
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|e| format!(".{e}"))
+        .unwrap_or_default();
+    for n in 1..1000 {
+        let candidate = dir.join(format!("{stem}-{n}{ext}"));
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    dir.join(format!("{stem}-dup{ext}"))
+}
+
+fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
+    let response = ureq::get(url)
+        .call()
+        .map_err(|e| format!("download request failed: {e}"))?;
+  let status = response.status();
+    if !(200..300).contains(&status) {
+        return Err(format!("download http status {status}"));
+    }
+    let mut reader = response.into_reader();
+    let mut file =
+        std::fs::File::create(dest).map_err(|e| format!("create download file: {e}"))?;
+    let mut total: u64 = 0;
+    let mut buf = [0u8; 8192];
+    loop {
+        let n = std::io::Read::read(&mut reader, &mut buf).map_err(|e| e.to_string())?;
+        if n == 0 {
+            break;
+        }
+        std::io::Write::write_all(&mut file, &buf[..n]).map_err(|e| e.to_string())?;
+        total += n as u64;
+    }
+    Ok(total)
 }
 
 fn push_renderer_zoom(
@@ -534,6 +583,54 @@ fn shell_rename_tab_group(
     shell
         .rename_tab_group(group_id, &label)
         .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+/// S6 — aktif sekmeden indirme kuyruğa al + HTTP GET ile diske yaz.
+#[tauri::command]
+fn shell_download_active_tab(
+    state: State<AppState>,
+    filename: Option<String>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let item = shell
+        .queue_download_active_tab(filename.as_deref())
+        .map_err(|e| e.to_string())?;
+    let download_id = item.id;
+    let url = item.url.clone();
+    let name = item.filename.clone();
+    shell
+        .mark_download_in_progress(download_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+
+    let dir = lertiva_shell::download_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| format!("download dir: {e}"))?;
+    let path = unique_download_path(&dir, &name);
+
+    match fetch_url_to_path(&url, &path) {
+        Ok(bytes) => {
+            shell
+                .mark_download_complete(
+                    download_id,
+                    path.display().to_string(),
+                    bytes,
+                )
+                .map_err(|e| e.to_string())?;
+        }
+        Err(message) => {
+            let _ = shell.mark_download_failed(download_id, &message);
+        }
+    }
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.remove_download(id).map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
 }
@@ -3995,6 +4092,8 @@ pub fn run() {
             shell_ungroup_active_tab,
             shell_toggle_tab_group_collapsed,
             shell_rename_tab_group,
+            shell_download_active_tab,
+            shell_remove_download,
             ui_locale,
             updater_config,
             check_for_update,

@@ -114,6 +114,16 @@
         >
           ⊞
         </button>
+        <button
+          type="button"
+          id="download-active"
+          class="chrome-action download-trigger"
+          data-i18n="download-active"
+          data-i18n-attr="aria-label"
+          aria-label="Download page"
+        >
+          ⬇<span id="download-badge" class="download-badge hidden" aria-hidden="true"></span>
+        </button>
       </form>
       <div
         id="bookmark-bar"
@@ -122,6 +132,14 @@
         data-i18n="bookmark-bar-label"
         data-i18n-attr="aria-label"
         aria-label="Yer imleri"
+      ></div>
+      <div
+        id="download-shelf"
+        class="download-shelf"
+        role="region"
+        data-i18n="download-shelf-label"
+        data-i18n-attr="aria-label"
+        aria-label="Downloads"
       ></div>
       <div
         id="find-bar"

@@ -2585,6 +2585,26 @@ window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
   }
 };
 
+window.__lertivaShellRemoveDownload = async (id) => {
+  try {
+    const shell = await invoke("shell_remove_download", { id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+document.getElementById("download-active")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_download_active_tab", { filename: null });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 document.getElementById("tab-group-add")?.addEventListener("click", async () => {
   const label = window.prompt(t("tab-group-prompt"), "Group");
   if (label == null) return;
@@ -2600,6 +2620,11 @@ document.getElementById("tab-group-add")?.addEventListener("click", async () => 
 document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
+  if (mod && ev.key.toLowerCase() === "j") {
+    ev.preventDefault();
+    document.getElementById("download-active")?.click();
+    return;
+  }
   if (mod && shift && ev.key.toLowerCase() === "g") {
     ev.preventDefault();
     invoke("shell_ungroup_active_tab")

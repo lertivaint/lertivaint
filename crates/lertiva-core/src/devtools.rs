@@ -121,6 +121,11 @@ pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
     }
 }
 
+/// UD5.2 — DevTools env değiştiyse mevcut renderer child yeniden başlatılmalı.
+pub fn devtools_renderer_restart_needed(prior_enabled: bool) -> bool {
+    devtools_enabled() != prior_enabled
+}
+
 /// B11 — kullanıcı ayarı (UI): açmak için güvenlik onayı zorunlu; varsayılan kapalı.
 pub fn set_user_devtools_enabled(
     enable: bool,
@@ -259,6 +264,20 @@ mod tests {
         std::env::set_var(ENV_STRICT, "1");
         let gate = evaluate_devtools_production_gate();
         assert!(gate.production_ready);
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn ud52_enable_toggle_requires_renderer_restart() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        assert!(!devtools_enabled());
+        let prior = devtools_enabled();
+        set_user_devtools_enabled(true, true).expect("enable");
+        assert!(devtools_renderer_restart_needed(prior));
+        let prior_on = devtools_enabled();
+        set_user_devtools_enabled(false, false).expect("disable");
+        assert!(devtools_renderer_restart_needed(prior_on));
         clear_devtools_env();
     }
 

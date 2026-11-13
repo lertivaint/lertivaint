@@ -67,7 +67,7 @@ node scripts/verify-product-development-100.mjs
 | ID | Madde | Durum |
 |----|--------|--------|
 | UD5.1 | macOS seatbelt renderer’da | `macos-renderer-seatbelt.sb` | **tamam** ✓ wave-7 |
-| UD5.2 | DevTools açınca renderer yeniden başlat | devtools + bridge | açık |
+| UD5.2 | DevTools açınca renderer yeniden başlat | devtools + bridge | **tamam** ✓ wave-8 |
 
 ---
 

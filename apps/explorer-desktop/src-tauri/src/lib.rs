@@ -3541,13 +3541,36 @@ fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
     lertiva_core::devtools::devtools_status()
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct DevToolsApplyView {
+    #[serde(flatten)]
+    status: lertiva_core::devtools::DevToolsStatus,
+    renderer_restarted: bool,
+}
+
 #[tauri::command]
 fn set_devtools_user_enabled(
+    state: State<AppState>,
     enable: bool,
     security_ack: bool,
-) -> Result<lertiva_core::devtools::DevToolsStatus, String> {
-    lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
-        .map_err(|e| e.to_string())
+) -> Result<DevToolsApplyView, String> {
+    let prior = lertiva_core::devtools::devtools_enabled();
+    let status = lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
+        .map_err(|e| e.to_string())?;
+    let mut renderer_restarted = false;
+    if lertiva_core::devtools::devtools_renderer_restart_needed(prior) {
+        state
+            .renderer
+            .lock()
+            .map_err(|_| "renderer lock poisoned".to_string())?
+            .restart_all_renderers();
+        renderer_restarted = true;
+    }
+    Ok(DevToolsApplyView {
+        status,
+        renderer_restarted,
+    })
 }
 
 #[tauri::command]

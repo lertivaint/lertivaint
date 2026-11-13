@@ -246,6 +246,7 @@ devtools-status-on = Açık · { $url }
 devtools-status-blocked = Bağlama policy nedeniyle engellendi
 devtools-health-open = Inspector portu yanıt veriyor
 devtools-health-pending = Yapılandırıldı (dinleyici bekleniyor)
+devtools-renderer-restarted = Renderer yeniden başlatıldı (DevTools env)
 pwa-panel-summary = PWA / Sync
 pwa-local-first-warning =
     Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in gerekir.

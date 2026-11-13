@@ -191,6 +191,11 @@ impl RendererHost {
         Ok(result)
     }
 
+    /// UD5.2 — DevTools veya üretim env değişince child süreçleri öldür; sonraki navigate yeniden spawn eder.
+    pub fn restart_all_renderers(&mut self) {
+        self.shutdown_all();
+    }
+
     pub fn shutdown_all(&mut self) {
         for (_, mut child) in self.children.drain() {
             let shutdown = IpcEnvelope {
@@ -484,6 +489,14 @@ mod tests {
     fn ud1_renderer_bin_resolves_without_panic() {
         let path = resolve_renderer_bin();
         assert!(!path.as_os_str().is_empty());
+    }
+
+    #[test]
+    fn ud52_restart_all_clears_children() {
+        let mut host = RendererHost::with_defaults();
+        assert_eq!(host.process_count(), 0);
+        host.restart_all_renderers();
+        assert_eq!(host.process_count(), 0);
     }
 
     #[test]

@@ -246,6 +246,7 @@ devtools-status-on = On · { $url }
 devtools-status-blocked = Bind blocked by policy
 devtools-health-open = Inspector port is responding
 devtools-health-pending = Configured (waiting for listener)
+devtools-renderer-restarted = Renderer restarted (DevTools env)
 pwa-panel-summary = PWA / Sync
 pwa-local-first-warning =
     Bookmarks stay on this device by default (local-first). Cloud sync requires a separate opt-in.

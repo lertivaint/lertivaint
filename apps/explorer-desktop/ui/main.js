@@ -2646,11 +2646,14 @@ async function initDevToolsSettings() {
 
   applyBtn.addEventListener("click", async () => {
     try {
-      await invoke("set_devtools_user_enabled", {
+      const applied = await invoke("set_devtools_user_enabled", {
         enable: toggle.checked,
         security_ack: Boolean(ack?.checked),
       });
       clearNavError();
+      if (applied.renderer_restarted) {
+        statusEl.textContent = t("devtools-renderer-restarted");
+      }
       await refreshStatus();
     } catch (err) {
       showNavError(String(err));

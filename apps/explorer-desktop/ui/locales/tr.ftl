@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR derinlik: yükleniyor…
 osr-gpu-depth-line =
     OSR derinlik: bütçe={ $budget }ms · transport={ $transport } · prod={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+sdl-panel-summary = SDL (güvenlik yaşam döngüsü)
+sdl-panel-warning =
+    Cargo audit/deny, threat review damgası, bounty SLA ve haftalık güvenlik CI.
+sdl-depth-idle = SDL derinlik: yükleniyor…
+sdl-depth-line =
+    SDL derinlik: sütun={ $pillars } · audit={ $audit } · deny={ $deny } · threat={ $threat } · bounty={ $bounty } · prod={ $prod }
 distribution-panel-summary = Dağıtım
 distribution-panel-warning =
     Release kanalı, updater endpoint ve imzalı release matrisi (verify’da secret yok).

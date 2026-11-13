@@ -21,6 +21,7 @@ pub use web_compat::c9_web_compat_depth_competitor_gate;
 pub use sandbox::c4_sandbox_depth_competitor_gate;
 pub use osr_production::c5_osr_depth_competitor_gate;
 pub use distribution::c7_distribution_depth_competitor_gate;
+pub use sdl::c8_sdl_depth_competitor_gate;
 pub mod macos_seatbelt;
 pub mod perf_budget;
 pub mod process_model;

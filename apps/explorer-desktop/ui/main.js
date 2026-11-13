@@ -2539,6 +2539,28 @@ initShellChrome({
 window.__lertivaShellOpenBookmark = (index) =>
   runNavigate(() => invoke("shell_open_bookmark", { index }));
 
+window.__lertivaShellRemoveBookmark = async (index) => {
+  try {
+    const shell = await invoke("shell_remove_bookmark", { index });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
+  const next = window.prompt(t("bookmark-rename-prompt"), currentTitle);
+  if (next == null) return;
+  try {
+    const shell = await invoke("shell_rename_bookmark", { index, title: next });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 document.getElementById("bookmark-add")?.addEventListener("click", async () => {
   try {
     await invoke("shell_add_bookmark");

@@ -1,0 +1,39 @@
+# Kabuk ürün %100 — faz planı (Chrome günlük sürücü)
+
+**Referans:** Chrome/Firefox günlük sürücü alt kümesi (`docs/SHELL_COMPETITOR_PARITY.md`).  
+**Ölçüm:** aşağıdaki fazlar tamamlanınca gerçek kullanıcı yüzdesi; B2/C2 verify yeşili tek başına yeterli değil.
+
+| Faz | Konu | Hedef % (kabuk) | Durum |
+|-----|------|-----------------|-------|
+| **S0** | Bu belge + verify kapıları | — | ✓ |
+| **S1** | Yer imleri (gerçek çubuk, sil/yeniden ad) | ~75% | ✓ |
+| S2 | Oturum restore (persist v2, zoom/history) | ~65% | |
+| S3 | Sayfada bul (CEF/renderer) | ~78% | |
+| S4 | Zoom → renderer | ~82% | |
+| S5 | Sekme grupları | ~88% | |
+| S6 | İndirmeler | ~92% | |
+| S7 | Omnibox geçmiş / öneri | ~95% | |
+| S8 | Sekme ergonomisi (pin, drag) | ~98% | |
+| S9 | Playwright klavye turu (B2.1) | ~100% | |
+| S10 | Stub temizlik + D100 belge güncelleme | kilit | |
+
+## Yasak (S1 sonrası)
+
+- `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
+- Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S1 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `bookmark_bar_status()` yalnızca `bookmarks` vektörünü yansıtır | `cargo test -p lertiva-shell s1_bookmark` |
+| 2 | `remove_bookmark` / `rename_bookmark` persist ile roundtrip | aynı |
+| 3 | UI: çubukta sil (×), Shift+tık ile yeniden adlandır | manuel + `verify-b2-shell-e2e.mjs` |
+| 4 | Tauri: `shell_remove_bookmark`, `shell_rename_bookmark` | `apps/explorer-desktop` invoke |
+
+```bash
+cargo test -p lertiva-shell s1_bookmark
+node scripts/verify-b2-shell-e2e.mjs
+```
+
+İlişkili: [SHELL_UX_100.md](SHELL_UX_100.md) · [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md)

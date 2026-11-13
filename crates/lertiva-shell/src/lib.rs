@@ -121,6 +121,15 @@ pub struct BookmarkEntry {
     pub title: String,
 }
 
+/// S1 — yer imi çubuğu (yalnızca kalıcı `bookmarks`; stub yok).
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct BookmarkBarStatus {
+    pub bar_visible: bool,
+    pub item_count: usize,
+    pub items: Vec<BookmarkEntry>,
+}
+
 #[derive(Debug)]
 pub struct ShellState {
     pub tabs: Vec<Tab>,
@@ -199,6 +208,39 @@ impl ShellState {
             .clone();
         self.navigate_active(&url)?;
         Ok(self.active_tab_id)
+    }
+
+    pub fn bookmark_bar_status(&self) -> BookmarkBarStatus {
+        BookmarkBarStatus {
+            bar_visible: true,
+            item_count: self.bookmarks.len(),
+            items: self.bookmarks.clone(),
+        }
+    }
+
+    pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
+        if index >= self.bookmarks.len() {
+            return Err(ShellError::BookmarkNotFound);
+        }
+        self.bookmarks.remove(index);
+        Ok(())
+    }
+
+    pub fn rename_bookmark(
+        &mut self,
+        index: usize,
+        title: &str,
+    ) -> Result<BookmarkEntry, ShellError> {
+        let trimmed = title.trim();
+        if trimmed.is_empty() {
+            return Err(ShellError::InvalidBookmarkTitle);
+        }
+        let entry = self
+            .bookmarks
+            .get_mut(index)
+            .ok_or(ShellError::BookmarkNotFound)?;
+        entry.title = trimmed.to_string();
+        Ok(entry.clone())
     }
 
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
@@ -662,6 +704,8 @@ pub enum ShellError {
     BookmarkDuplicate,
     #[error("bookmark not found")]
     BookmarkNotFound,
+    #[error("bookmark title empty")]
+    InvalidBookmarkTitle,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -799,6 +843,38 @@ mod tests {
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.bookmarks.len(), 1);
         assert_eq!(restored.bookmarks[0].title, "Org");
+    }
+
+    #[test]
+    fn s1_bookmark_bar_status_matches_store() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.tabs[0].title = "Org".into();
+        shell.add_bookmark_active_tab().unwrap();
+        let bar = shell.bookmark_bar_status();
+        assert!(bar.bar_visible);
+        assert_eq!(bar.item_count, 1);
+        assert_eq!(bar.items, shell.bookmarks);
+        assert!(!bar.items[0].url.contains("developer.mozilla.org"));
+    }
+
+    #[test]
+    fn s1_bookmark_remove_and_rename_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://a.example/").unwrap();
+        shell.tabs[0].title = "A".into();
+        shell.add_bookmark_active_tab().unwrap();
+        shell.rename_bookmark(0, "Alpha").expect("rename");
+        assert_eq!(shell.bookmarks[0].title, "Alpha");
+        assert_eq!(
+            shell.rename_bookmark(0, "  "),
+            Err(ShellError::InvalidBookmarkTitle)
+        );
+        shell.remove_bookmark(0).unwrap();
+        assert!(shell.bookmarks.is_empty());
+        let snapshot = ShellPersistV1::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(restored.bookmarks.is_empty());
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.

@@ -21,6 +21,11 @@ node scripts/verify-b2-shell-e2e.mjs
   - Windows: `%APPDATA%\lertivaint\shell-state.json`
 - **Kapat:** `LERTIVAINT_SHELL_PERSIST=off`
 
+## Yer imleri (S1)
+
+- Çubuk = `ShellState::bookmarks` (stub yok); `docs/SHELL_PRODUCT_100.md`
+- Sil: çip üzerindeki × · Yeniden ad: Shift+tık (prompt)
+
 ## a11y / klavye (checklist)
 
 - [x] `skip-link`, `role="tablist"`, `:focus-visible` — `verify-e2-shell`

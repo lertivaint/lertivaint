@@ -317,6 +317,28 @@ fn shell_open_bookmark(state: State<AppState>, index: usize) -> Result<NavigateV
 }
 
 #[tauri::command]
+fn shell_remove_bookmark(state: State<AppState>, index: usize) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.remove_bookmark(index).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_rename_bookmark(
+    state: State<AppState>,
+    index: usize,
+    title: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .rename_bookmark(index, &title)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
@@ -3761,6 +3783,8 @@ pub fn run() {
             shell_snapshot,
             shell_add_bookmark,
             shell_open_bookmark,
+            shell_remove_bookmark,
+            shell_rename_bookmark,
             ui_locale,
             updater_config,
             check_for_update,

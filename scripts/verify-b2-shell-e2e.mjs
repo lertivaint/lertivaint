@@ -9,6 +9,10 @@ if (!existsSync("docs/SHELL_UX_100.md")) {
   console.error("verify-b2-shell-e2e: missing docs/SHELL_UX_100.md");
   process.exit(1);
 }
+if (!existsSync("docs/SHELL_PRODUCT_100.md")) {
+  console.error("verify-b2-shell-e2e: missing docs/SHELL_PRODUCT_100.md (S0)");
+  process.exit(1);
+}
 
 const ux = readFileSync("docs/SHELL_UX_100.md", "utf8");
 if (!ux.includes("LERTIVAINT_SHELL_PERSIST=off")) {
@@ -24,5 +28,28 @@ if (!lib.includes("B2: varsayılan açık")) {
   console.error("verify-b2-shell-e2e: default-on persistence required");
   process.exit(1);
 }
+for (const needle of [
+  "bookmark_bar_status",
+  "remove_bookmark",
+  "rename_bookmark",
+  "s1_bookmark",
+]) {
+  if (!lib.includes(needle)) {
+    console.error(`verify-b2-shell-e2e: S1 shell missing ${needle}`);
+    process.exit(1);
+  }
+}
+if (lib.includes("bookmark_bar_stub_status")) {
+  console.error("verify-b2-shell-e2e: stub bookmark bar forbidden (S1)");
+  process.exit(1);
+}
+const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+for (const cmd of ["shell_remove_bookmark", "shell_rename_bookmark"]) {
+  if (!tauri.includes(cmd)) {
+    console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
+    process.exit(1);
+  }
+}
+execSync("cargo test -p lertiva-shell s1_bookmark --quiet", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

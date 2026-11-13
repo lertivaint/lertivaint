@@ -674,6 +674,8 @@ const CHROME_SIDE_PANEL_DESC = {
   "shell-settings-panel": "shell-settings-panel-desc",
 };
 
+export const CHROME_SIDE_PANEL_INERT_TARGETS = ["main.viewport", "#integration-panel"];
+
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
   if (!toggleId) return;
@@ -733,6 +735,19 @@ export function syncChromeSidePanelDescribedBy(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelInert(openPanelId) {
+  const inert = openPanelId != null;
+  for (const selector of CHROME_SIDE_PANEL_INERT_TARGETS) {
+    const el = document.querySelector(selector);
+    if (!el) continue;
+    if (inert) {
+      el.setAttribute("inert", "");
+    } else {
+      el.removeAttribute("inert");
+    }
+  }
+}
+
 export function syncChromeSidePanelDialogRole(openPanelId) {
   for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
     const panel = document.getElementById(panelId);
@@ -754,6 +769,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelDialogRole(openPanelId);
   syncChromeSidePanelLabelledBy(openPanelId);
   syncChromeSidePanelDescribedBy(openPanelId);
+  syncChromeSidePanelInert(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
 }
 

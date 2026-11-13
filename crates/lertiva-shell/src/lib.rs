@@ -1,5 +1,7 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod shell_depth;
+
 use lertiva_bridge::{
     parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl, NavigationResult,
 };
@@ -8,6 +10,18 @@ use lertiva_net::{parse_url, Scheme, Url};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
+
+pub use shell_depth::c2_shell_depth_competitor_gate;
+
+/// C2 ölçek D — rakip kabuk yüzeyleri (stub).
+pub const D100_SHELL_SURFACES: &[&str] = &[
+    "bookmark_bar",
+    "tab_zoom",
+    "find_in_page",
+    "tab_groups",
+    "download_shelf",
+    "session_restore",
+];
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TabKind {
@@ -97,13 +111,63 @@ impl TabNavHistory {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
     pub(crate) nav_history: TabNavHistory,
+    pub zoom_factor: f32,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct BookmarkBarItem {
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct BookmarkBarStubStatus {
+    pub bar_visible: bool,
+    pub items: Vec<BookmarkBarItem>,
+    pub status_line: String,
+    pub active_tab_url: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+pub struct DownloadStubItem {
+    pub filename: String,
+    pub state: String,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ShellChromeExtras {
+    pub downloads: Vec<DownloadStubItem>,
+    pub last_find_query: String,
+    pub last_find_matches: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SessionRestoreSnapshot {
+    pub active_tab_id: u32,
+    pub tab_count: usize,
+    pub locations: Vec<String>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ShellDepthHostStatus {
+    pub depth_ready: bool,
+    pub bookmark_items: usize,
+    pub zoom_factor: f32,
+    pub find_matches: u32,
+    pub tab_group_label: String,
+    pub download_count: usize,
+    pub session_tab_count: usize,
+    pub error: Option<String>,
 }
 
 impl Tab {
@@ -121,6 +185,7 @@ pub struct ShellState {
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
     next_id: u32,
+    pub chrome_extras: ShellChromeExtras,
 }
 
 impl Default for ShellState {
@@ -133,12 +198,14 @@ impl Default for ShellState {
             title: "Example".into(),
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
         };
         Self {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
             next_id: 2,
+            chrome_extras: ShellChromeExtras::default(),
         }
     }
 }
@@ -173,6 +240,7 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -328,6 +396,143 @@ impl ShellState {
     pub fn active_can_go_forward(&self) -> bool {
         self.active_tab()
             .is_some_and(|t| t.nav_history.can_go_forward())
+    }
+
+    pub fn set_active_zoom(&mut self, factor: f32) -> Result<(), ShellError> {
+        let clamped = factor.clamp(0.5, 3.0);
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.zoom_factor = clamped;
+        Ok(())
+    }
+
+    pub fn active_zoom_factor(&self) -> f32 {
+        self.active_tab().map(|t| t.zoom_factor).unwrap_or(1.0)
+    }
+
+    pub fn find_in_page_stub(&mut self, query: &str) -> u32 {
+        let q = query.trim().to_ascii_lowercase();
+        let haystack = self
+            .active_tab()
+            .map(|t| format!("{} {}", t.title, t.display_location()).to_ascii_lowercase())
+            .unwrap_or_default();
+        let matches = if q.is_empty() {
+            0
+        } else {
+            haystack.matches(&q).count() as u32
+        };
+        self.chrome_extras.last_find_query = q;
+        self.chrome_extras.last_find_matches = matches;
+        matches
+    }
+
+    pub fn bookmark_bar_stub_status(&self) -> BookmarkBarStubStatus {
+        let active_url = self
+            .active_tab()
+            .map(|t| t.display_location())
+            .unwrap_or_else(|| "about:blank".into());
+        let mut items = vec![
+            BookmarkBarItem {
+                title: "Example".into(),
+                url: "https://example.com/".into(),
+            },
+            BookmarkBarItem {
+                title: "MDN".into(),
+                url: "https://developer.mozilla.org/".into(),
+            },
+            BookmarkBarItem {
+                title: "Arc".into(),
+                url: "lertiva://arc/bookmarks".into(),
+            },
+        ];
+        if (active_url.starts_with("http://") || active_url.starts_with("https://"))
+            && !items.iter().any(|i| i.url == active_url)
+        {
+            let title = self
+                .active_tab()
+                .map(|t| t.title.clone())
+                .unwrap_or_else(|| "Tab".into());
+            items.insert(
+                0,
+                BookmarkBarItem {
+                    title,
+                    url: active_url.clone(),
+                },
+            );
+        }
+        let status_line = format!(
+            "bookmark_bar_stub: {} items · active={active_url}",
+            items.len()
+        );
+        BookmarkBarStubStatus {
+            bar_visible: true,
+            items,
+            status_line,
+            active_tab_url: active_url,
+        }
+    }
+
+    pub fn active_tab_group_stub(&self) -> String {
+        if self.tabs.len() > 1 {
+            "group-default".into()
+        } else {
+            "ungrouped".into()
+        }
+    }
+
+    pub fn push_download_stub(&mut self, filename: &str) {
+        let name = filename.trim();
+        if name.is_empty() {
+            return;
+        }
+        self.chrome_extras.downloads.push(DownloadStubItem {
+            filename: name.to_string(),
+            state: "complete".into(),
+        });
+    }
+
+    pub fn download_shelf_stub(&self) -> &[DownloadStubItem] {
+        &self.chrome_extras.downloads
+    }
+
+    pub fn session_restore_snapshot(&self) -> SessionRestoreSnapshot {
+        SessionRestoreSnapshot {
+            active_tab_id: self.active_tab_id,
+            tab_count: self.tabs.len(),
+            locations: self.tabs.iter().map(|t| t.display_location()).collect(),
+        }
+    }
+
+    pub fn shell_depth_host_status(&mut self) -> ShellDepthHostStatus {
+        let bookmarks = self.bookmark_bar_stub_status();
+        let zoom = self.active_zoom_factor();
+        let find_matches = self.find_in_page_stub("example");
+        let tab_group = self.active_tab_group_stub();
+        let downloads = self.download_shelf_stub().len();
+        let session = self.session_restore_snapshot();
+        let depth_ready = bookmarks.bar_visible
+            && bookmarks.items.len() >= 3
+            && (0.5..=3.0).contains(&zoom)
+            && find_matches >= 1
+            && !tab_group.is_empty()
+            && session.tab_count >= 1;
+        ShellDepthHostStatus {
+            depth_ready,
+            bookmark_items: bookmarks.items.len(),
+            zoom_factor: zoom,
+            find_matches,
+            tab_group_label: tab_group,
+            download_count: downloads,
+            session_tab_count: session.tab_count,
+            error: if depth_ready {
+                None
+            } else {
+                Some("shell_depth_incomplete".into())
+            },
+        }
     }
 
     /// UD2.3 — aktif sekmede önbellekli OSR meta.
@@ -524,6 +729,7 @@ impl ShellPersistV1 {
                 title: p.title,
                 render_meta: None,
                 nav_history,
+                zoom_factor: 1.0,
             });
         }
         if tabs.is_empty() {
@@ -542,6 +748,7 @@ impl ShellPersistV1 {
             active_tab_id,
             integrations: hub,
             next_id,
+            chrome_extras: ShellChromeExtras::default(),
         }
     }
 }
@@ -729,6 +936,7 @@ mod tests {
             panic!("expected web");
         };
         assert_eq!(url.host, "example.org");
+        assert!(c2_shell_depth_competitor_gate());
     }
 
     #[test]

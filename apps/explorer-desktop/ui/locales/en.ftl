@@ -15,6 +15,9 @@ nav-error-renderer =
     Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
 nav-error-texture =
     Renderer or texture pipeline failed ({ $detail }). Check CEF paths in docs/CEF_PRODUCTION.md or use iframe fallback.
+shell-depth-idle = Shell depth: loading…
+shell-depth-line =
+    Shell depth: bookmarks={ $bookmarks } · zoom={ $zoom } · find={ $find } · group={ $group } · downloads={ $downloads } · session={ $session }
 tab-example = Example
 integration-panel-label = Lertiva integration preview
 lertiva-presign-unconfigured =

@@ -296,6 +296,14 @@ fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
 }
 
 #[tauri::command]
+fn shell_depth_host_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.shell_depth_host_status())
+}
+
+#[tauri::command]
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
@@ -3721,6 +3729,7 @@ pub fn run() {
             shell_go_back,
             shell_go_forward,
             shell_snapshot,
+            shell_depth_host_status,
             ui_locale,
             updater_config,
             check_for_update,

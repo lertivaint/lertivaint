@@ -941,6 +941,17 @@ fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
     build_navigate_view(&shell)
 }
 
+/// S23 — ayarlı ana sayfaya git.
+#[tauri::command]
+fn shell_navigate_home(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.navigate_home_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
 #[tauri::command]
 fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
     let (width, height, bgra) =
@@ -4298,6 +4309,7 @@ pub fn run() {
             stage_osr_macos_metal_product,
             shell_go_back,
             shell_go_forward,
+            shell_navigate_home,
             shell_snapshot,
             shell_add_bookmark,
             shell_open_bookmark,

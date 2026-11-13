@@ -184,5 +184,6 @@ execSync("cargo test -p lertiva-shell s21_ --quiet", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p2-s21.mjs", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s22_ --quiet", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p2-s22.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p2-s23.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

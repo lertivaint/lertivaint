@@ -87,6 +87,16 @@
         </button>
         <button
           type="button"
+          id="nav-home"
+          class="chrome-action"
+          data-i18n="nav-home"
+          data-i18n-attr="aria-label"
+          aria-label="Home"
+        >
+          ⌂
+        </button>
+        <button
+          type="button"
           id="refresh-tab"
           class="chrome-action"
           data-i18n="nav-refresh"
@@ -286,6 +296,10 @@
         <label class="shell-settings-field shell-settings-check">
           <input id="settings-bookmark-bar" type="checkbox" />
           <span data-i18n="shell-settings-bookmark-bar">Show bookmark bar</span>
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-show-home-button" type="checkbox" checked />
+          <span data-i18n="shell-settings-show-home-button">Show home button</span>
         </label>
         <label class="shell-settings-field shell-settings-check">
           <input id="settings-remember-site-zoom" type="checkbox" checked />

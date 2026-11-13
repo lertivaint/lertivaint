@@ -2549,6 +2549,7 @@ initShellChrome({
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
+  onHome: () => runNavigate(() => invoke("shell_navigate_home")),
   onZoomIn: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: 0.1 })),
   onZoomOut: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: -0.1 })),
   onZoomReset: () => runNavigate(() => invoke("shell_zoom_reset")),
@@ -2645,6 +2646,8 @@ window.__lertivaShellSaveSettings = async () => {
         default_zoom_factor: Number.isFinite(defaultZoom) ? defaultZoom : 1,
         remember_site_zoom:
           document.getElementById("settings-remember-site-zoom")?.checked !== false,
+        show_home_button:
+          document.getElementById("settings-show-home-button")?.checked !== false,
       },
     });
     renderShellChrome(shell);

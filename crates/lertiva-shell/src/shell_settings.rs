@@ -35,9 +35,16 @@ pub struct ShellSettings {
     /// Site başına yakınlaştırmayı hatırla (S22).
     #[serde(default = "default_remember_site_zoom")]
     pub remember_site_zoom: bool,
+    /// Araç çubuğunda ana sayfa düğmesini göster (S23).
+    #[serde(default = "default_show_home_button")]
+    pub show_home_button: bool,
 }
 
 fn default_remember_site_zoom() -> bool {
+    true
+}
+
+fn default_show_home_button() -> bool {
     true
 }
 
@@ -51,6 +58,7 @@ impl Default for ShellSettings {
             startup_mode: ShellStartupMode::default(),
             default_zoom_factor: 1.0,
             remember_site_zoom: true,
+            show_home_button: true,
         }
     }
 }

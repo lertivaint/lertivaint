@@ -540,6 +540,11 @@ impl ShellState {
         Ok(())
     }
 
+    /// S23 — ayarlı ana sayfaya git (boş omnibox çözümü).
+    pub fn navigate_home_active(&mut self) -> Result<(), ShellError> {
+        self.navigate_active("")
+    }
+
     pub fn set_active_zoom(&mut self, factor: f32) -> Result<f32, ShellError> {
         let clamped = factor.clamp(0.5, 3.0);
         let tab = self
@@ -1214,7 +1219,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 14;
+const PERSIST_VERSION: u32 = 15;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1337,6 +1342,7 @@ impl ShellPersistFile {
             && self.version != 11
             && self.version != 12
             && self.version != 13
+            && self.version != 14
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2068,6 +2074,27 @@ mod tests {
             .find(|t| t.id == restored.active_tab_id)
             .expect("active tab");
         assert!((active.zoom_factor - 1.5).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn s23_home_button_navigate_home_persist_v15() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.homepage_url = "https://home-s23.example/".into();
+        settings.show_home_button = true;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://away-from-home.example/")
+            .unwrap();
+        shell.navigate_home_active().unwrap();
+        let active = shell.active_tab().expect("active tab");
+        assert!(active.display_location().contains("home-s23.example"));
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.shell_settings.show_home_button);
+        let restored = snap.into_state(IntegrationHub::new());
+        assert!(restored.shell_settings().show_home_button);
     }
 
     #[test]

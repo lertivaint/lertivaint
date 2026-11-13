@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S21** | Varsayılan zoom (yeni sekmeler + sıfırla, persist v13) | ✓ |
-| **S22** | Site başına zoom hafızası (persist v14) | ✓ (bu dal) |
+| **S22** | Site başına zoom hafızası (persist v14) | ✓ |
+| **S23** | Ana sayfa düğmesi (persist v15) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md).
 
@@ -37,4 +38,19 @@ node scripts/verify-shell-chrome-p2-s21.mjs
 ```bash
 cargo test -p lertiva-shell s22_
 node scripts/verify-shell-chrome-p2-s22.mjs
+```
+
+## S23 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `show_home_button` + `navigate_home_active` | `shell_settings.rs`, `lib.rs` |
+| 2 | Tauri `shell_navigate_home` | `explorer-desktop` |
+| 3 | persist v15 | `s23_home_button_navigate_home_persist_v15` |
+| 4 | Araç çubuğu + ayarlar | `nav-home`, `settings-show-home-button` |
+| 5 | `home_button_stub` yasak | `verify-shell-chrome-p2-s23.mjs` |
+
+```bash
+cargo test -p lertiva-shell s23_
+node scripts/verify-shell-chrome-p2-s23.mjs
 ```

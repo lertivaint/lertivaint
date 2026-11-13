@@ -72,6 +72,7 @@ export function initShellChrome({
   onRefresh,
   onBack,
   onForward,
+  onHome,
   onZoomIn,
   onZoomOut,
   onZoomReset,
@@ -90,6 +91,7 @@ export function initShellChrome({
   const forwardBtn = document.getElementById("nav-forward");
   backBtn?.addEventListener("click", () => onBack?.());
   forwardBtn?.addEventListener("click", () => onForward?.());
+  document.getElementById("nav-home")?.addEventListener("click", () => onHome?.());
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
@@ -248,6 +250,13 @@ export function updateHistoryButtons(shell) {
   }
 }
 
+export function updateHomeButton(shell) {
+  const homeBtn = document.getElementById("nav-home");
+  if (!homeBtn) return;
+  const visible = shell?.settings?.show_home_button !== false;
+  homeBtn.classList.toggle("hidden", !visible);
+}
+
 function buildBookmarkFolderMenu(folderBtn, folderId, label) {
   folderBtn.type = "button";
   folderBtn.className = "bookmark-chip bookmark-folder";
@@ -371,6 +380,7 @@ export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
 
   updateHistoryButtons(shell);
+  updateHomeButton(shell);
   renderBookmarkBar(shell);
   renderFindBar(shell?.find);
   renderZoomIndicator(shell);
@@ -552,6 +562,7 @@ export async function refreshSettingsPanel() {
   const profileSelect = document.getElementById("settings-profile");
   const defaultZoom = document.getElementById("settings-default-zoom");
   const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
+  const showHomeButton = document.getElementById("settings-show-home-button");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -567,6 +578,9 @@ export async function refreshSettingsPanel() {
   }
   if (rememberSiteZoom) {
     rememberSiteZoom.checked = settings.remember_site_zoom !== false;
+  }
+  if (showHomeButton) {
+    showHomeButton.checked = settings.show_home_button !== false;
   }
   if (profileSelect) {
     profileSelect.replaceChildren();

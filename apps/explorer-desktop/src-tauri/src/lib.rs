@@ -3686,6 +3686,11 @@ fn auth_stub_status() -> lertiva_sync::AuthStubStatus {
 }
 
 #[tauri::command]
+fn sync_depth_host_status() -> lertiva_sync::SyncDepthHostStatus {
+    lertiva_sync::sync_depth_host_status()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3744,6 +3749,7 @@ pub fn run() {
             reading_list_export,
             reading_list_import,
             auth_stub_status,
+            sync_depth_host_status,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

@@ -251,6 +251,9 @@ mobile-gate-status = Parite %{ $ratio } · ship={ $ready }
 sync-cloud-ack-label = Bulut sync SSO stub uyarısını okudum
 sync-cloud-enable-label = Bulut sync (opt-in)
 sync-cloud-apply = Sync ayarını uygula
+sync-depth-idle = Sync derinlik: PWA onayı bekleniyor
+sync-depth-line =
+    Derinlik: bookmarks={ $bookmarks } · bidirectional={ $bidirectional } · tabs={ $tabs } · cloud={ $cloud } · merge={ $merge }
 sync-status-cloud-on = Bulut sync açık (stub)
 sync-status-cloud-off = Bulut sync kapalı (local-first)
 sync-auth-line = Auth stub: { $provider } · mod={ $local }

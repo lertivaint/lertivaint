@@ -31,7 +31,8 @@ pub fn macos_seatbelt_renderer_product_ready() -> bool {
 mod imp {
     use std::ffi::CString;
 
-    #[link(name = "sandbox", kind = "framework")]
+    // libsandbox.dylib (`-lsandbox`), not an optional Sandbox.framework re-export on CI SDKs.
+    #[link(name = "sandbox")]
     extern "C" {
         fn sandbox_init(
             profile: *const libc::c_char,

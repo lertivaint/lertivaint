@@ -2587,6 +2587,23 @@ mod tests {
     }
 
     #[test]
+    fn s51_chrome_p5_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P5_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p5-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P5_MERGE.md")).expect("p5 merge");
+        assert!(merge.contains("#624"));
+        assert!(merge.contains("cursor/shell-chrome-p5-s50-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p5-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p5-s51-7ba5"));
+    }
+
+    #[test]
     fn s49_zoom_keyboard_shortcut_persist_v38() {
         let mut shell = ShellState::new();
         let mut settings = shell.shell_settings();

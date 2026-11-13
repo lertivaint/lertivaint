@@ -11,7 +11,8 @@
 | **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ |
 | **S48** | Ctrl+←/→ geçmiş gezinme kısayolu (persist v37) | ✓ |
 | **S49** | Ctrl++/−/0 yakınlaştırma kısayolu (persist v38) | ✓ |
-| **S50** | Ctrl+Shift+T/P/G sekme kısayolları (persist v39) | ✓ (bu dal) |
+| **S50** | Ctrl+Shift+T/P/G sekme kısayolları (persist v39) | ✓ |
+| **S51** | P5 merge kapısı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -133,4 +134,21 @@ node scripts/verify-shell-chrome-p5-s49.mjs
 ```bash
 cargo test -p lertiva-shell s50_
 node scripts/verify-shell-chrome-p5-s50.mjs
+```
+
+**Merge:** [SHELL_CHROME_P5_MERGE.md](SHELL_CHROME_P5_MERGE.md) · `node scripts/verify-shell-chrome-p5-merge.mjs`
+
+## S51 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P5_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p5-merge.mjs` |
+| 3 | Rust kapı testi | `s51_chrome_p5_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p5_merge_stub` yasak | `verify-shell-chrome-p5-s51.mjs` |
+
+```bash
+cargo test -p lertiva-shell s51_
+node scripts/verify-shell-chrome-p5-s51.mjs
 ```

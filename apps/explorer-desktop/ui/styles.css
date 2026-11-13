@@ -160,6 +160,33 @@ body {
   gap: 8px;
 }
 
+.bookmark-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px 8px 8px;
+  min-height: 2rem;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.bookmark-chip {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: var(--text);
+  cursor: pointer;
+  max-width: 14rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-chip:hover {
+  border-color: var(--accent);
+}
+
 .extensions-policy-list {
   margin: 0.5rem 0 0;
   padding-left: 1.25rem;

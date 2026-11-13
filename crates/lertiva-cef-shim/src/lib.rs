@@ -124,14 +124,20 @@ pub fn navigate_osr_paint(
     url: &str,
     timeout_ms: c_int,
 ) -> Result<(u32, u32, Vec<u8>), CefShimError> {
-    navigate_osr_paint_with_accel(url, timeout_ms).map(|(w, h, b, _)| (w, h, b))
+    navigate_osr_paint_with_accel(url, timeout_ms).map(|(w, h, b, _, _)| (w, h, b))
+}
+
+/// Last `OnTitleChange` text from the native shim after `navigate_osr_paint*`.
+pub fn last_document_title_from_shim() -> Option<String> {
+    let l = lib().ok()?;
+    l.last_document_title()
 }
 
 /// Optional dup'd dma-buf fd from shim `OnAcceleratedPaint` spike (Linux).
 pub fn navigate_osr_paint_with_accel(
     url: &str,
     timeout_ms: c_int,
-) -> Result<(u32, u32, Vec<u8>, Option<i32>), CefShimError> {
+) -> Result<(u32, u32, Vec<u8>, Option<i32>, Option<String>), CefShimError> {
     let capture = Mutex::new(PaintCapture::default());
     let l = lib()?;
     let user = &capture as *const _ as *mut std::ffi::c_void;
@@ -159,7 +165,8 @@ pub fn navigate_osr_paint_with_accel(
         .bytes
         .clone()
         .ok_or_else(|| CefShimError::ShimFailed("paint callback missing".into()))?;
-    Ok((width, height, bytes, guard.accel_fd))
+    let document_title = l.last_document_title();
+    Ok((width, height, bytes, guard.accel_fd, document_title))
 }
 
 #[derive(Default)]
@@ -231,6 +238,16 @@ unsafe extern "C" fn accel_trampoline(
     #[cfg(not(target_os = "linux"))]
     {
         let _ = (user, dma_buf_fd);
+    }
+}
+
+/// Pump CEF when `cef-embed` is active (no-op if shim not initialized).
+pub fn do_message_loop_work() {
+    if !INIT.load(Ordering::Acquire) {
+        return;
+    }
+    if let Ok(l) = lib() {
+        l.do_message_loop_work();
     }
 }
 

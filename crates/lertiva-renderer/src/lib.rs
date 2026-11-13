@@ -432,6 +432,11 @@ mod tests {
     }
 
     #[test]
+    fn cef_embed_message_loop_tick_no_panic() {
+        engine::message_loop_tick("cef-embed:unit-test");
+    }
+
+    #[test]
     fn ud14_paint_tick_recommits_after_navigate() {
         let nav = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,

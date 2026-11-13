@@ -4,7 +4,7 @@ mod document_title;
 mod mock;
 mod osr;
 
-pub use document_title::mock_document_title;
+pub use document_title::{document_title_for_navigation, mock_document_title};
 
 #[cfg(feature = "cef-ffi")]
 mod cef;
@@ -35,12 +35,15 @@ pub trait PaintEngine: Send + Sync {
     fn navigate(&self, url: &Url) -> NavigateOutcome;
 }
 
-/// One idle tick before paint (CEF: `CefDoMessageLoopWork` yerine stub).
+/// One idle tick before paint (CEF message loop).
 pub fn message_loop_tick(backend_label: &str) {
-    let _ = backend_label;
     #[cfg(feature = "cef-ffi")]
     if backend_label == "cef-dlopen" {
         cef::CefMessagePump::tick();
+    }
+    #[cfg(feature = "cef-embed")]
+    if backend_label.contains("cef-embed") {
+        lertiva_cef_shim::do_message_loop_work();
     }
 }
 

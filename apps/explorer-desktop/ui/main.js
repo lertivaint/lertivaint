@@ -2598,6 +2598,8 @@ window.__lertivaShellSaveSettings = async () => {
   const bookmarkBarVisible = document.getElementById("settings-bookmark-bar")?.checked ?? true;
   const downloadDirectory =
     document.getElementById("settings-download-dir")?.value?.trim() ?? "";
+  const startupMode =
+    document.getElementById("settings-startup-mode")?.value ?? "restore_last_session";
   try {
     const shell = await invoke("shell_update_settings", {
       settings: {
@@ -2605,6 +2607,7 @@ window.__lertivaShellSaveSettings = async () => {
         search_engine: searchEngine,
         bookmark_bar_visible: bookmarkBarVisible,
         download_directory: downloadDirectory,
+        startup_mode: startupMode,
       },
     });
     renderShellChrome(shell);

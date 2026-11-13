@@ -264,6 +264,17 @@
           <span data-i18n="shell-settings-bookmark-bar">Show bookmark bar</span>
         </label>
         <label class="shell-settings-field">
+          <span data-i18n="shell-settings-startup">On startup</span>
+          <select id="settings-startup-mode" class="shell-settings-input">
+            <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
+              Continue where you left off
+            </option>
+            <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
+              Open the homepage
+            </option>
+          </select>
+        </label>
+        <label class="shell-settings-field">
           <span data-i18n="shell-settings-download-dir">Download directory</span>
           <input
             id="settings-download-dir"

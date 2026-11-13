@@ -35,7 +35,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 11",
+  "PERSIST_VERSION: u32 = 12",
   "s2_session",
   "find_in_page_status",
   "apply_active_find_from_renderer",
@@ -149,6 +149,7 @@ execSync("cargo test -p lertiva-shell s13_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s14_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s16_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s17_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s18_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {
@@ -169,5 +170,6 @@ execSync("node scripts/verify-shell-product-s10.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p0.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s16.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s17.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p1-s18.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ |
-| **S17** | Varsayılan indirme dizini (persist v11) | ✓ (bu dal) |
+| **S17** | Varsayılan indirme dizini (persist v11) | ✓ |
+| **S18** | Startup — oturum vs ana sayfa (persist v12) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) / `cursor/shell-chrome-p0-merge-7ba5`.
 
@@ -40,7 +41,21 @@ cargo test -p lertiva-shell s17_
 node scripts/verify-shell-chrome-p1-s17.mjs
 ```
 
+## S18 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `ShellStartupMode` + `apply_startup_policy` | `shell_settings.rs`, `lib.rs` |
+| 2 | `load_persisted_or_default` sonrası uygulanır | `s18_startup_homepage_clears_tabs_on_load` |
+| 3 | persist v12 | startup_mode alanı |
+| 4 | Ayarlar paneli | `explorer-desktop` |
+| 5 | `startup_mode_stub` yasak | `verify-shell-chrome-p1-s18.mjs` |
+
+```bash
+cargo test -p lertiva-shell s18_
+node scripts/verify-shell-chrome-p1-s18.mjs
+```
+
 ## Sonraki (P1.2)
 
 - Profil / çoklu pencere oturumu
-- Startup (önceki sekmeler vs ana sayfa)

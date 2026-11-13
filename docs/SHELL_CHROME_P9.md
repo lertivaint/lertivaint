@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S76** | Kaydet eylemleri fieldset (persist v39) | ✓ |
 | **S77** | Kaydırılabilir ayarlar gövdesi (persist v39) | ✓ |
-| **S78** | Fieldset sırası (Görünüm→…→Profil→Kaydet) (persist v39) | ✓ (bu dal) |
+| **S78** | Fieldset sırası (Görünüm→…→Profil) (persist v39) | ✓ |
+| **S79** | Sabit Kaydet çubuğu (gövde dışı) (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md).
 
@@ -30,7 +31,7 @@ node scripts/verify-shell-chrome-p9-s76.mjs
 | # | Kriter | Doğrulama |
 |---|--------|-----------|
 | 1 | `#shell-settings-body` | `index.html` |
-| 2 | Tüm fieldset'ler gövdede | `shell-settings-actions-group` dahil |
+| 2 | Kaydırılan fieldset'ler gövdede | S79+ ile kaydet dışarıda |
 | 3 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` |
 | 4 | Kaydırma CSS | `styles.css` (`overflow-y: auto`) |
 | 5 | persist değişmez (v39) | `s77_chrome_p9_settings_scroll_body` |
@@ -45,7 +46,7 @@ node scripts/verify-shell-chrome-p9-s77.mjs
 
 | # | Kriter | Doğrulama |
 |---|--------|-----------|
-| 1 | DOM sırası | görünüm → kısayollar → indirme → profil → kaydet |
+| 1 | DOM sırası (gövde) | görünüm → kısayollar → indirme → profil |
 | 2 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` (kardeş `~` seçicileri) |
 | 3 | persist değişmez (v39) | `s78_chrome_p9_settings_section_order` |
 | 4 | `settings_section_order_stub` yasak | `verify-shell-chrome-p9-s78.mjs` |
@@ -53,4 +54,20 @@ node scripts/verify-shell-chrome-p9-s77.mjs
 ```bash
 cargo test -p lertiva-shell s78_
 node scripts/verify-shell-chrome-p9-s78.mjs
+```
+
+## S79 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `#shell-settings-actions-group` panelin doğrudan çocuğu | `index.html` |
+| 2 | Kaydet gövde dışında | `#shell-settings-body` içinde yok |
+| 3 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 4 | Sabit alt çubuk CSS | `styles.css` |
+| 5 | persist değişmez (v39) | `s79_chrome_p9_settings_sticky_save` |
+| 6 | `settings_sticky_save_stub` yasak | `verify-shell-chrome-p9-s79.mjs` |
+
+```bash
+cargo test -p lertiva-shell s79_
+node scripts/verify-shell-chrome-p9-s79.mjs
 ```

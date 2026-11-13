@@ -258,8 +258,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(
     page.locator("#shell-settings-downloads-group ~ #shell-settings-profile-group"),
   ).toBeVisible();
+  await expect(page.locator("#shell-settings-body #shell-settings-actions-group")).toHaveCount(0); // P9 S79 sticky save
   await expect(
-    page.locator("#shell-settings-profile-group ~ #shell-settings-actions-group"),
+    page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
   ).toBeVisible();
 
   await page.keyboard.press("Control+Shift+t");

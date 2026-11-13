@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s79_chrome_p9_settings_sticky_save() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let profile = html.find("shell-settings-profile-group").expect("profile");
+        let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
+        let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
+        let actions = html.find("shell-settings-actions-group").expect("actions");
+        assert!(actions > body_close);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S79"));
+    }
+
+    #[test]
     fn s78_chrome_p9_settings_section_order() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
@@ -2624,10 +2637,13 @@ mod tests {
         assert!(html.contains("shell-settings-body"));
         assert!(html.contains("shell-settings-panel"));
         let body_start = html.find("shell-settings-body").expect("body");
+        let profile = html.find("shell-settings-profile-group").expect("profile");
+        let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
+        let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
         let actions = html.find("shell-settings-actions-group").expect("actions");
-        let actions_end = html[actions..].find("</fieldset>").expect("fe") + actions;
-        let body_close = html[actions_end..].find("</div>").expect("close") + actions_end;
-        assert!(actions > body_start && actions < body_close);
+        assert!(actions > body_close);
+        let appearance = html.find("shell-settings-appearance-group").expect("app");
+        assert!(appearance > body_start && appearance < body_close);
         let css = fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
         assert!(css.contains("overflow-y: auto"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

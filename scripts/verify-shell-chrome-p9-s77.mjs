@@ -28,15 +28,18 @@ if (bodyStart < 0 || !html.includes("shell-settings-panel")) {
   console.error("verify-shell-chrome-p9-s77: missing settings body or panel class");
   process.exit(1);
 }
+const profileEnd = html.indexOf("</fieldset>", html.indexOf("shell-settings-profile-group"));
+const bodyEnd = html.indexOf("</div>", profileEnd);
 const actionsStart = html.indexOf('id="shell-settings-actions-group"');
-const actionsEnd = html.indexOf("</fieldset>", actionsStart);
-const bodyEnd = html.indexOf("</div>", actionsEnd);
+if (actionsStart <= bodyEnd) {
+  console.error("verify-shell-chrome-p9-s77: actions must be outside scroll body (S79+)");
+  process.exit(1);
+}
 for (const id of [
   "shell-settings-profile-group",
   "shell-settings-appearance-group",
   "shell-settings-shortcuts-group",
   "shell-settings-downloads-group",
-  "shell-settings-actions-group",
 ]) {
   const pos = html.indexOf(`id="${id}"`);
   if (pos < bodyStart || pos > bodyEnd) {

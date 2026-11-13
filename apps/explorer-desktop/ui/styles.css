@@ -551,7 +551,15 @@ body {
 .shell-settings-body {
   overflow-y: auto;
   min-height: 0;
+  flex: 1 1 auto;
   padding-right: 2px;
+}
+
+.shell-settings-panel > .shell-settings-actions-group {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle, #3b4258);
 }
 
 .history-search {

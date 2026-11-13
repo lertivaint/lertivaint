@@ -97,6 +97,8 @@ on:
       - cursor/shell-chrome-p11-s90-7ba5
       - cursor/shell-chrome-p12-s91-7ba5
       - cursor/shell-chrome-p12-s92-7ba5
+      - cursor/shell-chrome-p12-merge-7ba5
+      - cursor/shell-chrome-p12-s93-7ba5
   push:
     branches: [main]
 

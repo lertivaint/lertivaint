@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s93_chrome_p12_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P12_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p12-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P12_MERGE.md")).expect("p12 merge");
+        assert!(merge.contains("#673"));
+        assert!(merge.contains("cursor/shell-chrome-p12-s92-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p12-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p12-s93-7ba5"));
+    }
+
+    #[test]
     fn s92_chrome_p12_side_panel_aria_tour_extend() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

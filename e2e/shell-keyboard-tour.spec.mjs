@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S67 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S68 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -229,7 +229,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Control+Shift+t");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("shell_reopen_closed_tab");
+    .toContain("shell_reopen_closed_tab"); // P7 S68 tab chord tour
 
   await page.keyboard.press("Control+Shift+p");
   await expect
@@ -632,6 +632,43 @@ test.describe("P7 S67 shortcut setting gates", () => {
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length,
         ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S68 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledTabChords = structuredClone(MOCK_SHELL);
+    shellDisabledTabChords.settings.tab_shift_chord_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledTabChords);
+  });
+
+  test("P7 S68 tab_shift_chord_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    for (const combo of ["Control+Shift+t", "Control+Shift+p", "Control+Shift+g"]) {
+      await page.keyboard.press(combo);
+    }
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const log = window.__keyboardTourInvokeLog;
+          return (
+            log.filter((c) => c === "shell_reopen_closed_tab").length +
+            log.filter((c) => c === "shell_toggle_pin_tab").length +
+            log.filter((c) => c === "shell_ungroup_active_tab").length
+          );
+        }),
       )
       .toBe(0);
   });

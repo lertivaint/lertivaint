@@ -160,6 +160,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S101
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S101
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S100
+  await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S104
+  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
+  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "region"); // P16 S104
 
   await page.keyboard.press("Control+l");
   await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour
@@ -244,10 +247,15 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toBe("sync_side_panel_a11y"); // P14 S98 site perms a11y sync
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S94
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
+  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "dialog"); // P16 S104
+  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-modal", "true"); // P16 S104
+  await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#site-permissions-panel-close")).toBeFocused(); // P11 S89 site perms focus
   await page.keyboard.press("Escape");
   await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S83
+  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
+  await expect(page.locator("#site-permissions-panel")).not.toHaveAttribute("aria-modal"); // P16 S104
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+Shift+e");
@@ -284,6 +292,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toBe("sync_side_panel_a11y"); // P14 S98 settings a11y sync
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S95
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95
+  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "dialog"); // P16 S104
+  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-modal", "true"); // P16 S104
+  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#shell-settings-panel-close")).toBeFocused(); // P11 S89 settings focus
   await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
@@ -349,6 +360,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     )
     .toBe("sync_side_panel_a11y"); // P14 S98 settings dismiss a11y sync
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95
+  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "region"); // P16 S104
+  await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("aria-modal"); // P16 S104
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89
 

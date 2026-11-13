@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s104_chrome_p16_dialog_role_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P16 S104"));
+        assert!(spec.contains("#shell-settings-panel"));
+        assert!(spec.contains("#site-permissions-panel"));
+        assert!(root.join("docs/SHELL_CHROME_P16.md").is_file());
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P16.md")).expect("doc");
+        assert!(doc.contains("**S104**"));
+    }
+
+    #[test]
     fn s103_chrome_p16_side_panel_dialog_role() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

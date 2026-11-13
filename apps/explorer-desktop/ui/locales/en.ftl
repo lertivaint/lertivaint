@@ -38,6 +38,7 @@ shell-settings-search-default = Default (host)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Show bookmark bar
 shell-settings-show-home-button = Show home button
+shell-settings-home-keyboard-shortcut = Alt+Home opens the homepage
 shell-settings-remember-site-zoom = Remember zoom for each site
 shell-settings-save = Save
 shell-settings-profile = Profile

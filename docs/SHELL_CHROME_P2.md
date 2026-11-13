@@ -8,7 +8,8 @@
 | **S22** | Site başına zoom hafızası (persist v14) | ✓ |
 | **S23** | Ana sayfa düğmesi (persist v15) | ✓ |
 | **S24** | Site zoom hafızasını kapatınca temizle (persist v16) | ✓ |
-| **S25** | İndirmede kayıt yerini sor (persist v17) | ✓ (bu dal) |
+| **S25** | İndirmede kayıt yerini sor (persist v17) | ✓ |
+| **S26** | Alt+Home ana sayfa kısayolu (persist v18) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md).
 
@@ -85,4 +86,19 @@ node scripts/verify-shell-chrome-p2-s24.mjs
 ```bash
 cargo test -p lertiva-shell s25_
 node scripts/verify-shell-chrome-p2-s25.mjs
+```
+
+## S26 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `home_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Alt+Home → `onHome` / `shell_navigate_home` | `shell-chrome.js`, Playwright |
+| 3 | persist v18 | `s26_home_keyboard_shortcut_setting_persist_v18` |
+| 4 | Ayarlar paneli | `settings-home-keyboard-shortcut` |
+| 5 | `home_shortcut_stub` yasak | `verify-shell-chrome-p2-s26.mjs` |
+
+```bash
+cargo test -p lertiva-shell s26_
+node scripts/verify-shell-chrome-p2-s26.mjs
 ```

@@ -43,6 +43,12 @@ const MOCK_SHELL = {
   zoom_factor: 1,
   tab_groups: { groups: [] },
   downloads: { item_count: 0, items: [] },
+  settings: {
+    home_keyboard_shortcut: true,
+    show_home_button: true,
+    bookmark_bar_visible: true,
+    remember_site_zoom: true,
+  },
 };
 
 function navigateView() {
@@ -92,6 +98,7 @@ test.beforeEach(async ({ page }) => {
             case "refresh_tab":
             case "shell_go_back":
             case "shell_go_forward":
+            case "shell_navigate_home":
             case "shell_zoom_adjust":
             case "shell_zoom_reset":
             case "navigate":
@@ -139,6 +146,11 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_go_back");
+
+  await page.keyboard.press("Alt+Home");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_navigate_home");
 
   await page.locator(".skip-link").focus();
   await expect(page.locator(".skip-link")).toBeFocused();

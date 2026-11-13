@@ -2,6 +2,7 @@ import { t } from "./i18n.js";
 
 let tabsEl;
 let navErrorEl;
+let chromeShellSettings = {};
 
 export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
   if (!input || !list) return;
@@ -127,6 +128,10 @@ export function initShellChrome({
     } else if (mod && ev.key === "0") {
       ev.preventDefault();
       onZoomReset?.();
+    } else if (ev.altKey && ev.key === "Home") {
+      if (chromeShellSettings.home_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      onHome?.();
     }
   });
 }
@@ -378,6 +383,7 @@ export function renderBookmarkBar(shell) {
 
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
+  chromeShellSettings = shell?.settings ?? {};
 
   updateHistoryButtons(shell);
   updateHomeButton(shell);
@@ -564,6 +570,7 @@ export async function refreshSettingsPanel() {
   const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
   const showHomeButton = document.getElementById("settings-show-home-button");
   const askWhereSave = document.getElementById("settings-ask-where-save");
+  const homeKeyboardShortcut = document.getElementById("settings-home-keyboard-shortcut");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -575,6 +582,9 @@ export async function refreshSettingsPanel() {
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
   if (askWhereSave) {
     askWhereSave.checked = settings.ask_where_to_save_each_time === true;
+  }
+  if (homeKeyboardShortcut) {
+    homeKeyboardShortcut.checked = settings.home_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

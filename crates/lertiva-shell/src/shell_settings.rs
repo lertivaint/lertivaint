@@ -41,6 +41,13 @@ pub struct ShellSettings {
     /// Her indirmede hedef yolu kullanıcıdan iste (S25; UI/Tauri `destination_path`).
     #[serde(default)]
     pub ask_where_to_save_each_time: bool,
+    /// Alt+Home ile ana sayfaya git (S26).
+    #[serde(default = "default_home_keyboard_shortcut")]
+    pub home_keyboard_shortcut: bool,
+}
+
+fn default_home_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_remember_site_zoom() -> bool {
@@ -63,6 +70,7 @@ impl Default for ShellSettings {
             remember_site_zoom: true,
             show_home_button: true,
             ask_where_to_save_each_time: false,
+            home_keyboard_shortcut: true,
         }
     }
 }

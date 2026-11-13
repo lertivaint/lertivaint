@@ -2650,6 +2650,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-show-home-button")?.checked !== false,
         ask_where_to_save_each_time:
           document.getElementById("settings-ask-where-save")?.checked === true,
+        home_keyboard_shortcut:
+          document.getElementById("settings-home-keyboard-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);

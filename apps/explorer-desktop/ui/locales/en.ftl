@@ -54,6 +54,7 @@ shell-settings-active-download-shortcut = Ctrl+Shift+J downloads the current pag
 shell-settings-find-in-page-shortcut = Ctrl+F opens find in page
 shell-settings-omnibox-shortcut = Ctrl+L focuses the address bar
 shell-settings-refresh-shortcut = Ctrl+R reloads the page
+shell-settings-close-tab-shortcut = Ctrl+W closes the active tab
 shell-settings-history-keyboard-shortcut = Ctrl+H opens browsing history
 shell-settings-site-permissions-keyboard-shortcut = Ctrl+Shift+E opens site permissions
 shell-settings-shell-settings-keyboard-shortcut = Ctrl+, opens browser settings

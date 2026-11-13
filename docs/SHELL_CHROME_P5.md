@@ -7,7 +7,8 @@
 | **S43** | Ctrl+Shift+J “sayfayı indir” kısayolu ayarı (persist v32) | ✓ |
 | **S44** | Ctrl+F sayfada bul kısayolu ayarı (persist v33) | ✓ |
 | **S45** | Ctrl+L omnibox kısayolu ayarı (persist v34) | ✓ |
-| **S46** | Ctrl+R yenile kısayolu ayarı (persist v35) | ✓ (bu dal) |
+| **S46** | Ctrl+R yenile kısayolu ayarı (persist v35) | ✓ |
+| **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -69,4 +70,19 @@ node scripts/verify-shell-chrome-p5-s45.mjs
 ```bash
 cargo test -p lertiva-shell s46_
 node scripts/verify-shell-chrome-p5-s46.mjs
+```
+
+## S47 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `close_tab_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+W + ayar kapalıyken yok say | `shell-chrome.js` (`initShellChrome`) |
+| 3 | persist v36 | `s47_close_tab_keyboard_shortcut_persist_v36` |
+| 4 | Ayarlar paneli | `settings-close-tab-shortcut` |
+| 5 | `close_tab_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p5-s47.mjs` |
+
+```bash
+cargo test -p lertiva-shell s47_
+node scripts/verify-shell-chrome-p5-s47.mjs
 ```

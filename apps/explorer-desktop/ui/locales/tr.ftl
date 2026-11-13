@@ -54,6 +54,7 @@ shell-settings-active-download-shortcut = Ctrl+Shift+J geçerli sayfayı indirir
 shell-settings-find-in-page-shortcut = Ctrl+F sayfada bul çubuğunu açar
 shell-settings-omnibox-shortcut = Ctrl+L adres çubuğuna odaklanır
 shell-settings-refresh-shortcut = Ctrl+R sayfayı yeniler
+shell-settings-close-tab-shortcut = Ctrl+W aktif sekmeyi kapatır
 shell-settings-history-keyboard-shortcut = Ctrl+H tarama geçmişini açar
 shell-settings-site-permissions-keyboard-shortcut = Ctrl+Shift+E site izinlerini açar
 shell-settings-shell-settings-keyboard-shortcut = Ctrl+, tarayıcı ayarlarını açar

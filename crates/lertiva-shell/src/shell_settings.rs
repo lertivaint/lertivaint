@@ -71,6 +71,13 @@ pub struct ShellSettings {
     /// Ctrl+R ile sayfayı yenile (S46).
     #[serde(default = "default_refresh_keyboard_shortcut")]
     pub refresh_keyboard_shortcut: bool,
+    /// Ctrl+W ile aktif sekmeyi kapat (S47).
+    #[serde(default = "default_close_tab_keyboard_shortcut")]
+    pub close_tab_keyboard_shortcut: bool,
+}
+
+fn default_close_tab_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_refresh_keyboard_shortcut() -> bool {
@@ -143,6 +150,7 @@ impl Default for ShellSettings {
             find_in_page_keyboard_shortcut: true,
             omnibox_keyboard_shortcut: true,
             refresh_keyboard_shortcut: true,
+            close_tab_keyboard_shortcut: true,
         }
     }
 }

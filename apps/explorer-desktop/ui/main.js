@@ -2681,6 +2681,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-omnibox-shortcut")?.checked !== false,
         refresh_keyboard_shortcut:
           document.getElementById("settings-refresh-shortcut")?.checked !== false,
+        close_tab_keyboard_shortcut:
+          document.getElementById("settings-close-tab-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);

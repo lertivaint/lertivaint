@@ -1,6 +1,14 @@
 //! Linux-first sandbox capability matrix and enforcement flags (E4).
 
+#[path = "sandbox_depth.rs"]
+mod sandbox_depth;
+
 use serde::Serialize;
+
+pub use sandbox_depth::{
+    c4_sandbox_depth_competitor_gate, gpu_process_split_ready, sandbox_depth_host_status,
+    site_isolation_stub_status, SandboxDepthHostStatus, D100_SANDBOX_SURFACES,
+};
 
 /// BPF minimal allowlist spec (PF05 — kernel attach B4.1.1).
 pub const BPF_RENDERER_MINIMAL_SYSCALLS: &[&str] = &[
@@ -205,6 +213,7 @@ mod tests {
     #[test]
     fn c4_sandbox_competitor_gate() {
         assert!(platform_stub_gate_v2_ready());
+        assert!(c4_sandbox_depth_competitor_gate());
     }
 
     #[test]

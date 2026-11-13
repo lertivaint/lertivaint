@@ -3543,6 +3543,11 @@ fn web_compat_depth_host_status() -> lertiva_core::web_compat::WebCompatDepthHos
 }
 
 #[tauri::command]
+fn sandbox_depth_host_status() -> lertiva_core::sandbox::SandboxDepthHostStatus {
+    lertiva_core::sandbox::sandbox_depth_host_status()
+}
+
+#[tauri::command]
 fn extensions_production_gate() -> lertiva_extensions::ExtensionsProductionGate {
     lertiva_extensions::evaluate_extensions_production_gate()
 }
@@ -3753,6 +3758,7 @@ pub fn run() {
             sdl_production_gate,
             web_compat_production_gate,
             web_compat_depth_host_status,
+            sandbox_depth_host_status,
             extensions_production_gate,
             policy_list_extension_entries,
             set_extensions_sideload_ack,

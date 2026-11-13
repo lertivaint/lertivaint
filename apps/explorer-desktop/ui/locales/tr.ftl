@@ -247,6 +247,12 @@ extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+sandbox-panel-summary = Sandbox
+sandbox-panel-warning =
+    Linux capability matrisi ve seccomp BPF; Windows/macOS stub aşaması.
+sandbox-depth-idle = Sandbox derinlik: yükleniyor…
+sandbox-depth-line =
+    Sandbox derinlik: matrix={ $matrix } · bpf={ $bpf } · profile={ $profile } · site={ $site } · phase={ $phase }
 web-compat-panel-summary = Web uyumluluk
 web-compat-panel-warning =
     Fixture kataloğu CEF/Chromium motoru içindir; tam WPT matrisi değildir.

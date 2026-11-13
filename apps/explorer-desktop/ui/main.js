@@ -2712,6 +2712,27 @@ async function initWebCompatV2Panel() {
 
 void initWebCompatV2Panel();
 
+async function initSandboxV2Panel() {
+  const depthEl = document.getElementById("sandbox-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("sandbox_depth_host_status");
+    depthEl.textContent = depth.depth_ready
+      ? t("sandbox-depth-line", {
+          matrix: depth.matrix_rows ?? 0,
+          bpf: depth.bpf_syscalls ?? 0,
+          profile: depth.seccomp_profile || "?",
+          site: depth.site_isolation_enforced ? "on" : "off",
+          phase: depth.platform_phase || "?",
+        })
+      : depth.error || t("sandbox-depth-idle");
+  } catch {
+    depthEl.textContent = t("sandbox-depth-idle");
+  }
+}
+
+void initSandboxV2Panel();
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");

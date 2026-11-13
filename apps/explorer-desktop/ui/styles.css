@@ -532,6 +532,32 @@ body {
   font-size: 0.8rem;
 }
 
+.shell-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+
+.shell-settings-field.shell-settings-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-settings-input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: inherit;
+}
+
+.shell-settings-save {
+  margin-top: 4px;
+}
+
 .site-permission-select {
   padding: 4px 6px;
   border-radius: 4px;

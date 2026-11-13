@@ -25,6 +25,16 @@ site-permissions-toggle = Site izinleri
 site-permissions-label = Site izinleri
 site-permissions-title = Bu site için izinler
 site-permissions-no-origin = Site seçili değil
+
+shell-settings-toggle = Ayarlar
+shell-settings-label = Tarayıcı ayarları
+shell-settings-title = Ayarlar
+shell-settings-homepage = Ana sayfa
+shell-settings-search-engine = Arama motoru
+shell-settings-search-default = Varsayılan (host)
+shell-settings-search-ddg = DuckDuckGo
+shell-settings-bookmark-bar = Yer imi çubuğunu göster
+shell-settings-save = Kaydet
 find-input-label = Sayfada bul
 find-input-placeholder = Sayfada bul
 find-status =

@@ -10,6 +10,7 @@ on:
       - cursor/shell-product-merge-7ba5
       - cursor/shell-chrome-p0-s14-7ba5
       - cursor/shell-chrome-p0-merge-7ba5
+      - cursor/shell-chrome-p1-s16-7ba5
   push:
     branches: [main]
 

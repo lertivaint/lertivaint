@@ -503,6 +503,60 @@ fn shell_bookmark_folder_children(
 }
 
 #[tauri::command]
+fn shell_browsing_history(
+    state: State<AppState>,
+    query: Option<String>,
+    limit: Option<usize>,
+) -> Result<lertiva_shell::BrowsingHistoryStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.browsing_history_status(&query.unwrap_or_default(), limit.unwrap_or(50)))
+}
+
+#[tauri::command]
+fn shell_clear_browsing_history(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.clear_browsing_history();
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_remove_browsing_history(
+    state: State<AppState>,
+    url: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .remove_browsing_history_entry(&url)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_site_permissions_panel(
+    state: State<AppState>,
+) -> Result<lertiva_shell::SitePermissionsPanelStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.site_permissions_panel())
+}
+
+#[tauri::command]
+fn shell_set_site_permission(
+    state: State<AppState>,
+    origin: String,
+    kind: lertiva_shell::SitePermissionKind,
+    decision: lertiva_shell::SitePermissionDecision,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .set_site_permission(&origin, kind, decision)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
 fn shell_open_bookmark_by_id(state: State<AppState>, id: u32) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell
@@ -4171,6 +4225,11 @@ pub fn run() {
             shell_create_bookmark_folder,
             shell_bookmark_folder_children,
             shell_open_bookmark_by_id,
+            shell_browsing_history,
+            shell_clear_browsing_history,
+            shell_remove_browsing_history,
+            shell_site_permissions_panel,
+            shell_set_site_permission,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

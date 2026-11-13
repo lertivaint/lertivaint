@@ -5,8 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S12** | Kapatılan sekmeyi geri aç (Ctrl+Shift+T, persist v7) | ✓ |
-| **S13** | Yer imi klasörü (persist v8, çubuk menüsü) | ✓ (bu dal) |
-| S14 | Geçmiş / izinler UI (plan) | — |
+| **S13** | Yer imi klasörü (persist v8, çubuk menüsü) | ✓ |
+| **S14** | Geçmiş / izinler UI (persist v9) | ✓ (bu dal) |
 
 ## S12 kabul
 
@@ -35,5 +35,20 @@ node scripts/verify-b2-shell-e2e.mjs
 
 ```bash
 cargo test -p lertiva-shell s13_
+node scripts/verify-b2-shell-e2e.mjs
+```
+
+## S14 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Geçmiş paneli omnibox kaydından | `browsing_history.rs` |
+| 2 | Site izinleri (cookies/js/notifications) | `site_permissions.rs` |
+| 3 | persist v9 | `s14_history_and_permissions_persist_v9` |
+| 4 | Ctrl+H + 🔒 panel; Tauri komutları | desktop |
+| 5 | `browsing_history_stub` / `site_permission_stub` yasak | verify-b2 |
+
+```bash
+cargo test -p lertiva-shell s14_
 node scripts/verify-b2-shell-e2e.mjs
 ```

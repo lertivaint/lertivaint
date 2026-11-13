@@ -16,6 +16,9 @@ pub enum OmniboxSuggestionSource {
 pub struct OmniboxHistoryEntry {
     pub url: String,
     pub title: String,
+    /// S14 — wall-clock ms for history panel ordering.
+    #[serde(default)]
+    pub last_visited_ms: u64,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -46,12 +49,17 @@ pub fn record_visit(history: &mut Vec<OmniboxHistoryEntry>, url: &str, title: &s
             t.to_string()
         }
     };
+    let now_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as u64)
+        .unwrap_or(0);
     history.retain(|e| e.url != url);
     history.insert(
         0,
         OmniboxHistoryEntry {
             url: url.to_string(),
             title,
+            last_visited_ms: now_ms,
         },
     );
     history.truncate(MAX_ENTRIES);
@@ -152,6 +160,7 @@ mod tests {
         let history = vec![OmniboxHistoryEntry {
             url: "https://example.com/docs".into(),
             title: "Example Docs".into(),
+            last_visited_ms: 0,
         }];
         let bookmarks = vec![("https://mozilla.org/".into(), "MDN".into())];
         let out = build_suggestions(&history, &bookmarks, "moz", 10);

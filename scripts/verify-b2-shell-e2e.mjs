@@ -35,7 +35,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 8",
+  "PERSIST_VERSION: u32 = 9",
   "s2_session",
   "find_in_page_status",
   "apply_active_find_from_renderer",
@@ -84,6 +84,10 @@ if (lib.includes("tab_pin_stub") || lib.includes("tab_drag_stub")) {
   console.error("verify-b2-shell-e2e: tab pin/drag stub forbidden (S8)");
   process.exit(1);
 }
+if (lib.includes("browsing_history_stub") || lib.includes("site_permission_stub")) {
+  console.error("verify-b2-shell-e2e: history/permission stub forbidden (S14)");
+  process.exit(1);
+}
 if (lib.includes("bookmark_folder_stub")) {
   console.error("verify-b2-shell-e2e: bookmark folder stub forbidden (S13)");
   process.exit(1);
@@ -115,6 +119,11 @@ for (const cmd of [
   "shell_create_bookmark_folder",
   "shell_bookmark_folder_children",
   "shell_open_bookmark_by_id",
+  "shell_browsing_history",
+  "shell_clear_browsing_history",
+  "shell_remove_browsing_history",
+  "shell_site_permissions_panel",
+  "shell_set_site_permission",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -136,6 +145,7 @@ execSync("cargo test -p lertiva-shell s8_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s9_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s12_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s13_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s14_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {

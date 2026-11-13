@@ -36,7 +36,7 @@ impl CefEmbedEngine {
         &self,
         url: &Url,
         backend_suffix: &str,
-        paint: Result<(u32, u32, Vec<u8>, Option<i32>, Option<String>), CefShimError>,
+        paint: Result<OsrPaintCapture, CefShimError>,
     ) -> NavigateOutcome {
         let url_str = url.to_string();
         match paint {

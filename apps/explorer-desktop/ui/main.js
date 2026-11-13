@@ -2565,6 +2565,12 @@ async function initExtensionsV2Panel() {
   const runtimeEl = document.getElementById("extensions-runtime-host");
   if (!applyBtn || !listEl || !statusEl || !runtimeEl || !window.__TAURI__?.core) return;
 
+  const extensionsAckOptInUi = (acknowledged) => {
+    applyBtn.disabled = !acknowledged;
+  };
+  ack?.addEventListener("change", () => extensionsAckOptInUi(Boolean(ack.checked)));
+  extensionsAckOptInUi(Boolean(ack?.checked));
+
   const refresh = async () => {
     const entries = await invoke("policy_list_extension_entries");
     listEl.replaceChildren();
@@ -2574,6 +2580,10 @@ async function initExtensionsV2Panel() {
       listEl.appendChild(li);
     }
     const gate = await invoke("extensions_production_gate");
+    if (gate.sideload_acknowledged && ack) {
+      ack.checked = true;
+      extensionsAckOptInUi(true);
+    }
     statusEl.textContent = gate.sideload_acknowledged
       ? t("extensions-status-ready")
       : t("extensions-status-idle");
@@ -2647,13 +2657,36 @@ async function initPwaSyncSettings() {
   const cloudApply = document.getElementById("sync-cloud-apply");
   if (!statusEl || !window.__TAURI__?.core) return;
 
+  const syncCloudOptInUi = (acknowledged) => {
+    if (!cloudEnable) return;
+    cloudEnable.disabled = !acknowledged;
+    if (!acknowledged && !cloudEnable.checked) {
+      return;
+    }
+    if (!acknowledged) {
+      cloudEnable.checked = false;
+    }
+  };
+
+  cloudAck?.addEventListener("change", () => syncCloudOptInUi(Boolean(cloudAck.checked)));
+  syncCloudOptInUi(Boolean(cloudAck?.checked));
+
   const refreshSyncMeta = async () => {
     const gate = await invoke("sync_pwa_production_gate");
     const auth = await invoke("auth_stub_status");
-    if (cloudEnable) {
-      cloudEnable.checked = Boolean(gate.cloud_sync_enabled);
-    }
     const cloudOn = Boolean(gate.cloud_sync_enabled);
+    if (cloudEnable) {
+      cloudEnable.checked = cloudOn;
+      if (cloudOn && cloudAck) {
+        cloudAck.checked = true;
+        syncCloudOptInUi(true);
+      }
+    }
+    if (statusEl) {
+      statusEl.textContent = cloudOn
+        ? t("sync-status-cloud-on")
+        : t("sync-status-cloud-off");
+    }
     if (localFirstEl) {
       localFirstEl.classList.toggle("hidden", cloudOn);
     }
@@ -2693,6 +2726,10 @@ async function initPwaSyncSettings() {
 
   cloudApply?.addEventListener("click", async () => {
     try {
+      if (cloudEnable?.checked && !cloudAck?.checked) {
+        showNavError(t("sync-cloud-ack-label"));
+        return;
+      }
       const [gate] = await invoke("set_user_cloud_sync", {
         enable: Boolean(cloudEnable?.checked),
         ack: Boolean(cloudAck?.checked),

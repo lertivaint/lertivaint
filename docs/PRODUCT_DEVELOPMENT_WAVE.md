@@ -94,6 +94,7 @@ B7 imza/notarize **ürün bitiş** aşamasında; bu faz günlük kullanım delik
 | UD7.3 | DevTools ürün UX (port + opt-in) | **tamam** ✓ wave-10 |
 | UD7.4 | Sync yerel-first (bulut kapalıyken stub gizle) | **tamam** ✓ wave-10 |
 | UD7.5 | Tauri `bundle.active` Linux installer | **tamam** ✓ wave-10 |
+| UD7.6 | Ürün CI dalı + A1 verify (`deepening` / A1 branch) | **tamam** ✓ wave-10b |
 
 ---
 

@@ -23,6 +23,12 @@ if (!hundred.includes("verify-product-development-wave-10.mjs")) {
   process.exit(1);
 }
 
+const checkYml = readFileSync(".github/workflows/check.yml", "utf8");
+if (!checkYml.includes("verify-product-development-merge-a1.mjs")) {
+  console.error("verify-product-development-merge-a1: check.yml A1 gate step");
+  process.exit(1);
+}
+
 execSync("node scripts/verify-product-development-wave-10.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-product-development-merge-a0.mjs", { stdio: "inherit" });
 

@@ -74,6 +74,15 @@ if (!mainJs.includes("sync-local-first-line") || !mainJs.includes("ui_visible"))
 }
 execSync("cargo test -p lertiva-sync ud74_ -q", { stdio: "inherit" });
 
+if (!mainJs.includes("syncCloudOptInUi")) {
+  console.error("verify-product-development-wave-10: UD7.4 cloud opt-in UX");
+  process.exit(1);
+}
+if (!mainJs.includes("extensionsAckOptInUi")) {
+  console.error("verify-product-development-wave-10: UD7.2 extensions ack gate");
+  process.exit(1);
+}
+
 const tauriConf = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "utf8");
 if (!tauriConf.includes('"active": true') || !tauriConf.includes("appimage")) {
   console.error("verify-product-development-wave-10: UD7.5 bundle config");

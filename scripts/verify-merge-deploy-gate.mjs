@@ -13,6 +13,8 @@ if (!existsSync(doc)) {
 const prBaseBranches = [
   "cursor/program-e1-e13-integration-7ba5",
   "cursor/product-development-wave-1-7ba5",
+  "cursor/product-deepening-wave10-7ba5",
+  "cursor/product-ud7-a1-merge-doc-7ba5",
 ];
 
 const prWorkflows = [

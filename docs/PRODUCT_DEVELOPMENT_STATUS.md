@@ -14,7 +14,7 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (wave 8) | UD5.2 | `verify-product-development-wave-8.mjs` |
 | aynı dal (wave 9) | UD6.1, UD6.2, UD6.3, UD0 stretch | `verify-product-development-wave-9.mjs` |
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
-| `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 derinleştirme | `verify-product-development-wave-10.mjs` |
+| `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.6 derinleştirme | `verify-product-development-wave-10.mjs` |
 
 **Sıradaki madde:** [#544](https://github.com/lertivaint/lertivaint/pull/544) CI → `main` (auto-merge) · [#545](https://github.com/lertivaint/lertivaint/pull/545) A1 stack · **B7** [B7_FORGE_OPERATOR.md](B7_FORGE_OPERATOR.md) (forge secret’ları, kullanıcı)
 

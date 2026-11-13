@@ -234,6 +234,23 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+extensions-panel-summary = Uzantılar (kurumsal)
+extensions-sideload-warning =
+    Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
+extensions-ack-label = Sideload riskini kabul ediyorum
+extensions-apply = Onayı kaydet
+extensions-status-idle = Policy listesi yüklü; sideload onayı bekleniyor
+extensions-status-ready = Sideload onayı kayıtlı
+mobile-panel-summary = Mobil (v2)
+mobile-v2-warning =
+    Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
+mobile-gate-status = Parite %{ $ratio } · ship={ $ready }
+sync-cloud-ack-label = Bulut sync SSO stub uyarısını okudum
+sync-cloud-enable-label = Bulut sync (opt-in)
+sync-cloud-apply = Sync ayarını uygula
+sync-status-cloud-on = Bulut sync açık (stub)
+sync-status-cloud-off = Bulut sync kapalı (local-first)
+sync-auth-line = Auth stub: { $provider } · mod={ $local }
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.

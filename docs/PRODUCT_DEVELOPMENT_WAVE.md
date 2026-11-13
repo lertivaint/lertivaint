@@ -13,7 +13,7 @@ node scripts/verify-product-development-100.mjs
 ## UD0 — Kurallar
 
 - [x] Bu belge tek kaynak; madde kapanınca status + verify güncellenir
-- [ ] Stretch / Faz 414+ yok
+- [x] Stretch / Faz 414+ yok ([STRETCH_STATUS.md](STRETCH_STATUS.md)) ✓ wave-9
 
 ---
 
@@ -71,9 +71,15 @@ node scripts/verify-product-development-100.mjs
 
 ---
 
-## UD6 — v2 (bilinçli sonra)
+## UD6 — v2 (masaüstü kabukta ürün yüzeyi)
 
-Uzantı UI, mobil shell, tam sync hesabı — [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md).
+Kaynak: [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md).
+
+| ID | Madde | Durum |
+|----|--------|--------|
+| UD6.1 | Kurumsal uzantı paneli (policy-list + sideload onay) | **tamam** ✓ wave-9 |
+| UD6.2 | Mobil parite paneli | **tamam** ✓ wave-9 |
+| UD6.3 | Sync bulut opt-in + auth stub satırı | **tamam** ✓ wave-9 |
 
 ---
 

@@ -2557,14 +2557,94 @@ async function registerPwaServiceWorkerStub() {
   }
 }
 
+async function initExtensionsV2Panel() {
+  const applyBtn = document.getElementById("extensions-apply");
+  const ack = document.getElementById("extensions-ack");
+  const listEl = document.getElementById("extensions-policy-list");
+  const statusEl = document.getElementById("extensions-status");
+  if (!applyBtn || !listEl || !statusEl || !window.__TAURI__?.core) return;
+
+  const refresh = async () => {
+    const entries = await invoke("policy_list_extension_entries");
+    listEl.replaceChildren();
+    for (const row of entries) {
+      const li = document.createElement("li");
+      li.textContent = `${row.host} → ${row.action}`;
+      listEl.appendChild(li);
+    }
+    const gate = await invoke("extensions_production_gate");
+    statusEl.textContent = gate.sideload_acknowledged
+      ? t("extensions-status-ready")
+      : t("extensions-status-idle");
+  };
+
+  applyBtn.addEventListener("click", async () => {
+    if (!ack?.checked) {
+      showNavError(t("extensions-ack-label"));
+      return;
+    }
+    try {
+      await invoke("set_extensions_sideload_ack", { acknowledged: true });
+      clearNavError();
+      await refresh();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  await refresh();
+}
+
+void initExtensionsV2Panel();
+
+async function initMobileV2Panel() {
+  const gateEl = document.getElementById("mobile-gate-line");
+  const listEl = document.getElementById("mobile-parity-list");
+  if (!gateEl || !listEl || !window.__TAURI__?.core) return;
+
+  const gate = await invoke("mobile_production_gate");
+  gateEl.textContent = t("mobile-gate-status", {
+    ratio: Math.round((gate.parity_done_ratio ?? 0) * 100),
+    ready: gate.parity_ship_ready ? "yes" : "no",
+  });
+
+  const rows = await invoke("mobile_parity_table");
+  listEl.replaceChildren();
+  for (const row of rows.slice(0, 12)) {
+    const li = document.createElement("li");
+    li.textContent = `${row.capability}: ${row.status}`;
+    listEl.appendChild(li);
+  }
+}
+
+void initMobileV2Panel();
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
+  const authEl = document.getElementById("sync-auth-status");
   const ack = document.getElementById("pwa-ack");
   const installBtn = document.getElementById("pwa-install");
   const exportBtn = document.getElementById("reading-export");
   const importBtn = document.getElementById("reading-import");
   const profileInput = document.getElementById("sync-profile-id");
+  const cloudAck = document.getElementById("sync-cloud-ack");
+  const cloudEnable = document.getElementById("sync-cloud-enable");
+  const cloudApply = document.getElementById("sync-cloud-apply");
   if (!statusEl || !window.__TAURI__?.core) return;
+
+  const refreshSyncMeta = async () => {
+    const gate = await invoke("sync_pwa_production_gate");
+    const auth = await invoke("auth_stub_status");
+    if (cloudEnable) {
+      cloudEnable.checked = Boolean(gate.cloud_sync_enabled);
+    }
+    if (authEl) {
+      authEl.textContent = t("sync-auth-line", {
+        provider: auth.provider,
+        local: auth.local_only_default ? "local" : "cloud",
+      });
+    }
+  };
 
   if (localStorage.getItem("lertivaint-pwa-opt-in") === "1" && ack) {
     ack.checked = true;
@@ -2575,9 +2655,31 @@ async function initPwaSyncSettings() {
       showNavError(t("pwa-ack-label"));
       return;
     }
-    localStorage.setItem("lertivaint-pwa-opt-in", "1");
-    const ok = await registerPwaServiceWorkerStub();
-    statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+    try {
+      await invoke("set_user_pwa_opt_in", { enable: true, ack: true });
+      localStorage.setItem("lertivaint-pwa-opt-in", "1");
+      const ok = await registerPwaServiceWorkerStub();
+      statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+      await refreshSyncMeta();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  cloudApply?.addEventListener("click", async () => {
+    try {
+      const [gate] = await invoke("set_user_cloud_sync", {
+        enable: Boolean(cloudEnable?.checked),
+        ack: Boolean(cloudAck?.checked),
+      });
+      statusEl.textContent = gate.cloud_sync_enabled
+        ? t("sync-status-cloud-on")
+        : t("sync-status-cloud-off");
+      await refreshSyncMeta();
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
   });
 
   exportBtn?.addEventListener("click", async () => {
@@ -2607,6 +2709,8 @@ async function initPwaSyncSettings() {
       showNavError(String(err));
     }
   });
+
+  await refreshSyncMeta();
 }
 
 void initPwaSyncSettings();

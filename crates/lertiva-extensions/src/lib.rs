@@ -41,6 +41,15 @@ pub fn sideload_acknowledged() -> bool {
         .unwrap_or(false)
 }
 
+/// UD6.1 — kullanıcı sideload onayı (kurumsal panel).
+pub fn set_sideload_acknowledged(acknowledged: bool) {
+    if acknowledged {
+        std::env::set_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK", "1");
+    } else {
+        std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+    }
+}
+
 pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
     let entries = builtin_policy_list_entries();
     let builtin_policy_list_loaded = !entries.is_empty();
@@ -68,6 +77,15 @@ pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
 mod tests {
     use super::*;
     use crate::manifest::SignatureError;
+
+    #[test]
+    fn ud61_sideload_ack_toggles_env() {
+        std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+        set_sideload_acknowledged(true);
+        assert!(sideload_acknowledged());
+        set_sideload_acknowledged(false);
+        assert!(!sideload_acknowledged());
+    }
 
     #[test]
     fn builtin_policy_list_non_empty() {

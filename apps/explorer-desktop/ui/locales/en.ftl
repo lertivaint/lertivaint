@@ -234,6 +234,23 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+extensions-panel-summary = Extensions (enterprise)
+extensions-sideload-warning =
+    Enterprise sideload only with IT approval. WebExtension store is disabled.
+extensions-ack-label = I accept sideload risk
+extensions-apply = Save acknowledgment
+extensions-status-idle = Policy list loaded; sideload ack pending
+extensions-status-ready = Sideload acknowledgment saved
+mobile-panel-summary = Mobile (v2)
+mobile-v2-warning =
+    Android/iOS MVP is not controlled from this desktop shell; parity table is informational.
+mobile-gate-status = Parity { $ratio }% · ship={ $ready }
+sync-cloud-ack-label = I have read the cloud sync SSO stub warning
+sync-cloud-enable-label = Cloud sync (opt-in)
+sync-cloud-apply = Apply sync setting
+sync-status-cloud-on = Cloud sync enabled (stub)
+sync-status-cloud-off = Cloud sync off (local-first)
+sync-auth-line = Auth stub: { $provider } · mode={ $local }
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.

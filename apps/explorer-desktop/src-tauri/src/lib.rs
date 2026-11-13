@@ -3532,6 +3532,27 @@ fn policy_list_extension_entries() -> Vec<lertiva_extensions::PolicyListEntry> {
 }
 
 #[tauri::command]
+fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::ExtensionsProductionGate {
+    lertiva_extensions::set_sideload_acknowledged(acknowledged);
+    lertiva_extensions::evaluate_extensions_production_gate()
+}
+
+#[tauri::command]
+fn set_user_pwa_opt_in(enable: bool, ack: bool) -> Result<lertiva_sync::SyncPwaProductionGate, String> {
+    lertiva_sync::set_user_pwa_opt_in(enable, ack).map_err(|e| e.to_string())?;
+    Ok(lertiva_sync::evaluate_sync_pwa_production_gate())
+}
+
+#[tauri::command]
+fn set_user_cloud_sync(enable: bool, ack: bool) -> Result<(lertiva_sync::SyncPwaProductionGate, lertiva_sync::AuthStubStatus), String> {
+    lertiva_sync::set_user_cloud_sync(enable, ack).map_err(|e| e.to_string())?;
+    Ok((
+        lertiva_sync::evaluate_sync_pwa_production_gate(),
+        lertiva_sync::auth_stub_status(),
+    ))
+}
+
+#[tauri::command]
 fn devtools_production_gate() -> lertiva_core::devtools::DevToolsProductionGate {
     lertiva_core::devtools::evaluate_devtools_production_gate()
 }
@@ -3672,6 +3693,9 @@ pub fn run() {
             web_compat_production_gate,
             extensions_production_gate,
             policy_list_extension_entries,
+            set_extensions_sideload_ack,
+            set_user_pwa_opt_in,
+            set_user_cloud_sync,
             devtools_production_gate,
             devtools_status,
             set_devtools_user_enabled,

@@ -63,6 +63,42 @@ pub struct AuthStubStatus {
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum SyncUserError {
+    #[error("pwa_ack_required")]
+    PwaAckRequired,
+    #[error("cloud_sync_ack_required")]
+    CloudAckRequired,
+}
+
+/// UD6.3 — PWA opt-in (env ile üretim kapısı).
+pub fn set_user_pwa_opt_in(enable: bool, ack: bool) -> Result<(), SyncUserError> {
+    if enable && !ack {
+        return Err(SyncUserError::PwaAckRequired);
+    }
+    if enable {
+        std::env::set_var(ENV_PWA, "1");
+        std::env::set_var(ENV_PWA_ACK, "1");
+    } else {
+        std::env::remove_var(ENV_PWA);
+        std::env::remove_var(ENV_PWA_ACK);
+    }
+    Ok(())
+}
+
+/// UD6.3 — bulut sync opt-in (varsayılan kapalı, local-first).
+pub fn set_user_cloud_sync(enable: bool, ack: bool) -> Result<(), SyncUserError> {
+    if enable && !ack {
+        return Err(SyncUserError::CloudAckRequired);
+    }
+    if enable {
+        std::env::set_var(ENV_SYNC_CLOUD, "1");
+    } else {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+    }
+    Ok(())
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SyncExportError {
     #[error("snapshot_serialize_failed")]
     Serialize,
@@ -278,6 +314,20 @@ mod tests {
     fn local_only_by_default() {
         std::env::remove_var(ENV_SYNC_CLOUD);
         assert!(local_only_default());
+    }
+
+    #[test]
+    fn ud63_cloud_sync_opt_in_requires_ack() {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+        assert_eq!(
+            set_user_cloud_sync(true, false),
+            Err(SyncUserError::CloudAckRequired)
+        );
+        set_user_cloud_sync(true, true).expect("enable");
+        assert!(!local_only_default());
+        set_user_cloud_sync(false, false).expect("disable");
+        assert!(local_only_default());
+        std::env::remove_var(ENV_SYNC_CLOUD);
     }
 
     #[test]

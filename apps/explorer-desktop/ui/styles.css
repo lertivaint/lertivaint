@@ -160,6 +160,14 @@ body {
   gap: 8px;
 }
 
+.extensions-policy-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  max-height: 8rem;
+  overflow: auto;
+}
+
 .devtools-panel {
   flex: 0 0 auto;
   font-size: 0.85rem;

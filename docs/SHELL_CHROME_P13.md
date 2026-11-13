@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S94** | Panel `aria-hidden` senkronu (persist v39) | ✓ |
-| **S95** | Tur: ayarlar `aria-hidden` (persist v39) | ✓ (bu dal) |
+| **S95** | Tur: ayarlar `aria-hidden` (persist v39) | ✓ |
+| **S96** | P13 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P12_MERGE.md](SHELL_CHROME_P12_MERGE.md).
 
@@ -36,4 +37,21 @@ node scripts/verify-shell-chrome-p13-s94.mjs
 ```bash
 cargo test -p lertiva-shell s95_
 node scripts/verify-shell-chrome-p13-s95.mjs
+```
+
+**Merge:** [SHELL_CHROME_P13_MERGE.md](SHELL_CHROME_P13_MERGE.md) · `node scripts/verify-shell-chrome-p13-merge.mjs`
+
+## S96 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P13_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p13-merge.mjs` |
+| 3 | Rust kapı testi | `s96_chrome_p13_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p13_merge_stub` yasak | `verify-shell-chrome-p13-s96.mjs` |
+
+```bash
+cargo test -p lertiva-shell s96_
+node scripts/verify-shell-chrome-p13-s96.mjs
 ```

@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s96_chrome_p13_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P13_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p13-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P13_MERGE.md")).expect("p13 merge");
+        assert!(merge.contains("#677"));
+        assert!(merge.contains("cursor/shell-chrome-p13-s95-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p13-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p13-s96-7ba5"));
+    }
+
+    #[test]
     fn s95_chrome_p13_settings_aria_hidden_tour() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

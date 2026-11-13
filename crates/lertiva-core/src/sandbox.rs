@@ -35,38 +35,6 @@ pub fn platform_sandbox_phase() -> PlatformSandboxPhase {
 }
 
 /// When set, production paths must use out-of-process renderer (no WebView content).
-/// Documented seccomp phase label (BPF uygulaması B4.1).
-pub fn linux_seccomp_profile_label() -> &'static str {
-    "capability-only"
-}
-
-/// Platform gate for B4 non-Linux stubs (`docs/SANDBOX_PLATFORM_ROADMAP.md`).
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum PlatformSandboxPhase {
-    LinuxCapabilityMatrix,
-    WindowsStub,
-    MacOsStub,
-}
-
-pub fn platform_sandbox_phase() -> PlatformSandboxPhase {
-    #[cfg(target_os = "linux")]
-    {
-        PlatformSandboxPhase::LinuxCapabilityMatrix
-    }
-    #[cfg(target_os = "windows")]
-    {
-        PlatformSandboxPhase::WindowsStub
-    }
-    #[cfg(target_os = "macos")]
-    {
-        PlatformSandboxPhase::MacOsStub
-    }
-    #[cfg(not(any(target_os = "linux", target_os = "windows", target_os = "macos")))]
-    {
-        PlatformSandboxPhase::LinuxCapabilityMatrix
-    }
-}
-
 pub fn sandbox_enforcement_enabled() -> bool {
     std::env::var("LERTIVAINT_SANDBOX_ENFORCE")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))

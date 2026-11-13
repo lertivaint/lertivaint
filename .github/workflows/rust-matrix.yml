@@ -74,6 +74,7 @@ on:
       - cursor/shell-chrome-p8-s71-7ba5
       - cursor/shell-chrome-p8-s72-7ba5
       - cursor/shell-chrome-p8-s73-7ba5
+      - cursor/shell-chrome-p8-s74-7ba5
   push:
     branches: [main]
 

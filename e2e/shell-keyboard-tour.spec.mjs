@@ -230,6 +230,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),
   ).toBeVisible(); // P8 S71 home shortcut in group
   await expect(page.locator("#shell-settings-profile-group")).toBeVisible(); // P8 S73 profile group
+  await expect(page.locator("#shell-settings-appearance-group")).toBeVisible(); // P8 S74 appearance group
+  await expect(
+    page.locator("#shell-settings-appearance-group #settings-homepage"),
+  ).toBeVisible();
   await expect(
     page.locator("#shell-settings-profile-group #settings-startup-mode"),
   ).toBeVisible();

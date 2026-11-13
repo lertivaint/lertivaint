@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s74_chrome_p8_settings_appearance_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-appearance-group"));
+        let group_start = html.find("shell-settings-appearance-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let homepage_pos = html.find("settings-homepage").expect("homepage");
+        assert!(homepage_pos > group_start && homepage_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S74"));
+    }
+
+    #[test]
     fn s73_chrome_p8_settings_profile_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

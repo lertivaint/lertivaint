@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S109** | Açık panel `aria-describedby` + gizli açıklama (persist v39) | ✓ (bu dal) |
+| **S109** | Açık panel `aria-describedby` + gizli açıklama (persist v39) | ✓ |
+| **S110** | Tur: üç panel describedby geçişleri | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P17_MERGE.md](SHELL_CHROME_P17_MERGE.md).
 
@@ -21,4 +22,18 @@
 ```bash
 cargo test -p lertiva-shell s109_
 node scripts/verify-shell-chrome-p18-s109.mjs
+```
+
+## S110 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Başlangıç üç panel `aria-describedby` yok | `shell-keyboard-tour.spec.mjs` |
+| 2 | Site izinleri + ayarlar açık describedby | aynı dosya |
+| 3 | persist değişmez (v39) | `s110_chrome_p18_describedby_tour` |
+| 4 | `describedby_tour_stub` yasak | `verify-shell-chrome-p18-s110.mjs` |
+
+```bash
+cargo test -p lertiva-shell s110_
+node scripts/verify-shell-chrome-p18-s110.mjs
 ```

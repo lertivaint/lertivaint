@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s110_chrome_p18_describedby_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P18 S110"));
+        assert!(spec.contains("site-permissions-panel-desc"));
+        assert!(spec.contains("shell-settings-panel-desc"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P18.md")).expect("doc");
+        assert!(doc.contains("**S110**"));
+    }
+
+    #[test]
     fn s109_chrome_p18_side_panel_describedby() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

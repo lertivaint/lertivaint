@@ -345,6 +345,10 @@ impl ShellState {
         Ok(())
     }
 
+    pub fn resolve_download_directory(&self) -> Result<std::path::PathBuf, ShellError> {
+        self.settings.resolve_download_directory()
+    }
+
     pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
         self.bookmarks.remove_bar_index(index)
     }
@@ -1106,7 +1110,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 10;
+const PERSIST_VERSION: u32 = 11;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1222,6 +1226,7 @@ impl ShellPersistFile {
             && self.version != 7
             && self.version != 8
             && self.version != 9
+            && self.version != 10
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1399,14 +1404,19 @@ fn persist_path() -> Result<PathBuf, ShellError> {
         .join("shell-state.json"))
 }
 
+/// S6 — platform varsayılan indirme dizini (ayar/env öncesi).
+pub fn default_download_dir() -> Result<PathBuf, ShellError> {
+    Ok(config_base_dir()?
+        .join("lertivaint")
+        .join("downloads"))
+}
+
 /// S6 — Tauri yazma hedefi (`LERTIVAINT_DOWNLOADS` ile override).
 pub fn download_dir() -> Result<PathBuf, ShellError> {
     if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
         return Ok(PathBuf::from(p));
     }
-    Ok(config_base_dir()?
-        .join("lertivaint")
-        .join("downloads"))
+    default_download_dir()
 }
 
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
@@ -1453,6 +1463,8 @@ pub enum ShellError {
     InvalidSiteOrigin,
     #[error("invalid homepage url")]
     InvalidHomepageUrl,
+    #[error("invalid download directory")]
+    InvalidDownloadDirectory,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1768,6 +1780,29 @@ mod tests {
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.closed_tabs_status().count, 0);
         assert_eq!(restored.tabs.len(), 2);
+    }
+
+    #[test]
+    fn s17_download_directory_settings_persist_v11() {
+        std::env::remove_var("LERTIVAINT_DOWNLOADS");
+        let mut shell = ShellState::new();
+        let dir = std::env::temp_dir().join("lertiva-s17-dl");
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut settings = shell.shell_settings();
+        settings.download_directory = dir.display().to_string();
+        shell.update_shell_settings(settings).unwrap();
+        let resolved = shell.resolve_download_directory().unwrap();
+        assert_eq!(resolved, dir);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.shell_settings.download_directory, dir.display().to_string());
+        let restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(
+            restored.resolve_download_directory().unwrap(),
+            dir
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

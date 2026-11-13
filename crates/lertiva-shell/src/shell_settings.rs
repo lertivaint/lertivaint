@@ -1,8 +1,9 @@
-//! S16 (P1) — kabuk ayarları (ana sayfa, arama, yer imi çubuğu).
+//! S16+ (P1) — kabuk ayarları (ana sayfa, arama, yer imi çubuğu, indirme dizini).
 
 use crate::{normalize_navigation_url, ShellError};
 use lertiva_net::Url;
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -18,6 +19,8 @@ pub struct ShellSettings {
     pub homepage_url: String,
     pub search_engine: SearchEngine,
     pub bookmark_bar_visible: bool,
+    /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
+    pub download_directory: String,
 }
 
 impl Default for ShellSettings {
@@ -26,6 +29,7 @@ impl Default for ShellSettings {
             homepage_url: "https://example.com/".into(),
             search_engine: SearchEngine::DefaultHost,
             bookmark_bar_visible: true,
+            download_directory: String::new(),
         }
     }
 }
@@ -36,7 +40,23 @@ impl ShellSettings {
             return Err(ShellError::InvalidHomepageUrl);
         }
         let _ = normalize_navigation_url(&self.homepage_url)?;
+        if self.download_directory.contains('\0') {
+            return Err(ShellError::InvalidDownloadDirectory);
+        }
         Ok(())
+    }
+
+    /// `LERTIVAINT_DOWNLOADS` → ayar → platform varsayılanı.
+    pub fn resolve_download_directory(&self) -> Result<PathBuf, ShellError> {
+        self.validate()?;
+        if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
+            return Ok(PathBuf::from(p));
+        }
+        let custom = self.download_directory.trim();
+        if !custom.is_empty() {
+            return Ok(PathBuf::from(custom));
+        }
+        crate::default_download_dir()
     }
 }
 
@@ -105,5 +125,16 @@ mod tests {
         };
         let u = resolve_omnibox_input(&settings, "").unwrap();
         assert!(u.to_string().contains("home.test"));
+    }
+
+    #[test]
+    fn s17_custom_download_dir() {
+        std::env::remove_var("LERTIVAINT_DOWNLOADS");
+        let settings = ShellSettings {
+            download_directory: "/tmp/lertiva-custom-dl".into(),
+            ..Default::default()
+        };
+        let p = settings.resolve_download_directory().unwrap();
+        assert_eq!(p, PathBuf::from("/tmp/lertiva-custom-dl"));
     }
 }

@@ -25,8 +25,9 @@ if (!doc.includes("**S16**") || !doc.includes("persist v10")) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 10")) {
-  console.error("verify-shell-chrome-p1-s16: expected persist v10");
+const persistMatch = lib.match(/PERSIST_VERSION: u32 = (\d+)/);
+if (!persistMatch || Number(persistMatch[1]) < 10) {
+  console.error("verify-shell-chrome-p1-s16: expected persist >= v10");
   process.exit(1);
 }
 if (lib.includes("shell_settings_stub")) {

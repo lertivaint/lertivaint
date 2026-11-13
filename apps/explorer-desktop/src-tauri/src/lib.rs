@@ -723,7 +723,9 @@ fn shell_download_active_tab(
         .map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
 
-    let dir = lertiva_shell::download_dir().map_err(|e| e.to_string())?;
+    let dir = shell
+        .resolve_download_directory()
+        .map_err(|e| e.to_string())?;
     std::fs::create_dir_all(&dir).map_err(|e| format!("download dir: {e}"))?;
     let path = unique_download_path(&dir, &name);
 

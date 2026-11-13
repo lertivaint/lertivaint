@@ -2596,12 +2596,15 @@ window.__lertivaShellSaveSettings = async () => {
   const homepage = document.getElementById("settings-homepage")?.value?.trim() ?? "";
   const searchEngine = document.getElementById("settings-search-engine")?.value ?? "default_host";
   const bookmarkBarVisible = document.getElementById("settings-bookmark-bar")?.checked ?? true;
+  const downloadDirectory =
+    document.getElementById("settings-download-dir")?.value?.trim() ?? "";
   try {
     const shell = await invoke("shell_update_settings", {
       settings: {
         homepage_url: homepage,
         search_engine: searchEngine,
         bookmark_bar_visible: bookmarkBarVisible,
+        download_directory: downloadDirectory,
       },
     });
     renderShellChrome(shell);

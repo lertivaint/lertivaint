@@ -83,6 +83,20 @@ Kaynak: [PROGRAM_DESKTOP_V1_SCOPE.md](PROGRAM_DESKTOP_V1_SCOPE.md).
 
 ---
 
+## UD7 — Derinleştirme (kapı sonrası kod)
+
+B7 imza/notarize **ürün bitiş** aşamasında; bu faz günlük kullanım delikleri.
+
+| ID | Madde | Durum |
+|----|--------|--------|
+| UD7.1 | Sekme kalıcılığı Win/mac yolu | **tamam** ✓ wave-10 |
+| UD7.2 | Uzantı paneli → runtime host bağlantısı | plan |
+| UD7.3 | DevTools ürün UX (port + opt-in) | plan |
+| UD7.4 | Sync yerel-first (bulut kapalıyken stub gizle) | plan |
+| UD7.5 | Tauri `bundle.active` Linux installer | plan |
+
+---
+
 ## Sıra
 
 ```text

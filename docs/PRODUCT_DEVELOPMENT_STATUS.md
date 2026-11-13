@@ -15,7 +15,7 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (wave 9) | UD6.1, UD6.2, UD6.3, UD0 stretch | `verify-product-development-wave-9.mjs` |
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
 
-**Sıradaki madde:** PR [#543](https://github.com/lertivaint/lertivaint/pull/543) CI yeşil → `main` merge; ardından B7 forge secret’ları ile tag release
+**Sıradaki madde:** PR [#543](https://github.com/lertivaint/lertivaint/pull/543) CI yeşil → `main` merge · operasyon: `verify-b7-release-operator.mjs` + tag `v*`
 
 ```bash
 node scripts/verify-product-development-100.mjs

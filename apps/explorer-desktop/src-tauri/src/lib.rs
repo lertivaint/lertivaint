@@ -181,7 +181,8 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
-    if policy == SyncRendererPolicy::PreferCachedRender && shell.active_render_meta_cached().is_some()
+    if policy == SyncRendererPolicy::PreferCachedRender
+        && shell.active_render_meta_cached().is_some()
     {
         return;
     }
@@ -232,7 +233,11 @@ fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::PreferCachedRender);
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -276,7 +281,9 @@ fn macos_osr_r3_status() -> lertiva_core::osr_macos::MacosOsrR3Gate {
 
 /// UD3.3 — macOS Metal external texture ürün stage (SHM BGRA).
 #[tauri::command]
-fn stage_osr_macos_metal_product(path: String) -> Result<lertiva_osr_gpu::MacosMetalProductStage, String> {
+fn stage_osr_macos_metal_product(
+    path: String,
+) -> Result<lertiva_osr_gpu::MacosMetalProductStage, String> {
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
     lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)
@@ -302,7 +309,9 @@ fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
 #[tauri::command]
 fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let tab = shell.active_tab().ok_or_else(|| "no active tab".to_string())?;
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
     let TabKind::Web(url) = &tab.kind else {
         return Ok(None);
     };
@@ -330,7 +339,9 @@ fn osr_input(
     key: Option<String>,
 ) -> Result<OsrInputAckView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let tab = shell.active_tab().ok_or_else(|| "no active tab".to_string())?;
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
     let TabKind::Web(url) = &tab.kind else {
         return Err("active tab is not web".into());
     };
@@ -3464,19 +3475,18 @@ fn updater_pubkey_matches_embedded_tauri_conf() -> bool {
     else {
         return false;
     };
-    let Ok(decoded) = base64::Engine::decode(
-        &base64::engine::general_purpose::STANDARD,
-        b64.as_bytes(),
-    ) else {
+    let Ok(decoded) =
+        base64::Engine::decode(&base64::engine::general_purpose::STANDARD, b64.as_bytes())
+    else {
         return false;
     };
-  let repo = REPO_PUBKEY.replace("\r\n", "\n");
-  let repo = if repo.ends_with('\n') {
-    repo
-  } else {
-    format!("{repo}\n")
-  };
-  decoded == repo.as_bytes()
+    let repo = REPO_PUBKEY.replace("\r\n", "\n");
+    let repo = if repo.ends_with('\n') {
+        repo
+    } else {
+        format!("{repo}\n")
+    };
+    decoded == repo.as_bytes()
 }
 
 #[tauri::command]
@@ -3538,13 +3548,25 @@ fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::Extens
 }
 
 #[tauri::command]
-fn set_user_pwa_opt_in(enable: bool, ack: bool) -> Result<lertiva_sync::SyncPwaProductionGate, String> {
+fn set_user_pwa_opt_in(
+    enable: bool,
+    ack: bool,
+) -> Result<lertiva_sync::SyncPwaProductionGate, String> {
     lertiva_sync::set_user_pwa_opt_in(enable, ack).map_err(|e| e.to_string())?;
     Ok(lertiva_sync::evaluate_sync_pwa_production_gate())
 }
 
 #[tauri::command]
-fn set_user_cloud_sync(enable: bool, ack: bool) -> Result<(lertiva_sync::SyncPwaProductionGate, lertiva_sync::AuthStubStatus), String> {
+fn set_user_cloud_sync(
+    enable: bool,
+    ack: bool,
+) -> Result<
+    (
+        lertiva_sync::SyncPwaProductionGate,
+        lertiva_sync::AuthStubStatus,
+    ),
+    String,
+> {
     lertiva_sync::set_user_cloud_sync(enable, ack).map_err(|e| e.to_string())?;
     Ok((
         lertiva_sync::evaluate_sync_pwa_production_gate(),

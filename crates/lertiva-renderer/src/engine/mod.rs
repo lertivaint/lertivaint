@@ -48,6 +48,12 @@ static ENGINE: OnceLock<Box<dyn PaintEngine>> = OnceLock::new();
 
 /// Select backend from env once per process (`LERTIVAINT_PAINT_BACKEND=mock|cef`).
 pub fn global_engine() -> &'static dyn PaintEngine {
+    #[cfg(test)]
+    {
+        // Unit tests flip `LERTIVAINT_PAINT_BACKEND` / OSR env; do not cache across calls.
+        return Box::leak(resolve_engine());
+    }
+    #[allow(unreachable_code)]
     ENGINE.get_or_init(resolve_engine).as_ref()
 }
 
@@ -63,7 +69,8 @@ fn default_paint_backend() -> String {
 }
 
 fn resolve_engine() -> Box<dyn PaintEngine> {
-    let backend = std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_else(|_| default_paint_backend());
+    let backend =
+        std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_else(|_| default_paint_backend());
     let use_embed = backend.eq_ignore_ascii_case("cef-embed");
     if use_embed {
         #[cfg(feature = "cef-embed")]
@@ -87,13 +94,9 @@ fn resolve_engine() -> Box<dyn PaintEngine> {
         return Box::new(mock::MockEngine::cef_embed_unavailable());
     }
     #[cfg(feature = "cef-embed")]
-    {
-        return Box::new(mock::MockEngine::cef_embed_unavailable());
-    }
+    return Box::new(mock::MockEngine::cef_embed_unavailable());
     #[cfg(not(feature = "cef-embed"))]
-    {
-        return Box::new(mock::MockEngine::default());
-    }
+    Box::new(mock::MockEngine::default())
 }
 
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {

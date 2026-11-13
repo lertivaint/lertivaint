@@ -661,7 +661,8 @@ mod tests {
             document_title: "Example Domain".into(),
             ..TabRenderMeta::default()
         });
-        shell.set_active_render_meta(shell.tabs[0].render_meta.clone().unwrap())
+        shell
+            .set_active_render_meta(shell.tabs[0].render_meta.clone().unwrap())
             .unwrap();
         assert_eq!(shell.tabs[0].title, "Example Domain");
         assert_eq!(
@@ -670,6 +671,7 @@ mod tests {
         );
     }
 
+    #[test]
     fn ud23_tab_keeps_render_meta_on_activate() {
         let mut shell = ShellState::new();
         let second = shell.new_tab("https://example.org/").unwrap();

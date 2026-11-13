@@ -45,6 +45,7 @@ pub fn ingest_on_paint_bgra_with_pipeline(
 }
 
 /// CEF `OnAcceleratedPaint` hook (stand-in: validates fd + preview metadata until real shim).
+#[allow(dead_code)]
 pub fn ingest_accelerated_paint_fd_stub(
     url: &str,
     logical_width: u32,

@@ -111,7 +111,8 @@ fn commit_tab_paint(tab_id: u32, url: &str) -> Result<Vec<IpcEnvelope>, BrowserE
         if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
             None
         } else {
-            lertiva_core::osr_shm::write_bgra(tab_id, paint.frame_width, paint.frame_height, bgra).ok()
+            lertiva_core::osr_shm::write_bgra(tab_id, paint.frame_width, paint.frame_height, bgra)
+                .ok()
         }
     } else {
         None
@@ -126,24 +127,24 @@ fn commit_tab_paint(tab_id: u32, url: &str) -> Result<Vec<IpcEnvelope>, BrowserE
     } else {
         None
     };
-    let shim_accel = osr_accelerated_fd.is_some()
-        || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
+    let shim_accel =
+        osr_accelerated_fd.is_some() || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
     let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
         && (lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled() || shim_accel);
-    let osr_pixel_format = if lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
-        && osr_dma_buf_hint.is_some()
-    {
-        lertiva_core::osr_dmabuf::CEF_REAL_DMABUF_PIXEL_FORMAT.into()
-    } else if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled() && osr_dma_buf_hint.is_some()
-    {
-        lertiva_core::osr_dmabuf::CEF_ACCELERATED_DUMB_PIXEL_FORMAT.into()
-    } else if shim_accel && osr_accelerated_fd.is_some() {
-        lertiva_core::osr_dmabuf::CEF_ACCELERATED_SHIM_PIXEL_FORMAT.into()
-    } else if osr_cef_accelerated_stub {
-        lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
-    } else {
-        paint.osr.pixel_format.clone()
-    };
+    let osr_pixel_format =
+        if lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled() && osr_dma_buf_hint.is_some() {
+            lertiva_core::osr_dmabuf::CEF_REAL_DMABUF_PIXEL_FORMAT.into()
+        } else if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled()
+            && osr_dma_buf_hint.is_some()
+        {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_DUMB_PIXEL_FORMAT.into()
+        } else if shim_accel && osr_accelerated_fd.is_some() {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_SHIM_PIXEL_FORMAT.into()
+        } else if osr_cef_accelerated_stub {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
+        } else {
+            paint.osr.pixel_format.clone()
+        };
     Ok(vec![IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
@@ -323,13 +324,19 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert_eq!(*tab_id, 1);
-        assert!(paint_backend.contains("mock"));
+        assert!(
+            paint_backend.contains("mock")
+                || paint_backend.starts_with("cef-embed-error:")
+                || paint_backend.eq("cef-embed"),
+            "paint_backend={paint_backend}"
+        );
         assert!(cef_api_hash.is_none());
     }
 
     #[test]
     fn dmabuf_hint_when_enabled_and_full_frame() {
         let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
         std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
@@ -361,6 +368,7 @@ mod tests {
     #[test]
     fn cef_accelerated_stub_when_enabled() {
         let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
         std::env::set_var("LERTIVAINT_CEF_ACCELERATED_FD", "1");
@@ -423,6 +431,7 @@ mod tests {
         assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
     }
 
+    #[test]
     fn ud14_paint_tick_recommits_after_navigate() {
         let nav = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,

@@ -19,23 +19,6 @@ impl MockEngine {
             label: "cef-embed-error:shim-missing",
         }
     }
-
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use lertiva_net::parse_url;
-
-    #[test]
-    fn ud13_cef_embed_error_has_no_full_bgra() {
-        let engine = MockEngine::cef_embed_unavailable();
-        let url = parse_url("https://example.com/").unwrap();
-        let out = engine.navigate(&url);
-        assert!(out.paint_backend.starts_with("cef-embed-error:"));
-        assert!(out.osr_full_bgra.is_none());
-        assert!(out.osr.preview_bgra_base64.is_empty());
-    }
 }
 
 impl PaintEngine for MockEngine {
@@ -77,5 +60,21 @@ impl PaintEngine for MockEngine {
             osr_full_bgra: full_bgra,
             osr_shim_accelerated_fd: None,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use lertiva_net::parse_url;
+
+    #[test]
+    fn ud13_cef_embed_error_has_no_full_bgra() {
+        let engine = MockEngine::cef_embed_unavailable();
+        let url = parse_url("https://example.com/").unwrap();
+        let out = engine.navigate(&url);
+        assert!(out.paint_backend.starts_with("cef-embed-error:"));
+        assert!(out.osr_full_bgra.is_none());
+        assert!(out.osr.preview_bgra_base64.is_empty());
     }
 }

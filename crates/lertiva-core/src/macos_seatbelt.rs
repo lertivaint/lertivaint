@@ -7,81 +7,81 @@ pub const MACOS_RENDERER_SEATBELT_PROFILE: &str =
 
 /// `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + sandbox enforcement.
 pub fn macos_seatbelt_renderer_requested() -> bool {
-  if !sandbox_enforcement_enabled() {
-    return false;
-  }
-  #[cfg(target_os = "macos")]
-  {
-    std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER")
-      .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-      .unwrap_or(false)
-  }
-  #[cfg(not(target_os = "macos"))]
-  {
-    false
-  }
+    if !sandbox_enforcement_enabled() {
+        return false;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
 }
 
 pub fn macos_seatbelt_renderer_product_ready() -> bool {
-  MACOS_RENDERER_SEATBELT_PROFILE.contains("(version 1)")
-      && MACOS_RENDERER_SEATBELT_PROFILE.contains("(deny default)")
+    MACOS_RENDERER_SEATBELT_PROFILE.contains("(version 1)")
+        && MACOS_RENDERER_SEATBELT_PROFILE.contains("(deny default)")
 }
 
 #[cfg(target_os = "macos")]
 mod imp {
-  use std::ffi::CString;
+    use std::ffi::CString;
 
-  #[link(name = "sandbox", kind = "framework")]
-  extern "C" {
-    fn sandbox_init(
-      profile: *const libc::c_char,
-      flags: u64,
-      errorbuf: *mut libc::c_char,
-    ) -> libc::c_int;
-  }
-
-  const SANDBOX_NAMED: u64 = 1;
-
-  pub fn apply_named_profile(profile: &str) -> Result<(), String> {
-    let c_profile = CString::new(profile).map_err(|e| e.to_string())?;
-    let mut err = [0i8; 1024];
-    let rc = unsafe {
-      sandbox_init(
-        c_profile.as_ptr(),
-        SANDBOX_NAMED,
-        err.as_mut_ptr() as *mut libc::c_char,
-      )
-    };
-    if rc == 0 {
-      Ok(())
-    } else {
-      let msg = unsafe { std::ffi::CStr::from_ptr(err.as_ptr()) };
-      Err(msg.to_string_lossy().into_owned())
+    #[link(name = "sandbox", kind = "framework")]
+    extern "C" {
+        fn sandbox_init(
+            profile: *const libc::c_char,
+            flags: u64,
+            errorbuf: *mut libc::c_char,
+        ) -> libc::c_int;
     }
-  }
+
+    const SANDBOX_NAMED: u64 = 1;
+
+    pub fn apply_named_profile(profile: &str) -> Result<(), String> {
+        let c_profile = CString::new(profile).map_err(|e| e.to_string())?;
+        let mut err = [0i8; 1024];
+        let rc = unsafe {
+            sandbox_init(
+                c_profile.as_ptr(),
+                SANDBOX_NAMED,
+                err.as_mut_ptr() as *mut libc::c_char,
+            )
+        };
+        if rc == 0 {
+            Ok(())
+        } else {
+            let msg = unsafe { std::ffi::CStr::from_ptr(err.as_ptr()) };
+            Err(msg.to_string_lossy().into_owned())
+        }
+    }
 }
 
 /// Apply embedded renderer seatbelt when env + enforcement request it (macOS only).
 pub fn try_apply_macos_renderer_seatbelt() -> Result<(), String> {
-  if !macos_seatbelt_renderer_requested() {
-    return Ok(());
-  }
-  #[cfg(target_os = "macos")]
-  {
-    imp::apply_named_profile(MACOS_RENDERER_SEATBELT_PROFILE)
-  }
-  #[cfg(not(target_os = "macos"))]
-  {
-    Ok(())
-  }
+    if !macos_seatbelt_renderer_requested() {
+        return Ok(());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        imp::apply_named_profile(MACOS_RENDERER_SEATBELT_PROFILE)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Ok(())
+    }
 }
 
 #[cfg(test)]
 mod tests {
-  use super::*;
+    use super::*;
 
-  #[test]
-  fn ud51_seatbelt_profile_contract() {
-    assert!(macos_seatbelt_renderer_product_ready());
-  }
+    #[test]
+    fn ud51_seatbelt_profile_contract() {
+        assert!(macos_seatbelt_renderer_product_ready());
+    }
 }

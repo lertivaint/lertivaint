@@ -77,9 +77,13 @@ pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
 mod tests {
     use super::*;
     use crate::manifest::SignatureError;
+    use std::sync::Mutex;
+
+    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn ud61_sideload_ack_toggles_env() {
+        let _guard = ENV_LOCK.lock().unwrap();
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
         set_sideload_acknowledged(true);
         assert!(sideload_acknowledged());
@@ -122,6 +126,7 @@ mod tests {
 
     #[test]
     fn gate_under_strict_env() {
+        let _guard = ENV_LOCK.lock().unwrap();
         std::env::set_var("LERTIVAINT_EXTENSIONS_STRICT", "1");
         std::env::set_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK", "1");
         let gate = evaluate_extensions_production_gate();

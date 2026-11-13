@@ -155,8 +155,8 @@ mod osr_fd_gateway {
         }
     }
 }
-mod protocol;
 mod macos_cef_bundle;
+mod protocol;
 mod renderer_env;
 mod transport;
 mod vulkan_dlsym;
@@ -603,6 +603,9 @@ pub use lertiva_integration_production::{
     evaluate_lertiva_production_gate, integration_server_auth_configured,
     object_store_presign_prod_configured, LertivaProductionGate,
 };
+pub use macos_cef_bundle::{
+    apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest, MacosCefBundleManifest,
+};
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,
     resolve_object_store_base, s3_compat_enabled,
@@ -622,9 +625,6 @@ pub use object_store_unified_refresh::{
     last_unified_refresh_status, unified_credential_refresh_enabled,
 };
 pub use protocol::{parse_lertiva_url, product_scheme_name, LertivaParseError, LertivaUrl};
-pub use macos_cef_bundle::{
-    apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest, MacosCefBundleManifest,
-};
 pub use renderer_env::{
     bootstrap_desktop_engine_environment, effective_production_renderer_profile,
     production_renderer_profile_applied, production_renderer_profile_catalog,

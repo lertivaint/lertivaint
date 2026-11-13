@@ -40,5 +40,8 @@ if (!mergeDoc.includes("#543") || !mergeDoc.includes(productBase)) {
 
 execSync("node scripts/verify-product-development-100.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-b7-distribution-product.mjs", { stdio: "inherit" });
+if (existsSync("scripts/verify-b7-release-operator.mjs")) {
+  execSync("node scripts/verify-b7-release-operator.mjs", { stdio: "inherit" });
+}
 
-console.log("verify-product-development-merge-a0: ok (A0.PD1–PD3)");
+console.log("verify-product-development-merge-a0: ok (A0.PD1–PD4)");

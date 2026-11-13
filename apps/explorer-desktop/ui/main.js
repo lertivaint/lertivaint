@@ -2755,6 +2755,27 @@ async function initLertivaIntegrationV2Panel() {
 
 void initLertivaIntegrationV2Panel();
 
+async function initDistributionV2Panel() {
+  const depthEl = document.getElementById("distribution-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("distribution_depth_host_status");
+    depthEl.textContent = depth.depth_ready
+      ? t("distribution-depth-line", {
+          channel: depth.release_channel || "stable",
+          compatible: depth.channel_compatible ? "yes" : "no",
+          updater: depth.updater_prod ? "yes" : "no",
+          prod: depth.production_ready ? "yes" : "no",
+          catalog: depth.channel_catalog ?? 0,
+        })
+      : depth.error || t("distribution-depth-idle");
+  } catch {
+    depthEl.textContent = t("distribution-depth-idle");
+  }
+}
+
+void initDistributionV2Panel();
+
 async function initCefEngineV2Panel() {
   const depthEl = document.getElementById("cef-engine-depth-line");
   if (!depthEl || !window.__TAURI__?.core) return;

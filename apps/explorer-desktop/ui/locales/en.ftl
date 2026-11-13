@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR depth: loading…
 osr-gpu-depth-line =
     OSR depth: budget={ $budget }ms · transport={ $transport } · prod_gate={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+distribution-panel-summary = Distribution
+distribution-panel-warning =
+    Release channel, updater endpoint, and signed-release matrix (no secrets in verify).
+distribution-depth-idle = Distribution depth: loading…
+distribution-depth-line =
+    Distribution depth: channel={ $channel } · compatible={ $compatible } · updater={ $updater } · prod={ $prod } · catalog={ $catalog }
 lertiva-integration-panel-summary = Lertiva integration
 lertiva-integration-panel-warning =
     Zip / Arc / Page schemes, Bearer auth, tenant header, and presign production gate.

@@ -2735,7 +2735,23 @@ async function initDevToolsSettings() {
   const statusEl = document.getElementById("devtools-status-line");
   const toggle = document.getElementById("devtools-enable");
   const ack = document.getElementById("devtools-ack");
+  const portInput = document.getElementById("devtools-port");
+  const portRow = document.getElementById("devtools-port-row");
+  const bindLine = document.getElementById("devtools-bind-line");
   if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
+
+  const syncOptInUi = (acknowledged) => {
+    toggle.disabled = !acknowledged;
+    if (portInput) portInput.disabled = !acknowledged;
+    if (portRow) portRow.classList.toggle("hidden", !acknowledged);
+    if (!acknowledged) {
+      toggle.checked = false;
+      if (bindLine) bindLine.classList.add("hidden");
+    }
+  };
+
+  ack?.addEventListener("change", () => syncOptInUi(Boolean(ack.checked)));
+  syncOptInUi(Boolean(ack?.checked));
 
   const formatHealth = (h) => {
     const labels = {
@@ -2753,6 +2769,17 @@ async function initDevToolsSettings() {
   const refreshStatus = async () => {
     const s = await invoke("devtools_status");
     toggle.checked = Boolean(s.enabled);
+    if (portInput && typeof s.port === "number") {
+      portInput.value = String(s.port);
+    }
+    if (bindLine) {
+      if (s.enabled && s.bind_host) {
+        bindLine.textContent = t("devtools-bind-line", { host: s.bind_host, port: s.port });
+        bindLine.classList.remove("hidden");
+      } else {
+        bindLine.classList.add("hidden");
+      }
+    }
     if (!s.enabled) {
       statusEl.textContent = t("devtools-status-off");
       return;
@@ -2764,9 +2791,16 @@ async function initDevToolsSettings() {
 
   applyBtn.addEventListener("click", async () => {
     try {
+      if (toggle.checked && !ack?.checked) {
+        showNavError(t("devtools-ack-label"));
+        return;
+      }
+      const portVal = portInput ? Number.parseInt(portInput.value, 10) : NaN;
+      const port = Number.isFinite(portVal) ? portVal : null;
       const applied = await invoke("set_devtools_user_enabled", {
         enable: toggle.checked,
         security_ack: Boolean(ack?.checked),
+        port,
       });
       clearNavError();
       if (applied.renderer_restarted) {

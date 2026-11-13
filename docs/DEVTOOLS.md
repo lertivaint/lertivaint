@@ -32,7 +32,7 @@ Loopback dışı `LERTIVAINT_DEVTOOLS_BIND` policy bayrağı olmadan **reddedili
 
 Araç çubuğunda **DevTools** paneli: güvenlik uyarısını onaylamadan açılamaz (varsayılan **kapalı**). Tauri:
 
-- `set_devtools_user_enabled(enable, security_ack)`
+- `set_devtools_user_enabled(enable, security_ack, port?)`
 - `devtools_health_check`
 
 Detay: [DEVTOOLS_PRODUCT_B11.md](DEVTOOLS_PRODUCT_B11.md).

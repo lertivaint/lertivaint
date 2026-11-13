@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Ürün derinleştirme wave 10 — UD7.1–7.2.
+ * Ürün derinleştirme wave 10 — UD7.1–UD7.3.
  */
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
@@ -43,4 +43,24 @@ execSync("cargo test -p lertiva-extensions ud72_runtime_host_after_sideload_ack 
 });
 execSync("node scripts/verify-b10-extensions-mvp.mjs", { stdio: "inherit" });
 
-console.log("verify-product-development-wave-10: ok (UD7.1 + UD7.2)");
+const devtools = readFileSync("crates/lertiva-core/src/devtools.rs", "utf8");
+if (!devtools.includes("set_user_devtools_port")) {
+  console.error("verify-product-development-wave-10: UD7.3 port API");
+  process.exit(1);
+}
+if (!desktop.includes("set_user_devtools_port")) {
+  console.error("verify-product-development-wave-10: UD7.3 Tauri port wire");
+  process.exit(1);
+}
+if (
+  !html.includes("devtools-port-row") ||
+  !mainJs.includes("syncOptInUi") ||
+  !mainJs.includes("port,")
+) {
+  console.error("verify-product-development-wave-10: UD7.3 devtools UX");
+  process.exit(1);
+}
+execSync("cargo test -p lertiva-core ud73_ -q", { stdio: "inherit" });
+execSync("node scripts/verify-b11-devtools-smoke.mjs", { stdio: "inherit" });
+
+console.log("verify-product-development-wave-10: ok (UD7.1–UD7.3)");

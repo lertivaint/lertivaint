@@ -50,6 +50,25 @@ pub struct DevToolsHealth {
 pub enum DevToolsUserError {
     #[error("devtools security warning must be acknowledged")]
     SecurityAckRequired,
+    #[error("devtools port must be 1024–65535")]
+    InvalidPort,
+}
+
+pub const DEVTOOLS_PORT_MIN: u16 = 1024;
+pub const DEVTOOLS_PORT_MAX: u16 = 65535;
+
+pub fn normalize_user_devtools_port(port: u16) -> Result<u16, DevToolsUserError> {
+    if (DEVTOOLS_PORT_MIN..=DEVTOOLS_PORT_MAX).contains(&port) {
+        Ok(port)
+    } else {
+        Err(DevToolsUserError::InvalidPort)
+    }
+}
+
+pub fn set_user_devtools_port(port: u16) -> Result<DevToolsStatus, DevToolsUserError> {
+    let port = normalize_user_devtools_port(port)?;
+    std::env::set_var(ENV_PORT, port.to_string());
+    Ok(devtools_status())
 }
 
 pub fn devtools_enabled() -> bool {
@@ -124,6 +143,14 @@ pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
 /// UD5.2 — DevTools env değiştiyse mevcut renderer child yeniden başlatılmalı.
 pub fn devtools_renderer_restart_needed(prior_enabled: bool) -> bool {
     devtools_enabled() != prior_enabled
+}
+
+/// UD7.3 — açıkken port değişimi de child env’i güncellemek için restart ister.
+pub fn devtools_renderer_restart_needed_with_port(prior_enabled: bool, prior_port: u16) -> bool {
+    if devtools_renderer_restart_needed(prior_enabled) {
+        return true;
+    }
+    devtools_enabled() && prior_port != devtools_port()
 }
 
 /// B11 — kullanıcı ayarı (UI): açmak için güvenlik onayı zorunlu; varsayılan kapalı.
@@ -278,6 +305,32 @@ mod tests {
         let prior_on = devtools_enabled();
         set_user_devtools_enabled(false, false).expect("disable");
         assert!(devtools_renderer_restart_needed(prior_on));
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn ud73_port_change_while_enabled_needs_restart() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        set_user_devtools_enabled(true, true).expect("enable");
+        std::env::set_var(ENV_PORT, "9333");
+        assert!(devtools_renderer_restart_needed_with_port(
+            true,
+            DEFAULT_DEVTOOLS_PORT
+        ));
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn ud73_user_port_validated() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        assert_eq!(
+            set_user_devtools_port(80),
+            Err(DevToolsUserError::InvalidPort)
+        );
+        let status = set_user_devtools_port(9333).expect("port");
+        assert_eq!(status.port, 9333);
         clear_devtools_env();
     }
 

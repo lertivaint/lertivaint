@@ -3602,12 +3602,18 @@ fn set_devtools_user_enabled(
     state: State<AppState>,
     enable: bool,
     security_ack: bool,
+    port: Option<u16>,
 ) -> Result<DevToolsApplyView, String> {
-    let prior = lertiva_core::devtools::devtools_enabled();
+    let prior_enabled = lertiva_core::devtools::devtools_enabled();
+    let prior_port = lertiva_core::devtools::devtools_port();
+    if let Some(p) = port {
+        lertiva_core::devtools::set_user_devtools_port(p).map_err(|e| e.to_string())?;
+    }
     let status = lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
         .map_err(|e| e.to_string())?;
     let mut renderer_restarted = false;
-    if lertiva_core::devtools::devtools_renderer_restart_needed(prior) {
+    if lertiva_core::devtools::devtools_renderer_restart_needed_with_port(prior_enabled, prior_port)
+    {
         state
             .renderer
             .lock()

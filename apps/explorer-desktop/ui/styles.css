@@ -190,6 +190,21 @@ body {
   line-height: 1.35;
 }
 
+.devtools-port-row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.devtools-port {
+  width: 6rem;
+  font: inherit;
+}
+
+.devtools-bind-line.hidden,
+.devtools-port-row.hidden {
+  display: none;
+}
+
 .devtools-row {
   display: flex;
   gap: 8px;

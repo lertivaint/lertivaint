@@ -259,6 +259,8 @@ devtools-security-warning =
     Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.
 devtools-ack-label = Güvenlik uyarısını okudum
 devtools-enable-label = Inspector portunu aç
+devtools-port-label = Inspector portu
+devtools-bind-line = Bağlama: { $host }:{ $port }
 devtools-apply = Uygula
 devtools-health-btn = Sağlık kontrolü
 devtools-status-off = Kapalı

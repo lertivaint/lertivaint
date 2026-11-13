@@ -259,6 +259,8 @@ devtools-security-warning =
     Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.
 devtools-ack-label = I have read the security warning
 devtools-enable-label = Open inspector port
+devtools-port-label = Inspector port
+devtools-bind-line = Bind: { $host }:{ $port }
 devtools-apply = Apply
 devtools-health-btn = Health check
 devtools-status-off = Off

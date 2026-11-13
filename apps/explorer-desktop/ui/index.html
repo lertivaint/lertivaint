@@ -131,20 +131,37 @@
             <input type="checkbox" id="devtools-ack" name="devtools-ack" />
             <span data-i18n="devtools-ack-label">Güvenlik uyarısını okudum</span>
           </label>
-          <label class="devtools-row">
-            <input type="checkbox" id="devtools-enable" name="devtools-enable" />
+          <label class="devtools-row devtools-optin-row">
+            <input
+              type="checkbox"
+              id="devtools-enable"
+              name="devtools-enable"
+              disabled
+            />
             <span data-i18n="devtools-enable-label">Inspector portunu aç</span>
           </label>
-          <input
-            type="number"
-            id="devtools-port"
-            class="devtools-port hidden"
-            min="1024"
-            max="65535"
-            value="9222"
-            aria-hidden="true"
-            tabindex="-1"
-          />
+          <label
+            class="devtools-row devtools-port-row hidden"
+            id="devtools-port-row"
+            for="devtools-port"
+          >
+            <span data-i18n="devtools-port-label">Inspector portu</span>
+            <input
+              type="number"
+              id="devtools-port"
+              class="devtools-port"
+              min="1024"
+              max="65535"
+              value="9222"
+              disabled
+            />
+          </label>
+          <p
+            id="devtools-bind-line"
+            class="devtools-status devtools-bind-line hidden"
+            role="status"
+            aria-live="polite"
+          ></p>
           <div class="devtools-actions">
             <button type="button" id="devtools-apply" data-i18n="devtools-apply">Uygula</button>
             <button type="button" id="devtools-health" data-i18n="devtools-health-btn">

@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s87_chrome_p11_side_panel_open_focus_close() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("focusChromeSidePanelClose"));
+        assert!(chrome.contains("chrome-side-panel-close"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S87"));
+        assert!(root.join("docs/SHELL_CHROME_P11.md").is_file());
+    }
+
+    #[test]
     fn s86_chrome_p10_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P10_MERGE.md").is_file());

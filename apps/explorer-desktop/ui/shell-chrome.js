@@ -656,6 +656,13 @@ const PERM_KIND_LABEL = {
   notifications: "Notifications",
 };
 
+export function focusChromeSidePanelClose(panelEl) {
+  if (!panelEl) return;
+  const closeBtn = panelEl.querySelector(".chrome-side-panel-close");
+  closeBtn?.focus({ preventScroll: true });
+  window.__keyboardTourInvokeLog?.push("focus_side_panel_close");
+}
+
 function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -665,6 +672,7 @@ function toggleSidePanel(id, open) {
       .querySelectorAll(".chrome-side-panel")
       .forEach((p) => p.classList.add("hidden"));
     el.classList.remove("hidden");
+    focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
   }

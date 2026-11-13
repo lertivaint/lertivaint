@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S65 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S66 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -163,7 +163,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Control+r");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("refresh_tab");
+    .toContain("refresh_tab"); // P7 S66 refresh tour
 
   await page.keyboard.press("Control+ArrowLeft");
   await expect
@@ -571,6 +571,36 @@ test.describe("P7 S65 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "shell_find_in_page").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S66 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledRefresh = structuredClone(MOCK_SHELL);
+    shellDisabledRefresh.settings.refresh_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledRefresh);
+  });
+
+  test("P7 S66 refresh_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+r");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "refresh_tab").length,
         ),
       )
       .toBe(0);

@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s66_chrome_p7_keyboard_tour_refresh() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S66"));
+        assert!(spec.contains("refresh_tab"));
+        assert!(spec.contains("refresh_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s65_chrome_p7_keyboard_tour_find_in_page() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

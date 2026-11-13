@@ -109,6 +109,8 @@ on:
       - cursor/shell-chrome-p14-s99-7ba5
       - cursor/shell-chrome-p15-s100-7ba5
       - cursor/shell-chrome-p15-s101-7ba5
+      - cursor/shell-chrome-p15-merge-7ba5
+      - cursor/shell-chrome-p15-s102-7ba5
   push:
     branches: [main]
 

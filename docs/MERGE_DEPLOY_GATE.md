@@ -42,6 +42,8 @@ Chrome P13 (S94–S95): [SHELL_CHROME_P13_MERGE.md](SHELL_CHROME_P13_MERGE.md) �
 
 Chrome P14 (S97–S98): [SHELL_CHROME_P14_MERGE.md](SHELL_CHROME_P14_MERGE.md) · `cursor/shell-chrome-p14-s98-7ba5`
 
+Chrome P15 (S100–S101): [SHELL_CHROME_P15_MERGE.md](SHELL_CHROME_P15_MERGE.md) · `cursor/shell-chrome-p15-s101-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

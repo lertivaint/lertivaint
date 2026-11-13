@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s90_chrome_p11_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P11_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p11-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P11_MERGE.md")).expect("p11 merge");
+        assert!(merge.contains("#669"));
+        assert!(merge.contains("cursor/shell-chrome-p11-s89-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p11-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p11-s90-7ba5"));
+    }
+
+    #[test]
     fn s89_chrome_p11_side_panel_focus_tour_extend() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

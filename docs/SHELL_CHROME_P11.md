@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S87** | Panel açılınca Kapat düğmesine odak (persist v39) | ✓ |
 | **S88** | Panel kapanınca toolbar düğmesine odak (persist v39) | ✓ |
-| **S89** | Tur: site izinleri + ayarlar odak döngüsü (persist v39) | ✓ (bu dal) |
+| **S89** | Tur: site izinleri + ayarlar odak döngüsü (persist v39) | ✓ |
+| **S90** | P11 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P10_MERGE.md](SHELL_CHROME_P10_MERGE.md).
 
@@ -53,4 +54,21 @@ node scripts/verify-shell-chrome-p11-s88.mjs
 ```bash
 cargo test -p lertiva-shell s89_
 node scripts/verify-shell-chrome-p11-s89.mjs
+```
+
+**Merge:** [SHELL_CHROME_P11_MERGE.md](SHELL_CHROME_P11_MERGE.md) · `node scripts/verify-shell-chrome-p11-merge.mjs`
+
+## S90 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P11_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p11-merge.mjs` |
+| 3 | Rust kapı testi | `s90_chrome_p11_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p11_merge_stub` yasak | `verify-shell-chrome-p11-s90.mjs` |
+
+```bash
+cargo test -p lertiva-shell s90_
+node scripts/verify-shell-chrome-p11-s90.mjs
 ```

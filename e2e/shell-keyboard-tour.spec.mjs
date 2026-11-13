@@ -206,9 +206,11 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+h");
   await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/); // P7 S60 history tour
+  await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S91
   await expect(page.locator("#history-panel-close")).toBeFocused(); // P11 S87 panel close focus
   await page.keyboard.press("Escape");
   await expect(page.locator("#history-panel")).toHaveClass(/hidden/); // P10 S83 side panel escape
+  await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S91
   await expect(page.locator("#history-panel-toggle")).toBeFocused(); // P11 S88 panel toggle focus restore
 
   await page.keyboard.press("Control+Shift+e");

@@ -676,6 +676,13 @@ export function focusChromeSidePanelClose(panelEl) {
   window.__keyboardTourInvokeLog?.push("focus_side_panel_close");
 }
 
+export function syncChromeSidePanelToggleExpanded(openPanelId) {
+  for (const [panelId, toggleId] of Object.entries(CHROME_SIDE_PANEL_TOGGLE)) {
+    const expanded = openPanelId != null && panelId === openPanelId;
+    document.getElementById(toggleId)?.setAttribute("aria-expanded", expanded ? "true" : "false");
+  }
+}
+
 function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -685,9 +692,11 @@ function toggleSidePanel(id, open) {
       .querySelectorAll(".chrome-side-panel")
       .forEach((p) => p.classList.add("hidden"));
     el.classList.remove("hidden");
+    syncChromeSidePanelToggleExpanded(id);
     focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
+    syncChromeSidePanelToggleExpanded(null);
     focusChromeSidePanelToggle(id);
   }
 }

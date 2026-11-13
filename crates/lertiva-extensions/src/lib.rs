@@ -1,14 +1,18 @@
 //! E10 — Enterprise extension surface (not a public extension store).
 
+mod extensions_depth;
 mod manifest;
 mod mvp_api;
 mod policy_list;
 
+pub use extensions_depth::c10_extensions_depth_competitor_gate;
 pub use manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 pub use mvp_api::{
-    load_mvp_smoke_extension, runtime_on_load_message, storage_local_roundtrip,
-    tabs_query_active_fixture, try_load_with_rules_digest, LoadedMvpExtension, MvpLoadError,
-    MVP_API_IDS,
+    action_fixture, content_script_ping_stub, load_mvp_smoke_extension,
+    load_mvp_smoke_extension_d100, options_page_url, runtime_on_load_message,
+    runtime_send_message_stub, storage_local_roundtrip, storage_sync_roundtrip,
+    tabs_query_active_fixture, tabs_send_message_stub, try_load_with_rules_digest, ActionFixture,
+    ContentScriptFixture, LoadedMvpExtension, MvpLoadError, D100_API_IDS, MVP_API_IDS,
 };
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
@@ -61,46 +65,70 @@ pub struct ExtensionRuntimeHostStatus {
     pub storage_value: Option<String>,
     pub tabs_active: Option<bool>,
     pub tabs_url: Option<String>,
+    pub runtime_message_echo: Option<String>,
+    pub storage_sync_key: Option<String>,
+    pub storage_sync_value: Option<String>,
+    pub action_title: Option<String>,
+    pub action_badge: Option<String>,
+    pub options_page: Option<String>,
+    pub tabs_message_echo: Option<String>,
+    pub content_script_response: Option<String>,
     pub error: Option<String>,
+}
+
+fn empty_host_status(ack: bool, err: Option<String>) -> ExtensionRuntimeHostStatus {
+    ExtensionRuntimeHostStatus {
+        host_ready: false,
+        sideload_acknowledged: ack,
+        extension_id: None,
+        runtime_on_load: None,
+        storage_key: None,
+        storage_value: None,
+        tabs_active: None,
+        tabs_url: None,
+        runtime_message_echo: None,
+        storage_sync_key: None,
+        storage_sync_value: None,
+        action_title: None,
+        action_badge: None,
+        options_page: None,
+        tabs_message_echo: None,
+        content_script_response: None,
+        error: err,
+    }
 }
 
 /// UD7.2 — MVP host: runtime + storage + tabs (sideload onayı sonrası).
 pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
     let ack = sideload_acknowledged();
     if !ack {
-        return ExtensionRuntimeHostStatus {
-            host_ready: false,
-            sideload_acknowledged: false,
-            extension_id: None,
-            runtime_on_load: None,
-            storage_key: None,
-            storage_value: None,
-            tabs_active: None,
-            tabs_url: None,
-            error: Some("sideload_ack_required".into()),
-        };
+        return empty_host_status(false, Some("sideload_ack_required".into()));
     }
-    let ext = match load_mvp_smoke_extension() {
+    let ext = match load_mvp_smoke_extension_d100() {
         Ok(e) => e,
-        Err(e) => {
-            return ExtensionRuntimeHostStatus {
-                host_ready: false,
-                sideload_acknowledged: true,
-                extension_id: None,
-                runtime_on_load: None,
-                storage_key: None,
-                storage_value: None,
-                tabs_active: None,
-                tabs_url: None,
-                error: Some(e.to_string()),
-            };
-        }
+        Err(e) => return empty_host_status(true, Some(e.to_string())),
     };
     let runtime_on_load = runtime_on_load_message().ok();
     let storage = storage_local_roundtrip().ok();
+    let sync = storage_sync_roundtrip().ok();
     let tabs = tabs_query_active_fixture().ok();
+    let action = action_fixture().ok();
+    let options = options_page_url().ok();
+    let tab_id = tabs.as_ref().map(|t| t.tab_id).unwrap_or(1);
+    let runtime_message_echo = runtime_send_message_stub(&ext.id, "host-ping").ok();
+    let tabs_message_echo = tabs_send_message_stub(tab_id, "host-tab").ok();
+    let content_script_response = content_script_ping_stub(tab_id)
+        .ok()
+        .map(|c| c.ping_response);
+    let core_ready = runtime_on_load.is_some() && storage.is_some() && tabs.is_some();
+    let depth_ready = sync.is_some()
+        && action.is_some()
+        && options.is_some()
+        && runtime_message_echo.is_some()
+        && tabs_message_echo.is_some()
+        && content_script_response.is_some();
     ExtensionRuntimeHostStatus {
-        host_ready: runtime_on_load.is_some() && storage.is_some() && tabs.is_some(),
+        host_ready: core_ready && depth_ready,
         sideload_acknowledged: true,
         extension_id: Some(ext.id),
         runtime_on_load,
@@ -108,6 +136,14 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
         storage_value: storage.map(|(_, v)| v),
         tabs_active: tabs.as_ref().map(|t| t.active),
         tabs_url: tabs.map(|t| t.url),
+        runtime_message_echo,
+        storage_sync_key: sync.as_ref().map(|(k, _)| k.clone()),
+        storage_sync_value: sync.map(|(_, v)| v),
+        action_title: action.as_ref().map(|a| a.default_title.clone()),
+        action_badge: action.map(|a| a.badge_text),
+        options_page: options,
+        tabs_message_echo,
+        content_script_response,
         error: None,
     }
 }
@@ -184,6 +220,7 @@ mod tests {
     fn c10_extensions_competitor_gate() {
         assert!(MVP_API_IDS.len() >= 3);
         assert!(load_mvp_smoke_extension().is_ok());
+        assert!(c10_extensions_depth_competitor_gate());
     }
 
     #[test]

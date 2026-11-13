@@ -1,5 +1,7 @@
 # Lertivaint Explorer — English (Fluent)
 chrome-navigation-label = Browser toolbar
+bookmark-bar-label = Bookmarks bar
+bookmark-bar-stub-line = Bookmark stub: { $count } items · { $line }
 skip-to-content = Skip to content
 omnibox-label = Address or search
 nav-go = Go
@@ -243,7 +245,7 @@ extensions-status-idle = Policy list loaded; sideload ack pending
 extensions-status-ready = Sideload acknowledgment saved
 extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
 extensions-runtime-host-line =
-    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab }
+    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
 mobile-panel-summary = Mobile (v2)
 mobile-v2-warning =
     Android/iOS MVP is not controlled from this desktop shell; parity table is informational.
@@ -281,4 +283,5 @@ reading-import-btn = Import
 pwa-status-idle = Ready
 pwa-status-installed = Service worker registered
 pwa-status-export = Export OK ({ $count } items)
+pwa-status-export-profile = Export OK ({ $profile }) · { $count } items
 pwa-status-import = Import OK ({ $count } new)

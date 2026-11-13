@@ -292,11 +292,40 @@ function installOsrInputHandlers() {
   });
 }
 
+async function refreshBookmarkBar() {
+  const list = document.getElementById("bookmark-bar-items");
+  const line = document.getElementById("bookmark-bar-stub-line");
+  if (!list || !line || !window.__TAURI__?.core) return;
+  try {
+    const bar = await invoke("bookmark_bar_stub_status");
+    list.replaceChildren();
+    for (const item of bar.items) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "#";
+      a.textContent = item.title;
+      a.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        navigate(item.url);
+      });
+      li.appendChild(a);
+      list.appendChild(li);
+    }
+    line.textContent = t("bookmark-bar-stub-line", {
+      count: bar.items.length,
+      line: bar.status_line,
+    });
+  } catch (err) {
+    console.warn("bookmark_bar_stub_status", err);
+  }
+}
+
 async function applyNavigateView(view) {
   clearNavError();
   if (view.shell) {
     renderShellChrome(view.shell);
   }
+  void refreshBookmarkBar();
   omnibox.value = view.location;
   applyDocumentTitle(view);
 
@@ -2546,6 +2575,8 @@ try {
   console.warn("shell_snapshot", err);
 }
 
+void refreshBookmarkBar();
+
 async function registerPwaServiceWorkerStub() {
   if (!("serviceWorker" in navigator)) return false;
   if (localStorage.getItem("lertivaint-pwa-opt-in") !== "1") return false;
@@ -2598,6 +2629,9 @@ async function initExtensionsV2Panel() {
         runtime: host.runtime_on_load || "?",
         storage: `${host.storage_key}=${host.storage_value}`,
         tab: `${host.tabs_url} (active=${host.tabs_active})`,
+        message: host.runtime_message_echo || "?",
+        tabmsg: host.tabs_message_echo || "?",
+        content: host.content_script_response || "?",
       });
     }
   };
@@ -2645,6 +2679,11 @@ void initMobileV2Panel();
 
 const SYNC_PROFILE_STORAGE_KEY = "lertivaint-sync-profile-id";
 const DEFAULT_SYNC_PROFILE_ID = "device-a";
+
+function readingExportStorageKey(profileId) {
+  const id = profileId?.trim() || DEFAULT_SYNC_PROFILE_ID;
+  return `lertivaint-reading-export-${id}`;
+}
 
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
@@ -2786,9 +2825,10 @@ async function initPwaSyncSettings() {
     const profile = readProfileId();
     try {
       const json = await invoke("reading_list_export", { profile_id: profile });
-      localStorage.setItem("lertivaint-reading-export", json);
+      localStorage.setItem(readingExportStorageKey(profile), json);
+      localStorage.setItem("lertivaint-reading-export-last-profile", profile);
       const count = JSON.parse(json).entries?.length ?? 0;
-      statusEl.textContent = t("pwa-status-export", { count });
+      statusEl.textContent = t("pwa-status-export-profile", { count, profile });
     } catch (err) {
       showNavError(String(err));
     }
@@ -2797,6 +2837,7 @@ async function initPwaSyncSettings() {
   importBtn?.addEventListener("click", async () => {
     const profile = readProfileId();
     const json =
+      localStorage.getItem(readingExportStorageKey(profile)) ||
       localStorage.getItem("lertivaint-reading-export") ||
       (await invoke("reading_list_export", { profile_id: profile }).catch(() => ""));
     if (!json) {

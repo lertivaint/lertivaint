@@ -1,5 +1,7 @@
 # Lertivaint Explorer — Türkçe (Fluent)
 chrome-navigation-label = Tarayıcı araç çubuğu
+bookmark-bar-label = Yer imi çubuğu
+bookmark-bar-stub-line = Yer imi stub: { $count } öğe · { $line }
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 nav-go = Git
@@ -243,7 +245,7 @@ extensions-status-idle = Policy listesi yüklü; sideload onayı bekleniyor
 extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
-    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab }
+    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
 mobile-panel-summary = Mobil (v2)
 mobile-v2-warning =
     Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
@@ -281,4 +283,5 @@ reading-import-btn = İçe aktar
 pwa-status-idle = Hazır
 pwa-status-installed = Service worker kayıtlı
 pwa-status-export = Dışa aktarma tamam ({ $count } öğe)
+pwa-status-export-profile = Dışa aktarma ({ $profile }) · { $count } öğe
 pwa-status-import = İçe aktarma tamam ({ $count } yeni)

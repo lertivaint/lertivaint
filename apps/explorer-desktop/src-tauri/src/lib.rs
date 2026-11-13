@@ -290,6 +290,14 @@ fn stage_osr_macos_metal_product(
 }
 
 #[tauri::command]
+fn bookmark_bar_stub_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::BookmarkBarStubStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.bookmark_bar_stub_status())
+}
+
+#[tauri::command]
 fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell_chrome(&shell))
@@ -3716,6 +3724,7 @@ pub fn run() {
             shell_go_back,
             shell_go_forward,
             shell_snapshot,
+            bookmark_bar_stub_status,
             ui_locale,
             updater_config,
             check_for_update,

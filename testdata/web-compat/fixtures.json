@@ -698,5 +698,180 @@
     "tier": "public",
     "notes": "C9 competitor parity catalog",
     "category": "storage"
+  },
+  {
+    "id": "cplus-9-1-01-cors",
+    "url": "https://httpbin.org/get",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "cors"
+  },
+  {
+    "id": "cplus-9-1-02-cors-preflight",
+    "url": "https://httpbin.org/response-headers?Access-Control-Allow-Origin=*",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "cors-preflight"
+  },
+  {
+    "id": "cplus-9-1-03-fetch-api",
+    "url": "https://httpbin.org/stream/2",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "fetch-api"
+  },
+  {
+    "id": "cplus-9-1-04-xhr-legacy",
+    "url": "https://httpbin.org/xml",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "xhr-legacy"
+  },
+  {
+    "id": "cplus-9-1-05-websocket-upgrade",
+    "url": "https://httpbin.org/status/426",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "websocket-upgrade"
+  },
+  {
+    "id": "cplus-9-1-06-server-sent-events",
+    "url": "https://httpbin.org/stream-bytes/16",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "server-sent-events"
+  },
+  {
+    "id": "cplus-9-1-07-iframe-embed",
+    "url": "https://httpbin.org/html",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "iframe-embed"
+  },
+  {
+    "id": "cplus-9-1-08-sandbox-frame",
+    "url": "https://example.com/",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "sandbox-frame"
+  },
+  {
+    "id": "cplus-9-1-09-postmessage-origin",
+    "url": "https://httpbin.org/headers",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "postmessage-origin"
+  },
+  {
+    "id": "cplus-9-1-10-history-popstate",
+    "url": "https://httpbin.org/absolute-redirect/1",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "history-popstate"
+  },
+  {
+    "id": "cplus-9-1-11-push-state-url",
+    "url": "https://httpbin.org/redirect-to?url=https%3A%2F%2Fexample.com%2F",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "push-state-url"
+  },
+  {
+    "id": "cplus-9-1-12-cache-control",
+    "url": "https://httpbin.org/cache",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "cache-control"
+  },
+  {
+    "id": "cplus-9-1-13-etag-conditional",
+    "url": "https://httpbin.org/etag/test",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "etag-conditional"
+  },
+  {
+    "id": "cplus-9-1-14-gzip-compression",
+    "url": "https://httpbin.org/gzip",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "gzip-compression"
+  },
+  {
+    "id": "cplus-9-1-15-deflate-compression",
+    "url": "https://httpbin.org/deflate",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "deflate-compression"
+  },
+  {
+    "id": "cplus-9-1-16-brotli-compression",
+    "url": "https://httpbin.org/brotli",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "brotli-compression"
+  },
+  {
+    "id": "cplus-9-1-17-dns-https",
+    "url": "https://httpbin.org/ip",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "dns-https"
+  },
+  {
+    "id": "cplus-9-1-18-tls-https",
+    "url": "https://httpbin.org/base64/SFRUUEJJTiBpcyBhd2Vzb21l",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "tls-https"
+  },
+  {
+    "id": "cplus-9-1-19-mixed-content-doc",
+    "url": "https://example.com/",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "mixed-content-doc"
+  },
+  {
+    "id": "cplus-9-1-20-svg-content-type",
+    "url": "https://www.w3.org/2000/svg",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "svg-content-type"
+  },
+  {
+    "id": "cplus-9-1-21-canvas-mime",
+    "url": "https://httpbin.org/image/png",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "canvas-mime"
+  },
+  {
+    "id": "cplus-9-1-22-dom-html-parse",
+    "url": "https://httpbin.org/html",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "dom-html-parse"
+  },
+  {
+    "id": "cplus-9-1-23-shadow-dom-doc",
+    "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_components",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "shadow-dom-doc"
+  },
+  {
+    "id": "cplus-9-1-24-rtl-bidi",
+    "url": "https://www.w3.org/International/questions/qa-html-dir",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "rtl-bidi"
+  },
+  {
+    "id": "cplus-9-1-25-permissions-policy",
+    "url": "https://httpbin.org/response-headers?Feature-Policy=fullscreen%20%27self%27",
+    "tier": "public",
+    "notes": "C+.9.1 competitor deepening category",
+    "category": "permissions-policy"
   }
 ]

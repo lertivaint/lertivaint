@@ -2597,6 +2597,16 @@ mod tests {
     }
 
     #[test]
+    fn s70_chrome_p8_settings_shortcuts_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-shortcuts-group"));
+        assert!(root.join("docs/SHELL_CHROME_P8.md").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S70"));
+    }
+
+    #[test]
     fn s69_chrome_p7_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P7_MERGE.md").is_file());

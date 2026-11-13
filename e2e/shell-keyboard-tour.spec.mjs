@@ -225,6 +225,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+,");
   await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/); // P7 S63 settings tour
+  await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
 
   await page.keyboard.press("Control+Shift+t");
   await expect

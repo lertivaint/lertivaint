@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S57 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -170,6 +170,25 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_go_back");
 
+  await page.keyboard.press("Control+=");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_zoom_adjust");
+
+  await page.keyboard.press("Control+-");
+  await expect
+    .poll(async () =>
+      page.evaluate(() =>
+        window.__keyboardTourInvokeLog.filter((c) => c === "shell_zoom_adjust").length,
+      ),
+    )
+    .toBeGreaterThanOrEqual(2);
+
+  await page.keyboard.press("Control+0");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_zoom_reset");
+
   await page.keyboard.press("Alt+Home");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
@@ -286,6 +305,36 @@ test.describe("P7 S56 shortcut setting gates", () => {
           window.__keyboardTourInvokeLog.filter(
             (c) => c === "shell_site_permissions_panel",
           ).length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S57 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledZoom = structuredClone(MOCK_SHELL);
+    shellDisabledZoom.settings.zoom_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledZoom);
+  });
+
+  test("P7 S57 zoom_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+=");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_zoom_adjust").length,
         ),
       )
       .toBe(0);

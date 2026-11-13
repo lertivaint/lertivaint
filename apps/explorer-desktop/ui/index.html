@@ -115,6 +115,26 @@
         >
           📁+
         </button>
+        <button
+          type="button"
+          id="history-panel-toggle"
+          class="chrome-action"
+          data-i18n="history-panel-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="History"
+        >
+          ⌚
+        </button>
+        <button
+          type="button"
+          id="site-permissions-toggle"
+          class="chrome-action"
+          data-i18n="site-permissions-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="Site permissions"
+        >
+          🔒
+        </button>
         <span
           id="zoom-indicator"
           class="zoom-indicator"
@@ -169,6 +189,44 @@
         data-i18n-attr="aria-label"
         aria-label="Downloads"
       ></div>
+      <div
+        id="history-panel"
+        class="chrome-side-panel hidden"
+        role="region"
+        data-i18n="history-panel-label"
+        data-i18n-attr="aria-label"
+        aria-label="Browsing history"
+      >
+        <div class="chrome-side-panel-header">
+          <span data-i18n="history-panel-title">History</span>
+          <button type="button" id="history-clear" class="chrome-action" data-i18n="history-clear">
+            Clear all
+          </button>
+        </div>
+        <input
+          id="history-search"
+          class="history-search"
+          type="search"
+          data-i18n="history-search-placeholder"
+          data-i18n-attr="placeholder"
+          placeholder="Search history"
+        />
+        <div id="history-list" class="history-list"></div>
+      </div>
+      <div
+        id="site-permissions-panel"
+        class="chrome-side-panel hidden"
+        role="region"
+        data-i18n="site-permissions-label"
+        data-i18n-attr="aria-label"
+        aria-label="Site permissions"
+      >
+        <div class="chrome-side-panel-header">
+          <span data-i18n="site-permissions-title">Site permissions</span>
+          <span id="site-permissions-origin" class="site-permissions-origin"></span>
+        </div>
+        <div id="site-permissions-rows" class="site-permissions-rows"></div>
+      </div>
       <div
         id="find-bar"
         class="find-bar hidden"

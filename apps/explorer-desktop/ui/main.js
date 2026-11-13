@@ -1,6 +1,10 @@
 import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
+  initChromeSidePanels,
+  refreshHistoryPanel,
+  refreshSitePermissionsPanel,
+  openHistoryPanel,
   initOmniboxSuggestions,
   initFindBar,
   renderShellChrome,
@@ -2581,6 +2585,55 @@ initFindBar({
   },
 });
 
+initChromeSidePanels({
+  onHistoryRefresh: () => refreshHistoryPanel(),
+  onPermissionsRefresh: () => refreshSitePermissionsPanel(),
+});
+
+window.__lertivaShellOpenHistoryUrl = (url) =>
+  runNavigate(() => invoke("navigate", { url }));
+
+window.__lertivaShellRemoveHistory = async (url) => {
+  try {
+    const shell = await invoke("shell_remove_browsing_history", { url });
+    renderShellChrome(shell);
+    await refreshHistoryPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellClearHistory = async () => {
+  try {
+    const shell = await invoke("shell_clear_browsing_history");
+    renderShellChrome(shell);
+    await refreshHistoryPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellSetSitePermission = async (origin, kind, decision) => {
+  if (!origin) {
+    showNavError(t("site-permissions-no-origin"));
+    return;
+  }
+  try {
+    const shell = await invoke("shell_set_site_permission", {
+      origin,
+      kind,
+      decision,
+    });
+    renderShellChrome(shell);
+    await refreshSitePermissionsPanel();
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 window.__lertivaShellOpenBookmark = (index) =>
   runNavigate(() => invoke("shell_open_bookmark", { index }));
 
@@ -2677,6 +2730,12 @@ document.addEventListener("keydown", (ev) => {
   if (mod && ev.key.toLowerCase() === "j") {
     ev.preventDefault();
     document.getElementById("download-active")?.click();
+    return;
+  }
+  if (mod && ev.key.toLowerCase() === "h") {
+    ev.preventDefault();
+    openHistoryPanel();
+    refreshHistoryPanel();
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "g") {

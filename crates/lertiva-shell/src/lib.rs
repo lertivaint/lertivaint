@@ -1,10 +1,12 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
 mod bookmarks;
+mod browsing_history;
 mod closed_tabs;
 mod downloads;
 mod find;
 mod omnibox_history;
+mod site_permissions;
 mod tab_groups;
 mod tab_strip;
 
@@ -18,6 +20,11 @@ use lertiva_bridge::{
 
 pub use bookmarks::{
     BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
+};
+pub use browsing_history::BrowsingHistoryStatus;
+pub use site_permissions::{
+    SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
+    SitePermissionsStore,
 };
 pub use find::FindInPageStatus;
 pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
@@ -212,6 +219,7 @@ pub struct ShellState {
     pub downloads: Vec<DownloadItem>,
     omnibox_history: Vec<OmniboxHistoryEntry>,
     closed_tabs: Vec<ClosedTabEntry>,
+    site_permissions: SitePermissionsStore,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -241,6 +249,7 @@ impl Default for ShellState {
             downloads: Vec::new(),
             omnibox_history: Vec::new(),
             closed_tabs: Vec::new(),
+            site_permissions: SitePermissionsStore::default(),
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -910,6 +919,39 @@ impl ShellState {
         closed_tabs::status(&self.closed_tabs)
     }
 
+    pub fn browsing_history_status(&self, query: &str, limit: usize) -> BrowsingHistoryStatus {
+        browsing_history::list(&self.omnibox_history, query, limit)
+    }
+
+    pub fn clear_browsing_history(&mut self) {
+        browsing_history::clear(&mut self.omnibox_history);
+    }
+
+    pub fn remove_browsing_history_entry(&mut self, url: &str) -> Result<(), ShellError> {
+        browsing_history::remove_url(&mut self.omnibox_history, url)
+    }
+
+    pub fn active_site_origin(&self) -> Option<String> {
+        self.active_tab().and_then(|t| match &t.kind {
+            TabKind::Web(u) => site_permissions::origin_from_url(&u.to_string()),
+            TabKind::Lertiva { .. } => None,
+        })
+    }
+
+    pub fn site_permissions_panel(&self) -> SitePermissionsPanelStatus {
+        self.site_permissions
+            .panel_for_origin(self.active_site_origin().as_deref())
+    }
+
+    pub fn set_site_permission(
+        &mut self,
+        origin: &str,
+        kind: SitePermissionKind,
+        decision: SitePermissionDecision,
+    ) -> Result<(), ShellError> {
+        self.site_permissions.set(origin, kind, decision)
+    }
+
     /// Re-run navigation for the active tab (same URL / lertiva link).
     pub fn active_can_go_back(&self) -> bool {
         self.active_tab()
@@ -1048,7 +1090,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 8;
+const PERSIST_VERSION: u32 = 9;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1078,6 +1120,8 @@ struct ShellPersistFile {
     omnibox_history: Vec<OmniboxHistoryEntry>,
     #[serde(default)]
     closed_tabs: Vec<ClosedTabEntry>,
+    #[serde(default)]
+    site_permissions: Vec<site_permissions::SitePermissionEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1145,6 +1189,7 @@ impl ShellPersistFile {
             next_download_id: state.next_download_id,
             omnibox_history: state.omnibox_history.clone(),
             closed_tabs: state.closed_tabs.clone(),
+            site_permissions: state.site_permissions.entries.clone(),
         }
     }
 
@@ -1156,6 +1201,7 @@ impl ShellPersistFile {
             && self.version != 5
             && self.version != 6
             && self.version != 7
+            && self.version != 8
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1262,6 +1308,13 @@ impl ShellPersistFile {
         } else {
             bookmarks::BookmarkStore::from_legacy(&self.bookmarks)
         };
+        let site_permissions = if self.version >= 9 {
+            SitePermissionsStore {
+                entries: self.site_permissions,
+            }
+        } else {
+            SitePermissionsStore::default()
+        };
         ShellState {
             tabs,
             active_tab_id,
@@ -1271,6 +1324,7 @@ impl ShellPersistFile {
             downloads,
             omnibox_history,
             closed_tabs,
+            site_permissions,
             next_id,
             next_group_id,
             next_download_id,
@@ -1367,6 +1421,10 @@ pub enum ShellError {
     InvalidTabReorder,
     #[error("no recently closed tabs")]
     NoClosedTabs,
+    #[error("browsing history entry not found")]
+    BrowsingHistoryEntryNotFound,
+    #[error("invalid site origin")]
+    InvalidSiteOrigin,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1589,6 +1647,38 @@ mod tests {
         assert_eq!(restored.downloads[0].filename, "sample.txt");
         shell.remove_download(item.id).unwrap();
         assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s14_history_and_permissions_persist_v9() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://history.example/page").unwrap();
+        shell.tabs[0].title = "Hist".into();
+        let status = shell.browsing_history_status("", 20);
+        assert!(!status.entries.is_empty());
+        shell
+            .set_site_permission(
+                "https://history.example",
+                SitePermissionKind::Javascript,
+                SitePermissionDecision::Block,
+            )
+            .unwrap();
+        let panel = shell.site_permissions_panel();
+        assert_eq!(
+            panel.active_origin.as_deref(),
+            Some("https://history.example")
+        );
+        assert_eq!(panel.override_count, 1);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.site_permissions.len(), 1);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.site_permissions_panel().override_count, 1);
+        restored
+            .remove_browsing_history_entry("https://history.example/page")
+            .unwrap();
+        assert!(restored.browsing_history_status("", 20).entries.is_empty());
     }
 
     #[test]
@@ -1847,6 +1937,7 @@ mod tests {
             closed_tabs: Vec::new(),
             bookmark_nodes: Vec::new(),
             next_bookmark_id: 1,
+            site_permissions: Vec::new(),
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

@@ -452,3 +452,112 @@ export function showNavError(message) {
 export function clearNavError() {
   navErrorEl?.classList.add("hidden");
 }
+
+const PERM_KIND_LABEL = {
+  cookies: "Cookies",
+  javascript: "JavaScript",
+  notifications: "Notifications",
+};
+
+function toggleSidePanel(id, open) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const show = open ?? el.classList.contains("hidden");
+  if (show) {
+    document
+      .querySelectorAll(".chrome-side-panel")
+      .forEach((p) => p.classList.add("hidden"));
+    el.classList.remove("hidden");
+  } else {
+    el.classList.add("hidden");
+  }
+}
+
+export async function refreshHistoryPanel() {
+  const list = document.getElementById("history-list");
+  const search = document.getElementById("history-search");
+  if (!list || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const query = search?.value ?? "";
+  const payload = await invoke("shell_browsing_history", { query, limit: 50 });
+  list.replaceChildren();
+  for (const entry of payload?.entries ?? []) {
+    const row = document.createElement("div");
+    row.className = "history-row";
+    const openBtn = document.createElement("button");
+    openBtn.type = "button";
+    openBtn.className = "history-open";
+    openBtn.innerHTML = `<span class="history-title">${entry.title || entry.url}</span><span class="history-url">${entry.url}</span>`;
+    openBtn.addEventListener("click", () =>
+      window.__lertivaShellOpenHistoryUrl?.(entry.url),
+    );
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "history-remove";
+    del.textContent = "×";
+    del.addEventListener("click", () =>
+      window.__lertivaShellRemoveHistory?.(entry.url),
+    );
+    row.append(openBtn, del);
+    list.appendChild(row);
+  }
+}
+
+export async function refreshSitePermissionsPanel() {
+  const rowsEl = document.getElementById("site-permissions-rows");
+  const originEl = document.getElementById("site-permissions-origin");
+  if (!rowsEl || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const panel = await invoke("shell_site_permissions_panel");
+  originEl.textContent = panel?.active_origin ?? t("site-permissions-no-origin");
+  rowsEl.replaceChildren();
+  for (const row of panel?.rows ?? []) {
+    const line = document.createElement("div");
+    line.className = "site-permission-row";
+    const label = document.createElement("span");
+    label.textContent = PERM_KIND_LABEL[row.kind] ?? row.kind;
+    const select = document.createElement("select");
+    select.className = "site-permission-select";
+    for (const decision of ["default", "allow", "block"]) {
+      const opt = document.createElement("option");
+      opt.value = decision;
+      opt.textContent = decision;
+      opt.selected = row.decision === decision;
+      select.appendChild(opt);
+    }
+    select.addEventListener("change", () =>
+      window.__lertivaShellSetSitePermission?.(
+        panel.active_origin,
+        row.kind,
+        select.value,
+      ),
+    );
+    line.append(label, select);
+    rowsEl.appendChild(line);
+  }
+}
+
+export function initChromeSidePanels({ onHistoryRefresh, onPermissionsRefresh }) {
+  document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("history-panel", true);
+    await onHistoryRefresh?.();
+  });
+  document.getElementById("site-permissions-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("site-permissions-panel", true);
+    await onPermissionsRefresh?.();
+  });
+  document.getElementById("history-clear")?.addEventListener("click", () =>
+    window.__lertivaShellClearHistory?.(),
+  );
+  document.getElementById("history-search")?.addEventListener("input", () =>
+    onHistoryRefresh?.(),
+  );
+}
+
+export function openHistoryPanel() {
+  toggleSidePanel("history-panel", true);
+}
+
+export function openSitePermissionsPanel() {
+  toggleSidePanel("site-permissions-panel", true);
+}

@@ -7,7 +7,8 @@
 | **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ |
 | **S17** | Varsayılan indirme dizini (persist v11) | ✓ |
 | **S18** | Startup — oturum vs ana sayfa (persist v12) | ✓ |
-| **S19** | Profil / çoklu oturum (`profiles.json`, persist/ profil) | ✓ (bu dal) |
+| **S19** | Profil / çoklu oturum (`profiles.json`, persist/ profil) | ✓ |
+| **S20** | P1 merge kapısı + CI | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) / `cursor/shell-chrome-p0-merge-7ba5`.
 
@@ -74,6 +75,17 @@ node scripts/verify-shell-chrome-p1-s19.mjs
 
 **Çoklu pencere:** aynı makinede ikinci örnek `LERTIVAINT_SHELL_PROFILE=work` ile farklı oturum açar.
 
-## Sonraki (P1.2)
+## S20 kabul
 
-- P1 merge kapısı (S16–S19 → main)
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `SHELL_CHROME_P1_MERGE.md` | yığın #588–#592 |
+| 2 | CI dalları | `verify-shell-chrome-p1-merge.mjs` |
+| 3 | Deploy gate referansı | `MERGE_DEPLOY_GATE.md` |
+| 4 | Rust kapı testi | `s20_chrome_p1_merge_docs_and_gate` |
+
+```bash
+node scripts/verify-shell-chrome-p1-merge.mjs
+```
+
+Merge: [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md)

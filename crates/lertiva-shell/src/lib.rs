@@ -1891,11 +1891,23 @@ mod tests {
         std::env::remove_var("LERTIVAINT_SHELL_STATE");
         std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
 
+        let work_id = format!("work-{}", std::process::id());
+        assert_ne!(
+            persist_path_for_profile("default").unwrap(),
+            persist_path_for_profile(&work_id).unwrap()
+        );
+
         let mut a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
+        let mut a_settings = a.shell_settings();
+        a_settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        a.update_shell_settings(a_settings).unwrap();
         a.navigate_active("https://profile-a.example/").unwrap();
         a.persist_if_enabled();
 
-        let mut b = ShellState::load_persisted_for_profile(IntegrationHub::new(), "work");
+        let mut b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
+        let mut b_settings = b.shell_settings();
+        b_settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        b.update_shell_settings(b_settings).unwrap();
         b.new_tab("https://profile-b.example/").unwrap();
         b.persist_if_enabled();
 
@@ -1906,7 +1918,7 @@ mod tests {
                 .active_tab()
                 .is_some_and(|t| t.display_location().contains("profile-a.example"))
         );
-        let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), "work");
+        let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
         assert_eq!(reload_b.tabs.len(), 2);
 
         std::env::remove_var("XDG_CONFIG_HOME");
@@ -1971,6 +1983,18 @@ mod tests {
         assert_eq!(restored.shell_settings(), settings);
         let home = shell_settings::resolve_omnibox_input(&restored.shell_settings(), "").unwrap();
         assert!(home.to_string().contains("start.example"));
+    }
+
+    #[test]
+    fn s20_chrome_p1_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P1_MERGE.md").is_file());
+        assert!(root.join("scripts/verify-shell-chrome-p1-merge.mjs").is_file());
+        let merge = fs::read_to_string(root.join("docs/SHELL_CHROME_P1_MERGE.md")).expect("p1 merge");
+        assert!(merge.contains("#591"));
+        assert!(merge.contains("cursor/shell-chrome-p1-s19-7ba5"));
+        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p1-merge-7ba5"));
     }
 
     #[test]

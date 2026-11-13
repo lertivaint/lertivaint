@@ -155,7 +155,9 @@ execSync("cargo test -p lertiva-shell s14_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s16_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s17_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s18_ --quiet", { stdio: "inherit" });
-execSync("cargo test -p lertiva-shell s19_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s19_ --quiet -- --test-threads=1", {
+  stdio: "inherit",
+});
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {

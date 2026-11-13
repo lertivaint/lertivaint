@@ -14,6 +14,8 @@
 Kabuk ürün: [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md).  
 Chrome P0 (S12–S14): [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) · `cursor/shell-chrome-p0-s14-7ba5`
 
+Chrome P1 (S16–S19): [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md) · `cursor/shell-chrome-p1-s19-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

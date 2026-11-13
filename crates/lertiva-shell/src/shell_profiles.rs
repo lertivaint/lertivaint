@@ -190,9 +190,10 @@ mod tests {
     fn s19_registry_roundtrip_and_create() {
         let dir = std::env::temp_dir().join(format!("lertiva-prof-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
         std::env::set_var("XDG_CONFIG_HOME", &dir);
         std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
         let mut reg = ShellProfileRegistry::load_or_create().unwrap();
         assert_eq!(reg.active_profile_id, DEFAULT_PROFILE_ID);
         let work = reg.create_profile("Work").unwrap();

@@ -34,6 +34,8 @@ for (const cmd of ["shell_switch_profile", "shell_create_profile", "shell_profil
   }
 }
 
-execSync("cargo test -p lertiva-shell s19_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s19_ --quiet -- --test-threads=1", {
+  stdio: "inherit",
+});
 
 console.log("verify-shell-chrome-p1-s19: ok");

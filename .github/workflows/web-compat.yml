@@ -14,6 +14,7 @@ on:
       - cursor/shell-chrome-p1-s17-7ba5
       - cursor/shell-chrome-p1-s18-7ba5
       - cursor/shell-chrome-p1-s19-7ba5
+      - cursor/shell-chrome-p1-merge-7ba5
   push:
     branches: [main]
 

@@ -27,6 +27,32 @@ pub struct MacosOsrR3Gate {
     pub r3_production_ready: bool,
 }
 
+/// UD3.3 — staged CEF + macOS beta için Metal R3 ürün env.
+pub fn apply_macos_metal_product_env_if_unset() {
+    #[cfg(target_os = "macos")]
+    {
+        let product = std::env::var("LERTIVAINT_MACOS_METAL_PRODUCT")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let beta = std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        if !product && !beta {
+            return;
+        }
+        for (key, value) in [
+            ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "1"),
+            ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "1"),
+            ("LERTIVAINT_OSR_GPU", "1"),
+            ("LERTIVAINT_OSR_SHM", "1"),
+        ] {
+            if std::env::var(key).is_err() {
+                std::env::set_var(key, value);
+            }
+        }
+    }
+}
+
 pub fn evaluate_macos_osr_r3_gate() -> MacosOsrR3Gate {
     let applicable = macos_r3_applicable();
     let metal_external_texture = macos_metal_external_texture_enabled();

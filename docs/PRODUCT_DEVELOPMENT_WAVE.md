@@ -22,7 +22,7 @@ node scripts/verify-product-development-100.mjs
 | ID | Madde | Dosya / alan | Durum |
 |----|--------|--------------|--------|
 | UD1.1 | Release’te `cef-embed` varsayılan (mock yerine) | `lertiva-renderer`, CI | **tamam** ✓ wave-2 |
-| UD1.2 | `explorer-renderer` bundle yanında bulunsun | `RendererHostConfig`, `tauri.conf.json` | **kısmi** ✓ (`resolve_renderer_bin`; bundle embed UD4.1) |
+| UD1.2 | `explorer-renderer` bundle yanında bulunsun | `RendererHostConfig`, `tauri.conf.json` | **tamam** ✓ wave-6 (`resolve_renderer_bin` + stage `bin/`) |
 | UD1.3 | CEF yoksa anlamlı hata (synthetic gizlenmesin) | `cef_osr.rs`, `main.js` | **tamam** ✓ wave-2 |
 | UD1.4 | OSR canlı kare döngüsü (SPA) | renderer message loop, UI | **tamam** ✓ wave-3 |
 | UD1.5 | Sayfaya fare/klavye girdisi | CEF + IPC + canvas | **tamam** ✓ wave-4 |
@@ -48,7 +48,7 @@ node scripts/verify-product-development-100.mjs
 |----|--------|--------|
 | UD3.1 | macOS varsayılan `.dylib` shim yolu | **tamam** ✓ wave-1 |
 | UD3.2 | arm64 CEF + subprocess helper paket | stage script + bundle | **tamam** ✓ wave-5 |
-| UD3.3 | R3 Metal external texture (ürün, sadece gate değil) | `lertiva-osr-gpu` | açık |
+| UD3.3 | R3 Metal external texture (ürün, sadece gate değil) | `lertiva-osr-gpu` | **tamam** ✓ wave-6 |
 
 ---
 
@@ -56,7 +56,7 @@ node scripts/verify-product-development-100.mjs
 
 | ID | Madde | Durum |
 |----|--------|--------|
-| UD4.1 | CEF Framework Tauri bundle’a gömülü | `stage-macos-cef-for-bundle.sh` | açık |
+| UD4.1 | CEF Framework Tauri bundle’a gömülü | `stage-macos-cef-for-bundle.sh` | **tamam** ✓ wave-6 |
 | UD4.2 | Updater gerçek pubkey (placeholder kalkar) | `tauri.conf.json` | açık |
 | UD4.3 | Notarize CI secret’lı yol | `SIGNED_RELEASE.md` | açık |
 

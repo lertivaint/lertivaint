@@ -26,6 +26,20 @@ pub fn resolve_renderer_bin() -> PathBuf {
             return path;
         }
     }
+    if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
+        if let Some(manifest) = crate::macos_cef_bundle::load_macos_cef_bundle_manifest() {
+            if let Some(rel) = &manifest.explorer_renderer_relative {
+                let candidate = root.join(rel.trim_start_matches('/'));
+                if candidate.is_file() {
+                    return candidate;
+                }
+            }
+        }
+        let bundled = root.join("bin/explorer-renderer");
+        if bundled.is_file() {
+            return bundled;
+        }
+    }
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
             #[cfg(windows)]

@@ -337,6 +337,23 @@ async function applyNavigateView(view) {
       osrCanvas.classList.remove("hidden");
       frame.classList.add("hidden");
       paintedOsr = true;
+      try {
+        const metalProduct = await invoke("stage_osr_macos_metal_product", {
+          path: r.osr_full_shm_path,
+        });
+        if (
+          metalProduct?.product_path === "metal_external_texture" &&
+          metalProduct.texture_stage
+        ) {
+          r.osr_macos_metal_product = metalProduct;
+          r.osr_gpu_texture = metalProduct.texture_stage;
+        }
+      } catch (metalErr) {
+        const msg = String(metalErr);
+        if (!msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
+          console.warn("stage_osr_macos_metal_product skipped", metalErr);
+        }
+      }
       if (r.osr_dma_buf_hint) {
         try {
           const prime = await invoke("stage_osr_dmabuf", { path: r.osr_full_shm_path });

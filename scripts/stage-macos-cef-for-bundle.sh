@@ -10,15 +10,19 @@ CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 write_manifest() {
   local staged="$1"
   local shim_rel="${2:-}"
+  local embedded="${3:-false}"
+  local renderer_rel="${4:-}"
   cat >"$OUT/cef-bundle-manifest.json" <<EOF
 {
   "schema": "lertivaint/macos-cef-bundle/1",
   "arch": "arm64",
   "staged": $staged,
+  "cef_framework_embedded": $embedded,
   "bundle_root": "$OUT",
   "cef_framework_relative": "Frameworks/Chromium Embedded Framework.framework",
   "subprocess_helper_relative": "bin/cef_subprocess_helper"${shim_rel:+,
-  "shim_dylib_relative": "$shim_rel"}
+  "shim_dylib_relative": "$shim_rel"}${renderer_rel:+,
+  "explorer_renderer_relative": "$renderer_rel"}
 }
 EOF
 }
@@ -27,14 +31,14 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[macos-cef-stage] skip (not macOS) — output contract only: $OUT"
   mkdir -p "$OUT/Frameworks" "$OUT/bin"
   printf '%s\n' "# CEF stage placeholder (run on macOS with third_party/cef)" >"$OUT/README.txt"
-  write_manifest false
+  write_manifest false "" false ""
   exit 0
 fi
 
 if ! LERTIVAINT_CEF_OPTIONAL=1 node scripts/verify-cef.mjs 2>/dev/null; then
   echo "[macos-cef-stage] CEF missing under $CEF_ROOT (documented skip)"
   mkdir -p "$OUT/Frameworks" "$OUT/bin"
-  write_manifest false
+  write_manifest false "" false ""
   exit 0
 fi
 
@@ -76,5 +80,14 @@ if [[ -f "$SHIM" ]]; then
   SHIM_REL="lib/liblertiva_cef_osr.dylib"
 fi
 
-write_manifest true "$SHIM_REL"
+RENDERER_BIN="${LERTIVAINT_RENDERER_BIN:-$ROOT/target/debug/explorer-renderer}"
+RENDERER_REL=""
+if [[ -x "$RENDERER_BIN" ]]; then
+  mkdir -p "$OUT/bin"
+  cp "$RENDERER_BIN" "$OUT/bin/explorer-renderer"
+  chmod +x "$OUT/bin/explorer-renderer" 2>/dev/null || true
+  RENDERER_REL="bin/explorer-renderer"
+fi
+
+write_manifest true "$SHIM_REL" true "$RENDERER_REL"
 echo "[macos-cef-stage] staged → $OUT"

@@ -274,6 +274,14 @@ fn macos_osr_r3_status() -> lertiva_core::osr_macos::MacosOsrR3Gate {
     lertiva_core::osr_macos::evaluate_macos_osr_r3_gate()
 }
 
+/// UD3.3 — macOS Metal external texture ürün stage (SHM BGRA).
+#[tauri::command]
+fn stage_osr_macos_metal_product(path: String) -> Result<lertiva_osr_gpu::MacosMetalProductStage, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)
+}
+
 #[tauri::command]
 fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -3593,6 +3601,7 @@ pub fn run() {
             osr_input,
             macos_beta_sites,
             macos_osr_r3_status,
+            stage_osr_macos_metal_product,
             shell_go_back,
             shell_go_forward,
             shell_snapshot,

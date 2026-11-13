@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR derinlik: yükleniyor…
 osr-gpu-depth-line =
     OSR derinlik: bütçe={ $budget }ms · transport={ $transport } · prod={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+lertiva-integration-panel-summary = Lertiva entegrasyon
+lertiva-integration-panel-warning =
+    Zip / Arc / Page scheme, Bearer auth, tenant başlığı ve presign üretim kapısı.
+lertiva-integration-depth-idle = Lertiva derinlik: yükleniyor…
+lertiva-integration-depth-line =
+    Lertiva derinlik: ürün={ $products } · zip={ $zip } · arc={ $arc } · page={ $page } · auth={ $auth } · prod={ $prod }
 cef-engine-panel-summary = CEF motor
 cef-engine-panel-warning =
     Chromium Embedded Framework: binary keşfi, subprocess modeli ve OSR üretim yolu.

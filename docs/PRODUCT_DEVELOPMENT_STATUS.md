@@ -16,7 +16,7 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
 | `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 + CEF `OnTitleChange` başlık | `verify-product-development-wave-10.mjs` |
 
-**Sıradaki madde:** **PF01** ürün bitiş — `lertiva-policy` coverage kapısı · **B7** defer ([STRETCH_STATUS](STRETCH_STATUS.md))
+**Sıradaki madde:** **PF01** merge ([#569](https://github.com/lertivaint/lertivaint/pull/569)) → ardından `verify-product-finish-100` kilidi · **B7** defer ([STRETCH_STATUS](STRETCH_STATUS.md))
 
 **Tamamlandı:** UD0–UD7 · B3/B10/B13 **`main`** ([#567](https://github.com/lertivaint/lertivaint/pull/567), [#566](https://github.com/lertivaint/lertivaint/pull/566), [#568](https://github.com/lertivaint/lertivaint/pull/568)) · `verify-product-development-100` (10 wave)
 

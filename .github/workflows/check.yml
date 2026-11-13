@@ -6,6 +6,8 @@ on:
       - main
       - cursor/program-e1-e13-integration-7ba5
       - cursor/product-development-wave-1-7ba5
+      - cursor/product-deepening-wave10-7ba5
+      - cursor/product-ud7-a1-merge-doc-7ba5
   push:
     branches: [main]
 
@@ -36,6 +38,9 @@ jobs:
 
       - name: Product development A0 merge gate
         run: node scripts/verify-product-development-merge-a0.mjs
+
+      - name: Product development A1 merge gate
+        run: node scripts/verify-product-development-merge-a1.mjs
 
       - name: Lint, test, build
         run: npm run check

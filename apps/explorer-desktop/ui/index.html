@@ -96,7 +96,9 @@
             <input type="checkbox" id="extensions-ack" name="extensions-ack" />
             <span data-i18n="extensions-ack-label">Sideload riskini kabul ediyorum</span>
           </label>
-          <button type="button" id="extensions-apply" data-i18n="extensions-apply">Onayı kaydet</button>
+          <button type="button" id="extensions-apply" data-i18n="extensions-apply" disabled>
+            Onayı kaydet
+          </button>
           <ul
             id="extensions-policy-list"
             class="extensions-policy-list"
@@ -193,7 +195,9 @@
             <input type="text" id="sync-profile-id" value="device-a" autocomplete="off" />
           </label>
           <div class="devtools-actions">
-            <button type="button" id="pwa-install" data-i18n="pwa-install-btn">PWA kaydet</button>
+            <button type="button" id="pwa-install" data-i18n="pwa-install-btn" disabled>
+              PWA kaydet
+            </button>
             <button type="button" id="reading-export" data-i18n="reading-export-btn">Dışa aktar</button>
             <button type="button" id="reading-import" data-i18n="reading-import-btn">İçe aktar</button>
           </div>
@@ -201,8 +205,13 @@
             <input type="checkbox" id="sync-cloud-ack" name="sync-cloud-ack" />
             <span data-i18n="sync-cloud-ack-label">Bulut sync SSO stub uyarısını okudum</span>
           </label>
-          <label class="devtools-row">
-            <input type="checkbox" id="sync-cloud-enable" name="sync-cloud-enable" />
+          <label class="devtools-row sync-cloud-optin-row">
+            <input
+              type="checkbox"
+              id="sync-cloud-enable"
+              name="sync-cloud-enable"
+              disabled
+            />
             <span data-i18n="sync-cloud-enable-label">Bulut sync (opt-in)</span>
           </label>
           <button type="button" id="sync-cloud-apply" data-i18n="sync-cloud-apply">Sync ayarını uygula</button>

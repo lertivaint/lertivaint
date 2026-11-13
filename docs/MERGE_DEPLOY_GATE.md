@@ -7,9 +7,10 @@
 #477 integration → main (A0 + program)
 #538 b1-rust-product → integration (ürün B1–B13, 13/13)
 #543 product-development-wave-1 → main (UD0–UD6; A0.PD)
+#544 `cursor/product-deepening-wave10-7ba5` → main (UD7.1–7.5; A1.PD1)
 ```
 
-Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md).
+Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md) · UD7: [PRODUCT_DEVELOPMENT_UD7_MERGE.md](PRODUCT_DEVELOPMENT_UD7_MERGE.md).
 
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 

@@ -7,7 +7,7 @@ export LERTIVAINT_PWA=1
 export LERTIVAINT_PWA_ACK=1
 ```
 
-UI: `manifest.webmanifest` + `service-worker.js`. Tarayıcıda opt-in: `localStorage.setItem("lertivaint-pwa-opt-in", "1")` sonra yenile.
+UI: `manifest.webmanifest` + `service-worker.js`. Explorer panelinde PWA uyarısı onayı → **PWA kaydet** (UD7.7). Profil kimliği `localStorage` anahtarı: `lertivaint-sync-profile-id`. Tarayıcı stub: `localStorage.setItem("lertivaint-pwa-opt-in", "1")` sonra yenile.
 
 ## Okuma listesi (sync MVP)
 

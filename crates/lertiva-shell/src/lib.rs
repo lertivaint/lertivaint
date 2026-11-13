@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s119_chrome_p21_site_perms_shift_trap() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P21 S119"));
+        assert!(spec.contains("Shift+Tab"));
+        assert!(spec.contains("shell_site_permissions_panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P21.md")).expect("doc");
+        assert!(doc.contains("**S119**"));
+    }
+
+    #[test]
     fn s118_chrome_p21_tab_trap_site_perms() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

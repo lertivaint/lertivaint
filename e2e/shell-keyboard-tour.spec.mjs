@@ -324,6 +324,19 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await expect(page.locator("#site-permissions-rows select").first()).toBeVisible();
+  await page.evaluate(() => {
+    const panel = document.getElementById("site-permissions-panel");
+    const selector = 'button:not([disabled]), select:not([disabled])';
+    panel?.querySelector(selector)?.focus();
+  });
+  await page.keyboard.press("Shift+Tab");
+  await expect
+    .poll(async () => {
+      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
+      return log[log.length - 1];
+    })
+    .toBe("side_panel_tab_trap"); // P21 S119
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_site_permissions_panel");

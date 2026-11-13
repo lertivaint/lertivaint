@@ -549,15 +549,27 @@ export async function refreshSettingsPanel() {
   const bar = document.getElementById("settings-bookmark-bar");
   const downloadDir = document.getElementById("settings-download-dir");
   const startupMode = document.getElementById("settings-startup-mode");
+  const profileSelect = document.getElementById("settings-profile");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
+  const prof = await invoke("shell_profiles_status");
   const settings = snap?.settings ?? {};
   homepage.value = settings.homepage_url ?? "";
   engine.value = settings.search_engine ?? "default_host";
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
+  if (profileSelect) {
+    profileSelect.replaceChildren();
+    for (const p of prof?.profiles ?? []) {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = `${p.label} (${p.id})`;
+      opt.selected = p.id === (prof?.active_profile_id ?? p.id);
+      profileSelect.appendChild(opt);
+    }
+  }
 }
 
 export function initChromeSidePanels({
@@ -579,6 +591,12 @@ export function initChromeSidePanels({
   });
   document.getElementById("shell-settings-save")?.addEventListener("click", () =>
     window.__lertivaShellSaveSettings?.(),
+  );
+  document.getElementById("shell-profile-switch")?.addEventListener("click", () =>
+    window.__lertivaShellSwitchProfile?.(),
+  );
+  document.getElementById("shell-profile-create")?.addEventListener("click", () =>
+    window.__lertivaShellCreateProfile?.(),
   );
   document.getElementById("history-clear")?.addEventListener("click", () =>
     window.__lertivaShellClearHistory?.(),

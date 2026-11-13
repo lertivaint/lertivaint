@@ -2592,6 +2592,37 @@ initChromeSidePanels({
   onSettingsRefresh: () => refreshSettingsPanel(),
 });
 
+window.__lertivaShellSwitchProfile = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId) return;
+  try {
+    const view = await invoke("shell_switch_profile", { profile_id: profileId });
+    if (view?.shell) renderShellChrome(view.shell);
+    if (view?.location && document.getElementById("url-input")) {
+      document.getElementById("url-input").value = view.location;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellCreateProfile = async () => {
+  const label = window.prompt(t("shell-settings-profile-create-prompt"), "Work");
+  if (label == null || !label.trim()) return;
+  try {
+    const view = await invoke("shell_create_profile", { label: label.trim() });
+    await refreshSettingsPanel();
+    if (view?.shell) renderShellChrome(view.shell);
+    if (view?.location && document.getElementById("url-input")) {
+      document.getElementById("url-input").value = view.location;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 window.__lertivaShellSaveSettings = async () => {
   const homepage = document.getElementById("settings-homepage")?.value?.trim() ?? "";
   const searchEngine = document.getElementById("settings-search-engine")?.value ?? "default_host";

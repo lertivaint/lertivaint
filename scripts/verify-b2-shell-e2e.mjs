@@ -36,6 +36,8 @@ for (const needle of [
   "session_restore_snapshot",
   "ShellPersistFile",
   "PERSIST_VERSION: u32 = 12",
+  "load_persisted_for_profile",
+  "persist_path_for_profile",
   "s2_session",
   "find_in_page_status",
   "apply_active_find_from_renderer",
@@ -125,6 +127,9 @@ for (const cmd of [
   "shell_site_permissions_panel",
   "shell_set_site_permission",
   "shell_update_settings",
+  "shell_profiles_status",
+  "shell_switch_profile",
+  "shell_create_profile",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -150,6 +155,7 @@ execSync("cargo test -p lertiva-shell s14_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s16_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s17_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s18_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s19_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {
@@ -171,5 +177,6 @@ execSync("node scripts/verify-shell-chrome-p0.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s16.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s17.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s18.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p1-s19.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

@@ -1,5 +1,6 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod closed_tabs;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -19,6 +20,7 @@ pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
 pub use omnibox_history::{
     OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
 };
+pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
 pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
@@ -208,6 +210,7 @@ pub struct SessionRestoreSnapshot {
     pub download_count: usize,
     pub omnibox_history_count: usize,
     pub pinned_tab_count: usize,
+    pub closed_tab_count: usize,
 }
 
 #[derive(Debug)]
@@ -219,6 +222,7 @@ pub struct ShellState {
     pub tab_groups: Vec<TabGroup>,
     pub downloads: Vec<DownloadItem>,
     omnibox_history: Vec<OmniboxHistoryEntry>,
+    closed_tabs: Vec<ClosedTabEntry>,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -247,6 +251,7 @@ impl Default for ShellState {
             tab_groups: Vec::new(),
             downloads: Vec::new(),
             omnibox_history: Vec::new(),
+            closed_tabs: Vec::new(),
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -526,6 +531,7 @@ impl ShellState {
             download_count: self.downloads.len(),
             omnibox_history_count: self.omnibox_history.len(),
             pinned_tab_count: self.tabs.iter().filter(|t| t.pinned).count(),
+            closed_tab_count: self.closed_tabs.len(),
         }
     }
 
@@ -877,6 +883,8 @@ impl ShellState {
             .iter()
             .position(|t| t.id == tab_id)
             .ok_or(ShellError::TabNotFound)?;
+        let closed = self.tabs[pos].clone();
+        closed_tabs::push_from_tab(&mut self.closed_tabs, &closed);
         self.tabs.remove(pos);
         if self.active_tab_id == tab_id {
             self.active_tab_id = self
@@ -886,6 +894,30 @@ impl ShellState {
                 .ok_or(ShellError::NoActiveTab)?;
         }
         Ok(())
+    }
+
+    /// S12 — Ctrl+Shift+T: reopen most recently closed tab.
+    pub fn reopen_closed_tab(&mut self) -> Result<u32, ShellError> {
+        if self.tabs.len() >= MAX_TABS_DEFAULT {
+            return Err(ShellError::TabLimitReached);
+        }
+        let entry = self
+            .closed_tabs
+            .first()
+            .cloned()
+            .ok_or(ShellError::NoClosedTabs)?;
+        self.closed_tabs.remove(0);
+        let id = self.next_id;
+        self.next_id += 1;
+        let tab = closed_tabs::entry_to_tab(id, &entry).map_err(|_| ShellError::NoClosedTabs)?;
+        self.tabs.push(tab);
+        tab_strip::partition_pinned_first(&mut self.tabs);
+        self.active_tab_id = id;
+        Ok(id)
+    }
+
+    pub fn closed_tabs_status(&self) -> ClosedTabsStatus {
+        closed_tabs::status(&self.closed_tabs)
     }
 
     /// Re-run navigation for the active tab (same URL / lertiva link).
@@ -1026,7 +1058,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 6;
+const PERSIST_VERSION: u32 = 7;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1050,6 +1082,8 @@ struct ShellPersistFile {
     next_download_id: u32,
     #[serde(default)]
     omnibox_history: Vec<OmniboxHistoryEntry>,
+    #[serde(default)]
+    closed_tabs: Vec<ClosedTabEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1114,6 +1148,7 @@ impl ShellPersistFile {
             downloads: state.downloads.clone(),
             next_download_id: state.next_download_id,
             omnibox_history: state.omnibox_history.clone(),
+            closed_tabs: state.closed_tabs.clone(),
         }
     }
 
@@ -1123,6 +1158,7 @@ impl ShellPersistFile {
             && self.version != 3
             && self.version != 4
             && self.version != 5
+            && self.version != 6
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1216,6 +1252,11 @@ impl ShellPersistFile {
         } else {
             Vec::new()
         };
+        let closed_tabs = if self.version >= 7 {
+            self.closed_tabs
+        } else {
+            Vec::new()
+        };
         ShellState {
             tabs,
             active_tab_id,
@@ -1224,6 +1265,7 @@ impl ShellPersistFile {
             tab_groups,
             downloads,
             omnibox_history,
+            closed_tabs,
             next_id,
             next_group_id,
             next_download_id,
@@ -1314,6 +1356,8 @@ pub enum ShellError {
     DownloadNotFound,
     #[error("cannot reorder across pin boundary")]
     InvalidTabReorder,
+    #[error("no recently closed tabs")]
+    NoClosedTabs,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1539,6 +1583,34 @@ mod tests {
     }
 
     #[test]
+    fn s12_reopen_closed_tab_persist() {
+        let hub = IntegrationHub::new();
+        let mut shell = ShellState::with_integrations(hub);
+        let second = shell
+            .new_tab("https://closed-tab.example/")
+            .expect("new tab");
+        shell.activate_tab(second).unwrap();
+        shell.close_tab(second).unwrap();
+        assert_eq!(shell.tabs.len(), 1);
+        assert_eq!(shell.closed_tabs_status().count, 1);
+        let reopened = shell.reopen_closed_tab().unwrap();
+        assert_eq!(shell.tabs.len(), 2);
+        assert_eq!(shell.active_tab_id, reopened);
+        assert!(
+            shell
+                .active_tab()
+                .is_some_and(|t| t.display_location().contains("closed-tab.example"))
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snapshot: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        assert_eq!(snapshot.closed_tabs.len(), 0);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.closed_tabs_status().count, 0);
+        assert_eq!(restored.tabs.len(), 2);
+    }
+
+    #[test]
     fn s11_merge_to_main_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());
@@ -1597,7 +1669,7 @@ mod tests {
         );
         assert!(shell.reorder_tab(1, Some(second)).is_err());
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 6);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert!(restored.tabs.iter().find(|t| t.id == second).unwrap().pinned);
     }
@@ -1730,6 +1802,7 @@ mod tests {
             downloads: Vec::new(),
             next_download_id: 1,
             omnibox_history: Vec::new(),
+            closed_tabs: Vec::new(),
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

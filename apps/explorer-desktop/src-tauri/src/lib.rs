@@ -58,6 +58,7 @@ struct ShellChromeView {
     zoom_factor: f32,
     tab_groups: lertiva_shell::TabGroupsStatus,
     downloads: lertiva_shell::DownloadShelfStatus,
+    closed_tabs: lertiva_shell::ClosedTabsStatus,
 }
 
 #[derive(Serialize)]
@@ -106,6 +107,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         zoom_factor: shell.active_zoom_factor(),
         tab_groups: shell.tab_groups_status(),
         downloads: shell.download_shelf_status(),
+        closed_tabs: shell.closed_tabs_status(),
     }
 }
 
@@ -354,6 +356,16 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
         &mut host,
         SyncRendererPolicy::PreferCachedRender,
     );
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.reopen_closed_tab().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
 
@@ -4134,6 +4146,7 @@ pub fn run() {
             shell_omnibox_suggestions,
             shell_toggle_pin_tab,
             shell_reorder_tab,
+            shell_reopen_closed_tab,
             ui_locale,
             updater_config,
             check_for_update,

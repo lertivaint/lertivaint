@@ -2651,6 +2651,16 @@ document.getElementById("tab-group-add")?.addEventListener("click", async () => 
 document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "t") {
+    ev.preventDefault();
+    invoke("shell_reopen_closed_tab")
+      .then((view) => {
+        applyNavigateView(view);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+    return;
+  }
   if (mod && shift && ev.key.toLowerCase() === "p") {
     ev.preventDefault();
     invoke("shell_toggle_pin_tab", { tabId: null })

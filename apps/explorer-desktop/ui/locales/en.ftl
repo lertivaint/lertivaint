@@ -247,6 +247,12 @@ extensions-status-ready = Sideload acknowledgment saved
 extensions-runtime-host-idle = Runtime host: sideload acknowledgment required
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+sandbox-panel-summary = Sandbox
+sandbox-panel-warning =
+    Linux capability matrix and seccomp BPF; Windows/macOS are stub phases.
+sandbox-depth-idle = Sandbox depth: loading…
+sandbox-depth-line =
+    Sandbox depth: matrix={ $matrix } · bpf={ $bpf } · profile={ $profile } · site={ $site } · phase={ $phase }
 web-compat-panel-summary = Web compatibility
 web-compat-panel-warning =
     Fixture catalog targets the CEF/Chromium engine; not a full WPT matrix.

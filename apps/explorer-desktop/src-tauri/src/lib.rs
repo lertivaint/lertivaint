@@ -3569,8 +3569,22 @@ fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::Extens
 }
 
 #[tauri::command]
-fn extension_runtime_host_status() -> lertiva_extensions::ExtensionRuntimeHostStatus {
-    lertiva_extensions::extension_runtime_host_status()
+fn extension_runtime_host_status(
+    state: State<'_, AppState>,
+) -> lertiva_extensions::ExtensionRuntimeHostStatus {
+    let shell_guard = state.shell.lock().expect("shell mutex");
+    let tab_ctx = shell_guard
+        .active_tabs_query_snapshot()
+        .ok()
+        .map(|(id, url)| lertiva_extensions::TabsFixture {
+            active: true,
+            url,
+            tab_id: id,
+        });
+    lertiva_extensions::set_tabs_query_shell_context(tab_ctx);
+    let status = lertiva_extensions::extension_runtime_host_status();
+    lertiva_extensions::set_tabs_query_shell_context(None);
+    status
 }
 
 #[tauri::command]

@@ -2597,11 +2597,12 @@ async function initExtensionsV2Panel() {
     } else if (!host.host_ready) {
       runtimeEl.textContent = host.error || "runtime host error";
     } else {
+      const tabSrc = host.tabs_from_shell ? "shell" : "fixture";
       runtimeEl.textContent = t("extensions-runtime-host-line", {
         id: host.extension_id || "?",
         runtime: host.runtime_on_load || "?",
         storage: `${host.storage_key}=${host.storage_value}`,
-        tab: `${host.tabs_url} (active=${host.tabs_active})`,
+        tab: `#${host.tabs_id ?? "?"} ${host.tabs_url} (active=${host.tabs_active}, ${tabSrc})`,
       });
     }
   };

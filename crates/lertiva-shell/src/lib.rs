@@ -322,6 +322,12 @@ impl ShellState {
         })
     }
 
+    /// B10 — `chrome.tabs.query({ active: true })` için aktif sekme özeti.
+    pub fn active_tabs_query_snapshot(&self) -> Result<(u32, String), ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?;
+        Ok((tab.id, tab.display_location()))
+    }
+
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
         self.tabs
             .iter()
@@ -759,6 +765,17 @@ mod tests {
             shell.active_render_meta_cached().unwrap().osr_checksum_hex,
             "cached-tab-1"
         );
+    }
+
+    #[test]
+    fn b10_active_tabs_query_snapshot() {
+        let mut shell = ShellState::new();
+        shell
+            .navigate_active("https://b10-shell.example/page")
+            .unwrap();
+        let (id, url) = shell.active_tabs_query_snapshot().unwrap();
+        assert_eq!(id, shell.active_tab_id);
+        assert!(url.contains("b10-shell.example"));
     }
 
     #[test]

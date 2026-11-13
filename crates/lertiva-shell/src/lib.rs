@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s65_chrome_p7_keyboard_tour_find_in_page() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S65"));
+        assert!(spec.contains("find-bar"));
+        assert!(spec.contains("find_in_page_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s64_chrome_p7_keyboard_tour_omnibox() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

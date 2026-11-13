@@ -12,7 +12,8 @@
 | **S61** | Tur: Ctrl+J indirme rafı + kapı (persist v39) | ✓ |
 | **S62** | Tur: Ctrl+Shift+J sayfa indir + kapı (persist v39) | ✓ |
 | **S63** | Tur: Ctrl+, ayarlar + kapı (persist v39) | ✓ |
-| **S64** | Tur: Ctrl+L omnibox + kapı (persist v39) | ✓ (bu dal) |
+| **S64** | Tur: Ctrl+L omnibox + kapı (persist v39) | ✓ |
+| **S65** | Tur: Ctrl+F sayfada bul + kapı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md).
 
@@ -146,4 +147,18 @@ node scripts/verify-shell-chrome-p7-s63.mjs
 ```bash
 cargo test -p lertiva-shell s64_
 node scripts/verify-shell-chrome-p7-s64.mjs
+```
+
+## S65 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur Ctrl+F çubuğu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Kapalı ayar → çubuk + IPC yok | `P7 S65 shortcut setting gates` |
+| 3 | persist değişmez (v39) | `s65_chrome_p7_keyboard_tour_find_in_page` |
+| 4 | `keyboard_tour_p7_s65_stub` yasak | `verify-shell-chrome-p7-s65.mjs` |
+
+```bash
+cargo test -p lertiva-shell s65_
+node scripts/verify-shell-chrome-p7-s65.mjs
 ```

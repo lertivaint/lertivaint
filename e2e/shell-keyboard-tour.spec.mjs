@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S64 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S65 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -156,7 +156,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour
 
   await page.keyboard.press("Control+f");
-  await expect(page.locator("#find-bar")).toBeVisible();
+  await expect(page.locator("#find-bar")).toBeVisible(); // P7 S65 find-in-page tour
   await page.keyboard.press("Escape");
   await expect(page.locator("#find-bar")).toHaveClass(/hidden/);
 
@@ -543,5 +543,36 @@ test.describe("P7 S64 shortcut setting gates", () => {
     await page.locator("body").click();
     await page.keyboard.press("Control+l");
     await expect(page.locator("#omnibox")).not.toBeFocused();
+  });
+});
+
+test.describe("P7 S65 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledFind = structuredClone(MOCK_SHELL);
+    shellDisabledFind.settings.find_in_page_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledFind);
+  });
+
+  test("P7 S65 find_in_page_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+f");
+    await expect(page.locator("#find-bar")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_find_in_page").length,
+        ),
+      )
+      .toBe(0);
   });
 });

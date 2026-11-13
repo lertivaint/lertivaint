@@ -13,7 +13,7 @@
 | S10 kilit | `node scripts/verify-shell-product-s10.mjs` |
 | Klavye turu | `node scripts/run-shell-keyboard-tour.mjs` |
 
-Kalıcı durum: **`shell-state.json` sürüm 6** (`PERSIST_VERSION`).
+Kalıcı durum: **`shell-state.json` sürüm 7** (`PERSIST_VERSION`; S12 kapatılan sekmeler).
 
 ## Yasak tanımlayıcılar (ürün hattında)
 
@@ -26,6 +26,7 @@ Aşağıdaki adlar `crates/lertiva-shell` içinde **bulunmamalı** (S1–S9 ür�
 - `omnibox_suggest_stub`, `omnibox_history_stub`
 - `tab_pin_stub`, `tab_drag_stub`
 - `keyboard_tour_stub`
+- `closed_tab_reopen_stub`
 
 **İzinli:** renderer/OSR meta bayrakları (ör. `osr_cef_accelerated_stub`) — CEF hızlandırma sinyali, kabuk chrome stub’ı değildir.
 

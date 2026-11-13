@@ -50,6 +50,7 @@ const forbidden = [
   "tab_pin_stub",
   "tab_drag_stub",
   "keyboard_tour_stub",
+  "closed_tab_reopen_stub",
 ];
 
 function walkRustFiles(dir) {

@@ -23,7 +23,8 @@
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
 
 Kabuk ürün fazları **S0–S10** tamamlandı; D100 ayrımı: [SHELL_PRODUCT_D100.md](SHELL_PRODUCT_D100.md).  
-**`main` merge:** [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md) · `node scripts/verify-shell-product-merge.mjs`
+**`main` merge:** [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md) · `node scripts/verify-shell-product-merge.mjs`  
+**Chrome P0 (S12+):** [SHELL_CHROME_P0.md](SHELL_CHROME_P0.md)
 
 ## S10 kabul kriterleri
 
@@ -59,7 +60,7 @@ node scripts/verify-b2-shell-e2e.mjs
 
 | # | Kriter | Doğrulama |
 |---|--------|-----------|
-| 1 | `shell-state.json` sürüm **6**; `pinned` sekme alanı | `s8_pin_and_reorder_persist` |
+| 1 | `shell-state.json` sürüm **6+**; `pinned` sekme alanı (güncel **7**, S12) | `s8_pin_and_reorder_persist` |
 | 2 | Pin: sabitlenen sekmeler şeridin başında | `tab_strip::partition_pinned_first` |
 | 3 | Sürükle-bırak sıra; pin / normal sınırı | `s8_reorder_respects_pin_boundary` |
 | 4 | Tauri `shell_toggle_pin_tab`, `shell_reorder_tab`; Ctrl+Shift+P | desktop |

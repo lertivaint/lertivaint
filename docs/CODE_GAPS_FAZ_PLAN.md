@@ -247,6 +247,6 @@ node scripts/verify-product-maturity-100.mjs   # B1–B13 izleme + B10/B5 iskele
 
 ## Hemen sonraki adım
 
-1. **#537** + **#477** → `main` (A0).  
-2. **B5 + B3** kod PR’larını aç (OSR + CEF production smoke).  
-3. **B10/B12/B13** için `EXTENSIONS_MVP100.md` ve verify script iskeletleri.
+1. **Stack merge (sıra):** [#537](https://github.com/lertivaint/lertivaint/pull/537) plan → integration → [#477](https://github.com/lertivaint/lertivaint/pull/477) → `main` → [#538](https://github.com/lertivaint/lertivaint/pull/538) ürün B1–B13.  
+2. CI yeşil + `auto-merge-cursor` (stack defer; billing uyarısı → re-run).  
+3. `main` push → `deploy.yml` validate + staging/production matrix.

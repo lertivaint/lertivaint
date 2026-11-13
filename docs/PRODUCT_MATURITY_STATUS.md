@@ -23,4 +23,6 @@
 
 **İlerleme:** 13 / 13 ürün fazı kapandı (otomatik: `verify-product-maturity-100.mjs`).
 
-Kritik yol: A0 → **B5, B3, B2** → **B10, B12, B13** → B7 → kalan.
+**Ürün teslimi:** [#538](https://github.com/lertivaint/lertivaint/pull/538) (`cursor/b1-rust-product-7ba5`) — **B1–B13** kapalı; merge hattı: **#537 ✓ → #538 → integration → #477 → main**.
+
+Kritik yol: A0 merge → ürün PR #538 entegrasyona.

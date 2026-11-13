@@ -223,8 +223,18 @@ export function renderDownloadShelf(downloads) {
     if (item.state === "complete") {
       const open = () => window.__lertivaShellOpenDownload?.(item.id);
       const reveal = () => window.__lertivaShellShowDownloadInFolder?.(item.id);
+      const copyPath = () => window.__lertivaShellCopyDownloadPath?.(item.id);
       label.addEventListener("click", open);
       label.addEventListener("keydown", (ev) => {
+        if (
+          (ev.ctrlKey || ev.metaKey) &&
+          ev.shiftKey &&
+          ev.key.toLowerCase() === "c"
+        ) {
+          ev.preventDefault();
+          copyPath();
+          return;
+        }
         if (ev.key !== "Enter" && ev.key !== " ") return;
         ev.preventDefault();
         if (ev.shiftKey) {
@@ -248,6 +258,17 @@ export function renderDownloadShelf(downloads) {
         window.__lertivaShellShowDownloadInFolder?.(item.id);
       });
       actions.appendChild(folder);
+      const copyBtn = document.createElement("button");
+      copyBtn.type = "button";
+      copyBtn.className = "download-copy-path";
+      copyBtn.textContent = "⎘";
+      copyBtn.title = t("download-copy-path");
+      copyBtn.setAttribute("aria-label", t("download-copy-path"));
+      copyBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellCopyDownloadPath?.(item.id);
+      });
+      actions.appendChild(copyBtn);
     }
     const dismiss = document.createElement("button");
     dismiss.type = "button";

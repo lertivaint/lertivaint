@@ -1033,6 +1033,11 @@ impl ShellState {
         self.openable_download_path(id)
     }
 
+    /// S31 — tamamlanmış indirmenin dosya yolu (panoya kopyalama).
+    pub fn copyable_download_path(&self, id: u32) -> Result<std::path::PathBuf, ShellError> {
+        self.openable_download_path(id)
+    }
+
     pub fn remove_download(&mut self, id: u32) -> Result<(), ShellError> {
         let pos = self
             .downloads
@@ -1279,7 +1284,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 21;
+const PERSIST_VERSION: u32 = 22;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1409,6 +1414,7 @@ impl ShellPersistFile {
             && self.version != 18
             && self.version != 19
             && self.version != 20
+            && self.version != 21
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2301,6 +2307,28 @@ mod tests {
         assert_eq!(
             shell.show_in_folder_download_path(item.id).unwrap(),
             std::path::PathBuf::from("/tmp/s30-y.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s31_copyable_download_path_persist_v22() {
+        let mut shell = ShellState::new();
+        let item = shell
+            .queue_download("https://dl.example/z.bin", "z.bin", shell.active_tab_id)
+            .clone();
+        assert!(matches!(
+            shell.copyable_download_path(item.id),
+            Err(ShellError::DownloadNotOpenable)
+        ));
+        shell
+            .mark_download_complete(item.id, "/tmp/s31-z.bin".into(), 12)
+            .unwrap();
+        assert_eq!(
+            shell.copyable_download_path(item.id).unwrap(),
+            std::path::PathBuf::from("/tmp/s31-z.bin")
         );
         let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();

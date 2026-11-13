@@ -2765,6 +2765,20 @@ window.__lertivaShellShowDownloadInFolder = async (id) => {
   }
 };
 
+window.__lertivaShellCopyDownloadPath = async (id) => {
+  try {
+    const path = await invoke("shell_copyable_download_path", { id });
+    if (!navigator.clipboard?.writeText) {
+      showNavError(t("download-copy-path-unavailable"));
+      return;
+    }
+    await navigator.clipboard.writeText(path);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
   try {
     const shell = await invoke("shell_toggle_pin_tab", { tabId: null });

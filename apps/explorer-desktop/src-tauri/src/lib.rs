@@ -886,6 +886,16 @@ fn shell_show_download_in_folder(state: State<AppState>, id: u32) -> Result<(), 
     reveal_path_in_os_file_manager(&path)
 }
 
+/// S31 — tamamlanmış indirmenin dosya yolunu UI panoya kopyası için döndür.
+#[tauri::command]
+fn shell_copyable_download_path(state: State<AppState>, id: u32) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .copyable_download_path(id)
+        .map(|p| p.display().to_string())
+        .map_err(|e| e.to_string())
+}
+
 /// S7 — omnibox typedown (history + bookmarks).
 #[tauri::command]
 fn shell_toggle_pin_tab(
@@ -4415,6 +4425,7 @@ pub fn run() {
             shell_remove_download,
             shell_open_download,
             shell_show_download_in_folder,
+            shell_copyable_download_path,
             shell_omnibox_suggestions,
             shell_toggle_pin_tab,
             shell_reorder_tab,

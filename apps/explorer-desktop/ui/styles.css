@@ -271,6 +271,20 @@ body {
   color: #d4dae6;
 }
 
+.download-copy-path {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.download-copy-path:hover {
+  color: #d4dae6;
+}
+
 .download-dismiss {
   border: none;
   background: transparent;

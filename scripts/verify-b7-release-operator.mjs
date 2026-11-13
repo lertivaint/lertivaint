@@ -8,6 +8,7 @@ for (const p of [
   "docs/PRODUCT_DEVELOPMENT_MERGE_A0.md",
   "docs/PRODUCT_DEVELOPMENT_UD7_MERGE.md",
   "docs/SIGNED_RELEASE.md",
+  "docs/B7_FORGE_OPERATOR.md",
   "docs/UPDATER.md",
   ".github/workflows/release.yml",
 ]) {

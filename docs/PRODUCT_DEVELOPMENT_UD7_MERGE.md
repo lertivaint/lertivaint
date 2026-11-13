@@ -6,7 +6,7 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md) · önceki kap�
 |----|--------|--------|
 | A1.PD1 | UD7.1–7.5 derinleştirme | `cursor/product-deepening-wave10-7ba5` · PR [#544](https://github.com/lertivaint/lertivaint/pull/544) |
 | A1.PD2 | `verify-product-development-100` wave-10 | `verify-product-development-wave-10.mjs` |
-| A1.PD3 | B7 operasyon (secret’lar forge’da) | [SIGNED_RELEASE.md](SIGNED_RELEASE.md) · `verify-b7-release-operator.mjs` · tag `v*.*.*` |
+| A1.PD3 | B7 operasyon (secret’lar forge’da) | [B7_FORGE_OPERATOR.md](B7_FORGE_OPERATOR.md) · `verify-b7-release-operator.mjs` · tag `v*.*.*` |
 
 ## Yerel doğrulama
 

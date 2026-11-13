@@ -290,7 +290,9 @@ fn stage_osr_macos_metal_product(
 }
 
 #[tauri::command]
-fn bookmark_bar_stub_status(state: State<AppState>) -> Result<lertiva_shell::BookmarkBarStubStatus, String> {
+fn bookmark_bar_stub_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::BookmarkBarStubStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.bookmark_bar_stub_status())
 }

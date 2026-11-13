@@ -129,29 +129,6 @@ fn shell_profiles_for_view(
     view
 }
 
-fn unique_download_path(dir: &std::path::Path, filename: &str) -> std::path::PathBuf {
-    let base = dir.join(filename);
-    if !base.exists() {
-        return base;
-    }
-    let stem = std::path::Path::new(filename)
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or("download");
-    let ext = std::path::Path::new(filename)
-        .extension()
-        .and_then(|s| s.to_str())
-        .map(|e| format!(".{e}"))
-        .unwrap_or_default();
-    for n in 1..1000 {
-        let candidate = dir.join(format!("{stem}-{n}{ext}"));
-        if !candidate.exists() {
-            return candidate;
-        }
-    }
-    dir.join(format!("{stem}-dup{ext}"))
-}
-
 fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
@@ -771,6 +748,7 @@ fn shell_rename_tab_group(
 fn shell_download_active_tab(
     state: State<AppState>,
     filename: Option<String>,
+    destination_path: Option<String>,
 ) -> Result<ShellChromeView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let item = shell
@@ -784,11 +762,12 @@ fn shell_download_active_tab(
         .map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
 
-    let dir = shell
-        .resolve_download_directory()
+    let path = shell
+        .plan_download_path(&name, &url, destination_path.as_deref())
         .map_err(|e| e.to_string())?;
-    std::fs::create_dir_all(&dir).map_err(|e| format!("download dir: {e}"))?;
-    let path = unique_download_path(&dir, &name);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("download dir: {e}"))?;
+    }
 
     match fetch_url_to_path(&url, &path) {
         Ok(bytes) => {

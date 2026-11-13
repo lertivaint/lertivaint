@@ -38,6 +38,9 @@ pub struct ShellSettings {
     /// Araç çubuğunda ana sayfa düğmesini göster (S23).
     #[serde(default = "default_show_home_button")]
     pub show_home_button: bool,
+    /// Her indirmede hedef yolu kullanıcıdan iste (S25; UI/Tauri `destination_path`).
+    #[serde(default)]
+    pub ask_where_to_save_each_time: bool,
 }
 
 fn default_remember_site_zoom() -> bool {
@@ -59,6 +62,7 @@ impl Default for ShellSettings {
             default_zoom_factor: 1.0,
             remember_site_zoom: true,
             show_home_button: true,
+            ask_where_to_save_each_time: false,
         }
     }
 }

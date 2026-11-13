@@ -26,7 +26,7 @@ pub use bookmarks::{
 };
 pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
-pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
+pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
@@ -365,6 +365,39 @@ impl ShellState {
 
     pub fn resolve_download_directory(&self) -> Result<std::path::PathBuf, ShellError> {
         self.settings.resolve_download_directory()
+    }
+
+    /// S25 — indirme hedef yolu (ayar açıksa `explicit_destination` zorunlu).
+    pub fn plan_download_path(
+        &self,
+        filename: &str,
+        url: &str,
+        explicit_destination: Option<&str>,
+    ) -> Result<std::path::PathBuf, ShellError> {
+        let name = sanitize_download_filename(filename, url);
+        if self.settings.ask_where_to_save_each_time {
+            let raw = explicit_destination
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or(ShellError::DownloadDestinationRequired)?;
+            let path = std::path::PathBuf::from(raw);
+            if path.is_dir() {
+                return Ok(downloads::unique_path_in_directory(&path, &name));
+            }
+            if raw.contains('\0') {
+                return Err(ShellError::InvalidDownloadDirectory);
+            }
+            if let Some(parent) = path.parent() {
+                if parent.as_os_str().is_empty() {
+                    return Err(ShellError::InvalidDownloadDirectory);
+                }
+            } else {
+                return Err(ShellError::InvalidDownloadDirectory);
+            }
+            return Ok(path);
+        }
+        let dir = self.resolve_download_directory()?;
+        Ok(downloads::unique_path_in_directory(&dir, &name))
     }
 
     /// S18 — açılışta sekme şeridini ayara göre daralt (yer imleri/ayarlar korunur).
@@ -1224,7 +1257,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 16;
+const PERSIST_VERSION: u32 = 17;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1349,6 +1382,7 @@ impl ShellPersistFile {
             && self.version != 13
             && self.version != 14
             && self.version != 15
+            && self.version != 16
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1595,6 +1629,8 @@ pub enum ShellError {
     InvalidHomepageUrl,
     #[error("invalid download directory")]
     InvalidDownloadDirectory,
+    #[error("download destination required when ask-where-to-save is enabled")]
+    DownloadDestinationRequired,
     #[error("invalid profile id")]
     InvalidProfileId,
     #[error("profile not found")]
@@ -2129,6 +2165,33 @@ mod tests {
         assert_eq!(snap.version, PERSIST_VERSION);
         assert!(snap.site_zoom.is_empty());
         assert!(!snap.shell_settings.remember_site_zoom);
+    }
+
+    #[test]
+    fn s25_ask_where_to_save_download_path_persist_v17() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.ask_where_to_save_each_time = true;
+        shell.update_shell_settings(settings).unwrap();
+        let err = shell
+            .plan_download_path("file.bin", "https://dl.example/a", None)
+            .unwrap_err();
+        assert!(matches!(err, ShellError::DownloadDestinationRequired));
+        let path = shell
+            .plan_download_path(
+                "file.bin",
+                "https://dl.example/a",
+                Some("/tmp/lertiva-s25-test/file.bin"),
+            )
+            .unwrap();
+        assert_eq!(
+            path,
+            std::path::PathBuf::from("/tmp/lertiva-s25-test/file.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.shell_settings.ask_where_to_save_each_time);
     }
 
     #[test]

@@ -33,8 +33,13 @@ if (!settings.includes("download_directory")) {
 }
 
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
-if (!tauri.includes("resolve_download_directory")) {
-  console.error("verify-shell-chrome-p1-s17: Tauri must use resolve_download_directory");
+if (
+  !tauri.includes("resolve_download_directory") &&
+  !tauri.includes("plan_download_path")
+) {
+  console.error(
+    "verify-shell-chrome-p1-s17: Tauri must use resolve_download_directory or plan_download_path",
+  );
   process.exit(1);
 }
 

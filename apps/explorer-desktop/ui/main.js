@@ -2648,6 +2648,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-remember-site-zoom")?.checked !== false,
         show_home_button:
           document.getElementById("settings-show-home-button")?.checked !== false,
+        ask_where_to_save_each_time:
+          document.getElementById("settings-ask-where-save")?.checked === true,
       },
     });
     renderShellChrome(shell);
@@ -2751,7 +2753,22 @@ document.getElementById("tab-pin-active")?.addEventListener("click", async () =>
 
 document.getElementById("download-active")?.addEventListener("click", async () => {
   try {
-    const shell = await invoke("shell_download_active_tab", { filename: null });
+    const snap = await invoke("shell_snapshot");
+    const settings = snap?.settings ?? {};
+    let destinationPath = null;
+    if (settings.ask_where_to_save_each_time) {
+      const fallbackDir = settings.download_directory?.trim() || "/tmp";
+      const suggested = `${fallbackDir}/download.bin`;
+      const picked = window.prompt(t("download-save-path-prompt"), suggested);
+      if (picked == null || !picked.trim()) {
+        return;
+      }
+      destinationPath = picked.trim();
+    }
+    const shell = await invoke("shell_download_active_tab", {
+      filename: null,
+      destinationPath,
+    });
     renderShellChrome(shell);
     clearNavError();
   } catch (err) {

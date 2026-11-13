@@ -563,6 +563,7 @@ export async function refreshSettingsPanel() {
   const defaultZoom = document.getElementById("settings-default-zoom");
   const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
   const showHomeButton = document.getElementById("settings-show-home-button");
+  const askWhereSave = document.getElementById("settings-ask-where-save");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -572,6 +573,9 @@ export async function refreshSettingsPanel() {
   engine.value = settings.search_engine ?? "default_host";
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
+  if (askWhereSave) {
+    askWhereSave.checked = settings.ask_where_to_save_each_time === true;
+  }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {
     defaultZoom.value = String(settings.default_zoom_factor ?? 1);

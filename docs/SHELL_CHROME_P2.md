@@ -7,7 +7,8 @@
 | **S21** | Varsayılan zoom (yeni sekmeler + sıfırla, persist v13) | ✓ |
 | **S22** | Site başına zoom hafızası (persist v14) | ✓ |
 | **S23** | Ana sayfa düğmesi (persist v15) | ✓ |
-| **S24** | Site zoom hafızasını kapatınca temizle (persist v16) | ✓ (bu dal) |
+| **S24** | Site zoom hafızasını kapatınca temizle (persist v16) | ✓ |
+| **S25** | İndirmede kayıt yerini sor (persist v17) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md).
 
@@ -69,4 +70,19 @@ node scripts/verify-shell-chrome-p2-s23.mjs
 ```bash
 cargo test -p lertiva-shell s24_
 node scripts/verify-shell-chrome-p2-s24.mjs
+```
+
+## S25 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `ask_where_to_save_each_time` + `plan_download_path` | `shell_settings.rs`, `lib.rs` |
+| 2 | Tauri `destination_path` | `shell_download_active_tab` |
+| 3 | persist v17 | `s25_ask_where_to_save_download_path_persist_v17` |
+| 4 | Ayarlar + indirme UI | `settings-ask-where-save`, `download-save-path-prompt` |
+| 5 | `ask_where_stub` yasak | `verify-shell-chrome-p2-s25.mjs` |
+
+```bash
+cargo test -p lertiva-shell s25_
+node scripts/verify-shell-chrome-p2-s25.mjs
 ```

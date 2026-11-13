@@ -35,6 +35,30 @@ pub struct DownloadShelfStatus {
     pub items: Vec<DownloadItem>,
 }
 
+/// Mevcut dosya varsa `stem-N.ext` üretir (S25 / Tauri ile paylaşılan).
+pub fn unique_path_in_directory(dir: &std::path::Path, filename: &str) -> std::path::PathBuf {
+    let base = dir.join(filename);
+    if !base.exists() {
+        return base;
+    }
+    let stem = std::path::Path::new(filename)
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or("download");
+    let ext = std::path::Path::new(filename)
+        .extension()
+        .and_then(|s| s.to_str())
+        .map(|e| format!(".{e}"))
+        .unwrap_or_default();
+    for n in 1..1000 {
+        let candidate = dir.join(format!("{stem}-{n}{ext}"));
+        if !candidate.exists() {
+            return candidate;
+        }
+    }
+    dir.join(format!("{stem}-dup{ext}"))
+}
+
 pub fn sanitize_download_filename(raw: &str, fallback_url: &str) -> String {
     let trimmed = raw.trim();
     if !trimmed.is_empty() {

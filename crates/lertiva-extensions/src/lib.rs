@@ -50,6 +50,68 @@ pub fn set_sideload_acknowledged(acknowledged: bool) {
     }
 }
 
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ExtensionRuntimeHostStatus {
+    pub host_ready: bool,
+    pub sideload_acknowledged: bool,
+    pub extension_id: Option<String>,
+    pub runtime_on_load: Option<String>,
+    pub storage_key: Option<String>,
+    pub storage_value: Option<String>,
+    pub tabs_active: Option<bool>,
+    pub tabs_url: Option<String>,
+    pub error: Option<String>,
+}
+
+/// UD7.2 — MVP host: runtime + storage + tabs (sideload onayı sonrası).
+pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
+    let ack = sideload_acknowledged();
+    if !ack {
+        return ExtensionRuntimeHostStatus {
+            host_ready: false,
+            sideload_acknowledged: false,
+            extension_id: None,
+            runtime_on_load: None,
+            storage_key: None,
+            storage_value: None,
+            tabs_active: None,
+            tabs_url: None,
+            error: Some("sideload_ack_required".into()),
+        };
+    }
+    let ext = match load_mvp_smoke_extension() {
+        Ok(e) => e,
+        Err(e) => {
+            return ExtensionRuntimeHostStatus {
+                host_ready: false,
+                sideload_acknowledged: true,
+                extension_id: None,
+                runtime_on_load: None,
+                storage_key: None,
+                storage_value: None,
+                tabs_active: None,
+                tabs_url: None,
+                error: Some(e.to_string()),
+            };
+        }
+    };
+    let runtime_on_load = runtime_on_load_message().ok();
+    let storage = storage_local_roundtrip().ok();
+    let tabs = tabs_query_active_fixture().ok();
+    ExtensionRuntimeHostStatus {
+        host_ready: runtime_on_load.is_some() && storage.is_some() && tabs.is_some(),
+        sideload_acknowledged: true,
+        extension_id: Some(ext.id),
+        runtime_on_load,
+        storage_key: storage.as_ref().map(|(k, _)| k.clone()),
+        storage_value: storage.map(|(_, v)| v),
+        tabs_active: tabs.as_ref().map(|t| t.active),
+        tabs_url: tabs.map(|t| t.url),
+        error: None,
+    }
+}
+
 pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
     let entries = builtin_policy_list_entries();
     let builtin_policy_list_loaded = !entries.is_empty();
@@ -133,5 +195,19 @@ mod tests {
         assert!(gate.production_ready);
         std::env::remove_var("LERTIVAINT_EXTENSIONS_STRICT");
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+    }
+
+    #[test]
+    fn ud72_runtime_host_after_sideload_ack() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+        let blocked = extension_runtime_host_status();
+        assert!(!blocked.host_ready);
+        assert_eq!(blocked.error.as_deref(), Some("sideload_ack_required"));
+        set_sideload_acknowledged(true);
+        let host = extension_runtime_host_status();
+        assert!(host.host_ready);
+        assert_eq!(host.runtime_on_load.as_deref(), Some("mvp-ready"));
+        set_sideload_acknowledged(false);
     }
 }

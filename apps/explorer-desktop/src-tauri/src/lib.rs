@@ -3548,6 +3548,11 @@ fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::Extens
 }
 
 #[tauri::command]
+fn extension_runtime_host_status() -> lertiva_extensions::ExtensionRuntimeHostStatus {
+    lertiva_extensions::extension_runtime_host_status()
+}
+
+#[tauri::command]
 fn set_user_pwa_opt_in(
     enable: bool,
     ack: bool,
@@ -3716,6 +3721,7 @@ pub fn run() {
             extensions_production_gate,
             policy_list_extension_entries,
             set_extensions_sideload_ack,
+            extension_runtime_host_status,
             set_user_pwa_opt_in,
             set_user_cloud_sync,
             devtools_production_gate,

@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
- * Ürün derinleştirme wave 10 — UD7.1 kabuk kalıcılığı (Win/mac yolları).
+ * Ürün derinleştirme wave 10 — UD7.1–7.2.
  */
 import { readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 
 const shell = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
 const ux = readFileSync("docs/SHELL_UX_100.md", "utf8");
+const ext = readFileSync("crates/lertiva-extensions/src/lib.rs", "utf8");
+const desktop = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
+const html = readFileSync("apps/explorer-desktop/ui/index.html", "utf8");
 
 if (!shell.includes("APPDATA") || !shell.includes("Application Support")) {
   console.error("verify-product-development-wave-10: cross-platform persist paths");
@@ -17,9 +21,26 @@ if (!ux.includes("%APPDATA%")) {
   process.exit(1);
 }
 
+if (!ext.includes("extension_runtime_host_status")) {
+  console.error("verify-product-development-wave-10: runtime host API");
+  process.exit(1);
+}
+if (
+  !desktop.includes("extension_runtime_host_status") ||
+  !mainJs.includes("extension_runtime_host_status") ||
+  !html.includes("extensions-runtime-host")
+) {
+  console.error("verify-product-development-wave-10: UI/runtime host wire");
+  process.exit(1);
+}
+
 execSync("cargo test -p lertiva-shell b2_persist_path_platform_default --quiet", {
   stdio: "inherit",
 });
 execSync("node scripts/verify-b2-shell-e2e.mjs", { stdio: "inherit" });
+execSync("cargo test -p lertiva-extensions ud72_runtime_host_after_sideload_ack --quiet", {
+  stdio: "inherit",
+});
+execSync("node scripts/verify-b10-extensions-mvp.mjs", { stdio: "inherit" });
 
-console.log("verify-product-development-wave-10: ok (UD7.1)");
+console.log("verify-product-development-wave-10: ok (UD7.1 + UD7.2)");

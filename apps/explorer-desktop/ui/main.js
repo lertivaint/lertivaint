@@ -2562,7 +2562,8 @@ async function initExtensionsV2Panel() {
   const ack = document.getElementById("extensions-ack");
   const listEl = document.getElementById("extensions-policy-list");
   const statusEl = document.getElementById("extensions-status");
-  if (!applyBtn || !listEl || !statusEl || !window.__TAURI__?.core) return;
+  const runtimeEl = document.getElementById("extensions-runtime-host");
+  if (!applyBtn || !listEl || !statusEl || !runtimeEl || !window.__TAURI__?.core) return;
 
   const refresh = async () => {
     const entries = await invoke("policy_list_extension_entries");
@@ -2576,6 +2577,19 @@ async function initExtensionsV2Panel() {
     statusEl.textContent = gate.sideload_acknowledged
       ? t("extensions-status-ready")
       : t("extensions-status-idle");
+    const host = await invoke("extension_runtime_host_status");
+    if (!host.sideload_acknowledged) {
+      runtimeEl.textContent = t("extensions-runtime-host-idle");
+    } else if (!host.host_ready) {
+      runtimeEl.textContent = host.error || "runtime host error";
+    } else {
+      runtimeEl.textContent = t("extensions-runtime-host-line", {
+        id: host.extension_id || "?",
+        runtime: host.runtime_on_load || "?",
+        storage: `${host.storage_key}=${host.storage_value}`,
+        tab: `${host.tabs_url} (active=${host.tabs_active})`,
+      });
+    }
   };
 
   applyBtn.addEventListener("click", async () => {

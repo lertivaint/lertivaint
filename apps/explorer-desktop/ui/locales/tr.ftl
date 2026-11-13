@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR derinlik: yükleniyor…
 osr-gpu-depth-line =
     OSR derinlik: bütçe={ $budget }ms · transport={ $transport } · prod={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+distribution-panel-summary = Dağıtım
+distribution-panel-warning =
+    Release kanalı, updater endpoint ve imzalı release matrisi (verify’da secret yok).
+distribution-depth-idle = Dağıtım derinlik: yükleniyor…
+distribution-depth-line =
+    Dağıtım derinlik: kanal={ $channel } · uyum={ $compatible } · updater={ $updater } · prod={ $prod } · katalog={ $catalog }
 lertiva-integration-panel-summary = Lertiva entegrasyon
 lertiva-integration-panel-warning =
     Zip / Arc / Page scheme, Bearer auth, tenant başlığı ve presign üretim kapısı.

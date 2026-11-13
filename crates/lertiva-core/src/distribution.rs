@@ -1,8 +1,17 @@
 //! E7 — dağıtım kanalı ve updater prod gate (runtime env).
 
+#[path = "distribution_depth.rs"]
+mod distribution_depth;
+
+pub use distribution_depth::{
+    c7_distribution_depth_competitor_gate, distribution_channel_stub,
+    distribution_depth_host_status, D100_DISTRIBUTION_SURFACES, D100_RELEASE_CHANNELS,
+    DistributionChannelStub, DistributionDepthHostStatus,
+};
+
 use serde::Serialize;
 
-const DEFAULT_CHANNEL: &str = "stable";
+pub const DEFAULT_CHANNEL: &str = "stable";
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]

@@ -288,5 +288,8 @@ execSync("node scripts/verify-shell-chrome-p20-s117.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p21-s118.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p21-s119.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p21-s120.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p22-s121.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p22-s122.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p22-s123.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

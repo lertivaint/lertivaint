@@ -97,6 +97,7 @@ for (const cmd of [
   "shell_create_tab_group",
   "shell_ungroup_active_tab",
   "shell_toggle_tab_group_collapsed",
+  "shell_rename_tab_group",
   "shell_download_active_tab",
   "shell_remove_download",
   "shell_omnibox_suggestions",
@@ -136,5 +137,7 @@ if (!readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8").includes("S9 B2.1"
   console.error("verify-b2-shell-e2e: missing S9 Playwright tour");
   process.exit(1);
 }
+
+execSync("node scripts/verify-shell-product-s10.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

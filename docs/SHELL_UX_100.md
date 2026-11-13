@@ -11,6 +11,7 @@
 ```bash
 cargo test -p lertiva-shell b2_
 node scripts/verify-b2-shell-e2e.mjs
+node scripts/verify-shell-product-s10.mjs
 ```
 
 ## Sekme kalıcılığı

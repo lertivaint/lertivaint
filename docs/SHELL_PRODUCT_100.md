@@ -15,12 +15,29 @@
 | **S7** | Omnibox geçmiş / öneri | ~95% | ✓ |
 | **S8** | Sekme ergonomisi (pin, drag) | ~98% | ✓ |
 | **S9** | Playwright klavye turu (B2.1) | ~100% | ✓ |
-| S10 | Stub temizlik + D100 belge güncelleme | kilit | |
+| **S10** | Stub temizlik + D100 belge güncelleme | kilit | ✓ |
 
 ## Yasak (S1 sonrası)
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+Kabuk ürün fazları **S0–S10** tamamlandı; D100 ayrımı: [SHELL_PRODUCT_D100.md](SHELL_PRODUCT_D100.md).
+
+## S10 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `docs/SHELL_PRODUCT_D100.md` — ürün vs D100 stub ayrımı | `verify-shell-product-s10.mjs` |
+| 2 | Yasak chrome stub adları `lertiva-shell` içinde yok | aynı script |
+| 3 | S1–S10 tablosu tamam | `SHELL_PRODUCT_100.md` |
+| 4 | `s10_product_d100_doc_and_no_chrome_stubs` | `cargo test -p lertiva-shell s10_` |
+| 5 | B2 kapısı S10’u çağırır | `verify-b2-shell-e2e.mjs` sonu |
+
+```bash
+node scripts/verify-shell-product-s10.mjs
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S9 kabul kriterleri
 

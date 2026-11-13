@@ -1539,6 +1539,28 @@ mod tests {
     }
 
     #[test]
+    fn s10_product_d100_doc_and_no_chrome_stubs() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let d100_path = root.join("docs/SHELL_PRODUCT_D100.md");
+        assert!(d100_path.is_file());
+        assert!(root.join("scripts/verify-shell-product-s10.mjs").is_file());
+        let d100 = fs::read_to_string(&d100_path).expect("d100 doc");
+        assert!(d100.contains("osr_cef_accelerated_stub"));
+        assert!(d100.contains("Yasak tanımlayıcılar"));
+        assert!(d100.contains("verify-shell-product-s10.mjs"));
+        let product = fs::read_to_string(root.join("docs/SHELL_PRODUCT_100.md")).expect("product doc");
+        assert!(product.contains("**S10**"));
+        let lib_path = root.join("crates/lertiva-shell/src/lib.rs");
+        let lib_full = fs::read_to_string(&lib_path).expect("lib.rs");
+        let prod_end = lib_full.find("#[cfg(test)]").unwrap_or(lib_full.len());
+        let lib_prod = &lib_full[..prod_end];
+        assert!(
+            !lib_prod.contains("fn bookmark_bar_stub"),
+            "chrome bookmark stub fn in production lib.rs"
+        );
+    }
+
+    #[test]
     fn s9_b21_playwright_keyboard_tour_assets() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("e2e/shell-keyboard-tour.spec.mjs").is_file());

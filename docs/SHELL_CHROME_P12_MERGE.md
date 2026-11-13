@@ -7,10 +7,10 @@ Plan: [SHELL_CHROME_P12.md](SHELL_CHROME_P12.md) · P11 merge: [SHELL_CHROME_P11
 ```text
 #672 S91 toggle aria-expanded + aria-controls (persist v39)
 #673 S92 tur: site izinleri + ayarlar aria-expanded
-#674 S93 P12 merge kapısı (bu belge)
+#674 S93 P12 merge kapısı (bu belge) · main merge #675
 ```
 
-**Merge PR:** `cursor/shell-chrome-p12-merge-7ba5` → `main` (P12 yığını tamamlandıktan sonra).
+**Merge PR:** `cursor/shell-chrome-p12-merge-7ba5` → `main` (**#675**).
 
 **Tepede ürün diff:** `cursor/shell-chrome-p12-s92-7ba5` (persist v39).
 
@@ -29,6 +29,6 @@ node scripts/verify-shell-chrome-p12-merge.mjs
 ## `main` merge sırası (özet)
 
 1. Chrome P11 merge (#670–#671)
-2. Chrome P12 `#672`–`#674` (bu PR yığını)
+2. Chrome P12 `#672`–`#674` (bu PR yığını) · main **#675**
 
 Sonrası: kabuk P13 / motor derinliği ayrı plan; kabuk P12 (S91–S92) tamamlanmış kabul edilir.

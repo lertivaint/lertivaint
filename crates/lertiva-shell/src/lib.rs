@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s58_chrome_p7_keyboard_tour_history_forward() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S58"));
+        assert!(spec.contains("shell_go_forward"));
+        assert!(spec.contains("history_navigation_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s57_chrome_p7_keyboard_tour_zoom() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

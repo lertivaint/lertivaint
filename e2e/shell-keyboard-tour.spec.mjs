@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S57 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S58 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -30,7 +30,7 @@ const MOCK_SHELL = {
   ],
   active_tab_id: 1,
   can_go_back: true,
-  can_go_forward: false,
+  can_go_forward: true,
   active_location: "https://example.com/",
   bookmarks: [],
   find: {
@@ -169,6 +169,11 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_go_back");
+
+  await page.keyboard.press("Control+ArrowRight");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_go_forward");
 
   await page.keyboard.press("Control+=");
   await expect
@@ -335,6 +340,36 @@ test.describe("P7 S57 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "shell_zoom_adjust").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S58 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistoryNav = structuredClone(MOCK_SHELL);
+    shellDisabledHistoryNav.settings.history_navigation_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistoryNav);
+  });
+
+  test("P7 S58 history_navigation_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+ArrowRight");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_forward").length,
         ),
       )
       .toBe(0);

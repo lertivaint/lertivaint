@@ -643,6 +643,8 @@ pub fn find_in_page_in_memory(
     Err(BridgeError::NoReply)
 }
 
+/// In-memory renderer paint tick (`ud14_paint_tick_in_memory_roundtrip` + wave-3 verify).
+#[cfg_attr(not(test), expect(dead_code))]
 pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError> {
     let msg = IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,

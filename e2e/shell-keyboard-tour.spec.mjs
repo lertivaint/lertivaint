@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S58 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S59 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -197,7 +197,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Alt+Home");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("shell_navigate_home");
+    .toContain("shell_navigate_home"); // P7 S59 home shortcut tour
 
   await page.keyboard.press("Control+j");
   await expect
@@ -370,6 +370,36 @@ test.describe("P7 S58 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_forward").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S59 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHome = structuredClone(MOCK_SHELL);
+    shellDisabledHome.settings.home_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHome);
+  });
+
+  test("P7 S59 home_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Alt+Home");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_navigate_home").length,
         ),
       )
       .toBe(0);

@@ -120,6 +120,7 @@ execSync("cargo test -p lertiva-shell s5_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s6_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s7_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s8_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s9_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {
@@ -127,6 +128,13 @@ for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLev
     console.error(`verify-b2-shell-e2e: S3 IPC missing ${needle}`);
     process.exit(1);
   }
+}
+
+execSync("node scripts/run-shell-keyboard-tour.mjs", { stdio: "inherit" });
+
+if (!readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8").includes("S9 B2.1")) {
+  console.error("verify-b2-shell-e2e: missing S9 Playwright tour");
+  process.exit(1);
 }
 
 console.log("verify-b2-shell-e2e: ok");

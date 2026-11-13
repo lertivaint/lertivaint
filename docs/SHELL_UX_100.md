@@ -32,4 +32,4 @@ node scripts/verify-b2-shell-e2e.mjs
 
 - [x] `skip-link`, `role="tablist"`, `:focus-visible` — `verify-e2-shell`
 - [x] axe smoke — `run-axe-smoke.mjs`
-- [ ] Tam klavye-only tur — B2.1 (manuel veya Playwright)
+- [x] Tam klavye-only tur — B2.1 (`e2e/shell-keyboard-tour.spec.mjs`)

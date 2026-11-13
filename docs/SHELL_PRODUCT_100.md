@@ -14,13 +14,28 @@
 | **S6** | İndirmeler | ~92% | ✓ |
 | **S7** | Omnibox geçmiş / öneri | ~95% | ✓ |
 | **S8** | Sekme ergonomisi (pin, drag) | ~98% | ✓ |
-| S9 | Playwright klavye turu (B2.1) | ~100% | |
+| **S9** | Playwright klavye turu (B2.1) | ~100% | ✓ |
 | S10 | Stub temizlik + D100 belge güncelleme | kilit | |
 
 ## Yasak (S1 sonrası)
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S9 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Playwright spec `S9 B2.1 keyboard-only chrome tour` | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Statik UI sunucusu + Tauri mock (`__keyboardTourInvokeLog`) | `serve-explorer-ui.mjs` |
+| 3 | Kapı: Ctrl+L, Ctrl+F, Ctrl+R, geri/ileri, skip link, nav düğmesi | aynı spec |
+| 4 | `run-shell-keyboard-tour.mjs` verify-b2 içinde | `verify-b2-shell-e2e.mjs` |
+| 5 | `s9_b21_playwright_keyboard_tour_assets` | `cargo test -p lertiva-shell s9_` |
+
+```bash
+node scripts/run-shell-keyboard-tour.mjs
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S8 kabul kriterleri
 

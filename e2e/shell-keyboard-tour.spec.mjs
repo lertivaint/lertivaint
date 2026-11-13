@@ -1,0 +1,151 @@
+/**
+ * S9 / B2.1 — klavye-only chrome turu (Playwright, Tauri mock).
+ */
+import { test, expect } from "@playwright/test";
+
+const MOCK_SHELL = {
+  tabs: [
+    {
+      id: 1,
+      title: "Example",
+      location: "https://example.com/",
+      is_active: true,
+      pinned: false,
+      group_id: null,
+      group_label: null,
+      group_color: null,
+      group_collapsed: null,
+    },
+    {
+      id: 2,
+      title: "Second",
+      location: "https://example.org/",
+      is_active: false,
+      pinned: false,
+      group_id: null,
+      group_label: null,
+      group_color: null,
+      group_collapsed: null,
+    },
+  ],
+  active_tab_id: 1,
+  can_go_back: true,
+  can_go_forward: false,
+  active_location: "https://example.com/",
+  bookmarks: [],
+  find: {
+    bar_open: false,
+    match_count: 0,
+    active_match: 0,
+    query: "",
+    renderer_sourced: false,
+  },
+  zoom_factor: 1,
+  tab_groups: { groups: [] },
+  downloads: { item_count: 0, items: [] },
+};
+
+function navigateView() {
+  return {
+    location: "https://example.com/",
+    document_title: "Example",
+    tab_kind: "web",
+    lertiva_product: null,
+    use_iframe: true,
+    preview_json: null,
+    render: null,
+    shell: MOCK_SHELL,
+  };
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((shell) => {
+    window.__keyboardTourInvokeLog = [];
+    window.__TAURI__ = {
+      core: {
+        invoke: async (cmd, args = {}) => {
+          window.__keyboardTourInvokeLog.push(cmd);
+          switch (cmd) {
+            case "shell_snapshot":
+            case "shell_find_close":
+            case "shell_remove_bookmark":
+            case "shell_rename_bookmark":
+            case "shell_create_tab_group":
+            case "shell_ungroup_active_tab":
+            case "shell_toggle_pin_tab":
+            case "shell_reorder_tab":
+            case "shell_remove_download":
+              return shell;
+            case "shell_find_in_page":
+              return {
+                find: {
+                  bar_open: true,
+                  match_count: 1,
+                  active_match: 1,
+                  query: args.query || "",
+                  renderer_sourced: false,
+                },
+                shell,
+              };
+            case "shell_omnibox_suggestions":
+              return { query: args.query || "", items: [] };
+            case "refresh_tab":
+            case "shell_go_back":
+            case "shell_go_forward":
+            case "shell_zoom_adjust":
+            case "shell_zoom_reset":
+            case "navigate":
+            case "new_tab":
+            case "activate_tab":
+            case "close_tab":
+              return navigateView();
+            case "shell_download_active_tab":
+              return shell;
+            default:
+              if (
+                cmd.includes("gate") ||
+                cmd.startsWith("macos_") ||
+                cmd.startsWith("osr_") ||
+                cmd.startsWith("stage_osr") ||
+                cmd.startsWith("read_osr")
+              ) {
+                return {};
+              }
+              return shell;
+          }
+        },
+      },
+    };
+  }, MOCK_SHELL);
+});
+
+test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#omnibox")).toBeVisible();
+  await expect(page.locator("#tabs .tab.active")).toBeVisible();
+
+  await page.keyboard.press("Control+l");
+  await expect(page.locator("#omnibox")).toBeFocused();
+
+  await page.keyboard.press("Control+f");
+  await expect(page.locator("#find-bar")).toBeVisible();
+
+  await page.keyboard.press("Control+r");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("refresh_tab");
+
+  await page.keyboard.press("Control+ArrowLeft");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_go_back");
+
+  await page.locator(".skip-link").focus();
+  await expect(page.locator(".skip-link")).toBeFocused();
+
+  await page.locator("#nav-back").focus();
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length))
+    .toBeGreaterThanOrEqual(2);
+});

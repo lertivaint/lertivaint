@@ -1539,6 +1539,17 @@ mod tests {
     }
 
     #[test]
+    fn s9_b21_playwright_keyboard_tour_assets() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("e2e/shell-keyboard-tour.spec.mjs").is_file());
+        assert!(root.join("scripts/run-shell-keyboard-tour.mjs").is_file());
+        assert!(root.join("playwright.config.mjs").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("keyboardTourInvokeLog"));
+        assert!(spec.contains("S9 B2.1"));
+    }
+
+    #[test]
     fn s8_pin_and_reorder_persist() {
         let mut shell = ShellState::new();
         let second = shell.new_tab("https://example.org/").unwrap();

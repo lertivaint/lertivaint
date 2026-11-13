@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s56_chrome_p7_keyboard_tour_site_permissions() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P7.md").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S56"));
+        assert!(spec.contains("Control+Shift+e"));
+        assert!(spec.contains("shell_site_permissions_panel"));
+        assert!(spec.contains("site_permissions_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s55_chrome_p6_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P6_MERGE.md").is_file());

@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -50,6 +50,7 @@ const MOCK_SHELL = {
     remember_site_zoom: true,
     downloads_shelf_keyboard_shortcut: true,
     history_keyboard_shortcut: true,
+    site_permissions_keyboard_shortcut: true,
     active_download_keyboard_shortcut: true,
     find_in_page_keyboard_shortcut: true,
     omnibox_keyboard_shortcut: true,
@@ -87,6 +88,11 @@ test.beforeEach(async ({ page }) => {
               return shell;
             case "shell_browsing_history":
               return { entries: [] };
+            case "shell_site_permissions_panel":
+              return {
+                active_origin: "https://example.com/",
+                rows: [],
+              };
             case "shell_download_active_tab":
               return shell;
             case "shell_find_close":
@@ -177,6 +183,12 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Control+h");
   await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/);
 
+  await page.keyboard.press("Control+Shift+e");
+  await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_site_permissions_panel");
+
   await page.keyboard.press("Control+Shift+j");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
@@ -239,6 +251,41 @@ test.describe("P6 S54 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "close_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S56 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledSitePerms = structuredClone(MOCK_SHELL);
+    shellDisabledSitePerms.settings.site_permissions_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledSitePerms);
+  });
+
+  test("P7 S56 site_permissions_keyboard_shortcut is off", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+Shift+e");
+    await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter(
+            (c) => c === "shell_site_permissions_panel",
+          ).length,
         ),
       )
       .toBe(0);

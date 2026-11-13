@@ -662,6 +662,12 @@ const CHROME_SIDE_PANEL_TOGGLE = {
   "shell-settings-panel": "shell-settings-toggle",
 };
 
+const CHROME_SIDE_PANEL_TITLE = {
+  "history-panel": "history-panel-title",
+  "site-permissions-panel": "site-permissions-panel-title",
+  "shell-settings-panel": "shell-settings-panel-title",
+};
+
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
   if (!toggleId) return;
@@ -692,6 +698,21 @@ export function syncChromeSidePanelAriaHidden(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelLabelledBy(openPanelId) {
+  for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
+    const panel = document.getElementById(panelId);
+    if (!panel) continue;
+    const titleId = CHROME_SIDE_PANEL_TITLE[panelId];
+    const visible = openPanelId != null && panelId === openPanelId;
+    if (visible && titleId) {
+      panel.setAttribute("aria-labelledby", titleId);
+      panel.removeAttribute("aria-label");
+    } else {
+      panel.removeAttribute("aria-labelledby");
+    }
+  }
+}
+
 export function syncChromeSidePanelDialogRole(openPanelId) {
   for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
     const panel = document.getElementById(panelId);
@@ -711,6 +732,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelAriaHidden(openPanelId);
   syncChromeSidePanelDialogRole(openPanelId);
+  syncChromeSidePanelLabelledBy(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
 }
 

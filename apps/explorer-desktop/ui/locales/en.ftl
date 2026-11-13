@@ -11,6 +11,25 @@ nav-forward = Forward
 nav-refresh = Reload
 bookmark-add = Add bookmark
 bookmark-bar-label = Bookmarks
+bookmark-remove-label = Remove bookmark { $title }
+bookmark-rename-prompt = Bookmark title
+find-input-label = Find in page
+find-input-placeholder = Find in page
+find-status =
+    { $count ->
+        [0] No matches
+       *[other] { $active } of { $count }
+    }
+find-previous = Previous match
+find-next = Next match
+find-close = Close find bar
+zoom-percent = { $percent }%
+tab-group-add = Group tabs
+tab-group-prompt = Tab group name
+tab-group-ungroup = Remove from group
+tab-pin-active = Pin tab
+download-active = Download page
+download-shelf-label = Downloads
 nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
 nav-error-renderer =

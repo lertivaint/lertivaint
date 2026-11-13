@@ -9,6 +9,10 @@ if (!existsSync("docs/SHELL_UX_100.md")) {
   console.error("verify-b2-shell-e2e: missing docs/SHELL_UX_100.md");
   process.exit(1);
 }
+if (!existsSync("docs/SHELL_PRODUCT_100.md")) {
+  console.error("verify-b2-shell-e2e: missing docs/SHELL_PRODUCT_100.md (S0)");
+  process.exit(1);
+}
 
 const ux = readFileSync("docs/SHELL_UX_100.md", "utf8");
 if (!ux.includes("LERTIVAINT_SHELL_PERSIST=off")) {
@@ -24,5 +28,116 @@ if (!lib.includes("B2: varsayılan açık")) {
   console.error("verify-b2-shell-e2e: default-on persistence required");
   process.exit(1);
 }
+for (const needle of [
+  "bookmark_bar_status",
+  "remove_bookmark",
+  "rename_bookmark",
+  "s1_bookmark",
+  "session_restore_snapshot",
+  "ShellPersistFile",
+  "PERSIST_VERSION: u32 = 6",
+  "s2_session",
+  "find_in_page_status",
+  "apply_active_find_from_renderer",
+  "s3_find",
+  "adjust_active_zoom",
+  "s4_shell",
+  "s4_renderer",
+  "create_tab_group",
+  "tab_groups_status",
+  "s5_tab_group",
+  "download_shelf_status",
+  "queue_download",
+  "s6_download",
+  "omnibox_suggestions",
+  "s7_omnibox",
+  "toggle_pin_tab",
+  "reorder_tab",
+  "s8_",
+]) {
+  if (!lib.includes(needle)) {
+    console.error(`verify-b2-shell-e2e: shell product missing ${needle}`);
+    process.exit(1);
+  }
+}
+if (lib.includes("find_in_page_stub")) {
+  console.error("verify-b2-shell-e2e: find_in_page_stub forbidden (S3)");
+  process.exit(1);
+}
+if (lib.includes("bookmark_bar_stub_status")) {
+  console.error("verify-b2-shell-e2e: stub bookmark bar forbidden (S1)");
+  process.exit(1);
+}
+if (lib.includes("active_tab_group_stub") || lib.includes("tab_group_stub")) {
+  console.error("verify-b2-shell-e2e: tab group stub forbidden (S5)");
+  process.exit(1);
+}
+if (lib.includes("download_shelf_stub") || lib.includes("push_download_stub")) {
+  console.error("verify-b2-shell-e2e: download stub forbidden (S6)");
+  process.exit(1);
+}
+if (lib.includes("omnibox_suggest_stub") || lib.includes("omnibox_history_stub")) {
+  console.error("verify-b2-shell-e2e: omnibox stub forbidden (S7)");
+  process.exit(1);
+}
+if (lib.includes("tab_pin_stub") || lib.includes("tab_drag_stub")) {
+  console.error("verify-b2-shell-e2e: tab pin/drag stub forbidden (S8)");
+  process.exit(1);
+}
+const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+for (const cmd of [
+  "shell_remove_bookmark",
+  "shell_rename_bookmark",
+  "shell_session_restore_snapshot",
+  "shell_find_in_page",
+  "shell_find_close",
+  "shell_set_zoom",
+  "shell_zoom_adjust",
+  "shell_zoom_reset",
+  "shell_create_tab_group",
+  "shell_ungroup_active_tab",
+  "shell_toggle_tab_group_collapsed",
+  "shell_rename_tab_group",
+  "shell_download_active_tab",
+  "shell_remove_download",
+  "shell_omnibox_suggestions",
+  "shell_toggle_pin_tab",
+  "shell_reorder_tab",
+]) {
+  if (!tauri.includes(cmd)) {
+    console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
+    process.exit(1);
+  }
+}
+execSync("cargo test -p lertiva-shell s1_bookmark --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s2_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-bridge s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-renderer s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-renderer s4_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-bridge s4_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s4_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s5_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s6_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s7_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s8_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s9_ --quiet", { stdio: "inherit" });
+
+const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
+for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {
+  if (!ipc.includes(needle)) {
+    console.error(`verify-b2-shell-e2e: S3 IPC missing ${needle}`);
+    process.exit(1);
+  }
+}
+
+execSync("node scripts/run-shell-keyboard-tour.mjs", { stdio: "inherit" });
+
+if (!readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8").includes("S9 B2.1")) {
+  console.error("verify-b2-shell-e2e: missing S9 Playwright tour");
+  process.exit(1);
+}
+
+execSync("node scripts/verify-shell-product-s10.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

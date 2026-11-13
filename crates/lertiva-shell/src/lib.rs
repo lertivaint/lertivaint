@@ -1,8 +1,25 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod downloads;
+mod find;
+mod omnibox_history;
+mod tab_groups;
+mod tab_strip;
+
+use downloads::sanitize_download_filename;
+use find::{advance_find, apply_renderer_result, TabFindInPage};
+use tab_groups::{color_for_group_id, sanitize_group_label};
 use lertiva_bridge::{
-    parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl, NavigationResult,
+    parse_lertiva_url, FindInPageResult, IntegrationHub, LertivaResponse, LertivaUrl,
+    NavigationResult,
 };
+
+pub use find::FindInPageStatus;
+pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
+pub use omnibox_history::{
+    OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
+};
+pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 use serde::{Deserialize, Serialize};
@@ -18,7 +35,7 @@ pub enum TabKind {
     },
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Default)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TabRenderMeta {
     /// UD2.5 — renderer’dan gelen belge başlığı (sekme etiketi).
     pub document_title: String,
@@ -37,6 +54,31 @@ pub struct TabRenderMeta {
     pub osr_dma_buf_hint: Option<String>,
     pub osr_cef_accelerated_stub: bool,
     pub osr_accelerated_fd: Option<i32>,
+    pub zoom_factor: f32,
+}
+
+impl Default for TabRenderMeta {
+    fn default() -> Self {
+        Self {
+            document_title: String::new(),
+            paint_backend: String::new(),
+            cef_api_hash: None,
+            renderer_id: 0,
+            frame_width: 0,
+            frame_height: 0,
+            osr_pixel_format: String::new(),
+            osr_byte_len: 0,
+            osr_checksum_hex: String::new(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+        }
+    }
 }
 
 impl TabRenderMeta {
@@ -58,11 +100,12 @@ impl TabRenderMeta {
             osr_dma_buf_hint: n.osr_dma_buf_hint.clone(),
             osr_cef_accelerated_stub: n.osr_cef_accelerated_stub,
             osr_accelerated_fd: n.osr_accelerated_fd,
+            zoom_factor: n.zoom_factor,
         }
     }
 }
 
-/// C2 — Chrome-like per-tab back/forward stack (in-memory; not persisted in v1).
+/// C2 — Chrome-like per-tab back/forward stack (S2 persist v2).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TabNavHistory {
     pub entries: Vec<Url>,
@@ -95,15 +138,37 @@ impl TabNavHistory {
     fn can_go_forward(&self) -> bool {
         self.index + 1 < self.entries.len()
     }
+
+    fn persist_urls(&self) -> Vec<String> {
+        self.entries.iter().map(|u| u.to_string()).collect()
+    }
+
+    fn restore_from_persist(urls: &[String], index: usize, fallback: &Url) -> Self {
+        let mut entries = Vec::new();
+        for s in urls {
+            if let Ok(u) = parse_url(s) {
+                entries.push(u);
+            }
+        }
+        if entries.is_empty() {
+            return Self::reset_with(fallback.clone());
+        }
+        let index = index.min(entries.len().saturating_sub(1));
+        Self { entries, index }
+    }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
     pub(crate) nav_history: TabNavHistory,
+    pub zoom_factor: f32,
+    pub find_in_page: TabFindInPage,
+    pub group_id: Option<u32>,
+    pub pinned: bool,
 }
 
 impl Tab {
@@ -121,13 +186,42 @@ pub struct BookmarkEntry {
     pub title: String,
 }
 
+/// S1 — yer imi çubuğu (yalnızca kalıcı `bookmarks`; stub yok).
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct BookmarkBarStatus {
+    pub bar_visible: bool,
+    pub item_count: usize,
+    pub items: Vec<BookmarkEntry>,
+}
+
+/// S2 — oturum özet (startup / IPC).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SessionRestoreSnapshot {
+    pub active_tab_id: u32,
+    pub tab_count: usize,
+    pub locations: Vec<String>,
+    pub persist_version: u32,
+    pub nav_history_entries: usize,
+    pub tab_group_count: usize,
+    pub download_count: usize,
+    pub omnibox_history_count: usize,
+    pub pinned_tab_count: usize,
+}
+
 #[derive(Debug)]
 pub struct ShellState {
     pub tabs: Vec<Tab>,
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
     pub bookmarks: Vec<BookmarkEntry>,
+    pub tab_groups: Vec<TabGroup>,
+    pub downloads: Vec<DownloadItem>,
+    omnibox_history: Vec<OmniboxHistoryEntry>,
     next_id: u32,
+    next_group_id: u32,
+    next_download_id: u32,
 }
 
 impl Default for ShellState {
@@ -140,13 +234,22 @@ impl Default for ShellState {
             title: "Example".into(),
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
+            find_in_page: TabFindInPage::default(),
+            group_id: None,
+            pinned: false,
         };
         Self {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
             bookmarks: Vec::new(),
+            tab_groups: Vec::new(),
+            downloads: Vec::new(),
+            omnibox_history: Vec::new(),
             next_id: 2,
+            next_group_id: 1,
+            next_download_id: 1,
         }
     }
 }
@@ -201,11 +304,45 @@ impl ShellState {
         Ok(self.active_tab_id)
     }
 
+    pub fn bookmark_bar_status(&self) -> BookmarkBarStatus {
+        BookmarkBarStatus {
+            bar_visible: true,
+            item_count: self.bookmarks.len(),
+            items: self.bookmarks.clone(),
+        }
+    }
+
+    pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
+        if index >= self.bookmarks.len() {
+            return Err(ShellError::BookmarkNotFound);
+        }
+        self.bookmarks.remove(index);
+        Ok(())
+    }
+
+    pub fn rename_bookmark(
+        &mut self,
+        index: usize,
+        title: &str,
+    ) -> Result<BookmarkEntry, ShellError> {
+        let trimmed = title.trim();
+        if trimmed.is_empty() {
+            return Err(ShellError::InvalidBookmarkTitle);
+        }
+        let entry = self
+            .bookmarks
+            .get_mut(index)
+            .ok_or(ShellError::BookmarkNotFound)?;
+        entry.title = trimmed.to_string();
+        Ok(entry.clone())
+    }
+
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
         if self.tabs.len() >= MAX_TABS_DEFAULT {
             return Err(ShellError::TabLimitReached);
         }
         let url = normalize_navigation_url(raw_url)?;
+        let group_id = self.active_tab().and_then(|t| t.group_id);
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
@@ -216,6 +353,10 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
+            find_in_page: TabFindInPage::default(),
+            group_id,
+            pinned: false,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -228,18 +369,23 @@ impl ShellState {
         }
         let url = normalize_navigation_url(trimmed)?;
         policy_check_top_level(&url)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = url.host.clone();
-        if !matches!(&tab.kind, TabKind::Web(_)) {
-            tab.nav_history = TabNavHistory::reset_with(url.clone());
-        }
-        tab.nav_history.commit(url.clone());
-        tab.kind = TabKind::Web(url);
-        tab.render_meta = None;
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = url.host.clone();
+            if !matches!(&tab.kind, TabKind::Web(_)) {
+                tab.nav_history = TabNavHistory::reset_with(url.clone());
+            }
+            tab.nav_history.commit(url.clone());
+            tab.kind = TabKind::Web(url);
+            tab.render_meta = None;
+            (tab.display_location(), tab.title.clone())
+        };
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 
@@ -281,6 +427,125 @@ impl ShellState {
         Ok(())
     }
 
+    pub fn set_active_zoom(&mut self, factor: f32) -> Result<f32, ShellError> {
+        let clamped = factor.clamp(0.5, 3.0);
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.zoom_factor = clamped;
+        Ok(clamped)
+    }
+
+    pub fn adjust_active_zoom(&mut self, delta: f32) -> Result<f32, ShellError> {
+        let next = self.active_zoom_factor() + delta;
+        self.set_active_zoom(next)
+    }
+
+    pub fn reset_active_zoom(&mut self) -> Result<f32, ShellError> {
+        self.set_active_zoom(1.0)
+    }
+
+    pub fn active_zoom_factor(&self) -> f32 {
+        self.active_tab().map(|t| t.zoom_factor).unwrap_or(1.0)
+    }
+
+    pub fn find_in_page_status(&self) -> FindInPageStatus {
+        self.active_tab()
+            .map(|t| (&t.find_in_page).into())
+            .unwrap_or_default()
+    }
+
+    pub fn close_find_in_page(&mut self) {
+        if let Some(tab) = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+        {
+            tab.find_in_page.bar_open = false;
+        }
+    }
+
+    pub fn apply_active_find_from_renderer(
+        &mut self,
+        result: &FindInPageResult,
+    ) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        apply_renderer_result(
+            &mut tab.find_in_page,
+            result.query.clone(),
+            result.match_count,
+            result.active_match,
+        );
+        Ok(())
+    }
+
+    /// S3 — fallback when renderer IPC yok (ör. `lertiva://` sekmeleri).
+    pub fn find_in_page_active_local(
+        &mut self,
+        query: &str,
+        forward: bool,
+        match_case: bool,
+    ) -> Result<FindInPageStatus, ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        let haystack = match &tab.kind {
+            TabKind::Lertiva { preview_json, .. } => {
+                format!("{} {}\n{}", tab.title, tab.display_location(), preview_json)
+            }
+            TabKind::Web(url) => format!("{} {}", tab.title, url),
+        };
+        Ok(advance_find(
+            &mut tab.find_in_page,
+            &haystack,
+            query,
+            forward,
+            match_case,
+            false,
+        ))
+    }
+
+    pub fn session_restore_snapshot(&self) -> SessionRestoreSnapshot {
+        let nav_history_entries = self.tabs.iter().map(|t| t.nav_history.entries.len()).sum();
+        SessionRestoreSnapshot {
+            active_tab_id: self.active_tab_id,
+            tab_count: self.tabs.len(),
+            locations: self.tabs.iter().map(|t| t.display_location()).collect(),
+            persist_version: PERSIST_VERSION,
+            nav_history_entries,
+            tab_group_count: self.tab_groups.len(),
+            download_count: self.downloads.len(),
+            omnibox_history_count: self.omnibox_history.len(),
+            pinned_tab_count: self.tabs.iter().filter(|t| t.pinned).count(),
+        }
+    }
+
+    pub fn omnibox_suggestions(&self, query: &str, limit: usize) -> OmniboxSuggestions {
+        let bookmarks: Vec<(String, String)> = self
+            .bookmarks
+            .iter()
+            .map(|b| (b.url.clone(), b.title.clone()))
+            .collect();
+        omnibox_history::build_suggestions(&self.omnibox_history, &bookmarks, query, limit)
+    }
+
+    fn record_omnibox_visit(&mut self, url: &str, title: &str) {
+        omnibox_history::record_visit(&mut self.omnibox_history, url, title);
+    }
+
+    fn touch_omnibox_title(&mut self, url: &str, title: &str) {
+        omnibox_history::update_title_for_url(&mut self.omnibox_history, url, title);
+    }
+
     pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
         let tab = self
             .tabs
@@ -300,15 +565,19 @@ impl ShellState {
         tab_id: u32,
         title: &str,
     ) -> Result<(), ShellError> {
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == tab_id)
-            .ok_or(ShellError::TabNotFound)?;
-        tab.title = title.to_string();
-        if let Some(meta) = &mut tab.render_meta {
-            meta.document_title = title.to_string();
-        }
+        let loc = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.title = title.to_string();
+            if let Some(meta) = &mut tab.render_meta {
+                meta.document_title = title.to_string();
+            }
+            tab.display_location()
+        };
+        self.touch_omnibox_title(&loc, title);
         Ok(())
     }
 
@@ -331,13 +600,264 @@ impl ShellState {
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
         self.tabs
             .iter()
-            .map(|t| TabSummary {
-                id: t.id,
-                title: t.title.clone(),
-                location: t.display_location(),
-                is_active: t.id == self.active_tab_id,
-            })
+            .filter(|t| self.tab_visible_in_strip(t))
+            .map(|t| self.tab_summary(t))
             .collect()
+    }
+
+    pub fn tab_groups_status(&self) -> TabGroupsStatus {
+        let groups = self
+            .tab_groups
+            .iter()
+            .map(|g| TabGroupView {
+                id: g.id,
+                label: g.label.clone(),
+                color: g.color.clone(),
+                collapsed: g.collapsed,
+                tab_ids: self
+                    .tabs
+                    .iter()
+                    .filter(|t| t.group_id == Some(g.id))
+                    .map(|t| t.id)
+                    .collect(),
+            })
+            .collect();
+        TabGroupsStatus { groups }
+    }
+
+    /// S5 — aktif sekmeyi yeni gruba ata (yoksa oluştur).
+    pub fn create_tab_group(&mut self, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let id = self.next_group_id;
+        self.next_group_id += 1;
+        let group = TabGroup {
+            id,
+            label,
+            color: color_for_group_id(id),
+            collapsed: false,
+        };
+        self.tab_groups.push(group.clone());
+        let active = self.active_tab_id;
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == active) {
+            tab.group_id = Some(id);
+        }
+        Ok(group)
+    }
+
+    pub fn assign_tab_to_group(&mut self, tab_id: u32, group_id: u32) -> Result<(), ShellError> {
+        if !self.tab_groups.iter().any(|g| g.id == group_id) {
+            return Err(ShellError::TabGroupNotFound);
+        }
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = Some(group_id);
+        Ok(())
+    }
+
+    pub fn ungroup_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = None;
+        self.prune_empty_tab_groups();
+        Ok(())
+    }
+
+    pub fn ungroup_active_tab(&mut self) -> Result<(), ShellError> {
+        let id = self.active_tab_id;
+        self.ungroup_tab(id)
+    }
+
+    pub fn rename_tab_group(&mut self, group_id: u32, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.label = label;
+        Ok(group.clone())
+    }
+
+    pub fn toggle_pin_tab(&mut self, tab_id: u32) -> Result<bool, ShellError> {
+        let pinned = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.pinned = !tab.pinned;
+            tab.pinned
+        };
+        tab_strip::partition_pinned_first(&mut self.tabs);
+        Ok(pinned)
+    }
+
+    pub fn reorder_tab(&mut self, tab_id: u32, before_tab_id: Option<u32>) -> Result<(), ShellError> {
+        tab_strip::reorder_tab(&mut self.tabs, tab_id, before_tab_id)
+            .map_err(Into::into)
+    }
+
+    pub fn toggle_tab_group_collapsed(&mut self, group_id: u32) -> Result<bool, ShellError> {
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.collapsed = !group.collapsed;
+        Ok(group.collapsed)
+    }
+
+    fn tab_summary(&self, tab: &Tab) -> TabSummary {
+        let (group_id, group_label, group_color, group_collapsed) =
+            if let Some(gid) = tab.group_id {
+                if let Some(g) = self.tab_groups.iter().find(|g| g.id == gid) {
+                    (
+                        Some(gid),
+                        Some(g.label.clone()),
+                        Some(g.color.clone()),
+                        Some(g.collapsed),
+                    )
+                } else {
+                    (None, None, None, None)
+                }
+            } else {
+                (None, None, None, None)
+            };
+        TabSummary {
+            id: tab.id,
+            title: tab.title.clone(),
+            location: tab.display_location(),
+            is_active: tab.id == self.active_tab_id,
+            group_id,
+            group_label,
+            group_color,
+            group_collapsed,
+            pinned: tab.pinned,
+        }
+    }
+
+    fn tab_visible_in_strip(&self, tab: &Tab) -> bool {
+        let Some(gid) = tab.group_id else {
+            return true;
+        };
+        let Some(group) = self.tab_groups.iter().find(|g| g.id == gid) else {
+            return true;
+        };
+        if !group.collapsed {
+            return true;
+        }
+        self.collapsed_group_representative(gid) == Some(tab.id)
+    }
+
+    fn collapsed_group_representative(&self, group_id: u32) -> Option<u32> {
+        if self
+            .tabs
+            .iter()
+            .any(|t| t.id == self.active_tab_id && t.group_id == Some(group_id))
+        {
+            return Some(self.active_tab_id);
+        }
+        self.first_tab_id_in_group(group_id)
+    }
+
+    fn first_tab_id_in_group(&self, group_id: u32) -> Option<u32> {
+        self.tabs
+            .iter()
+            .find(|t| t.group_id == Some(group_id))
+            .map(|t| t.id)
+    }
+
+    fn prune_empty_tab_groups(&mut self) {
+        self.tab_groups
+            .retain(|g| self.tabs.iter().any(|t| t.group_id == Some(g.id)));
+    }
+
+    pub fn download_shelf_status(&self) -> DownloadShelfStatus {
+        DownloadShelfStatus {
+            item_count: self.downloads.len(),
+            items: self.downloads.clone(),
+        }
+    }
+
+    /// S6 — aktif sekmeden kuyruğa ekle (CEF `OnBeforeDownload` sonraki).
+    pub fn queue_download_active_tab(&mut self, filename: Option<&str>) -> Result<DownloadItem, ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
+        let url = tab.display_location();
+        let name = sanitize_download_filename(filename.unwrap_or(""), &url);
+        Ok(self.queue_download(&url, &name, tab.id))
+    }
+
+    pub fn queue_download(&mut self, url: &str, filename: &str, tab_id: u32) -> DownloadItem {
+        let id = self.next_download_id;
+        self.next_download_id += 1;
+        let item = DownloadItem {
+            id,
+            url: url.to_string(),
+            filename: sanitize_download_filename(filename, url),
+            state: DownloadState::Queued,
+            path: None,
+            bytes_written: 0,
+            error: None,
+            tab_id,
+        };
+        self.downloads.push(item.clone());
+        item
+    }
+
+    pub fn mark_download_in_progress(&mut self, id: u32) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::InProgress;
+        item.error = None;
+        Ok(())
+    }
+
+    pub fn mark_download_complete(
+        &mut self,
+        id: u32,
+        path: String,
+        bytes_written: u64,
+    ) -> Result<DownloadItem, ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Complete;
+        item.path = Some(path);
+        item.bytes_written = bytes_written;
+        item.error = None;
+        Ok(item.clone())
+    }
+
+    pub fn mark_download_failed(&mut self, id: u32, message: &str) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Failed;
+        item.error = Some(message.to_string());
+        Ok(())
+    }
+
+    pub fn remove_download(&mut self, id: u32) -> Result<(), ShellError> {
+        let pos = self
+            .downloads
+            .iter()
+            .position(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        self.downloads.remove(pos);
+        Ok(())
     }
 
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
@@ -408,12 +928,16 @@ impl ShellState {
         let Ok(path) = persist_path() else {
             return;
         };
-        let snapshot = ShellPersistV1::from_state(self);
+        let snapshot = ShellPersistFile::from_state(self);
         if let Ok(json) = serde_json::to_string_pretty(&snapshot) {
             if let Some(parent) = path.parent() {
                 let _ = fs::create_dir_all(parent);
             }
-            let _ = fs::write(path, json);
+            let tmp = path.with_extension("json.tmp");
+            if fs::write(&tmp, &json).is_ok() && fs::rename(&tmp, &path).is_err() {
+                let _ = fs::write(&path, json);
+                let _ = fs::remove_file(&tmp);
+            }
         }
     }
 
@@ -427,7 +951,7 @@ impl ShellState {
         let Ok(text) = fs::read_to_string(path) else {
             return Self::with_integrations(hub);
         };
-        match serde_json::from_str::<ShellPersistV1>(&text) {
+        match serde_json::from_str::<ShellPersistFile>(&text) {
             Ok(p) => p.into_state(hub),
             Err(_) => Self::with_integrations(hub),
         }
@@ -439,17 +963,22 @@ impl ShellState {
             .integrations
             .dispatch_str(raw)
             .map_err(ShellError::Integration)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = response.title;
-        tab.kind = TabKind::Lertiva {
-            link,
-            preview_json: response.preview_json,
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = response.title;
+            tab.kind = TabKind::Lertiva {
+                link,
+                preview_json: response.preview_json,
+            };
+            tab.render_meta = None;
+            (tab.display_location(), tab.title.clone())
         };
-        tab.render_meta = None;
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 }
@@ -490,48 +1019,87 @@ pub struct TabSummary {
     pub title: String,
     pub location: String,
     pub is_active: bool,
+    pub group_id: Option<u32>,
+    pub group_label: Option<String>,
+    pub group_color: Option<String>,
+    pub group_collapsed: Option<bool>,
+    pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 1;
+const PERSIST_VERSION: u32 = 6;
+
+fn default_zoom_factor() -> f32 {
+    1.0
+}
 
 #[derive(Debug, Serialize, Deserialize)]
-struct ShellPersistV1 {
+struct ShellPersistFile {
     version: u32,
     active_tab_id: u32,
     next_id: u32,
-    tabs: Vec<PersistedTabV1>,
+    tabs: Vec<PersistedTabV2>,
     #[serde(default)]
     bookmarks: Vec<BookmarkEntry>,
+    #[serde(default)]
+    tab_groups: Vec<TabGroup>,
+    #[serde(default)]
+    next_group_id: u32,
+    #[serde(default)]
+    downloads: Vec<DownloadItem>,
+    #[serde(default)]
+    next_download_id: u32,
+    #[serde(default)]
+    omnibox_history: Vec<OmniboxHistoryEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct PersistedTabV1 {
+struct PersistedTabV2 {
     id: u32,
     title: String,
     web_url: Option<String>,
     lertiva_url: Option<String>,
     lertiva_preview: Option<String>,
+    #[serde(default = "default_zoom_factor")]
+    zoom_factor: f32,
+    #[serde(default)]
+    nav_history_urls: Vec<String>,
+    #[serde(default)]
+    nav_history_index: usize,
+    #[serde(default)]
+    group_id: Option<u32>,
+    #[serde(default)]
+    pinned: bool,
 }
 
-impl ShellPersistV1 {
+impl ShellPersistFile {
     fn from_state(state: &ShellState) -> Self {
         let tabs = state
             .tabs
             .iter()
             .map(|t| match &t.kind {
-                TabKind::Web(u) => PersistedTabV1 {
+                TabKind::Web(u) => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: Some(u.to_string()),
                     lertiva_url: None,
                     lertiva_preview: None,
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: t.nav_history.persist_urls(),
+                    nav_history_index: t.nav_history.index,
+                    group_id: t.group_id,
+                    pinned: t.pinned,
                 },
-                TabKind::Lertiva { link, preview_json } => PersistedTabV1 {
+                TabKind::Lertiva { link, preview_json } => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: None,
                     lertiva_url: Some(link.to_string()),
                     lertiva_preview: Some(preview_json.clone()),
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: Vec::new(),
+                    nav_history_index: 0,
+                    group_id: t.group_id,
+                    pinned: t.pinned,
                 },
             })
             .collect();
@@ -541,11 +1109,22 @@ impl ShellPersistV1 {
             next_id: state.next_id,
             tabs,
             bookmarks: state.bookmarks.clone(),
+            tab_groups: state.tab_groups.clone(),
+            next_group_id: state.next_group_id,
+            downloads: state.downloads.clone(),
+            next_download_id: state.next_download_id,
+            omnibox_history: state.omnibox_history.clone(),
         }
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != PERSIST_VERSION {
+        if self.version != 1
+            && self.version != 2
+            && self.version != 3
+            && self.version != 4
+            && self.version != 5
+            && self.version != PERSIST_VERSION
+        {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -567,8 +1146,23 @@ impl ShellPersistV1 {
                 continue;
             };
             let nav_history = match &kind {
-                TabKind::Web(u) => TabNavHistory::reset_with(u.clone()),
+                TabKind::Web(u) => {
+                    if self.version >= 2 && !p.nav_history_urls.is_empty() {
+                        TabNavHistory::restore_from_persist(
+                            &p.nav_history_urls,
+                            p.nav_history_index,
+                            u,
+                        )
+                    } else {
+                        TabNavHistory::reset_with(u.clone())
+                    }
+                }
                 TabKind::Lertiva { .. } => TabNavHistory::default(),
+            };
+            let zoom_factor = if self.version >= 2 {
+                p.zoom_factor.clamp(0.5, 3.0)
+            } else {
+                1.0
             };
             tabs.push(Tab {
                 id: p.id,
@@ -576,6 +1170,14 @@ impl ShellPersistV1 {
                 title: p.title,
                 render_meta: None,
                 nav_history,
+                zoom_factor,
+                find_in_page: TabFindInPage::default(),
+                group_id: if self.version >= 3 {
+                    p.group_id
+                } else {
+                    None
+                },
+                pinned: if self.version >= 6 { p.pinned } else { false },
             });
         }
         if tabs.is_empty() {
@@ -589,12 +1191,42 @@ impl ShellPersistV1 {
         let next_id = self
             .next_id
             .max(tabs.iter().map(|t| t.id).max().unwrap_or(0) + 1);
+        let tab_groups = if self.version >= 3 {
+            self.tab_groups
+        } else {
+            Vec::new()
+        };
+        let next_group_id = if self.version >= 3 {
+            self.next_group_id.max(1)
+        } else {
+            1
+        };
+        let downloads = if self.version >= 4 {
+            self.downloads
+        } else {
+            Vec::new()
+        };
+        let next_download_id = if self.version >= 4 {
+            self.next_download_id.max(1)
+        } else {
+            1
+        };
+        let omnibox_history = if self.version >= 5 {
+            self.omnibox_history
+        } else {
+            Vec::new()
+        };
         ShellState {
             tabs,
             active_tab_id,
             integrations: hub,
             bookmarks: self.bookmarks,
+            tab_groups,
+            downloads,
+            omnibox_history,
             next_id,
+            next_group_id,
+            next_download_id,
         }
     }
 }
@@ -640,6 +1272,16 @@ fn persist_path() -> Result<PathBuf, ShellError> {
         .join("shell-state.json"))
 }
 
+/// S6 — Tauri yazma hedefi (`LERTIVAINT_DOWNLOADS` ile override).
+pub fn download_dir() -> Result<PathBuf, ShellError> {
+    if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
+        return Ok(PathBuf::from(p));
+    }
+    Ok(config_base_dir()?
+        .join("lertivaint")
+        .join("downloads"))
+}
+
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
 pub enum ShellError {
     #[error("empty URL")]
@@ -662,12 +1304,31 @@ pub enum ShellError {
     BookmarkDuplicate,
     #[error("bookmark not found")]
     BookmarkNotFound,
+    #[error("bookmark title empty")]
+    InvalidBookmarkTitle,
+    #[error("tab group not found")]
+    TabGroupNotFound,
+    #[error("tab group label empty")]
+    InvalidTabGroupLabel,
+    #[error("download not found")]
+    DownloadNotFound,
+    #[error("cannot reorder across pin boundary")]
+    InvalidTabReorder,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
     Lertiva(#[from] lertiva_bridge::LertivaParseError),
     #[error(transparent)]
     Integration(#[from] lertiva_bridge::IntegrationError),
+}
+
+impl From<tab_strip::TabStripError> for ShellError {
+    fn from(value: tab_strip::TabStripError) -> Self {
+        match value {
+            tab_strip::TabStripError::TabNotFound => ShellError::TabNotFound,
+            tab_strip::TabStripError::PinBoundary => ShellError::InvalidTabReorder,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -795,10 +1456,284 @@ mod tests {
             .unwrap()
             .display_location()
             .contains("example.org"));
-        let snapshot = ShellPersistV1::from_state(&shell);
+        let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.bookmarks.len(), 1);
         assert_eq!(restored.bookmarks[0].title, "Org");
+    }
+
+    #[test]
+    fn s1_bookmark_bar_status_matches_store() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.tabs[0].title = "Org".into();
+        shell.add_bookmark_active_tab().unwrap();
+        let bar = shell.bookmark_bar_status();
+        assert!(bar.bar_visible);
+        assert_eq!(bar.item_count, 1);
+        assert_eq!(bar.items, shell.bookmarks);
+        assert!(!bar.items[0].url.contains("developer.mozilla.org"));
+    }
+
+    #[test]
+    fn s1_bookmark_remove_and_rename_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://a.example/").unwrap();
+        shell.tabs[0].title = "A".into();
+        shell.add_bookmark_active_tab().unwrap();
+        shell.rename_bookmark(0, "Alpha").expect("rename");
+        assert_eq!(shell.bookmarks[0].title, "Alpha");
+        assert_eq!(
+            shell.rename_bookmark(0, "  "),
+            Err(ShellError::InvalidBookmarkTitle)
+        );
+        shell.remove_bookmark(0).unwrap();
+        assert!(shell.bookmarks.is_empty());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(restored.bookmarks.is_empty());
+    }
+
+    #[test]
+    fn s2_session_nav_history_and_zoom_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.go_back_active().unwrap();
+        shell.set_active_zoom(1.5).unwrap();
+        assert!(shell.active_can_go_forward());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        let tab = restored.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("web tab");
+        };
+        assert_eq!(url.host, "example.com");
+        assert!(restored.active_can_go_forward());
+        assert!((tab.zoom_factor - 1.5).abs() < f32::EPSILON);
+        let snap = restored.session_restore_snapshot();
+        assert_eq!(snap.persist_version, PERSIST_VERSION);
+        assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s6_download_queue_persist_and_shelf() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/sample.txt").unwrap();
+        let tab_id = shell.active_tab().unwrap().id;
+        let item = shell
+            .queue_download("https://example.com/sample.txt", "sample.txt", tab_id);
+        assert_eq!(item.state, DownloadState::Queued);
+        shell.mark_download_complete(item.id, "/tmp/sample.txt".into(), 42).unwrap();
+        let shelf = shell.download_shelf_status();
+        assert_eq!(shelf.item_count, 1);
+        assert_eq!(shelf.items[0].bytes_written, 42);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.downloads.len(), 1);
+        assert_eq!(restored.downloads[0].filename, "sample.txt");
+        shell.remove_download(item.id).unwrap();
+        assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s11_merge_to_main_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());
+        assert!(root.join("scripts/verify-shell-product-merge.mjs").is_file());
+        let merge = fs::read_to_string(root.join("docs/SHELL_PRODUCT_MERGE.md")).expect("merge doc");
+        assert!(merge.contains("#581"));
+        assert!(merge.contains("cursor/shell-product-s10-7ba5"));
+        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-product-s10-7ba5"));
+    }
+
+    #[test]
+    fn s10_product_d100_doc_and_no_chrome_stubs() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let d100_path = root.join("docs/SHELL_PRODUCT_D100.md");
+        assert!(d100_path.is_file());
+        assert!(root.join("scripts/verify-shell-product-s10.mjs").is_file());
+        let d100 = fs::read_to_string(&d100_path).expect("d100 doc");
+        assert!(d100.contains("osr_cef_accelerated_stub"));
+        assert!(d100.contains("Yasak tanımlayıcılar"));
+        assert!(d100.contains("verify-shell-product-s10.mjs"));
+        let product = fs::read_to_string(root.join("docs/SHELL_PRODUCT_100.md")).expect("product doc");
+        assert!(product.contains("**S10**"));
+        let lib_path = root.join("crates/lertiva-shell/src/lib.rs");
+        let lib_full = fs::read_to_string(&lib_path).expect("lib.rs");
+        let prod_end = lib_full.find("#[cfg(test)]").unwrap_or(lib_full.len());
+        let lib_prod = &lib_full[..prod_end];
+        assert!(
+            !lib_prod.contains("fn bookmark_bar_stub"),
+            "chrome bookmark stub fn in production lib.rs"
+        );
+    }
+
+    #[test]
+    fn s9_b21_playwright_keyboard_tour_assets() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("e2e/shell-keyboard-tour.spec.mjs").is_file());
+        assert!(root.join("scripts/run-shell-keyboard-tour.mjs").is_file());
+        assert!(root.join("playwright.config.mjs").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("keyboardTourInvokeLog"));
+        assert!(spec.contains("S9 B2.1"));
+    }
+
+    #[test]
+    fn s8_pin_and_reorder_persist() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert!(shell.toggle_pin_tab(second).unwrap());
+        assert!(shell.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+        shell.reorder_tab(third, Some(1)).unwrap();
+        assert_eq!(
+            shell.tabs.iter().map(|t| t.id).collect::<Vec<_>>(),
+            vec![second, third, 1]
+        );
+        assert!(shell.reorder_tab(1, Some(second)).is_err());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 6);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(restored.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+    }
+
+    #[test]
+    fn s7_omnibox_history_navigate_suggest_and_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell
+            .set_document_title_from_renderer(shell.active_tab_id, "Example Domain")
+            .unwrap();
+        shell.navigate_active("https://mozilla.org/").unwrap();
+        let sug = shell.omnibox_suggestions("example", 5);
+        assert!(sug.items.iter().any(|i| i.url.contains("example.com")));
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        assert_eq!(snapshot.omnibox_history.len(), 2);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.omnibox_suggestions("moz", 5).items.len(), 1);
+        shell.add_bookmark_active_tab().unwrap();
+        let mixed = shell.omnibox_suggestions("", 10);
+        assert!(!mixed.items.is_empty());
+    }
+
+    #[test]
+    fn s6_sanitize_download_filename_from_url() {
+        assert_eq!(
+            sanitize_download_filename("", "https://cdn.example/assets/report.pdf?x=1"),
+            "report.pdf"
+        );
+        assert_eq!(sanitize_download_filename("my/file", "https://example.com/"), "my_file");
+    }
+
+    #[test]
+    fn s5_tab_group_create_persist_and_collapsed_strip() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        let group = shell.create_tab_group("Research").unwrap();
+        assert_eq!(group.label, "Research");
+        assert_eq!(shell.active_tab().unwrap().group_id, Some(group.id));
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert_eq!(shell.tabs.iter().find(|t| t.id == third).unwrap().group_id, Some(group.id));
+        assert_eq!(shell.tab_summaries().len(), 3);
+        shell.toggle_tab_group_collapsed(group.id).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 2);
+        shell.ungroup_tab(second).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 3);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.tab_groups.len(), 1);
+        assert_eq!(
+            restored
+                .tabs
+                .iter()
+                .find(|t| t.id == third)
+                .and_then(|t| t.group_id),
+            Some(group.id)
+        );
+    }
+
+    #[test]
+    fn s4_renderer_zoom_roundtrip_via_bridge() {
+        use lertiva_bridge::{navigate_in_memory, set_zoom_in_memory};
+        set_zoom_in_memory(88, "https://example.com/", 2.0).unwrap();
+        let nav = navigate_in_memory(88, "https://example.com/").unwrap();
+        assert!((nav.zoom_factor - 2.0).abs() < f32::EPSILON);
+        assert_eq!(nav.frame_width, 1600);
+    }
+
+    #[test]
+    fn s4_shell_zoom_adjust_and_persist() {
+        let mut shell = ShellState::new();
+        assert!((shell.adjust_active_zoom(0.25).unwrap() - 1.25).abs() < f32::EPSILON);
+        shell.reset_active_zoom().unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        shell.set_active_zoom(1.5).unwrap();
+        let snapshot = ShellPersistFile::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!((restored.active_zoom_factor() - 1.5).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn s3_find_in_page_local_and_renderer_status() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].title = "Example Domain".into();
+        let local = shell
+            .find_in_page_active_local("example", true, false)
+            .unwrap();
+        assert!(local.match_count >= 1);
+        assert!(!local.renderer_sourced);
+        shell
+            .apply_active_find_from_renderer(&FindInPageResult {
+                query: "example".into(),
+                match_count: 4,
+                active_match: 2,
+                final_update: true,
+            })
+            .unwrap();
+        let st = shell.find_in_page_status();
+        assert_eq!(st.active_match, 2);
+        assert!(st.renderer_sourced);
+        assert!(st.bar_open);
+        shell.close_find_in_page();
+        assert!(!shell.find_in_page_status().bar_open);
+    }
+
+    #[test]
+    fn s2_persist_v1_migrates_without_history() {
+        let legacy = ShellPersistFile {
+            version: 1,
+            active_tab_id: 1,
+            next_id: 2,
+            tabs: vec![PersistedTabV2 {
+                id: 1,
+                title: "Ex".into(),
+                web_url: Some("https://example.com/".into()),
+                lertiva_url: None,
+                lertiva_preview: None,
+                zoom_factor: 1.0,
+                nav_history_urls: Vec::new(),
+                nav_history_index: 0,
+                group_id: None,
+                pinned: false,
+            }],
+            bookmarks: Vec::new(),
+            tab_groups: Vec::new(),
+            next_group_id: 1,
+            downloads: Vec::new(),
+            next_download_id: 1,
+            omnibox_history: Vec::new(),
+        };
+        let loaded = legacy.into_state(IntegrationHub::new());
+        assert_eq!(loaded.tabs.len(), 1);
+        assert_eq!(loaded.tabs[0].nav_history.entries.len(), 1);
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.

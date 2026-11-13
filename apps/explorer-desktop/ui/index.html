@@ -47,13 +47,21 @@
           name="url"
           type="url"
           inputmode="url"
-          autocomplete="url"
+          autocomplete="off"
           value="https://example.com/"
           spellcheck="false"
+          aria-autocomplete="list"
+          aria-controls="omnibox-suggestions"
+          aria-expanded="false"
           data-i18n="omnibox-label"
           data-i18n-attr="aria-label"
           aria-label="Adres veya arama"
         />
+        <ul
+          id="omnibox-suggestions"
+          class="omnibox-suggestions hidden"
+          role="listbox"
+        ></ul>
         <button type="submit" data-i18n="nav-go">Git</button>
         <button
           type="button"
@@ -97,6 +105,43 @@
         >
           ★
         </button>
+        <span
+          id="zoom-indicator"
+          class="zoom-indicator"
+          role="status"
+          aria-live="polite"
+          title="Zoom"
+        ></span>
+        <button
+          type="button"
+          id="tab-group-add"
+          class="chrome-action"
+          data-i18n="tab-group-add"
+          data-i18n-attr="aria-label"
+          aria-label="Group tabs"
+        >
+          ⊞
+        </button>
+        <button
+          type="button"
+          id="tab-pin-active"
+          class="chrome-action"
+          data-i18n="tab-pin-active"
+          data-i18n-attr="aria-label"
+          aria-label="Pin tab"
+        >
+          📌
+        </button>
+        <button
+          type="button"
+          id="download-active"
+          class="chrome-action download-trigger"
+          data-i18n="download-active"
+          data-i18n-attr="aria-label"
+          aria-label="Download page"
+        >
+          ⬇<span id="download-badge" class="download-badge hidden" aria-hidden="true"></span>
+        </button>
       </form>
       <div
         id="bookmark-bar"
@@ -106,6 +151,70 @@
         data-i18n-attr="aria-label"
         aria-label="Yer imleri"
       ></div>
+      <div
+        id="download-shelf"
+        class="download-shelf"
+        role="region"
+        data-i18n="download-shelf-label"
+        data-i18n-attr="aria-label"
+        aria-label="Downloads"
+      ></div>
+      <div
+        id="find-bar"
+        class="find-bar hidden"
+        role="search"
+        aria-label="Find in page"
+      >
+        <label class="find-bar-label" for="find-input" data-i18n="find-input-label"
+          >Find</label
+        >
+        <input
+          id="find-input"
+          class="find-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          data-i18n="find-input-placeholder"
+          data-i18n-attr="placeholder"
+          placeholder="Find in page"
+        />
+        <span
+          id="find-status"
+          class="find-status"
+          role="status"
+          aria-live="polite"
+        ></span>
+        <button
+          type="button"
+          id="find-prev"
+          class="chrome-action find-action"
+          data-i18n="find-previous"
+          data-i18n-attr="aria-label"
+          aria-label="Previous"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          id="find-next"
+          class="chrome-action find-action"
+          data-i18n="find-next"
+          data-i18n-attr="aria-label"
+          aria-label="Next"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          id="find-close"
+          class="chrome-action find-action"
+          data-i18n="find-close"
+          data-i18n-attr="aria-label"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
       <div class="chrome-panels">
         <details id="extensions-panel" class="devtools-panel extensions-panel">
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>

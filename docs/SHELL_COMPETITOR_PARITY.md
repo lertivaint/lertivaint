@@ -9,6 +9,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Sekme kalıcılığı | ✓ | `persist_if_enabled` |
 | Geri / ileri | ✓ | `go_back_active` / `go_forward_active` |
 | Yenile | ✓ | `refresh_active` |
+| Yer imi sil / yeniden ad | S1 ✓ | `remove_bookmark` / `rename_bookmark` |
 | a11y tablist | ✓ | `verify-e2-shell` |
 | Klavye `:focus-visible` | ✓ | `verify-e2-shell` |
 

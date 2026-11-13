@@ -108,16 +108,37 @@ mod tests {
 
     #[test]
     fn s3_example_com_finds_multiple() {
-        let o = find_in_page_tab(1, "https://example.com/", "Example Domain", "example", true, false);
+        let o = find_in_page_tab(
+            1,
+            "https://example.com/",
+            "Example Domain",
+            "example",
+            true,
+            false,
+        );
         assert!(o.match_count >= 3, "count={}", o.match_count);
         assert_eq!(o.active_match, 1);
-        let next = find_in_page_tab(1, "https://example.com/", "Example Domain", "example", true, false);
+        let next = find_in_page_tab(
+            1,
+            "https://example.com/",
+            "Example Domain",
+            "example",
+            true,
+            false,
+        );
         assert_eq!(next.active_match, 2);
     }
 
     #[test]
     fn s3_empty_query_zero_matches() {
-        let o = find_in_page_tab(2, "https://example.com/", "Example Domain", "  ", true, false);
+        let o = find_in_page_tab(
+            2,
+            "https://example.com/",
+            "Example Domain",
+            "  ",
+            true,
+            false,
+        );
         assert_eq!(o.match_count, 0);
         assert_eq!(o.active_match, 0);
     }

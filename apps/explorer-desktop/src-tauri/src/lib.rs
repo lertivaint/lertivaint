@@ -136,13 +136,12 @@ fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
         .map_err(|e| format!("download request failed: {e}"))?;
-  let status = response.status();
+    let status = response.status();
     if !(200..300).contains(&status) {
         return Err(format!("download http status {status}"));
     }
     let mut reader = response.into_reader();
-    let mut file =
-        std::fs::File::create(dest).map_err(|e| format!("create download file: {e}"))?;
+    let mut file = std::fs::File::create(dest).map_err(|e| format!("create download file: {e}"))?;
     let mut total: u64 = 0;
     let mut buf = [0u8; 8192];
     loop {
@@ -166,10 +165,7 @@ fn push_renderer_zoom(
     let _ = host.set_zoom_tab(tab_id, url, zoom);
 }
 
-fn repaint_active_web_tab(
-    shell: &mut ShellState,
-    host: &mut RendererHost,
-) -> Result<(), String> {
+fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Result<(), String> {
     let tab = shell
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
@@ -187,7 +183,7 @@ fn repaint_active_web_tab(
     shell
         .set_active_render_meta(meta)
         .map_err(|e| e.to_string())?;
-  let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+    let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(())
 }
 
@@ -520,9 +516,7 @@ fn shell_set_zoom(state: State<AppState>, zoom_factor: f32) -> Result<NavigateVi
 #[tauri::command]
 fn shell_zoom_adjust(state: State<AppState>, delta: f32) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    shell
-        .adjust_active_zoom(delta)
-        .map_err(|e| e.to_string())?;
+    shell.adjust_active_zoom(delta).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     repaint_active_web_tab(&mut shell, &mut host)?;
     shell.persist_if_enabled();
@@ -545,9 +539,7 @@ fn shell_create_tab_group(
     label: String,
 ) -> Result<ShellChromeView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    shell
-        .create_tab_group(&label)
-        .map_err(|e| e.to_string())?;
+    shell.create_tab_group(&label).map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
 }
@@ -612,11 +604,7 @@ fn shell_download_active_tab(
     match fetch_url_to_path(&url, &path) {
         Ok(bytes) => {
             shell
-                .mark_download_complete(
-                    download_id,
-                    path.display().to_string(),
-                    bytes,
-                )
+                .mark_download_complete(download_id, path.display().to_string(), bytes)
                 .map_err(|e| e.to_string())?;
         }
         Err(message) => {

@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S53 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -59,7 +59,6 @@ const MOCK_SHELL = {
     zoom_keyboard_shortcut: true,
     tab_shift_chord_keyboard_shortcut: true,
     shell_settings_keyboard_shortcut: true,
-    close_tab_keyboard_shortcut: true,
   },
 };
 
@@ -122,9 +121,8 @@ test.beforeEach(async ({ page }) => {
             case "new_tab":
             case "activate_tab":
             case "close_tab":
+            case "shell_reopen_closed_tab":
               return navigateView();
-            case "shell_download_active_tab":
-              return shell;
             default:
               if (
                 cmd.includes("gate") ||
@@ -192,6 +190,21 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Control+,");
   await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/);
 
+  await page.keyboard.press("Control+Shift+t");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_reopen_closed_tab");
+
+  await page.keyboard.press("Control+Shift+p");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_toggle_pin_tab");
+
+  await page.keyboard.press("Control+Shift+g");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_ungroup_active_tab");
+
   await page.locator(".skip-link").focus();
   await expect(page.locator(".skip-link")).toBeFocused();
 
@@ -200,4 +213,34 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length))
     .toBeGreaterThanOrEqual(2);
+});
+
+test.describe("P6 S54 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledClose = structuredClone(MOCK_SHELL);
+    shellDisabledClose.settings.close_tab_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledClose);
+  });
+
+  test("P6 S54 ignores Ctrl+W when close_tab_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+w");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "close_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
 });

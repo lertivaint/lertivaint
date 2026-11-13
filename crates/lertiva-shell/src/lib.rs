@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s54_chrome_p6_keyboard_tour_gates() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P6 S54 shortcut setting gates"));
+        assert!(spec.contains("shell_reopen_closed_tab"));
+        assert!(spec.contains("close_tab_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s53_chrome_p6_keyboard_tour_close_settings() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

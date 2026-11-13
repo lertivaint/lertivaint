@@ -248,15 +248,83 @@ export function updateHistoryButtons(shell) {
   }
 }
 
+function buildBookmarkFolderMenu(folderBtn, folderId, label) {
+  folderBtn.type = "button";
+  folderBtn.className = "bookmark-chip bookmark-folder";
+  folderBtn.textContent = `${label} ▾`;
+  folderBtn.addEventListener("click", async (ev) => {
+    ev.stopPropagation();
+    if (!window.__TAURI__?.core) return;
+    const { invoke } = window.__TAURI__.core;
+    const menu = folderBtn.parentElement?.querySelector(".bookmark-folder-menu");
+    if (menu && !menu.classList.contains("hidden")) {
+      menu.classList.add("hidden");
+      return;
+    }
+  document.querySelectorAll(".bookmark-folder-menu").forEach((el) => {
+      el.classList.add("hidden");
+    });
+    try {
+      const kids = await invoke("shell_bookmark_folder_children", { folderId });
+      let menuEl = folderBtn.parentElement?.querySelector(".bookmark-folder-menu");
+      if (!menuEl) {
+        menuEl = document.createElement("div");
+        menuEl.className = "bookmark-folder-menu hidden";
+        folderBtn.parentElement?.appendChild(menuEl);
+      }
+      menuEl.replaceChildren();
+      for (const child of kids) {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "bookmark-folder-row";
+        row.textContent =
+          child.kind === "folder"
+            ? `${child.title} ›`
+            : child.title || child.url || "";
+        row.disabled = child.kind === "folder";
+        row.addEventListener("click", () => {
+          menuEl.classList.add("hidden");
+          if (child.kind === "url") {
+            window.__lertivaShellOpenBookmarkById?.(child.id);
+          }
+        });
+        menuEl.appendChild(row);
+      }
+      menuEl.classList.remove("hidden");
+    } catch (err) {
+      console.warn("folder_children", err);
+    }
+  });
+}
+
 function buildBookmarkChip(bm, index) {
   const wrap = document.createElement("div");
   wrap.className = "bookmark-chip-wrap";
 
+  if (bm.kind === "folder") {
+    const btn = document.createElement("button");
+    buildBookmarkFolderMenu(btn, bm.id, bm.title || "Folder");
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "bookmark-chip-close";
+    close.setAttribute(
+      "aria-label",
+      t("bookmark-remove-label", { title: bm.title || "Folder" }),
+    );
+    close.textContent = "×";
+    close.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      window.__lertivaShellRemoveBookmark?.(index);
+    });
+    wrap.append(btn, close);
+    return wrap;
+  }
+
   const btn = document.createElement("button");
   btn.type = "button";
   btn.className = "bookmark-chip";
-  btn.title = bm.url;
-  btn.textContent = bm.title || bm.url;
+  btn.title = bm.url || "";
+  btn.textContent = bm.title || bm.url || "";
   btn.addEventListener("click", (ev) => {
     if (ev.shiftKey) {
       ev.preventDefault();
@@ -287,9 +355,9 @@ export function renderBookmarkBar(shell) {
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
   bar.replaceChildren();
-  const items = shell?.bookmarks ?? [];
+  const items = shell?.bookmark_bar ?? [];
   for (let i = 0; i < items.length; i += 1) {
-    bar.appendChild(buildBookmarkChip(items[i], i));
+    bar.appendChild(buildBookmarkChip(items[i], items[i].bar_index ?? i));
   }
 }
 

@@ -735,6 +735,8 @@ export async function refreshSitePermissionsPanel() {
 }
 
 export async function refreshSettingsPanel() {
+  const saveStatus = document.getElementById("shell-settings-save-status");
+  if (saveStatus) saveStatus.textContent = "";
   const homepage = document.getElementById("settings-homepage");
   const engine = document.getElementById("settings-search-engine");
   const bar = document.getElementById("settings-bookmark-bar");

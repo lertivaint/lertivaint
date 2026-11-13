@@ -42,6 +42,7 @@ shell-settings-home-keyboard-shortcut = Alt+Home opens the homepage
 shell-settings-remember-site-zoom = Remember zoom for each site
 shell-settings-actions-heading = Apply changes
 shell-settings-save = Save
+shell-settings-saved-status = Settings saved
 shell-settings-profile = Profile
 shell-settings-profile-switch = Switch profile
 shell-settings-profile-create = New profile

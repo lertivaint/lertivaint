@@ -2695,6 +2695,8 @@ window.__lertivaShellSaveSettings = async () => {
       },
     });
     renderShellChrome(shell);
+    const saveStatus = document.getElementById("shell-settings-save-status");
+    if (saveStatus) saveStatus.textContent = t("shell-settings-saved-status");
     clearNavError();
   } catch (err) {
     showNavError(String(err));

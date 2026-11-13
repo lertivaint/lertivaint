@@ -731,6 +731,14 @@ body {
   margin-top: 4px;
 }
 
+.shell-settings-save-status {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #9aa3bc;
+  min-height: 1rem;
+}
+
 .shell-settings-profile-actions {
   display: flex;
   gap: 8px;

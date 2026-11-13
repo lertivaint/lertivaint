@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s80_chrome_p9_settings_save_status() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-save-status"));
+        assert!(html.contains("aria-live=\"polite\""));
+        let main_js = fs::read_to_string(root.join("apps/explorer-desktop/ui/main.js")).expect("main");
+        assert!(main_js.contains("shell-settings-saved-status"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S80"));
+    }
+
+    #[test]
     fn s79_chrome_p9_settings_sticky_save() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

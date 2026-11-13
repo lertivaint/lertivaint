@@ -7,7 +7,8 @@
 | **S76** | Kaydet eylemleri fieldset (persist v39) | ✓ |
 | **S77** | Kaydırılabilir ayarlar gövdesi (persist v39) | ✓ |
 | **S78** | Fieldset sırası (Görünüm→…→Profil) (persist v39) | ✓ |
-| **S79** | Sabit Kaydet çubuğu (gövde dışı) (persist v39) | ✓ (bu dal) |
+| **S79** | Sabit Kaydet çubuğu (gövde dışı) (persist v39) | ✓ |
+| **S80** | Kaydet sonrası durum metni (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md).
 
@@ -70,4 +71,20 @@ node scripts/verify-shell-chrome-p9-s78.mjs
 ```bash
 cargo test -p lertiva-shell s79_
 node scripts/verify-shell-chrome-p9-s79.mjs
+```
+
+## S80 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `#shell-settings-save-status` + `role="status"` | `index.html` |
+| 2 | Başarılı kayıtta metin | `main.js` + `shell-settings-saved-status` |
+| 3 | Panel yenilenince temizlenir | `refreshSettingsPanel` |
+| 4 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 5 | persist değişmez (v39) | `s80_chrome_p9_settings_save_status` |
+| 6 | `settings_save_status_stub` yasak | `verify-shell-chrome-p9-s80.mjs` |
+
+```bash
+cargo test -p lertiva-shell s80_
+node scripts/verify-shell-chrome-p9-s80.mjs
 ```

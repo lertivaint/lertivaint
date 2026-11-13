@@ -262,6 +262,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(
     page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
   ).toBeVisible();
+  await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
 
   await page.keyboard.press("Control+Shift+t");
   await expect

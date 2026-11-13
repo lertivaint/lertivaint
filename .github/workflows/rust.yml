@@ -57,6 +57,9 @@ jobs:
       - name: cargo deny
         run: cargo deny check advisories bans sources
 
+      - name: Stage macOS CEF resources (Tauri bundle contract)
+        run: bash scripts/stage-macos-cef-for-bundle.sh
+
       - name: Check desktop (Tauri)
         run: cargo check -p explorer-desktop
 

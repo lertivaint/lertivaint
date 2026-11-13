@@ -23,3 +23,9 @@
 ```bash
 node scripts/verify-competitor-parity-100.mjs
 ```
+
+**Ölçek D %100 (derinleştirme):** her boyut `verify-c*-deepening-d100.mjs`; tam liste:
+
+```bash
+node scripts/verify-d100-deepening-all.mjs
+```

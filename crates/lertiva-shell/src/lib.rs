@@ -2597,6 +2597,20 @@ mod tests {
     }
 
     #[test]
+    fn s88_chrome_p11_side_panel_close_focus_toggle() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("focusChromeSidePanelToggle"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE"));
+        assert!(chrome.contains("history-panel-toggle"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S88"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P11.md")).expect("p11");
+        assert!(doc.contains("**S88**"));
+    }
+
+    #[test]
     fn s87_chrome_p11_side_panel_open_focus_close() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

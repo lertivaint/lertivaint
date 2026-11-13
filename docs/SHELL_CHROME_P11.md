@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S87** | Panel açılınca Kapat düğmesine odak (persist v39) | ✓ (bu dal) |
+| **S87** | Panel açılınca Kapat düğmesine odak (persist v39) | ✓ |
+| **S88** | Panel kapanınca toolbar düğmesine odak (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P10_MERGE.md](SHELL_CHROME_P10_MERGE.md).
 
@@ -21,4 +22,19 @@
 ```bash
 cargo test -p lertiva-shell s87_
 node scripts/verify-shell-chrome-p11-s87.mjs
+```
+
+## S88 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `focusChromeSidePanelToggle` + eşleme | `shell-chrome.js` |
+| 2 | Kapanışta ilgili `#*-toggle` odaklanır | `toggleSidePanel` |
+| 3 | Klavye turu (geçmiş + Escape) | `e2e/shell-keyboard-tour.spec.mjs` |
+| 4 | persist değişmez (v39) | `s88_chrome_p11_side_panel_close_focus_toggle` |
+| 5 | `side_panel_close_focus_toggle_stub` yasak | `verify-shell-chrome-p11-s88.mjs` |
+
+```bash
+cargo test -p lertiva-shell s88_
+node scripts/verify-shell-chrome-p11-s88.mjs
 ```

@@ -656,6 +656,19 @@ const PERM_KIND_LABEL = {
   notifications: "Notifications",
 };
 
+const CHROME_SIDE_PANEL_TOGGLE = {
+  "history-panel": "history-panel-toggle",
+  "site-permissions-panel": "site-permissions-toggle",
+  "shell-settings-panel": "shell-settings-toggle",
+};
+
+export function focusChromeSidePanelToggle(panelId) {
+  const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
+  if (!toggleId) return;
+  document.getElementById(toggleId)?.focus({ preventScroll: true });
+  window.__keyboardTourInvokeLog?.push("focus_side_panel_toggle");
+}
+
 export function focusChromeSidePanelClose(panelEl) {
   if (!panelEl) return;
   const closeBtn = panelEl.querySelector(".chrome-side-panel-close");
@@ -675,6 +688,7 @@ function toggleSidePanel(id, open) {
     focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
+    focusChromeSidePanelToggle(id);
   }
 }
 

@@ -12,6 +12,8 @@ Plan: [SHELL_CHROME_P0.md](SHELL_CHROME_P0.md) · Ürün merge: [SHELL_PRODUCT_M
 #587 S15 P0 merge kapısı (bu belge)
 ```
 
+**Merge PR:** [#587](https://github.com/lertivaint/lertivaint/pull/587) · `cursor/shell-chrome-p0-merge-7ba5`
+
 **Tepede ürün diff:** `cursor/shell-chrome-p0-s14-7ba5` (persist v9, S12–S14).
 
 ## CI tetikleyicileri

@@ -10,7 +10,7 @@
 | **S2** | Oturum restore (persist v2, zoom/history) | ~65% | ✓ |
 | **S3** | Sayfada bul (CEF/renderer) | ~78% | ✓ |
 | **S4** | Zoom → renderer | ~82% | ✓ |
-| S5 | Sekme grupları | ~88% | |
+| **S5** | Sekme grupları | ~88% | ✓ |
 | S6 | İndirmeler | ~92% | |
 | S7 | Omnibox geçmiş / öneri | ~95% | |
 | S8 | Sekme ergonomisi (pin, drag) | ~98% | |
@@ -21,6 +21,20 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S5 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell-state.json` sürüm **3**; v1/v2 yüklenir | `s5_tab_group_create_persist` |
+| 2 | Grup oluştur / daralt / ungroup; sekme çubuğu filtresi | `s5_tab_group_*` |
+| 3 | Yeni sekme aktif gruba miras alır | aynı test |
+| 4 | `active_tab_group_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s5_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S4 kabul kriterleri
 

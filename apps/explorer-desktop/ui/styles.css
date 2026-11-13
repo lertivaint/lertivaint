@@ -212,6 +212,31 @@ body {
   user-select: none;
 }
 
+.tab.grouped {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+.tab.group-blue {
+  border-left-color: #5b8def;
+}
+
+.tab.group-pink {
+  border-left-color: #e879a8;
+}
+
+.tab.group-green {
+  border-left-color: #4ade80;
+}
+
+.tab.group-orange {
+  border-left-color: #fb923c;
+}
+
+.tab.group-purple {
+  border-left-color: #a78bfa;
+}
+
 .bookmark-chip-wrap {
   display: inline-flex;
   align-items: center;

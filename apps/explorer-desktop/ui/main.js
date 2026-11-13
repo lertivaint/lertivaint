@@ -2585,6 +2585,32 @@ window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
   }
 };
 
+document.getElementById("tab-group-add")?.addEventListener("click", async () => {
+  const label = window.prompt(t("tab-group-prompt"), "Group");
+  if (label == null) return;
+  try {
+    const shell = await invoke("shell_create_tab_group", { label });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
+document.addEventListener("keydown", (ev) => {
+  const mod = ev.ctrlKey || ev.metaKey;
+  const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "g") {
+    ev.preventDefault();
+    invoke("shell_ungroup_active_tab")
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+  }
+});
+
 document.getElementById("bookmark-add")?.addEventListener("click", async () => {
   try {
     await invoke("shell_add_bookmark");

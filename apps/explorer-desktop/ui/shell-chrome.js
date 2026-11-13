@@ -197,7 +197,11 @@ export function renderShellChrome(shell) {
   for (const tab of shell.tabs) {
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = `tab${tab.is_active ? " active" : ""}`;
+    const groupClass =
+      tab.group_id != null && tab.group_color
+        ? ` grouped group-${tab.group_color}`
+        : "";
+    btn.className = `tab${tab.is_active ? " active" : ""}${groupClass}`;
     btn.dataset.tabId = String(tab.id);
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
@@ -205,7 +209,11 @@ export function renderShellChrome(shell) {
 
     const label = document.createElement("span");
     label.className = "tab-label";
-    label.textContent = tab.title || tab.location;
+    if (tab.group_label && tab.group_collapsed && tab.is_active) {
+      label.textContent = `${tab.group_label}: ${tab.title || tab.location}`;
+    } else {
+      label.textContent = tab.title || tab.location;
+    }
 
     const close = document.createElement("button");
     close.type = "button";

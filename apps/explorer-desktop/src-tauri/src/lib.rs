@@ -56,6 +56,7 @@ struct ShellChromeView {
     bookmarks: Vec<lertiva_shell::BookmarkEntry>,
     find: lertiva_shell::FindInPageStatus,
     zoom_factor: f32,
+    tab_groups: lertiva_shell::TabGroupsStatus,
 }
 
 #[derive(Serialize)]
@@ -102,6 +103,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         bookmarks: shell.bookmark_entries().to_vec(),
         find: shell.find_in_page_status(),
         zoom_factor: shell.active_zoom_factor(),
+        tab_groups: shell.tab_groups_status(),
     }
 }
 
@@ -486,6 +488,54 @@ fn shell_zoom_reset(state: State<AppState>) -> Result<NavigateView, String> {
     repaint_active_web_tab(&mut shell, &mut host)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_create_tab_group(
+    state: State<AppState>,
+    label: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .create_tab_group(&label)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_ungroup_active_tab(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.ungroup_active_tab().map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_toggle_tab_group_collapsed(
+    state: State<AppState>,
+    group_id: u32,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .toggle_tab_group_collapsed(group_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_rename_tab_group(
+    state: State<AppState>,
+    group_id: u32,
+    label: String,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .rename_tab_group(group_id, &label)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
 }
 
 #[tauri::command]
@@ -3941,6 +3991,10 @@ pub fn run() {
             shell_set_zoom,
             shell_zoom_adjust,
             shell_zoom_reset,
+            shell_create_tab_group,
+            shell_ungroup_active_tab,
+            shell_toggle_tab_group_collapsed,
+            shell_rename_tab_group,
             ui_locale,
             updater_config,
             check_for_update,

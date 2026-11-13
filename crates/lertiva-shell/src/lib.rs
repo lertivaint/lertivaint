@@ -1,14 +1,17 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
 mod find;
+mod tab_groups;
 
 use find::{advance_find, apply_renderer_result, TabFindInPage};
+use tab_groups::{color_for_group_id, sanitize_group_label};
 use lertiva_bridge::{
     parse_lertiva_url, FindInPageResult, IntegrationHub, LertivaResponse, LertivaUrl,
     NavigationResult,
 };
 
 pub use find::FindInPageStatus;
+pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 use serde::{Deserialize, Serialize};
@@ -156,6 +159,7 @@ pub struct Tab {
     pub(crate) nav_history: TabNavHistory,
     pub zoom_factor: f32,
     pub find_in_page: TabFindInPage,
+    pub group_id: Option<u32>,
 }
 
 impl Tab {
@@ -191,6 +195,7 @@ pub struct SessionRestoreSnapshot {
     pub locations: Vec<String>,
     pub persist_version: u32,
     pub nav_history_entries: usize,
+    pub tab_group_count: usize,
 }
 
 #[derive(Debug)]
@@ -199,7 +204,9 @@ pub struct ShellState {
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
     pub bookmarks: Vec<BookmarkEntry>,
+    pub tab_groups: Vec<TabGroup>,
     next_id: u32,
+    next_group_id: u32,
 }
 
 impl Default for ShellState {
@@ -214,13 +221,16 @@ impl Default for ShellState {
             nav_history,
             zoom_factor: 1.0,
             find_in_page: TabFindInPage::default(),
+            group_id: None,
         };
         Self {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
             bookmarks: Vec::new(),
+            tab_groups: Vec::new(),
             next_id: 2,
+            next_group_id: 1,
         }
     }
 }
@@ -313,6 +323,7 @@ impl ShellState {
             return Err(ShellError::TabLimitReached);
         }
         let url = normalize_navigation_url(raw_url)?;
+        let group_id = self.active_tab().and_then(|t| t.group_id);
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
@@ -325,6 +336,7 @@ impl ShellState {
             nav_history,
             zoom_factor: 1.0,
             find_in_page: TabFindInPage::default(),
+            group_id,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -485,6 +497,7 @@ impl ShellState {
             locations: self.tabs.iter().map(|t| t.display_location()).collect(),
             persist_version: PERSIST_VERSION,
             nav_history_entries,
+            tab_group_count: self.tab_groups.len(),
         }
     }
 
@@ -538,13 +551,162 @@ impl ShellState {
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
         self.tabs
             .iter()
-            .map(|t| TabSummary {
-                id: t.id,
-                title: t.title.clone(),
-                location: t.display_location(),
-                is_active: t.id == self.active_tab_id,
-            })
+            .filter(|t| self.tab_visible_in_strip(t))
+            .map(|t| self.tab_summary(t))
             .collect()
+    }
+
+    pub fn tab_groups_status(&self) -> TabGroupsStatus {
+        let groups = self
+            .tab_groups
+            .iter()
+            .map(|g| TabGroupView {
+                id: g.id,
+                label: g.label.clone(),
+                color: g.color.clone(),
+                collapsed: g.collapsed,
+                tab_ids: self
+                    .tabs
+                    .iter()
+                    .filter(|t| t.group_id == Some(g.id))
+                    .map(|t| t.id)
+                    .collect(),
+            })
+            .collect();
+        TabGroupsStatus { groups }
+    }
+
+    /// S5 — aktif sekmeyi yeni gruba ata (yoksa oluştur).
+    pub fn create_tab_group(&mut self, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let id = self.next_group_id;
+        self.next_group_id += 1;
+        let group = TabGroup {
+            id,
+            label,
+            color: color_for_group_id(id),
+            collapsed: false,
+        };
+        self.tab_groups.push(group.clone());
+        let active = self.active_tab_id;
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == active) {
+            tab.group_id = Some(id);
+        }
+        Ok(group)
+    }
+
+    pub fn assign_tab_to_group(&mut self, tab_id: u32, group_id: u32) -> Result<(), ShellError> {
+        if !self.tab_groups.iter().any(|g| g.id == group_id) {
+            return Err(ShellError::TabGroupNotFound);
+        }
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = Some(group_id);
+        Ok(())
+    }
+
+    pub fn ungroup_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = None;
+        self.prune_empty_tab_groups();
+        Ok(())
+    }
+
+    pub fn ungroup_active_tab(&mut self) -> Result<(), ShellError> {
+        let id = self.active_tab_id;
+        self.ungroup_tab(id)
+    }
+
+    pub fn rename_tab_group(&mut self, group_id: u32, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.label = label;
+        Ok(group.clone())
+    }
+
+    pub fn toggle_tab_group_collapsed(&mut self, group_id: u32) -> Result<bool, ShellError> {
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.collapsed = !group.collapsed;
+        Ok(group.collapsed)
+    }
+
+    fn tab_summary(&self, tab: &Tab) -> TabSummary {
+        let (group_id, group_label, group_color, group_collapsed) =
+            if let Some(gid) = tab.group_id {
+                if let Some(g) = self.tab_groups.iter().find(|g| g.id == gid) {
+                    (
+                        Some(gid),
+                        Some(g.label.clone()),
+                        Some(g.color.clone()),
+                        Some(g.collapsed),
+                    )
+                } else {
+                    (None, None, None, None)
+                }
+            } else {
+                (None, None, None, None)
+            };
+        TabSummary {
+            id: tab.id,
+            title: tab.title.clone(),
+            location: tab.display_location(),
+            is_active: tab.id == self.active_tab_id,
+            group_id,
+            group_label,
+            group_color,
+            group_collapsed,
+        }
+    }
+
+    fn tab_visible_in_strip(&self, tab: &Tab) -> bool {
+        let Some(gid) = tab.group_id else {
+            return true;
+        };
+        let Some(group) = self.tab_groups.iter().find(|g| g.id == gid) else {
+            return true;
+        };
+        if !group.collapsed {
+            return true;
+        }
+        self.collapsed_group_representative(gid) == Some(tab.id)
+    }
+
+    fn collapsed_group_representative(&self, group_id: u32) -> Option<u32> {
+        if self
+            .tabs
+            .iter()
+            .any(|t| t.id == self.active_tab_id && t.group_id == Some(group_id))
+        {
+            return Some(self.active_tab_id);
+        }
+        self.first_tab_id_in_group(group_id)
+    }
+
+    fn first_tab_id_in_group(&self, group_id: u32) -> Option<u32> {
+        self.tabs
+            .iter()
+            .find(|t| t.group_id == Some(group_id))
+            .map(|t| t.id)
+    }
+
+    fn prune_empty_tab_groups(&mut self) {
+        self.tab_groups
+            .retain(|g| self.tabs.iter().any(|t| t.group_id == Some(g.id)));
     }
 
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
@@ -701,9 +863,13 @@ pub struct TabSummary {
     pub title: String,
     pub location: String,
     pub is_active: bool,
+    pub group_id: Option<u32>,
+    pub group_label: Option<String>,
+    pub group_color: Option<String>,
+    pub group_collapsed: Option<bool>,
 }
 
-const PERSIST_VERSION: u32 = 2;
+const PERSIST_VERSION: u32 = 3;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -717,6 +883,10 @@ struct ShellPersistFile {
     tabs: Vec<PersistedTabV2>,
     #[serde(default)]
     bookmarks: Vec<BookmarkEntry>,
+    #[serde(default)]
+    tab_groups: Vec<TabGroup>,
+    #[serde(default)]
+    next_group_id: u32,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -732,6 +902,8 @@ struct PersistedTabV2 {
     nav_history_urls: Vec<String>,
     #[serde(default)]
     nav_history_index: usize,
+    #[serde(default)]
+    group_id: Option<u32>,
 }
 
 impl ShellPersistFile {
@@ -749,6 +921,7 @@ impl ShellPersistFile {
                     zoom_factor: t.zoom_factor,
                     nav_history_urls: t.nav_history.persist_urls(),
                     nav_history_index: t.nav_history.index,
+                    group_id: t.group_id,
                 },
                 TabKind::Lertiva { link, preview_json } => PersistedTabV2 {
                     id: t.id,
@@ -759,6 +932,7 @@ impl ShellPersistFile {
                     zoom_factor: t.zoom_factor,
                     nav_history_urls: Vec::new(),
                     nav_history_index: 0,
+                    group_id: t.group_id,
                 },
             })
             .collect();
@@ -768,11 +942,13 @@ impl ShellPersistFile {
             next_id: state.next_id,
             tabs,
             bookmarks: state.bookmarks.clone(),
+            tab_groups: state.tab_groups.clone(),
+            next_group_id: state.next_group_id,
         }
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != 1 && self.version != PERSIST_VERSION {
+        if self.version != 1 && self.version != 2 && self.version != PERSIST_VERSION {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -820,6 +996,11 @@ impl ShellPersistFile {
                 nav_history,
                 zoom_factor,
                 find_in_page: TabFindInPage::default(),
+                group_id: if self.version >= 3 {
+                    p.group_id
+                } else {
+                    None
+                },
             });
         }
         if tabs.is_empty() {
@@ -833,12 +1014,24 @@ impl ShellPersistFile {
         let next_id = self
             .next_id
             .max(tabs.iter().map(|t| t.id).max().unwrap_or(0) + 1);
+        let tab_groups = if self.version >= 3 {
+            self.tab_groups
+        } else {
+            Vec::new()
+        };
+        let next_group_id = if self.version >= 3 {
+            self.next_group_id.max(1)
+        } else {
+            1
+        };
         ShellState {
             tabs,
             active_tab_id,
             integrations: hub,
             bookmarks: self.bookmarks,
+            tab_groups,
             next_id,
+            next_group_id,
         }
     }
 }
@@ -908,6 +1101,10 @@ pub enum ShellError {
     BookmarkNotFound,
     #[error("bookmark title empty")]
     InvalidBookmarkTitle,
+    #[error("tab group not found")]
+    TabGroupNotFound,
+    #[error("tab group label empty")]
+    InvalidTabGroupLabel,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1088,7 +1285,7 @@ mod tests {
         shell.set_active_zoom(1.5).unwrap();
         assert!(shell.active_can_go_forward());
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 2);
+        assert_eq!(snapshot.version, 3);
         let restored = snapshot.into_state(IntegrationHub::new());
         let tab = restored.active_tab().unwrap();
         let TabKind::Web(url) = &tab.kind else {
@@ -1098,8 +1295,37 @@ mod tests {
         assert!(restored.active_can_go_forward());
         assert!((tab.zoom_factor - 1.5).abs() < f32::EPSILON);
         let snap = restored.session_restore_snapshot();
-        assert_eq!(snap.persist_version, 2);
+        assert_eq!(snap.persist_version, 3);
         assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s5_tab_group_create_persist_and_collapsed_strip() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        let group = shell.create_tab_group("Research").unwrap();
+        assert_eq!(group.label, "Research");
+        assert_eq!(shell.active_tab().unwrap().group_id, Some(group.id));
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert_eq!(shell.tabs.iter().find(|t| t.id == third).unwrap().group_id, Some(group.id));
+        assert_eq!(shell.tab_summaries().len(), 3);
+        shell.toggle_tab_group_collapsed(group.id).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 2);
+        shell.ungroup_tab(second).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 3);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 3);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.tab_groups.len(), 1);
+        assert_eq!(
+            restored
+                .tabs
+                .iter()
+                .find(|t| t.id == third)
+                .and_then(|t| t.group_id),
+            Some(group.id)
+        );
     }
 
     #[test]
@@ -1163,8 +1389,11 @@ mod tests {
                 zoom_factor: 1.0,
                 nav_history_urls: Vec::new(),
                 nav_history_index: 0,
+                group_id: None,
             }],
             bookmarks: Vec::new(),
+            tab_groups: Vec::new(),
+            next_group_id: 1,
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

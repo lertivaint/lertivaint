@@ -2651,6 +2651,7 @@ async function initPwaSyncSettings() {
   const cloudAck = document.getElementById("sync-cloud-ack");
   const cloudEnable = document.getElementById("sync-cloud-enable");
   const cloudApply = document.getElementById("sync-cloud-apply");
+  const depthEl = document.getElementById("sync-depth-line");
   if (!statusEl || !window.__TAURI__?.core) return;
 
   const refreshSyncMeta = async () => {
@@ -2673,6 +2674,22 @@ async function initPwaSyncSettings() {
       } else {
         authEl.classList.add("hidden");
         authEl.textContent = "";
+      }
+    }
+    if (depthEl) {
+      const depth = await invoke("sync_depth_host_status");
+      if (depth.error === "pwa_ack_required") {
+        depthEl.textContent = t("sync-depth-idle");
+      } else if (!depth.depth_ready) {
+        depthEl.textContent = depth.error || "sync depth error";
+      } else {
+        depthEl.textContent = t("sync-depth-line", {
+          bookmarks: depth.bookmark_count ?? 0,
+          bidirectional: depth.bidirectional_total ?? 0,
+          tabs: depth.tabs_session_tabs ?? 0,
+          cloud: depth.cloud_roundtrip_ok ? "ok" : "no",
+          merge: depth.merge_conflict_resolved ? "ok" : "no",
+        });
       }
     }
   };

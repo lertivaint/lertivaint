@@ -251,6 +251,9 @@ mobile-gate-status = Parity { $ratio }% · ship={ $ready }
 sync-cloud-ack-label = I have read the cloud sync SSO stub warning
 sync-cloud-enable-label = Cloud sync (opt-in)
 sync-cloud-apply = Apply sync setting
+sync-depth-idle = Sync depth: PWA acknowledgment pending
+sync-depth-line =
+    Depth: bookmarks={ $bookmarks } · bidirectional={ $bidirectional } · tabs={ $tabs } · cloud={ $cloud } · merge={ $merge }
 sync-status-cloud-on = Cloud sync enabled (stub)
 sync-status-cloud-off = Cloud sync off (local-first)
 sync-auth-line = Auth stub: { $provider } · mode={ $local }

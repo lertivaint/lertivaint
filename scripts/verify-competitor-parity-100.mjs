@@ -24,5 +24,8 @@ if (existsSync("scripts/verify-competitor-deepening-wave-2.mjs")) {
 if (existsSync("scripts/verify-competitor-deepening-wave-3.mjs")) {
   execSync("node scripts/verify-competitor-deepening-wave-3.mjs", { stdio: "inherit" });
 }
+if (existsSync("scripts/verify-competitor-deepening-wave-4.mjs")) {
+  execSync("node scripts/verify-competitor-deepening-wave-4.mjs", { stdio: "inherit" });
+}
 
-console.log("verify-competitor-parity-100: ok (C1–C13 ölçek C + C+ wave-1)");
+console.log("verify-competitor-parity-100: ok (C1–C13 ölçek C + C+ deepening)");

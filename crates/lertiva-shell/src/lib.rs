@@ -2597,6 +2597,15 @@ mod tests {
     }
 
     #[test]
+    fn s61_chrome_p7_keyboard_tour_downloads_shelf() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S61"));
+        assert!(spec.contains("focus_download_shelf"));
+        assert!(spec.contains("downloads_shelf_keyboard_shortcut is off"));
+    }
+
+    #[test]
     fn s60_chrome_p7_keyboard_tour_history() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

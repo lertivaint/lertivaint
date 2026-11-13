@@ -8,7 +8,8 @@
 | **S57** | Tur: Ctrl++/−/0 yakınlaştırma + kapı (persist v39) | ✓ |
 | **S58** | Tur: Ctrl+→ ileri + kapı (persist v39) | ✓ |
 | **S59** | Tur: Alt+Home ana sayfa + kapı (persist v39) | ✓ |
-| **S60** | Tur: Ctrl+H geçmiş + kapı (persist v39) | ✓ (bu dal) |
+| **S60** | Tur: Ctrl+H geçmiş + kapı (persist v39) | ✓ |
+| **S61** | Tur: Ctrl+J indirme rafı + kapı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md).
 
@@ -84,4 +85,19 @@ node scripts/verify-shell-chrome-p7-s59.mjs
 ```bash
 cargo test -p lertiva-shell s60_
 node scripts/verify-shell-chrome-p7-s60.mjs
+```
+
+## S61 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur Ctrl+J raf | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | `focus_download_shelf` invoke log | aynı spec |
+| 3 | Kapalı ayar → raf odak yok | `P7 S61 shortcut setting gates` |
+| 4 | persist değişmez (v39) | `s61_chrome_p7_keyboard_tour_downloads_shelf` |
+| 5 | `keyboard_tour_p7_s61_stub` yasak | `verify-shell-chrome-p7-s61.mjs` |
+
+```bash
+cargo test -p lertiva-shell s61_
+node scripts/verify-shell-chrome-p7-s61.mjs
 ```

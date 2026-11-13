@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s89_chrome_p11_side_panel_focus_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("site-permissions-toggle"));
+        assert!(chrome.contains("shell-settings-toggle"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S89"));
+        assert!(spec.contains("#site-permissions-panel-close"));
+        assert!(spec.contains("#shell-settings-toggle"));
+    }
+
+    #[test]
     fn s88_chrome_p11_side_panel_close_focus_toggle() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

@@ -113,6 +113,8 @@ on:
       - cursor/shell-chrome-p15-s102-7ba5
       - cursor/shell-chrome-p16-s103-7ba5
       - cursor/shell-chrome-p16-s104-7ba5
+      - cursor/shell-chrome-p16-merge-7ba5
+      - cursor/shell-chrome-p16-s105-7ba5
   push:
     branches: [main]
 

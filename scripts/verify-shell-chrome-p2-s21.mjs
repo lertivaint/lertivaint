@@ -12,8 +12,9 @@ if (!doc.includes("**S21**") || !doc.includes("persist v13")) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 13")) {
-  console.error("verify-shell-chrome-p2-s21: expected persist v13");
+const persistMatch = lib.match(/PERSIST_VERSION: u32 = (\d+)/);
+if (!persistMatch || Number(persistMatch[1]) < 13) {
+  console.error("verify-shell-chrome-p2-s21: expected persist >= v13");
   process.exit(1);
 }
 if (lib.includes("default_zoom_stub")) {

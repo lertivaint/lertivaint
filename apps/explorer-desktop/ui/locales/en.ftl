@@ -35,6 +35,7 @@ shell-settings-search-engine = Search engine
 shell-settings-search-default = Default (host)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Show bookmark bar
+shell-settings-remember-site-zoom = Remember zoom for each site
 shell-settings-save = Save
 shell-settings-profile = Profile
 shell-settings-profile-switch = Switch profile

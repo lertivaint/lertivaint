@@ -2643,6 +2643,8 @@ window.__lertivaShellSaveSettings = async () => {
         download_directory: downloadDirectory,
         startup_mode: startupMode,
         default_zoom_factor: Number.isFinite(defaultZoom) ? defaultZoom : 1,
+        remember_site_zoom:
+          document.getElementById("settings-remember-site-zoom")?.checked !== false,
       },
     });
     renderShellChrome(shell);

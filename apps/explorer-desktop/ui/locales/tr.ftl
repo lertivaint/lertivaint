@@ -35,6 +35,7 @@ shell-settings-search-engine = Arama motoru
 shell-settings-search-default = Varsayılan (host)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Yer imi çubuğunu göster
+shell-settings-remember-site-zoom = Her site için yakınlaştırmayı hatırla
 shell-settings-save = Kaydet
 shell-settings-profile = Profil
 shell-settings-profile-switch = Profile geç

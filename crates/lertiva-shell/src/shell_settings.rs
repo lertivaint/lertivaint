@@ -32,6 +32,13 @@ pub struct ShellSettings {
     pub startup_mode: ShellStartupMode,
     /// Yeni sekmeler için varsayılan yakınlaştırma (0.5–3.0).
     pub default_zoom_factor: f32,
+    /// Site başına yakınlaştırmayı hatırla (S22).
+    #[serde(default = "default_remember_site_zoom")]
+    pub remember_site_zoom: bool,
+}
+
+fn default_remember_site_zoom() -> bool {
+    true
 }
 
 impl Default for ShellSettings {
@@ -43,6 +50,7 @@ impl Default for ShellSettings {
             download_directory: String::new(),
             startup_mode: ShellStartupMode::default(),
             default_zoom_factor: 1.0,
+            remember_site_zoom: true,
         }
     }
 }

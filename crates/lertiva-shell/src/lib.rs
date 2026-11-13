@@ -9,6 +9,7 @@ mod omnibox_history;
 mod shell_profiles;
 mod shell_settings;
 mod site_permissions;
+mod site_zoom;
 mod tab_groups;
 mod tab_strip;
 
@@ -42,6 +43,7 @@ pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
     SitePermissionsStore,
 };
+use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 pub use tab_groups::{TabGroup, TabGroupView, TabGroupsStatus};
@@ -228,6 +230,7 @@ pub struct ShellState {
     omnibox_history: Vec<OmniboxHistoryEntry>,
     closed_tabs: Vec<ClosedTabEntry>,
     site_permissions: SitePermissionsStore,
+    site_zoom: site_zoom::SiteZoomStore,
     settings: ShellSettings,
     pub profile_id: String,
     next_id: u32,
@@ -262,6 +265,7 @@ impl Default for ShellState {
             omnibox_history: Vec::new(),
             closed_tabs: Vec::new(),
             site_permissions: SitePermissionsStore::default(),
+            site_zoom: site_zoom::SiteZoomStore::default(),
             settings,
             profile_id: DEFAULT_PROFILE_ID.into(),
             next_id: 2,
@@ -411,6 +415,7 @@ impl ShellState {
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
+        let zoom_factor = self.zoom_for_web_url(&url);
         let nav_history = TabNavHistory::reset_with(url.clone());
         self.tabs.push(Tab {
             id,
@@ -418,13 +423,53 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
-            zoom_factor: self.settings.clamped_default_zoom(),
+            zoom_factor,
             find_in_page: TabFindInPage::default(),
             group_id,
             pinned: false,
         });
         self.active_tab_id = id;
         Ok(id)
+    }
+
+    fn zoom_for_web_url(&self, url: &lertiva_net::Url) -> f32 {
+        if self.settings.remember_site_zoom {
+            if let Some(origin) = site_permissions::origin_from_url(&url.to_string()) {
+                if let Some(z) = self.site_zoom.get(&origin) {
+                    return z;
+                }
+            }
+        }
+        self.settings.clamped_default_zoom()
+    }
+
+    fn sync_site_zoom_from_active_tab(&mut self) {
+        if !self.settings.remember_site_zoom {
+            return;
+        }
+        if let Some(origin) = self.active_site_origin() {
+            let factor = self.active_zoom_factor();
+            self.site_zoom.set(origin, factor);
+        }
+    }
+
+    fn apply_remembered_zoom(
+        tab: &mut Tab,
+        settings: &ShellSettings,
+        store: &site_zoom::SiteZoomStore,
+    ) {
+        if !settings.remember_site_zoom {
+            return;
+        }
+        let TabKind::Web(url) = &tab.kind else {
+            return;
+        };
+        let Some(origin) = site_permissions::origin_from_url(&url.to_string()) else {
+            return;
+        };
+        tab.zoom_factor = store
+            .get(&origin)
+            .unwrap_or_else(|| settings.clamped_default_zoom());
     }
 
     pub fn navigate_active(&mut self, raw_url: &str) -> Result<(), ShellError> {
@@ -448,6 +493,7 @@ impl ShellState {
             tab.nav_history.commit(url.clone());
             tab.kind = TabKind::Web(url);
             tab.render_meta = None;
+            Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
             (tab.display_location(), tab.title.clone())
         };
         self.record_omnibox_visit(&loc, &title);
@@ -470,6 +516,7 @@ impl ShellState {
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
+        Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
         Ok(())
     }
 
@@ -489,6 +536,7 @@ impl ShellState {
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
+        Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
         Ok(())
     }
 
@@ -500,6 +548,7 @@ impl ShellState {
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
         tab.zoom_factor = clamped;
+        self.sync_site_zoom_from_active_tab();
         Ok(clamped)
     }
 
@@ -1165,7 +1214,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 13;
+const PERSIST_VERSION: u32 = 14;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1199,6 +1248,8 @@ struct ShellPersistFile {
     site_permissions: Vec<site_permissions::SitePermissionEntry>,
     #[serde(default)]
     shell_settings: ShellSettings,
+    #[serde(default)]
+    site_zoom: HashMap<String, f32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1268,6 +1319,7 @@ impl ShellPersistFile {
             closed_tabs: state.closed_tabs.clone(),
             site_permissions: state.site_permissions.entries.clone(),
             shell_settings: state.settings.clone(),
+            site_zoom: state.site_zoom.entries().clone(),
         }
     }
 
@@ -1284,6 +1336,7 @@ impl ShellPersistFile {
             && self.version != 10
             && self.version != 11
             && self.version != 12
+            && self.version != 13
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1398,6 +1451,11 @@ impl ShellPersistFile {
         } else {
             ShellSettings::default()
         };
+        let site_zoom = if self.version >= 14 {
+            site_zoom::SiteZoomStore::from_entries(self.site_zoom)
+        } else {
+            site_zoom::SiteZoomStore::default()
+        };
         ShellState {
             tabs,
             active_tab_id,
@@ -1408,6 +1466,7 @@ impl ShellPersistFile {
             omnibox_history,
             closed_tabs,
             site_permissions,
+            site_zoom,
             settings,
             profile_id: DEFAULT_PROFILE_ID.into(),
             next_id,
@@ -1980,6 +2039,36 @@ mod tests {
     }
 
     #[test]
+    fn s22_site_zoom_remembered_persist_v14() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.remember_site_zoom = true;
+        settings.default_zoom_factor = 1.0;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://zoom-site-a.example/")
+            .unwrap();
+        shell.set_active_zoom(1.5).unwrap();
+        shell
+            .navigate_active("https://zoom-site-b.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        shell
+            .navigate_active("https://zoom-site-a.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.5).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.site_zoom.contains_key("https://zoom-site-a.example"));
+        let restored = snap.into_state(IntegrationHub::new());
+        restored
+            .tabs
+            .iter()
+            .find(|t| t.id == restored.active_tab_id)
+            .map(|t| assert!((t.zoom_factor - 1.5).abs() < f32::EPSILON));
+    }
+
     fn s21_default_zoom_new_tab_persist_v13() {
         let mut shell = ShellState::new();
         let mut settings = shell.shell_settings();
@@ -2247,6 +2336,7 @@ mod tests {
             next_bookmark_id: 1,
             site_permissions: Vec::new(),
             shell_settings: ShellSettings::default(),
+            site_zoom: HashMap::new(),
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

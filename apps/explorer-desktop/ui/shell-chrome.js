@@ -551,6 +551,7 @@ export async function refreshSettingsPanel() {
   const startupMode = document.getElementById("settings-startup-mode");
   const profileSelect = document.getElementById("settings-profile");
   const defaultZoom = document.getElementById("settings-default-zoom");
+  const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -563,6 +564,9 @@ export async function refreshSettingsPanel() {
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {
     defaultZoom.value = String(settings.default_zoom_factor ?? 1);
+  }
+  if (rememberSiteZoom) {
+    rememberSiteZoom.checked = settings.remember_site_zoom !== false;
   }
   if (profileSelect) {
     profileSelect.replaceChildren();

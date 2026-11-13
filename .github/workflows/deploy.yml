@@ -33,6 +33,8 @@ jobs:
       - run: npm ci 2>/dev/null || npm install --ignore-scripts
       - name: Merge + deploy contract
         run: node scripts/verify-merge-deploy-gate.mjs
+      - name: Product PF16 main regression
+        run: node scripts/verify-product-main-pf16.mjs
       - name: Verify environment protection rules doc
         run: |
           node scripts/verify-github-environment-protection.mjs

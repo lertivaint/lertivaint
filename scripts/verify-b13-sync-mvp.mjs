@@ -33,7 +33,13 @@ for (const id of ["pwa-sync-panel", "pwa-install", "reading-export", "reading-im
 }
 
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
-for (const needle of ["initPwaSyncSettings", "reading_list_export", "reading_list_import"]) {
+for (const needle of [
+  "initPwaSyncSettings",
+  "reading_list_export",
+  "reading_list_import",
+  "pwaAckOptInUi",
+  "lertivaint-sync-profile-id",
+]) {
   if (!mainJs.includes(needle)) {
     console.error(`verify-b13-sync-mvp: main.js missing ${needle}`);
     process.exit(1);

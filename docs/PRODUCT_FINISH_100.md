@@ -32,8 +32,9 @@ node scripts/verify-product-finish-100.mjs
 | **PF13** | **B13** sync/PWA | sync MVP verify | `verify-product-finish-pf13-sync.mjs` |
 | **PF14** | **B8** SDL | audit schedule + checklist | `verify-product-finish-pf14-sdl.mjs` |
 | **PF15** | Deploy kapısı | merge-deploy + web-compat main | `verify-product-finish-pf15-deploy.mjs` |
+| **PF16** | `main` regresyon | PF01–15 + `verify-product-development-100` | `verify-product-main-pf16.mjs` (`deploy.yml` validate) |
 
-**Kümülatif kod %:** tamamlanan PF sayısı ÷ 15 (PF11b ayrı sayılır → **16 faz**, veya PF11+11b tek satır).
+**Kümülatif kod %:** tamamlanan PF sayısı ÷ 15 (PF11b ayrı sayılır → **16 faz**, veya PF11+11b tek satır). **PF16** `main` üzerinde kümülatif doğrulama.
 
 ---
 

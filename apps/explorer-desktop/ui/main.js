@@ -2643,6 +2643,9 @@ async function initMobileV2Panel() {
 
 void initMobileV2Panel();
 
+const SYNC_PROFILE_STORAGE_KEY = "lertivaint-sync-profile-id";
+const DEFAULT_SYNC_PROFILE_ID = "device-a";
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");
@@ -2656,6 +2659,35 @@ async function initPwaSyncSettings() {
   const cloudEnable = document.getElementById("sync-cloud-enable");
   const cloudApply = document.getElementById("sync-cloud-apply");
   if (!statusEl || !window.__TAURI__?.core) return;
+
+  const readProfileId = () => {
+    const fromInput = profileInput?.value?.trim();
+    if (fromInput) return fromInput;
+    const stored = localStorage.getItem(SYNC_PROFILE_STORAGE_KEY);
+    if (stored?.trim()) return stored.trim();
+    return DEFAULT_SYNC_PROFILE_ID;
+  };
+
+  const persistProfileId = () => {
+    const id = profileInput?.value?.trim() || DEFAULT_SYNC_PROFILE_ID;
+    if (profileInput) profileInput.value = id;
+    localStorage.setItem(SYNC_PROFILE_STORAGE_KEY, id);
+  };
+
+  if (profileInput) {
+    const stored = localStorage.getItem(SYNC_PROFILE_STORAGE_KEY);
+    if (stored?.trim()) {
+      profileInput.value = stored.trim();
+    }
+    profileInput.addEventListener("change", persistProfileId);
+    profileInput.addEventListener("blur", persistProfileId);
+  }
+
+  const pwaAckOptInUi = (acknowledged) => {
+    if (installBtn) installBtn.disabled = !acknowledged;
+  };
+  ack?.addEventListener("change", () => pwaAckOptInUi(Boolean(ack.checked)));
+  pwaAckOptInUi(Boolean(ack?.checked));
 
   const syncCloudOptInUi = (acknowledged) => {
     if (!cloudEnable) return;
@@ -2702,10 +2734,15 @@ async function initPwaSyncSettings() {
         authEl.textContent = "";
       }
     }
+    if (gate.pwa_acknowledged && ack) {
+      ack.checked = true;
+      pwaAckOptInUi(true);
+    }
   };
 
   if (localStorage.getItem("lertivaint-pwa-opt-in") === "1" && ack) {
     ack.checked = true;
+    pwaAckOptInUi(true);
   }
 
   installBtn?.addEventListener("click", async () => {
@@ -2745,7 +2782,8 @@ async function initPwaSyncSettings() {
   });
 
   exportBtn?.addEventListener("click", async () => {
-    const profile = profileInput?.value?.trim() || "device-a";
+    persistProfileId();
+    const profile = readProfileId();
     try {
       const json = await invoke("reading_list_export", { profile_id: profile });
       localStorage.setItem("lertivaint-reading-export", json);
@@ -2757,9 +2795,10 @@ async function initPwaSyncSettings() {
   });
 
   importBtn?.addEventListener("click", async () => {
+    const profile = readProfileId();
     const json =
       localStorage.getItem("lertivaint-reading-export") ||
-      (await invoke("reading_list_export", { profile_id: "device-a" }).catch(() => ""));
+      (await invoke("reading_list_export", { profile_id: profile }).catch(() => ""));
     if (!json) {
       showNavError("no export payload");
       return;

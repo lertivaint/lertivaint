@@ -68,6 +68,13 @@ pub struct ShellSettings {
     /// Ctrl+L ile omnibox’a odaklan (S45).
     #[serde(default = "default_omnibox_keyboard_shortcut")]
     pub omnibox_keyboard_shortcut: bool,
+    /// Ctrl+R ile sayfayı yenile (S46).
+    #[serde(default = "default_refresh_keyboard_shortcut")]
+    pub refresh_keyboard_shortcut: bool,
+}
+
+fn default_refresh_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_omnibox_keyboard_shortcut() -> bool {
@@ -135,6 +142,7 @@ impl Default for ShellSettings {
             active_download_keyboard_shortcut: true,
             find_in_page_keyboard_shortcut: true,
             omnibox_keyboard_shortcut: true,
+            refresh_keyboard_shortcut: true,
         }
     }
 }

@@ -2679,6 +2679,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-find-in-page-shortcut")?.checked !== false,
         omnibox_keyboard_shortcut:
           document.getElementById("settings-omnibox-shortcut")?.checked !== false,
+        refresh_keyboard_shortcut:
+          document.getElementById("settings-refresh-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);

@@ -110,6 +110,7 @@ export function initShellChrome({
       omnibox?.focus();
       omnibox?.select();
     } else if (mod && ev.key.toLowerCase() === "r") {
+      if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
       ev.preventDefault();
       onRefresh();
     } else if (mod && ev.key.toLowerCase() === "w") {
@@ -216,6 +217,10 @@ export function chromeFindInPageKeyboardShortcutEnabled() {
 
 export function chromeOmniboxKeyboardShortcutEnabled() {
   return chromeShellSettings.omnibox_keyboard_shortcut !== false;
+}
+
+export function chromeRefreshKeyboardShortcutEnabled() {
+  return chromeShellSettings.refresh_keyboard_shortcut !== false;
 }
 
 export function focusDownloadShelf() {
@@ -736,6 +741,7 @@ export async function refreshSettingsPanel() {
     "settings-find-in-page-shortcut",
   );
   const omniboxShortcut = document.getElementById("settings-omnibox-shortcut");
+  const refreshShortcut = document.getElementById("settings-refresh-shortcut");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -776,6 +782,9 @@ export async function refreshSettingsPanel() {
   }
   if (omniboxShortcut) {
     omniboxShortcut.checked = settings.omnibox_keyboard_shortcut !== false;
+  }
+  if (refreshShortcut) {
+    refreshShortcut.checked = settings.refresh_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

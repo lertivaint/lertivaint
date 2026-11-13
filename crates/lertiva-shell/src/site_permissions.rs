@@ -97,7 +97,8 @@ impl SitePermissionsStore {
         {
             row.decision = decision;
             if decision == SitePermissionDecision::Default {
-                self.entries.retain(|e| !(e.origin == normalized && e.kind == kind));
+                self.entries
+                    .retain(|e| !(e.origin == normalized && e.kind == kind));
             }
             return Ok(());
         }

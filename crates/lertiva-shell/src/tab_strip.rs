@@ -91,7 +91,10 @@ mod tests {
             web_tab(4, false),
         ];
         reorder_tab(&mut tabs, 4, Some(3)).unwrap();
-        assert_eq!(tabs.iter().map(|t| t.id).collect::<Vec<_>>(), vec![1, 2, 4, 3]);
+        assert_eq!(
+            tabs.iter().map(|t| t.id).collect::<Vec<_>>(),
+            vec![1, 2, 4, 3]
+        );
         assert!(reorder_tab(&mut tabs, 4, Some(1)).is_err());
         assert!(reorder_tab(&mut tabs, 1, Some(3)).is_err());
     }

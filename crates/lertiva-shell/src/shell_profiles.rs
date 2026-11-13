@@ -88,11 +88,7 @@ impl ShellProfileRegistry {
                 if reg.profiles.is_empty() {
                     reg = Self::default();
                 }
-                if !reg
-                    .profiles
-                    .iter()
-                    .any(|p| p.id == reg.active_profile_id)
-                {
+                if !reg.profiles.iter().any(|p| p.id == reg.active_profile_id) {
                     reg.active_profile_id = reg.profiles[0].id.clone();
                 }
                 return Ok(reg);
@@ -124,7 +120,8 @@ impl ShellProfileRegistry {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(|_| ShellError::PersistPathUnavailable)?;
         }
-        let json = serde_json::to_string_pretty(self).map_err(|_| ShellError::PersistPathUnavailable)?;
+        let json =
+            serde_json::to_string_pretty(self).map_err(|_| ShellError::PersistPathUnavailable)?;
         fs::write(&path, json).map_err(|_| ShellError::PersistPathUnavailable)
     }
 

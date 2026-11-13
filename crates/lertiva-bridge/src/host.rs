@@ -567,7 +567,11 @@ pub fn osr_input_in_memory(
 }
 
 #[allow(dead_code)]
-pub fn set_zoom_in_memory(tab_id: u32, url: &str, zoom_factor: f32) -> Result<ZoomLevelAckResult, BridgeError> {
+pub fn set_zoom_in_memory(
+    tab_id: u32,
+    url: &str,
+    zoom_factor: f32,
+) -> Result<ZoomLevelAckResult, BridgeError> {
     let _ = navigate_in_memory(tab_id, url)?;
     let msg = IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
@@ -700,10 +704,12 @@ mod tests {
 
     #[test]
     fn s3_find_in_page_in_memory() {
-        let first = find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
+        let first =
+            find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
         assert!(first.match_count >= 3);
         assert_eq!(first.active_match, 1);
-        let second = find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
+        let second =
+            find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
         assert_eq!(second.active_match, 2);
     }
 

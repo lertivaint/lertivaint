@@ -179,7 +179,11 @@ impl BookmarkStore {
         title: String,
     ) -> Result<BookmarkEntry, ShellError> {
         self.validate_parent(parent_id)?;
-        if self.nodes.iter().any(|n| n.url().as_deref() == Some(url.as_str())) {
+        if self
+            .nodes
+            .iter()
+            .any(|n| n.url().as_deref() == Some(url.as_str()))
+        {
             return Err(ShellError::BookmarkDuplicate);
         }
         let id = self.next_id;
@@ -263,7 +267,11 @@ impl BookmarkStore {
         Ok(())
     }
 
-    pub fn rename_bar_index(&mut self, index: usize, title: &str) -> Result<BookmarkEntry, ShellError> {
+    pub fn rename_bar_index(
+        &mut self,
+        index: usize,
+        title: &str,
+    ) -> Result<BookmarkEntry, ShellError> {
         let trimmed = title.trim();
         if trimmed.is_empty() {
             return Err(ShellError::InvalidBookmarkTitle);
@@ -340,11 +348,7 @@ mod tests {
         let mut store = BookmarkStore::default();
         let folder = store.create_folder(None, "Work").unwrap();
         store
-            .add_url_active(
-                Some(folder),
-                "https://example.com/".into(),
-                "Ex".into(),
-            )
+            .add_url_active(Some(folder), "https://example.com/".into(), "Ex".into())
             .unwrap();
         store
             .add_url_active(None, "https://other.test/".into(), "Other".into())

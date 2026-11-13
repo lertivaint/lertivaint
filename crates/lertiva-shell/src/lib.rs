@@ -14,16 +14,25 @@ mod tab_strip;
 
 use downloads::sanitize_download_filename;
 use find::{advance_find, apply_renderer_result, TabFindInPage};
-use tab_groups::{color_for_group_id, sanitize_group_label};
 use lertiva_bridge::{
     parse_lertiva_url, FindInPageResult, IntegrationHub, LertivaResponse, LertivaUrl,
     NavigationResult,
 };
+use tab_groups::{color_for_group_id, sanitize_group_label};
 
 pub use bookmarks::{
     BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
 };
 pub use browsing_history::BrowsingHistoryStatus;
+pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
+pub use find::FindInPageStatus;
+use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
+use lertiva_net::{parse_url, Scheme, Url};
+pub use omnibox_history::{
+    OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
+};
+use serde::{Deserialize, Serialize};
 pub use shell_profiles::{
     resolve_startup_profile_id, sanitize_profile_id, ShellProfileEntry, ShellProfileRegistry,
     ShellProfilesStatus, DEFAULT_PROFILE_ID,
@@ -33,18 +42,9 @@ pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
     SitePermissionsStore,
 };
-pub use find::FindInPageStatus;
-pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
-pub use omnibox_history::{
-    OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
-};
-pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
-pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
-use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
-use lertiva_net::{parse_url, Scheme, Url};
-use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
+pub use tab_groups::{TabGroup, TabGroupView, TabGroupsStatus};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TabKind {
@@ -521,11 +521,7 @@ impl ShellState {
     }
 
     pub fn close_find_in_page(&mut self) {
-        if let Some(tab) = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-        {
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == self.active_tab_id) {
             tab.find_in_page.bar_open = false;
         }
     }
@@ -763,9 +759,12 @@ impl ShellState {
         Ok(pinned)
     }
 
-    pub fn reorder_tab(&mut self, tab_id: u32, before_tab_id: Option<u32>) -> Result<(), ShellError> {
-        tab_strip::reorder_tab(&mut self.tabs, tab_id, before_tab_id)
-            .map_err(Into::into)
+    pub fn reorder_tab(
+        &mut self,
+        tab_id: u32,
+        before_tab_id: Option<u32>,
+    ) -> Result<(), ShellError> {
+        tab_strip::reorder_tab(&mut self.tabs, tab_id, before_tab_id).map_err(Into::into)
     }
 
     pub fn toggle_tab_group_collapsed(&mut self, group_id: u32) -> Result<bool, ShellError> {
@@ -779,21 +778,21 @@ impl ShellState {
     }
 
     fn tab_summary(&self, tab: &Tab) -> TabSummary {
-        let (group_id, group_label, group_color, group_collapsed) =
-            if let Some(gid) = tab.group_id {
-                if let Some(g) = self.tab_groups.iter().find(|g| g.id == gid) {
-                    (
-                        Some(gid),
-                        Some(g.label.clone()),
-                        Some(g.color.clone()),
-                        Some(g.collapsed),
-                    )
-                } else {
-                    (None, None, None, None)
-                }
+        let (group_id, group_label, group_color, group_collapsed) = if let Some(gid) = tab.group_id
+        {
+            if let Some(g) = self.tab_groups.iter().find(|g| g.id == gid) {
+                (
+                    Some(gid),
+                    Some(g.label.clone()),
+                    Some(g.color.clone()),
+                    Some(g.collapsed),
+                )
             } else {
                 (None, None, None, None)
-            };
+            }
+        } else {
+            (None, None, None, None)
+        };
         TabSummary {
             id: tab.id,
             title: tab.title.clone(),
@@ -851,7 +850,10 @@ impl ShellState {
     }
 
     /// S6 — aktif sekmeden kuyruğa ekle (CEF `OnBeforeDownload` sonraki).
-    pub fn queue_download_active_tab(&mut self, filename: Option<&str>) -> Result<DownloadItem, ShellError> {
+    pub fn queue_download_active_tab(
+        &mut self,
+        filename: Option<&str>,
+    ) -> Result<DownloadItem, ShellError> {
         let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
         let url = tab.display_location();
         let name = sanitize_download_filename(filename.unwrap_or(""), &url);
@@ -1328,11 +1330,7 @@ impl ShellPersistFile {
                 nav_history,
                 zoom_factor,
                 find_in_page: TabFindInPage::default(),
-                group_id: if self.version >= 3 {
-                    p.group_id
-                } else {
-                    None
-                },
+                group_id: if self.version >= 3 { p.group_id } else { None },
                 pinned: if self.version >= 6 { p.pinned } else { false },
             });
         }
@@ -1450,9 +1448,8 @@ pub(crate) fn config_base_dir() -> Result<PathBuf, ShellError> {
 
 /// S19 — profil başına kalıcı durum (`LERTIVAINT_SHELL_STATE` tüm profili geçersiz kılar).
 pub fn persist_path_for_profile(profile_id: &str) -> Result<PathBuf, ShellError> {
-    let id = shell_profiles::sanitize_profile_id(profile_id).unwrap_or_else(|_| {
-        DEFAULT_PROFILE_ID.to_string()
-    });
+    let id = shell_profiles::sanitize_profile_id(profile_id)
+        .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
     if id == DEFAULT_PROFILE_ID {
         if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
             return Ok(PathBuf::from(p));
@@ -1471,9 +1468,7 @@ fn persist_path() -> Result<PathBuf, ShellError> {
 
 /// S6 — platform varsayılan indirme dizini (ayar/env öncesi).
 pub fn default_download_dir() -> Result<PathBuf, ShellError> {
-    Ok(config_base_dir()?
-        .join("lertivaint")
-        .join("downloads"))
+    Ok(config_base_dir()?.join("lertivaint").join("downloads"))
 }
 
 /// S6 — Tauri yazma hedefi (`LERTIVAINT_DOWNLOADS` ile override).
@@ -1742,12 +1737,15 @@ mod tests {
     #[test]
     fn s6_download_queue_persist_and_shelf() {
         let mut shell = ShellState::new();
-        shell.navigate_active("https://example.com/sample.txt").unwrap();
+        shell
+            .navigate_active("https://example.com/sample.txt")
+            .unwrap();
         let tab_id = shell.active_tab().unwrap().id;
-        let item = shell
-            .queue_download("https://example.com/sample.txt", "sample.txt", tab_id);
+        let item = shell.queue_download("https://example.com/sample.txt", "sample.txt", tab_id);
         assert_eq!(item.state, DownloadState::Queued);
-        shell.mark_download_complete(item.id, "/tmp/sample.txt".into(), 42).unwrap();
+        shell
+            .mark_download_complete(item.id, "/tmp/sample.txt".into(), 42)
+            .unwrap();
         let shelf = shell.download_shelf_status();
         assert_eq!(shelf.item_count, 1);
         assert_eq!(shelf.items[0].bytes_written, 42);
@@ -1763,7 +1761,9 @@ mod tests {
     #[test]
     fn s14_history_and_permissions_persist_v9() {
         let mut shell = ShellState::new();
-        shell.navigate_active("https://history.example/page").unwrap();
+        shell
+            .navigate_active("https://history.example/page")
+            .unwrap();
         shell.tabs[0].title = "Hist".into();
         let status = shell.browsing_history_status("", 20);
         assert!(!status.entries.is_empty());
@@ -1839,11 +1839,9 @@ mod tests {
         let reopened = shell.reopen_closed_tab().unwrap();
         assert_eq!(shell.tabs.len(), 2);
         assert_eq!(shell.active_tab_id, reopened);
-        assert!(
-            shell
-                .active_tab()
-                .is_some_and(|t| t.display_location().contains("closed-tab.example"))
-        );
+        assert!(shell
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("closed-tab.example")));
         let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
         let snapshot: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snapshot.version, PERSIST_VERSION);
@@ -1857,12 +1855,8 @@ mod tests {
     fn s18_startup_homepage_clears_tabs_on_load() {
         let hub = IntegrationHub::new();
         let mut shell = ShellState::with_integrations(hub);
-        shell
-            .new_tab("https://session-a.example/")
-            .expect("tab a");
-        shell
-            .new_tab("https://session-b.example/")
-            .expect("tab b");
+        shell.new_tab("https://session-a.example/").expect("tab a");
+        shell.new_tab("https://session-b.example/").expect("tab b");
         assert_eq!(shell.tabs.len(), 3);
         let mut settings = shell.shell_settings();
         settings.homepage_url = "https://startup-home.example/".into();
@@ -1874,11 +1868,9 @@ mod tests {
         let mut loaded = snap.into_state(IntegrationHub::new());
         loaded.apply_startup_policy();
         assert_eq!(loaded.tabs.len(), 1);
-        assert!(
-            loaded
-                .active_tab()
-                .is_some_and(|t| t.display_location().contains("startup-home.example"))
-        );
+        assert!(loaded
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("startup-home.example")));
     }
 
     #[test]
@@ -1913,11 +1905,9 @@ mod tests {
 
         let reload_a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
         assert_eq!(reload_a.tabs.len(), 1);
-        assert!(
-            reload_a
-                .active_tab()
-                .is_some_and(|t| t.display_location().contains("profile-a.example"))
-        );
+        assert!(reload_a
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("profile-a.example")));
         let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
         assert_eq!(reload_b.tabs.len(), 2);
 
@@ -1954,12 +1944,12 @@ mod tests {
         let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);
-        assert_eq!(snap.shell_settings.download_directory, dir.display().to_string());
-        let restored = snap.into_state(IntegrationHub::new());
         assert_eq!(
-            restored.resolve_download_directory().unwrap(),
-            dir
+            snap.shell_settings.download_directory,
+            dir.display().to_string()
         );
+        let restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.resolve_download_directory().unwrap(), dir);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1989,11 +1979,15 @@ mod tests {
     fn s20_chrome_p1_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P1_MERGE.md").is_file());
-        assert!(root.join("scripts/verify-shell-chrome-p1-merge.mjs").is_file());
-        let merge = fs::read_to_string(root.join("docs/SHELL_CHROME_P1_MERGE.md")).expect("p1 merge");
+        assert!(root
+            .join("scripts/verify-shell-chrome-p1-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P1_MERGE.md")).expect("p1 merge");
         assert!(merge.contains("#591"));
         assert!(merge.contains("cursor/shell-chrome-p1-s19-7ba5"));
-        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
         assert!(check.contains("cursor/shell-chrome-p1-merge-7ba5"));
     }
 
@@ -2001,12 +1995,16 @@ mod tests {
     fn s15_chrome_p0_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P0_MERGE.md").is_file());
-        assert!(root.join("scripts/verify-shell-chrome-p0-merge.mjs").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p0-merge.mjs")
+            .is_file());
         assert!(root.join("scripts/verify-shell-chrome-p0.mjs").is_file());
-        let merge = fs::read_to_string(root.join("docs/SHELL_CHROME_P0_MERGE.md")).expect("chrome merge");
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P0_MERGE.md")).expect("chrome merge");
         assert!(merge.contains("#586"));
         assert!(merge.contains("cursor/shell-chrome-p0-s14-7ba5"));
-        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
         assert!(check.contains("cursor/shell-chrome-p0-merge-7ba5"));
     }
 
@@ -2014,11 +2012,15 @@ mod tests {
     fn s11_merge_to_main_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());
-        assert!(root.join("scripts/verify-shell-product-merge.mjs").is_file());
-        let merge = fs::read_to_string(root.join("docs/SHELL_PRODUCT_MERGE.md")).expect("merge doc");
+        assert!(root
+            .join("scripts/verify-shell-product-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_PRODUCT_MERGE.md")).expect("merge doc");
         assert!(merge.contains("#581"));
         assert!(merge.contains("cursor/shell-product-s10-7ba5"));
-        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
         assert!(check.contains("cursor/shell-product-s10-7ba5"));
     }
 
@@ -2032,7 +2034,8 @@ mod tests {
         assert!(d100.contains("osr_cef_accelerated_stub"));
         assert!(d100.contains("Yasak tanımlayıcılar"));
         assert!(d100.contains("verify-shell-product-s10.mjs"));
-        let product = fs::read_to_string(root.join("docs/SHELL_PRODUCT_100.md")).expect("product doc");
+        let product =
+            fs::read_to_string(root.join("docs/SHELL_PRODUCT_100.md")).expect("product doc");
         assert!(product.contains("**S10**"));
         let lib_path = root.join("crates/lertiva-shell/src/lib.rs");
         let lib_full = fs::read_to_string(&lib_path).expect("lib.rs");
@@ -2071,7 +2074,14 @@ mod tests {
         let snapshot = ShellPersistFile::from_state(&shell);
         assert_eq!(snapshot.version, PERSIST_VERSION);
         let restored = snapshot.into_state(IntegrationHub::new());
-        assert!(restored.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+        assert!(
+            restored
+                .tabs
+                .iter()
+                .find(|t| t.id == second)
+                .unwrap()
+                .pinned
+        );
     }
 
     #[test]
@@ -2100,7 +2110,10 @@ mod tests {
             sanitize_download_filename("", "https://cdn.example/assets/report.pdf?x=1"),
             "report.pdf"
         );
-        assert_eq!(sanitize_download_filename("my/file", "https://example.com/"), "my_file");
+        assert_eq!(
+            sanitize_download_filename("my/file", "https://example.com/"),
+            "my_file"
+        );
     }
 
     #[test]
@@ -2112,7 +2125,10 @@ mod tests {
         assert_eq!(group.label, "Research");
         assert_eq!(shell.active_tab().unwrap().group_id, Some(group.id));
         let third = shell.new_tab("https://example.net/").unwrap();
-        assert_eq!(shell.tabs.iter().find(|t| t.id == third).unwrap().group_id, Some(group.id));
+        assert_eq!(
+            shell.tabs.iter().find(|t| t.id == third).unwrap().group_id,
+            Some(group.id)
+        );
         assert_eq!(shell.tab_summaries().len(), 3);
         shell.toggle_tab_group_collapsed(group.id).unwrap();
         assert_eq!(shell.tab_summaries().len(), 2);

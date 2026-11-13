@@ -12,11 +12,7 @@ pub struct BrowsingHistoryStatus {
     pub entries: Vec<OmniboxHistoryEntry>,
 }
 
-pub fn list(
-    history: &[OmniboxHistoryEntry],
-    query: &str,
-    limit: usize,
-) -> BrowsingHistoryStatus {
+pub fn list(history: &[OmniboxHistoryEntry], query: &str, limit: usize) -> BrowsingHistoryStatus {
     let q = query.trim().to_ascii_lowercase();
     let limit = limit.clamp(1, 128);
     let entries: Vec<_> = if q.is_empty() {
@@ -25,8 +21,7 @@ pub fn list(
         history
             .iter()
             .filter(|e| {
-                e.url.to_ascii_lowercase().contains(&q)
-                    || e.title.to_ascii_lowercase().contains(&q)
+                e.url.to_ascii_lowercase().contains(&q) || e.title.to_ascii_lowercase().contains(&q)
             })
             .take(limit)
             .cloned()

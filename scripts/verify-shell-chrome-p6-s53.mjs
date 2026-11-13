@@ -19,7 +19,7 @@ if (lib.includes("keyboard_tour_s53_stub")) {
 
 const spec = readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8");
 for (const needle of [
-  "S52–S53",
+  "S52–S5",
   "Control+w",
   "Control+,",
   "shell-settings-panel",

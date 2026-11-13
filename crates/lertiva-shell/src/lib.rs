@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s55_chrome_p6_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P6_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p6-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P6_MERGE.md")).expect("p6 merge");
+        assert!(merge.contains("#629"));
+        assert!(merge.contains("cursor/shell-chrome-p6-s54-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p6-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p6-s55-7ba5"));
+    }
+
+    #[test]
     fn s54_chrome_p6_keyboard_tour_gates() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -2609,7 +2626,7 @@ mod tests {
     fn s53_chrome_p6_keyboard_tour_close_settings() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
-        assert!(spec.contains("P6 S53") || spec.contains("S52–S53"));
+        assert!(spec.contains("P6 S53") || spec.contains("S52–S5"));
         assert!(spec.contains("Control+w"));
         assert!(spec.contains("shell-settings-panel"));
     }

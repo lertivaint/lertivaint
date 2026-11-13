@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S52** | Playwright turu: Ctrl+J / Ctrl+H / Ctrl+Shift+J (persist v39) | ✓ |
 | **S53** | Tur: Ctrl+W / Ctrl+, (persist v39) | ✓ |
-| **S54** | Tur: Ctrl+Shift+T/P/G + kapalı Ctrl+W (persist v39) | ✓ (bu dal) |
+| **S54** | Tur: Ctrl+Shift+T/P/G + kapalı Ctrl+W (persist v39) | ✓ |
+| **S55** | P6 merge kapısı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P5_MERGE.md](SHELL_CHROME_P5_MERGE.md).
 
@@ -53,4 +54,21 @@ node scripts/verify-shell-chrome-p6-s53.mjs
 ```bash
 cargo test -p lertiva-shell s54_
 node scripts/verify-shell-chrome-p6-s54.mjs
+```
+
+**Merge:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md) · `node scripts/verify-shell-chrome-p6-merge.mjs`
+
+## S55 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P6_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p6-merge.mjs` |
+| 3 | Rust kapı testi | `s55_chrome_p6_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p6_merge_stub` yasak | `verify-shell-chrome-p6-s55.mjs` |
+
+```bash
+cargo test -p lertiva-shell s55_
+node scripts/verify-shell-chrome-p6-s55.mjs
 ```

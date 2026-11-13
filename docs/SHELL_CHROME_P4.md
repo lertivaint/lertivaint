@@ -8,7 +8,8 @@
 | **S38** | Başarısız indirmeyi yeniden dene (persist v28) | ✓ |
 | **S39** | Tüm indirmeleri raftan temizle (persist v29) | ✓ |
 | **S40** | Ctrl+, ayarlar kısayolu (persist v30) | ✓ |
-| **S41** | Başarısız satır Enter/Space yeniden dene (persist v31) | ✓ (bu dal) |
+| **S41** | Başarısız satır Enter/Space yeniden dene (persist v31) | ✓ |
+| **S42** | P4 merge kapısı (persist v31) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md).
 
@@ -85,4 +86,21 @@ node scripts/verify-shell-chrome-p4-s40.mjs
 ```bash
 cargo test -p lertiva-shell s41_
 node scripts/verify-shell-chrome-p4-s41.mjs
+```
+
+**Merge:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md) · `node scripts/verify-shell-chrome-p4-merge.mjs`
+
+## S42 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P4_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p4-merge.mjs` |
+| 3 | Rust kapı testi | `s42_chrome_p4_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p4_merge_stub` yasak | `verify-shell-chrome-p4-s42.mjs` |
+
+```bash
+cargo test -p lertiva-shell s42_
+node scripts/verify-shell-chrome-p4-s42.mjs
 ```

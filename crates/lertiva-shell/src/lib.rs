@@ -2567,6 +2567,23 @@ mod tests {
     }
 
     #[test]
+    fn s42_chrome_p4_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P4_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p4-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P4_MERGE.md")).expect("p4 merge");
+        assert!(merge.contains("#614"));
+        assert!(merge.contains("cursor/shell-chrome-p4-s41-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p4-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p4-s42-7ba5"));
+    }
+
+    #[test]
     fn s21_default_zoom_new_tab_persist_v13() {
         let mut shell = ShellState::new();
         let mut settings = shell.shell_settings();

@@ -2,9 +2,11 @@
 
 mod engine;
 mod find_in_page;
+mod zoom;
 
 pub use engine::{global_engine, navigate_with_global, paint_tick_with_global, NavigateOutcome};
 pub use find_in_page::{document_search_text, find_in_page_tab, FindInPageOutcome};
+pub use zoom::{apply_tab_zoom, set_tab_zoom_factor, tab_zoom_factor};
 
 use lertiva_core::ipc_codec::{decode_json, encode_json};
 use lertiva_core::process_model::SiteKey;
@@ -72,11 +74,13 @@ fn commit_tab_paint(
     })?;
     let site = SiteKey::from_host(&parsed.host);
     let renderer_id = site.0.len() as u32 % 10_000 + 1;
-    let paint = if tick_only {
+    let mut paint = if tick_only {
         paint_tick_with_global(&parsed)
     } else {
         navigate_with_global(&parsed)
     };
+    apply_tab_zoom(&mut paint, tab_id);
+    let committed_zoom = tab_zoom_factor(tab_id);
     let mut osr_full_fd_sent = false;
     let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
     if let Some(accel_fd) = osr_accelerated_fd {
@@ -186,6 +190,7 @@ fn commit_tab_paint(
             osr_dma_buf_hint,
             osr_cef_accelerated_stub,
             osr_accelerated_fd,
+            zoom_factor: committed_zoom,
         },
     }])
 }
@@ -222,6 +227,21 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                 *y_permille,
                 key.as_deref(),
             )?);
+        }
+        IpcPayload::SetZoomLevel {
+            tab_id,
+            zoom_factor,
+        } => {
+            let applied = set_tab_zoom_factor(*tab_id, *zoom_factor);
+            out.push(IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Renderer,
+                payload: IpcPayload::ZoomLevelAck {
+                    tab_id: *tab_id,
+                    zoom_factor: applied,
+                    applied: true,
+                },
+            });
         }
         IpcPayload::FindInPage {
             tab_id,

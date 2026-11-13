@@ -47,14 +47,14 @@ impl fmt::Display for ProcessRole {
 }
 
 /// Versioned envelope for cross-process messages (schema evolves via `version`).
-#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct IpcEnvelope {
     pub version: u16,
     pub from: ProcessRole,
     pub payload: IpcPayload,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 #[allow(clippy::large_enum_variant)] // NavigationCommitted carries OSR preview + paths
 pub enum IpcPayload {
@@ -125,9 +125,12 @@ pub enum IpcPayload {
         /// CEF accelerated paint dma-buf path (stand-in until shim fd IPC).
         #[serde(default)]
         osr_cef_accelerated_stub: bool,
-    /// Renderer-local fd hint from CEF shim accelerated paint (dup in browser via SCM optional).
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    osr_accelerated_fd: Option<i32>,
+        /// Renderer-local fd hint from CEF shim accelerated paint (dup in browser via SCM optional).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        osr_accelerated_fd: Option<i32>,
+        /// S4 — aktif zoom (shell ile senkron).
+        #[serde(default = "default_zoom_factor_one")]
+        zoom_factor: f32,
     },
     /// S3 — browser → renderer: in-page find (CEF / mock document).
     FindInPage {
@@ -148,7 +151,22 @@ pub enum IpcPayload {
         #[serde(default)]
         final_update: bool,
     },
+    /// S4 — browser → renderer: sekme zoom (CEF `SetZoomLevel` bağlanacak).
+    SetZoomLevel {
+        tab_id: u32,
+        zoom_factor: f32,
+    },
+    /// S4 — renderer → browser: zoom uygulandı.
+    ZoomLevelAck {
+        tab_id: u32,
+        zoom_factor: f32,
+        applied: bool,
+    },
     Shutdown,
+}
+
+fn default_zoom_factor_one() -> f32 {
+    1.0
 }
 
 impl IpcEnvelope {

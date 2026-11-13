@@ -40,6 +40,9 @@ for (const needle of [
   "find_in_page_status",
   "apply_active_find_from_renderer",
   "s3_find",
+  "adjust_active_zoom",
+  "s4_shell",
+  "s4_renderer",
 ]) {
   if (!lib.includes(needle)) {
     console.error(`verify-b2-shell-e2e: shell product missing ${needle}`);
@@ -61,6 +64,9 @@ for (const cmd of [
   "shell_session_restore_snapshot",
   "shell_find_in_page",
   "shell_find_close",
+  "shell_set_zoom",
+  "shell_zoom_adjust",
+  "shell_zoom_reset",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -72,9 +78,12 @@ execSync("cargo test -p lertiva-shell s2_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s3_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-bridge s3_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-renderer s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-renderer s4_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-bridge s4_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s4_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
-for (const needle of ["FindInPage", "FindInPageResult"]) {
+for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {
   if (!ipc.includes(needle)) {
     console.error(`verify-b2-shell-e2e: S3 IPC missing ${needle}`);
     process.exit(1);

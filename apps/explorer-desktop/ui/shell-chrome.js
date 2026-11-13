@@ -11,6 +11,9 @@ export function initShellChrome({
   onRefresh,
   onBack,
   onForward,
+  onZoomIn,
+  onZoomOut,
+  onZoomReset,
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
@@ -51,6 +54,15 @@ export function initShellChrome({
     } else if (mod && ev.key.toLowerCase() === "f") {
       ev.preventDefault();
       window.__lertivaShellOpenFind?.();
+    } else if (mod && (ev.key === "=" || ev.key === "+")) {
+      ev.preventDefault();
+      onZoomIn?.();
+    } else if (mod && ev.key === "-") {
+      ev.preventDefault();
+      onZoomOut?.();
+    } else if (mod && ev.key === "0") {
+      ev.preventDefault();
+      onZoomReset?.();
     }
   });
 }
@@ -86,6 +98,13 @@ export function initFindBar({ onFind, onClose }) {
   prev?.addEventListener("click", () => runFind(false));
   next?.addEventListener("click", () => runFind(true));
   closeBtn?.addEventListener("click", () => onClose?.());
+}
+
+export function renderZoomIndicator(shell) {
+  const el = document.getElementById("zoom-indicator");
+  if (!el) return;
+  const factor = shell?.zoom_factor ?? 1;
+  el.textContent = t("zoom-percent", { percent: Math.round(factor * 100) });
 }
 
 export function renderFindBar(find) {
@@ -171,6 +190,7 @@ export function renderShellChrome(shell) {
   updateHistoryButtons(shell);
   renderBookmarkBar(shell);
   renderFindBar(shell?.find);
+  renderZoomIndicator(shell);
 
   tabsEl.replaceChildren();
 

@@ -23,6 +23,7 @@ find-status =
 find-previous = Önceki
 find-next = Sonraki
 find-close = Bul panelini kapat
+zoom-percent = %{ $percent }
 nav-error-label = Navigasyon hatası
 nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
 nav-error-renderer =

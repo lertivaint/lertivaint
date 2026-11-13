@@ -204,6 +204,14 @@ body {
   color: #9aa3b5;
 }
 
+.zoom-indicator {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 3rem;
+  text-align: center;
+  user-select: none;
+}
+
 .bookmark-chip-wrap {
   display: inline-flex;
   align-items: center;

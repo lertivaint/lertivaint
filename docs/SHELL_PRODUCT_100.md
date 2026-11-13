@@ -9,7 +9,7 @@
 | **S1** | Yer imleri (gerçek çubuk, sil/yeniden ad) | ~75% | ✓ |
 | **S2** | Oturum restore (persist v2, zoom/history) | ~65% | ✓ |
 | **S3** | Sayfada bul (CEF/renderer) | ~78% | ✓ |
-| S4 | Zoom → renderer | ~82% | |
+| **S4** | Zoom → renderer | ~82% | ✓ |
 | S5 | Sekme grupları | ~88% | |
 | S6 | İndirmeler | ~92% | |
 | S7 | Omnibox geçmiş / öneri | ~95% | |
@@ -21,6 +21,21 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S4 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `SetZoomLevel` / `ZoomLevelAck` IPC; commit’te `zoom_factor` | `cargo test -p lertiva-renderer s4_` |
+| 2 | `RendererHost::set_zoom_tab`; navigate öncesi zoom push | `cargo test -p lertiva-bridge s4_` |
+| 3 | `shell_set_zoom` / Ctrl+± / sıfırla; persist v2 | `s4_shell_zoom_adjust_and_persist` |
+| 4 | Mock paint mantıksal çözünürlüğü ölçekler (CEF sonra) | `s4_set_zoom_in_memory_scales_frame` |
+
+```bash
+cargo test -p lertiva-shell s4_
+cargo test -p lertiva-bridge s4_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S3 kabul kriterleri
 

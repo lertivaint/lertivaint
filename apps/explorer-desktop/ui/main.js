@@ -2535,6 +2535,9 @@ initShellChrome({
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
+  onZoomIn: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: 0.1 })),
+  onZoomOut: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: -0.1 })),
+  onZoomReset: () => runNavigate(() => invoke("shell_zoom_reset")),
 });
 
 initFindBar({

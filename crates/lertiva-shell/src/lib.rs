@@ -24,7 +24,7 @@ pub enum TabKind {
     },
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Default)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TabRenderMeta {
     /// UD2.5 — renderer’dan gelen belge başlığı (sekme etiketi).
     pub document_title: String,
@@ -43,6 +43,31 @@ pub struct TabRenderMeta {
     pub osr_dma_buf_hint: Option<String>,
     pub osr_cef_accelerated_stub: bool,
     pub osr_accelerated_fd: Option<i32>,
+    pub zoom_factor: f32,
+}
+
+impl Default for TabRenderMeta {
+    fn default() -> Self {
+        Self {
+            document_title: String::new(),
+            paint_backend: String::new(),
+            cef_api_hash: None,
+            renderer_id: 0,
+            frame_width: 0,
+            frame_height: 0,
+            osr_pixel_format: String::new(),
+            osr_byte_len: 0,
+            osr_checksum_hex: String::new(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+        }
+    }
 }
 
 impl TabRenderMeta {
@@ -64,6 +89,7 @@ impl TabRenderMeta {
             osr_dma_buf_hint: n.osr_dma_buf_hint.clone(),
             osr_cef_accelerated_stub: n.osr_cef_accelerated_stub,
             osr_accelerated_fd: n.osr_accelerated_fd,
+            zoom_factor: n.zoom_factor,
         }
     }
 }
@@ -364,7 +390,7 @@ impl ShellState {
         Ok(())
     }
 
-    pub fn set_active_zoom(&mut self, factor: f32) -> Result<(), ShellError> {
+    pub fn set_active_zoom(&mut self, factor: f32) -> Result<f32, ShellError> {
         let clamped = factor.clamp(0.5, 3.0);
         let tab = self
             .tabs
@@ -372,7 +398,16 @@ impl ShellState {
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
         tab.zoom_factor = clamped;
-        Ok(())
+        Ok(clamped)
+    }
+
+    pub fn adjust_active_zoom(&mut self, delta: f32) -> Result<f32, ShellError> {
+        let next = self.active_zoom_factor() + delta;
+        self.set_active_zoom(next)
+    }
+
+    pub fn reset_active_zoom(&mut self) -> Result<f32, ShellError> {
+        self.set_active_zoom(1.0)
     }
 
     pub fn active_zoom_factor(&self) -> f32 {
@@ -1065,6 +1100,27 @@ mod tests {
         let snap = restored.session_restore_snapshot();
         assert_eq!(snap.persist_version, 2);
         assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s4_renderer_zoom_roundtrip_via_bridge() {
+        use lertiva_bridge::{navigate_in_memory, set_zoom_in_memory};
+        set_zoom_in_memory(88, "https://example.com/", 2.0).unwrap();
+        let nav = navigate_in_memory(88, "https://example.com/").unwrap();
+        assert!((nav.zoom_factor - 2.0).abs() < f32::EPSILON);
+        assert_eq!(nav.frame_width, 1600);
+    }
+
+    #[test]
+    fn s4_shell_zoom_adjust_and_persist() {
+        let mut shell = ShellState::new();
+        assert!((shell.adjust_active_zoom(0.25).unwrap() - 1.25).abs() < f32::EPSILON);
+        shell.reset_active_zoom().unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        shell.set_active_zoom(1.5).unwrap();
+        let snapshot = ShellPersistFile::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!((restored.active_zoom_factor() - 1.5).abs() < f32::EPSILON);
     }
 
     #[test]

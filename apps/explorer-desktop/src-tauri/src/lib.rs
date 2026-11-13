@@ -55,6 +55,7 @@ struct ShellChromeView {
     active_location: String,
     bookmarks: Vec<lertiva_shell::BookmarkEntry>,
     find: lertiva_shell::FindInPageStatus,
+    zoom_factor: f32,
 }
 
 #[derive(Serialize)]
@@ -100,7 +101,43 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         active_location,
         bookmarks: shell.bookmark_entries().to_vec(),
         find: shell.find_in_page_status(),
+        zoom_factor: shell.active_zoom_factor(),
     }
+}
+
+fn push_renderer_zoom(
+    _shell: &ShellState,
+    host: &mut RendererHost,
+    tab_id: u32,
+    url: &str,
+    zoom: f32,
+) {
+    let _ = host.set_zoom_tab(tab_id, url, zoom);
+}
+
+fn repaint_active_web_tab(
+    shell: &mut ShellState,
+    host: &mut RendererHost,
+) -> Result<(), String> {
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Ok(());
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let zoom = tab.zoom_factor;
+    push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    let nav = host
+        .paint_tick_tab(tab_id, &url)
+        .map_err(|e| e.to_string())?;
+    let meta = TabRenderMeta::from_navigation(&nav);
+    shell
+        .set_active_render_meta(meta)
+        .map_err(|e| e.to_string())?;
+  let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+    Ok(())
 }
 
 fn shell_find_impl(
@@ -220,13 +257,15 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let zoom = tab.zoom_factor;
+    push_renderer_zoom(shell, host, tab_id, &url, zoom);
     if policy == SyncRendererPolicy::PreferCachedRender
         && shell.active_render_meta_cached().is_some()
     {
         return;
     }
-    let tab_id = tab.id;
-    let url = url.to_string();
     if let Ok(nav) = host.navigate_tab(tab_id, &url) {
         let meta = TabRenderMeta::from_navigation(&nav);
         let _ = shell.set_active_render_meta(meta);
@@ -412,6 +451,41 @@ fn shell_find_close(state: State<AppState>) -> Result<ShellChromeView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_find_in_page();
     Ok(shell_chrome(&shell))
+}
+
+/// S4 — zoom → renderer + paint tick.
+#[tauri::command]
+fn shell_set_zoom(state: State<AppState>, zoom_factor: f32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .set_active_zoom(zoom_factor)
+        .map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_zoom_adjust(state: State<AppState>, delta: f32) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .adjust_active_zoom(delta)
+        .map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
+fn shell_zoom_reset(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.reset_active_zoom().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    repaint_active_web_tab(&mut shell, &mut host)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
 }
 
 #[tauri::command]
@@ -3864,6 +3938,9 @@ pub fn run() {
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,
+            shell_set_zoom,
+            shell_zoom_adjust,
+            shell_zoom_reset,
             ui_locale,
             updater_config,
             check_for_update,

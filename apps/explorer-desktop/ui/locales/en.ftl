@@ -276,6 +276,9 @@ devtools-status-blocked = Bind blocked by policy
 devtools-health-open = Inspector port is responding
 devtools-health-pending = Configured (waiting for listener)
 devtools-renderer-restarted = Renderer restarted (DevTools env)
+devtools-depth-idle = CDP depth: loading…
+devtools-depth-line =
+    CDP depth: domains={ $domains } · targets={ $targets } · protocol={ $protocol } · net={ $network } · console={ $console } · cmd={ $cmd }
 pwa-panel-summary = PWA / Sync
 pwa-local-first-warning =
     Bookmarks stay on this device by default (local-first). Cloud sync requires a separate opt-in.

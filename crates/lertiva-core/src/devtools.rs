@@ -1,7 +1,20 @@
 //! E11 — CEF/Chromium remote debugging (opt-in, localhost-first).
 //! B11 — kullanıcı ayarı, health smoke, varsayılan kapalı.
 
+#[path = "devtools_depth.rs"]
+mod devtools_depth;
+
 use serde::Serialize;
+
+pub use devtools_depth::{
+    c11_devtools_depth_competitor_gate, cdp_dispatch_stub, cdp_list_targets_stub,
+    cdp_version_fixture, console_capture_stub, devtools_depth_host_status,
+    network_throttle_profile_stub, CdpTargetFixture, CdpVersionFixture, DevToolsDepthHostStatus,
+};
+
+/// C11 ölçek D — CDP / Inspector yüzeyleri (stub).
+pub const D100_CDP_SURFACES: &[&str] =
+    &["Page", "Runtime", "Network", "DOM", "Debugger", "Console"];
 use std::net::{TcpStream, ToSocketAddrs};
 use std::process::Command;
 use std::time::Duration;
@@ -364,6 +377,14 @@ mod tests {
         assert!(health.tcp_reachable);
         assert_eq!(health.message, "inspector_port_open");
         drop(listener);
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn c11_devtools_competitor_gate() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        assert!(c11_devtools_depth_competitor_gate());
         clear_devtools_env();
     }
 

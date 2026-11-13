@@ -7,20 +7,14 @@ mod devtools_depth;
 use serde::Serialize;
 
 pub use devtools_depth::{
-    c11_devtools_depth_competitor_gate, cdp_dispatch_stub, cdp_list_targets_stub, cdp_version_fixture,
-    console_capture_stub, devtools_depth_host_status, network_throttle_profile_stub,
-    CdpTargetFixture, CdpVersionFixture, DevToolsDepthHostStatus,
+    c11_devtools_depth_competitor_gate, cdp_dispatch_stub, cdp_list_targets_stub,
+    cdp_version_fixture, console_capture_stub, devtools_depth_host_status,
+    network_throttle_profile_stub, CdpTargetFixture, CdpVersionFixture, DevToolsDepthHostStatus,
 };
 
 /// C11 ölçek D — CDP / Inspector yüzeyleri (stub).
-pub const D100_CDP_SURFACES: &[&str] = &[
-    "Page",
-    "Runtime",
-    "Network",
-    "DOM",
-    "Debugger",
-    "Console",
-];
+pub const D100_CDP_SURFACES: &[&str] =
+    &["Page", "Runtime", "Network", "DOM", "Debugger", "Console"];
 use std::net::{TcpStream, ToSocketAddrs};
 use std::process::Command;
 use std::time::Duration;

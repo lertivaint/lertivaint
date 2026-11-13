@@ -11,9 +11,8 @@ pub use mvp_api::{
     action_fixture, content_script_ping_stub, load_mvp_smoke_extension,
     load_mvp_smoke_extension_d100, options_page_url, runtime_on_load_message,
     runtime_send_message_stub, storage_local_roundtrip, storage_sync_roundtrip,
-    tabs_query_active_fixture, tabs_send_message_stub, try_load_with_rules_digest,
-    ActionFixture, ContentScriptFixture, LoadedMvpExtension, MvpLoadError, MVP_API_IDS,
-    D100_API_IDS,
+    tabs_query_active_fixture, tabs_send_message_stub, try_load_with_rules_digest, ActionFixture,
+    ContentScriptFixture, LoadedMvpExtension, MvpLoadError, D100_API_IDS, MVP_API_IDS,
 };
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
@@ -116,8 +115,7 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
     let action = action_fixture().ok();
     let options = options_page_url().ok();
     let tab_id = tabs.as_ref().map(|t| t.tab_id).unwrap_or(1);
-    let runtime_message_echo =
-        runtime_send_message_stub(&ext.id, "host-ping").ok();
+    let runtime_message_echo = runtime_send_message_stub(&ext.id, "host-ping").ok();
     let tabs_message_echo = tabs_send_message_stub(tab_id, "host-tab").ok();
     let content_script_response = content_script_ping_stub(tab_id)
         .ok()

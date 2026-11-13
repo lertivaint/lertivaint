@@ -61,10 +61,7 @@ pub fn cef_subprocess_model_stub() -> CefSubprocessModelStub {
 pub fn cef_osr_paint_path_stub() -> CefOsrPaintPathStub {
     let backend = resolve_production_paint_backend();
     let osr_ready = !backend.is_empty();
-    CefOsrPaintPathStub {
-        backend,
-        osr_ready,
-    }
+    CefOsrPaintPathStub { backend, osr_ready }
 }
 
 pub fn cef_engine_depth_host_status() -> CefEngineDepthHostStatus {
@@ -111,10 +108,12 @@ fn workspace_root() -> PathBuf {
 fn workspace_doc_gate_ready() -> bool {
     let root = workspace_root();
     root.join("docs/CEF_BINARY_MATRIX.md").is_file()
-        && root.join("testdata/cef/production-smoke-urls.json").is_file()
-        &&     read_to_string(root.join("crates/lertiva-renderer/src/lib.rs"))
-        .map(|s| s.contains("cef_subprocess_early_exit_if_needed"))
-        .unwrap_or(false)
+        && root
+            .join("testdata/cef/production-smoke-urls.json")
+            .is_file()
+        && read_to_string(root.join("crates/lertiva-renderer/src/lib.rs"))
+            .map(|s| s.contains("cef_subprocess_early_exit_if_needed"))
+            .unwrap_or(false)
 }
 
 #[cfg(test)]

@@ -21,6 +21,8 @@ Alttan üste squash-merge (veya stack merge):
 
 **Tek PR ile `main`:** [#581](https://github.com/lertivaint/lertivaint/pull/581) dalı `cursor/shell-product-s10-7ba5` (yığın tepesi; S0–S10 tam diff).
 
+**Merge kapısı (`main`):** [#582](https://github.com/lertivaint/lertivaint/pull/582) — `cursor/shell-product-merge-7ba5` (CI branch sözleşmesi + `verify-shell-product-merge.mjs`; ürün diff’i #581 ile birlikte).
+
 ## CI tetikleyici
 
 PR’lar `cursor/shell-product-s10-7ba5` veya `cursor/shell-product-merge-7ba5` hedeflerinde `check` / `rust` / `web-compat` / `rust-matrix` çalışır.

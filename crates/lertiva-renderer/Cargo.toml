@@ -7,7 +7,7 @@ repository.workspace = true
 description = "Renderer-side IPC loop (CEF embed plugs in here)"
 
 [features]
-default = []
+default = ["cef-embed"]
 cef-ffi = ["dep:libloading"]
 cef-embed = ["cef-ffi", "dep:lertiva-cef-shim"]
 

@@ -44,6 +44,8 @@ struct ShellChromeView {
     active_tab_id: u32,
     can_go_back: bool,
     can_go_forward: bool,
+    /// UD2.2 — omnibox başlangıç / snapshot senkronu.
+    active_location: String,
 }
 
 #[derive(Serialize)]
@@ -68,11 +70,16 @@ fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
 }
 
 fn shell_chrome(shell: &ShellState) -> ShellChromeView {
+    let active_location = shell
+        .active_tab()
+        .map(|t| t.display_location())
+        .unwrap_or_default();
     ShellChromeView {
         tabs: shell.tab_summaries(),
         active_tab_id: shell.active_tab_id,
         can_go_back: shell.active_can_go_back(),
         can_go_forward: shell.active_can_go_forward(),
+        active_location,
     }
 }
 

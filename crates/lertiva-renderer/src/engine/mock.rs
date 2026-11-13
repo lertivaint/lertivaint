@@ -13,10 +13,28 @@ impl Default for MockEngine {
 }
 
 impl MockEngine {
-    pub fn unavailable_cef() -> Self {
+    /// UD1.3 — kullanıcıya `cef-embed-error:*` göster; synthetic gradient yok.
+    pub fn cef_embed_unavailable() -> Self {
         Self {
-            label: "mock-unavailable-cef",
+            label: "cef-embed-error:shim-missing",
         }
+    }
+
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use lertiva_net::parse_url;
+
+    #[test]
+    fn ud13_cef_embed_error_has_no_full_bgra() {
+        let engine = MockEngine::cef_embed_unavailable();
+        let url = parse_url("https://example.com/").unwrap();
+        let out = engine.navigate(&url);
+        assert!(out.paint_backend.starts_with("cef-embed-error:"));
+        assert!(out.osr_full_bgra.is_none());
+        assert!(out.osr.preview_bgra_base64.is_empty());
     }
 }
 
@@ -30,6 +48,18 @@ impl PaintEngine for MockEngine {
         let frame_width = 800;
         let frame_height = 600;
         let url_str = url.to_string();
+        if self.label.starts_with("cef-embed-error:") {
+            return NavigateOutcome {
+                title: url.host.clone(),
+                paint_backend: self.label.to_string(),
+                cef_api_hash: None,
+                frame_width,
+                frame_height,
+                osr: super::osr::error_osr_placeholder(frame_width, frame_height),
+                osr_full_bgra: None,
+                osr_shim_accelerated_fd: None,
+            };
+        }
         let pipeline = if self.label.contains("cef") {
             super::osr::OsrPipeline::CefStub
         } else {

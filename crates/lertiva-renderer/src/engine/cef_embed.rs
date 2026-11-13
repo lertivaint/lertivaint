@@ -61,7 +61,7 @@ impl PaintEngine for CefEmbedEngine {
                     cef_api_hash: None,
                     frame_width: 1280,
                     frame_height: 720,
-                    osr: super::cef_osr::synthetic_paint_from_api_hash(&url_str, 1280, 720, -1),
+                    osr: super::osr::error_osr_placeholder(1280, 720),
                     osr_full_bgra: None,
                     osr_shim_accelerated_fd: None,
                 }

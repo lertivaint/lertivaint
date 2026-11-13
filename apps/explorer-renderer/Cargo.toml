@@ -11,7 +11,7 @@ name = "explorer-renderer"
 path = "src/main.rs"
 
 [features]
-default = []
+default = ["cef-embed"]
 cef-ffi = ["lertiva-renderer/cef-ffi"]
 cef-embed = ["lertiva-renderer/cef-embed"]
 

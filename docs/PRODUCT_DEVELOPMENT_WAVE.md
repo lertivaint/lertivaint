@@ -21,9 +21,9 @@ node scripts/verify-product-development-100.mjs
 
 | ID | Madde | Dosya / alan | Durum |
 |----|--------|--------------|--------|
-| UD1.1 | Release’te `cef-embed` varsayılan (mock yerine) | `lertiva-renderer`, CI | açık |
+| UD1.1 | Release’te `cef-embed` varsayılan (mock yerine) | `lertiva-renderer`, CI | **tamam** ✓ wave-2 |
 | UD1.2 | `explorer-renderer` bundle yanında bulunsun | `RendererHostConfig`, `tauri.conf.json` | **kısmi** ✓ (`resolve_renderer_bin`; bundle embed UD4.1) |
-| UD1.3 | CEF yoksa anlamlı hata (synthetic gizlenmesin) | `cef_osr.rs`, `main.js` | açık |
+| UD1.3 | CEF yoksa anlamlı hata (synthetic gizlenmesin) | `cef_osr.rs`, `main.js` | **tamam** ✓ wave-2 |
 | UD1.4 | OSR canlı kare döngüsü (SPA) | renderer message loop, UI | açık |
 | UD1.5 | Sayfaya fare/klavye girdisi | CEF + IPC + canvas | açık |
 | UD1.6 | macOS Metal / tam kare CPU yolu UI’da | `osr_macos`, `main.js` | açık |
@@ -35,7 +35,7 @@ node scripts/verify-product-development-100.mjs
 | ID | Madde | Durum |
 |----|--------|--------|
 | UD2.1 | Geri / ileri Tauri + UI + kısayol | **tamam** ✓ wave-1 |
-| UD2.2 | Omnibox URL aktif sekme ile senkron | açık |
+| UD2.2 | Omnibox URL aktif sekme ile senkron | **tamam** ✓ wave-2 |
 | UD2.3 | Sekme değişince omnibox + render yenile | açık |
 | UD2.4 | [MACOS_BETA_SITES.md](MACOS_BETA_SITES.md) iframe/CEF smoke | açık |
 | UD2.5 | Belge başlığı renderer’dan | shell + bridge | açık |

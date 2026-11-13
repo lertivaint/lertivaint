@@ -128,6 +128,20 @@ pub(crate) fn generate_bgra_preview(url: &str, width: u32, height: u32) -> Vec<u
     out
 }
 
+/// UD1.3 — hata yolu: boş önizleme (synthetic gradient yok).
+pub fn error_osr_placeholder(width: u32, height: u32) -> OsrFrameMeta {
+    let _ = (width, height);
+    let (pw, ph) = preview_dimensions();
+    OsrFrameMeta {
+        pixel_format: "bgra8_error".into(),
+        byte_len: 0,
+        checksum_hex: "error".into(),
+        preview_width: pw,
+        preview_height: ph,
+        preview_bgra_base64: String::new(),
+    }
+}
+
 /// Stub frame: logical full size + downscaled BGRA preview for Tauri canvas.
 pub fn mock_osr_for_url(url: &str, width: u32, height: u32, pipeline: OsrPipeline) -> OsrFrameMeta {
     let (pw, ph) = preview_dimensions();

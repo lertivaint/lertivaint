@@ -206,6 +206,11 @@ async function applyNavigateView(view) {
   const r = view.render;
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
     showNavError(t("nav-error-texture", { detail: r.paint_backend }));
+    frame.classList.add("hidden");
+    osrStage.classList.add("hidden");
+    osrCanvas.classList.add("hidden");
+    renderStatus.classList.add("hidden");
+    return;
   }
   let paintedOsr = false;
 
@@ -2403,6 +2408,9 @@ initShellChrome({
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);
+  if (shell.active_location) {
+    omnibox.value = shell.active_location;
+  }
 } catch (err) {
   console.warn("shell_snapshot", err);
 }

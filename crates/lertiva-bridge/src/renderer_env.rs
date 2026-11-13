@@ -395,7 +395,8 @@ pub fn resolve_production_paint_backend() -> String {
     if std::env::var("LERTIVAINT_CEF_ROOT").is_ok() {
         return "cef".into();
     }
-    "mock".into()
+    // UD1.1 — üretim child varsayılanı CEF embed (shim yoksa cef-embed-error).
+    "cef-embed".into()
 }
 
 /// Resolved profile id for production renderer child (explicit env → deploy map → empty).

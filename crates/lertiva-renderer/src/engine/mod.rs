@@ -48,16 +48,31 @@ pub fn global_engine() -> &'static dyn PaintEngine {
     ENGINE.get_or_init(resolve_engine).as_ref()
 }
 
+fn default_paint_backend() -> String {
+    #[cfg(feature = "cef-embed")]
+    {
+        "cef-embed".into()
+    }
+    #[cfg(not(feature = "cef-embed"))]
+    {
+        "mock".into()
+    }
+}
+
 fn resolve_engine() -> Box<dyn PaintEngine> {
-    let backend = std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_default();
-    if backend.eq_ignore_ascii_case("cef-embed") {
+    let backend = std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_else(|_| default_paint_backend());
+    let use_embed = backend.eq_ignore_ascii_case("cef-embed");
+    if use_embed {
         #[cfg(feature = "cef-embed")]
         {
             if let Ok(engine) = cef_embed::CefEmbedEngine::try_new() {
                 return Box::new(engine);
             }
         }
-        return Box::new(mock::MockEngine::unavailable_cef());
+        return Box::new(mock::MockEngine::cef_embed_unavailable());
+    }
+    if backend.eq_ignore_ascii_case("mock") {
+        return Box::new(mock::MockEngine::default());
     }
     if backend.eq_ignore_ascii_case("cef") {
         #[cfg(feature = "cef-ffi")]
@@ -66,9 +81,16 @@ fn resolve_engine() -> Box<dyn PaintEngine> {
                 return Box::new(engine);
             }
         }
-        return Box::new(mock::MockEngine::unavailable_cef());
+        return Box::new(mock::MockEngine::cef_embed_unavailable());
     }
-    Box::new(mock::MockEngine::default())
+    #[cfg(feature = "cef-embed")]
+    {
+        return Box::new(mock::MockEngine::cef_embed_unavailable());
+    }
+    #[cfg(not(feature = "cef-embed"))]
+    {
+        return Box::new(mock::MockEngine::default());
+    }
 }
 
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {

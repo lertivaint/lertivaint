@@ -7,7 +7,10 @@ if (!existsSync("docs/PRODUCT_DEVELOPMENT_WAVE.md")) {
   process.exit(1);
 }
 
-const waves = ["verify-product-development-wave-1.mjs"];
+const waves = [
+  "verify-product-development-wave-1.mjs",
+  "verify-product-development-wave-2.mjs",
+];
 for (const w of waves) {
   const path = `scripts/${w}`;
   if (!existsSync(path)) {

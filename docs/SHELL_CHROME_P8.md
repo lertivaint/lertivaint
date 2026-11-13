@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S70** | Ayarlarda kısayol grubu (`fieldset`) (persist v39) | ✓ (bu dal) |
+| **S70** | Ayarlarda kısayol grubu (`fieldset`) (persist v39) | ✓ |
+| **S71** | Alt+Home onay kutusu grupta (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P7_MERGE.md](SHELL_CHROME_P7_MERGE.md).
 
@@ -21,4 +22,18 @@
 ```bash
 cargo test -p lertiva-shell s70_
 node scripts/verify-shell-chrome-p8-s70.mjs
+```
+
+## S71 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `settings-home-keyboard-shortcut` grupta | `index.html` |
+| 2 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | persist değişmez (v39) | `s71_chrome_p8_home_shortcut_in_group` |
+| 4 | `home_shortcut_in_group_stub` yasak | `verify-shell-chrome-p8-s71.mjs` |
+
+```bash
+cargo test -p lertiva-shell s71_
+node scripts/verify-shell-chrome-p8-s71.mjs
 ```

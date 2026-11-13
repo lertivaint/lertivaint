@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s71_chrome_p8_home_shortcut_in_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let group_start = html.find("shell-settings-shortcuts-group").expect("group");
+        let home_pos = html.find("settings-home-keyboard-shortcut").expect("home");
+        let group_end = html[group_start..].find("</fieldset>").expect("fieldset end") + group_start;
+        assert!(home_pos > group_start && home_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S71"));
+    }
+
+    #[test]
     fn s70_chrome_p8_settings_shortcuts_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

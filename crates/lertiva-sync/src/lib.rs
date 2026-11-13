@@ -264,7 +264,9 @@ mod tests {
 
     #[test]
     fn reading_list_mvp() {
-        let _guard = READING_LIST_TEST_LOCK.lock().expect("reading list test lock");
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
         clear_reading_list();
         let e = add_reading_list_item("https://example.com/", "Example").unwrap();
         assert_eq!(e.title, "Example");
@@ -280,7 +282,9 @@ mod tests {
 
     #[test]
     fn gate_strict() {
-        let _guard = READING_LIST_TEST_LOCK.lock().expect("reading list test lock");
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
         clear_reading_list();
         std::env::remove_var(ENV_SYNC_CLOUD);
         std::env::set_var(ENV_PWA, "1");
@@ -296,7 +300,9 @@ mod tests {
 
     #[test]
     fn b13_two_profile_export_import() {
-        let _guard = READING_LIST_TEST_LOCK.lock().expect("reading list test lock");
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
         clear_reading_list();
         let (imported, on_b) = simulate_two_profile_sync("device-a", "device-b").unwrap();
         assert_eq!(imported, 2);

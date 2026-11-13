@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S37** | Bekleyen indirmeleri raftan temizle (persist v27) | ✓ |
 | **S38** | Başarısız indirmeyi yeniden dene (persist v28) | ✓ |
-| **S39** | Tüm indirmeleri raftan temizle (persist v29) | ✓ (bu dal) |
+| **S39** | Tüm indirmeleri raftan temizle (persist v29) | ✓ |
+| **S40** | Ctrl+, ayarlar kısayolu (persist v30) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md).
 
@@ -53,4 +54,19 @@ node scripts/verify-shell-chrome-p4-s38.mjs
 ```bash
 cargo test -p lertiva-shell s39_
 node scripts/verify-shell-chrome-p4-s39.mjs
+```
+
+## S40 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell_settings_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+, + ayar | `main.js`, `shell-chrome.js` |
+| 3 | persist v30 | `s40_shell_settings_keyboard_shortcut_persist_v30` |
+| 4 | Ayarlar paneli | `settings-shell-settings-keyboard-shortcut` |
+| 5 | `shell_settings_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p4-s40.mjs` |
+
+```bash
+cargo test -p lertiva-shell s40_
+node scripts/verify-shell-chrome-p4-s40.mjs
 ```

@@ -52,6 +52,7 @@ shell-settings-ask-where-save = Ask where to save each file before downloading
 shell-settings-downloads-shelf-shortcut = Ctrl+J focuses the downloads shelf
 shell-settings-history-keyboard-shortcut = Ctrl+H opens browsing history
 shell-settings-site-permissions-keyboard-shortcut = Ctrl+Shift+E opens site permissions
+shell-settings-shell-settings-keyboard-shortcut = Ctrl+, opens browser settings
 shell-settings-download-dir = Download directory
 shell-settings-download-dir-placeholder = Default platform folder
 find-input-label = Find in page

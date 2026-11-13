@@ -15,7 +15,9 @@ import {
   chromeDownloadsShelfShortcutEnabled,
   chromeHistoryKeyboardShortcutEnabled,
   chromeSitePermissionsKeyboardShortcutEnabled,
+  chromeShellSettingsKeyboardShortcutEnabled,
   openSitePermissionsPanel,
+  openShellSettingsPanel,
 } from "./shell-chrome.js";
 
 await initI18n();
@@ -2664,6 +2666,9 @@ window.__lertivaShellSaveSettings = async () => {
         site_permissions_keyboard_shortcut:
           document.getElementById("settings-site-permissions-keyboard-shortcut")
             ?.checked !== false,
+        shell_settings_keyboard_shortcut:
+          document.getElementById("settings-shell-settings-keyboard-shortcut")
+            ?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2930,6 +2935,13 @@ document.addEventListener("keydown", (ev) => {
     ev.preventDefault();
     openSitePermissionsPanel();
     refreshSitePermissionsPanel();
+    return;
+  }
+  if (mod && !shift && ev.key === ",") {
+    if (!chromeShellSettingsKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    openShellSettingsPanel();
+    refreshSettingsPanel();
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "g") {

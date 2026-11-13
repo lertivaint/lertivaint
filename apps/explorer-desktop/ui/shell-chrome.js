@@ -196,6 +196,10 @@ export function chromeSitePermissionsKeyboardShortcutEnabled() {
   return chromeShellSettings.site_permissions_keyboard_shortcut !== false;
 }
 
+export function chromeShellSettingsKeyboardShortcutEnabled() {
+  return chromeShellSettings.shell_settings_keyboard_shortcut !== false;
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;
@@ -685,6 +689,9 @@ export async function refreshSettingsPanel() {
   const sitePermissionsKeyboardShortcut = document.getElementById(
     "settings-site-permissions-keyboard-shortcut",
   );
+  const shellSettingsKeyboardShortcut = document.getElementById(
+    "settings-shell-settings-keyboard-shortcut",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -709,6 +716,10 @@ export async function refreshSettingsPanel() {
   if (sitePermissionsKeyboardShortcut) {
     sitePermissionsKeyboardShortcut.checked =
       settings.site_permissions_keyboard_shortcut !== false;
+  }
+  if (shellSettingsKeyboardShortcut) {
+    shellSettingsKeyboardShortcut.checked =
+      settings.shell_settings_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {
@@ -772,4 +783,8 @@ export function openHistoryPanel() {
 
 export function openSitePermissionsPanel() {
   toggleSidePanel("site-permissions-panel", true);
+}
+
+export function openShellSettingsPanel() {
+  toggleSidePanel("shell-settings-panel", true);
 }

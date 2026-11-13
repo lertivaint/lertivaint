@@ -53,6 +53,13 @@ pub struct ShellSettings {
     /// Ctrl+Shift+E ile site izinleri panelini aç (S35).
     #[serde(default = "default_site_permissions_keyboard_shortcut")]
     pub site_permissions_keyboard_shortcut: bool,
+    /// Ctrl+, ile kabuk ayarları panelini aç (S40).
+    #[serde(default = "default_shell_settings_keyboard_shortcut")]
+    pub shell_settings_keyboard_shortcut: bool,
+}
+
+fn default_shell_settings_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_site_permissions_keyboard_shortcut() -> bool {
@@ -95,6 +102,7 @@ impl Default for ShellSettings {
             downloads_shelf_keyboard_shortcut: true,
             history_keyboard_shortcut: true,
             site_permissions_keyboard_shortcut: true,
+            shell_settings_keyboard_shortcut: true,
         }
     }
 }

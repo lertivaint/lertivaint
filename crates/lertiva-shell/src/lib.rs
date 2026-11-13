@@ -2597,6 +2597,16 @@ mod tests {
     }
 
     #[test]
+    fn s95_chrome_p13_settings_aria_hidden_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P13 S95"));
+        assert!(spec.contains("#shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P13.md")).expect("p13");
+        assert!(doc.contains("**S95**"));
+    }
+
+    #[test]
     fn s94_chrome_p13_side_panel_aria_hidden() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

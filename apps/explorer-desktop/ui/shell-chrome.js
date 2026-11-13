@@ -816,6 +816,9 @@ export function handleChromeSidePanelTabTrap(ev) {
   if (ev.key !== "Tab" || ev.defaultPrevented) return;
   const open = document.querySelector(".chrome-side-panel:not(.hidden)");
   if (!open || !open.contains(ev.target)) return;
+  if (open.getAttribute("role") !== "dialog" || open.getAttribute("aria-modal") !== "true") {
+    return;
+  }
   const stops = chromeSidePanelFocusables(open);
   if (stops.length === 0) return;
   const first = stops[0];

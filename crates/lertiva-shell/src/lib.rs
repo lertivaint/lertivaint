@@ -2597,6 +2597,20 @@ mod tests {
     }
 
     #[test]
+    fn s118_chrome_p21_tab_trap_site_perms() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome_trap = chrome.split("handleChromeSidePanelTabTrap").nth(1).unwrap_or("");
+        assert!(chrome_trap.contains("aria-modal"));
+        assert!(chrome_trap.contains("dialog"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P21 S118"));
+        assert!(spec.contains("site-permissions-rows"));
+        assert!(root.join("docs/SHELL_CHROME_P21.md").is_file());
+    }
+
+    #[test]
     fn s117_chrome_p20_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P20_MERGE.md").is_file());

@@ -292,6 +292,20 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#site-permissions-panel-close")).toBeFocused(); // P11 S89 site perms focus
+  await expect(page.locator("#site-permissions-rows select").first()).toBeVisible();
+  await page.evaluate(() => {
+    const panel = document.getElementById("site-permissions-panel");
+    const selector = 'button:not([disabled]), select:not([disabled])';
+    const nodes = panel?.querySelectorAll(selector);
+    nodes?.[nodes.length - 1]?.focus();
+  });
+  await page.keyboard.press("Tab");
+  await expect
+    .poll(async () => {
+      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
+      return log[log.length - 1];
+    })
+    .toBe("side_panel_tab_trap"); // P21 S118
   await page.keyboard.press("Escape");
   await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S83
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104

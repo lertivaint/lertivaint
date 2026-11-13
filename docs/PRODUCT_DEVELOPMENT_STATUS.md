@@ -16,13 +16,14 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
 | `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 + CEF `OnTitleChange` başlık | `verify-product-development-wave-10.mjs` |
 
-**Sıradaki madde:** **B3** CEF üretim smoke / canlı paint derinleştirme · **B7 imza** operasyon defer ([STRETCH_STATUS](STRETCH_STATUS.md))
+**Sıradaki madde:** [#567](https://github.com/lertivaint/lertivaint/pull/567) B3 paint tick · **B7** defer ([STRETCH_STATUS](STRETCH_STATUS.md))
 
-| Dal | B10 `tabs.query` ↔ kabuk |
-|-----|--------------------------|
-| `cursor/b10-tabs-shell-bridge-7ba5` | `active_tabs_query_snapshot` + runtime host | `verify-b10-extensions-mvp.mjs` |
+| Dal | Madde |
+|-----|--------|
+| `main` | B10 `tabs.query` ↔ kabuk ([#566](https://github.com/lertivaint/lertivaint/pull/566)) |
+| `cursor/b3-cef-paint-tick-7ba5` | B3 `PaintTick` + `repaint_cached` |
 
-**Tamamlandı:** UD0–UD7 + yer imi çubuğu + CEF message loop **`main`** ([#563](https://github.com/lertivaint/lertivaint/pull/563) squash) · `verify-product-development-100` (10 wave)
+**Tamamlandı:** UD0–UD7 + yer imi + B10 **`main`** · `verify-product-development-100` (10 wave)
 
 ```bash
 node scripts/verify-product-development-100.mjs

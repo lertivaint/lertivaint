@@ -37,6 +37,8 @@ type Navigate2Fn = unsafe extern "C" fn(
 type PumpFn = unsafe extern "C" fn();
 type ShutdownFn = unsafe extern "C" fn();
 type LastDocumentTitleFn = unsafe extern "C" fn() -> *const c_char;
+type RepaintCachedFn =
+    unsafe extern "C" fn(OnPaintFn, OnAcceleratedPaintFn, *mut c_void) -> LertivaCefStatus;
 
 pub struct CefOsrLib {
     _lib: Library,
@@ -49,6 +51,7 @@ pub struct CefOsrLib {
     pump: PumpFn,
     shutdown: ShutdownFn,
     last_document_title: Option<LastDocumentTitleFn>,
+    repaint_cached: Option<RepaintCachedFn>,
 }
 
 impl CefOsrLib {
@@ -86,6 +89,10 @@ impl CefOsrLib {
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
                 last_document_title: lib
                     .get::<LastDocumentTitleFn>(b"lertiva_cef_osr_last_document_title")
+                    .ok()
+                    .map(|s| *s),
+                repaint_cached: lib
+                    .get::<RepaintCachedFn>(b"lertiva_cef_osr_repaint_cached")
                     .ok()
                     .map(|s| *s),
                 _lib: lib,
@@ -190,6 +197,23 @@ impl CefOsrLib {
     pub fn do_message_loop_work(&self) {
         // SAFETY: C ABI.
         unsafe { (self.pump)() };
+    }
+
+    /// Re-deliver last `OnPaint` buffer without `load_url` (B3 paint tick).
+    pub fn repaint_cached(
+        &self,
+        on_paint: OnPaintFn,
+        on_accelerated: Option<OnAcceleratedPaintFn>,
+        user: *mut c_void,
+    ) -> Result<LertivaCefStatus, CefShimError> {
+        let Some(repaint) = self.repaint_cached else {
+            return Err(CefShimError::MissingShim(
+                "lertiva_cef_osr_repaint_cached".into(),
+            ));
+        };
+        let accel = on_accelerated.unwrap_or(accel_noop as OnAcceleratedPaintFn);
+        // SAFETY: C ABI.
+        Ok(unsafe { repaint(on_paint, accel, user) })
     }
 }
 

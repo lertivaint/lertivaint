@@ -1,7 +1,10 @@
 //! Windowless CEF via `liblertiva_cef_osr` → real `OnPaint` → IPC.
 
 use super::{NavigateOutcome, PaintEngine};
-use lertiva_cef_shim::{init, navigate_osr_paint_with_accel, CefShimError};
+use lertiva_cef_shim::{
+    init, navigate_osr_paint_with_accel, repaint_osr_cached_with_accel, CefShimError,
+    OsrPaintCapture,
+};
 use lertiva_net::Url;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -29,21 +32,18 @@ impl CefEmbedEngine {
     }
 }
 
-impl PaintEngine for CefEmbedEngine {
-    fn name(&self) -> &'static str {
-        "cef-embed-osr"
-    }
-
-    fn navigate(&self, url: &Url) -> NavigateOutcome {
+impl CefEmbedEngine {
+    fn outcome_from_paint(
+        &self,
+        url: &Url,
+        backend_suffix: &str,
+        paint: Result<OsrPaintCapture, CefShimError>,
+    ) -> NavigateOutcome {
         let url_str = url.to_string();
-        let timeout = std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-            .unwrap_or(15_000);
-        match navigate_osr_paint_with_accel(&url_str, timeout) {
+        match paint {
             Ok((width, height, bgra, accel_fd, cef_title)) => NavigateOutcome {
                 title: super::document_title_for_navigation(url, cef_title.as_deref()),
-                paint_backend: format!("cef-embed:{}", self.shim_path.display()),
+                paint_backend: format!("cef-embed{backend_suffix}:{}", self.shim_path.display()),
                 cef_api_hash: None,
                 frame_width: width,
                 frame_height: height,
@@ -67,5 +67,28 @@ impl PaintEngine for CefEmbedEngine {
                 }
             }
         }
+    }
+}
+
+impl PaintEngine for CefEmbedEngine {
+    fn name(&self) -> &'static str {
+        "cef-embed-osr"
+    }
+
+    fn paint_tick(&self, url: &Url) -> NavigateOutcome {
+        lertiva_cef_shim::do_message_loop_work();
+        match repaint_osr_cached_with_accel() {
+            Ok(paint) => self.outcome_from_paint(url, ":paint-tick", Ok(paint)),
+            Err(_) => self.navigate(url),
+        }
+    }
+
+    fn navigate(&self, url: &Url) -> NavigateOutcome {
+        let url_str = url.to_string();
+        let timeout = std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS")
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(15_000);
+        self.outcome_from_paint(url, "", navigate_osr_paint_with_accel(&url_str, timeout))
     }
 }

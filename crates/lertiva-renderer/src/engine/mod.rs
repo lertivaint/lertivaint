@@ -33,6 +33,10 @@ pub struct NavigateOutcome {
 pub trait PaintEngine: Send + Sync {
     fn name(&self) -> &'static str;
     fn navigate(&self, url: &Url) -> NavigateOutcome;
+    /// B3 — yeniden boya (CEF: önbellek / mesaj döngüsü; navigate yok).
+    fn paint_tick(&self, url: &Url) -> NavigateOutcome {
+        self.navigate(url)
+    }
 }
 
 /// One idle tick before paint (CEF message loop).
@@ -104,4 +108,8 @@ fn resolve_engine() -> Box<dyn PaintEngine> {
 
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {
     global_engine().navigate(url)
+}
+
+pub fn paint_tick_with_global(url: &Url) -> NavigateOutcome {
+    global_engine().paint_tick(url)
 }

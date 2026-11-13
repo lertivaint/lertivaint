@@ -57,6 +57,12 @@ for (const row of expectedRows) {
     );
     process.exit(1);
   }
+  if (!/C1[0-3]|C[1-9]/.test(line)) {
+    console.error(
+      `verify-maturity-matrix-100: "${row.needle}" must reference Kod Faz C1–C13`
+    );
+    process.exit(1);
+  }
   matched += 1;
 }
 
@@ -68,6 +74,13 @@ if (matched !== 13) {
 if (!analysis.includes("Program (A):") || !analysis.includes("Ürün (B):")) {
   console.error(
     "verify-maturity-matrix-100: COMPETITIVE_ANALYSIS must document Program (A) and Ürün (B)"
+  );
+  process.exit(1);
+}
+
+if (!analysis.includes("Ölçek C (rakip):")) {
+  console.error(
+    "verify-maturity-matrix-100: COMPETITIVE_ANALYSIS must document Ölçek C (rakip)"
   );
   process.exit(1);
 }

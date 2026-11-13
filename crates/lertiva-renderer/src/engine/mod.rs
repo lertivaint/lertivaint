@@ -1,7 +1,10 @@
 //! Paint backends: mock (default) and optional CEF dlopen spike.
 
+mod document_title;
 mod mock;
 mod osr;
+
+pub use document_title::mock_document_title;
 
 #[cfg(feature = "cef-ffi")]
 mod cef;
@@ -45,19 +48,41 @@ static ENGINE: OnceLock<Box<dyn PaintEngine>> = OnceLock::new();
 
 /// Select backend from env once per process (`LERTIVAINT_PAINT_BACKEND=mock|cef`).
 pub fn global_engine() -> &'static dyn PaintEngine {
+    #[cfg(test)]
+    {
+        // Unit tests flip `LERTIVAINT_PAINT_BACKEND` / OSR env; do not cache across calls.
+        return Box::leak(resolve_engine());
+    }
+    #[allow(unreachable_code)]
     ENGINE.get_or_init(resolve_engine).as_ref()
 }
 
+fn default_paint_backend() -> String {
+    #[cfg(feature = "cef-embed")]
+    {
+        "cef-embed".into()
+    }
+    #[cfg(not(feature = "cef-embed"))]
+    {
+        "mock".into()
+    }
+}
+
 fn resolve_engine() -> Box<dyn PaintEngine> {
-    let backend = std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_default();
-    if backend.eq_ignore_ascii_case("cef-embed") {
+    let backend =
+        std::env::var("LERTIVAINT_PAINT_BACKEND").unwrap_or_else(|_| default_paint_backend());
+    let use_embed = backend.eq_ignore_ascii_case("cef-embed");
+    if use_embed {
         #[cfg(feature = "cef-embed")]
         {
             if let Ok(engine) = cef_embed::CefEmbedEngine::try_new() {
                 return Box::new(engine);
             }
         }
-        return Box::new(mock::MockEngine::unavailable_cef());
+        return Box::new(mock::MockEngine::cef_embed_unavailable());
+    }
+    if backend.eq_ignore_ascii_case("mock") {
+        return Box::new(mock::MockEngine::default());
     }
     if backend.eq_ignore_ascii_case("cef") {
         #[cfg(feature = "cef-ffi")]
@@ -66,8 +91,11 @@ fn resolve_engine() -> Box<dyn PaintEngine> {
                 return Box::new(engine);
             }
         }
-        return Box::new(mock::MockEngine::unavailable_cef());
+        return Box::new(mock::MockEngine::cef_embed_unavailable());
     }
+    #[cfg(feature = "cef-embed")]
+    return Box::new(mock::MockEngine::cef_embed_unavailable());
+    #[cfg(not(feature = "cef-embed"))]
     Box::new(mock::MockEngine::default())
 }
 

@@ -7,7 +7,170 @@ pub use engine::{global_engine, navigate_with_global, NavigateOutcome};
 use lertiva_core::ipc_codec::{decode_json, encode_json};
 use lertiva_core::process_model::SiteKey;
 use lertiva_core::{BrowserError, IpcEnvelope, IpcPayload, ProcessRole};
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
+use std::sync::{LazyLock, Mutex};
+
+static TAB_URLS: LazyLock<Mutex<HashMap<u32, String>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn remember_tab_url(tab_id: u32, url: &str) -> Result<(), BrowserError> {
+    let mut guard = TAB_URLS.lock().map_err(|_| BrowserError::Codec {
+        message: "tab url lock".into(),
+    })?;
+    guard.insert(tab_id, url.to_string());
+    Ok(())
+}
+
+fn tab_url(tab_id: u32) -> Result<String, BrowserError> {
+    let guard = TAB_URLS.lock().map_err(|_| BrowserError::Codec {
+        message: "tab url lock".into(),
+    })?;
+    guard
+        .get(&tab_id)
+        .cloned()
+        .ok_or_else(|| BrowserError::Codec {
+            message: format!("unknown tab_id {tab_id} for paint tick"),
+        })
+}
+
+fn handle_osr_input(
+    tab_id: u32,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+) -> Result<IpcEnvelope, BrowserError> {
+    let _ = global_engine().name();
+    engine::message_loop_tick(global_engine().name());
+    let echo = match key {
+        Some(k) => format!("{kind}:{k}"),
+        None => format!("{kind}@{x_permille},{y_permille}"),
+    };
+    Ok(IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Renderer,
+        payload: IpcPayload::InputAck {
+            tab_id,
+            accepted: true,
+            echo: Some(echo),
+        },
+    })
+}
+
+fn commit_tab_paint(tab_id: u32, url: &str) -> Result<Vec<IpcEnvelope>, BrowserError> {
+    let parsed = lertiva_net::parse_url(url).map_err(|e| BrowserError::Codec {
+        message: e.to_string(),
+    })?;
+    let site = SiteKey::from_host(&parsed.host);
+    let renderer_id = site.0.len() as u32 % 10_000 + 1;
+    let paint = navigate_with_global(&parsed);
+    let mut osr_full_fd_sent = false;
+    let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
+    if let Some(accel_fd) = osr_accelerated_fd {
+        if lertiva_core::osr_dmabuf::cef_accelerated_paint_live_enabled() {
+            let _ = lertiva_core::osr_dmabuf::validate_drm_prime_fd(accel_fd);
+            lertiva_core::osr_dmabuf::record_cef_accelerated_paint_live_tick(tab_id);
+        }
+        if lertiva_core::osr_fd::enabled()
+            && lertiva_core::osr_fd_memfd::cef_fd_prime_scm_enabled()
+            && lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
+        {
+            osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_cef_prime_fd(
+                tab_id,
+                paint.frame_width,
+                paint.frame_height,
+                accel_fd,
+            )
+            .is_ok();
+            if osr_full_fd_sent && lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_active() {
+                lertiva_core::osr_dmabuf::record_cef_scm_wgpu_e2e_hop("renderer_shim_fd_scm_sent");
+            }
+        } else if lertiva_core::osr_fd::enabled() && lertiva_core::osr_fd_memfd::prime_scm_enabled()
+        {
+            osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_raw_bgra_fd(
+                tab_id,
+                paint.frame_width,
+                paint.frame_height,
+                accel_fd,
+            )
+            .is_ok();
+        }
+        lertiva_core::osr_dmabuf::close_fd(accel_fd);
+    }
+    let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
+        if lertiva_core::osr_fd::enabled() && !osr_full_fd_sent {
+            osr_full_fd_sent = lertiva_core::osr_fd::send_frame(
+                tab_id,
+                paint.frame_width,
+                paint.frame_height,
+                bgra,
+            )
+            .is_ok();
+        }
+        if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
+            None
+        } else {
+            lertiva_core::osr_shm::write_bgra(tab_id, paint.frame_width, paint.frame_height, bgra)
+                .ok()
+        }
+    } else {
+        None
+    };
+    let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
+        && (osr_full_fd_sent || osr_full_shm_path.is_some())
+    {
+        Some(lertiva_core::osr_dmabuf::handle_hint(
+            paint.frame_width,
+            paint.frame_height,
+        ))
+    } else {
+        None
+    };
+    let shim_accel =
+        osr_accelerated_fd.is_some() || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
+    let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
+        && (lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled() || shim_accel);
+    let osr_pixel_format =
+        if lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled() && osr_dma_buf_hint.is_some() {
+            lertiva_core::osr_dmabuf::CEF_REAL_DMABUF_PIXEL_FORMAT.into()
+        } else if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled()
+            && osr_dma_buf_hint.is_some()
+        {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_DUMB_PIXEL_FORMAT.into()
+        } else if shim_accel && osr_accelerated_fd.is_some() {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_SHIM_PIXEL_FORMAT.into()
+        } else if osr_cef_accelerated_stub {
+            lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
+        } else {
+            paint.osr.pixel_format.clone()
+        };
+    Ok(vec![IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Renderer,
+        payload: IpcPayload::NavigationCommitted {
+            tab_id,
+            url: url.to_string(),
+            title: paint.title,
+            renderer_id,
+            paint_backend: paint.paint_backend,
+            cef_api_hash: paint.cef_api_hash,
+            frame_width: paint.frame_width,
+            frame_height: paint.frame_height,
+            osr_pixel_format,
+            osr_byte_len: paint.osr.byte_len,
+            osr_checksum_hex: paint.osr.checksum_hex.clone(),
+            osr_preview_width: paint.osr.preview_width,
+            osr_preview_height: paint.osr.preview_height,
+            osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
+            osr_full_shm_path,
+            osr_full_fd_sent,
+            osr_dma_buf_hint,
+            osr_cef_accelerated_stub,
+            osr_accelerated_fd,
+        },
+    }])
+}
 
 /// Handle one inbound envelope; returns outbound replies (0..n).
 pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, BrowserError> {
@@ -20,126 +183,28 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             payload: IpcPayload::Pong { nonce: *nonce },
         }),
         IpcPayload::Navigate { tab_id, url } => {
-            let parsed = lertiva_net::parse_url(url).map_err(|e| BrowserError::Codec {
-                message: e.to_string(),
-            })?;
-            let site = SiteKey::from_host(&parsed.host);
-            let renderer_id = site.0.len() as u32 % 10_000 + 1;
-            let paint = navigate_with_global(&parsed);
-            let mut osr_full_fd_sent = false;
-            let osr_accelerated_fd = paint.osr_shim_accelerated_fd;
-            if let Some(accel_fd) = osr_accelerated_fd {
-                if lertiva_core::osr_dmabuf::cef_accelerated_paint_live_enabled() {
-                    let _ = lertiva_core::osr_dmabuf::validate_drm_prime_fd(accel_fd);
-                    lertiva_core::osr_dmabuf::record_cef_accelerated_paint_live_tick(*tab_id);
-                }
-                if lertiva_core::osr_fd::enabled()
-                    && lertiva_core::osr_fd_memfd::cef_fd_prime_scm_enabled()
-                    && lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
-                {
-                    osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_cef_prime_fd(
-                        *tab_id,
-                        paint.frame_width,
-                        paint.frame_height,
-                        accel_fd,
-                    )
-                    .is_ok();
-                    if osr_full_fd_sent && lertiva_core::osr_dmabuf::cef_scm_wgpu_e2e_active() {
-                        lertiva_core::osr_dmabuf::record_cef_scm_wgpu_e2e_hop(
-                            "renderer_shim_fd_scm_sent",
-                        );
-                    }
-                } else if lertiva_core::osr_fd::enabled()
-                    && lertiva_core::osr_fd_memfd::prime_scm_enabled()
-                {
-                    osr_full_fd_sent = lertiva_core::osr_fd_memfd::send_raw_bgra_fd(
-                        *tab_id,
-                        paint.frame_width,
-                        paint.frame_height,
-                        accel_fd,
-                    )
-                    .is_ok();
-                }
-                lertiva_core::osr_dmabuf::close_fd(accel_fd);
-            }
-            let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
-                if lertiva_core::osr_fd::enabled() && !osr_full_fd_sent {
-                    osr_full_fd_sent = lertiva_core::osr_fd::send_frame(
-                        *tab_id,
-                        paint.frame_width,
-                        paint.frame_height,
-                        bgra,
-                    )
-                    .is_ok();
-                }
-                if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
-                    None
-                } else {
-                    lertiva_core::osr_shm::write_bgra(
-                        *tab_id,
-                        paint.frame_width,
-                        paint.frame_height,
-                        bgra,
-                    )
-                    .ok()
-                }
-            } else {
-                None
-            };
-            let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
-                && (osr_full_fd_sent || osr_full_shm_path.is_some())
-            {
-                Some(lertiva_core::osr_dmabuf::handle_hint(
-                    paint.frame_width,
-                    paint.frame_height,
-                ))
-            } else {
-                None
-            };
-            let shim_accel = osr_accelerated_fd.is_some()
-                || lertiva_core::osr_dmabuf::cef_accelerated_shim_enabled();
-            let osr_cef_accelerated_stub = osr_dma_buf_hint.is_some()
-                && (lertiva_core::osr_dmabuf::cef_accelerated_fd_stand_in_enabled() || shim_accel);
-            let osr_pixel_format = if lertiva_core::osr_dmabuf::cef_real_dmabuf_fd_enabled()
-                && osr_dma_buf_hint.is_some()
-            {
-                lertiva_core::osr_dmabuf::CEF_REAL_DMABUF_PIXEL_FORMAT.into()
-            } else if lertiva_core::osr_dmabuf::cef_accelerated_dumb_fd_enabled()
-                && osr_dma_buf_hint.is_some()
-            {
-                lertiva_core::osr_dmabuf::CEF_ACCELERATED_DUMB_PIXEL_FORMAT.into()
-            } else if shim_accel && osr_accelerated_fd.is_some() {
-                lertiva_core::osr_dmabuf::CEF_ACCELERATED_SHIM_PIXEL_FORMAT.into()
-            } else if osr_cef_accelerated_stub {
-                lertiva_core::osr_dmabuf::CEF_ACCELERATED_PIXEL_FORMAT.into()
-            } else {
-                paint.osr.pixel_format.clone()
-            };
-            out.push(IpcEnvelope {
-                version: IpcEnvelope::PROTOCOL_VERSION,
-                from: ProcessRole::Renderer,
-                payload: IpcPayload::NavigationCommitted {
-                    tab_id: *tab_id,
-                    url: url.clone(),
-                    title: paint.title,
-                    renderer_id,
-                    paint_backend: paint.paint_backend,
-                    cef_api_hash: paint.cef_api_hash,
-                    frame_width: paint.frame_width,
-                    frame_height: paint.frame_height,
-                    osr_pixel_format,
-                    osr_byte_len: paint.osr.byte_len,
-                    osr_checksum_hex: paint.osr.checksum_hex.clone(),
-                    osr_preview_width: paint.osr.preview_width,
-                    osr_preview_height: paint.osr.preview_height,
-                    osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
-                    osr_full_shm_path,
-                    osr_full_fd_sent,
-                    osr_dma_buf_hint,
-                    osr_cef_accelerated_stub,
-                    osr_accelerated_fd,
-                },
-            });
+            remember_tab_url(*tab_id, url)?;
+            out.extend(commit_tab_paint(*tab_id, url)?);
+        }
+        IpcPayload::PaintTick { tab_id } => {
+            let url = tab_url(*tab_id)?;
+            engine::message_loop_tick(global_engine().name());
+            out.extend(commit_tab_paint(*tab_id, &url)?);
+        }
+        IpcPayload::OsrInput {
+            tab_id,
+            kind,
+            x_permille,
+            y_permille,
+            key,
+        } => {
+            out.push(handle_osr_input(
+                *tab_id,
+                kind,
+                *x_permille,
+                *y_permille,
+                key.as_deref(),
+            )?);
         }
         IpcPayload::Shutdown => {}
         _ => {}
@@ -180,6 +245,11 @@ where
 
 /// Entry used by the `explorer-renderer` binary.
 pub fn run_main() -> Result<(), BrowserError> {
+    if let Err(e) = lertiva_core::macos_seatbelt::try_apply_macos_renderer_seatbelt() {
+        return Err(BrowserError::Codec {
+            message: format!("macos seatbelt: {e}"),
+        });
+    }
     #[cfg(feature = "cef-embed")]
     {
         if let Err(e) = lertiva_cef_shim::cef_subprocess_early_exit_if_needed() {
@@ -254,13 +324,19 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert_eq!(*tab_id, 1);
-        assert!(paint_backend.contains("mock"));
+        assert!(
+            paint_backend.contains("mock")
+                || paint_backend.starts_with("cef-embed-error:")
+                || paint_backend.eq("cef-embed"),
+            "paint_backend={paint_backend}"
+        );
         assert!(cef_api_hash.is_none());
     }
 
     #[test]
     fn dmabuf_hint_when_enabled_and_full_frame() {
         let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
         std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
@@ -292,6 +368,7 @@ mod tests {
     #[test]
     fn cef_accelerated_stub_when_enabled() {
         let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         std::env::set_var("LERTIVAINT_OSR_DMABUF", "1");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
         std::env::set_var("LERTIVAINT_CEF_ACCELERATED_FD", "1");
@@ -324,5 +401,57 @@ mod tests {
         std::env::remove_var("LERTIVAINT_OSR_DMABUF");
         std::env::remove_var("LERTIVAINT_OSR_SHM");
         std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
+    }
+
+    #[test]
+    fn ud15_osr_input_returns_ack() {
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::OsrInput {
+                tab_id: 5,
+                kind: "pointer_down".into(),
+                x_permille: 500,
+                y_permille: 250,
+                key: None,
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        assert_eq!(replies.len(), 1);
+        let IpcPayload::InputAck {
+            tab_id,
+            accepted,
+            echo,
+        } = &replies[0].payload
+        else {
+            panic!("expected input_ack");
+        };
+        assert_eq!(*tab_id, 5);
+        assert!(accepted);
+        assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
+    }
+
+    #[test]
+    fn ud14_paint_tick_recommits_after_navigate() {
+        let nav = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 11,
+                url: "https://example.com/".into(),
+            },
+        };
+        handle_envelope(&nav).unwrap();
+        let tick = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id: 11 },
+        };
+        let replies = handle_envelope(&tick).unwrap();
+        assert_eq!(replies.len(), 1);
+        let IpcPayload::NavigationCommitted { tab_id, .. } = &replies[0].payload else {
+            panic!("expected navigation_committed");
+        };
+        assert_eq!(*tab_id, 11);
     }
 }

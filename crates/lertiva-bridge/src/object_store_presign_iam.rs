@@ -54,13 +54,12 @@ pub fn validate_presign_key(key: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn iam_denies_outside_prefix() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN_IAM", "1");
         std::env::set_var("LERTIVAINT_S3_ACCESS_KEY_ID", "AKIA_TESTKEY");
         std::env::set_var("LERTIVAINT_S3_SECRET_ACCESS_KEY", "secretsecret");

@@ -3,7 +3,15 @@ import { t } from "./i18n.js";
 let tabsEl;
 let navErrorEl;
 
-export function initShellChrome({ tabs, navError, onActivate, onClose, onRefresh }) {
+export function initShellChrome({
+  tabs,
+  navError,
+  onActivate,
+  onClose,
+  onRefresh,
+  onBack,
+  onForward,
+}) {
   tabsEl = tabs;
   navErrorEl = navError;
 
@@ -13,10 +21,21 @@ export function initShellChrome({ tabs, navError, onActivate, onClose, onRefresh
   const refreshBtn = document.getElementById("refresh-tab");
   refreshBtn?.addEventListener("click", () => onRefresh());
 
+  const backBtn = document.getElementById("nav-back");
+  const forwardBtn = document.getElementById("nav-forward");
+  backBtn?.addEventListener("click", () => onBack?.());
+  forwardBtn?.addEventListener("click", () => onForward?.());
+
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
     const mod = ev.ctrlKey || ev.metaKey;
-    if (mod && ev.key.toLowerCase() === "l") {
+    if (mod && ev.key === "ArrowLeft") {
+      ev.preventDefault();
+      onBack?.();
+    } else if (mod && ev.key === "ArrowRight") {
+      ev.preventDefault();
+      onForward?.();
+    } else if (mod && ev.key.toLowerCase() === "l") {
       ev.preventDefault();
       const omnibox = document.getElementById("omnibox");
       omnibox?.focus();
@@ -33,8 +52,21 @@ export function initShellChrome({ tabs, navError, onActivate, onClose, onRefresh
   });
 }
 
+export function updateHistoryButtons(shell) {
+  const backBtn = document.getElementById("nav-back");
+  const forwardBtn = document.getElementById("nav-forward");
+  if (backBtn) {
+    backBtn.disabled = !shell?.can_go_back;
+  }
+  if (forwardBtn) {
+    forwardBtn.disabled = !shell?.can_go_forward;
+  }
+}
+
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
+
+  updateHistoryButtons(shell);
 
   tabsEl.replaceChildren();
 

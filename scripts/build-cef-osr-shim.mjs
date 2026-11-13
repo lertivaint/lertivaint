@@ -28,9 +28,16 @@ execSync(
 );
 execSync(`cmake --build "${buildDir}" -j`, { stdio: "inherit" });
 
-const so = path.join(buildDir, "liblertiva_cef_osr.so");
+const libBase = "liblertiva_cef_osr";
+const libName =
+  process.platform === "darwin"
+    ? `${libBase}.dylib`
+    : process.platform === "win32"
+      ? `${libBase}.dll`
+      : `${libBase}.so`;
+const libPath = path.join(buildDir, libName);
 const helper = path.join(buildDir, "cef_subprocess_helper");
-console.log(`[cef-osr-shim] built ${so}`);
+console.log(`[cef-osr-shim] built ${libPath}`);
 console.log(`[cef-osr-shim] built ${helper}`);
-console.log(`export LERTIVAINT_CEF_SHIM_PATH=${so}`);
+console.log(`export LERTIVAINT_CEF_SHIM_PATH=${libPath}`);
 console.log(`export LERTIVAINT_CEF_SUBPROCESS_PATH=${helper}`);

@@ -19,6 +19,13 @@ Release workflow `updater.json`’ı asset olarak ekler (placeholder imza).
 ## Anahtarlar
 
 - Repo: `apps/explorer-desktop/updater.pubkey` (dev minisign **public**).
+- `tauri.conf.json` `plugins.updater.pubkey` bu dosyadan **base64** ile senkron (UD4.2):
+
+```bash
+node scripts/sync-tauri-updater-pubkey.mjs
+node scripts/verify-updater-config.mjs
+```
+
 - Forge secret (ileride): `UPDATER_SIGNING_PRIVATE_KEY` — üretim imzaları.
 
 ## Ortam

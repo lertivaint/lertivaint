@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+# Dβ5 — stage CEF Framework + helper paths for Tauri .app packaging (opt-in).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+OUT="${LERTIVAINT_MACOS_CEF_STAGE_DIR:-$ROOT/dist/macos-beta-cef-resources}"
+CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
+
+write_manifest() {
+  local staged="$1"
+  local shim_rel="${2:-}"
+  local embedded="${3:-false}"
+  local renderer_rel="${4:-}"
+  cat >"$OUT/cef-bundle-manifest.json" <<EOF
+{
+  "schema": "lertivaint/macos-cef-bundle/1",
+  "arch": "arm64",
+  "staged": $staged,
+  "cef_framework_embedded": $embedded,
+  "bundle_root": "$OUT",
+  "cef_framework_relative": "Frameworks/Chromium Embedded Framework.framework",
+  "subprocess_helper_relative": "bin/cef_subprocess_helper"${shim_rel:+,
+  "shim_dylib_relative": "$shim_rel"}${renderer_rel:+,
+  "explorer_renderer_relative": "$renderer_rel"}
+}
+EOF
+}
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[macos-cef-stage] skip (not macOS) — output contract only: $OUT"
+  mkdir -p "$OUT/Frameworks" "$OUT/bin"
+  printf '%s\n' "# CEF stage placeholder (run on macOS with third_party/cef)" >"$OUT/README.txt"
+  write_manifest false "" false ""
+  exit 0
+fi
+
+if ! LERTIVAINT_CEF_OPTIONAL=1 node scripts/verify-cef.mjs 2>/dev/null; then
+  echo "[macos-cef-stage] CEF missing under $CEF_ROOT (documented skip)"
+  mkdir -p "$OUT/Frameworks" "$OUT/bin"
+  write_manifest false "" false ""
+  exit 0
+fi
+
+FW=""
+for candidate in \
+  "$CEF_ROOT/Release/Chromium Embedded Framework.framework" \
+  "$CEF_ROOT/Chromium Embedded Framework.framework"; do
+  if [[ -d "$candidate" ]]; then
+    FW="$candidate"
+    break
+  fi
+done
+
+if [[ -z "$FW" ]]; then
+  echo "[macos-cef-stage] framework not found under $CEF_ROOT"
+  exit 1
+fi
+
+mkdir -p "$OUT/Frameworks"
+rm -rf "$OUT/Frameworks/Chromium Embedded Framework.framework"
+cp -R "$FW" "$OUT/Frameworks/"
+
+if [[ -d "$CEF_ROOT/Resources" ]]; then
+  mkdir -p "$OUT/Resources"
+  cp -R "$CEF_ROOT/Resources/." "$OUT/Resources/"
+fi
+
+HELPER="${LERTIVAINT_CEF_SUBPROCESS_PATH:-$ROOT/target/cef-shim/build/cef_subprocess_helper}"
+if [[ -x "$HELPER" ]]; then
+  mkdir -p "$OUT/bin"
+  cp "$HELPER" "$OUT/bin/cef_subprocess_helper"
+fi
+
+SHIM="${LERTIVAINT_CEF_SHIM_PATH:-$ROOT/target/cef-shim/build/liblertiva_cef_osr.dylib}"
+SHIM_REL=""
+if [[ -f "$SHIM" ]]; then
+  mkdir -p "$OUT/lib"
+  cp "$SHIM" "$OUT/lib/liblertiva_cef_osr.dylib"
+  SHIM_REL="lib/liblertiva_cef_osr.dylib"
+fi
+
+RENDERER_BIN="${LERTIVAINT_RENDERER_BIN:-$ROOT/target/debug/explorer-renderer}"
+RENDERER_REL=""
+if [[ -x "$RENDERER_BIN" ]]; then
+  mkdir -p "$OUT/bin"
+  cp "$RENDERER_BIN" "$OUT/bin/explorer-renderer"
+  chmod +x "$OUT/bin/explorer-renderer" 2>/dev/null || true
+  RENDERER_REL="bin/explorer-renderer"
+fi
+
+write_manifest true "$SHIM_REL" true "$RENDERER_REL"
+echo "[macos-cef-stage] staged → $OUT"

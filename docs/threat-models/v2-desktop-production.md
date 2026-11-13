@@ -22,7 +22,7 @@
 
 - [x] `LINUX_CAPABILITY_MATRIX` ↔ `SANDBOX_CAPABILITIES.md` (`verify-b4-sandbox-linux-parity.mjs`)
 - [x] Win/macOS stub yol haritası (`SANDBOX_PLATFORM_ROADMAP.md`)
-- [ ] Linux seccomp BPF profili (B4.1 — `SANDBOX_SECCOMP_LINUX.md`)
+- [x] Linux seccomp BPF allowlist spec (PF05 — `BPF_RENDERER_MINIMAL_SYSCALLS`, kernel attach B4.1.1)
 
 ## Doğrulama
 

@@ -395,7 +395,8 @@ pub fn resolve_production_paint_backend() -> String {
     if std::env::var("LERTIVAINT_CEF_ROOT").is_ok() {
         return "cef".into();
     }
-    "mock".into()
+    // UD1.1 — üretim child varsayılanı CEF embed (shim yoksa cef-embed-error).
+    "cef-embed".into()
 }
 
 /// Resolved profile id for production renderer child (explicit env → deploy map → empty).
@@ -430,6 +431,13 @@ const DESKTOP_OSR_E2E_PRESETS: &[(&str, &str)] = &[
 
 /// Desktop shell: enable production renderer subprocess + Tauri texture chain (ADR-063/065).
 pub fn bootstrap_desktop_engine_environment() {
+    super::macos_cef_bundle::apply_macos_cef_bundle_env_if_unset();
+    if super::macos_cef_bundle::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged) {
+        lertiva_core::osr_macos::apply_macos_metal_product_env_if_unset();
+        if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
+            std::env::set_var("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
+        }
+    }
     if std::env::var("LERTIVAINT_PRODUCTION_RENDERER").is_err() {
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
     }
@@ -620,10 +628,24 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
     cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
 }
 
+fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
+    #[cfg(target_os = "macos")]
+    {
+        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
+            cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = cmd;
+    }
+}
+
 fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
         cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "1");
     }
+    apply_macos_seatbelt_renderer_default(cmd);
     if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
         let helper = std::path::Path::new("target/cef-shim/build/cef_subprocess_helper");
         if helper.is_file() {
@@ -685,13 +707,12 @@ pub fn production_renderer_profile_status() -> ProductionRendererProfileStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn production_selects_cef_embed_when_shim_set() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_CEF_SHIM_PATH", "/tmp/liblertiva_cef_osr.so");
         std::env::remove_var("LERTIVAINT_PRODUCTION_PAINT_BACKEND");
@@ -703,7 +724,9 @@ mod tests {
 
     #[test]
     fn production_profile_osr_e2e_presets() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "osr-e2e");
         let mut cmd = Command::new("echo");
@@ -728,7 +751,9 @@ mod tests {
 
     #[test]
     fn production_profile_status_reports_catalog() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
         let st = production_renderer_profile_status();
         assert_eq!(st.profile, "store-sigv4");
@@ -738,7 +763,9 @@ mod tests {
 
     #[test]
     fn staging_deploy_env_infers_osr_e2e_without_explicit_profile() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
         std::env::remove_var("LERTIVAINT_DEPLOY_RENDERER_PROFILE");
@@ -759,7 +786,9 @@ mod tests {
 
     #[test]
     fn production_profile_store_sigv4_presets() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
         let mut cmd = Command::new("echo");

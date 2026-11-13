@@ -6,7 +6,10 @@
 #537 plan → integration (program-e1-e13)
 #477 integration → main (A0 + program)
 #538 b1-rust-product → integration (ürün B1–B13, 13/13)
+#543 product-development-wave-1 → main (UD0–UD6; A0.PD)
 ```
+
+Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md).
 
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
@@ -16,7 +19,7 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 
 | Workflow | Tetik | Amaç |
 |----------|--------|------|
-| `check.yml` | PR → `main` veya `cursor/program-e1-e13-integration-7ba5` | `npm run check` |
+| `check.yml` | PR → `main`, `cursor/program-e1-e13-integration-7ba5`, `cursor/product-development-wave-1-7ba5` | `npm run check` |
 | `rust.yml` | aynı | format, clippy, test, fuzz, coverage |
 | `web-compat.yml` | aynı | E9 fixtures |
 | `codeql.yml` / `dependency-audit.yml` | PR + `main` + Pazartesi schedule | SDL B8 |

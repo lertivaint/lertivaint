@@ -1,5 +1,7 @@
 //! Upload OSR BGRA into a wgpu texture (CPU path; DMA-BUF import later).
 
+mod macos_product;
+pub use macos_product::{stage_macos_metal_product_from_bgra, MacosMetalProductStage};
 mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;

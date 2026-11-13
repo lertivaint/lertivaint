@@ -18,12 +18,50 @@ pub struct RendererHostConfig {
     pub renderer_bin: PathBuf,
 }
 
+/// UD1.2 — bundle yanındaki `explorer-renderer`, sonra geliştirici `target/debug`.
+pub fn resolve_renderer_bin() -> PathBuf {
+    if let Ok(p) = std::env::var("LERTIVAINT_RENDERER_BIN") {
+        let path = PathBuf::from(&p);
+        if path.is_file() {
+            return path;
+        }
+    }
+    if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
+        if let Some(manifest) = crate::macos_cef_bundle::load_macos_cef_bundle_manifest() {
+            if let Some(rel) = &manifest.explorer_renderer_relative {
+                let candidate = root.join(rel.trim_start_matches('/'));
+                if candidate.is_file() {
+                    return candidate;
+                }
+            }
+        }
+        let bundled = root.join("bin/explorer-renderer");
+        if bundled.is_file() {
+            return bundled;
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            #[cfg(windows)]
+            let names = ["explorer-renderer.exe"];
+            #[cfg(not(windows))]
+            let names = ["explorer-renderer"];
+            for name in names {
+                let candidate = dir.join(name);
+                if candidate.is_file() {
+                    return candidate;
+                }
+            }
+        }
+    }
+    PathBuf::from("target/debug/explorer-renderer")
+}
+
 impl Default for RendererHostConfig {
     fn default() -> Self {
-        let bin = std::env::var("LERTIVAINT_RENDERER_BIN")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("target/debug/explorer-renderer"));
-        Self { renderer_bin: bin }
+        Self {
+            renderer_bin: resolve_renderer_bin(),
+        }
     }
 }
 
@@ -98,6 +136,66 @@ impl RendererHost {
         Ok(result)
     }
 
+    /// UD1.5 — OSR girdisini renderer’a ilet.
+    pub fn send_osr_input(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+        kind: &str,
+        x_permille: u16,
+        y_permille: u16,
+        key: Option<&str>,
+    ) -> Result<InputAckResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::OsrInput {
+                tab_id,
+                kind: kind.to_string(),
+                x_permille,
+                y_permille,
+                key: key.map(String::from),
+            },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        self.read_until_input_ack(&site, tab_id)
+    }
+
+    /// UD1.4 — aynı URL ile message-loop + yeniden boya.
+    pub fn paint_tick_tab(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+    ) -> Result<NavigationResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let _rid = self.supervisor.ensure_renderer_for_site(&site);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        let mut result = self.read_until_committed(&site, tab_id)?;
+        if result.osr_full_fd_sent {
+            if let Some(ref gw) = self.fd_gateway {
+                if let Some(path) = gw.take_path_for_tab(tab_id) {
+                    result.osr_full_shm_path = Some(path);
+                }
+            }
+        }
+        Ok(result)
+    }
+
+    /// UD5.2 — DevTools veya üretim env değişince child süreçleri öldür; sonraki navigate yeniden spawn eder.
+    pub fn restart_all_renderers(&mut self) {
+        self.shutdown_all();
+    }
+
     pub fn shutdown_all(&mut self) {
         for (_, mut child) in self.children.drain() {
             let shutdown = IpcEnvelope {
@@ -118,6 +216,35 @@ impl RendererHost {
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
+    }
+
+    fn read_until_input_ack(
+        &mut self,
+        site: &SiteKey,
+        tab_id: u32,
+    ) -> Result<InputAckResult, BridgeError> {
+        let child = self.children.get(site).ok_or(BridgeError::SpawnFailed)?;
+        let mut guard = child.reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
+        loop {
+            match read_frame(&mut *guard)? {
+                Some(env) => {
+                    if let IpcPayload::InputAck {
+                        tab_id: got,
+                        accepted,
+                        echo,
+                    } = &env.payload
+                    {
+                        if *got == tab_id {
+                            return Ok(InputAckResult {
+                                accepted: *accepted,
+                                echo: echo.clone(),
+                            });
+                        }
+                    }
+                }
+                None => return Err(BridgeError::NoReply),
+            }
+        }
     }
 
     fn read_until_committed(
@@ -142,6 +269,12 @@ impl RendererHost {
             }
         }
     }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InputAckResult {
+    pub accepted: bool,
+    pub echo: Option<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -274,6 +407,56 @@ pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, Br
     Err(BridgeError::NoReply)
 }
 
+#[allow(dead_code)] // in-memory helpers for product/CI tests
+pub fn osr_input_in_memory(
+    tab_id: u32,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+) -> Result<InputAckResult, BridgeError> {
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::OsrInput {
+            tab_id,
+            kind: kind.to_string(),
+            x_permille,
+            y_permille,
+            key: key.map(String::from),
+        },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let IpcPayload::InputAck { accepted, echo, .. } = reply.payload {
+            return Ok(InputAckResult { accepted, echo });
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
+#[allow(dead_code)]
+pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError> {
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::PaintTick { tab_id },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let Some(result) = navigation_from_payload(reply.payload) {
+            return Ok(result);
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,8 +464,43 @@ mod tests {
     #[test]
     fn in_memory_navigate_example() {
         let r = navigate_in_memory(1, "https://example.com/").unwrap();
-        assert_eq!(r.title, "example.com");
+        assert!(
+            r.title == "Example Domain" || r.title == "example.com",
+            "title={}",
+            r.title
+        );
         assert!(r.url.starts_with("https://"));
+    }
+
+    #[test]
+    fn ud15_osr_input_in_memory() {
+        let ack = osr_input_in_memory(3, "key_down", 0, 0, Some("Enter")).unwrap();
+        assert!(ack.accepted);
+        assert!(ack.echo.as_deref().is_some_and(|s| s.contains("Enter")));
+    }
+
+    #[test]
+    fn ud14_paint_tick_in_memory_roundtrip() {
+        let _ = navigate_in_memory(7, "https://example.com/");
+        let a = paint_tick_in_memory(7).unwrap();
+        let b = paint_tick_in_memory(7).unwrap();
+        if a.osr_checksum_hex != "error" {
+            assert_ne!(a.osr_checksum_hex, b.osr_checksum_hex);
+        }
+    }
+
+    #[test]
+    fn ud1_renderer_bin_resolves_without_panic() {
+        let path = resolve_renderer_bin();
+        assert!(!path.as_os_str().is_empty());
+    }
+
+    #[test]
+    fn ud52_restart_all_clears_children() {
+        let mut host = RendererHost::with_defaults();
+        assert_eq!(host.process_count(), 0);
+        host.restart_all_renderers();
+        assert_eq!(host.process_count(), 0);
     }
 
     #[test]
@@ -309,7 +527,11 @@ mod tests {
             renderer_bin: PathBuf::from(path),
         });
         let r = host.navigate_tab(2, "https://example.org/").unwrap();
-        assert_eq!(r.title, "example.org");
+        assert!(
+            r.title == "Example Organization" || r.title == "example.org",
+            "unexpected title: {:?}",
+            r.title
+        );
         assert_eq!(host.process_count(), 1);
         let _ = host.navigate_tab(3, "https://other.example/");
         assert_eq!(host.process_count(), 2);

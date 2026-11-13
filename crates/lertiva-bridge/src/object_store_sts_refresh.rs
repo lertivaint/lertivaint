@@ -94,7 +94,7 @@ mod tests {
         use crate::object_store_sts_assume::resolve_assume_role_session;
         use std::fs;
 
-        let _g = crate::test_sts_env::STS_ENV_LOCK
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         *SESSION_CACHE.lock().expect("lock") = None;
@@ -132,7 +132,7 @@ mod tests {
     fn coalesce_serializes_concurrent_refresh() {
         use std::thread;
 
-        let _g = crate::test_sts_env::STS_ENV_LOCK
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         let path =

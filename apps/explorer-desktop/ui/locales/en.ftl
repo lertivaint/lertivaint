@@ -6,6 +6,8 @@ nav-go = Go
 new-tab-label = New tab
 tablist-label = Tabs
 tab-close-label = Close tab { $title }
+nav-back = Back
+nav-forward = Forward
 nav-refresh = Reload
 nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
@@ -35,6 +37,8 @@ arc-node-label = Node: { $label }
 render-status-line =
     Renderer: { $backend } · { $fw }×{ $fh } · OSR { $osr_fmt } { $osr_bytes }B #{ $osr_hash } · pid#{ $pid }{ $extra }
 render-status-cef-hash = · cef_hash={ $hash }
+osr-caption-macos-metal = macOS Metal R3
+osr-caption-macos-cpu = macOS CPU full-frame
 render-status-dmabuf = · DMABUF { $hint }
 render-status-prime = · PRIME fd={ $fd } { $status } stride={ $stride }
 render-status-gpu = · GPU { $backend } { $format } { $status }
@@ -230,6 +234,23 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+extensions-panel-summary = Extensions (enterprise)
+extensions-sideload-warning =
+    Enterprise sideload only with IT approval. WebExtension store is disabled.
+extensions-ack-label = I accept sideload risk
+extensions-apply = Save acknowledgment
+extensions-status-idle = Policy list loaded; sideload ack pending
+extensions-status-ready = Sideload acknowledgment saved
+mobile-panel-summary = Mobile (v2)
+mobile-v2-warning =
+    Android/iOS MVP is not controlled from this desktop shell; parity table is informational.
+mobile-gate-status = Parity { $ratio }% · ship={ $ready }
+sync-cloud-ack-label = I have read the cloud sync SSO stub warning
+sync-cloud-enable-label = Cloud sync (opt-in)
+sync-cloud-apply = Apply sync setting
+sync-status-cloud-on = Cloud sync enabled (stub)
+sync-status-cloud-off = Cloud sync off (local-first)
+sync-auth-line = Auth stub: { $provider } · mode={ $local }
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.
@@ -242,6 +263,7 @@ devtools-status-on = On · { $url }
 devtools-status-blocked = Bind blocked by policy
 devtools-health-open = Inspector port is responding
 devtools-health-pending = Configured (waiting for listener)
+devtools-renderer-restarted = Renderer restarted (DevTools env)
 pwa-panel-summary = PWA / Sync
 pwa-local-first-warning =
     Bookmarks stay on this device by default (local-first). Cloud sync requires a separate opt-in.

@@ -6,9 +6,20 @@ const root = process.env.LERTIVAINT_CEF_ROOT
   ? path.resolve(process.env.LERTIVAINT_CEF_ROOT)
   : path.resolve("third_party/cef");
 
-const markers = ["RELEASES", "libcef.so", "libcef.dll", "Chromium Embedded Framework"];
+const markers = [
+  "RELEASES",
+  "libcef.so",
+  "libcef.dll",
+  "Chromium Embedded Framework",
+  "Chromium Embedded Framework.framework",
+];
 
-const hit = markers.find((m) => existsSync(path.join(root, m)));
+const hits = markers.filter(
+  (m) =>
+    existsSync(path.join(root, m)) ||
+    existsSync(path.join(root, "Release", m))
+);
+const hit = hits[0];
 
 if (hit) {
   console.log(`[cef] OK — found ${hit} under ${root}`);

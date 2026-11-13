@@ -169,6 +169,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y \
             libgtk-3-dev libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev
+      - name: Stage macOS CEF resources (Tauri bundle contract)
+        run: bash scripts/stage-macos-cef-for-bundle.sh
       - name: Build explorer-desktop (unsigned)
         run: cargo build --release -p explorer-desktop
       - name: Upload binary

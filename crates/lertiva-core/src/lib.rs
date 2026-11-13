@@ -8,10 +8,14 @@ pub mod osr_dmabuf;
 pub mod osr_e2e_metrics;
 pub mod osr_fd;
 pub mod osr_fd_memfd;
+pub mod osr_macos;
 pub mod osr_production;
 pub mod osr_shm;
+pub mod osr_windows;
 
+pub mod competitor_parity;
 pub mod devtools;
+pub mod macos_seatbelt;
 pub mod perf_budget;
 pub mod process_model;
 pub mod sandbox;
@@ -64,6 +68,30 @@ pub enum IpcPayload {
     Navigate {
         tab_id: u32,
         url: String,
+    },
+    /// UD1.4 — browser → renderer: message-loop + yeniden boya (aynı URL).
+    PaintTick {
+        tab_id: u32,
+    },
+    /// UD1.5 — browser → renderer: OSR fare / klavye (normalize 0..1).
+    OsrInput {
+        tab_id: u32,
+        kind: String,
+        /// 0..=1000 normalize X (UD1.5).
+        #[serde(default)]
+        x_permille: u16,
+        /// 0..=1000 normalize Y (UD1.5).
+        #[serde(default)]
+        y_permille: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
+    },
+    /// Renderer → browser: girdi kabul edildi.
+    InputAck {
+        tab_id: u32,
+        accepted: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        echo: Option<String>,
     },
     /// Renderer → browser: navigation finished (mock until CEF).
     NavigationCommitted {

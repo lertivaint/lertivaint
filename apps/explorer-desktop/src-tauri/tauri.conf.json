@@ -23,7 +23,10 @@
   "bundle": {
     "active": true,
     "createUpdaterArtifacts": true,
-    "icon": ["icons/icon.png"]
+    "icon": ["icons/icon.png"],
+    "resources": {
+      "../../../dist/macos-beta-cef-resources/": "macos-beta-cef-resources/"
+    }
   },
   "plugins": {
     "updater": {

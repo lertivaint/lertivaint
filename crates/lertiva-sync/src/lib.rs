@@ -63,6 +63,42 @@ pub struct AuthStubStatus {
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum SyncUserError {
+    #[error("pwa_ack_required")]
+    PwaAckRequired,
+    #[error("cloud_sync_ack_required")]
+    CloudAckRequired,
+}
+
+/// UD6.3 — PWA opt-in (env ile üretim kapısı).
+pub fn set_user_pwa_opt_in(enable: bool, ack: bool) -> Result<(), SyncUserError> {
+    if enable && !ack {
+        return Err(SyncUserError::PwaAckRequired);
+    }
+    if enable {
+        std::env::set_var(ENV_PWA, "1");
+        std::env::set_var(ENV_PWA_ACK, "1");
+    } else {
+        std::env::remove_var(ENV_PWA);
+        std::env::remove_var(ENV_PWA_ACK);
+    }
+    Ok(())
+}
+
+/// UD6.3 — bulut sync opt-in (varsayılan kapalı, local-first).
+pub fn set_user_cloud_sync(enable: bool, ack: bool) -> Result<(), SyncUserError> {
+    if enable && !ack {
+        return Err(SyncUserError::CloudAckRequired);
+    }
+    if enable {
+        std::env::set_var(ENV_SYNC_CLOUD, "1");
+    } else {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+    }
+    Ok(())
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
 pub enum SyncExportError {
     #[error("snapshot_serialize_failed")]
     Serialize,
@@ -281,6 +317,20 @@ mod tests {
     }
 
     #[test]
+    fn ud63_cloud_sync_opt_in_requires_ack() {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+        assert_eq!(
+            set_user_cloud_sync(true, false),
+            Err(SyncUserError::CloudAckRequired)
+        );
+        set_user_cloud_sync(true, true).expect("enable");
+        assert!(!local_only_default());
+        set_user_cloud_sync(false, false).expect("disable");
+        assert!(local_only_default());
+        std::env::remove_var(ENV_SYNC_CLOUD);
+    }
+
+    #[test]
     fn gate_strict() {
         let _guard = READING_LIST_TEST_LOCK
             .lock()
@@ -296,6 +346,19 @@ mod tests {
         std::env::remove_var(ENV_PWA);
         std::env::remove_var(ENV_PWA_ACK);
         std::env::remove_var(ENV_STRICT);
+    }
+
+    #[test]
+    fn c13_sync_competitor_gate() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let (imported, on_b) = simulate_two_profile_sync("c13-a", "c13-b").unwrap();
+        assert_eq!(imported, 2);
+        assert_eq!(on_b, 2);
+        assert!(auth_stub_documented());
+        clear_reading_list();
     }
 
     #[test]

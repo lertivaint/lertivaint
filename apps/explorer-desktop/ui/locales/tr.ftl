@@ -6,6 +6,8 @@ nav-go = Git
 new-tab-label = Yeni sekme
 tablist-label = Sekmeler
 tab-close-label = { $title } sekmesini kapat
+nav-back = Geri
+nav-forward = İleri
 nav-refresh = Yenile
 nav-error-label = Navigasyon hatası
 nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
@@ -35,6 +37,8 @@ arc-node-label = Düğüm: { $label }
 render-status-line =
     Renderer: { $backend } · { $fw }×{ $fh } · OSR { $osr_fmt } { $osr_bytes }B #{ $osr_hash } · pid#{ $pid }{ $extra }
 render-status-cef-hash = · cef_hash={ $hash }
+osr-caption-macos-metal = macOS Metal R3
+osr-caption-macos-cpu = macOS tam kare CPU
 render-status-dmabuf = · DMABUF { $hint }
 render-status-prime = · PRIME fd={ $fd } { $status } stride={ $stride }
 render-status-gpu = · GPU { $backend } { $format } { $status }
@@ -230,6 +234,23 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+extensions-panel-summary = Uzantılar (kurumsal)
+extensions-sideload-warning =
+    Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
+extensions-ack-label = Sideload riskini kabul ediyorum
+extensions-apply = Onayı kaydet
+extensions-status-idle = Policy listesi yüklü; sideload onayı bekleniyor
+extensions-status-ready = Sideload onayı kayıtlı
+mobile-panel-summary = Mobil (v2)
+mobile-v2-warning =
+    Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
+mobile-gate-status = Parite %{ $ratio } · ship={ $ready }
+sync-cloud-ack-label = Bulut sync SSO stub uyarısını okudum
+sync-cloud-enable-label = Bulut sync (opt-in)
+sync-cloud-apply = Sync ayarını uygula
+sync-status-cloud-on = Bulut sync açık (stub)
+sync-status-cloud-off = Bulut sync kapalı (local-first)
+sync-auth-line = Auth stub: { $provider } · mod={ $local }
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.
@@ -242,6 +263,7 @@ devtools-status-on = Açık · { $url }
 devtools-status-blocked = Bağlama policy nedeniyle engellendi
 devtools-health-open = Inspector portu yanıt veriyor
 devtools-health-pending = Yapılandırıldı (dinleyici bekleniyor)
+devtools-renderer-restarted = Renderer yeniden başlatıldı (DevTools env)
 pwa-panel-summary = PWA / Sync
 pwa-local-first-warning =
     Yer imleri varsayılan olarak yalnızca bu cihazda (local-first). Bulut sync için ayrı opt-in gerekir.

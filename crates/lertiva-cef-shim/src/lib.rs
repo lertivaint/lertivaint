@@ -20,11 +20,29 @@ pub enum CefShimError {
     ShimFailed(String),
 }
 
-/// Path to `liblertiva_cef_osr.so` / `.dll`.
+/// Platform default artifact name under `target/cef-shim/build/`.
+pub fn default_shim_library_filename() -> &'static str {
+    #[cfg(target_os = "macos")]
+    {
+        "liblertiva_cef_osr.dylib"
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "lertiva_cef_osr.dll"
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        "liblertiva_cef_osr.so"
+    }
+}
+
+/// Path to `liblertiva_cef_osr` (`.so` / `.dylib` / `.dll`).
 pub fn shim_path_from_env() -> PathBuf {
     std::env::var("LERTIVAINT_CEF_SHIM_PATH")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("target/cef-shim/build/liblertiva_cef_osr.so"))
+        .unwrap_or_else(|_| {
+            PathBuf::from("target/cef-shim/build").join(default_shim_library_filename())
+        })
 }
 
 /// CEF `browser_subprocess_path` helper built by `scripts/build-cef-osr-shim.mjs`.

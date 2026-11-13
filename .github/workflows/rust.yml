@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - cursor/program-e1-e13-integration-7ba5
+      - cursor/product-development-wave-1-7ba5
   push:
     branches: [main]
 
@@ -55,6 +56,9 @@ jobs:
 
       - name: cargo deny
         run: cargo deny check advisories bans sources
+
+      - name: Stage macOS CEF resources (Tauri bundle contract)
+        run: bash scripts/stage-macos-cef-for-bundle.sh
 
       - name: Check desktop (Tauri)
         run: cargo check -p explorer-desktop

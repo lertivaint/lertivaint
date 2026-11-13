@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - cursor/program-e1-e13-integration-7ba5
+      - cursor/product-development-wave-1-7ba5
   push:
     branches: [main]
 
@@ -39,13 +40,16 @@ jobs:
         shell: bash
         run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings $EXTRA_CLIPPY
 
+      - name: Fuzz smoke (PF06)
+        run: bash scripts/run-fuzz-smoke.sh
+
       - name: Test (crates)
         shell: bash
         run: |
           cargo build -p explorer-renderer
           test_args=()
-          if [ "${{ matrix.os }}" = "macos-latest" ]; then
-            # lertiva-osr-gpu env-flag unit tests share process env; serialize on macOS CI.
+          if [ "${{ matrix.os }}" = "macos-latest" ] || [ "${{ matrix.os }}" = "windows-latest" ]; then
+            # Bridge/OSR unit tests share process env; serialize on non-Linux CI.
             test_args=(-- --test-threads=1)
           fi
           cargo test --workspace --exclude explorer-desktop "${test_args[@]}"

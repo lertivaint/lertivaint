@@ -186,12 +186,119 @@ function paintBgraPreview(canvas, base64, width, height) {
   blitBgraToCanvas(canvas, raw, width, height);
 }
 
+let osrLiveTimer = null;
+const OSR_LIVE_INTERVAL_MS = 750;
+
+function applyRenderPreview(r) {
+  if (!r || r.paint_backend?.startsWith("cef-embed-error:")) return;
+  if (!r.osr_preview_bgra_base64 || r.osr_preview_width <= 0 || r.osr_preview_height <= 0) {
+    return;
+  }
+  layoutOsrStage(r);
+  paintBgraPreview(
+    osrCanvas,
+    r.osr_preview_bgra_base64,
+    r.osr_preview_width,
+    r.osr_preview_height
+  );
+  osrStage.classList.remove("hidden");
+  osrCanvas.classList.remove("hidden");
+  frame.classList.add("hidden");
+  if (renderStatus && !renderStatus.classList.contains("hidden")) {
+    renderStatus.textContent = t("render-status-line", {
+      backend: r.paint_backend,
+      fw: r.frame_width,
+      fh: r.frame_height,
+      osr_fmt: r.osr_pixel_format,
+      osr_bytes: r.osr_byte_len,
+      osr_hash: r.osr_checksum_hex.slice(0, 8),
+      pid: r.renderer_id,
+      extra: "",
+    });
+  }
+}
+
+async function appendMacosOsrProfileHint() {
+  try {
+    const gate = await invoke("macos_osr_r3_status");
+    if (!gate?.applicable) return;
+    const hint = gate.r3_production_ready
+      ? t("osr-caption-macos-metal")
+      : gate.cpu_fallback
+        ? t("osr-caption-macos-cpu")
+        : "";
+    if (hint && !osrCaption.textContent.includes(hint)) {
+      osrCaption.textContent += ` · ${hint}`;
+    }
+  } catch (err) {
+    console.warn("macos_osr_r3_status", err);
+  }
+}
+
+function syncOsrLiveLoop(view) {
+  if (osrLiveTimer) {
+    clearInterval(osrLiveTimer);
+    osrLiveTimer = null;
+  }
+  if (
+    view.tab_kind !== "web" ||
+    !view.render ||
+    view.render.paint_backend?.startsWith("cef-embed-error:")
+  ) {
+    return;
+  }
+  osrLiveTimer = setInterval(async () => {
+    try {
+      const render = await invoke("osr_paint_tick");
+      if (render) applyRenderPreview(render);
+    } catch (err) {
+      console.warn("osr_paint_tick", err);
+    }
+  }, OSR_LIVE_INTERVAL_MS);
+}
+
+function applyDocumentTitle(view) {
+  const base = "Lertivaint Explorer";
+  if (view?.document_title) {
+    document.title = `${view.document_title} — ${base}`;
+  } else if (view?.location) {
+    try {
+      document.title = `${new URL(view.location).hostname} — ${base}`;
+    } catch {
+      document.title = base;
+    }
+  }
+}
+
+function installOsrInputHandlers() {
+  if (osrStage.dataset.inputWired === "1") return;
+  osrStage.dataset.inputWired = "1";
+  osrStage.tabIndex = 0;
+  const sendInput = (payload) => {
+    invoke("osr_input", payload).catch((err) => console.warn("osr_input", err));
+  };
+  osrCanvas.addEventListener("pointerdown", (ev) => {
+    const rect = osrCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    sendInput({
+      kind: "pointer_down",
+      xPermille: Math.round(((ev.clientX - rect.left) / rect.width) * 1000),
+      yPermille: Math.round(((ev.clientY - rect.top) / rect.height) * 1000),
+    });
+  });
+  osrStage.addEventListener("keydown", (ev) => {
+    if (ev.target !== osrStage && ev.target !== osrCanvas) return;
+    sendInput({ kind: "key_down", key: ev.key });
+  });
+}
+
 async function applyNavigateView(view) {
   clearNavError();
   if (view.shell) {
     renderShellChrome(view.shell);
   }
   omnibox.value = view.location;
+  applyDocumentTitle(view);
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
@@ -206,6 +313,11 @@ async function applyNavigateView(view) {
   const r = view.render;
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
     showNavError(t("nav-error-texture", { detail: r.paint_backend }));
+    frame.classList.add("hidden");
+    osrStage.classList.add("hidden");
+    osrCanvas.classList.add("hidden");
+    renderStatus.classList.add("hidden");
+    return;
   }
   let paintedOsr = false;
 
@@ -225,6 +337,23 @@ async function applyNavigateView(view) {
       osrCanvas.classList.remove("hidden");
       frame.classList.add("hidden");
       paintedOsr = true;
+      try {
+        const metalProduct = await invoke("stage_osr_macos_metal_product", {
+          path: r.osr_full_shm_path,
+        });
+        if (
+          metalProduct?.product_path === "metal_external_texture" &&
+          metalProduct.texture_stage
+        ) {
+          r.osr_macos_metal_product = metalProduct;
+          r.osr_gpu_texture = metalProduct.texture_stage;
+        }
+      } catch (metalErr) {
+        const msg = String(metalErr);
+        if (!msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
+          console.warn("stage_osr_macos_metal_product skipped", metalErr);
+        }
+      }
       if (r.osr_dma_buf_hint) {
         try {
           const prime = await invoke("stage_osr_dmabuf", { path: r.osr_full_shm_path });
@@ -2366,6 +2495,11 @@ async function applyNavigateView(view) {
   } else {
     renderStatus.classList.add("hidden");
   }
+
+  syncOsrLiveLoop(view);
+  if (view.tab_kind === "web" && view.render) {
+    await appendMacosOsrProfileHint();
+  }
 }
 
 async function runNavigate(fn) {
@@ -2390,17 +2524,24 @@ newTab.addEventListener("click", async () => {
   await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
 
+installOsrInputHandlers();
+
 initShellChrome({
   tabs: document.getElementById("tabs"),
   navError: document.getElementById("nav-error"),
   onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
   onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
+  onBack: () => runNavigate(() => invoke("shell_go_back")),
+  onForward: () => runNavigate(() => invoke("shell_go_forward")),
 });
 
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);
+  if (shell.active_location) {
+    omnibox.value = shell.active_location;
+  }
 } catch (err) {
   console.warn("shell_snapshot", err);
 }
@@ -2416,14 +2557,94 @@ async function registerPwaServiceWorkerStub() {
   }
 }
 
+async function initExtensionsV2Panel() {
+  const applyBtn = document.getElementById("extensions-apply");
+  const ack = document.getElementById("extensions-ack");
+  const listEl = document.getElementById("extensions-policy-list");
+  const statusEl = document.getElementById("extensions-status");
+  if (!applyBtn || !listEl || !statusEl || !window.__TAURI__?.core) return;
+
+  const refresh = async () => {
+    const entries = await invoke("policy_list_extension_entries");
+    listEl.replaceChildren();
+    for (const row of entries) {
+      const li = document.createElement("li");
+      li.textContent = `${row.host} → ${row.action}`;
+      listEl.appendChild(li);
+    }
+    const gate = await invoke("extensions_production_gate");
+    statusEl.textContent = gate.sideload_acknowledged
+      ? t("extensions-status-ready")
+      : t("extensions-status-idle");
+  };
+
+  applyBtn.addEventListener("click", async () => {
+    if (!ack?.checked) {
+      showNavError(t("extensions-ack-label"));
+      return;
+    }
+    try {
+      await invoke("set_extensions_sideload_ack", { acknowledged: true });
+      clearNavError();
+      await refresh();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  await refresh();
+}
+
+void initExtensionsV2Panel();
+
+async function initMobileV2Panel() {
+  const gateEl = document.getElementById("mobile-gate-line");
+  const listEl = document.getElementById("mobile-parity-list");
+  if (!gateEl || !listEl || !window.__TAURI__?.core) return;
+
+  const gate = await invoke("mobile_production_gate");
+  gateEl.textContent = t("mobile-gate-status", {
+    ratio: Math.round((gate.parity_done_ratio ?? 0) * 100),
+    ready: gate.parity_ship_ready ? "yes" : "no",
+  });
+
+  const rows = await invoke("mobile_parity_table");
+  listEl.replaceChildren();
+  for (const row of rows.slice(0, 12)) {
+    const li = document.createElement("li");
+    li.textContent = `${row.capability}: ${row.status}`;
+    listEl.appendChild(li);
+  }
+}
+
+void initMobileV2Panel();
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
+  const authEl = document.getElementById("sync-auth-status");
   const ack = document.getElementById("pwa-ack");
   const installBtn = document.getElementById("pwa-install");
   const exportBtn = document.getElementById("reading-export");
   const importBtn = document.getElementById("reading-import");
   const profileInput = document.getElementById("sync-profile-id");
+  const cloudAck = document.getElementById("sync-cloud-ack");
+  const cloudEnable = document.getElementById("sync-cloud-enable");
+  const cloudApply = document.getElementById("sync-cloud-apply");
   if (!statusEl || !window.__TAURI__?.core) return;
+
+  const refreshSyncMeta = async () => {
+    const gate = await invoke("sync_pwa_production_gate");
+    const auth = await invoke("auth_stub_status");
+    if (cloudEnable) {
+      cloudEnable.checked = Boolean(gate.cloud_sync_enabled);
+    }
+    if (authEl) {
+      authEl.textContent = t("sync-auth-line", {
+        provider: auth.provider,
+        local: auth.local_only_default ? "local" : "cloud",
+      });
+    }
+  };
 
   if (localStorage.getItem("lertivaint-pwa-opt-in") === "1" && ack) {
     ack.checked = true;
@@ -2434,9 +2655,31 @@ async function initPwaSyncSettings() {
       showNavError(t("pwa-ack-label"));
       return;
     }
-    localStorage.setItem("lertivaint-pwa-opt-in", "1");
-    const ok = await registerPwaServiceWorkerStub();
-    statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+    try {
+      await invoke("set_user_pwa_opt_in", { enable: true, ack: true });
+      localStorage.setItem("lertivaint-pwa-opt-in", "1");
+      const ok = await registerPwaServiceWorkerStub();
+      statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
+      await refreshSyncMeta();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
+  cloudApply?.addEventListener("click", async () => {
+    try {
+      const [gate] = await invoke("set_user_cloud_sync", {
+        enable: Boolean(cloudEnable?.checked),
+        ack: Boolean(cloudAck?.checked),
+      });
+      statusEl.textContent = gate.cloud_sync_enabled
+        ? t("sync-status-cloud-on")
+        : t("sync-status-cloud-off");
+      await refreshSyncMeta();
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
   });
 
   exportBtn?.addEventListener("click", async () => {
@@ -2466,6 +2709,8 @@ async function initPwaSyncSettings() {
       showNavError(String(err));
     }
   });
+
+  await refreshSyncMeta();
 }
 
 void initPwaSyncSettings();
@@ -2505,11 +2750,14 @@ async function initDevToolsSettings() {
 
   applyBtn.addEventListener("click", async () => {
     try {
-      await invoke("set_devtools_user_enabled", {
+      const applied = await invoke("set_devtools_user_enabled", {
         enable: toggle.checked,
         security_ack: Boolean(ack?.checked),
       });
       clearNavError();
+      if (applied.renderer_restarted) {
+        statusEl.textContent = t("devtools-renderer-restarted");
+      }
       await refreshStatus();
     } catch (err) {
       showNavError(String(err));

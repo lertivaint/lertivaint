@@ -7,6 +7,7 @@ on:
     branches:
       - main
       - cursor/program-e1-e13-integration-7ba5
+      - cursor/product-development-wave-1-7ba5
   schedule:
     - cron: "30 3 * * 1"
 

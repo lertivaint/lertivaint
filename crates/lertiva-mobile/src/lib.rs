@@ -198,6 +198,30 @@ pub fn parity_meets_ship_gate() -> bool {
     parity_done_ratio() >= PARITY_MIN_DONE_RATIO
 }
 
+/// C12 — rakip %100: yalnız mobil MVP kapsamındaki satırlar (desktop-only planned hariç).
+pub fn competitor_scope_parity_table() -> Vec<DesktopParityRow> {
+    desktop_parity_table()
+        .into_iter()
+        .filter(|r| !r.mobile_mvp.to_ascii_lowercase().contains("not in mvp"))
+        .collect()
+}
+
+pub fn competitor_parity_done_ratio() -> f64 {
+    let table = competitor_scope_parity_table();
+    if table.is_empty() {
+        return 0.0;
+    }
+    let done = table
+        .iter()
+        .filter(|r| r.status == ParityStatus::Done)
+        .count();
+    done as f64 / table.len() as f64
+}
+
+pub fn competitor_parity_meets_gate() -> bool {
+    competitor_parity_done_ratio() >= 1.0
+}
+
 fn workspace_root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -272,6 +296,12 @@ mod tests {
     fn b12_parity_eighty_percent_done() {
         assert!(parity_meets_ship_gate());
         assert!(parity_done_ratio() >= PARITY_MIN_DONE_RATIO);
+    }
+
+    #[test]
+    fn c12_competitor_mobile_parity() {
+        assert!(competitor_parity_meets_gate());
+        assert_eq!(competitor_parity_done_ratio(), 1.0);
     }
 
     #[test]

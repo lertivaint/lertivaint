@@ -31,6 +31,13 @@ struct RenderView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrInputAckView {
+    accepted: bool,
+    echo: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrShmFrame {
     width: u32,
     height: u32,
@@ -42,12 +49,18 @@ struct OsrShmFrame {
 struct ShellChromeView {
     tabs: Vec<TabSummary>,
     active_tab_id: u32,
+    can_go_back: bool,
+    can_go_forward: bool,
+    /// UD2.2 — omnibox başlangıç / snapshot senkronu.
+    active_location: String,
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct NavigateView {
     location: String,
+    /// UD2.5 — pencere / sekme başlığı (renderer belge başlığı).
+    document_title: String,
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
@@ -66,9 +79,16 @@ fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
 }
 
 fn shell_chrome(shell: &ShellState) -> ShellChromeView {
+    let active_location = shell
+        .active_tab()
+        .map(|t| t.display_location())
+        .unwrap_or_default();
     ShellChromeView {
         tabs: shell.tab_summaries(),
         active_tab_id: shell.active_tab_id,
+        can_go_back: shell.active_can_go_back(),
+        can_go_forward: shell.active_can_go_forward(),
+        active_location,
     }
 }
 
@@ -87,6 +107,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
     match &tab.kind {
         TabKind::Web(_) => Ok(NavigateView {
             location: tab.display_location(),
+            document_title: shell
+                .active_document_title()
+                .unwrap_or_else(|| tab.title.clone()),
             tab_kind: "web".into(),
             lertiva_product: None,
             use_iframe: shell_iframe_fallback(tab),
@@ -112,6 +135,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
+            document_title: tab.title.clone(),
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
@@ -122,20 +146,52 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
     }
 }
 
-fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost) {
+#[derive(Copy, Clone, Eq, PartialEq)]
+enum SyncRendererPolicy {
+    /// Her zaman renderer IPC navigate.
+    ForceNavigate,
+    /// UD2.3 — sekmede önbellekli OSR varsa yeniden navigate etme.
+    PreferCachedRender,
+}
+
+fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
+    RenderView {
+        paint_backend: m.paint_backend.clone(),
+        cef_api_hash: m.cef_api_hash,
+        renderer_id: m.renderer_id,
+        frame_width: m.frame_width,
+        frame_height: m.frame_height,
+        osr_pixel_format: m.osr_pixel_format.clone(),
+        osr_byte_len: m.osr_byte_len,
+        osr_checksum_hex: m.osr_checksum_hex.clone(),
+        osr_preview_width: m.osr_preview_width,
+        osr_preview_height: m.osr_preview_height,
+        osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
+        osr_full_shm_path: m.osr_full_shm_path.clone(),
+        osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
+        osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
+        osr_accelerated_fd: m.osr_accelerated_fd,
+    }
+}
+
+fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
     let Some(tab) = shell.active_tab() else {
         return;
     };
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
+    if policy == SyncRendererPolicy::PreferCachedRender
+        && shell.active_render_meta_cached().is_some()
+    {
+        return;
+    }
     let tab_id = tab.id;
     let url = url.to_string();
     if let Ok(nav) = host.navigate_tab(tab_id, &url) {
-        let _ = shell.set_active_render_meta(TabRenderMeta::from_navigation(&nav));
-        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
-            t.title = nav.title;
-        }
+        let meta = TabRenderMeta::from_navigation(&nav);
+        let _ = shell.set_active_render_meta(meta);
+        let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     }
 }
 
@@ -144,7 +200,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -154,7 +210,7 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -164,7 +220,11 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
     build_navigate_view(&shell)
 }
 
@@ -173,9 +233,60 @@ fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
     shell.persist_if_enabled();
     build_navigate_view(&shell)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct MacosBetaSitesView {
+    urls: Vec<String>,
+    iframe_fallback_env: bool,
+}
+
+/// UD2.4 — manuel beta smoke URL listesi + iframe fallback bayrağı.
+#[tauri::command]
+fn macos_beta_sites() -> MacosBetaSitesView {
+    let raw = include_str!("../../../../testdata/cef/macos-beta-sites.json");
+    let urls: Vec<String> = serde_json::from_str::<serde_json::Value>(raw)
+        .ok()
+        .and_then(|v| v.get("urls").cloned())
+        .and_then(|a| {
+            a.as_array().map(|arr| {
+                arr.iter()
+                    .filter_map(|u| u.as_str().map(String::from))
+                    .collect()
+            })
+        })
+        .unwrap_or_default();
+    let iframe_fallback_env = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    MacosBetaSitesView {
+        urls,
+        iframe_fallback_env,
+    }
+}
+
+/// UD1.6 — macOS Metal / CPU OSR profili (R3 gate).
+#[tauri::command]
+fn macos_osr_r3_status() -> lertiva_core::osr_macos::MacosOsrR3Gate {
+    lertiva_core::osr_macos::evaluate_macos_osr_r3_gate()
+}
+
+/// UD3.3 — macOS Metal external texture ürün stage (SHM BGRA).
+#[tauri::command]
+fn stage_osr_macos_metal_product(
+    path: String,
+) -> Result<lertiva_osr_gpu::MacosMetalProductStage, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)
 }
 
 #[tauri::command]
@@ -189,7 +300,89 @@ fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+/// UD1.4 — aktif web sekmesi için OSR paint tick.
+#[tauri::command]
+fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Ok(None);
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    let nav = host
+        .paint_tick_tab(tab_id, &url)
+        .map_err(|e| e.to_string())?;
+    let meta = TabRenderMeta::from_navigation(&nav);
+    shell
+        .set_active_render_meta(meta.clone())
+        .map_err(|e| e.to_string())?;
+    let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+    Ok(Some(render_view_from_meta(&meta)))
+}
+
+/// UD1.5 — OSR canvas girdisi (normalize koordinatlar).
+#[tauri::command]
+fn osr_input(
+    state: State<AppState>,
+    kind: String,
+    x_permille: Option<u16>,
+    y_permille: Option<u16>,
+    key: Option<String>,
+) -> Result<OsrInputAckView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Err("active tab is not web".into());
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    drop(shell);
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    let ack = host
+        .send_osr_input(
+            tab_id,
+            &url,
+            &kind,
+            x_permille.unwrap_or(0),
+            y_permille.unwrap_or(0),
+            key.as_deref(),
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(OsrInputAckView {
+        accepted: ack.accepted,
+        echo: ack.echo,
+    })
+}
+
+/// UD2.1 — geri (shell geçmişi).
+#[tauri::command]
+fn shell_go_back(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.go_back_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+/// UD2.1 — ileri (shell geçmişi).
+#[tauri::command]
+fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.go_forward_active().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -3242,6 +3435,9 @@ struct UpdaterConfigView {
     enabled: bool,
     endpoints: Vec<String>,
     app_version: String,
+    /// UD4.2 — minisign public key lives in repo, not a tauri placeholder.
+    repo_pubkey_path: &'static str,
+    updater_pubkey_synced: bool,
 }
 
 fn updater_enabled_from_env() -> bool {
@@ -3260,7 +3456,37 @@ fn updater_config() -> UpdaterConfigView {
         enabled: updater_enabled_from_env(),
         endpoints: extra,
         app_version: env!("CARGO_PKG_VERSION").to_string(),
+        repo_pubkey_path: "apps/explorer-desktop/updater.pubkey",
+        updater_pubkey_synced: updater_pubkey_matches_embedded_tauri_conf(),
     }
+}
+
+fn updater_pubkey_matches_embedded_tauri_conf() -> bool {
+    const REPO_PUBKEY: &str = include_str!("../../updater.pubkey");
+    const CONF: &str = include_str!("../tauri.conf.json");
+    let Ok(conf) = serde_json::from_str::<serde_json::Value>(CONF) else {
+        return false;
+    };
+    let Some(b64) = conf
+        .get("plugins")
+        .and_then(|p| p.get("updater"))
+        .and_then(|u| u.get("pubkey"))
+        .and_then(|v| v.as_str())
+    else {
+        return false;
+    };
+    let Ok(decoded) =
+        base64::Engine::decode(&base64::engine::general_purpose::STANDARD, b64.as_bytes())
+    else {
+        return false;
+    };
+    let repo = REPO_PUBKEY.replace("\r\n", "\n");
+    let repo = if repo.ends_with('\n') {
+        repo
+    } else {
+        format!("{repo}\n")
+    };
+    decoded == repo.as_bytes()
 }
 
 #[tauri::command]
@@ -3316,6 +3542,39 @@ fn policy_list_extension_entries() -> Vec<lertiva_extensions::PolicyListEntry> {
 }
 
 #[tauri::command]
+fn set_extensions_sideload_ack(acknowledged: bool) -> lertiva_extensions::ExtensionsProductionGate {
+    lertiva_extensions::set_sideload_acknowledged(acknowledged);
+    lertiva_extensions::evaluate_extensions_production_gate()
+}
+
+#[tauri::command]
+fn set_user_pwa_opt_in(
+    enable: bool,
+    ack: bool,
+) -> Result<lertiva_sync::SyncPwaProductionGate, String> {
+    lertiva_sync::set_user_pwa_opt_in(enable, ack).map_err(|e| e.to_string())?;
+    Ok(lertiva_sync::evaluate_sync_pwa_production_gate())
+}
+
+#[tauri::command]
+fn set_user_cloud_sync(
+    enable: bool,
+    ack: bool,
+) -> Result<
+    (
+        lertiva_sync::SyncPwaProductionGate,
+        lertiva_sync::AuthStubStatus,
+    ),
+    String,
+> {
+    lertiva_sync::set_user_cloud_sync(enable, ack).map_err(|e| e.to_string())?;
+    Ok((
+        lertiva_sync::evaluate_sync_pwa_production_gate(),
+        lertiva_sync::auth_stub_status(),
+    ))
+}
+
+#[tauri::command]
 fn devtools_production_gate() -> lertiva_core::devtools::DevToolsProductionGate {
     lertiva_core::devtools::evaluate_devtools_production_gate()
 }
@@ -3325,13 +3584,36 @@ fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
     lertiva_core::devtools::devtools_status()
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct DevToolsApplyView {
+    #[serde(flatten)]
+    status: lertiva_core::devtools::DevToolsStatus,
+    renderer_restarted: bool,
+}
+
 #[tauri::command]
 fn set_devtools_user_enabled(
+    state: State<AppState>,
     enable: bool,
     security_ack: bool,
-) -> Result<lertiva_core::devtools::DevToolsStatus, String> {
-    lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
-        .map_err(|e| e.to_string())
+) -> Result<DevToolsApplyView, String> {
+    let prior = lertiva_core::devtools::devtools_enabled();
+    let status = lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
+        .map_err(|e| e.to_string())?;
+    let mut renderer_restarted = false;
+    if lertiva_core::devtools::devtools_renderer_restart_needed(prior) {
+        state
+            .renderer
+            .lock()
+            .map_err(|_| "renderer lock poisoned".to_string())?
+            .restart_all_renderers();
+        renderer_restarted = true;
+    }
+    Ok(DevToolsApplyView {
+        status,
+        renderer_restarted,
+    })
 }
 
 #[tauri::command]
@@ -3415,6 +3697,13 @@ pub fn run() {
             activate_tab,
             close_tab,
             refresh_tab,
+            osr_paint_tick,
+            osr_input,
+            macos_beta_sites,
+            macos_osr_r3_status,
+            stage_osr_macos_metal_product,
+            shell_go_back,
+            shell_go_forward,
             shell_snapshot,
             ui_locale,
             updater_config,
@@ -3426,6 +3715,9 @@ pub fn run() {
             web_compat_production_gate,
             extensions_production_gate,
             policy_list_extension_entries,
+            set_extensions_sideload_ack,
+            set_user_pwa_opt_in,
+            set_user_cloud_sync,
             devtools_production_gate,
             devtools_status,
             set_devtools_user_enabled,

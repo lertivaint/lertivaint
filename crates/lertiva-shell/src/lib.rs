@@ -20,6 +20,8 @@ pub enum TabKind {
 
 #[derive(Clone, Debug, Eq, PartialEq, Default)]
 pub struct TabRenderMeta {
+    /// UD2.5 — renderer’dan gelen belge başlığı (sekme etiketi).
+    pub document_title: String,
     pub paint_backend: String,
     pub cef_api_hash: Option<i32>,
     pub renderer_id: u32,
@@ -40,6 +42,7 @@ pub struct TabRenderMeta {
 impl TabRenderMeta {
     pub fn from_navigation(n: &NavigationResult) -> Self {
         Self {
+            document_title: n.title.clone(),
             paint_backend: n.paint_backend.clone(),
             cef_api_hash: n.cef_api_hash,
             renderer_id: n.renderer_id,
@@ -59,12 +62,48 @@ impl TabRenderMeta {
     }
 }
 
+/// C2 — Chrome-like per-tab back/forward stack (in-memory; not persisted in v1).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct TabNavHistory {
+    pub entries: Vec<Url>,
+    pub index: usize,
+}
+
+impl TabNavHistory {
+    fn reset_with(url: Url) -> Self {
+        Self {
+            entries: vec![url],
+            index: 0,
+        }
+    }
+
+    fn commit(&mut self, url: Url) {
+        if self.entries.is_empty() {
+            self.entries.push(url);
+            self.index = 0;
+            return;
+        }
+        self.entries.truncate(self.index.saturating_add(1));
+        self.entries.push(url);
+        self.index = self.entries.len().saturating_sub(1);
+    }
+
+    fn can_go_back(&self) -> bool {
+        self.index > 0
+    }
+
+    fn can_go_forward(&self) -> bool {
+        self.index + 1 < self.entries.len()
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
+    pub(crate) nav_history: TabNavHistory,
 }
 
 impl Tab {
@@ -87,11 +126,13 @@ pub struct ShellState {
 impl Default for ShellState {
     fn default() -> Self {
         let url = parse_url("https://example.com/").expect("static url");
+        let nav_history = TabNavHistory::reset_with(url.clone());
         let tab = Tab {
             id: 1,
             kind: TabKind::Web(url),
             title: "Example".into(),
             render_meta: None,
+            nav_history,
         };
         Self {
             tabs: vec![tab],
@@ -125,11 +166,13 @@ impl ShellState {
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
+        let nav_history = TabNavHistory::reset_with(url.clone());
         self.tabs.push(Tab {
             id,
             kind: TabKind::Web(url),
             title,
             render_meta: None,
+            nav_history,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -148,6 +191,48 @@ impl ShellState {
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
         tab.title = url.host.clone();
+        if !matches!(&tab.kind, TabKind::Web(_)) {
+            tab.nav_history = TabNavHistory::reset_with(url.clone());
+        }
+        tab.nav_history.commit(url.clone());
+        tab.kind = TabKind::Web(url);
+        tab.render_meta = None;
+        Ok(())
+    }
+
+    /// C2 — navigate back on the active web tab.
+    pub fn go_back_active(&mut self) -> Result<(), ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        if !tab.nav_history.can_go_back() {
+            return Err(ShellError::HistoryBoundary);
+        }
+        tab.nav_history.index -= 1;
+        let url = tab.nav_history.entries[tab.nav_history.index].clone();
+        tab.title = url.host.clone();
+        tab.kind = TabKind::Web(url);
+        tab.render_meta = None;
+        Ok(())
+    }
+
+    /// C2 — navigate forward on the active web tab.
+    pub fn go_forward_active(&mut self) -> Result<(), ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        if !tab.nav_history.can_go_forward() {
+            return Err(ShellError::HistoryBoundary);
+        }
+        tab.nav_history.index += 1;
+        let url = tab.nav_history.entries[tab.nav_history.index].clone();
+        tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
         Ok(())
@@ -159,8 +244,39 @@ impl ShellState {
             .iter_mut()
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
+        if !meta.document_title.is_empty() {
+            tab.title = meta.document_title.clone();
+        }
         tab.render_meta = Some(meta);
         Ok(())
+    }
+
+    /// UD2.5 — navigation commit sonrası sekme başlığını renderer ile hizala.
+    pub fn set_document_title_from_renderer(
+        &mut self,
+        tab_id: u32,
+        title: &str,
+    ) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.title = title.to_string();
+        if let Some(meta) = &mut tab.render_meta {
+            meta.document_title = title.to_string();
+        }
+        Ok(())
+    }
+
+    pub fn active_document_title(&self) -> Option<String> {
+        self.active_tab().and_then(|t| {
+            t.render_meta
+                .as_ref()
+                .filter(|m| !m.document_title.is_empty())
+                .map(|m| m.document_title.clone())
+                .or_else(|| Some(t.title.clone()))
+        })
     }
 
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
@@ -204,6 +320,21 @@ impl ShellState {
     }
 
     /// Re-run navigation for the active tab (same URL / lertiva link).
+    pub fn active_can_go_back(&self) -> bool {
+        self.active_tab()
+            .is_some_and(|t| t.nav_history.can_go_back())
+    }
+
+    pub fn active_can_go_forward(&self) -> bool {
+        self.active_tab()
+            .is_some_and(|t| t.nav_history.can_go_forward())
+    }
+
+    /// UD2.3 — aktif sekmede önbellekli OSR meta.
+    pub fn active_render_meta_cached(&self) -> Option<TabRenderMeta> {
+        self.active_tab().and_then(|t| t.render_meta.clone())
+    }
+
     pub fn refresh_active(&mut self) -> Result<String, ShellError> {
         let active_id = self.active_tab_id;
         let tab = self
@@ -383,11 +514,16 @@ impl ShellPersistV1 {
             } else {
                 continue;
             };
+            let nav_history = match &kind {
+                TabKind::Web(u) => TabNavHistory::reset_with(u.clone()),
+                TabKind::Lertiva { .. } => TabNavHistory::default(),
+            };
             tabs.push(Tab {
                 id: p.id,
                 kind,
                 title: p.title,
                 render_meta: None,
+                nav_history,
             });
         }
         if tabs.is_empty() {
@@ -447,6 +583,8 @@ pub enum ShellError {
     InsecureNavigationBlocked,
     #[error("maximum tab count reached")]
     TabLimitReached,
+    #[error("history boundary")]
+    HistoryBoundary,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -516,7 +654,60 @@ mod tests {
         assert!(shell.active_tab().unwrap().render_meta.is_none());
     }
 
+    #[test]
+    fn ud25_document_title_from_render_meta() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].render_meta = Some(TabRenderMeta {
+            document_title: "Example Domain".into(),
+            ..TabRenderMeta::default()
+        });
+        shell
+            .set_active_render_meta(shell.tabs[0].render_meta.clone().unwrap())
+            .unwrap();
+        assert_eq!(shell.tabs[0].title, "Example Domain");
+        assert_eq!(
+            shell.active_document_title().as_deref(),
+            Some("Example Domain")
+        );
+    }
+
+    #[test]
+    fn ud23_tab_keeps_render_meta_on_activate() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.tabs[0].render_meta = Some(TabRenderMeta {
+            osr_checksum_hex: "cached-tab-1".into(),
+            ..TabRenderMeta::default()
+        });
+        shell.activate_tab(second).unwrap();
+        shell.activate_tab(1).unwrap();
+        assert_eq!(
+            shell.active_render_meta_cached().unwrap().osr_checksum_hex,
+            "cached-tab-1"
+        );
+    }
+
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.
+    /// C2 — back/forward stack matches Chrome-like minimal session history.
+    #[test]
+    fn c2_shell_competitor_gate() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.go_back_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.com");
+        shell.go_forward_active().unwrap();
+        let tab = shell.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("expected web");
+        };
+        assert_eq!(url.host, "example.org");
+    }
+
     #[test]
     fn b2_navigation_smoke() {
         let mut shell = ShellState::new();
@@ -577,5 +768,26 @@ mod tests {
 
         std::env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = std::fs::remove_file(&path);
+    }
+
+    #[test]
+    fn ud24_macos_beta_sites_fixture() {
+        let raw = include_str!("../../../testdata/cef/macos-beta-sites.json");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("macos-beta-sites.json");
+        let urls = v["urls"].as_array().expect("urls array");
+        assert!(urls.len() >= 10);
+        assert!(urls
+            .iter()
+            .any(|u| u.as_str() == Some("https://example.com/")));
+    }
+
+    #[test]
+    fn dbeta4_macos_beta_sites_minimum() {
+        let doc = include_str!("../../../docs/MACOS_BETA_SITES.md");
+        let urls = doc.lines().filter(|l| l.contains("https://")).count();
+        assert!(
+            urls >= 10,
+            "MACOS_BETA_SITES.md needs at least 10 HTTPS URLs for beta acceptance"
+        );
     }
 }

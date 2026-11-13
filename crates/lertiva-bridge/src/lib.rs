@@ -155,6 +155,7 @@ mod osr_fd_gateway {
         }
     }
 }
+mod macos_cef_bundle;
 mod protocol;
 mod renderer_env;
 mod transport;
@@ -601,6 +602,9 @@ pub use lertiva_core::osr_e2e_metrics::{
 pub use lertiva_integration_production::{
     evaluate_lertiva_production_gate, integration_server_auth_configured,
     object_store_presign_prod_configured, LertivaProductionGate,
+};
+pub use macos_cef_bundle::{
+    apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest, MacosCefBundleManifest,
 };
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,

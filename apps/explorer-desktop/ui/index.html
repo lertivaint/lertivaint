@@ -57,6 +57,28 @@
         <button type="submit" data-i18n="nav-go">Git</button>
         <button
           type="button"
+          id="nav-back"
+          class="chrome-action"
+          data-i18n="nav-back"
+          data-i18n-attr="aria-label"
+          aria-label="Geri"
+          disabled
+        >
+          ←
+        </button>
+        <button
+          type="button"
+          id="nav-forward"
+          class="chrome-action"
+          data-i18n="nav-forward"
+          data-i18n-attr="aria-label"
+          aria-label="İleri"
+          disabled
+        >
+          →
+        </button>
+        <button
+          type="button"
           id="refresh-tab"
           class="chrome-action"
           data-i18n="nav-refresh"
@@ -65,6 +87,31 @@
         >
           ↻
         </button>
+        <details id="extensions-panel" class="devtools-panel extensions-panel">
+          <summary data-i18n="extensions-panel-summary">Uzantılar</summary>
+          <p class="devtools-warning" data-i18n="extensions-sideload-warning">
+            Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="extensions-ack" name="extensions-ack" />
+            <span data-i18n="extensions-ack-label">Sideload riskini kabul ediyorum</span>
+          </label>
+          <button type="button" id="extensions-apply" data-i18n="extensions-apply">Onayı kaydet</button>
+          <ul
+            id="extensions-policy-list"
+            class="extensions-policy-list"
+            aria-label="policy list"
+          ></ul>
+          <p
+            id="extensions-status"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="extensions-status-idle"
+          >
+            Hazır
+          </p>
+        </details>
         <details id="devtools-panel" class="devtools-panel">
           <summary data-i18n="devtools-panel-summary">DevTools</summary>
           <p class="devtools-warning" data-i18n="devtools-security-warning">
@@ -124,6 +171,15 @@
             <button type="button" id="reading-export" data-i18n="reading-export-btn">Dışa aktar</button>
             <button type="button" id="reading-import" data-i18n="reading-import-btn">İçe aktar</button>
           </div>
+          <label class="devtools-row">
+            <input type="checkbox" id="sync-cloud-ack" name="sync-cloud-ack" />
+            <span data-i18n="sync-cloud-ack-label">Bulut sync SSO stub uyarısını okudum</span>
+          </label>
+          <label class="devtools-row">
+            <input type="checkbox" id="sync-cloud-enable" name="sync-cloud-enable" />
+            <span data-i18n="sync-cloud-enable-label">Bulut sync (opt-in)</span>
+          </label>
+          <button type="button" id="sync-cloud-apply" data-i18n="sync-cloud-apply">Sync ayarını uygula</button>
           <p
             id="pwa-sync-status"
             class="devtools-status"
@@ -133,6 +189,15 @@
           >
             Hazır
           </p>
+          <p id="sync-auth-status" class="devtools-status" role="status" aria-live="polite"></p>
+        </details>
+        <details id="mobile-panel" class="devtools-panel mobile-panel">
+          <summary data-i18n="mobile-panel-summary">Mobil (v2)</summary>
+          <p class="devtools-warning" data-i18n="mobile-v2-warning">
+            Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
+          </p>
+          <p id="mobile-gate-line" class="devtools-status" role="status"></p>
+          <ul id="mobile-parity-list" class="extensions-policy-list" aria-label="mobile parity"></ul>
         </details>
       </form>
     </header>

@@ -6,6 +6,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_DIR="$ROOT/apps/explorer-desktop"
 BUNDLES="${TAURI_BUNDLES:-appimage}"
 
+"$ROOT/scripts/stage-macos-cef-for-bundle.sh"
+
 if ! cargo tauri --version >/dev/null 2>&1; then
   echo "[tauri-bundle] installing tauri-cli..."
   cargo install tauri-cli --version "^2.0" --locked

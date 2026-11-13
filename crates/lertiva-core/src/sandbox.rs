@@ -2,9 +2,38 @@
 
 use serde::Serialize;
 
-/// Documented seccomp phase label (BPF uygulaması B4.1).
+/// BPF minimal allowlist spec (PF05 — kernel attach B4.1.1).
+pub const BPF_RENDERER_MINIMAL_SYSCALLS: &[&str] = &[
+    "read",
+    "write",
+    "readv",
+    "writev",
+    "close",
+    "futex",
+    "mmap",
+    "mprotect",
+    "munmap",
+    "brk",
+    "exit",
+    "exit_group",
+    "rt_sigaction",
+    "rt_sigprocmask",
+    "sigreturn",
+    "clock_gettime",
+    "gettid",
+    "sched_yield",
+];
+
+/// Active seccomp profile label (`LERTIVAINT_SECCOMP_PROFILE` or default).
 pub fn linux_seccomp_profile_label() -> &'static str {
-    "capability-only"
+    match std::env::var("LERTIVAINT_SECCOMP_PROFILE") {
+        Ok(v) if v == "bpf-renderer-minimal" => "bpf-renderer-minimal",
+        _ => "capability-only",
+    }
+}
+
+pub fn bpf_renderer_minimal_spec_ready() -> bool {
+    !BPF_RENDERER_MINIMAL_SYSCALLS.is_empty()
 }
 
 /// Platform gate for B4 non-Linux stubs (`docs/SANDBOX_PLATFORM_ROADMAP.md`).
@@ -158,7 +187,23 @@ mod tests {
     #[test]
     fn b4_seccomp_label_documented() {
         let doc = include_str!("../../../docs/SANDBOX_SECCOMP_LINUX.md");
-        assert!(doc.contains(linux_seccomp_profile_label()));
+        assert!(doc.contains("capability-only"));
+        assert!(doc.contains("bpf-renderer-minimal"));
+    }
+
+    #[test]
+    fn pf05_bpf_renderer_minimal_allowlist_non_empty() {
+        assert!(bpf_renderer_minimal_spec_ready());
+        assert!(BPF_RENDERER_MINIMAL_SYSCALLS.contains(&"read"));
+    }
+
+    #[test]
+    fn pf05_seccomp_profile_env_selects_bpf_label() {
+        let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_SECCOMP_PROFILE", "bpf-renderer-minimal");
+        assert_eq!(linux_seccomp_profile_label(), "bpf-renderer-minimal");
+        std::env::remove_var("LERTIVAINT_SECCOMP_PROFILE");
+        assert_eq!(linux_seccomp_profile_label(), "capability-only");
     }
 
     #[cfg(target_os = "linux")]

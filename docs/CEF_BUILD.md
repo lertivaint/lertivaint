@@ -9,9 +9,35 @@ CI CEF binary içermez. İki backend:
 
 ## Kurulum
 
-1. [CEF builds](https://cef-builds.spotifycdn.com/index.html) — Linux 64 **Standard** distribution.
-2. Çıkart: `third_party/cef/` (`libcef.so`, `Resources/`, …).
+1. [CEF builds](https://cef-builds.spotifycdn.com/index.html) — platform **Standard** distribution.
+2. Çıkart: `third_party/cef/` (`libcef.so` / `Chromium Embedded Framework.framework`, `Resources/`, …).
 3. `node scripts/verify-cef.mjs`
+
+### macOS arm64 (Dβ2)
+
+1. `cef_binary_<PIN>_macosarm64.tar.bz2` — pin bkz. [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md).
+2. Extract → `third_party/cef/` (içinde `Release/Chromium Embedded Framework.framework` olmalı).
+3. Ortam:
+
+```bash
+export LERTIVAINT_CEF_ROOT="$PWD/third_party/cef"
+export LERTIVAINT_CEF_PIN='131.3.5+g4c0a8c+chromium-131.0.6778.264'
+node scripts/verify-cef.mjs
+node scripts/build-cef-osr-shim.mjs
+```
+
+4. Shim + renderer (cef-embed):
+
+```bash
+export LERTIVAINT_CEF_SHIM_PATH="$PWD/target/cef-shim/build/liblertiva_cef_osr.dylib"
+export LERTIVAINT_CEF_SUBPROCESS_PATH="$PWD/target/cef-shim/build/cef_subprocess_helper"
+cargo build -p explorer-renderer --features cef-embed
+LERTIVAINT_PAINT_BACKEND=cef-embed \
+  DYLD_FRAMEWORK_PATH="$LERTIVAINT_CEF_ROOT/Release" \
+  target/debug/explorer-renderer
+```
+
+5. Tam beta yolu: [MACOS_DESKTOP_BETA.md](MACOS_DESKTOP_BETA.md) · `bash scripts/run-cef-macos-native-smoke.sh`
 
 ### dlopen probe
 

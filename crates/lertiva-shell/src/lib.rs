@@ -2597,6 +2597,21 @@ mod tests {
     }
 
     #[test]
+    fn s73_chrome_p8_settings_profile_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-profile-group"));
+        let group_start = html.find("shell-settings-profile-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let profile_pos = html.find("settings-profile").expect("profile");
+        let startup_pos = html.find("settings-startup-mode").expect("startup");
+        assert!(profile_pos > group_start && profile_pos < group_end);
+        assert!(startup_pos > group_start && startup_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S73"));
+    }
+
+    #[test]
     fn s72_chrome_p8_settings_downloads_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

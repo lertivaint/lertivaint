@@ -51,6 +51,7 @@ shell-settings-startup-homepage = Ana sayfayı aç
 shell-settings-ask-where-save = Her indirmeden önce kayıt yerini sor
 shell-settings-shortcuts-heading = Klavye kısayolları
 shell-settings-downloads-heading = İndirmeler
+shell-settings-profile-startup-heading = Profil ve başlangıç
 shell-settings-downloads-shelf-shortcut = Ctrl+J indirme rafına odaklanır
 shell-settings-active-download-shortcut = Ctrl+Shift+J geçerli sayfayı indirir
 shell-settings-find-in-page-shortcut = Ctrl+F sayfada bul çubuğunu açar

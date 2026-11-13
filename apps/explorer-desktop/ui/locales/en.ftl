@@ -51,6 +51,7 @@ shell-settings-startup-homepage = Open the homepage
 shell-settings-ask-where-save = Ask where to save each file before downloading
 shell-settings-shortcuts-heading = Keyboard shortcuts
 shell-settings-downloads-heading = Downloads
+shell-settings-profile-startup-heading = Profile & startup
 shell-settings-downloads-shelf-shortcut = Ctrl+J focuses the downloads shelf
 shell-settings-active-download-shortcut = Ctrl+Shift+J downloads the current page
 shell-settings-find-in-page-shortcut = Ctrl+F opens find in page

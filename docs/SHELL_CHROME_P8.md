@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S70** | Ayarlarda kısayol grubu (`fieldset`) (persist v39) | ✓ |
 | **S71** | Alt+Home onay kutusu grupta (persist v39) | ✓ |
-| **S72** | İndirme ayarları fieldset (persist v39) | ✓ (bu dal) |
+| **S72** | İndirme ayarları fieldset (persist v39) | ✓ |
+| **S73** | Profil + başlangıç fieldset (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P7_MERGE.md](SHELL_CHROME_P7_MERGE.md).
 
@@ -52,4 +53,19 @@ node scripts/verify-shell-chrome-p8-s71.mjs
 ```bash
 cargo test -p lertiva-shell s72_
 node scripts/verify-shell-chrome-p8-s72.mjs
+```
+
+## S73 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `#shell-settings-profile-group` | `index.html` |
+| 2 | Profil + başlangıç aynı grupta | aynı fieldset |
+| 3 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 4 | persist değişmez (v39) | `s73_chrome_p8_settings_profile_group` |
+| 5 | `settings_profile_group_stub` yasak | `verify-shell-chrome-p8-s73.mjs` |
+
+```bash
+cargo test -p lertiva-shell s73_
+node scripts/verify-shell-chrome-p8-s73.mjs
 ```

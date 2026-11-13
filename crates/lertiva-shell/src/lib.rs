@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s103_chrome_p16_side_panel_dialog_role() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelDialogRole"));
+        assert!(chrome.contains("aria-modal"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P16 S103"));
+        assert!(root.join("docs/SHELL_CHROME_P16.md").is_file());
+    }
+
+    #[test]
     fn s102_chrome_p15_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P15_MERGE.md").is_file());

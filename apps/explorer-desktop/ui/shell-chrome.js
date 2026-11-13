@@ -692,9 +692,25 @@ export function syncChromeSidePanelAriaHidden(openPanelId) {
   }
 }
 
+export function syncChromeSidePanelDialogRole(openPanelId) {
+  for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
+    const panel = document.getElementById(panelId);
+    if (!panel) continue;
+    const visible = openPanelId != null && panelId === openPanelId;
+    if (visible) {
+      panel.setAttribute("role", "dialog");
+      panel.setAttribute("aria-modal", "true");
+    } else {
+      panel.setAttribute("role", "region");
+      panel.removeAttribute("aria-modal");
+    }
+  }
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelAriaHidden(openPanelId);
+  syncChromeSidePanelDialogRole(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
 }
 

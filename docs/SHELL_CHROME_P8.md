@@ -8,7 +8,8 @@
 | **S71** | Alt+Home onay kutusu grupta (persist v39) | ✓ |
 | **S72** | İndirme ayarları fieldset (persist v39) | ✓ |
 | **S73** | Profil + başlangıç fieldset (persist v39) | ✓ |
-| **S74** | Görünüm fieldset (persist v39) | ✓ (bu dal) |
+| **S74** | Görünüm fieldset (persist v39) | ✓ |
+| **S75** | P8 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P7_MERGE.md](SHELL_CHROME_P7_MERGE.md).
 
@@ -84,4 +85,21 @@ node scripts/verify-shell-chrome-p8-s73.mjs
 ```bash
 cargo test -p lertiva-shell s74_
 node scripts/verify-shell-chrome-p8-s74.mjs
+```
+
+**Merge:** [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md) · `node scripts/verify-shell-chrome-p8-merge.mjs`
+
+## S75 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P8_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p8-merge.mjs` |
+| 3 | Rust kapı testi | `s75_chrome_p8_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p8_merge_stub` yasak | `verify-shell-chrome-p8-s75.mjs` |
+
+```bash
+cargo test -p lertiva-shell s75_
+node scripts/verify-shell-chrome-p8-s75.mjs
 ```

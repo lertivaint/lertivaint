@@ -2597,6 +2597,23 @@ mod tests {
     }
 
     #[test]
+    fn s75_chrome_p8_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P8_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p8-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P8_MERGE.md")).expect("p8 merge");
+        assert!(merge.contains("#651"));
+        assert!(merge.contains("cursor/shell-chrome-p8-s74-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p8-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p8-s75-7ba5"));
+    }
+
+    #[test]
     fn s74_chrome_p8_settings_appearance_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

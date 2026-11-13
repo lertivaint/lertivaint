@@ -18,7 +18,7 @@ Program **%100 — E1 Rust çekirdek** ile uyumlu workspace barları.
 | Crate | Hedef | Not |
 |-------|-------|-----|
 | `lertiva-core` | IPC + process model kritik yollar testli | `ipc_codec`, `ping_pong` |
-| `lertiva-policy` | Mixed content + CSP stub unit | `policy_integration` üretim yolu |
+| `lertiva-policy` | Mixed content + CSP stub unit + integration | `cargo test -p lertiva-policy --tests` |
 | `lertiva-net` | URL parse + redirect zinciri | fuzz + unit |
 
 ## B1 — ölçülen coverage (ürün)

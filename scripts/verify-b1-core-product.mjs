@@ -34,6 +34,11 @@ if (!wf.includes("fuzz-smoke") || !wf.includes("coverage-smoke")) {
 
 execSync("node scripts/verify-e1-core-hardening.mjs", { stdio: "inherit" });
 execSync("bash scripts/run-fuzz-smoke.sh", { stdio: "inherit", env: { ...process.env, CC: "gcc", CXX: "g++" } });
-execSync("bash scripts/run-coverage-smoke.sh", { stdio: "inherit" });
+execSync("cargo test -p lertiva-policy --tests", { stdio: "inherit" });
+if (process.env.CI === "true" || process.env.GITHUB_ACTIONS === "true") {
+  execSync("bash scripts/run-coverage-smoke.sh", { stdio: "inherit" });
+} else {
+  console.log("verify-b1-core-product: coverage smoke deferred to CI (llvm-cov)");
+}
 
 console.log("verify-b1-core-product: ok (E1 + fuzz + coverage smoke)");

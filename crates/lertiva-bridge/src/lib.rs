@@ -360,8 +360,8 @@ pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use cef_engine_depth::{
     c3_cef_depth_competitor_gate, cef_engine_depth_host_status, cef_osr_paint_path_stub,
-    cef_subprocess_model_stub, CefEngineDepthHostStatus, CefOsrPaintPathStub, CefSubprocessModelStub,
-    D100_CEF_SURFACES,
+    cef_subprocess_model_stub, CefEngineDepthHostStatus, CefOsrPaintPathStub,
+    CefSubprocessModelStub, D100_CEF_SURFACES,
 };
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{

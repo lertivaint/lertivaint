@@ -40,6 +40,7 @@ shell-settings-bookmark-bar = Yer imi çubuğunu göster
 shell-settings-show-home-button = Ana sayfa düğmesini göster
 shell-settings-home-keyboard-shortcut = Alt+Home ana sayfayı açar
 shell-settings-remember-site-zoom = Her site için yakınlaştırmayı hatırla
+shell-settings-actions-heading = Değişiklikleri uygula
 shell-settings-save = Kaydet
 shell-settings-profile = Profil
 shell-settings-profile-switch = Profile geç

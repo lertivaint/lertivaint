@@ -2597,6 +2597,20 @@ mod tests {
     }
 
     #[test]
+    fn s76_chrome_p9_settings_actions_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-actions-group"));
+        let group_start = html.find("shell-settings-actions-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let save_pos = html.find("shell-settings-save").expect("save");
+        assert!(save_pos > group_start && save_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S76"));
+        assert!(root.join("docs/SHELL_CHROME_P9.md").is_file());
+    }
+
+    #[test]
     fn s75_chrome_p8_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P8_MERGE.md").is_file());

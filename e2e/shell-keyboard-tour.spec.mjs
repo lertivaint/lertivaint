@@ -241,6 +241,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(
     page.locator("#shell-settings-downloads-group #settings-download-failed-enter-retries"),
   ).toBeVisible();
+  await expect(page.locator("#shell-settings-actions-group")).toBeVisible(); // P9 S76 actions group
+  await expect(
+    page.locator("#shell-settings-actions-group #shell-settings-save"),
+  ).toBeVisible();
 
   await page.keyboard.press("Control+Shift+t");
   await expect

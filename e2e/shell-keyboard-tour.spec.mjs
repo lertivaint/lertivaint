@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S59 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S60 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -205,7 +205,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toContain("focus_download_shelf");
 
   await page.keyboard.press("Control+h");
-  await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/);
+  await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/); // P7 S60 history tour
 
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
@@ -400,6 +400,37 @@ test.describe("P7 S59 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "shell_navigate_home").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S60 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistory = structuredClone(MOCK_SHELL);
+    shellDisabledHistory.settings.history_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistory);
+  });
+
+  test("P7 S60 history_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+h");
+    await expect(page.locator("#history-panel")).toHaveClass(/hidden/);
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_browsing_history").length,
         ),
       )
       .toBe(0);

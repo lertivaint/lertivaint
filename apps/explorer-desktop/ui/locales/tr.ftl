@@ -50,6 +50,7 @@ shell-settings-startup-restore = Kaldığım yerden devam et
 shell-settings-startup-homepage = Ana sayfayı aç
 shell-settings-ask-where-save = Her indirmeden önce kayıt yerini sor
 shell-settings-downloads-shelf-shortcut = Ctrl+J indirme rafına odaklanır
+shell-settings-history-keyboard-shortcut = Ctrl+H tarama geçmişini açar
 shell-settings-download-dir = İndirme klasörü
 shell-settings-download-dir-placeholder = Varsayılan platform klasörü
 find-input-label = Sayfada bul

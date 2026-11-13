@@ -7,7 +7,8 @@
 | **S28** | Ctrl+J indirme rafı odağı (persist v19) | ✓ |
 | **S29** | Tamamlanmış indirmeyi aç (persist v20) | ✓ |
 | **S30** | İndirmeyi klasörde göster (persist v21) | ✓ |
-| **S31** | İndirme yolunu kopyala (persist v22) | ✓ (bu dal) |
+| **S31** | İndirme yolunu kopyala (persist v22) | ✓ |
+| **S32** | Ctrl+H geçmiş kısayolu ayarı (persist v23) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md).
 
@@ -69,4 +70,19 @@ node scripts/verify-shell-chrome-p3-s30.mjs
 ```bash
 cargo test -p lertiva-shell s31_
 node scripts/verify-shell-chrome-p3-s31.mjs
+```
+
+## S32 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `history_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+H + ayar kapalıyken yok say | `main.js`, `shell-chrome.js` |
+| 3 | persist v23 | `s32_history_keyboard_shortcut_persist_v23` |
+| 4 | Ayarlar paneli | `settings-history-keyboard-shortcut` |
+| 5 | `history_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p3-s32.mjs` |
+
+```bash
+cargo test -p lertiva-shell s32_
+node scripts/verify-shell-chrome-p3-s32.mjs
 ```

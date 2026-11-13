@@ -188,6 +188,10 @@ export function chromeDownloadsShelfShortcutEnabled() {
   return chromeShellSettings.downloads_shelf_keyboard_shortcut !== false;
 }
 
+export function chromeHistoryKeyboardShortcutEnabled() {
+  return chromeShellSettings.history_keyboard_shortcut !== false;
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;
@@ -638,6 +642,7 @@ export async function refreshSettingsPanel() {
   const askWhereSave = document.getElementById("settings-ask-where-save");
   const homeKeyboardShortcut = document.getElementById("settings-home-keyboard-shortcut");
   const downloadsShelfShortcut = document.getElementById("settings-downloads-shelf-shortcut");
+  const historyKeyboardShortcut = document.getElementById("settings-history-keyboard-shortcut");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -655,6 +660,9 @@ export async function refreshSettingsPanel() {
   }
   if (downloadsShelfShortcut) {
     downloadsShelfShortcut.checked = settings.downloads_shelf_keyboard_shortcut !== false;
+  }
+  if (historyKeyboardShortcut) {
+    historyKeyboardShortcut.checked = settings.history_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

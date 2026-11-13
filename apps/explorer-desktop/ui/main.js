@@ -13,6 +13,7 @@ import {
   clearNavError,
   focusDownloadShelf,
   chromeDownloadsShelfShortcutEnabled,
+  chromeHistoryKeyboardShortcutEnabled,
 } from "./shell-chrome.js";
 
 await initI18n();
@@ -2656,6 +2657,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-home-keyboard-shortcut")?.checked !== false,
         downloads_shelf_keyboard_shortcut:
           document.getElementById("settings-downloads-shelf-shortcut")?.checked !== false,
+        history_keyboard_shortcut:
+          document.getElementById("settings-history-keyboard-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2861,6 +2864,7 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (mod && ev.key.toLowerCase() === "h") {
+    if (!chromeHistoryKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     openHistoryPanel();
     refreshHistoryPanel();

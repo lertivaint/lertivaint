@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s121_chrome_p22_inert_status_regions() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#nav-error"));
+        assert!(chrome.contains("#render-status"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P22 S121"));
+        assert!(root.join("docs/SHELL_CHROME_P22.md").is_file());
+    }
+
+    #[test]
     fn s120_chrome_p21_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P21_MERGE.md").is_file());

@@ -674,7 +674,12 @@ const CHROME_SIDE_PANEL_DESC = {
   "shell-settings-panel": "shell-settings-panel-desc",
 };
 
-export const CHROME_SIDE_PANEL_INERT_TARGETS = ["main.viewport", "#integration-panel"];
+export const CHROME_SIDE_PANEL_INERT_TARGETS = [
+  "main.viewport",
+  "#integration-panel",
+  "#nav-error",
+  "#render-status",
+];
 
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];

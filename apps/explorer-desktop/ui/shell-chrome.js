@@ -670,6 +670,13 @@ function toggleSidePanel(id, open) {
   }
 }
 
+export function dismissOpenChromeSidePanel() {
+  const open = document.querySelector(".chrome-side-panel:not(.hidden)");
+  if (!open?.id) return false;
+  toggleSidePanel(open.id, false);
+  return true;
+}
+
 export async function refreshHistoryPanel() {
   const list = document.getElementById("history-list");
   const search = document.getElementById("history-search");
@@ -862,10 +869,8 @@ export function initChromeSidePanels({
 }) {
   document.addEventListener("keydown", (ev) => {
     if (ev.key !== "Escape" || ev.defaultPrevented) return;
-    const panel = document.getElementById("shell-settings-panel");
-    if (!panel || panel.classList.contains("hidden")) return;
+    if (!dismissOpenChromeSidePanel()) return;
     ev.preventDefault();
-    toggleSidePanel("shell-settings-panel", false);
   });
 
   document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {

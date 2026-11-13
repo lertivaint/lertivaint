@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S82** | Escape ile ayarları kapat (persist v39) | ✓ (bu dal) |
+| **S82** | Escape ile ayarları kapat (persist v39) | ✓ |
+| **S83** | Escape ile tüm yan paneller (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P9_MERGE.md](SHELL_CHROME_P9_MERGE.md).
 
@@ -20,4 +21,18 @@
 ```bash
 cargo test -p lertiva-shell s82_
 node scripts/verify-shell-chrome-p10-s82.mjs
+```
+
+## S83 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `dismissOpenChromeSidePanel` | `shell-chrome.js` |
+| 2 | Geçmiş + site izinleri turu | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | persist değişmez (v39) | `s83_chrome_p10_side_panel_escape_dismiss` |
+| 4 | `side_panel_escape_dismiss_stub` yasak | `verify-shell-chrome-p10-s83.mjs` |
+
+```bash
+cargo test -p lertiva-shell s83_
+node scripts/verify-shell-chrome-p10-s83.mjs
 ```

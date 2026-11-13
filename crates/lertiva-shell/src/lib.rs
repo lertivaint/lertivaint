@@ -2597,12 +2597,22 @@ mod tests {
     }
 
     #[test]
+    fn s83_chrome_p10_side_panel_escape_dismiss() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("dismissOpenChromeSidePanel"));
+        assert!(chrome.contains("chrome-side-panel:not(.hidden)"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S83"));
+    }
+
+    #[test]
     fn s82_chrome_p10_settings_escape_dismiss() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
-        assert!(chrome.contains("shell-settings-panel"));
-        assert!(chrome.contains("toggleSidePanel(\"shell-settings-panel\", false)"));
+        assert!(chrome.contains("dismissOpenChromeSidePanel"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P10 S82"));
         assert!(root.join("docs/SHELL_CHROME_P10.md").is_file());

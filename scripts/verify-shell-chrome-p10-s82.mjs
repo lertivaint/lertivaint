@@ -25,8 +25,7 @@ if (lib.includes("settings_escape_dismiss_stub")) {
 const chrome = readFileSync("apps/explorer-desktop/ui/shell-chrome.js", "utf8");
 if (
   !chrome.includes('ev.key !== "Escape"') ||
-  !chrome.includes("shell-settings-panel") ||
-  !chrome.includes('toggleSidePanel("shell-settings-panel", false)')
+  !chrome.includes("dismissOpenChromeSidePanel")
 ) {
   console.error("verify-shell-chrome-p10-s82: escape dismiss handler missing");
   process.exit(1);

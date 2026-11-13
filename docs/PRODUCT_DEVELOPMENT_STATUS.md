@@ -14,10 +14,11 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (wave 8) | UD5.2 | `verify-product-development-wave-8.mjs` |
 | aynı dal (wave 9) | UD6.1, UD6.2, UD6.3, UD0 stretch | `verify-product-development-wave-9.mjs` |
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
+| `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 derinleştirme | `verify-product-development-wave-10.mjs` |
 
-**Sıradaki madde:** UD7 derinleştirme dalı (`cursor/product-deepening-wave10-7ba5`) — UD7.1…7.5 · **B7 imza** son aşamada ([STRETCH_STATUS](STRETCH_STATUS.md) gibi operasyon defer)
+**Sıradaki madde:** [#544](https://github.com/lertivaint/lertivaint/pull/544) CI → `main` merge · ardından **A1** ([PRODUCT_DEVELOPMENT_UD7_MERGE.md](PRODUCT_DEVELOPMENT_UD7_MERGE.md)) · **B7 forge secret’ları** ürün bitiş (kullanıcı onayı)
 
-**Tamamlandı:** UD0–UD6 + A0 merge `main` (`2cf165d` / [#543](https://github.com/lertivaint/lertivaint/pull/543)) · verify: PF16 + program matrisi yeşil
+**Tamamlandı:** UD0–UD6 + A0 merge `main` (`2cf165d` / [#543](https://github.com/lertivaint/lertivaint/pull/543)) · UD7 kodu PR #544’te · verify: PF16 + program matrisi yeşil
 
 ```bash
 node scripts/verify-product-development-100.mjs

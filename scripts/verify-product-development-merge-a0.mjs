@@ -23,6 +23,7 @@ for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"])
 
 for (const doc of [
   "docs/PRODUCT_DEVELOPMENT_MERGE_A0.md",
+  "docs/PRODUCT_DEVELOPMENT_UD7_MERGE.md",
   "docs/PRODUCT_DEVELOPMENT_WAVE.md",
   "docs/MERGE_DEPLOY_GATE.md",
 ]) {
@@ -35,6 +36,11 @@ for (const doc of [
 const mergeDoc = readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8");
 if (!mergeDoc.includes("#543") || !mergeDoc.includes(productBase)) {
   console.error("verify-product-development-merge-a0: MERGE_DEPLOY_GATE must cite #543");
+  process.exit(1);
+}
+const ud7Base = "cursor/product-deepening-wave10-7ba5";
+if (!mergeDoc.includes("#544") || !mergeDoc.includes(ud7Base)) {
+  console.error("verify-product-development-merge-a0: MERGE_DEPLOY_GATE must cite #544 UD7");
   process.exit(1);
 }
 

@@ -110,28 +110,26 @@ pub fn build_suggestions(
         if items.len() >= limit {
             break;
         }
-        if query_matches(&entry.url, &q) || query_matches(&entry.title, &q) {
-            if seen_urls.insert(entry.url.clone()) {
-                items.push(OmniboxSuggestion {
-                    source: OmniboxSuggestionSource::History,
-                    url: entry.url.clone(),
-                    title: entry.title.clone(),
-                });
-            }
+        if (query_matches(&entry.url, &q) || query_matches(&entry.title, &q))
+            && seen_urls.insert(entry.url.clone())
+        {
+            items.push(OmniboxSuggestion {
+                source: OmniboxSuggestionSource::History,
+                url: entry.url.clone(),
+                title: entry.title.clone(),
+            });
         }
     }
     for (url, title) in bookmarks {
         if items.len() >= limit {
             break;
         }
-        if query_matches(url, &q) || query_matches(title, &q) {
-            if seen_urls.insert(url.clone()) {
-                items.push(OmniboxSuggestion {
-                    source: OmniboxSuggestionSource::Bookmark,
-                    url: url.clone(),
-                    title: title.clone(),
-                });
-            }
+        if (query_matches(url, &q) || query_matches(title, &q)) && seen_urls.insert(url.clone()) {
+            items.push(OmniboxSuggestion {
+                source: OmniboxSuggestionSource::Bookmark,
+                url: url.clone(),
+                title: title.clone(),
+            });
         }
     }
 

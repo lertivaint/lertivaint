@@ -179,11 +179,7 @@ impl BookmarkStore {
         title: String,
     ) -> Result<BookmarkEntry, ShellError> {
         self.validate_parent(parent_id)?;
-        if self
-            .nodes
-            .iter()
-            .any(|n| n.url().as_deref() == Some(url.as_str()))
-        {
+        if self.nodes.iter().any(|n| n.url() == Some(url.as_str())) {
             return Err(ShellError::BookmarkDuplicate);
         }
         let id = self.next_id;

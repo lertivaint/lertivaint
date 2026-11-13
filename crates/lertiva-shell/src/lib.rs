@@ -1465,10 +1465,6 @@ pub fn persist_path_for_profile(profile_id: &str) -> Result<PathBuf, ShellError>
         .join("shell-state.json"))
 }
 
-fn persist_path() -> Result<PathBuf, ShellError> {
-    persist_path_for_profile(DEFAULT_PROFILE_ID)
-}
-
 /// S6 — platform varsayılan indirme dizini (ayar/env öncesi).
 pub fn default_download_dir() -> Result<PathBuf, ShellError> {
     Ok(config_base_dir()?.join("lertivaint").join("downloads"))
@@ -1961,10 +1957,12 @@ mod tests {
     #[test]
     fn s16_settings_persist_v10() {
         let mut shell = ShellState::new();
-        let mut settings = ShellSettings::default();
-        settings.search_engine = SearchEngine::DuckDuckGo;
-        settings.homepage_url = "https://start.example/".into();
-        settings.bookmark_bar_visible = false;
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DuckDuckGo,
+            homepage_url: "https://start.example/".into(),
+            bookmark_bar_visible: false,
+            ..Default::default()
+        };
         shell.update_shell_settings(settings.clone()).unwrap();
         let url =
             shell_settings::resolve_omnibox_input(&shell.shell_settings(), "lertiva docs").unwrap();
@@ -2320,7 +2318,7 @@ mod tests {
             let appdata =
                 std::env::temp_dir().join(format!("lertiva-appdata-{}", std::process::id()));
             std::env::set_var("APPDATA", &appdata);
-            let path = persist_path().expect("persist path");
+            let path = persist_path_for_profile(DEFAULT_PROFILE_ID).expect("persist path");
             assert_eq!(
                 path,
                 appdata
@@ -2336,7 +2334,7 @@ mod tests {
             let xdg = std::env::temp_dir().join(format!("lertiva-xdg-{}", std::process::id()));
             std::env::set_var("XDG_CONFIG_HOME", &xdg);
             std::env::remove_var("HOME");
-            let path = persist_path().expect("persist path");
+            let path = persist_path_for_profile(DEFAULT_PROFILE_ID).expect("persist path");
             assert_eq!(
                 path,
                 xdg.join("lertivaint")

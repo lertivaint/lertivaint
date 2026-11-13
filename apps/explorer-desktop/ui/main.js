@@ -16,6 +16,7 @@ import {
   chromeHistoryKeyboardShortcutEnabled,
   chromeSitePermissionsKeyboardShortcutEnabled,
   chromeShellSettingsKeyboardShortcutEnabled,
+  chromeActiveDownloadKeyboardShortcutEnabled,
   openSitePermissionsPanel,
   openShellSettingsPanel,
 } from "./shell-chrome.js";
@@ -2672,6 +2673,8 @@ window.__lertivaShellSaveSettings = async () => {
         download_failed_enter_retries:
           document.getElementById("settings-download-failed-enter-retries")
             ?.checked !== false,
+        active_download_keyboard_shortcut:
+          document.getElementById("settings-active-download-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2916,6 +2919,7 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "j") {
+    if (!chromeActiveDownloadKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     document.getElementById("download-active")?.click();
     return;

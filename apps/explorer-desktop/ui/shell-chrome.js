@@ -204,6 +204,10 @@ export function chromeDownloadFailedEnterRetryEnabled() {
   return chromeShellSettings.download_failed_enter_retries !== false;
 }
 
+export function chromeActiveDownloadKeyboardShortcutEnabled() {
+  return chromeShellSettings.active_download_keyboard_shortcut !== false;
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;
@@ -715,6 +719,9 @@ export async function refreshSettingsPanel() {
   const downloadFailedEnterRetries = document.getElementById(
     "settings-download-failed-enter-retries",
   );
+  const activeDownloadShortcut = document.getElementById(
+    "settings-active-download-shortcut",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -746,6 +753,9 @@ export async function refreshSettingsPanel() {
   }
   if (downloadFailedEnterRetries) {
     downloadFailedEnterRetries.checked = settings.download_failed_enter_retries !== false;
+  }
+  if (activeDownloadShortcut) {
+    activeDownloadShortcut.checked = settings.active_download_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

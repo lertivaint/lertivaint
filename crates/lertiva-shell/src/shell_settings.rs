@@ -59,6 +59,13 @@ pub struct ShellSettings {
     /// Başarısız indirme satırında Enter/Space ile yeniden dene (S41).
     #[serde(default = "default_download_failed_enter_retries")]
     pub download_failed_enter_retries: bool,
+    /// Ctrl+Shift+J ile aktif sayfayı indir (S43).
+    #[serde(default = "default_active_download_keyboard_shortcut")]
+    pub active_download_keyboard_shortcut: bool,
+}
+
+fn default_active_download_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_download_failed_enter_retries() -> bool {
@@ -111,6 +118,7 @@ impl Default for ShellSettings {
             site_permissions_keyboard_shortcut: true,
             shell_settings_keyboard_shortcut: true,
             download_failed_enter_retries: true,
+            active_download_keyboard_shortcut: true,
         }
     }
 }

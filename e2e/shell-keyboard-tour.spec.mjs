@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S66 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S67 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -168,7 +168,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.keyboard.press("Control+ArrowLeft");
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("shell_go_back");
+    .toContain("shell_go_back"); // P7 S67 history back tour
 
   await page.keyboard.press("Control+ArrowRight");
   await expect
@@ -601,6 +601,36 @@ test.describe("P7 S66 shortcut setting gates", () => {
       .poll(async () =>
         page.evaluate(() =>
           window.__keyboardTourInvokeLog.filter((c) => c === "refresh_tab").length,
+        ),
+      )
+      .toBe(0);
+  });
+});
+
+test.describe("P7 S67 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledHistoryBack = structuredClone(MOCK_SHELL);
+    shellDisabledHistoryBack.settings.history_navigation_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledHistoryBack);
+  });
+
+  test("P7 S67 history_navigation_keyboard_shortcut is off for back", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+ArrowLeft");
+    await expect
+      .poll(async () =>
+        page.evaluate(() =>
+          window.__keyboardTourInvokeLog.filter((c) => c === "shell_go_back").length,
         ),
       )
       .toBe(0);

@@ -7,10 +7,10 @@ Plan: [SHELL_CHROME_P14.md](SHELL_CHROME_P14.md) · P13 merge: [SHELL_CHROME_P13
 ```text
 #680 S97 birleşik ARIA senkronu (persist v39)
 #681 S98 tur: site izinleri + ayarlar a11y
-#682 S99 P14 merge kapısı (bu belge)
+#682 S99 P14 merge kapısı (bu belge) · main merge #683
 ```
 
-**Merge PR:** `cursor/shell-chrome-p14-merge-7ba5` → `main` (P14 yığını tamamlandıktan sonra).
+**Merge PR:** `cursor/shell-chrome-p14-merge-7ba5` → `main` (**#683**).
 
 **Tepede ürün diff:** `cursor/shell-chrome-p14-s98-7ba5` (persist v39).
 
@@ -29,6 +29,6 @@ node scripts/verify-shell-chrome-p14-merge.mjs
 ## `main` merge sırası (özet)
 
 1. Chrome P13 merge (#678–#679)
-2. Chrome P14 `#680`–`#682` (bu PR yığını)
+2. Chrome P14 `#680`–`#682` (bu PR yığını) · main **#683**
 
 Sonrası: kabuk P15 / motor derinliği ayrı plan; kabuk P14 (S97–S98) tamamlanmış kabul edilir.

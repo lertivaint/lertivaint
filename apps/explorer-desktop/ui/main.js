@@ -2750,6 +2750,16 @@ window.__lertivaShellRemoveDownload = async (id) => {
   }
 };
 
+document.getElementById("download-clear-completed")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_completed_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 window.__lertivaShellOpenDownload = async (id) => {
   try {
     await invoke("shell_open_download", { id });

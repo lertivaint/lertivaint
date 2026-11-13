@@ -202,13 +202,29 @@
         aria-label="Yer imleri"
       ></div>
       <div
+        id="download-shelf-toolbar"
+        class="download-shelf-toolbar hidden"
+        role="toolbar"
+        data-i18n="download-shelf-label"
+        data-i18n-attr="aria-label"
+        aria-label="Downloads"
+      >
+        <span class="download-shelf-title" data-i18n="download-shelf-label">Downloads</span>
+        <button
+          type="button"
+          id="download-clear-completed"
+          class="chrome-action download-clear-completed"
+          data-i18n="download-clear-completed"
+        >
+          Clear completed
+        </button>
+      </div>
+      <div
         id="download-shelf"
         class="download-shelf"
         tabindex="-1"
         role="region"
-        data-i18n="download-shelf-label"
-        data-i18n-attr="aria-label"
-        aria-label="Downloads"
+        aria-label="Download items"
       ></div>
       <div
         id="history-panel"

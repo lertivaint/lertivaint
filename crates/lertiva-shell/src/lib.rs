@@ -1048,6 +1048,14 @@ impl ShellState {
         Ok(())
     }
 
+    /// S33 — tamamlanmış indirmeleri raftan kaldır (dosyayı silmez).
+    pub fn clear_completed_downloads(&mut self) -> usize {
+        let before = self.downloads.len();
+        self.downloads
+            .retain(|d| d.state != DownloadState::Complete);
+        before - self.downloads.len()
+    }
+
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
         if !self.tabs.iter().any(|t| t.id == tab_id) {
             return Err(ShellError::TabNotFound);
@@ -1284,7 +1292,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 23;
+const PERSIST_VERSION: u32 = 24;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1416,6 +1424,7 @@ impl ShellPersistFile {
             && self.version != 20
             && self.version != 21
             && self.version != 22
+            && self.version != 23
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2346,6 +2355,30 @@ mod tests {
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);
         assert!(!snap.shell_settings.history_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s33_clear_completed_downloads_persist_v24() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let a = shell.queue_download("https://a", "a.bin", tab_id).id;
+        let b = shell.queue_download("https://b", "b.bin", tab_id).id;
+        let c = shell.queue_download("https://c", "c.bin", tab_id).id;
+        shell.mark_download_complete(a, "/tmp/a".into(), 1).unwrap();
+        shell.mark_download_complete(b, "/tmp/b".into(), 1).unwrap();
+        shell.mark_download_failed(c, "net").unwrap();
+        assert_eq!(shell.clear_completed_downloads(), 2);
+        let states: Vec<_> = shell
+            .download_shelf_status()
+            .items
+            .iter()
+            .map(|d| d.state.clone())
+            .collect();
+        assert_eq!(states, vec![DownloadState::Failed]);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.downloads.len(), 1);
     }
 
     #[test]

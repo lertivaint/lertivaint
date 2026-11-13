@@ -216,6 +216,29 @@ body {
   border-bottom: 1px solid #2a2f3f;
 }
 
+.download-shelf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 2px;
+  font-size: 0.8rem;
+  color: #9aa3b5;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.download-shelf-toolbar.hidden {
+  display: none;
+}
+
+.download-shelf-title {
+  font-weight: 600;
+}
+
+.download-clear-completed {
+  font-size: 0.75rem;
+}
+
 .download-shelf {
   display: flex;
   flex-direction: column;

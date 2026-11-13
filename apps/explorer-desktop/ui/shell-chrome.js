@@ -201,9 +201,14 @@ export function focusDownloadShelf() {
 
 export function renderDownloadShelf(downloads) {
   const shelf = document.getElementById("download-shelf");
+  const toolbar = document.getElementById("download-shelf-toolbar");
   const badge = document.getElementById("download-badge");
   if (!shelf) return;
   const items = downloads?.items ?? [];
+  const completedCount = items.filter((d) => d.state === "complete").length;
+  if (toolbar) {
+    toolbar.classList.toggle("hidden", completedCount === 0);
+  }
   if (badge) {
     const active = items.filter(
       (d) => d.state === "queued" || d.state === "in_progress",

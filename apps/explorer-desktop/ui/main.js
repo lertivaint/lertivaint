@@ -2536,6 +2536,20 @@ initShellChrome({
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
 });
 
+window.__lertivaShellOpenBookmark = (index) =>
+  runNavigate(() => invoke("shell_open_bookmark", { index }));
+
+document.getElementById("bookmark-add")?.addEventListener("click", async () => {
+  try {
+    await invoke("shell_add_bookmark");
+    const shell = await invoke("shell_snapshot");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);

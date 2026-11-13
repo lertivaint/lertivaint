@@ -162,6 +162,12 @@ impl CefOsrLib {
         // SAFETY: C ABI.
         unsafe { (self.shutdown)() };
     }
+
+    /// Drive CEF `CefDoMessageLoopWork` (windowless OSR pump).
+    pub fn do_message_loop_work(&self) {
+        // SAFETY: C ABI.
+        unsafe { (self.pump)() };
+    }
 }
 
 unsafe extern "C" fn paint_noop(_user: *mut c_void, _bgra: *const u8, _w: c_int, _h: c_int) {}

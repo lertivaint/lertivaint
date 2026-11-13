@@ -234,6 +234,16 @@ unsafe extern "C" fn accel_trampoline(
     }
 }
 
+/// Pump CEF when `cef-embed` is active (no-op if shim not initialized).
+pub fn do_message_loop_work() {
+    if !INIT.load(Ordering::Acquire) {
+        return;
+    }
+    if let Ok(l) = lib() {
+        l.do_message_loop_work();
+    }
+}
+
 pub fn shutdown() {
     if !INIT.load(Ordering::Acquire) {
         return;

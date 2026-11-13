@@ -28,6 +28,12 @@ if (!lib.includes("B2: varsayılan açık")) {
   console.error("verify-b2-shell-e2e: default-on persistence required");
   process.exit(1);
 }
+const persistVersionMatch = lib.match(/PERSIST_VERSION:\s*u32\s*=\s*(\d+)/);
+const persistVersion = persistVersionMatch ? Number(persistVersionMatch[1]) : 0;
+if (persistVersion < 14) {
+  console.error("verify-b2-shell-e2e: shell persist version must be >= 14");
+  process.exit(1);
+}
 for (const needle of [
   "bookmark_bar_status",
   "remove_bookmark",
@@ -35,7 +41,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 14",
+  "navigate_home_active",
   "load_persisted_for_profile",
   "persist_path_for_profile",
   "s2_session",

@@ -9,6 +9,13 @@ use std::sync::{Mutex, OnceLock};
 
 pub use ffi::LertivaCefStatus;
 
+/// OSR navigate/repaint capture: width, height, BGRA, optional accel fd, optional title.
+pub type OsrPaintCapture = (u32, u32, Vec<u8>, Option<i32>, Option<String>);
+
+type OnPaintCCallback = unsafe extern "C" fn(*mut c_void, *const u8, i32, i32);
+type OnAccelCCallback = unsafe extern "C" fn(*mut c_void, i32, i32, i32, u32);
+type ShimPaintInvokeResult = Result<ffi::LertivaCefStatus, CefShimError>;
+
 static INIT: AtomicBool = AtomicBool::new(false);
 static LIB: OnceLock<Result<ffi::CefOsrLib, CefShimError>> = OnceLock::new();
 
@@ -134,15 +141,13 @@ pub fn last_document_title_from_shim() -> Option<String> {
 }
 
 /// Optional dup'd dma-buf fd from shim `OnAcceleratedPaint` spike (Linux).
-fn paint_capture_from_shim<F>(
-    invoke: F,
-) -> Result<(u32, u32, Vec<u8>, Option<i32>, Option<String>), CefShimError>
+fn paint_capture_from_shim<F>(invoke: F) -> Result<OsrPaintCapture, CefShimError>
 where
     F: FnOnce(
-        Option<unsafe extern "C" fn(*mut c_void, *const u8, i32, i32)>,
-        Option<unsafe extern "C" fn(*mut c_void, i32, i32, i32, u32)>,
+        Option<OnPaintCCallback>,
+        Option<OnAccelCCallback>,
         *mut c_void,
-    ) -> Result<ffi::LertivaCefStatus, CefShimError>,
+    ) -> ShimPaintInvokeResult,
 {
     let capture = Mutex::new(PaintCapture::default());
     let l = lib()?;
@@ -171,8 +176,7 @@ where
 }
 
 /// Cached frame replay — no navigation (B3).
-pub fn repaint_osr_cached_with_accel(
-) -> Result<(u32, u32, Vec<u8>, Option<i32>, Option<String>), CefShimError> {
+pub fn repaint_osr_cached_with_accel() -> Result<OsrPaintCapture, CefShimError> {
     paint_capture_from_shim(|paint, accel, user| {
         let l = lib()?;
         l.repaint_cached(paint.unwrap_or(paint_trampoline), accel, user)
@@ -183,7 +187,7 @@ pub fn repaint_osr_cached_with_accel(
 pub fn navigate_osr_paint_with_accel(
     url: &str,
     timeout_ms: c_int,
-) -> Result<(u32, u32, Vec<u8>, Option<i32>, Option<String>), CefShimError> {
+) -> Result<OsrPaintCapture, CefShimError> {
     paint_capture_from_shim(|paint, accel, user| {
         let l = lib()?;
         let paint_cb = Some(paint.unwrap_or(paint_trampoline));

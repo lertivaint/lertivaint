@@ -2,6 +2,14 @@
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use std::hash::{Hash, Hasher};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+/// UD1.4 — her boya / tick'te önizleme değişir (canlı döngü hissi).
+static PAINT_TICK: AtomicU64 = AtomicU64::new(0);
+
+pub fn bump_paint_tick() -> u64 {
+    PAINT_TICK.fetch_add(1, Ordering::Relaxed)
+}
 
 pub const OSR_PREVIEW_WIDTH: u32 = 160;
 pub const OSR_PREVIEW_HEIGHT: u32 = 120;
@@ -111,7 +119,7 @@ pub fn downscale_bgra_nearest(
 }
 
 pub(crate) fn generate_bgra_preview(url: &str, width: u32, height: u32) -> Vec<u8> {
-    let mut seed = 0u32;
+    let mut seed = bump_paint_tick() as u32;
     for b in url.as_bytes() {
         seed = seed.wrapping_mul(31).wrapping_add(u32::from(*b));
     }
@@ -200,5 +208,12 @@ mod tests {
             OsrPipeline::CefOnpaint,
         );
         assert_eq!(meta.pixel_format, "bgra8_cef_onpaint");
+    }
+
+    #[test]
+    fn ud14_bump_paint_tick_changes_checksum() {
+        let a = mock_osr_for_url("https://example.com/", 800, 600, OsrPipeline::Mock);
+        let b = mock_osr_for_url("https://example.com/", 800, 600, OsrPipeline::Mock);
+        assert_ne!(a.checksum_hex, b.checksum_hex);
     }
 }

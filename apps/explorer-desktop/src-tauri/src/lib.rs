@@ -133,13 +133,45 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
     }
 }
 
-fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost) {
+#[derive(Copy, Clone, Eq, PartialEq)]
+enum SyncRendererPolicy {
+    /// Her zaman renderer IPC navigate.
+    ForceNavigate,
+    /// UD2.3 — sekmede önbellekli OSR varsa yeniden navigate etme.
+    PreferCachedRender,
+}
+
+fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
+    RenderView {
+        paint_backend: m.paint_backend.clone(),
+        cef_api_hash: m.cef_api_hash,
+        renderer_id: m.renderer_id,
+        frame_width: m.frame_width,
+        frame_height: m.frame_height,
+        osr_pixel_format: m.osr_pixel_format.clone(),
+        osr_byte_len: m.osr_byte_len,
+        osr_checksum_hex: m.osr_checksum_hex.clone(),
+        osr_preview_width: m.osr_preview_width,
+        osr_preview_height: m.osr_preview_height,
+        osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
+        osr_full_shm_path: m.osr_full_shm_path.clone(),
+        osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
+        osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
+        osr_accelerated_fd: m.osr_accelerated_fd,
+    }
+}
+
+fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
     let Some(tab) = shell.active_tab() else {
         return;
     };
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
+    if policy == SyncRendererPolicy::PreferCachedRender && shell.active_render_meta_cached().is_some()
+    {
+        return;
+    }
     let tab_id = tab.id;
     let url = url.to_string();
     if let Ok(nav) = host.navigate_tab(tab_id, &url) {
@@ -155,7 +187,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -165,7 +197,7 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -175,7 +207,11 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
     build_navigate_view(&shell)
 }
 
@@ -184,7 +220,7 @@ fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::PreferCachedRender);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -200,9 +236,33 @@ fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
+}
+
+/// UD1.4 — aktif web sekmesi için OSR paint tick.
+#[tauri::command]
+fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let tab = shell.active_tab().ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Ok(None);
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    let nav = host
+        .paint_tick_tab(tab_id, &url)
+        .map_err(|e| e.to_string())?;
+    let meta = TabRenderMeta::from_navigation(&nav);
+    shell
+        .set_active_render_meta(meta.clone())
+        .map_err(|e| e.to_string())?;
+    if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
+        t.title = nav.title;
+    }
+    Ok(Some(render_view_from_meta(&meta)))
 }
 
 /// UD2.1 — geri (shell geçmişi).
@@ -211,7 +271,7 @@ fn shell_go_back(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_back_active().map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -222,7 +282,7 @@ fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_forward_active().map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host);
+    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -3448,6 +3508,7 @@ pub fn run() {
             activate_tab,
             close_tab,
             refresh_tab,
+            osr_paint_tick,
             shell_go_back,
             shell_go_forward,
             shell_snapshot,

@@ -10,6 +10,7 @@ if (!existsSync("docs/PRODUCT_DEVELOPMENT_WAVE.md")) {
 const waves = [
   "verify-product-development-wave-1.mjs",
   "verify-product-development-wave-2.mjs",
+  "verify-product-development-wave-3.mjs",
 ];
 for (const w of waves) {
   const path = `scripts/${w}`;

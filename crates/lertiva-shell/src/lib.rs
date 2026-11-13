@@ -296,6 +296,11 @@ impl ShellState {
             .is_some_and(|t| t.nav_history.can_go_forward())
     }
 
+    /// UD2.3 — aktif sekmede önbellekli OSR meta.
+    pub fn active_render_meta_cached(&self) -> Option<TabRenderMeta> {
+        self.active_tab().and_then(|t| t.render_meta.clone())
+    }
+
     pub fn refresh_active(&mut self) -> Result<String, ShellError> {
         let active_id = self.active_tab_id;
         let tab = self
@@ -613,6 +618,22 @@ mod tests {
         shell.tabs[0].render_meta = Some(TabRenderMeta::default());
         shell.refresh_active().unwrap();
         assert!(shell.active_tab().unwrap().render_meta.is_none());
+    }
+
+    #[test]
+    fn ud23_tab_keeps_render_meta_on_activate() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.tabs[0].render_meta = Some(TabRenderMeta {
+            osr_checksum_hex: "cached-tab-1".into(),
+            ..TabRenderMeta::default()
+        });
+        shell.activate_tab(second).unwrap();
+        shell.activate_tab(1).unwrap();
+        assert_eq!(
+            shell.active_render_meta_cached().unwrap().osr_checksum_hex,
+            "cached-tab-1"
+        );
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.

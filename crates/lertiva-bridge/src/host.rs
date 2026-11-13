@@ -122,6 +122,33 @@ impl RendererHost {
         Ok(result)
     }
 
+    /// UD1.4 — aynı URL ile message-loop + yeniden boya.
+    pub fn paint_tick_tab(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+    ) -> Result<NavigationResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let _rid = self.supervisor.ensure_renderer_for_site(&site);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        let mut result = self.read_until_committed(&site, tab_id)?;
+        if result.osr_full_fd_sent {
+            if let Some(ref gw) = self.fd_gateway {
+                if let Some(path) = gw.take_path_for_tab(tab_id) {
+                    result.osr_full_shm_path = Some(path);
+                }
+            }
+        }
+        Ok(result)
+    }
+
     pub fn shutdown_all(&mut self) {
         for (_, mut child) in self.children.drain() {
             let shutdown = IpcEnvelope {
@@ -298,6 +325,24 @@ pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, Br
     Err(BridgeError::NoReply)
 }
 
+pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError> {
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::PaintTick { tab_id },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let Some(result) = navigation_from_payload(reply.payload) {
+            return Ok(result);
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -307,6 +352,16 @@ mod tests {
         let r = navigate_in_memory(1, "https://example.com/").unwrap();
         assert_eq!(r.title, "example.com");
         assert!(r.url.starts_with("https://"));
+    }
+
+    #[test]
+    fn ud14_paint_tick_in_memory_roundtrip() {
+        let _ = navigate_in_memory(7, "https://example.com/");
+        let a = paint_tick_in_memory(7).unwrap();
+        let b = paint_tick_in_memory(7).unwrap();
+        if a.osr_checksum_hex != "error" {
+            assert_ne!(a.osr_checksum_hex, b.osr_checksum_hex);
+        }
     }
 
     #[test]

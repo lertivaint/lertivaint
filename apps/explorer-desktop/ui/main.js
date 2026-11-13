@@ -186,6 +186,60 @@ function paintBgraPreview(canvas, base64, width, height) {
   blitBgraToCanvas(canvas, raw, width, height);
 }
 
+let osrLiveTimer = null;
+const OSR_LIVE_INTERVAL_MS = 750;
+
+function applyRenderPreview(r) {
+  if (!r || r.paint_backend?.startsWith("cef-embed-error:")) return;
+  if (!r.osr_preview_bgra_base64 || r.osr_preview_width <= 0 || r.osr_preview_height <= 0) {
+    return;
+  }
+  layoutOsrStage(r);
+  paintBgraPreview(
+    osrCanvas,
+    r.osr_preview_bgra_base64,
+    r.osr_preview_width,
+    r.osr_preview_height
+  );
+  osrStage.classList.remove("hidden");
+  osrCanvas.classList.remove("hidden");
+  frame.classList.add("hidden");
+  if (renderStatus && !renderStatus.classList.contains("hidden")) {
+    renderStatus.textContent = t("render-status-line", {
+      backend: r.paint_backend,
+      fw: r.frame_width,
+      fh: r.frame_height,
+      osr_fmt: r.osr_pixel_format,
+      osr_bytes: r.osr_byte_len,
+      osr_hash: r.osr_checksum_hex.slice(0, 8),
+      pid: r.renderer_id,
+      extra: "",
+    });
+  }
+}
+
+function syncOsrLiveLoop(view) {
+  if (osrLiveTimer) {
+    clearInterval(osrLiveTimer);
+    osrLiveTimer = null;
+  }
+  if (
+    view.tab_kind !== "web" ||
+    !view.render ||
+    view.render.paint_backend?.startsWith("cef-embed-error:")
+  ) {
+    return;
+  }
+  osrLiveTimer = setInterval(async () => {
+    try {
+      const render = await invoke("osr_paint_tick");
+      if (render) applyRenderPreview(render);
+    } catch (err) {
+      console.warn("osr_paint_tick", err);
+    }
+  }, OSR_LIVE_INTERVAL_MS);
+}
+
 async function applyNavigateView(view) {
   clearNavError();
   if (view.shell) {
@@ -2371,6 +2425,8 @@ async function applyNavigateView(view) {
   } else {
     renderStatus.classList.add("hidden");
   }
+
+  syncOsrLiveLoop(view);
 }
 
 async function runNavigate(fn) {

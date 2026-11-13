@@ -68,6 +68,10 @@ pub enum IpcPayload {
         tab_id: u32,
         url: String,
     },
+    /// UD1.4 — browser → renderer: message-loop + yeniden boya (aynı URL).
+    PaintTick {
+        tab_id: u32,
+    },
     /// Renderer → browser: navigation finished (mock until CEF).
     NavigationCommitted {
         tab_id: u32,

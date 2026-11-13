@@ -251,6 +251,9 @@ mobile-panel-summary = Mobile (v2)
 mobile-v2-warning =
     Android/iOS MVP is not controlled from this desktop shell; parity table is informational.
 mobile-gate-status = Parity { $ratio }% · ship={ $ready }
+mobile-depth-idle = Mobile depth: loading…
+mobile-depth-line =
+    Mobile depth: gesture={ $gesture } · safe={ $safe } · share={ $share } · link={ $link } · scope={ $scope }%
 sync-cloud-ack-label = I have read the cloud sync SSO stub warning
 sync-cloud-enable-label = Cloud sync (opt-in)
 sync-cloud-apply = Apply sync setting

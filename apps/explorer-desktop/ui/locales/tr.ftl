@@ -251,6 +251,9 @@ mobile-panel-summary = Mobil (v2)
 mobile-v2-warning =
     Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.
 mobile-gate-status = Parite %{ $ratio } · ship={ $ready }
+mobile-depth-idle = Mobil derinlik: yükleniyor…
+mobile-depth-line =
+    Mobil derinlik: gesture={ $gesture } · safe={ $safe } · share={ $share } · link={ $link } · scope={ $scope }%
 sync-cloud-ack-label = Bulut sync SSO stub uyarısını okudum
 sync-cloud-enable-label = Bulut sync (opt-in)
 sync-cloud-apply = Sync ayarını uygula

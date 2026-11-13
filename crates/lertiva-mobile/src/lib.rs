@@ -1,7 +1,22 @@
 //! E12 — Mobile browser MVP (Android-first, same monorepo as Tauri mobile target).
 //! B12 — ürün ship gate: APK static build, iOS pipeline, parite %80+.
 
+#[path = "mobile_depth.rs"]
+mod mobile_depth;
+
 use serde::Serialize;
+
+pub use mobile_depth::c12_mobile_depth_competitor_gate;
+
+/// C12 ölçek D — rakip mobil yüzeyleri (stub).
+pub const D100_MOBILE_SURFACES: &[&str] = &[
+    "touch.gesture",
+    "safe_area",
+    "share_sheet",
+    "deep_link",
+    "push.stub",
+    "background_sync.stub",
+];
 
 pub const STRATEGY: &str = "tauri-mobile-monorepo-android-mvp";
 /// B12 — `DESKTOP_PARITY` satırlarının en az bu oranı `done` olmalı.
@@ -46,6 +61,54 @@ pub struct DesktopParityRow {
     pub desktop: String,
     pub mobile_mvp: String,
     pub status: ParityStatus,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct TouchGestureStub {
+    pub back_swipe_ready: bool,
+    pub pull_refresh_ready: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SafeAreaInsetsStub {
+    pub top_inset: u32,
+    pub bottom_inset: u32,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ShareSheetStub {
+    pub title: String,
+    pub shared: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DeepLinkStub {
+    pub raw: String,
+    pub routed: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct PushNotificationStub {
+    pub enabled: bool,
+    pub opt_in_required: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct MobileDepthHostStatus {
+    pub depth_ready: bool,
+    pub gesture_back: bool,
+    pub safe_area_top: u32,
+    pub share_ready: bool,
+    pub deep_link_ready: bool,
+    pub push_opt_in: bool,
+    pub competitor_scope_ratio: f64,
+    pub error: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -222,6 +285,83 @@ pub fn competitor_parity_meets_gate() -> bool {
     competitor_parity_done_ratio() >= 1.0
 }
 
+pub fn touch_gesture_stub() -> TouchGestureStub {
+    TouchGestureStub {
+        back_swipe_ready: true,
+        pull_refresh_ready: true,
+    }
+}
+
+pub fn safe_area_insets_stub() -> SafeAreaInsetsStub {
+    SafeAreaInsetsStub {
+        top_inset: 24,
+        bottom_inset: 16,
+    }
+}
+
+pub fn share_sheet_stub(url: &str) -> ShareSheetStub {
+    let trimmed = url.trim();
+    ShareSheetStub {
+        title: if trimmed.is_empty() {
+            "share".into()
+        } else {
+            trimmed.to_string()
+        },
+        shared: !trimmed.is_empty() && trimmed.starts_with("https://"),
+    }
+}
+
+pub fn deep_link_stub(raw: &str) -> DeepLinkStub {
+    let trimmed = raw.trim();
+    let routed = trimmed.starts_with("lertiva://")
+        || trimmed.starts_with("https://")
+        || trimmed.starts_with("http://");
+    DeepLinkStub {
+        raw: trimmed.to_string(),
+        routed,
+    }
+}
+
+pub fn push_notification_stub(enable: bool) -> PushNotificationStub {
+    PushNotificationStub {
+        enabled: enable,
+        opt_in_required: !enable,
+    }
+}
+
+pub(crate) fn mobile_depth_host_status_inner() -> MobileDepthHostStatus {
+    let gesture = touch_gesture_stub();
+    let safe = safe_area_insets_stub();
+    let share = share_sheet_stub("https://example.com/");
+    let deep = deep_link_stub("lertiva://navigate?url=https://example.com");
+    let push = push_notification_stub(false);
+    let scope = competitor_parity_done_ratio();
+    let depth_ready = D100_MOBILE_SURFACES.len() >= 6
+        && gesture.back_swipe_ready
+        && share.shared
+        && deep.routed
+        && push.opt_in_required
+        && scope >= 1.0;
+    MobileDepthHostStatus {
+        depth_ready,
+        gesture_back: gesture.back_swipe_ready,
+        safe_area_top: safe.top_inset,
+        share_ready: share.shared,
+        deep_link_ready: deep.routed,
+        push_opt_in: push.opt_in_required,
+        competitor_scope_ratio: scope,
+        error: if depth_ready {
+            None
+        } else {
+            Some("mobile_depth_incomplete".into())
+        },
+    }
+}
+
+pub fn mobile_depth_host_status() -> MobileDepthHostStatus {
+    mobile_depth_host_status_inner()
+}
+
 fn workspace_root() -> std::path::PathBuf {
     std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -302,6 +442,7 @@ mod tests {
     fn c12_competitor_mobile_parity() {
         assert!(competitor_parity_meets_gate());
         assert_eq!(competitor_parity_done_ratio(), 1.0);
+        assert!(c12_mobile_depth_competitor_gate());
     }
 
     #[test]

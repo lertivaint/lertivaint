@@ -3654,6 +3654,12 @@ fn mobile_parity_table() -> Vec<lertiva_mobile::DesktopParityRow> {
 }
 
 #[tauri::command]
+#[tauri::command]
+fn mobile_depth_host_status() -> lertiva_mobile::MobileDepthHostStatus {
+    lertiva_mobile::mobile_depth_host_status()
+}
+
+#[tauri::command]
 fn mobile_navigate_stub(
     tab_id: u32,
     url: String,
@@ -3754,6 +3760,7 @@ pub fn run() {
             devtools_depth_host_status,
             mobile_production_gate,
             mobile_parity_table,
+            mobile_depth_host_status,
             mobile_navigate_stub,
             sync_pwa_production_gate,
             pwa_install_status,

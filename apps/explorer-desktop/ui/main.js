@@ -2644,6 +2644,7 @@ void initExtensionsV2Panel();
 
 async function initMobileV2Panel() {
   const gateEl = document.getElementById("mobile-gate-line");
+  const depthEl = document.getElementById("mobile-depth-line");
   const listEl = document.getElementById("mobile-parity-list");
   if (!gateEl || !listEl || !window.__TAURI__?.core) return;
 
@@ -2652,6 +2653,23 @@ async function initMobileV2Panel() {
     ratio: Math.round((gate.parity_done_ratio ?? 0) * 100),
     ready: gate.parity_ship_ready ? "yes" : "no",
   });
+
+  if (depthEl) {
+    try {
+      const depth = await invoke("mobile_depth_host_status");
+      depthEl.textContent = depth.depth_ready
+        ? t("mobile-depth-line", {
+            gesture: depth.gesture_back ? "ok" : "no",
+            safe: depth.safe_area_top ?? 0,
+            share: depth.share_ready ? "ok" : "no",
+            link: depth.deep_link_ready ? "ok" : "no",
+            scope: Math.round((depth.competitor_scope_ratio ?? 0) * 100),
+          })
+        : depth.error || t("mobile-depth-idle");
+    } catch {
+      depthEl.textContent = t("mobile-depth-idle");
+    }
+  }
 
   const rows = await invoke("mobile_parity_table");
   listEl.replaceChildren();

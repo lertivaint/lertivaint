@@ -14,10 +14,11 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (wave 8) | UD5.2 | `verify-product-development-wave-8.mjs` |
 | aynı dal (wave 9) | UD6.1, UD6.2, UD6.3, UD0 stretch | `verify-product-development-wave-9.mjs` |
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
+| `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 + CEF `OnTitleChange` başlık | `verify-product-development-wave-10.mjs` |
 
-**Sıradaki madde:** UD7 derinleştirme dalı (`cursor/product-deepening-wave10-7ba5`) — UD7.1…7.5 · **B7 imza** son aşamada ([STRETCH_STATUS](STRETCH_STATUS.md) gibi operasyon defer)
+**Sıradaki madde:** UD7 → `main` merge · **B7 imza/notarize** son aşamada ([STRETCH_STATUS](STRETCH_STATUS.md) operasyon defer)
 
-**Tamamlandı:** UD0–UD6 + A0 merge `main` (`2cf165d` / [#543](https://github.com/lertivaint/lertivaint/pull/543)) · verify: PF16 + program matrisi yeşil
+**Tamamlandı:** UD0–UD7 kod dalında · `main` merge bekliyor · verify: `verify-product-development-100` (10 wave)
 
 ```bash
 node scripts/verify-product-development-100.mjs

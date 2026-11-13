@@ -36,6 +36,7 @@ type Navigate2Fn = unsafe extern "C" fn(
 ) -> LertivaCefStatus;
 type PumpFn = unsafe extern "C" fn();
 type ShutdownFn = unsafe extern "C" fn();
+type LastDocumentTitleFn = unsafe extern "C" fn() -> *const c_char;
 
 pub struct CefOsrLib {
     _lib: Library,
@@ -47,6 +48,7 @@ pub struct CefOsrLib {
     #[allow(dead_code)]
     pump: PumpFn,
     shutdown: ShutdownFn,
+    last_document_title: Option<LastDocumentTitleFn>,
 }
 
 impl CefOsrLib {
@@ -82,6 +84,10 @@ impl CefOsrLib {
                 shutdown: *lib
                     .get::<ShutdownFn>(b"lertiva_cef_osr_shutdown")
                     .map_err(|e| CefShimError::MissingShim(format!("{path_display}: {e}")))?,
+                last_document_title: lib
+                    .get::<LastDocumentTitleFn>(b"lertiva_cef_osr_last_document_title")
+                    .ok()
+                    .map(|s| *s),
                 _lib: lib,
             })
         }
@@ -161,6 +167,23 @@ impl CefOsrLib {
     pub fn shutdown(&self) {
         // SAFETY: C ABI.
         unsafe { (self.shutdown)() };
+    }
+
+    /// UTF-8 title from the last successful `navigate*` (shim ≥ OnTitleChange).
+    pub fn last_document_title(&self) -> Option<String> {
+        let last_title = self.last_document_title?;
+        // SAFETY: shim returns NUL-terminated static buffer for this navigate.
+        let ptr = unsafe { last_title() };
+        if ptr.is_null() {
+            return None;
+        }
+        let cstr = unsafe { std::ffi::CStr::from_ptr(ptr) };
+        let s = cstr.to_string_lossy().into_owned();
+        if s.is_empty() {
+            None
+        } else {
+            Some(s)
+        }
     }
 }
 

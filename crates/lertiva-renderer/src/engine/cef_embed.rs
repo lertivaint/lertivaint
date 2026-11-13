@@ -41,8 +41,8 @@ impl PaintEngine for CefEmbedEngine {
             .and_then(|v| v.parse().ok())
             .unwrap_or(15_000);
         match navigate_osr_paint_with_accel(&url_str, timeout) {
-            Ok((width, height, bgra, accel_fd)) => NavigateOutcome {
-                title: format!("{} [CEF OSR]", url.host),
+            Ok((width, height, bgra, accel_fd, cef_title)) => NavigateOutcome {
+                title: super::document_title_for_navigation(url, cef_title.as_deref()),
                 paint_backend: format!("cef-embed:{}", self.shim_path.display()),
                 cef_api_hash: None,
                 frame_width: width,

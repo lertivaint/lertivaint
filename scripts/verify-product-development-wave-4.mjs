@@ -17,8 +17,15 @@ if (!core.includes("OsrInput") || !core.includes("InputAck")) {
   console.error("verify-product-development-wave-4: IPC input types");
   process.exit(1);
 }
-if (!titleRs.includes("Example Domain")) {
-  console.error("verify-product-development-wave-4: mock document title");
+if (
+  !titleRs.includes("Example Domain") ||
+  !titleRs.includes("document_title_for_navigation")
+) {
+  console.error("verify-product-development-wave-4: document title (mock + CEF)");
+  process.exit(1);
+}
+if (!readFileSync("native/cef_osr_shim/lertiva_cef_osr.h", "utf8").includes("last_document_title")) {
+  console.error("verify-product-development-wave-4: CEF OnTitleChange ABI");
   process.exit(1);
 }
 if (!shell.includes("active_document_title")) {

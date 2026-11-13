@@ -1,6 +1,7 @@
 //! B10 — MV3 alt küme: `runtime`, `storage.local`, `tabs.query` (enterprise yükleme).
 
 use serde::{Deserialize, Serialize};
+use std::sync::Mutex;
 
 use crate::manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 use crate::ENTERPRISE_API_V1;
@@ -100,9 +101,37 @@ pub fn runtime_on_load_message() -> Result<String, MvpLoadError> {
     Ok(payload.runtime_on_load)
 }
 
+static TABS_QUERY_SHELL: Mutex<Option<TabsFixture>> = Mutex::new(None);
+
+/// B10 — kabuk aktif sekmesini uzantı host’a bildirir (Tauri); yoksa fixture.
+pub fn set_tabs_query_shell_context(tab: Option<TabsFixture>) {
+    if let Ok(mut slot) = TABS_QUERY_SHELL.lock() {
+        *slot = tab;
+    }
+}
+
 pub fn tabs_query_active_fixture() -> Result<TabsFixture, MvpLoadError> {
     let _ext = load_mvp_smoke_extension()?;
     let payload: MvpPayload =
         serde_json::from_str(MVP_PAYLOAD).map_err(|_| MvpLoadError::Manifest)?;
     Ok(payload.tabs_query_fixture)
+}
+
+pub fn tabs_query_uses_shell_context() -> bool {
+    TABS_QUERY_SHELL
+        .lock()
+        .ok()
+        .and_then(|g| g.as_ref().map(|_| true))
+        .unwrap_or(false)
+}
+
+/// `tabs.query` — önce kabuk bağlamı, yoksa imzalı MVP fixture (unit test / headless).
+pub fn tabs_query_active() -> Result<TabsFixture, MvpLoadError> {
+    let _ext = load_mvp_smoke_extension()?;
+    if let Ok(guard) = TABS_QUERY_SHELL.lock() {
+        if let Some(tab) = guard.clone() {
+            return Ok(tab);
+        }
+    }
+    tabs_query_active_fixture()
 }

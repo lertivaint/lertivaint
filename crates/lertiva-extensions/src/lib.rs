@@ -6,9 +6,10 @@ mod policy_list;
 
 pub use manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 pub use mvp_api::{
-    load_mvp_smoke_extension, runtime_on_load_message, storage_local_roundtrip,
-    tabs_query_active_fixture, try_load_with_rules_digest, LoadedMvpExtension, MvpLoadError,
-    MVP_API_IDS,
+    load_mvp_smoke_extension, runtime_on_load_message, set_tabs_query_shell_context,
+    storage_local_roundtrip, tabs_query_active, tabs_query_active_fixture,
+    tabs_query_uses_shell_context, try_load_with_rules_digest, LoadedMvpExtension, MvpLoadError,
+    TabsFixture, MVP_API_IDS,
 };
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
@@ -61,6 +62,8 @@ pub struct ExtensionRuntimeHostStatus {
     pub storage_value: Option<String>,
     pub tabs_active: Option<bool>,
     pub tabs_url: Option<String>,
+    pub tabs_id: Option<u32>,
+    pub tabs_from_shell: bool,
     pub error: Option<String>,
 }
 
@@ -77,6 +80,8 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
             storage_value: None,
             tabs_active: None,
             tabs_url: None,
+            tabs_id: None,
+            tabs_from_shell: false,
             error: Some("sideload_ack_required".into()),
         };
     }
@@ -92,13 +97,16 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
                 storage_value: None,
                 tabs_active: None,
                 tabs_url: None,
+                tabs_id: None,
+                tabs_from_shell: false,
                 error: Some(e.to_string()),
             };
         }
     };
     let runtime_on_load = runtime_on_load_message().ok();
     let storage = storage_local_roundtrip().ok();
-    let tabs = tabs_query_active_fixture().ok();
+    let tabs = tabs_query_active().ok();
+    let tabs_from_shell = tabs_query_uses_shell_context();
     ExtensionRuntimeHostStatus {
         host_ready: runtime_on_load.is_some() && storage.is_some() && tabs.is_some(),
         sideload_acknowledged: true,
@@ -107,7 +115,9 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
         storage_key: storage.as_ref().map(|(k, _)| k.clone()),
         storage_value: storage.map(|(_, v)| v),
         tabs_active: tabs.as_ref().map(|t| t.active),
-        tabs_url: tabs.map(|t| t.url),
+        tabs_url: tabs.as_ref().map(|t| t.url.clone()),
+        tabs_id: tabs.as_ref().map(|t| t.tab_id),
+        tabs_from_shell,
         error: None,
     }
 }
@@ -195,6 +205,23 @@ mod tests {
         assert!(gate.production_ready);
         std::env::remove_var("LERTIVAINT_EXTENSIONS_STRICT");
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+    }
+
+    #[test]
+    fn b10_tabs_query_prefers_shell_context() {
+        set_tabs_query_shell_context(Some(TabsFixture {
+            active: true,
+            url: "https://shell-b10.example/".into(),
+            tab_id: 42,
+        }));
+        let tab = tabs_query_active().expect("tabs");
+        assert_eq!(tab.tab_id, 42);
+        assert!(tabs_query_uses_shell_context());
+        set_tabs_query_shell_context(None);
+        let fixture = tabs_query_active_fixture().expect("fixture");
+        let tab2 = tabs_query_active().expect("tabs2");
+        assert_eq!(tab2.url, fixture.url);
+        assert!(!tabs_query_uses_shell_context());
     }
 
     #[test]

@@ -3,6 +3,7 @@
 use super::{NavigateOutcome, PaintEngine};
 use lertiva_cef_shim::{
     init, navigate_osr_paint_with_accel, repaint_osr_cached_with_accel, CefShimError,
+    OsrPaintCapture,
 };
 use lertiva_net::Url;
 use std::path::PathBuf;

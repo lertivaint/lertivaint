@@ -117,6 +117,7 @@ export function initShellChrome({
       const id = active?.dataset?.tabId;
       if (id) onClose(Number(id));
     } else if (mod && ev.key.toLowerCase() === "f") {
+      if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
       ev.preventDefault();
       window.__lertivaShellOpenFind?.();
     } else if (mod && (ev.key === "=" || ev.key === "+")) {
@@ -206,6 +207,10 @@ export function chromeDownloadFailedEnterRetryEnabled() {
 
 export function chromeActiveDownloadKeyboardShortcutEnabled() {
   return chromeShellSettings.active_download_keyboard_shortcut !== false;
+}
+
+export function chromeFindInPageKeyboardShortcutEnabled() {
+  return chromeShellSettings.find_in_page_keyboard_shortcut !== false;
 }
 
 export function focusDownloadShelf() {
@@ -722,6 +727,9 @@ export async function refreshSettingsPanel() {
   const activeDownloadShortcut = document.getElementById(
     "settings-active-download-shortcut",
   );
+  const findInPageShortcut = document.getElementById(
+    "settings-find-in-page-shortcut",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -756,6 +764,9 @@ export async function refreshSettingsPanel() {
   }
   if (activeDownloadShortcut) {
     activeDownloadShortcut.checked = settings.active_download_keyboard_shortcut !== false;
+  }
+  if (findInPageShortcut) {
+    findInPageShortcut.checked = settings.find_in_page_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

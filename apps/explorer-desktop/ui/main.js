@@ -2675,6 +2675,8 @@ window.__lertivaShellSaveSettings = async () => {
             ?.checked !== false,
         active_download_keyboard_shortcut:
           document.getElementById("settings-active-download-shortcut")?.checked !== false,
+        find_in_page_keyboard_shortcut:
+          document.getElementById("settings-find-in-page-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);

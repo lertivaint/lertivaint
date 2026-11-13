@@ -62,6 +62,13 @@ pub struct ShellSettings {
     /// Ctrl+Shift+J ile aktif sayfayı indir (S43).
     #[serde(default = "default_active_download_keyboard_shortcut")]
     pub active_download_keyboard_shortcut: bool,
+    /// Ctrl+F ile sayfada bul çubuğunu aç (S44).
+    #[serde(default = "default_find_in_page_keyboard_shortcut")]
+    pub find_in_page_keyboard_shortcut: bool,
+}
+
+fn default_find_in_page_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_active_download_keyboard_shortcut() -> bool {
@@ -119,6 +126,7 @@ impl Default for ShellSettings {
             shell_settings_keyboard_shortcut: true,
             download_failed_enter_retries: true,
             active_download_keyboard_shortcut: true,
+            find_in_page_keyboard_shortcut: true,
         }
     }
 }

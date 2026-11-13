@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S43** | Ctrl+Shift+J “sayfayı indir” kısayolu ayarı (persist v32) | ✓ (bu dal) |
+| **S43** | Ctrl+Shift+J “sayfayı indir” kısayolu ayarı (persist v32) | ✓ |
+| **S44** | Ctrl+F sayfada bul kısayolu ayarı (persist v33) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -21,4 +22,19 @@
 ```bash
 cargo test -p lertiva-shell s43_
 node scripts/verify-shell-chrome-p5-s43.mjs
+```
+
+## S44 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `find_in_page_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+F + ayar kapalıyken yok say | `shell-chrome.js` (`initShellChrome`) |
+| 3 | persist v33 | `s44_find_in_page_keyboard_shortcut_persist_v33` |
+| 4 | Ayarlar paneli | `settings-find-in-page-shortcut` |
+| 5 | `find_in_page_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p5-s44.mjs` |
+
+```bash
+cargo test -p lertiva-shell s44_
+node scripts/verify-shell-chrome-p5-s44.mjs
 ```

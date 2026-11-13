@@ -33,6 +33,10 @@ for (const needle of [
   "remove_bookmark",
   "rename_bookmark",
   "s1_bookmark",
+  "session_restore_snapshot",
+  "ShellPersistFile",
+  "PERSIST_VERSION: u32 = 2",
+  "s2_session",
 ]) {
   if (!lib.includes(needle)) {
     console.error(`verify-b2-shell-e2e: S1 shell missing ${needle}`);
@@ -44,12 +48,17 @@ if (lib.includes("bookmark_bar_stub_status")) {
   process.exit(1);
 }
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
-for (const cmd of ["shell_remove_bookmark", "shell_rename_bookmark"]) {
+for (const cmd of [
+  "shell_remove_bookmark",
+  "shell_rename_bookmark",
+  "shell_session_restore_snapshot",
+]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
     process.exit(1);
   }
 }
 execSync("cargo test -p lertiva-shell s1_bookmark --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s2_ --quiet", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

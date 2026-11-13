@@ -7,7 +7,7 @@
 |-----|------|-----------------|-------|
 | **S0** | Bu belge + verify kapıları | — | ✓ |
 | **S1** | Yer imleri (gerçek çubuk, sil/yeniden ad) | ~75% | ✓ |
-| S2 | Oturum restore (persist v2, zoom/history) | ~65% | |
+| **S2** | Oturum restore (persist v2, zoom/history) | ~65% | ✓ |
 | S3 | Sayfada bul (CEF/renderer) | ~78% | |
 | S4 | Zoom → renderer | ~82% | |
 | S5 | Sekme grupları | ~88% | |
@@ -21,6 +21,19 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S2 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell-state.json` sürüm **2**; v1 dosyaları yüklenir | `s2_persist_v1_migrates` |
+| 2 | Sekme başına geri/ileri yığını + zoom diskte kalır | `s2_session_nav_history_and_zoom_persist` |
+| 3 | Atomic write (`*.json.tmp` → rename) | `persist_if_enabled` |
+| 4 | Startup `load_persisted_or_default` + `shell_session_restore_snapshot` IPC | Tauri + desktop boot |
+
+```bash
+cargo test -p lertiva-shell s2_
+```
 
 ## S1 kabul kriterleri
 

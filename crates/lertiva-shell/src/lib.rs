@@ -62,7 +62,7 @@ impl TabRenderMeta {
     }
 }
 
-/// C2 — Chrome-like per-tab back/forward stack (in-memory; not persisted in v1).
+/// C2 — Chrome-like per-tab back/forward stack (S2 persist v2).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TabNavHistory {
     pub entries: Vec<Url>,
@@ -95,15 +95,34 @@ impl TabNavHistory {
     fn can_go_forward(&self) -> bool {
         self.index + 1 < self.entries.len()
     }
+
+    fn persist_urls(&self) -> Vec<String> {
+        self.entries.iter().map(|u| u.to_string()).collect()
+    }
+
+    fn restore_from_persist(urls: &[String], index: usize, fallback: &Url) -> Self {
+        let mut entries = Vec::new();
+        for s in urls {
+            if let Ok(u) = parse_url(s) {
+                entries.push(u);
+            }
+        }
+        if entries.is_empty() {
+            return Self::reset_with(fallback.clone());
+        }
+        let index = index.min(entries.len().saturating_sub(1));
+        Self { entries, index }
+    }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
     pub(crate) nav_history: TabNavHistory,
+    pub zoom_factor: f32,
 }
 
 impl Tab {
@@ -130,6 +149,17 @@ pub struct BookmarkBarStatus {
     pub items: Vec<BookmarkEntry>,
 }
 
+/// S2 — oturum özet (startup / IPC).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SessionRestoreSnapshot {
+    pub active_tab_id: u32,
+    pub tab_count: usize,
+    pub locations: Vec<String>,
+    pub persist_version: u32,
+    pub nav_history_entries: usize,
+}
+
 #[derive(Debug)]
 pub struct ShellState {
     pub tabs: Vec<Tab>,
@@ -149,6 +179,7 @@ impl Default for ShellState {
             title: "Example".into(),
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
         };
         Self {
             tabs: vec![tab],
@@ -258,6 +289,7 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
+            zoom_factor: 1.0,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -321,6 +353,32 @@ impl ShellState {
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
         Ok(())
+    }
+
+    pub fn set_active_zoom(&mut self, factor: f32) -> Result<(), ShellError> {
+        let clamped = factor.clamp(0.5, 3.0);
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.zoom_factor = clamped;
+        Ok(())
+    }
+
+    pub fn active_zoom_factor(&self) -> f32 {
+        self.active_tab().map(|t| t.zoom_factor).unwrap_or(1.0)
+    }
+
+    pub fn session_restore_snapshot(&self) -> SessionRestoreSnapshot {
+        let nav_history_entries = self.tabs.iter().map(|t| t.nav_history.entries.len()).sum();
+        SessionRestoreSnapshot {
+            active_tab_id: self.active_tab_id,
+            tab_count: self.tabs.len(),
+            locations: self.tabs.iter().map(|t| t.display_location()).collect(),
+            persist_version: PERSIST_VERSION,
+            nav_history_entries,
+        }
     }
 
     pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
@@ -450,12 +508,16 @@ impl ShellState {
         let Ok(path) = persist_path() else {
             return;
         };
-        let snapshot = ShellPersistV1::from_state(self);
+        let snapshot = ShellPersistFile::from_state(self);
         if let Ok(json) = serde_json::to_string_pretty(&snapshot) {
             if let Some(parent) = path.parent() {
                 let _ = fs::create_dir_all(parent);
             }
-            let _ = fs::write(path, json);
+            let tmp = path.with_extension("json.tmp");
+            if fs::write(&tmp, &json).is_ok() && fs::rename(&tmp, &path).is_err() {
+                let _ = fs::write(&path, json);
+                let _ = fs::remove_file(&tmp);
+            }
         }
     }
 
@@ -469,7 +531,7 @@ impl ShellState {
         let Ok(text) = fs::read_to_string(path) else {
             return Self::with_integrations(hub);
         };
-        match serde_json::from_str::<ShellPersistV1>(&text) {
+        match serde_json::from_str::<ShellPersistFile>(&text) {
             Ok(p) => p.into_state(hub),
             Err(_) => Self::with_integrations(hub),
         }
@@ -534,46 +596,62 @@ pub struct TabSummary {
     pub is_active: bool,
 }
 
-const PERSIST_VERSION: u32 = 1;
+const PERSIST_VERSION: u32 = 2;
+
+fn default_zoom_factor() -> f32 {
+    1.0
+}
 
 #[derive(Debug, Serialize, Deserialize)]
-struct ShellPersistV1 {
+struct ShellPersistFile {
     version: u32,
     active_tab_id: u32,
     next_id: u32,
-    tabs: Vec<PersistedTabV1>,
+    tabs: Vec<PersistedTabV2>,
     #[serde(default)]
     bookmarks: Vec<BookmarkEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct PersistedTabV1 {
+struct PersistedTabV2 {
     id: u32,
     title: String,
     web_url: Option<String>,
     lertiva_url: Option<String>,
     lertiva_preview: Option<String>,
+    #[serde(default = "default_zoom_factor")]
+    zoom_factor: f32,
+    #[serde(default)]
+    nav_history_urls: Vec<String>,
+    #[serde(default)]
+    nav_history_index: usize,
 }
 
-impl ShellPersistV1 {
+impl ShellPersistFile {
     fn from_state(state: &ShellState) -> Self {
         let tabs = state
             .tabs
             .iter()
             .map(|t| match &t.kind {
-                TabKind::Web(u) => PersistedTabV1 {
+                TabKind::Web(u) => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: Some(u.to_string()),
                     lertiva_url: None,
                     lertiva_preview: None,
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: t.nav_history.persist_urls(),
+                    nav_history_index: t.nav_history.index,
                 },
-                TabKind::Lertiva { link, preview_json } => PersistedTabV1 {
+                TabKind::Lertiva { link, preview_json } => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: None,
                     lertiva_url: Some(link.to_string()),
                     lertiva_preview: Some(preview_json.clone()),
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: Vec::new(),
+                    nav_history_index: 0,
                 },
             })
             .collect();
@@ -587,7 +665,7 @@ impl ShellPersistV1 {
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != PERSIST_VERSION {
+        if self.version != 1 && self.version != PERSIST_VERSION {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -609,8 +687,23 @@ impl ShellPersistV1 {
                 continue;
             };
             let nav_history = match &kind {
-                TabKind::Web(u) => TabNavHistory::reset_with(u.clone()),
+                TabKind::Web(u) => {
+                    if self.version >= 2 && !p.nav_history_urls.is_empty() {
+                        TabNavHistory::restore_from_persist(
+                            &p.nav_history_urls,
+                            p.nav_history_index,
+                            u,
+                        )
+                    } else {
+                        TabNavHistory::reset_with(u.clone())
+                    }
+                }
                 TabKind::Lertiva { .. } => TabNavHistory::default(),
+            };
+            let zoom_factor = if self.version >= 2 {
+                p.zoom_factor.clamp(0.5, 3.0)
+            } else {
+                1.0
             };
             tabs.push(Tab {
                 id: p.id,
@@ -618,6 +711,7 @@ impl ShellPersistV1 {
                 title: p.title,
                 render_meta: None,
                 nav_history,
+                zoom_factor,
             });
         }
         if tabs.is_empty() {
@@ -839,7 +933,7 @@ mod tests {
             .unwrap()
             .display_location()
             .contains("example.org"));
-        let snapshot = ShellPersistV1::from_state(&shell);
+        let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.bookmarks.len(), 1);
         assert_eq!(restored.bookmarks[0].title, "Org");
@@ -872,9 +966,55 @@ mod tests {
         );
         shell.remove_bookmark(0).unwrap();
         assert!(shell.bookmarks.is_empty());
-        let snapshot = ShellPersistV1::from_state(&shell);
+        let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert!(restored.bookmarks.is_empty());
+    }
+
+    #[test]
+    fn s2_session_nav_history_and_zoom_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.go_back_active().unwrap();
+        shell.set_active_zoom(1.5).unwrap();
+        assert!(shell.active_can_go_forward());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 2);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        let tab = restored.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("web tab");
+        };
+        assert_eq!(url.host, "example.com");
+        assert!(restored.active_can_go_forward());
+        assert!((tab.zoom_factor - 1.5).abs() < f32::EPSILON);
+        let snap = restored.session_restore_snapshot();
+        assert_eq!(snap.persist_version, 2);
+        assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s2_persist_v1_migrates_without_history() {
+        let legacy = ShellPersistFile {
+            version: 1,
+            active_tab_id: 1,
+            next_id: 2,
+            tabs: vec![PersistedTabV2 {
+                id: 1,
+                title: "Ex".into(),
+                web_url: Some("https://example.com/".into()),
+                lertiva_url: None,
+                lertiva_preview: None,
+                zoom_factor: 1.0,
+                nav_history_urls: Vec::new(),
+                nav_history_index: 0,
+            }],
+            bookmarks: Vec::new(),
+        };
+        let loaded = legacy.into_state(IntegrationHub::new());
+        assert_eq!(loaded.tabs.len(), 1);
+        assert_eq!(loaded.tabs[0].nav_history.entries.len(), 1);
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.

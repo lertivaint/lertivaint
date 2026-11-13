@@ -339,6 +339,14 @@ fn shell_rename_bookmark(
 }
 
 #[tauri::command]
+fn shell_session_restore_snapshot(
+    state: State<AppState>,
+) -> Result<lertiva_shell::SessionRestoreSnapshot, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.session_restore_snapshot())
+}
+
+#[tauri::command]
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
@@ -3785,6 +3793,7 @@ pub fn run() {
             shell_open_bookmark,
             shell_remove_bookmark,
             shell_rename_bookmark,
+            shell_session_restore_snapshot,
             ui_locale,
             updater_config,
             check_for_update,

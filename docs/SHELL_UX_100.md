@@ -15,6 +15,7 @@ node scripts/verify-b2-shell-e2e.mjs
 
 ## Sekme kalıcılığı
 
+- **S2:** JSON sürüm `2` — sekme zoom + geri/ileri yığını; v1 dosyaları geriye uyumlu
 - **Varsayılan:** açık (`LERTIVAINT_SHELL_STATE` veya platform yolu)
   - Linux: `$XDG_CONFIG_HOME/lertivaint/shell-state.json` (yoksa `~/.config/...`)
   - macOS: `~/Library/Application Support/lertivaint/shell-state.json`

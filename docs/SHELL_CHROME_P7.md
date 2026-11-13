@@ -16,7 +16,8 @@
 | **S65** | Tur: Ctrl+F sayfada bul + kapı (persist v39) | ✓ |
 | **S66** | Tur: Ctrl+R yenile + kapı (persist v39) | ✓ |
 | **S67** | Tur: Ctrl+← geri + kapı (persist v39) | ✓ |
-| **S68** | Tur: Ctrl+Shift+T/P/G + kapı (persist v39) | ✓ (bu dal) |
+| **S68** | Tur: Ctrl+Shift+T/P/G + kapı (persist v39) | ✓ |
+| **S69** | P7 merge kapısı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md).
 
@@ -206,4 +207,21 @@ node scripts/verify-shell-chrome-p7-s67.mjs
 ```bash
 cargo test -p lertiva-shell s68_
 node scripts/verify-shell-chrome-p7-s68.mjs
+```
+
+**Merge:** [SHELL_CHROME_P7_MERGE.md](SHELL_CHROME_P7_MERGE.md) · `node scripts/verify-shell-chrome-p7-merge.mjs`
+
+## S69 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P7_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p7-merge.mjs` |
+| 3 | Rust kapı testi | `s69_chrome_p7_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p7_merge_stub` yasak | `verify-shell-chrome-p7-s69.mjs` |
+
+```bash
+cargo test -p lertiva-shell s69_
+node scripts/verify-shell-chrome-p7-s69.mjs
 ```

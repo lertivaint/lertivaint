@@ -204,6 +204,7 @@
       <div
         id="download-shelf"
         class="download-shelf"
+        tabindex="-1"
         role="region"
         data-i18n="download-shelf-label"
         data-i18n-attr="aria-label"
@@ -323,6 +324,10 @@
         <label class="shell-settings-field shell-settings-check">
           <input id="settings-ask-where-save" type="checkbox" />
           <span data-i18n="shell-settings-ask-where-save">Ask where to save each file before downloading</span>
+        </label>
+        <label class="shell-settings-field shell-settings-check">
+          <input id="settings-downloads-shelf-shortcut" type="checkbox" checked />
+          <span data-i18n="shell-settings-downloads-shelf-shortcut">Ctrl+J focuses the downloads shelf</span>
         </label>
         <label class="shell-settings-field">
           <span data-i18n="shell-settings-download-dir">Download directory</span>

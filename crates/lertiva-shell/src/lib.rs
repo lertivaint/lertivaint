@@ -1257,7 +1257,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 18;
+const PERSIST_VERSION: u32 = 19;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1384,6 +1384,7 @@ impl ShellPersistFile {
             && self.version != 15
             && self.version != 16
             && self.version != 17
+            && self.version != 18
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2222,6 +2223,18 @@ mod tests {
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
         assert!(check.contains("cursor/shell-chrome-p2-merge-7ba5"));
         assert!(check.contains("cursor/shell-chrome-p2-s27-7ba5"));
+    }
+
+    #[test]
+    fn s28_downloads_shelf_shortcut_persist_v19() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.downloads_shelf_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.downloads_shelf_keyboard_shortcut);
     }
 
     #[test]

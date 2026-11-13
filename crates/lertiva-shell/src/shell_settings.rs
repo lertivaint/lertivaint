@@ -44,6 +44,13 @@ pub struct ShellSettings {
     /// Alt+Home ile ana sayfaya git (S26).
     #[serde(default = "default_home_keyboard_shortcut")]
     pub home_keyboard_shortcut: bool,
+    /// Ctrl+J ile indirme rafına odaklan (S28).
+    #[serde(default = "default_downloads_shelf_keyboard_shortcut")]
+    pub downloads_shelf_keyboard_shortcut: bool,
+}
+
+fn default_downloads_shelf_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_home_keyboard_shortcut() -> bool {
@@ -71,6 +78,7 @@ impl Default for ShellSettings {
             show_home_button: true,
             ask_where_to_save_each_time: false,
             home_keyboard_shortcut: true,
+            downloads_shelf_keyboard_shortcut: true,
         }
     }
 }

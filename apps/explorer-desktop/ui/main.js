@@ -11,6 +11,8 @@ import {
   renderShellChrome,
   showNavError,
   clearNavError,
+  focusDownloadShelf,
+  chromeDownloadsShelfShortcutEnabled,
 } from "./shell-chrome.js";
 
 await initI18n();
@@ -2652,6 +2654,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-ask-where-save")?.checked === true,
         home_keyboard_shortcut:
           document.getElementById("settings-home-keyboard-shortcut")?.checked !== false,
+        downloads_shelf_keyboard_shortcut:
+          document.getElementById("settings-downloads-shelf-shortcut")?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2813,9 +2817,15 @@ document.addEventListener("keydown", (ev) => {
       .catch((err) => showNavError(String(err)));
     return;
   }
-  if (mod && ev.key.toLowerCase() === "j") {
+  if (mod && shift && ev.key.toLowerCase() === "j") {
     ev.preventDefault();
     document.getElementById("download-active")?.click();
+    return;
+  }
+  if (mod && !shift && ev.key.toLowerCase() === "j") {
+    if (!chromeDownloadsShelfShortcutEnabled()) return;
+    ev.preventDefault();
+    focusDownloadShelf();
     return;
   }
   if (mod && ev.key.toLowerCase() === "h") {

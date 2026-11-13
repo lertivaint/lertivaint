@@ -49,6 +49,7 @@ shell-settings-startup = On startup
 shell-settings-startup-restore = Continue where you left off
 shell-settings-startup-homepage = Open the homepage
 shell-settings-ask-where-save = Ask where to save each file before downloading
+shell-settings-downloads-shelf-shortcut = Ctrl+J focuses the downloads shelf
 shell-settings-download-dir = Download directory
 shell-settings-download-dir-placeholder = Default platform folder
 find-input-label = Find in page

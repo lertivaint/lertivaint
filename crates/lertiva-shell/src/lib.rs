@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s101_chrome_p15_startup_aria_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P15 S101"));
+        assert!(spec.contains("#site-permissions-toggle"));
+        assert!(spec.contains("#shell-settings-toggle"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P15.md")).expect("p15");
+        assert!(doc.contains("**S101**"));
+    }
+
+    #[test]
     fn s100_chrome_p15_side_panel_a11y_init() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

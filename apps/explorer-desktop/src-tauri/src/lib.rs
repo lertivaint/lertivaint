@@ -7,6 +7,7 @@ use tauri::State;
 struct AppState {
     shell: Mutex<ShellState>,
     renderer: Mutex<RendererHost>,
+    profiles: Mutex<lertiva_shell::ShellProfileRegistry>,
 }
 
 #[derive(Serialize)]
@@ -60,6 +61,7 @@ struct ShellChromeView {
     downloads: lertiva_shell::DownloadShelfStatus,
     closed_tabs: lertiva_shell::ClosedTabsStatus,
     settings: lertiva_shell::ShellSettings,
+    shell_profiles: lertiva_shell::ShellProfilesStatus,
 }
 
 #[derive(Serialize)]
@@ -110,7 +112,21 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         downloads: shell.download_shelf_status(),
         closed_tabs: shell.closed_tabs_status(),
         settings: shell.shell_settings(),
+        shell_profiles: lertiva_shell::ShellProfilesStatus {
+            active_profile_id: shell.profile_id.clone(),
+            profiles: vec![],
+        },
     }
+}
+
+fn shell_profiles_for_view(
+    registry: &lertiva_shell::ShellProfileRegistry,
+    shell: &ShellState,
+) -> ShellChromeView {
+    let mut view = shell_chrome(shell);
+    view.shell_profiles = registry.status();
+    view.shell_profiles.active_profile_id = shell.profile_id.clone();
+    view
 }
 
 fn unique_download_path(dir: &std::path::Path, filename: &str) -> std::path::PathBuf {
@@ -435,7 +451,57 @@ fn stage_osr_macos_metal_product(
 #[tauri::command]
 fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(shell_chrome(&shell))
+    let reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    Ok(shell_profiles_for_view(&reg, &shell))
+}
+
+fn reload_shell_for_profile(state: &AppState, profile_id: &str) -> Result<NavigateView, String> {
+    {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        shell.persist_if_enabled();
+    }
+    let new_shell = ShellState::load_persisted_for_profile(
+        lertiva_integration_bootstrap::default_hub(),
+        profile_id,
+    );
+    {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+        *shell = new_shell;
+        let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+        sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+        build_navigate_view(&shell)
+    }
+}
+
+#[tauri::command]
+fn shell_profiles_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::ShellProfilesStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    let mut status = reg.status();
+    status.active_profile_id = shell.profile_id.clone();
+    Ok(status)
+}
+
+#[tauri::command]
+fn shell_switch_profile(state: State<AppState>, profile_id: String) -> Result<NavigateView, String> {
+    {
+        let mut reg = state.profiles.lock().map_err(|e| e.to_string())?;
+        reg.set_active(&profile_id).map_err(|e| e.to_string())?;
+    }
+    reload_shell_for_profile(&state, &profile_id)
+}
+
+#[tauri::command]
+fn shell_create_profile(state: State<AppState>, label: String) -> Result<NavigateView, String> {
+    let profile_id = {
+        let mut reg = state.profiles.lock().map_err(|e| e.to_string())?;
+        let entry = reg.create_profile(&label).map_err(|e| e.to_string())?;
+        reg.set_active(&entry.id).map_err(|e| e.to_string())?;
+        entry.id
+    };
+    reload_shell_for_profile(&state, &profile_id)
 }
 
 #[tauri::command]
@@ -4215,11 +4281,18 @@ pub fn run() {
     lertiva_bridge::bootstrap_desktop_engine_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage(AppState {
-            shell: Mutex::new(ShellState::load_persisted_or_default(
-                lertiva_integration_bootstrap::default_hub(),
-            )),
-            renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
+        .manage({
+            let profiles =
+                lertiva_shell::ShellProfileRegistry::load_or_create().unwrap_or_default();
+            let profile_id = lertiva_shell::resolve_startup_profile_id(&profiles);
+            AppState {
+                shell: Mutex::new(ShellState::load_persisted_for_profile(
+                    lertiva_integration_bootstrap::default_hub(),
+                    &profile_id,
+                )),
+                renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
+                profiles: Mutex::new(profiles),
+            }
         })
         .invoke_handler(tauri::generate_handler![
             navigate,
@@ -4248,6 +4321,9 @@ pub fn run() {
             shell_site_permissions_panel,
             shell_set_site_permission,
             shell_update_settings,
+            shell_profiles_status,
+            shell_switch_profile,
+            shell_create_profile,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ |
 | **S17** | Varsayılan indirme dizini (persist v11) | ✓ |
-| **S18** | Startup — oturum vs ana sayfa (persist v12) | ✓ (bu dal) |
+| **S18** | Startup — oturum vs ana sayfa (persist v12) | ✓ |
+| **S19** | Profil / çoklu oturum (`profiles.json`, persist/ profil) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) / `cursor/shell-chrome-p0-merge-7ba5`.
 
@@ -56,6 +57,23 @@ cargo test -p lertiva-shell s18_
 node scripts/verify-shell-chrome-p1-s18.mjs
 ```
 
+## S19 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `ShellProfileRegistry` + `profiles.json` | `shell_profiles.rs` |
+| 2 | `profiles/{id}/shell-state.json` | `persist_path_for_profile` |
+| 3 | Eski `shell-state.json` → `default` migrasyon | `migrate_legacy_state` |
+| 4 | Tauri geçiş/yeni profil; ikinci pencere `LERTIVAINT_SHELL_PROFILE` | desktop |
+| 5 | `shell_profile_stub` yasak | `verify-shell-chrome-p1-s19.mjs` |
+
+```bash
+cargo test -p lertiva-shell s19_
+node scripts/verify-shell-chrome-p1-s19.mjs
+```
+
+**Çoklu pencere:** aynı makinede ikinci örnek `LERTIVAINT_SHELL_PROFILE=work` ile farklı oturum açar.
+
 ## Sonraki (P1.2)
 
-- Profil / çoklu pencere oturumu
+- P1 merge kapısı (S16–S19 → main)

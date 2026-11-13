@@ -558,6 +558,13 @@ body {
   margin-top: 4px;
 }
 
+.shell-settings-profile-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
 .site-permission-select {
   padding: 4px 6px;
   border-radius: 4px;

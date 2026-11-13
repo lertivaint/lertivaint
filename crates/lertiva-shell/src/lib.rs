@@ -6,6 +6,7 @@ mod closed_tabs;
 mod downloads;
 mod find;
 mod omnibox_history;
+mod shell_profiles;
 mod shell_settings;
 mod site_permissions;
 mod tab_groups;
@@ -23,6 +24,10 @@ pub use bookmarks::{
     BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
 };
 pub use browsing_history::BrowsingHistoryStatus;
+pub use shell_profiles::{
+    resolve_startup_profile_id, sanitize_profile_id, ShellProfileEntry, ShellProfileRegistry,
+    ShellProfilesStatus, DEFAULT_PROFILE_ID,
+};
 pub use shell_settings::{SearchEngine, ShellSettings, ShellStartupMode};
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
@@ -209,6 +214,7 @@ pub struct SessionRestoreSnapshot {
     pub omnibox_history_count: usize,
     pub pinned_tab_count: usize,
     pub closed_tab_count: usize,
+    pub profile_id: String,
 }
 
 #[derive(Debug)]
@@ -223,6 +229,7 @@ pub struct ShellState {
     closed_tabs: Vec<ClosedTabEntry>,
     site_permissions: SitePermissionsStore,
     settings: ShellSettings,
+    pub profile_id: String,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -254,6 +261,7 @@ impl Default for ShellState {
             closed_tabs: Vec::new(),
             site_permissions: SitePermissionsStore::default(),
             settings: ShellSettings::default(),
+            profile_id: DEFAULT_PROFILE_ID.into(),
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -582,6 +590,7 @@ impl ShellState {
             omnibox_history_count: self.omnibox_history.len(),
             pinned_tab_count: self.tabs.iter().filter(|t| t.pinned).count(),
             closed_tab_count: self.closed_tabs.len(),
+            profile_id: self.profile_id.clone(),
         }
     }
 
@@ -1040,7 +1049,7 @@ impl ShellState {
         if !persist_enabled() {
             return;
         }
-        let Ok(path) = persist_path() else {
+        let Ok(path) = persist_path_for_profile(&self.profile_id) else {
             return;
         };
         let snapshot = ShellPersistFile::from_state(self);
@@ -1056,10 +1065,12 @@ impl ShellState {
         }
     }
 
-    pub fn load_persisted_or_default(hub: IntegrationHub) -> Self {
+    pub fn load_persisted_for_profile(hub: IntegrationHub, profile_id: &str) -> Self {
+        let profile_id = shell_profiles::sanitize_profile_id(profile_id)
+            .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
         let mut state = if !persist_enabled() {
             Self::with_integrations(hub)
-        } else if let Ok(path) = persist_path() {
+        } else if let Ok(path) = persist_path_for_profile(&profile_id) {
             if let Ok(text) = fs::read_to_string(path) {
                 if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
                     p.into_state(hub)
@@ -1072,8 +1083,13 @@ impl ShellState {
         } else {
             Self::with_integrations(hub)
         };
+        state.profile_id = profile_id;
         state.apply_startup_policy();
         state
+    }
+
+    pub fn load_persisted_or_default(hub: IntegrationHub) -> Self {
+        Self::load_persisted_for_profile(hub, DEFAULT_PROFILE_ID)
     }
 
     fn navigate_lertiva(&mut self, raw: &str) -> Result<(), ShellError> {
@@ -1392,6 +1408,7 @@ impl ShellPersistFile {
             closed_tabs,
             site_permissions,
             settings,
+            profile_id: DEFAULT_PROFILE_ID.into(),
             next_id,
             next_group_id,
             next_download_id,
@@ -1409,7 +1426,7 @@ fn persist_enabled() -> bool {
     }
 }
 
-fn config_base_dir() -> Result<PathBuf, ShellError> {
+pub(crate) fn config_base_dir() -> Result<PathBuf, ShellError> {
     #[cfg(target_os = "windows")]
     {
         if let Ok(app) = std::env::var("APPDATA") {
@@ -1431,13 +1448,25 @@ fn config_base_dir() -> Result<PathBuf, ShellError> {
     Err(ShellError::PersistPathUnavailable)
 }
 
-fn persist_path() -> Result<PathBuf, ShellError> {
-    if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
-        return Ok(PathBuf::from(p));
+/// S19 — profil başına kalıcı durum (`LERTIVAINT_SHELL_STATE` tüm profili geçersiz kılar).
+pub fn persist_path_for_profile(profile_id: &str) -> Result<PathBuf, ShellError> {
+    let id = shell_profiles::sanitize_profile_id(profile_id).unwrap_or_else(|_| {
+        DEFAULT_PROFILE_ID.to_string()
+    });
+    if id == DEFAULT_PROFILE_ID {
+        if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
+            return Ok(PathBuf::from(p));
+        }
     }
     Ok(config_base_dir()?
         .join("lertivaint")
+        .join("profiles")
+        .join(id)
         .join("shell-state.json"))
+}
+
+fn persist_path() -> Result<PathBuf, ShellError> {
+    persist_path_for_profile(DEFAULT_PROFILE_ID)
 }
 
 /// S6 — platform varsayılan indirme dizini (ayar/env öncesi).
@@ -1501,6 +1530,12 @@ pub enum ShellError {
     InvalidHomepageUrl,
     #[error("invalid download directory")]
     InvalidDownloadDirectory,
+    #[error("invalid profile id")]
+    InvalidProfileId,
+    #[error("profile not found")]
+    ProfileNotFound,
+    #[error("profile label empty")]
+    ProfileLabelEmpty,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1847,6 +1882,38 @@ mod tests {
     }
 
     #[test]
+    fn s19_profiles_isolated_persist_paths() {
+        let _g = ENV_LOCK.lock().unwrap();
+        let base = std::env::temp_dir().join(format!("lertiva-s19-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        std::env::set_var("XDG_CONFIG_HOME", &base);
+        std::env::remove_var("HOME");
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+
+        let mut a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
+        a.navigate_active("https://profile-a.example/").unwrap();
+        a.persist_if_enabled();
+
+        let mut b = ShellState::load_persisted_for_profile(IntegrationHub::new(), "work");
+        b.new_tab("https://profile-b.example/").unwrap();
+        b.persist_if_enabled();
+
+        let reload_a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
+        assert_eq!(reload_a.tabs.len(), 1);
+        assert!(
+            reload_a
+                .active_tab()
+                .is_some_and(|t| t.display_location().contains("profile-a.example"))
+        );
+        let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), "work");
+        assert_eq!(reload_b.tabs.len(), 2);
+
+        std::env::remove_var("XDG_CONFIG_HOME");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
     fn s18_startup_restore_keeps_tabs() {
         let mut shell = ShellState::new();
         shell.new_tab("https://keep.example/").unwrap();
@@ -2189,7 +2256,14 @@ mod tests {
                 std::env::temp_dir().join(format!("lertiva-appdata-{}", std::process::id()));
             std::env::set_var("APPDATA", &appdata);
             let path = persist_path().expect("persist path");
-            assert_eq!(path, appdata.join("lertivaint").join("shell-state.json"));
+            assert_eq!(
+                path,
+                appdata
+                    .join("lertivaint")
+                    .join("profiles")
+                    .join("default")
+                    .join("shell-state.json")
+            );
             std::env::remove_var("APPDATA");
         }
         #[cfg(not(target_os = "windows"))]
@@ -2198,7 +2272,13 @@ mod tests {
             std::env::set_var("XDG_CONFIG_HOME", &xdg);
             std::env::remove_var("HOME");
             let path = persist_path().expect("persist path");
-            assert_eq!(path, xdg.join("lertivaint").join("shell-state.json"));
+            assert_eq!(
+                path,
+                xdg.join("lertivaint")
+                    .join("profiles")
+                    .join("default")
+                    .join("shell-state.json")
+            );
             std::env::remove_var("XDG_CONFIG_HOME");
         }
     }

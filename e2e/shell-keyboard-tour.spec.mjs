@@ -215,6 +215,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S83
   await page.keyboard.press("Control+Shift+e");
   await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
+  await page.locator("#site-permissions-panel-close").click();
+  await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/); // P10 S84 close button
+  await page.keyboard.press("Control+Shift+e");
+  await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_site_permissions_panel");
@@ -269,6 +273,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
   ).toBeVisible();
   await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
+  await page.locator("#shell-settings-panel-close").click();
+  await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S84 close button
+  await page.keyboard.press("Control+,");
+  await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/);
   await page.keyboard.press("Escape");
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S82 escape dismiss
 

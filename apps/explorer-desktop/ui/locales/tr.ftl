@@ -31,6 +31,7 @@ site-permissions-no-origin = Site seçili değil
 shell-settings-toggle = Ayarlar
 shell-settings-label = Tarayıcı ayarları
 shell-settings-title = Ayarlar
+shell-side-panel-close-label = Paneli kapat
 shell-settings-default-zoom = Varsayılan yakınlaştırma
 shell-settings-homepage = Ana sayfa
 shell-settings-search-engine = Arama motoru

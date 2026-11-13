@@ -542,6 +542,20 @@ body {
   font-size: 0.85rem;
 }
 
+.chrome-side-panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.chrome-side-panel-close {
+  min-width: 2rem;
+  padding: 2px 8px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
 .shell-settings-panel {
   display: flex;
   flex-direction: column;

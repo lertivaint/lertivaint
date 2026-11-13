@@ -262,9 +262,21 @@
       >
         <div class="chrome-side-panel-header">
           <span data-i18n="history-panel-title">History</span>
-          <button type="button" id="history-clear" class="chrome-action" data-i18n="history-clear">
-            Clear all
-          </button>
+          <div class="chrome-side-panel-header-actions">
+            <button type="button" id="history-clear" class="chrome-action" data-i18n="history-clear">
+              Clear all
+            </button>
+            <button
+              type="button"
+              id="history-panel-close"
+              class="chrome-action chrome-side-panel-close"
+              data-i18n="shell-side-panel-close-label"
+              data-i18n-attr="aria-label"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
         </div>
         <input
           id="history-search"
@@ -286,7 +298,19 @@
       >
         <div class="chrome-side-panel-header">
           <span data-i18n="site-permissions-title">Site permissions</span>
-          <span id="site-permissions-origin" class="site-permissions-origin"></span>
+          <div class="chrome-side-panel-header-actions">
+            <span id="site-permissions-origin" class="site-permissions-origin"></span>
+            <button
+              type="button"
+              id="site-permissions-panel-close"
+              class="chrome-action chrome-side-panel-close"
+              data-i18n="shell-side-panel-close-label"
+              data-i18n-attr="aria-label"
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
         </div>
         <div id="site-permissions-rows" class="site-permissions-rows"></div>
       </div>
@@ -300,6 +324,16 @@
       >
         <div class="chrome-side-panel-header">
           <span data-i18n="shell-settings-title">Settings</span>
+          <button
+            type="button"
+            id="shell-settings-panel-close"
+            class="chrome-action chrome-side-panel-close"
+            data-i18n="shell-side-panel-close-label"
+            data-i18n-attr="aria-label"
+            aria-label="Close"
+          >
+            ×
+          </button>
         </div>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
         <fieldset id="shell-settings-appearance-group" class="shell-settings-appearance-group">

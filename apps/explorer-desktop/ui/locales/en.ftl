@@ -31,6 +31,7 @@ site-permissions-no-origin = No site selected
 shell-settings-toggle = Settings
 shell-settings-label = Browser settings
 shell-settings-title = Settings
+shell-side-panel-close-label = Close panel
 shell-settings-default-zoom = Default zoom
 shell-settings-homepage = Homepage
 shell-settings-search-engine = Search engine

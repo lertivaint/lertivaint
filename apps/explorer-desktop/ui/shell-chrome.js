@@ -873,6 +873,16 @@ export function initChromeSidePanels({
     ev.preventDefault();
   });
 
+  for (const panelId of [
+    "history-panel",
+    "site-permissions-panel",
+    "shell-settings-panel",
+  ]) {
+    document.getElementById(`${panelId}-close`)?.addEventListener("click", () => {
+      toggleSidePanel(panelId, false);
+    });
+  }
+
   document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
     toggleSidePanel("history-panel", true);
     await onHistoryRefresh?.();

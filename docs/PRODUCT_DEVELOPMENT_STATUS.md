@@ -16,9 +16,9 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (A0) | CI branch + merge kapısı | `verify-product-development-merge-a0.mjs` |
 | `cursor/product-deepening-wave10-7ba5` | UD7.1–UD7.5 + CEF `OnTitleChange` başlık | `verify-product-development-wave-10.mjs` |
 
-**Sıradaki madde:** **#564** kabuk/OSR + UD7 merge zinciri · **B7 imza** operasyon defer ([STRETCH_STATUS](STRETCH_STATUS.md))
+**Sıradaki madde:** Ürün derinleştirme **B10** (uzantı `tabs` ↔ gerçek sekme), **B3** CEF canlı paint · **B7 imza** operasyon defer ([STRETCH_STATUS](STRETCH_STATUS.md))
 
-**Tamamlandı:** UD0–UD7 bu dalda · `main` merge sırada · `verify-product-development-100` (10 wave)
+**Tamamlandı:** UD0–UD7 + yer imi çubuğu + CEF message loop **`main`** ([#563](https://github.com/lertivaint/lertivaint/pull/563) squash) · `verify-product-development-100` (10 wave)
 
 ```bash
 node scripts/verify-product-development-100.mjs

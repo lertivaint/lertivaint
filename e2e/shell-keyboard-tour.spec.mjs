@@ -351,6 +351,19 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#shell-settings-panel-close")).toBeFocused(); // P11 S89 settings focus
+  await page.evaluate(() => {
+    const panel = document.getElementById("shell-settings-panel");
+    const selector =
+      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
+    panel?.querySelector(selector)?.focus();
+  });
+  await page.keyboard.press("Shift+Tab");
+  await expect
+    .poll(async () => {
+      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
+      return log[log.length - 1];
+    })
+    .toBe("side_panel_tab_trap"); // P20 S116
   await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
   await expect(
     page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),

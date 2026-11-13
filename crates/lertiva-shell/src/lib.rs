@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s116_chrome_p20_tab_trap_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P20 S116"));
+        assert!(spec.contains("Shift+Tab"));
+        assert!(spec.contains("shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P20.md")).expect("doc");
+        assert!(doc.contains("**S116**"));
+    }
+
+    #[test]
     fn s115_chrome_p20_side_panel_tab_trap() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

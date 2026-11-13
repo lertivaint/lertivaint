@@ -10,11 +10,8 @@ fn blocks_stylesheet_and_xhr_mixed_content_on_https() {
         SubresourceKind::Xhr,
         SubresourceKind::Plugin,
     ] {
-        let d = mixed_content_decision(
-            TransportSecurity::Secure,
-            TransportSecurity::Insecure,
-            kind,
-        );
+        let d =
+            mixed_content_decision(TransportSecurity::Secure, TransportSecurity::Insecure, kind);
         assert_eq!(d, MixedContentDecision::Block);
     }
 }

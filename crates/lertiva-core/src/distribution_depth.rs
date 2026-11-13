@@ -20,8 +20,7 @@ pub const D100_DISTRIBUTION_SURFACES: &[&str] = &[
     "staging_updater_dry_run",
 ];
 
-pub const D100_RELEASE_CHANNELS: &[&str] =
-    &["stable", "beta", "security", "dev", "staging"];
+pub const D100_RELEASE_CHANNELS: &[&str] = &["stable", "beta", "security", "dev", "staging"];
 
 #[derive(Clone, Debug, Serialize)]
 #[serde(rename_all = "snake_case")]

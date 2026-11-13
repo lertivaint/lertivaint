@@ -108,16 +108,16 @@ fn workspace_sdl_docs_ready() -> bool {
         }
     }
     let prod = read_to_string(root.join("docs/SDL_PRODUCTION.md")).unwrap_or_default();
-    D100_SDL_ENV_PILLARS
-        .iter()
-        .all(|key| prod.contains(key))
+    D100_SDL_ENV_PILLARS.iter().all(|key| prod.contains(key))
 }
 
 fn sdl_ci_workflow_contract_ready() -> bool {
     let root = workspace_root();
     let codeql = read_to_string(root.join(".github/workflows/codeql.yml")).unwrap_or_default();
-    let dep = read_to_string(root.join(".github/workflows/dependency-audit.yml")).unwrap_or_default();
-    codeql.contains("schedule:") && codeql.contains("cron:")
+    let dep =
+        read_to_string(root.join(".github/workflows/dependency-audit.yml")).unwrap_or_default();
+    codeql.contains("schedule:")
+        && codeql.contains("cron:")
         && dep.contains("cargo audit")
         && dep.contains("cargo deny")
         && dep.contains("schedule:")

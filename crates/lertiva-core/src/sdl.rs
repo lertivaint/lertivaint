@@ -4,8 +4,8 @@
 mod sdl_depth;
 
 pub use sdl_depth::{
-    c8_sdl_depth_competitor_gate, sdl_depth_host_status, sdl_pillar_stub, D100_SDL_ENV_PILLARS,
-    D100_SDL_SURFACES, SdlDepthHostStatus, SdlPillarStub,
+    c8_sdl_depth_competitor_gate, sdl_depth_host_status, sdl_pillar_stub, SdlDepthHostStatus,
+    SdlPillarStub, D100_SDL_ENV_PILLARS, D100_SDL_SURFACES,
 };
 
 use serde::Serialize;

@@ -296,7 +296,9 @@ fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
 }
 
 #[tauri::command]
-fn shell_depth_host_status(state: State<AppState>) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
+fn shell_depth_host_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.shell_depth_host_status())
 }
@@ -3558,8 +3560,7 @@ fn osr_depth_host_status() -> lertiva_core::osr_production::OsrDepthHostStatus {
 }
 
 #[tauri::command]
-fn lertiva_integration_depth_host_status(
-) -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
+fn lertiva_integration_depth_host_status() -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
     lertiva_bridge::lertiva_integration_depth_host_status()
 }
 

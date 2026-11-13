@@ -360,8 +360,8 @@ pub use capability::{BridgeCapability, CapabilityRegistry};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use cef_engine_depth::{
     c3_cef_depth_competitor_gate, cef_engine_depth_host_status, cef_osr_paint_path_stub,
-    cef_subprocess_model_stub, CefEngineDepthHostStatus, CefOsrPaintPathStub, CefSubprocessModelStub,
-    D100_CEF_SURFACES,
+    cef_subprocess_model_stub, CefEngineDepthHostStatus, CefOsrPaintPathStub,
+    CefSubprocessModelStub, D100_CEF_SURFACES,
 };
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{
@@ -608,8 +608,7 @@ pub use lertiva_core::osr_e2e_metrics::{
 pub use lertiva_integration_production::{
     c6_lertiva_depth_competitor_gate, evaluate_lertiva_production_gate,
     integration_server_auth_configured, lertiva_integration_depth_host_status,
-    object_store_presign_prod_configured, LertivaIntegrationDepthHostStatus,
-    LertivaProductionGate,
+    object_store_presign_prod_configured, LertivaIntegrationDepthHostStatus, LertivaProductionGate,
 };
 pub use macos_cef_bundle::{
     apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest, MacosCefBundleManifest,

@@ -5,8 +5,8 @@ mod distribution_depth;
 
 pub use distribution_depth::{
     c7_distribution_depth_competitor_gate, distribution_channel_stub,
-    distribution_depth_host_status, D100_DISTRIBUTION_SURFACES, D100_RELEASE_CHANNELS,
-    DistributionChannelStub, DistributionDepthHostStatus,
+    distribution_depth_host_status, DistributionChannelStub, DistributionDepthHostStatus,
+    D100_DISTRIBUTION_SURFACES, D100_RELEASE_CHANNELS,
 };
 
 use serde::Serialize;

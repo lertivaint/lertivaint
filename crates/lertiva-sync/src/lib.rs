@@ -252,7 +252,10 @@ fn fingerprint_payload(payload: &str) -> String {
     format!("{:016x}", hasher.finish())
 }
 
-fn merge_reading_entries(list: &mut Vec<ReadingListEntry>, incoming: Vec<ReadingListEntry>) -> usize {
+fn merge_reading_entries(
+    list: &mut Vec<ReadingListEntry>,
+    incoming: Vec<ReadingListEntry>,
+) -> usize {
     let mut merged = 0usize;
     for inc in incoming {
         if let Some(existing) = list.iter_mut().find(|e| e.url == inc.url) {
@@ -342,7 +345,10 @@ pub fn tabs_session_fixture() -> TabsSessionFixture {
     }
 }
 
-pub fn cloud_sync_envelope_roundtrip(device_id: &str, payload: &str) -> Result<CloudSyncEnvelope, SyncExportError> {
+pub fn cloud_sync_envelope_roundtrip(
+    device_id: &str,
+    payload: &str,
+) -> Result<CloudSyncEnvelope, SyncExportError> {
     let trimmed = payload.trim();
     if trimmed.is_empty() || device_id.trim().is_empty() {
         return Err(SyncExportError::InvalidSnapshot);
@@ -360,13 +366,16 @@ pub fn cloud_sync_envelope_roundtrip(device_id: &str, payload: &str) -> Result<C
     if decoded.fingerprint != fingerprint_payload(&decoded.payload) {
         return Err(SyncExportError::InvalidSnapshot);
     }
-  if let Ok(mut slot) = CLOUD_STUB_PAYLOAD.lock() {
+    if let Ok(mut slot) = CLOUD_STUB_PAYLOAD.lock() {
         *slot = Some(decoded.payload.clone());
     }
     Ok(decoded)
 }
 
-pub fn cloud_sync_stub_push(device_id: &str, payload: &str) -> Result<CloudSyncEnvelope, SyncExportError> {
+pub fn cloud_sync_stub_push(
+    device_id: &str,
+    payload: &str,
+) -> Result<CloudSyncEnvelope, SyncExportError> {
     if !cloud_sync_enabled() {
         return Err(SyncExportError::InvalidSnapshot);
     }
@@ -401,8 +410,7 @@ pub fn sync_depth_host_status() -> SyncDepthHostStatus {
     let bidirectional = simulate_bidirectional_reading_list_sync().ok();
     let tabs = tabs_session_fixture();
     let cloud_ok = if cloud_sync_enabled() {
-        cloud_sync_stub_push("host-device", r#"{"reading":true}"#)
-            .is_ok()
+        cloud_sync_stub_push("host-device", r#"{"reading":true}"#).is_ok()
             && cloud_sync_stub_pull().is_ok()
     } else {
         cloud_sync_envelope_roundtrip("host-local", r#"{"local":true}"#).is_ok()
@@ -442,7 +450,10 @@ fn import_conflict_self_test() -> bool {
         Ok(guard) => guard,
         Err(_) => return false,
     };
-    if let Some(row) = list.iter_mut().find(|e| e.url == "https://conflict.example/") {
+    if let Some(row) = list
+        .iter_mut()
+        .find(|e| e.url == "https://conflict.example/")
+    {
         row.id = 2;
         row.title = "new".into();
     }

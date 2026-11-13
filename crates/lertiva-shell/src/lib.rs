@@ -1743,6 +1743,19 @@ mod tests {
     }
 
     #[test]
+    fn s15_chrome_p0_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P0_MERGE.md").is_file());
+        assert!(root.join("scripts/verify-shell-chrome-p0-merge.mjs").is_file());
+        assert!(root.join("scripts/verify-shell-chrome-p0.mjs").is_file());
+        let merge = fs::read_to_string(root.join("docs/SHELL_CHROME_P0_MERGE.md")).expect("chrome merge");
+        assert!(merge.contains("#586"));
+        assert!(merge.contains("cursor/shell-chrome-p0-s14-7ba5"));
+        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p0-merge-7ba5"));
+    }
+
+    #[test]
     fn s11_merge_to_main_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());

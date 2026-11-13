@@ -11,7 +11,8 @@
 ```
 
 Ürün dalı ayrıntı: [PRODUCT_DEVELOPMENT_MERGE_A0.md](PRODUCT_DEVELOPMENT_MERGE_A0.md).  
-Kabuk ürün: [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md).
+Kabuk ürün: [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md).  
+Chrome P0 (S12–S14): [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) · `cursor/shell-chrome-p0-s14-7ba5`
 
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 

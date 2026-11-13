@@ -8,6 +8,8 @@ on:
       - cursor/product-development-wave-1-7ba5
       - cursor/shell-product-s10-7ba5
       - cursor/shell-product-merge-7ba5
+      - cursor/shell-chrome-p0-s14-7ba5
+      - cursor/shell-chrome-p0-merge-7ba5
   push:
     branches: [main]
 

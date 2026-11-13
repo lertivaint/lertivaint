@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ (bu dal) |
+| **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ |
+| **S17** | Varsayılan indirme dizini (persist v11) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) / `cursor/shell-chrome-p0-merge-7ba5`.
 
@@ -24,8 +25,22 @@ node scripts/verify-shell-chrome-p1-s16.mjs
 node scripts/verify-b2-shell-e2e.mjs
 ```
 
+## S17 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `ShellSettings.download_directory` + `resolve_download_directory` | `shell_settings.rs` |
+| 2 | Tauri indirme yazımı ayarı kullanır | `shell_download_active_tab` |
+| 3 | persist v11 | `s17_download_directory_settings_persist_v11` |
+| 4 | Ayarlar paneli alanı | `explorer-desktop` |
+| 5 | `download_directory_stub` yasak | `verify-shell-chrome-p1-s17.mjs` |
+
+```bash
+cargo test -p lertiva-shell s17_
+node scripts/verify-shell-chrome-p1-s17.mjs
+```
+
 ## Sonraki (P1.2)
 
 - Profil / çoklu pencere oturumu
-- Varsayılan indirme dizini
 - Startup (önceki sekmeler vs ana sayfa)

@@ -547,6 +547,7 @@ export async function refreshSettingsPanel() {
   const homepage = document.getElementById("settings-homepage");
   const engine = document.getElementById("settings-search-engine");
   const bar = document.getElementById("settings-bookmark-bar");
+  const downloadDir = document.getElementById("settings-download-dir");
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -554,6 +555,7 @@ export async function refreshSettingsPanel() {
   homepage.value = settings.homepage_url ?? "";
   engine.value = settings.search_engine ?? "default_host";
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
+  if (downloadDir) downloadDir.value = settings.download_directory ?? "";
 }
 
 export function initChromeSidePanels({

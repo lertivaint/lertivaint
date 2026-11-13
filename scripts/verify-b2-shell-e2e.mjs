@@ -163,5 +163,6 @@ if (!readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8").includes("S9 B2.1"
 }
 
 execSync("node scripts/verify-shell-product-s10.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p0.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

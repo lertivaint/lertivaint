@@ -6,7 +6,10 @@
 |-----|------|--------|
 | **S12** | Kapatılan sekmeyi geri aç (Ctrl+Shift+T, persist v7) | ✓ |
 | **S13** | Yer imi klasörü (persist v8, çubuk menüsü) | ✓ |
-| **S14** | Geçmiş / izinler UI (persist v9) | ✓ (bu dal) |
+| **S14** | Geçmiş / izinler UI (persist v9) | ✓ |
+| **S15** | P0 merge kapısı + CI | ✓ (bu dal) |
+
+**Merge:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) · `node scripts/verify-shell-chrome-p0-merge.mjs`
 
 ## S12 kabul
 
@@ -51,4 +54,17 @@ node scripts/verify-b2-shell-e2e.mjs
 ```bash
 cargo test -p lertiva-shell s14_
 node scripts/verify-b2-shell-e2e.mjs
+```
+
+## S15 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `SHELL_CHROME_P0_MERGE.md` yığın #583–#586 | `s15_chrome_p0_merge_docs_and_gate` |
+| 2 | `verify-shell-chrome-p0.mjs` modül + s12–s14 | aynı |
+| 3 | CI branch sözleşmesi | `verify-shell-chrome-p0-merge.mjs` |
+| 4 | B2 zinciri yeşil | `verify-b2-shell-e2e.mjs` |
+
+```bash
+node scripts/verify-shell-chrome-p0-merge.mjs
 ```

@@ -39,3 +39,4 @@ Bu script: CI branch sözleşmesi + `verify-b2-shell-e2e.mjs` (S10 dahil).
 
 - B2 verify yeşil kalmalı (`verify-b2-shell-e2e.mjs`)
 - D100 stub’ları yalnızca `cursor/cef-d100-*` dallarında
+- Chrome P0: [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) (#583–#587)

@@ -243,8 +243,13 @@ body {
 
 .download-clear-completed,
 .download-clear-failed,
-.download-clear-pending {
+.download-clear-pending,
+.download-clear-all {
   font-size: 0.75rem;
+}
+
+.download-clear-all {
+  font-weight: 600;
 }
 
 .download-shelf-actions .hidden {

@@ -1089,6 +1089,13 @@ impl ShellState {
         Ok(item.clone())
     }
 
+    /// S39 — tüm indirme satırlarını raftan kaldır.
+    pub fn clear_all_downloads(&mut self) -> usize {
+        let n = self.downloads.len();
+        self.downloads.clear();
+        n
+    }
+
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
         if !self.tabs.iter().any(|t| t.id == tab_id) {
             return Err(ShellError::TabNotFound);
@@ -1325,7 +1332,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 28;
+const PERSIST_VERSION: u32 = 29;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1462,6 +1469,7 @@ impl ShellPersistFile {
             && self.version != 25
             && self.version != 26
             && self.version != 27
+            && self.version != 28
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2516,6 +2524,20 @@ mod tests {
         let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s39_clear_all_downloads_persist_v29() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        shell.queue_download("https://a", "a.bin", tab_id);
+        shell.queue_download("https://b", "b.bin", tab_id);
+        assert_eq!(shell.clear_all_downloads(), 2);
+        assert!(shell.download_shelf_status().items.is_empty());
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.downloads.is_empty());
     }
 
     #[test]

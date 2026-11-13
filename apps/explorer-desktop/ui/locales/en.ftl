@@ -75,6 +75,7 @@ download-clear-completed = Clear completed
 download-clear-failed = Clear failed
 download-clear-pending = Clear pending
 download-retry = Retry download
+download-clear-all = Clear all
 download-show-in-folder = Show in folder
 download-copy-path = Copy file path
 download-copy-path-unavailable = Clipboard is not available in this context

@@ -13,7 +13,7 @@
 | S10 kilit | `node scripts/verify-shell-product-s10.mjs` |
 | Klavye turu | `node scripts/run-shell-keyboard-tour.mjs` |
 
-Kalıcı durum: **`profiles/{id}/shell-state.json` sürüm 28** (`PERSIST_VERSION`; P4 S38 indirme yeniden dene) + `profiles.json`; `LERTIVAINT_SHELL_STATE` yalnızca `default` profilini override eder.
+Kalıcı durum: **`profiles/{id}/shell-state.json` sürüm 29** (`PERSIST_VERSION`; P4 S39 indirme rafı temizle) + `profiles.json`; `LERTIVAINT_SHELL_STATE` yalnızca `default` profilini override eder.
 
 ## Yasak tanımlayıcılar (ürün hattında)
 

@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S37** | Bekleyen indirmeleri raftan temizle (persist v27) | ✓ |
-| **S38** | Başarısız indirmeyi yeniden dene (persist v28) | ✓ (bu dal) |
+| **S38** | Başarısız indirmeyi yeniden dene (persist v28) | ✓ |
+| **S39** | Tüm indirmeleri raftan temizle (persist v29) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md).
 
@@ -37,4 +38,19 @@ node scripts/verify-shell-chrome-p4-s37.mjs
 ```bash
 cargo test -p lertiva-shell s38_
 node scripts/verify-shell-chrome-p4-s38.mjs
+```
+
+## S39 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `clear_all_downloads` | `lib.rs` |
+| 2 | Tauri `shell_clear_all_downloads` | `explorer-desktop` |
+| 3 | persist v29 | `s39_clear_all_downloads_persist_v29` |
+| 4 | “Tümünü temizle” düğmesi | `index.html`, `shell-chrome.js` |
+| 5 | `clear_all_downloads_stub` yasak | `verify-shell-chrome-p4-s39.mjs` |
+
+```bash
+cargo test -p lertiva-shell s39_
+node scripts/verify-shell-chrome-p4-s39.mjs
 ```

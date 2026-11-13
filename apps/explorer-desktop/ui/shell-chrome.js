@@ -214,12 +214,13 @@ export function renderDownloadShelf(downloads) {
   const pendingCount = items.filter(
     (d) => d.state === "queued" || d.state === "in_progress",
   ).length;
+  const totalCount = items.length;
   if (toolbar) {
-    toolbar.classList.toggle(
-      "hidden",
-      completedCount === 0 && failedCount === 0 && pendingCount === 0,
-    );
+    toolbar.classList.toggle("hidden", totalCount === 0);
   }
+  document
+    .getElementById("download-clear-all")
+    ?.classList.toggle("hidden", totalCount === 0);
   document
     .getElementById("download-clear-completed")
     ?.classList.toggle("hidden", completedCount === 0);

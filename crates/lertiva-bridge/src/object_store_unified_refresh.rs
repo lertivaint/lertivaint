@@ -48,7 +48,7 @@ mod tests {
 
     #[test]
     fn unified_refresh_warms_sts_and_records_status() {
-        let _g = crate::test_sts_env::STS_ENV_LOCK
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         crate::object_store_sts_refresh::clear_sts_session_cache();

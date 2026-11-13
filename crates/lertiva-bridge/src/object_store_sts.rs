@@ -50,13 +50,11 @@ pub fn resolve_sts_session() -> Result<Option<StsSession>, String> {
 mod tests {
     use super::*;
     use std::fs;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
-
     #[test]
     fn loads_sts_session_from_json_file() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         let path = std::env::temp_dir().join(format!("lertivaint-sts-{}.json", std::process::id()));
         fs::write(
             &path,

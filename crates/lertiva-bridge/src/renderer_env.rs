@@ -707,13 +707,12 @@ pub fn production_renderer_profile_status() -> ProductionRendererProfileStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn production_selects_cef_embed_when_shim_set() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_CEF_SHIM_PATH", "/tmp/liblertiva_cef_osr.so");
         std::env::remove_var("LERTIVAINT_PRODUCTION_PAINT_BACKEND");
@@ -725,7 +724,9 @@ mod tests {
 
     #[test]
     fn production_profile_osr_e2e_presets() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "osr-e2e");
         let mut cmd = Command::new("echo");
@@ -750,7 +751,9 @@ mod tests {
 
     #[test]
     fn production_profile_status_reports_catalog() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
         let st = production_renderer_profile_status();
         assert_eq!(st.profile, "store-sigv4");
@@ -760,7 +763,9 @@ mod tests {
 
     #[test]
     fn staging_deploy_env_infers_osr_e2e_without_explicit_profile() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
         std::env::remove_var("LERTIVAINT_DEPLOY_RENDERER_PROFILE");
@@ -781,7 +786,9 @@ mod tests {
 
     #[test]
     fn production_profile_store_sigv4_presets() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
         let mut cmd = Command::new("echo");

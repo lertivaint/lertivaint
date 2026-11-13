@@ -53,7 +53,10 @@ mod tests {
 
     #[test]
     fn b6_presign_error_when_template_missing() {
-        let _lock = std::sync::Mutex::new(());
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_SIGV4");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN", "1");
         std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE");
         let err = crate::object_store::resolve_object_get_url("demo/key");
@@ -63,7 +66,9 @@ mod tests {
 
     #[test]
     fn gate_requires_auth_presign_and_products() {
-        let _lock = std::sync::Mutex::new(());
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN", "test-token");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_SIGV4", "1");

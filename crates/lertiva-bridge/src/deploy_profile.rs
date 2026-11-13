@@ -93,13 +93,11 @@ pub fn deploy_renderer_profile_status() -> DeployRendererProfileStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
-
     #[test]
     fn deploy_profile_resolves_environment_default() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::remove_var("LERTIVAINT_DEPLOY_RENDERER_PROFILE");
         std::env::remove_var("LERTIVAINT_DEPLOY_RENDERER_PROFILE_SECRET");
         std::env::set_var("LERTIVAINT_DEPLOY_ENV", "staging");
@@ -109,7 +107,9 @@ mod tests {
 
     #[test]
     fn deploy_profile_prefers_deploy_env() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_DEPLOY_RENDERER_PROFILE", "osr-e2e");
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE", "store-sigv4");
         assert_eq!(deploy_renderer_profile_from_env(), "osr-e2e");

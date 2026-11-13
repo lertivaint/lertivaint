@@ -145,13 +145,12 @@ fn object_store_get_inner(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
 
     #[test]
     fn s3_url_resolves_to_endpoint_bucket() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_S3_COMPAT", "1");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_URL", "s3://lertivaint");
         std::env::set_var("LERTIVAINT_S3_ENDPOINT", "http://127.0.0.1:9000");
@@ -170,7 +169,11 @@ mod tests {
 
     #[test]
     fn presign_template_resolves_key() {
-        let _g = ENV_LOCK.lock().expect("env lock");
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_SIGV4");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_S3_COMPAT");
         std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN", "1");
         std::env::set_var(
             "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE",

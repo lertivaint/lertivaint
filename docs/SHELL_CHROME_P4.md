@@ -7,7 +7,8 @@
 | **S37** | Bekleyen indirmeleri raftan temizle (persist v27) | ✓ |
 | **S38** | Başarısız indirmeyi yeniden dene (persist v28) | ✓ |
 | **S39** | Tüm indirmeleri raftan temizle (persist v29) | ✓ |
-| **S40** | Ctrl+, ayarlar kısayolu (persist v30) | ✓ (bu dal) |
+| **S40** | Ctrl+, ayarlar kısayolu (persist v30) | ✓ |
+| **S41** | Başarısız satır Enter/Space yeniden dene (persist v31) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md).
 
@@ -69,4 +70,19 @@ node scripts/verify-shell-chrome-p4-s39.mjs
 ```bash
 cargo test -p lertiva-shell s40_
 node scripts/verify-shell-chrome-p4-s40.mjs
+```
+
+## S41 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `download_failed_enter_retries` | `shell_settings.rs` |
+| 2 | Enter/Space + ayar kapalıyken yok say | `shell-chrome.js` |
+| 3 | persist v31 | `s41_download_failed_enter_retries_persist_v31` |
+| 4 | Ayarlar paneli | `settings-download-failed-enter-retries` |
+| 5 | `download_failed_enter_retries_stub` yasak | `verify-shell-chrome-p4-s41.mjs` |
+
+```bash
+cargo test -p lertiva-shell s41_
+node scripts/verify-shell-chrome-p4-s41.mjs
 ```

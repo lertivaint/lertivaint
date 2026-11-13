@@ -285,7 +285,8 @@ body {
   white-space: nowrap;
 }
 
-.download-filename-openable {
+.download-filename-openable,
+.download-filename-retryable {
   cursor: pointer;
   text-decoration: underline;
 }

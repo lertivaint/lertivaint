@@ -1332,7 +1332,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 30;
+const PERSIST_VERSION: u32 = 31;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1471,6 +1471,7 @@ impl ShellPersistFile {
             && self.version != 27
             && self.version != 28
             && self.version != 29
+            && self.version != 30
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2551,6 +2552,18 @@ mod tests {
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);
         assert!(!snap.shell_settings.shell_settings_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s41_download_failed_enter_retries_persist_v31() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.download_failed_enter_retries = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.download_failed_enter_retries);
     }
 
     #[test]

@@ -2669,6 +2669,9 @@ window.__lertivaShellSaveSettings = async () => {
         shell_settings_keyboard_shortcut:
           document.getElementById("settings-shell-settings-keyboard-shortcut")
             ?.checked !== false,
+        download_failed_enter_retries:
+          document.getElementById("settings-download-failed-enter-retries")
+            ?.checked !== false,
       },
     });
     renderShellChrome(shell);

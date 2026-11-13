@@ -56,6 +56,13 @@ pub struct ShellSettings {
     /// Ctrl+, ile kabuk ayarları panelini aç (S40).
     #[serde(default = "default_shell_settings_keyboard_shortcut")]
     pub shell_settings_keyboard_shortcut: bool,
+    /// Başarısız indirme satırında Enter/Space ile yeniden dene (S41).
+    #[serde(default = "default_download_failed_enter_retries")]
+    pub download_failed_enter_retries: bool,
+}
+
+fn default_download_failed_enter_retries() -> bool {
+    true
 }
 
 fn default_shell_settings_keyboard_shortcut() -> bool {
@@ -103,6 +110,7 @@ impl Default for ShellSettings {
             history_keyboard_shortcut: true,
             site_permissions_keyboard_shortcut: true,
             shell_settings_keyboard_shortcut: true,
+            download_failed_enter_retries: true,
         }
     }
 }

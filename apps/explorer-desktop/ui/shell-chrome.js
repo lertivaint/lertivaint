@@ -200,6 +200,10 @@ export function chromeShellSettingsKeyboardShortcutEnabled() {
   return chromeShellSettings.shell_settings_keyboard_shortcut !== false;
 }
 
+export function chromeDownloadFailedEnterRetryEnabled() {
+  return chromeShellSettings.download_failed_enter_retries !== false;
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;
@@ -247,8 +251,12 @@ export function renderDownloadShelf(downloads) {
     row.className = `download-row download-${item.state}`;
     const label = document.createElement("span");
     label.className = "download-filename";
-  if (item.state === "complete") {
+    if (item.state === "complete") {
       label.classList.add("download-filename-openable");
+      label.tabIndex = 0;
+      label.setAttribute("role", "button");
+    } else if (item.state === "failed") {
+      label.classList.add("download-filename-retryable");
       label.tabIndex = 0;
       label.setAttribute("role", "button");
     }
@@ -276,6 +284,18 @@ export function renderDownloadShelf(downloads) {
         } else {
           open();
         }
+      });
+    }
+    if (item.state === "failed") {
+      const retry = () => window.__lertivaShellRetryDownload?.(item.id);
+      label.addEventListener("click", () => {
+        if (chromeDownloadFailedEnterRetryEnabled()) retry();
+      });
+      label.addEventListener("keydown", (ev) => {
+        if (!chromeDownloadFailedEnterRetryEnabled()) return;
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        ev.preventDefault();
+        retry();
       });
     }
     const actions = document.createElement("span");
@@ -692,6 +712,9 @@ export async function refreshSettingsPanel() {
   const shellSettingsKeyboardShortcut = document.getElementById(
     "settings-shell-settings-keyboard-shortcut",
   );
+  const downloadFailedEnterRetries = document.getElementById(
+    "settings-download-failed-enter-retries",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -720,6 +743,9 @@ export async function refreshSettingsPanel() {
   if (shellSettingsKeyboardShortcut) {
     shellSettingsKeyboardShortcut.checked =
       settings.shell_settings_keyboard_shortcut !== false;
+  }
+  if (downloadFailedEnterRetries) {
+    downloadFailedEnterRetries.checked = settings.download_failed_enter_retries !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

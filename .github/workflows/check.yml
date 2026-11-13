@@ -37,6 +37,7 @@ on:
       - cursor/shell-chrome-p4-s38-7ba5
       - cursor/shell-chrome-p4-s39-7ba5
       - cursor/shell-chrome-p4-s40-7ba5
+      - cursor/shell-chrome-p4-s41-7ba5
   push:
     branches: [main]
 

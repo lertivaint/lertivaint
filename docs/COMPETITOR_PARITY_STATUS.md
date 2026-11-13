@@ -18,7 +18,7 @@
 | C12 | Mobil | C %100 ✓ | `verify-c12-mobile-competitor.mjs` |
 | C13 | Sync / PWA | C %100 ✓ | `verify-c13-sync-competitor.mjs` |
 
-**İlerleme:** 13 / 13 C fazı kapandı (ölçek C verify).
+**İlerleme:** 13 / 13 C fazı kapandı (ölçek C verify). **C+ derinleştirme:** [COMPETITOR_DEEPENING.md](COMPETITOR_DEEPENING.md) · gerçek %: [COMPETITOR_REALITY_MATRIX.md](COMPETITOR_REALITY_MATRIX.md).
 
 ```bash
 node scripts/verify-competitor-parity-100.mjs

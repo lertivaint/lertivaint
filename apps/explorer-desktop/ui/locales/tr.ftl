@@ -243,7 +243,7 @@ extensions-status-idle = Policy listesi yüklü; sideload onayı bekleniyor
 extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
-    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab }
+    Runtime host ({ $id }): { $runtime } · storage={ $storage } · tab={ $tab } · msg={ $message }
 mobile-panel-summary = Mobil (v2)
 mobile-v2-warning =
     Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.

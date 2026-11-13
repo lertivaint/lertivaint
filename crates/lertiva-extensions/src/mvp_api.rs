@@ -106,3 +106,19 @@ pub fn tabs_query_active_fixture() -> Result<TabsFixture, MvpLoadError> {
         serde_json::from_str(MVP_PAYLOAD).map_err(|_| MvpLoadError::Manifest)?;
     Ok(payload.tabs_query_fixture)
 }
+
+/// C+.10.1 — Chrome `runtime.sendMessage` alt kümesi (host echo, extension id doğrulama).
+pub fn runtime_send_message_stub(
+    extension_id: &str,
+    message: &str,
+) -> Result<String, MvpLoadError> {
+    let ext = load_mvp_smoke_extension()?;
+    if extension_id != ext.id {
+        return Err(MvpLoadError::Manifest);
+    }
+    let msg = message.trim();
+    if msg.is_empty() {
+        return Err(MvpLoadError::Manifest);
+    }
+    Ok(format!("echo:{msg}"))
+}

@@ -2598,6 +2598,7 @@ async function initExtensionsV2Panel() {
         runtime: host.runtime_on_load || "?",
         storage: `${host.storage_key}=${host.storage_value}`,
         tab: `${host.tabs_url} (active=${host.tabs_active})`,
+        message: host.runtime_message_echo || "?",
       });
     }
   };

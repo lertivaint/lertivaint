@@ -6,9 +6,9 @@ mod policy_list;
 
 pub use manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 pub use mvp_api::{
-    load_mvp_smoke_extension, runtime_on_load_message, storage_local_roundtrip,
-    tabs_query_active_fixture, try_load_with_rules_digest, LoadedMvpExtension, MvpLoadError,
-    MVP_API_IDS,
+    load_mvp_smoke_extension, runtime_on_load_message, runtime_send_message_stub,
+    storage_local_roundtrip, tabs_query_active_fixture, try_load_with_rules_digest,
+    LoadedMvpExtension, MvpLoadError, MVP_API_IDS,
 };
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
@@ -61,6 +61,7 @@ pub struct ExtensionRuntimeHostStatus {
     pub storage_value: Option<String>,
     pub tabs_active: Option<bool>,
     pub tabs_url: Option<String>,
+    pub runtime_message_echo: Option<String>,
     pub error: Option<String>,
 }
 
@@ -77,6 +78,7 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
             storage_value: None,
             tabs_active: None,
             tabs_url: None,
+            runtime_message_echo: None,
             error: Some("sideload_ack_required".into()),
         };
     }
@@ -92,11 +94,13 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
                 storage_value: None,
                 tabs_active: None,
                 tabs_url: None,
+                runtime_message_echo: None,
                 error: Some(e.to_string()),
             };
         }
     };
     let runtime_on_load = runtime_on_load_message().ok();
+    let runtime_message_echo = runtime_send_message_stub(&ext.id, "ping").ok();
     let storage = storage_local_roundtrip().ok();
     let tabs = tabs_query_active_fixture().ok();
     ExtensionRuntimeHostStatus {
@@ -108,6 +112,7 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
         storage_value: storage.map(|(_, v)| v),
         tabs_active: tabs.as_ref().map(|t| t.active),
         tabs_url: tabs.map(|t| t.url),
+        runtime_message_echo,
         error: None,
     }
 }
@@ -184,6 +189,14 @@ mod tests {
     fn c10_extensions_competitor_gate() {
         assert!(MVP_API_IDS.len() >= 3);
         assert!(load_mvp_smoke_extension().is_ok());
+    }
+
+    #[test]
+    fn cplus10_runtime_send_message_stub() {
+        let ext = load_mvp_smoke_extension().expect("load");
+        let echo = runtime_send_message_stub(&ext.id, "ping").expect("send");
+        assert_eq!(echo, "echo:ping");
+        assert!(runtime_send_message_stub("other", "ping").is_err());
     }
 
     #[test]

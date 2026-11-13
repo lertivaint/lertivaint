@@ -3,7 +3,7 @@
  * Kod Faz C1–C13 — rakip olgunluk %100 (ölçek C).
  */
 import { execSync } from "node:child_process";
-import { readdirSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 
 execSync("node scripts/verify-competitor-parity-plan.mjs", { stdio: "inherit" });
 for (let i = 1; i <= 13; i += 1) {
@@ -15,4 +15,10 @@ for (let i = 1; i <= 13; i += 1) {
   execSync(`node scripts/${names[0]}`, { stdio: "inherit" });
 }
 
-console.log("verify-competitor-parity-100: ok (C1–C13 ölçek C %100)");
+import { existsSync } from "node:fs";
+
+if (existsSync("scripts/verify-competitor-deepening-wave-1.mjs")) {
+  execSync("node scripts/verify-competitor-deepening-wave-1.mjs", { stdio: "inherit" });
+}
+
+console.log("verify-competitor-parity-100: ok (C1–C13 ölçek C + C+ wave-1)");

@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s113_chrome_p19_inert_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P19 S113"));
+        assert!(spec.contains("#integration-panel"));
+        assert!(spec.contains("main.viewport"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P19.md")).expect("doc");
+        assert!(doc.contains("**S113**"));
+    }
+
+    #[test]
     fn s112_chrome_p19_side_panel_inert() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

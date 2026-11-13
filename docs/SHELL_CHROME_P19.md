@@ -4,7 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S112** | `syncChromeSidePanelInert` → `main` + entegrasyon aside (persist v39) | ✓ (bu dal) |
+| **S112** | `syncChromeSidePanelInert` → `main` + entegrasyon aside (persist v39) | ✓ |
+| **S113** | Tur: inert başlangıç / üç panel açık-kapalı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P18_MERGE.md](SHELL_CHROME_P18_MERGE.md).
 
@@ -21,4 +22,18 @@
 ```bash
 cargo test -p lertiva-shell s112_
 node scripts/verify-shell-chrome-p19-s112.mjs
+```
+
+## S113 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Başlangıç inert yok | `shell-keyboard-tour.spec.mjs` |
+| 2 | Site izinleri + ayarlar açık inert | aynı dosya |
+| 3 | persist değişmez (v39) | `s113_chrome_p19_inert_tour` |
+| 4 | `inert_tour_stub` yasak | `verify-shell-chrome-p19-s113.mjs` |
+
+```bash
+cargo test -p lertiva-shell s113_
+node scripts/verify-shell-chrome-p19-s113.mjs
 ```

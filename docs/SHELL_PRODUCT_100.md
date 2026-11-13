@@ -22,7 +22,8 @@
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
 
-Kabuk ürün fazları **S0–S10** tamamlandı; D100 ayrımı: [SHELL_PRODUCT_D100.md](SHELL_PRODUCT_D100.md).
+Kabuk ürün fazları **S0–S10** tamamlandı; D100 ayrımı: [SHELL_PRODUCT_D100.md](SHELL_PRODUCT_D100.md).  
+**`main` merge:** [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md) · `node scripts/verify-shell-product-merge.mjs`
 
 ## S10 kabul kriterleri
 

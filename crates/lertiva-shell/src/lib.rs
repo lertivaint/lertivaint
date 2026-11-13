@@ -1539,6 +1539,18 @@ mod tests {
     }
 
     #[test]
+    fn s11_merge_to_main_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());
+        assert!(root.join("scripts/verify-shell-product-merge.mjs").is_file());
+        let merge = fs::read_to_string(root.join("docs/SHELL_PRODUCT_MERGE.md")).expect("merge doc");
+        assert!(merge.contains("#581"));
+        assert!(merge.contains("cursor/shell-product-s10-7ba5"));
+        let check = fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-product-s10-7ba5"));
+    }
+
+    #[test]
     fn s10_product_d100_doc_and_no_chrome_stubs() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let d100_path = root.join("docs/SHELL_PRODUCT_D100.md");

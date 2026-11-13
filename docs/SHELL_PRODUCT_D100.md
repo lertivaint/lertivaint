@@ -36,7 +36,7 @@ Aşağıdaki adlar `crates/lertiva-shell` içinde **bulunmamalı** (S1–S9 ür�
 
 ## Yığılmış ürün PR sırası (referans)
 
-S1…S10 ürün kodu: **#571 → #572 → #573 → #575 → #576 → #577 → #578 → #579 → #580 → (S10 PR)** — alta doğru merge.
+S1…S10 ürün kodu: **#571 → #572 → #573 → #575 → #576 → #577 → #578 → #579 → #580 → #581** — alta doğru merge; `main` için [SHELL_PRODUCT_MERGE.md](SHELL_PRODUCT_MERGE.md).
 
 ## S10 kapanış
 

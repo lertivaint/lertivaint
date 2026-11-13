@@ -302,32 +302,6 @@
           <span data-i18n="shell-settings-title">Settings</span>
         </div>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
-        <fieldset id="shell-settings-profile-group" class="shell-settings-profile-group">
-          <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-profile">Profile</span>
-            <select id="settings-profile" class="shell-settings-input"></select>
-          </label>
-          <div class="shell-settings-profile-actions">
-            <button type="button" id="shell-profile-switch" class="chrome-action" data-i18n="shell-settings-profile-switch">
-              Switch profile
-            </button>
-            <button type="button" id="shell-profile-create" class="chrome-action" data-i18n="shell-settings-profile-create">
-              New profile
-            </button>
-          </div>
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-startup">On startup</span>
-            <select id="settings-startup-mode" class="shell-settings-input">
-              <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
-                Continue where you left off
-              </option>
-              <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
-                Open the homepage
-              </option>
-            </select>
-          </label>
-        </fieldset>
         <fieldset id="shell-settings-appearance-group" class="shell-settings-appearance-group">
           <legend data-i18n="shell-settings-appearance-heading">Appearance</legend>
           <label class="shell-settings-field">
@@ -464,6 +438,32 @@
             <span data-i18n="shell-settings-download-failed-enter-retries"
               >Enter on a failed download row retries</span
             >
+          </label>
+        </fieldset>
+        <fieldset id="shell-settings-profile-group" class="shell-settings-profile-group">
+          <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-profile">Profile</span>
+            <select id="settings-profile" class="shell-settings-input"></select>
+          </label>
+          <div class="shell-settings-profile-actions">
+            <button type="button" id="shell-profile-switch" class="chrome-action" data-i18n="shell-settings-profile-switch">
+              Switch profile
+            </button>
+            <button type="button" id="shell-profile-create" class="chrome-action" data-i18n="shell-settings-profile-create">
+              New profile
+            </button>
+          </div>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-startup">On startup</span>
+            <select id="settings-startup-mode" class="shell-settings-input">
+              <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
+                Continue where you left off
+              </option>
+              <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
+                Open the homepage
+              </option>
+            </select>
           </label>
         </fieldset>
         <fieldset id="shell-settings-actions-group" class="shell-settings-actions-group">

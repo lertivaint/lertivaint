@@ -2597,6 +2597,27 @@ mod tests {
     }
 
     #[test]
+    fn s78_chrome_p9_settings_section_order() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let order = [
+            "shell-settings-appearance-group",
+            "shell-settings-shortcuts-group",
+            "shell-settings-downloads-group",
+            "shell-settings-profile-group",
+            "shell-settings-actions-group",
+        ];
+        let mut last = 0usize;
+        for id in order {
+            let pos = html.find(id).expect(id);
+            assert!(pos > last, "section order: {id}");
+            last = pos;
+        }
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S78"));
+    }
+
+    #[test]
     fn s77_chrome_p9_settings_scroll_body() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");

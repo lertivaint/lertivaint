@@ -249,6 +249,18 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(
     page.locator("#shell-settings-body #shell-settings-profile-group"),
   ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-appearance-group ~ #shell-settings-shortcuts-group"),
+  ).toBeVisible(); // P9 S78 section order
+  await expect(
+    page.locator("#shell-settings-shortcuts-group ~ #shell-settings-downloads-group"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-downloads-group ~ #shell-settings-profile-group"),
+  ).toBeVisible();
+  await expect(
+    page.locator("#shell-settings-profile-group ~ #shell-settings-actions-group"),
+  ).toBeVisible();
 
   await page.keyboard.press("Control+Shift+t");
   await expect

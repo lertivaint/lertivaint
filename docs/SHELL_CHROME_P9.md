@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S76** | Kaydet eylemleri fieldset (persist v39) | ✓ |
-| **S77** | Kaydırılabilir ayarlar gövdesi (persist v39) | ✓ (bu dal) |
+| **S77** | Kaydırılabilir ayarlar gövdesi (persist v39) | ✓ |
+| **S78** | Fieldset sırası (Görünüm→…→Profil→Kaydet) (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P8_MERGE.md](SHELL_CHROME_P8_MERGE.md).
 
@@ -38,4 +39,18 @@ node scripts/verify-shell-chrome-p9-s76.mjs
 ```bash
 cargo test -p lertiva-shell s77_
 node scripts/verify-shell-chrome-p9-s77.mjs
+```
+
+## S78 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | DOM sırası | görünüm → kısayollar → indirme → profil → kaydet |
+| 2 | Klavye turu | `e2e/shell-keyboard-tour.spec.mjs` (kardeş `~` seçicileri) |
+| 3 | persist değişmez (v39) | `s78_chrome_p9_settings_section_order` |
+| 4 | `settings_section_order_stub` yasak | `verify-shell-chrome-p9-s78.mjs` |
+
+```bash
+cargo test -p lertiva-shell s78_
+node scripts/verify-shell-chrome-p9-s78.mjs
 ```

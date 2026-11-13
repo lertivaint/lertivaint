@@ -2062,13 +2062,15 @@ mod tests {
         assert_eq!(snap.version, PERSIST_VERSION);
         assert!(snap.site_zoom.contains_key("https://zoom-site-a.example"));
         let restored = snap.into_state(IntegrationHub::new());
-        restored
+        let active = restored
             .tabs
             .iter()
             .find(|t| t.id == restored.active_tab_id)
-            .map(|t| assert!((t.zoom_factor - 1.5).abs() < f32::EPSILON));
+            .expect("active tab");
+        assert!((active.zoom_factor - 1.5).abs() < f32::EPSILON);
     }
 
+    #[test]
     fn s21_default_zoom_new_tab_persist_v13() {
         let mut shell = ShellState::new();
         let mut settings = shell.shell_settings();

@@ -62,6 +62,7 @@ on:
       - cursor/shell-chrome-p7-s60-7ba5
       - cursor/shell-chrome-p7-s61-7ba5
       - cursor/shell-chrome-p7-s62-7ba5
+      - cursor/shell-chrome-p7-s63-7ba5
   push:
     branches: [main]
 

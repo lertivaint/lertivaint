@@ -10,7 +10,8 @@
 | **S59** | Tur: Alt+Home ana sayfa + kapı (persist v39) | ✓ |
 | **S60** | Tur: Ctrl+H geçmiş + kapı (persist v39) | ✓ |
 | **S61** | Tur: Ctrl+J indirme rafı + kapı (persist v39) | ✓ |
-| **S62** | Tur: Ctrl+Shift+J sayfa indir + kapı (persist v39) | ✓ (bu dal) |
+| **S62** | Tur: Ctrl+Shift+J sayfa indir + kapı (persist v39) | ✓ |
+| **S63** | Tur: Ctrl+, ayarlar + kapı (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P6_MERGE.md](SHELL_CHROME_P6_MERGE.md).
 
@@ -116,4 +117,18 @@ node scripts/verify-shell-chrome-p7-s61.mjs
 ```bash
 cargo test -p lertiva-shell s62_
 node scripts/verify-shell-chrome-p7-s62.mjs
+```
+
+## S63 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur Ctrl+, panel | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Kapalı ayar → panel açılmaz | `P7 S63 shortcut setting gates` |
+| 3 | persist değişmez (v39) | `s63_chrome_p7_keyboard_tour_shell_settings` |
+| 4 | `keyboard_tour_p7_s63_stub` yasak | `verify-shell-chrome-p7-s63.mjs` |
+
+```bash
+cargo test -p lertiva-shell s63_
+node scripts/verify-shell-chrome-p7-s63.mjs
 ```

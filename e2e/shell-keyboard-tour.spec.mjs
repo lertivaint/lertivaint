@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 + P6 S52–S54 + P7 S56–S62 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52–S54 + P7 S56–S63 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -224,7 +224,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toContain("close_tab");
 
   await page.keyboard.press("Control+,");
-  await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/);
+  await expect(page.locator("#shell-settings-panel")).not.toHaveClass(/hidden/); // P7 S63 settings tour
 
   await page.keyboard.press("Control+Shift+t");
   await expect
@@ -494,5 +494,29 @@ test.describe("P7 S62 shortcut setting gates", () => {
         ),
       )
       .toBe(0);
+  });
+});
+
+test.describe("P7 S63 shortcut setting gates", () => {
+  test.beforeEach(async ({ page }) => {
+    const shellDisabledSettings = structuredClone(MOCK_SHELL);
+    shellDisabledSettings.settings.shell_settings_keyboard_shortcut = false;
+    await page.addInitScript((shell) => {
+      window.__keyboardTourInvokeLog = [];
+      window.__TAURI__ = {
+        core: {
+          invoke: async (cmd) => {
+            window.__keyboardTourInvokeLog.push(cmd);
+            return shell;
+          },
+        },
+      };
+    }, shellDisabledSettings);
+  });
+
+  test("P7 S63 shell_settings_keyboard_shortcut is off", async ({ page }) => {
+    await page.goto("/");
+    await page.keyboard.press("Control+,");
+    await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/);
   });
 });

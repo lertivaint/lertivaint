@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s127_chrome_p24_inert_find_bar() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#find-bar"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P24 S127"));
+        assert!(root.join("docs/SHELL_CHROME_P24.md").is_file());
+    }
+
+    #[test]
     fn s126_chrome_p23_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P23_MERGE.md").is_file());

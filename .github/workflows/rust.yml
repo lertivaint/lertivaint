@@ -143,6 +143,7 @@ on:
       - cursor/shell-chrome-p23-s125-7ba5
       - cursor/shell-chrome-p23-merge-7ba5
       - cursor/shell-chrome-p23-s126-7ba5
+      - cursor/shell-chrome-p24-s127-7ba5
   push:
     branches: [main]
 

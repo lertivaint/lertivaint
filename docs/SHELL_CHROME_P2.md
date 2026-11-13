@@ -9,7 +9,8 @@
 | **S23** | Ana sayfa düğmesi (persist v15) | ✓ |
 | **S24** | Site zoom hafızasını kapatınca temizle (persist v16) | ✓ |
 | **S25** | İndirmede kayıt yerini sor (persist v17) | ✓ |
-| **S26** | Alt+Home ana sayfa kısayolu (persist v18) | ✓ (bu dal) |
+| **S26** | Alt+Home ana sayfa kısayolu (persist v18) | ✓ |
+| **S27** | P2 merge kapısı (S21–S26) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md).
 
@@ -101,4 +102,19 @@ node scripts/verify-shell-chrome-p2-s25.mjs
 ```bash
 cargo test -p lertiva-shell s26_
 node scripts/verify-shell-chrome-p2-s26.mjs
+```
+
+## S27 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P2_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p2-merge.mjs` |
+| 3 | Rust kapı testi | `s27_chrome_p2_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p2_merge_stub` yasak | `verify-shell-chrome-p2-s27.mjs` |
+
+```bash
+cargo test -p lertiva-shell s27_
+node scripts/verify-shell-chrome-p2-s27.mjs
 ```

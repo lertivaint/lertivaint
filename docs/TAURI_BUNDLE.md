@@ -1,6 +1,6 @@
 # Tauri bundle (release)
 
-`bundle.active: true` — geliştirme CI’si yine `cargo build -p explorer-desktop` kullanır; tag release’te Linux **AppImage** üretilir.
+`bundle.active: true` — geliştirme CI’si yine `cargo build -p explorer-desktop` kullanır; tag release’te Linux **AppImage** üretilir (UD7.5 ürün derinleştirme).
 
 ## Yerel
 

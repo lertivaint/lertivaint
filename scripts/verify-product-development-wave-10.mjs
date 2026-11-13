@@ -74,4 +74,16 @@ if (!mainJs.includes("sync-local-first-line") || !mainJs.includes("ui_visible"))
 }
 execSync("cargo test -p lertiva-sync ud74_ -q", { stdio: "inherit" });
 
-console.log("verify-product-development-wave-10: ok (UD7.1–UD7.4)");
+const tauriConf = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "utf8");
+if (!tauriConf.includes('"active": true') || !tauriConf.includes("appimage")) {
+  console.error("verify-product-development-wave-10: UD7.5 bundle config");
+  process.exit(1);
+}
+const releaseYml = readFileSync(".github/workflows/release.yml", "utf8");
+if (!releaseYml.includes("TAURI_BUNDLES: appimage")) {
+  console.error("verify-product-development-wave-10: UD7.5 linux release bundle");
+  process.exit(1);
+}
+execSync("node scripts/verify-tauri-bundle-config.mjs", { stdio: "inherit" });
+
+console.log("verify-product-development-wave-10: ok (UD7 tamam)");

@@ -296,7 +296,9 @@ fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
 }
 
 #[tauri::command]
-fn shell_depth_host_status(state: State<AppState>) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
+fn shell_depth_host_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::ShellDepthHostStatus, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.shell_depth_host_status())
 }

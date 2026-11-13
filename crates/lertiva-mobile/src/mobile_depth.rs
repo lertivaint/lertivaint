@@ -1,8 +1,8 @@
 //! C12 ölçek D %100 — mobil tarayıcı derinlik kapısı (secret yok).
 
 use crate::{
-    deep_link_stub, mobile_depth_host_status_inner, push_notification_stub,
-    safe_area_insets_stub, share_sheet_stub, touch_gesture_stub, D100_MOBILE_SURFACES,
+    deep_link_stub, mobile_depth_host_status_inner, push_notification_stub, safe_area_insets_stub,
+    share_sheet_stub, touch_gesture_stub, D100_MOBILE_SURFACES,
 };
 
 /// Chrome/Firefox mobil derinlik (MVP stub).

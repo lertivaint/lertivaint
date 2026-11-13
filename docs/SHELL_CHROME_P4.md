@@ -1,0 +1,24 @@
+# Kabuk Chrome P4 (P3 merge sonrası)
+
+**Öncelik:** indirme rafı tamamlama + kısayol paritesi.
+
+| Faz | Konu | Durum |
+|-----|------|--------|
+| **S37** | Bekleyen indirmeleri raftan temizle (persist v27) | ✓ (bu dal) |
+
+**Önkoşul:** [SHELL_CHROME_P3_MERGE.md](SHELL_CHROME_P3_MERGE.md).
+
+## S37 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `clear_pending_downloads` | `lib.rs` |
+| 2 | Tauri `shell_clear_pending_downloads` | `explorer-desktop` |
+| 3 | persist v27 | `s37_clear_pending_downloads_persist_v27` |
+| 4 | “Bekleyenleri temizle” düğmesi | `index.html`, `shell-chrome.js` |
+| 5 | `clear_pending_downloads_stub` yasak | `verify-shell-chrome-p4-s37.mjs` |
+
+```bash
+cargo test -p lertiva-shell s37_
+node scripts/verify-shell-chrome-p4-s37.mjs
+```

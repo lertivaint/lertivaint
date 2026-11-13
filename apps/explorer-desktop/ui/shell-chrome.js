@@ -211,8 +211,14 @@ export function renderDownloadShelf(downloads) {
   const items = downloads?.items ?? [];
   const completedCount = items.filter((d) => d.state === "complete").length;
   const failedCount = items.filter((d) => d.state === "failed").length;
+  const pendingCount = items.filter(
+    (d) => d.state === "queued" || d.state === "in_progress",
+  ).length;
   if (toolbar) {
-    toolbar.classList.toggle("hidden", completedCount === 0 && failedCount === 0);
+    toolbar.classList.toggle(
+      "hidden",
+      completedCount === 0 && failedCount === 0 && pendingCount === 0,
+    );
   }
   document
     .getElementById("download-clear-completed")
@@ -220,6 +226,9 @@ export function renderDownloadShelf(downloads) {
   document
     .getElementById("download-clear-failed")
     ?.classList.toggle("hidden", failedCount === 0);
+  document
+    .getElementById("download-clear-pending")
+    ?.classList.toggle("hidden", pendingCount === 0);
   if (badge) {
     const active = items.filter(
       (d) => d.state === "queued" || d.state === "in_progress",

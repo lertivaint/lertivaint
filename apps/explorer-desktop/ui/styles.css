@@ -242,7 +242,8 @@ body {
 }
 
 .download-clear-completed,
-.download-clear-failed {
+.download-clear-failed,
+.download-clear-pending {
   font-size: 0.75rem;
 }
 

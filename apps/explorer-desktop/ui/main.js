@@ -2775,6 +2775,16 @@ document.getElementById("download-clear-failed")?.addEventListener("click", asyn
   }
 });
 
+document.getElementById("download-clear-pending")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_clear_pending_downloads");
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 window.__lertivaShellOpenDownload = async (id) => {
   try {
     await invoke("shell_open_download", { id });

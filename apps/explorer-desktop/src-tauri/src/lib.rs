@@ -882,6 +882,15 @@ fn shell_clear_failed_downloads(state: State<AppState>) -> Result<ShellChromeVie
     Ok(shell_chrome(&shell))
 }
 
+/// S37 — bekleyen / devam eden indirmeleri raftan temizle.
+#[tauri::command]
+fn shell_clear_pending_downloads(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.clear_pending_downloads();
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
 /// S29 — tamamlanmış indirmeyi varsayılan uygulamayla aç.
 #[tauri::command]
 fn shell_open_download(state: State<AppState>, id: u32) -> Result<(), String> {
@@ -4443,6 +4452,7 @@ pub fn run() {
             shell_remove_download,
             shell_clear_completed_downloads,
             shell_clear_failed_downloads,
+            shell_clear_pending_downloads,
             shell_open_download,
             shell_show_download_in_folder,
             shell_copyable_download_path,

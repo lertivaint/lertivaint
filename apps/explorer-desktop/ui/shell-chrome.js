@@ -213,8 +213,23 @@ export function renderDownloadShelf(downloads) {
     row.className = `download-row download-${item.state}`;
     const label = document.createElement("span");
     label.className = "download-filename";
+  if (item.state === "complete") {
+      label.classList.add("download-filename-openable");
+      label.tabIndex = 0;
+      label.setAttribute("role", "button");
+    }
     label.textContent = `${downloadStateLabel(item.state)} ${item.filename}`;
     label.title = item.path || item.url;
+    if (item.state === "complete") {
+      const open = () => window.__lertivaShellOpenDownload?.(item.id);
+      label.addEventListener("click", open);
+      label.addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          open();
+        }
+      });
+    }
     const dismiss = document.createElement("button");
     dismiss.type = "button";
     dismiss.className = "download-dismiss";

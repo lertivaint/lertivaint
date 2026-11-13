@@ -129,6 +129,40 @@ fn shell_profiles_for_view(
     view
 }
 
+fn open_path_in_os_shell(path: &std::path::Path) -> Result<(), String> {
+    if !path.exists() {
+        return Err(format!("path does not exist: {}", path.display()));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| format!("xdg-open: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(path)
+            .spawn()
+            .map_err(|e| format!("open: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", &path.display().to_string()])
+            .spawn()
+            .map_err(|e| format!("start: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        Err("open download: unsupported platform".into())
+    }
+}
+
 fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
@@ -789,6 +823,17 @@ fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeV
     shell.remove_download(id).map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
+}
+
+/// S29 — tamamlanmış indirmeyi varsayılan uygulamayla aç.
+#[tauri::command]
+fn shell_open_download(state: State<AppState>, id: u32) -> Result<(), String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let path = shell
+        .openable_download_path(id)
+        .map_err(|e| e.to_string())?;
+    drop(shell);
+    open_path_in_os_shell(&path)
 }
 
 /// S7 — omnibox typedown (history + bookmarks).
@@ -4318,6 +4363,7 @@ pub fn run() {
             shell_rename_tab_group,
             shell_download_active_tab,
             shell_remove_download,
+            shell_open_download,
             shell_omnibox_suggestions,
             shell_toggle_pin_tab,
             shell_reorder_tab,

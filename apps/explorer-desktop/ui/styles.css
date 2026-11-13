@@ -245,6 +245,11 @@ body {
   white-space: nowrap;
 }
 
+.download-filename-openable {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .download-dismiss {
   border: none;
   background: transparent;

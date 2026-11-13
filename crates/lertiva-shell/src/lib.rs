@@ -1011,6 +1011,23 @@ impl ShellState {
         Ok(())
     }
 
+    /// S29 — tamamlanmış indirmenin dosya yolu (harici açıcı için).
+    pub fn openable_download_path(&self, id: u32) -> Result<std::path::PathBuf, ShellError> {
+        let item = self
+            .downloads
+            .iter()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if item.state != DownloadState::Complete {
+            return Err(ShellError::DownloadNotOpenable);
+        }
+        let path = item.path.as_ref().ok_or(ShellError::DownloadNotOpenable)?;
+        if path.contains('\0') {
+            return Err(ShellError::DownloadNotOpenable);
+        }
+        Ok(std::path::PathBuf::from(path))
+    }
+
     pub fn remove_download(&mut self, id: u32) -> Result<(), ShellError> {
         let pos = self
             .downloads
@@ -1257,7 +1274,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 19;
+const PERSIST_VERSION: u32 = 20;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1385,6 +1402,7 @@ impl ShellPersistFile {
             && self.version != 16
             && self.version != 17
             && self.version != 18
+            && self.version != 19
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1619,6 +1637,8 @@ pub enum ShellError {
     InvalidTabGroupLabel,
     #[error("download not found")]
     DownloadNotFound,
+    #[error("download is not openable")]
+    DownloadNotOpenable,
     #[error("cannot reorder across pin boundary")]
     InvalidTabReorder,
     #[error("no recently closed tabs")]
@@ -2235,6 +2255,28 @@ mod tests {
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);
         assert!(!snap.shell_settings.downloads_shelf_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s29_openable_download_path_persist_v20() {
+        let mut shell = ShellState::new();
+        let item = shell
+            .queue_download("https://dl.example/x.bin", "x.bin", shell.active_tab_id)
+            .clone();
+        assert!(matches!(
+            shell.openable_download_path(item.id),
+            Err(ShellError::DownloadNotOpenable)
+        ));
+        shell
+            .mark_download_complete(item.id, "/tmp/s29-x.bin".into(), 4)
+            .unwrap();
+        assert_eq!(
+            shell.openable_download_path(item.id).unwrap(),
+            std::path::PathBuf::from("/tmp/s29-x.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
     }
 
     #[test]

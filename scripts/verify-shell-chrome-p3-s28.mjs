@@ -12,8 +12,10 @@ if (!doc.includes("**S28**") || !doc.includes("persist v19")) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 19")) {
-  console.error("verify-shell-chrome-p3-s28: expected persist v19");
+const versionMatch = lib.match(/PERSIST_VERSION:\s*u32\s*=\s*(\d+)/);
+const persistVersion = versionMatch ? Number(versionMatch[1]) : 0;
+if (persistVersion < 19) {
+  console.error("verify-shell-chrome-p3-s28: expected persist >= v19");
   process.exit(1);
 }
 if (lib.includes("downloads_shelf_stub")) {

@@ -26,6 +26,14 @@ impl PaintEngine for MockEngine {
         self.label
     }
 
+    fn paint_tick(&self, url: &Url) -> NavigateOutcome {
+        let mut out = self.navigate(url);
+        if !out.paint_backend.starts_with("cef-embed-error:") {
+            out.paint_backend = format!("{}:paint-tick", out.paint_backend);
+        }
+        out
+    }
+
     fn navigate(&self, url: &Url) -> NavigateOutcome {
         super::message_loop_tick(self.label);
         let frame_width = 800;

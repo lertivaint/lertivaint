@@ -56,6 +56,12 @@ void lertiva_cef_osr_shutdown(void);
 /// Last document title from CEF `OnTitleChange` after the most recent successful navigate (UTF-8).
 const char* lertiva_cef_osr_last_document_title(void);
 
+/// Re-deliver the last cached `OnPaint` buffer (no `load_url`). B3 live paint tick.
+lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
+    lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
+    void* user);
+
 #ifdef __cplusplus
 }
 #endif

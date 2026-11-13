@@ -6,6 +6,7 @@
 #include <cstring>
 #include <string>
 #include <thread>
+#include <vector>
 
 #if defined(__linux__)
 #include <fcntl.h>
@@ -54,6 +55,9 @@ void* g_paint_user = nullptr;
 std::atomic<bool> g_got_paint{false};
 cef_browser_t* g_browser = nullptr;
 char g_last_document_title[512]{};
+std::vector<uint8_t> g_last_bgra;
+int g_last_frame_w = 0;
+int g_last_frame_h = 0;
 
 void clear_last_document_title() { g_last_document_title[0] = '\0'; }
 
@@ -86,6 +90,13 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
     (void)dirtyRects;
     if (type != PET_VIEW || buffer == nullptr || width <= 0 || height <= 0) {
         return;
+    }
+    const size_t nbytes = static_cast<size_t>(width) * static_cast<size_t>(height) * 4u;
+    if (nbytes > 0) {
+        g_last_bgra.resize(nbytes);
+        std::memcpy(g_last_bgra.data(), buffer, nbytes);
+        g_last_frame_w = width;
+        g_last_frame_h = height;
     }
     if (g_paint_cb) {
         g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
@@ -357,4 +368,22 @@ extern "C" void lertiva_cef_osr_shutdown(void) {
 
 extern "C" const char* lertiva_cef_osr_last_document_title(void) {
     return g_last_document_title;
+}
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
+    lertiva_on_paint_t on_paint,
+    lertiva_on_accelerated_paint_t on_accelerated,
+    void* user) {
+    (void)on_accelerated;
+    if (!g_initialized.load()) {
+        return fail("call lertiva_cef_osr_init first");
+    }
+    if (on_paint == nullptr) {
+        return fail("missing on_paint");
+    }
+    if (g_last_bgra.empty() || g_last_frame_w <= 0 || g_last_frame_h <= 0) {
+        return fail("no cached OnPaint frame");
+    }
+    on_paint(user, g_last_bgra.data(), g_last_frame_w, g_last_frame_h);
+    return ok_status();
 }

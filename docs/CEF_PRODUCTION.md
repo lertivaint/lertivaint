@@ -29,6 +29,10 @@ export LERTIVAINT_OSR_DMABUF=1
 
 Üretim modu ayrıca child’ta `LERTIVAINT_OSR_SHM=1` varsayılan (üstünde override edilebilir).
 
+## Canlı paint tick (B3)
+
+IPC `PaintTick` → `paint_tick_with_global` (navigate yok). `cef-embed` backend’de shim `lertiva_cef_osr_repaint_cached` son kareyi yeniden verir; sembol yoksa navigate fallback. Shim’i yeniden derleyin: `node scripts/build-cef-osr-shim.mjs`.
+
 ## Production renderer profile matrix
 
 `LERTIVAINT_PRODUCTION_RENDERER_PROFILE` — child env preset (yalnız `LERTIVAINT_PRODUCTION_RENDERER=1` iken):

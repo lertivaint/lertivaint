@@ -30,7 +30,11 @@ execSync(`cmake --build "${buildDir}" -j`, { stdio: "inherit" });
 
 const libBase = "liblertiva_cef_osr";
 const libName =
-  process.platform === "darwin" ? `${libBase}.dylib` : `${libBase}.so`;
+  process.platform === "darwin"
+    ? `${libBase}.dylib`
+    : process.platform === "win32"
+      ? `${libBase}.dll`
+      : `${libBase}.so`;
 const libPath = path.join(buildDir, libName);
 const helper = path.join(buildDir, "cef_subprocess_helper");
 console.log(`[cef-osr-shim] built ${libPath}`);

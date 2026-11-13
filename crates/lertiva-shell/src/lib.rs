@@ -23,7 +23,7 @@ pub use bookmarks::{
     BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
 };
 pub use browsing_history::BrowsingHistoryStatus;
-pub use shell_settings::{SearchEngine, ShellSettings};
+pub use shell_settings::{SearchEngine, ShellSettings, ShellStartupMode};
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
     SitePermissionsStore,
@@ -347,6 +347,37 @@ impl ShellState {
 
     pub fn resolve_download_directory(&self) -> Result<std::path::PathBuf, ShellError> {
         self.settings.resolve_download_directory()
+    }
+
+    /// S18 — açılışta sekme şeridini ayara göre daralt (yer imleri/ayarlar korunur).
+    pub fn apply_startup_policy(&mut self) {
+        if matches!(
+            self.settings.startup_mode,
+            ShellStartupMode::RestoreLastSession
+        ) {
+            return;
+        }
+        let Ok(url) = shell_settings::resolve_omnibox_input(&self.settings, "") else {
+            return;
+        };
+        let title = url.host.clone();
+        let nav_history = TabNavHistory::reset_with(url.clone());
+        let tab = Tab {
+            id: 1,
+            kind: TabKind::Web(url),
+            title,
+            render_meta: None,
+            nav_history,
+            zoom_factor: 1.0,
+            find_in_page: TabFindInPage::default(),
+            group_id: None,
+            pinned: false,
+        };
+        self.tabs = vec![tab];
+        self.active_tab_id = 1;
+        self.next_id = self.next_id.max(2);
+        self.closed_tabs.clear();
+        self.tab_groups.clear();
     }
 
     pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
@@ -1026,19 +1057,23 @@ impl ShellState {
     }
 
     pub fn load_persisted_or_default(hub: IntegrationHub) -> Self {
-        if !persist_enabled() {
-            return Self::with_integrations(hub);
-        }
-        let Ok(path) = persist_path() else {
-            return Self::with_integrations(hub);
+        let mut state = if !persist_enabled() {
+            Self::with_integrations(hub)
+        } else if let Ok(path) = persist_path() {
+            if let Ok(text) = fs::read_to_string(path) {
+                if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
+                    p.into_state(hub)
+                } else {
+                    Self::with_integrations(hub)
+                }
+            } else {
+                Self::with_integrations(hub)
+            }
+        } else {
+            Self::with_integrations(hub)
         };
-        let Ok(text) = fs::read_to_string(path) else {
-            return Self::with_integrations(hub);
-        };
-        match serde_json::from_str::<ShellPersistFile>(&text) {
-            Ok(p) => p.into_state(hub),
-            Err(_) => Self::with_integrations(hub),
-        }
+        state.apply_startup_policy();
+        state
     }
 
     fn navigate_lertiva(&mut self, raw: &str) -> Result<(), ShellError> {
@@ -1110,7 +1145,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 11;
+const PERSIST_VERSION: u32 = 12;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1227,6 +1262,7 @@ impl ShellPersistFile {
             && self.version != 8
             && self.version != 9
             && self.version != 10
+            && self.version != 11
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1780,6 +1816,49 @@ mod tests {
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.closed_tabs_status().count, 0);
         assert_eq!(restored.tabs.len(), 2);
+    }
+
+    #[test]
+    fn s18_startup_homepage_clears_tabs_on_load() {
+        let hub = IntegrationHub::new();
+        let mut shell = ShellState::with_integrations(hub);
+        shell
+            .new_tab("https://session-a.example/")
+            .expect("tab a");
+        shell
+            .new_tab("https://session-b.example/")
+            .expect("tab b");
+        assert_eq!(shell.tabs.len(), 3);
+        let mut settings = shell.shell_settings();
+        settings.homepage_url = "https://startup-home.example/".into();
+        settings.startup_mode = ShellStartupMode::OpenHomepage;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        let mut loaded = snap.into_state(IntegrationHub::new());
+        loaded.apply_startup_policy();
+        assert_eq!(loaded.tabs.len(), 1);
+        assert!(
+            loaded
+                .active_tab()
+                .is_some_and(|t| t.display_location().contains("startup-home.example"))
+        );
+    }
+
+    #[test]
+    fn s18_startup_restore_keeps_tabs() {
+        let mut shell = ShellState::new();
+        shell.new_tab("https://keep.example/").unwrap();
+        assert_eq!(shell.tabs.len(), 2);
+        let mut settings = shell.shell_settings();
+        settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        let mut loaded = snap.into_state(IntegrationHub::new());
+        loaded.apply_startup_policy();
+        assert_eq!(loaded.tabs.len(), 2);
     }
 
     #[test]

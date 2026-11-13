@@ -12,8 +12,9 @@ if (!doc.includes("**S17**") || !doc.includes("persist v11")) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 11")) {
-  console.error("verify-shell-chrome-p1-s17: expected persist v11");
+const persistMatch = lib.match(/PERSIST_VERSION: u32 = (\d+)/);
+if (!persistMatch || Number(persistMatch[1]) < 11) {
+  console.error("verify-shell-chrome-p1-s17: expected persist >= v11");
   process.exit(1);
 }
 if (!lib.includes("resolve_download_directory")) {

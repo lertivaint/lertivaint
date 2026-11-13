@@ -5,6 +5,14 @@ use lertiva_net::Url;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ShellStartupMode {
+    #[default]
+    RestoreLastSession,
+    OpenHomepage,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum SearchEngine {
@@ -21,6 +29,7 @@ pub struct ShellSettings {
     pub bookmark_bar_visible: bool,
     /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
     pub download_directory: String,
+    pub startup_mode: ShellStartupMode,
 }
 
 impl Default for ShellSettings {
@@ -30,6 +39,7 @@ impl Default for ShellSettings {
             search_engine: SearchEngine::DefaultHost,
             bookmark_bar_visible: true,
             download_directory: String::new(),
+            startup_mode: ShellStartupMode::default(),
         }
     }
 }
@@ -125,6 +135,12 @@ mod tests {
         };
         let u = resolve_omnibox_input(&settings, "").unwrap();
         assert!(u.to_string().contains("home.test"));
+    }
+
+    #[test]
+    fn s18_startup_mode_default_restore() {
+        let settings = ShellSettings::default();
+        assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
     }
 
     #[test]

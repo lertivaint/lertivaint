@@ -13,7 +13,7 @@
 | S10 kilit | `node scripts/verify-shell-product-s10.mjs` |
 | Klavye turu | `node scripts/run-shell-keyboard-tour.mjs` |
 
-Kalıcı durum: **`shell-state.json` sürüm 11** (`PERSIST_VERSION`; S17 indirme dizini; S16 kabuk ayarları).
+Kalıcı durum: **`shell-state.json` sürüm 12** (`PERSIST_VERSION`; S18 startup; S17 indirme dizini).
 
 ## Yasak tanımlayıcılar (ürün hattında)
 

@@ -57,6 +57,7 @@ shell-settings-refresh-shortcut = Ctrl+R reloads the page
 shell-settings-close-tab-shortcut = Ctrl+W closes the active tab
 shell-settings-history-navigation-shortcut = Ctrl+Left/Right go back and forward
 shell-settings-zoom-shortcut = Ctrl+Plus/Minus/0 controls zoom
+shell-settings-tab-shift-chord-shortcut = Ctrl+Shift+T reopens tab, P pins, G ungroups
 shell-settings-history-keyboard-shortcut = Ctrl+H opens browsing history
 shell-settings-site-permissions-keyboard-shortcut = Ctrl+Shift+E opens site permissions
 shell-settings-shell-settings-keyboard-shortcut = Ctrl+, opens browser settings

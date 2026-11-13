@@ -241,6 +241,10 @@ export function chromeZoomKeyboardShortcutEnabled() {
   return chromeShellSettings.zoom_keyboard_shortcut !== false;
 }
 
+export function chromeTabShiftChordKeyboardShortcutEnabled() {
+  return chromeShellSettings.tab_shift_chord_keyboard_shortcut !== false;
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;
@@ -765,6 +769,9 @@ export async function refreshSettingsPanel() {
     "settings-history-navigation-shortcut",
   );
   const zoomShortcut = document.getElementById("settings-zoom-shortcut");
+  const tabShiftChordShortcut = document.getElementById(
+    "settings-tab-shift-chord-shortcut",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -818,6 +825,10 @@ export async function refreshSettingsPanel() {
   }
   if (zoomShortcut) {
     zoomShortcut.checked = settings.zoom_keyboard_shortcut !== false;
+  }
+  if (tabShiftChordShortcut) {
+    tabShiftChordShortcut.checked =
+      settings.tab_shift_chord_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

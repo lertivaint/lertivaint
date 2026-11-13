@@ -10,7 +10,8 @@
 | **S46** | Ctrl+R yenile kısayolu ayarı (persist v35) | ✓ |
 | **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ |
 | **S48** | Ctrl+←/→ geçmiş gezinme kısayolu (persist v37) | ✓ |
-| **S49** | Ctrl++/−/0 yakınlaştırma kısayolu (persist v38) | ✓ (bu dal) |
+| **S49** | Ctrl++/−/0 yakınlaştırma kısayolu (persist v38) | ✓ |
+| **S50** | Ctrl+Shift+T/P/G sekme kısayolları (persist v39) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -117,4 +118,19 @@ node scripts/verify-shell-chrome-p5-s48.mjs
 ```bash
 cargo test -p lertiva-shell s49_
 node scripts/verify-shell-chrome-p5-s49.mjs
+```
+
+## S50 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `tab_shift_chord_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+Shift+T/P/G + ayar kapalıyken yok say | `main.js` |
+| 3 | persist v39 | `s50_tab_shift_chord_keyboard_shortcut_persist_v39` |
+| 4 | Ayarlar paneli | `settings-tab-shift-chord-shortcut` |
+| 5 | `tab_shift_chord_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p5-s50.mjs` |
+
+```bash
+cargo test -p lertiva-shell s50_
+node scripts/verify-shell-chrome-p5-s50.mjs
 ```

@@ -57,6 +57,7 @@ shell-settings-refresh-shortcut = Ctrl+R sayfayı yeniler
 shell-settings-close-tab-shortcut = Ctrl+W aktif sekmeyi kapatır
 shell-settings-history-navigation-shortcut = Ctrl+Sol/Sağ geri ve ileri gider
 shell-settings-zoom-shortcut = Ctrl+Artı/Eksi/0 yakınlaştırmayı kontrol eder
+shell-settings-tab-shift-chord-shortcut = Ctrl+Shift+T sekme açar, P sabitler, G gruptan çıkarır
 shell-settings-history-keyboard-shortcut = Ctrl+H tarama geçmişini açar
 shell-settings-site-permissions-keyboard-shortcut = Ctrl+Shift+E site izinlerini açar
 shell-settings-shell-settings-keyboard-shortcut = Ctrl+, tarayıcı ayarlarını açar

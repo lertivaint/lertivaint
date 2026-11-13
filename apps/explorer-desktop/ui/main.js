@@ -17,6 +17,7 @@ import {
   chromeSitePermissionsKeyboardShortcutEnabled,
   chromeShellSettingsKeyboardShortcutEnabled,
   chromeActiveDownloadKeyboardShortcutEnabled,
+  chromeTabShiftChordKeyboardShortcutEnabled,
   openSitePermissionsPanel,
   openShellSettingsPanel,
 } from "./shell-chrome.js";
@@ -2688,6 +2689,9 @@ window.__lertivaShellSaveSettings = async () => {
             ?.checked !== false,
         zoom_keyboard_shortcut:
           document.getElementById("settings-zoom-shortcut")?.checked !== false,
+        tab_shift_chord_keyboard_shortcut:
+          document.getElementById("settings-tab-shift-chord-shortcut")
+            ?.checked !== false,
       },
     });
     renderShellChrome(shell);
@@ -2912,6 +2916,7 @@ document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
   if (mod && shift && ev.key.toLowerCase() === "t") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     invoke("shell_reopen_closed_tab")
       .then((view) => {
@@ -2922,6 +2927,7 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "p") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     invoke("shell_toggle_pin_tab", { tabId: null })
       .then((shell) => {
@@ -2965,6 +2971,7 @@ document.addEventListener("keydown", (ev) => {
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "g") {
+    if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     invoke("shell_ungroup_active_tab")
       .then((shell) => {

@@ -80,6 +80,13 @@ pub struct ShellSettings {
     /// Ctrl++/Ctrl+-/Ctrl+0 ile yakınlaştırma (S49).
     #[serde(default = "default_zoom_keyboard_shortcut")]
     pub zoom_keyboard_shortcut: bool,
+    /// Ctrl+Shift+T/P/G sekme gelişmiş kısayolları (S50).
+    #[serde(default = "default_tab_shift_chord_keyboard_shortcut")]
+    pub tab_shift_chord_keyboard_shortcut: bool,
+}
+
+fn default_tab_shift_chord_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_zoom_keyboard_shortcut() -> bool {
@@ -167,6 +174,7 @@ impl Default for ShellSettings {
             close_tab_keyboard_shortcut: true,
             history_navigation_keyboard_shortcut: true,
             zoom_keyboard_shortcut: true,
+            tab_shift_chord_keyboard_shortcut: true,
         }
     }
 }

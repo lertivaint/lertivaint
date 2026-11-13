@@ -2683,6 +2683,9 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-refresh-shortcut")?.checked !== false,
         close_tab_keyboard_shortcut:
           document.getElementById("settings-close-tab-shortcut")?.checked !== false,
+        history_navigation_keyboard_shortcut:
+          document.getElementById("settings-history-navigation-shortcut")
+            ?.checked !== false,
       },
     });
     renderShellChrome(shell);

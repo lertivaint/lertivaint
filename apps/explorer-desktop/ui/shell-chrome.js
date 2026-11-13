@@ -98,9 +98,11 @@ export function initShellChrome({
     if (ev.defaultPrevented) return;
     const mod = ev.ctrlKey || ev.metaKey;
     if (mod && ev.key === "ArrowLeft") {
+      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
       ev.preventDefault();
       onBack?.();
     } else if (mod && ev.key === "ArrowRight") {
+      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
       ev.preventDefault();
       onForward?.();
     } else if (mod && ev.key.toLowerCase() === "l") {
@@ -226,6 +228,10 @@ export function chromeRefreshKeyboardShortcutEnabled() {
 
 export function chromeCloseTabKeyboardShortcutEnabled() {
   return chromeShellSettings.close_tab_keyboard_shortcut !== false;
+}
+
+export function chromeHistoryNavigationKeyboardShortcutEnabled() {
+  return chromeShellSettings.history_navigation_keyboard_shortcut !== false;
 }
 
 export function focusDownloadShelf() {
@@ -748,6 +754,9 @@ export async function refreshSettingsPanel() {
   const omniboxShortcut = document.getElementById("settings-omnibox-shortcut");
   const refreshShortcut = document.getElementById("settings-refresh-shortcut");
   const closeTabShortcut = document.getElementById("settings-close-tab-shortcut");
+  const historyNavShortcut = document.getElementById(
+    "settings-history-navigation-shortcut",
+  );
   if (!homepage || !engine || !window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
   const snap = await invoke("shell_snapshot");
@@ -794,6 +803,10 @@ export async function refreshSettingsPanel() {
   }
   if (closeTabShortcut) {
     closeTabShortcut.checked = settings.close_tab_keyboard_shortcut !== false;
+  }
+  if (historyNavShortcut) {
+    historyNavShortcut.checked =
+      settings.history_navigation_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
   if (defaultZoom) {

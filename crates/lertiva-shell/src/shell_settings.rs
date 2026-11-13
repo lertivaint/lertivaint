@@ -74,6 +74,13 @@ pub struct ShellSettings {
     /// Ctrl+W ile aktif sekmeyi kapat (S47).
     #[serde(default = "default_close_tab_keyboard_shortcut")]
     pub close_tab_keyboard_shortcut: bool,
+    /// Ctrl+← / Ctrl+→ ile geri/ileri (S48).
+    #[serde(default = "default_history_navigation_keyboard_shortcut")]
+    pub history_navigation_keyboard_shortcut: bool,
+}
+
+fn default_history_navigation_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_close_tab_keyboard_shortcut() -> bool {
@@ -151,6 +158,7 @@ impl Default for ShellSettings {
             omnibox_keyboard_shortcut: true,
             refresh_keyboard_shortcut: true,
             close_tab_keyboard_shortcut: true,
+            history_navigation_keyboard_shortcut: true,
         }
     }
 }

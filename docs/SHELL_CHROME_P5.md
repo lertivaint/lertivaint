@@ -8,7 +8,8 @@
 | **S44** | Ctrl+F sayfada bul kısayolu ayarı (persist v33) | ✓ |
 | **S45** | Ctrl+L omnibox kısayolu ayarı (persist v34) | ✓ |
 | **S46** | Ctrl+R yenile kısayolu ayarı (persist v35) | ✓ |
-| **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ (bu dal) |
+| **S47** | Ctrl+W sekme kapat kısayolu ayarı (persist v36) | ✓ |
+| **S48** | Ctrl+←/→ geçmiş gezinme kısayolu (persist v37) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P4_MERGE.md](SHELL_CHROME_P4_MERGE.md).
 
@@ -85,4 +86,19 @@ node scripts/verify-shell-chrome-p5-s46.mjs
 ```bash
 cargo test -p lertiva-shell s47_
 node scripts/verify-shell-chrome-p5-s47.mjs
+```
+
+## S48 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `history_navigation_keyboard_shortcut` | `shell_settings.rs` |
+| 2 | Ctrl+←/→ + ayar kapalıyken yok say | `shell-chrome.js` (`initShellChrome`) |
+| 3 | persist v37 | `s48_history_navigation_keyboard_shortcut_persist_v37` |
+| 4 | Ayarlar paneli | `settings-history-navigation-shortcut` |
+| 5 | `history_navigation_keyboard_shortcut_stub` yasak | `verify-shell-chrome-p5-s48.mjs` |
+
+```bash
+cargo test -p lertiva-shell s48_
+node scripts/verify-shell-chrome-p5-s48.mjs
 ```

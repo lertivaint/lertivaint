@@ -215,5 +215,6 @@ execSync("node scripts/verify-shell-chrome-p5-s44.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p5-s45.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p5-s46.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p5-s47.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-shell-chrome-p5-s48.mjs", { stdio: "inherit" });
 
 console.log("verify-b2-shell-e2e: ok");

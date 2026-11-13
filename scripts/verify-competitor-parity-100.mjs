@@ -15,10 +15,11 @@ for (let i = 1; i <= 13; i += 1) {
   execSync(`node scripts/${names[0]}`, { stdio: "inherit" });
 }
 
-import { existsSync } from "node:fs";
-
 if (existsSync("scripts/verify-competitor-deepening-wave-1.mjs")) {
   execSync("node scripts/verify-competitor-deepening-wave-1.mjs", { stdio: "inherit" });
+}
+if (existsSync("scripts/verify-competitor-deepening-wave-2.mjs")) {
+  execSync("node scripts/verify-competitor-deepening-wave-2.mjs", { stdio: "inherit" });
 }
 
 console.log("verify-competitor-parity-100: ok (C1–C13 ölçek C + C+ wave-1)");

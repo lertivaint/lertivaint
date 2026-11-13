@@ -7,5 +7,10 @@
     "active": true,
     "url": "https://example.com/",
     "tab_id": 1
+  },
+  "content_script_fixture": {
+    "matches": ["https://example.com/*"],
+    "js": "content-smoke.js",
+    "ping_response": "content-script-ready"
   }
 }

@@ -22,11 +22,19 @@ pub struct LoadedMvpExtension {
     pub capabilities: Vec<String>,
 }
 
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct ContentScriptFixture {
+    pub matches: Vec<String>,
+    pub js: String,
+    pub ping_response: String,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 struct MvpPayload {
     storage_local: std::collections::BTreeMap<String, String>,
     runtime_on_load: String,
     tabs_query_fixture: TabsFixture,
+    content_script_fixture: ContentScriptFixture,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -121,4 +129,29 @@ pub fn runtime_send_message_stub(
         return Err(MvpLoadError::Manifest);
     }
     Ok(format!("echo:{msg}"))
+}
+
+/// C+.10.2 — `tabs.sendMessage` (tab id + mesaj doğrulama).
+pub fn tabs_send_message_stub(tab_id: u32, message: &str) -> Result<String, MvpLoadError> {
+    let tab = tabs_query_active_fixture()?;
+    if tab_id != tab.tab_id {
+        return Err(MvpLoadError::Manifest);
+    }
+    let msg = message.trim();
+    if msg.is_empty() {
+        return Err(MvpLoadError::Manifest);
+    }
+    Ok(format!("tab-echo:{msg}"))
+}
+
+/// C+.10.2 — content script inject/ping (fixture; gerçek DOM inject sonraki faz).
+pub fn content_script_ping_stub(tab_id: u32) -> Result<ContentScriptFixture, MvpLoadError> {
+    let tab = tabs_query_active_fixture()?;
+    if tab_id != tab.tab_id {
+        return Err(MvpLoadError::Manifest);
+    }
+    let _ext = load_mvp_smoke_extension()?;
+    let payload: MvpPayload =
+        serde_json::from_str(MVP_PAYLOAD).map_err(|_| MvpLoadError::Manifest)?;
+    Ok(payload.content_script_fixture)
 }

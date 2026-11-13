@@ -21,7 +21,7 @@
 | Dağıtım | ~50 | **B7 imza**, auto-update imzalı |
 | SDL | ~70 | Threat model drift |
 | Web uyumluluk | ~55 | WPT ölçeği (fixture ≠ WPT) |
-| **Uzantılar** | **~12** | Mağaza, tam MV3, content script, messaging |
+| **Uzantılar** | **~18** | Mağaza, tam MV3; C+.10.1–2 messaging stub ✓ |
 | DevTools | ~22 | Tam CDP, panel entegrasyonu |
 | Mobil | ~8 | Native iOS/Android tarayıcı |
 | Sync / PWA | ~20 | OAuth, çok cihaz, gerçek sync |

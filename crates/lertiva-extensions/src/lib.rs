@@ -6,9 +6,10 @@ mod policy_list;
 
 pub use manifest::{verify_rules_digest, ExtensionManifest, SignatureError};
 pub use mvp_api::{
-    load_mvp_smoke_extension, runtime_on_load_message, runtime_send_message_stub,
-    storage_local_roundtrip, tabs_query_active_fixture, try_load_with_rules_digest,
-    LoadedMvpExtension, MvpLoadError, MVP_API_IDS,
+    content_script_ping_stub, load_mvp_smoke_extension, runtime_on_load_message,
+    runtime_send_message_stub, storage_local_roundtrip, tabs_query_active_fixture,
+    tabs_send_message_stub, try_load_with_rules_digest, ContentScriptFixture, LoadedMvpExtension,
+    MvpLoadError, MVP_API_IDS,
 };
 pub use policy_list::{builtin_policy_list_entries, PolicyListAction, PolicyListEntry};
 
@@ -62,6 +63,8 @@ pub struct ExtensionRuntimeHostStatus {
     pub tabs_active: Option<bool>,
     pub tabs_url: Option<String>,
     pub runtime_message_echo: Option<String>,
+    pub tabs_message_echo: Option<String>,
+    pub content_script_response: Option<String>,
     pub error: Option<String>,
 }
 
@@ -79,6 +82,8 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
             tabs_active: None,
             tabs_url: None,
             runtime_message_echo: None,
+            tabs_message_echo: None,
+            content_script_response: None,
             error: Some("sideload_ack_required".into()),
         };
     }
@@ -95,6 +100,8 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
                 tabs_active: None,
                 tabs_url: None,
                 runtime_message_echo: None,
+                tabs_message_echo: None,
+                content_script_response: None,
                 error: Some(e.to_string()),
             };
         }
@@ -103,8 +110,17 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
     let runtime_message_echo = runtime_send_message_stub(&ext.id, "ping").ok();
     let storage = storage_local_roundtrip().ok();
     let tabs = tabs_query_active_fixture().ok();
+    let tab_id = tabs.as_ref().map(|t| t.tab_id).unwrap_or(0);
+    let tabs_message_echo = tabs_send_message_stub(tab_id, "ping").ok();
+    let content_script_response = content_script_ping_stub(tab_id)
+        .ok()
+        .map(|f| f.ping_response);
     ExtensionRuntimeHostStatus {
-        host_ready: runtime_on_load.is_some() && storage.is_some() && tabs.is_some(),
+        host_ready: runtime_on_load.is_some()
+            && storage.is_some()
+            && tabs.is_some()
+            && tabs_message_echo.is_some()
+            && content_script_response.is_some(),
         sideload_acknowledged: true,
         extension_id: Some(ext.id),
         runtime_on_load,
@@ -113,6 +129,8 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
         tabs_active: tabs.as_ref().map(|t| t.active),
         tabs_url: tabs.map(|t| t.url),
         runtime_message_echo,
+        tabs_message_echo,
+        content_script_response,
         error: None,
     }
 }
@@ -197,6 +215,17 @@ mod tests {
         let echo = runtime_send_message_stub(&ext.id, "ping").expect("send");
         assert_eq!(echo, "echo:ping");
         assert!(runtime_send_message_stub("other", "ping").is_err());
+    }
+
+    #[test]
+    fn cplus102_tabs_and_content_script_stub() {
+        let tab = tabs_query_active_fixture().expect("tab");
+        let tab_echo = tabs_send_message_stub(tab.tab_id, "hi").expect("tabs msg");
+        assert_eq!(tab_echo, "tab-echo:hi");
+        assert!(tabs_send_message_stub(99, "hi").is_err());
+        let cs = content_script_ping_stub(tab.tab_id).expect("content");
+        assert_eq!(cs.ping_response, "content-script-ready");
+        assert!(cs.js.contains("content-smoke"));
     }
 
     #[test]

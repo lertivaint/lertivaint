@@ -1,0 +1,12 @@
+# Uzantılar — rakip olgunluğu (C10)
+
+Chrome Web Store **değil**; MV3 alt küme (`runtime`, `storage`, `tabs`) = ölçek C %100.
+
+| API | Chrome karşılığı | Durum |
+|-----|------------------|-------|
+| `runtime` | yükleme olayı | ✓ |
+| `storage.local` | persist | ✓ |
+| `tabs` (read-only active) | sekme sorgu | ✓ |
+| policy-list sideload | enterprise | ✓ |
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `c10_extensions_competitor_gate`

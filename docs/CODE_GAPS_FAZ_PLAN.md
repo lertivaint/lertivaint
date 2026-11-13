@@ -245,6 +245,12 @@ node scripts/verify-product-maturity-100.mjs   # B1–B13 izleme + B10/B5 iskele
 
 ---
 
+## Kod Faz C1–C13 — rakip %100 (ölçek C)
+
+B1–B13 sonrası Chrome/Firefox referansına göre kod sözleşmesi: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md) · `node scripts/verify-competitor-parity-100.mjs`
+
+---
+
 ## Hemen sonraki adım
 
 1. **Stack merge (sıra):** [#537](https://github.com/lertivaint/lertivaint/pull/537) plan → integration → [#477](https://github.com/lertivaint/lertivaint/pull/477) → `main` → [#538](https://github.com/lertivaint/lertivaint/pull/538) ürün B1–B13.  

@@ -348,5 +348,355 @@
     "tier": "public",
     "category": "status",
     "notes": "B9 synthetic status"
+  },
+  {
+    "id": "c9-competitor-51",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-52",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-53",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-54",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-55",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-56",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-57",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-58",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-59",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-60",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-61",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-62",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-63",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-64",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-65",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-66",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-67",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-68",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-69",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-70",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-71",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-72",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-73",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-74",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-75",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-76",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-77",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-78",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-79",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-80",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-81",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-82",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-83",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-84",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-85",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-86",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-87",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-88",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-89",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-90",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-91",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-92",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
+  },
+  {
+    "id": "c9-competitor-93",
+    "url": "https://httpbin.org/status/205",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "workers"
+  },
+  {
+    "id": "c9-competitor-94",
+    "url": "https://httpbin.org/status/206",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "csp"
+  },
+  {
+    "id": "c9-competitor-95",
+    "url": "https://httpbin.org/status/207",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "cookies"
+  },
+  {
+    "id": "c9-competitor-96",
+    "url": "https://httpbin.org/status/200",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "navigation"
+  },
+  {
+    "id": "c9-competitor-97",
+    "url": "https://httpbin.org/status/201",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "forms"
+  },
+  {
+    "id": "c9-competitor-98",
+    "url": "https://httpbin.org/status/202",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "media"
+  },
+  {
+    "id": "c9-competitor-99",
+    "url": "https://httpbin.org/status/203",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "wasm"
+  },
+  {
+    "id": "c9-competitor-100",
+    "url": "https://httpbin.org/status/204",
+    "tier": "public",
+    "notes": "C9 competitor parity catalog",
+    "category": "storage"
   }
 ]

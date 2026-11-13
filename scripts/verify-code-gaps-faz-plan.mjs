@@ -32,6 +32,11 @@ if (!existsSync("docs/PRODUCT_FINISH_100.md")) {
   process.exit(1);
 }
 
+if (!existsSync("docs/COMPETITOR_PARITY_100.md")) {
+  console.error("verify-code-gaps-faz-plan: missing COMPETITOR_PARITY_100.md");
+  process.exit(1);
+}
+
 for (let i = 1; i <= 13; i += 1) {
   const bHeading = `### B${i} `;
   if (!plan.includes(bHeading)) {

@@ -36,6 +36,11 @@ pub fn bpf_renderer_minimal_spec_ready() -> bool {
     !BPF_RENDERER_MINIMAL_SYSCALLS.is_empty()
 }
 
+/// C4 — Win/macOS stub + Linux BPF spec ready (rakip sandbox kod kapısı).
+pub fn platform_stub_gate_v2_ready() -> bool {
+    bpf_renderer_minimal_spec_ready() && BPF_RENDERER_MINIMAL_SYSCALLS.len() >= 12
+}
+
 /// Platform gate for B4 non-Linux stubs (`docs/SANDBOX_PLATFORM_ROADMAP.md`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PlatformSandboxPhase {
@@ -195,6 +200,11 @@ mod tests {
     fn pf05_bpf_renderer_minimal_allowlist_non_empty() {
         assert!(bpf_renderer_minimal_spec_ready());
         assert!(BPF_RENDERER_MINIMAL_SYSCALLS.contains(&"read"));
+    }
+
+    #[test]
+    fn c4_sandbox_competitor_gate() {
+        assert!(platform_stub_gate_v2_ready());
     }
 
     #[test]

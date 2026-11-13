@@ -97,6 +97,12 @@ mod tests {
     }
 
     #[test]
+    fn c10_extensions_competitor_gate() {
+        assert!(MVP_API_IDS.len() >= 3);
+        assert!(load_mvp_smoke_extension().is_ok());
+    }
+
+    #[test]
     fn gate_under_strict_env() {
         std::env::set_var("LERTIVAINT_EXTENSIONS_STRICT", "1");
         std::env::set_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK", "1");

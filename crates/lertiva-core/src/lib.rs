@@ -13,6 +13,7 @@ pub mod osr_production;
 pub mod osr_shm;
 pub mod osr_windows;
 
+pub mod competitor_parity;
 pub mod devtools;
 pub mod perf_budget;
 pub mod process_model;

@@ -68,7 +68,7 @@ impl PaintEngine for MockEngine {
         let full_bgra = (lertiva_core::osr_shm::enabled() || lertiva_core::osr_fd::enabled())
             .then(|| super::osr::generate_bgra_preview(&url_str, frame_width, frame_height));
         NavigateOutcome {
-            title: url.host.clone(),
+            title: super::mock_document_title(url),
             paint_backend: self.label.to_string(),
             cef_api_hash: None,
             frame_width,

@@ -34,6 +34,30 @@ fn tab_url(tab_id: u32) -> Result<String, BrowserError> {
         })
 }
 
+fn handle_osr_input(
+    tab_id: u32,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+) -> Result<IpcEnvelope, BrowserError> {
+    let _ = global_engine().name();
+    engine::message_loop_tick(global_engine().name());
+    let echo = match key {
+        Some(k) => format!("{kind}:{k}"),
+        None => format!("{kind}@{x_permille},{y_permille}"),
+    };
+    Ok(IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Renderer,
+        payload: IpcPayload::InputAck {
+            tab_id,
+            accepted: true,
+            echo: Some(echo),
+        },
+    })
+}
+
 fn commit_tab_paint(tab_id: u32, url: &str) -> Result<Vec<IpcEnvelope>, BrowserError> {
     let parsed = lertiva_net::parse_url(url).map_err(|e| BrowserError::Codec {
         message: e.to_string(),
@@ -165,6 +189,21 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             let url = tab_url(*tab_id)?;
             engine::message_loop_tick(global_engine().name());
             out.extend(commit_tab_paint(*tab_id, &url)?);
+        }
+        IpcPayload::OsrInput {
+            tab_id,
+            kind,
+            x_permille,
+            y_permille,
+            key,
+        } => {
+            out.push(handle_osr_input(
+                *tab_id,
+                kind,
+                *x_permille,
+                *y_permille,
+                key.as_deref(),
+            )?);
         }
         IpcPayload::Shutdown => {}
         _ => {}
@@ -352,6 +391,33 @@ mod tests {
     }
 
     #[test]
+    fn ud15_osr_input_returns_ack() {
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::OsrInput {
+                tab_id: 5,
+                kind: "pointer_down".into(),
+                x_permille: 500,
+                y_permille: 250,
+                key: None,
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        assert_eq!(replies.len(), 1);
+        let IpcPayload::InputAck {
+            tab_id,
+            accepted,
+            echo,
+        } = &replies[0].payload
+        else {
+            panic!("expected input_ack");
+        };
+        assert_eq!(*tab_id, 5);
+        assert!(accepted);
+        assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
+    }
+
     fn ud14_paint_tick_recommits_after_navigate() {
         let nav = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,

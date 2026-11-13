@@ -20,6 +20,8 @@ pub enum TabKind {
 
 #[derive(Clone, Debug, Eq, PartialEq, Default)]
 pub struct TabRenderMeta {
+    /// UD2.5 — renderer’dan gelen belge başlığı (sekme etiketi).
+    pub document_title: String,
     pub paint_backend: String,
     pub cef_api_hash: Option<i32>,
     pub renderer_id: u32,
@@ -40,6 +42,7 @@ pub struct TabRenderMeta {
 impl TabRenderMeta {
     pub fn from_navigation(n: &NavigationResult) -> Self {
         Self {
+            document_title: n.title.clone(),
             paint_backend: n.paint_backend.clone(),
             cef_api_hash: n.cef_api_hash,
             renderer_id: n.renderer_id,
@@ -241,8 +244,39 @@ impl ShellState {
             .iter_mut()
             .find(|t| t.id == self.active_tab_id)
             .ok_or(ShellError::NoActiveTab)?;
+        if !meta.document_title.is_empty() {
+            tab.title = meta.document_title.clone();
+        }
         tab.render_meta = Some(meta);
         Ok(())
+    }
+
+    /// UD2.5 — navigation commit sonrası sekme başlığını renderer ile hizala.
+    pub fn set_document_title_from_renderer(
+        &mut self,
+        tab_id: u32,
+        title: &str,
+    ) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.title = title.to_string();
+        if let Some(meta) = &mut tab.render_meta {
+            meta.document_title = title.to_string();
+        }
+        Ok(())
+    }
+
+    pub fn active_document_title(&self) -> Option<String> {
+        self.active_tab().and_then(|t| {
+            t.render_meta
+                .as_ref()
+                .filter(|m| !m.document_title.is_empty())
+                .map(|m| m.document_title.clone())
+                .or_else(|| Some(t.title.clone()))
+        })
     }
 
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
@@ -621,6 +655,21 @@ mod tests {
     }
 
     #[test]
+    fn ud25_document_title_from_render_meta() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].render_meta = Some(TabRenderMeta {
+            document_title: "Example Domain".into(),
+            ..TabRenderMeta::default()
+        });
+        shell.set_active_render_meta(shell.tabs[0].render_meta.clone().unwrap())
+            .unwrap();
+        assert_eq!(shell.tabs[0].title, "Example Domain");
+        assert_eq!(
+            shell.active_document_title().as_deref(),
+            Some("Example Domain")
+        );
+    }
+
     fn ud23_tab_keeps_render_meta_on_activate() {
         let mut shell = ShellState::new();
         let second = shell.new_tab("https://example.org/").unwrap();

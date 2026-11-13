@@ -72,6 +72,26 @@ pub enum IpcPayload {
     PaintTick {
         tab_id: u32,
     },
+    /// UD1.5 — browser → renderer: OSR fare / klavye (normalize 0..1).
+    OsrInput {
+        tab_id: u32,
+        kind: String,
+        /// 0..=1000 normalize X (UD1.5).
+        #[serde(default)]
+        x_permille: u16,
+        /// 0..=1000 normalize Y (UD1.5).
+        #[serde(default)]
+        y_permille: u16,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        key: Option<String>,
+    },
+    /// Renderer → browser: girdi kabul edildi.
+    InputAck {
+        tab_id: u32,
+        accepted: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        echo: Option<String>,
+    },
     /// Renderer → browser: navigation finished (mock until CEF).
     NavigationCommitted {
         tab_id: u32,

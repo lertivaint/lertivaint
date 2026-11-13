@@ -1,7 +1,10 @@
 //! Paint backends: mock (default) and optional CEF dlopen spike.
 
+mod document_title;
 mod mock;
 mod osr;
+
+pub use document_title::mock_document_title;
 
 #[cfg(feature = "cef-ffi")]
 mod cef;

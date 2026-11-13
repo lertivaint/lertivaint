@@ -240,12 +240,48 @@ function syncOsrLiveLoop(view) {
   }, OSR_LIVE_INTERVAL_MS);
 }
 
+function applyDocumentTitle(view) {
+  const base = "Lertivaint Explorer";
+  if (view?.document_title) {
+    document.title = `${view.document_title} — ${base}`;
+  } else if (view?.location) {
+    try {
+      document.title = `${new URL(view.location).hostname} — ${base}`;
+    } catch {
+      document.title = base;
+    }
+  }
+}
+
+function installOsrInputHandlers() {
+  if (osrStage.dataset.inputWired === "1") return;
+  osrStage.dataset.inputWired = "1";
+  osrStage.tabIndex = 0;
+  const sendInput = (payload) => {
+    invoke("osr_input", payload).catch((err) => console.warn("osr_input", err));
+  };
+  osrCanvas.addEventListener("pointerdown", (ev) => {
+    const rect = osrCanvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    sendInput({
+      kind: "pointer_down",
+      xPermille: Math.round(((ev.clientX - rect.left) / rect.width) * 1000),
+      yPermille: Math.round(((ev.clientY - rect.top) / rect.height) * 1000),
+    });
+  });
+  osrStage.addEventListener("keydown", (ev) => {
+    if (ev.target !== osrStage && ev.target !== osrCanvas) return;
+    sendInput({ kind: "key_down", key: ev.key });
+  });
+}
+
 async function applyNavigateView(view) {
   clearNavError();
   if (view.shell) {
     renderShellChrome(view.shell);
   }
   omnibox.value = view.location;
+  applyDocumentTitle(view);
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
@@ -2450,6 +2486,8 @@ form.addEventListener("submit", (e) => {
 newTab.addEventListener("click", async () => {
   await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
 });
+
+installOsrInputHandlers();
 
 initShellChrome({
   tabs: document.getElementById("tabs"),

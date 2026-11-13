@@ -31,6 +31,13 @@ struct RenderView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrInputAckView {
+    accepted: bool,
+    echo: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrShmFrame {
     width: u32,
     height: u32,
@@ -52,6 +59,8 @@ struct ShellChromeView {
 #[serde(rename_all = "snake_case")]
 struct NavigateView {
     location: String,
+    /// UD2.5 — pencere / sekme başlığı (renderer belge başlığı).
+    document_title: String,
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
@@ -98,6 +107,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
     match &tab.kind {
         TabKind::Web(_) => Ok(NavigateView {
             location: tab.display_location(),
+            document_title: shell
+                .active_document_title()
+                .unwrap_or_else(|| tab.title.clone()),
             tab_kind: "web".into(),
             lertiva_product: None,
             use_iframe: shell_iframe_fallback(tab),
@@ -123,6 +135,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         }),
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
+            document_title: tab.title.clone(),
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
@@ -175,10 +188,9 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     let tab_id = tab.id;
     let url = url.to_string();
     if let Ok(nav) = host.navigate_tab(tab_id, &url) {
-        let _ = shell.set_active_render_meta(TabRenderMeta::from_navigation(&nav));
-        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
-            t.title = nav.title;
-        }
+        let meta = TabRenderMeta::from_navigation(&nav);
+        let _ = shell.set_active_render_meta(meta);
+        let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     }
 }
 
@@ -259,10 +271,42 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     shell
         .set_active_render_meta(meta.clone())
         .map_err(|e| e.to_string())?;
-    if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
-        t.title = nav.title;
-    }
+    let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+/// UD1.5 — OSR canvas girdisi (normalize koordinatlar).
+#[tauri::command]
+fn osr_input(
+    state: State<AppState>,
+    kind: String,
+    x_permille: Option<u16>,
+    y_permille: Option<u16>,
+    key: Option<String>,
+) -> Result<OsrInputAckView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let tab = shell.active_tab().ok_or_else(|| "no active tab".to_string())?;
+    let TabKind::Web(url) = &tab.kind else {
+        return Err("active tab is not web".into());
+    };
+    let tab_id = tab.id;
+    let url = url.to_string();
+    drop(shell);
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    let ack = host
+        .send_osr_input(
+            tab_id,
+            &url,
+            &kind,
+            x_permille.unwrap_or(0),
+            y_permille.unwrap_or(0),
+            key.as_deref(),
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(OsrInputAckView {
+        accepted: ack.accepted,
+        echo: ack.echo,
+    })
 }
 
 /// UD2.1 — geri (shell geçmişi).
@@ -3509,6 +3553,7 @@ pub fn run() {
             close_tab,
             refresh_tab,
             osr_paint_tick,
+            osr_input,
             shell_go_back,
             shell_go_forward,
             shell_snapshot,

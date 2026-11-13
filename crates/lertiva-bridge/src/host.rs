@@ -122,6 +122,34 @@ impl RendererHost {
         Ok(result)
     }
 
+    /// UD1.5 — OSR girdisini renderer’a ilet.
+    pub fn send_osr_input(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+        kind: &str,
+        x_permille: u16,
+        y_permille: u16,
+        key: Option<&str>,
+    ) -> Result<InputAckResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::OsrInput {
+                tab_id,
+                kind: kind.to_string(),
+                x_permille,
+                y_permille,
+                key: key.map(String::from),
+            },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        self.read_until_input_ack(&site, tab_id)
+    }
+
     /// UD1.4 — aynı URL ile message-loop + yeniden boya.
     pub fn paint_tick_tab(
         &mut self,
@@ -171,6 +199,35 @@ impl RendererHost {
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
     }
 
+    fn read_until_input_ack(
+        &mut self,
+        site: &SiteKey,
+        tab_id: u32,
+    ) -> Result<InputAckResult, BridgeError> {
+        let child = self.children.get(site).ok_or(BridgeError::SpawnFailed)?;
+        let mut guard = child.reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
+        loop {
+            match read_frame(&mut *guard)? {
+                Some(env) => {
+                    if let IpcPayload::InputAck {
+                        tab_id: got,
+                        accepted,
+                        echo,
+                    } = &env.payload
+                    {
+                        if *got == tab_id {
+                            return Ok(InputAckResult {
+                                accepted: *accepted,
+                                echo: echo.clone(),
+                            });
+                        }
+                    }
+                }
+                None => return Err(BridgeError::NoReply),
+            }
+        }
+    }
+
     fn read_until_committed(
         &mut self,
         site: &SiteKey,
@@ -193,6 +250,12 @@ impl RendererHost {
             }
         }
     }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InputAckResult {
+    pub accepted: bool,
+    pub echo: Option<String>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -325,6 +388,39 @@ pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, Br
     Err(BridgeError::NoReply)
 }
 
+pub fn osr_input_in_memory(
+    tab_id: u32,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+) -> Result<InputAckResult, BridgeError> {
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::OsrInput {
+            tab_id,
+            kind: kind.to_string(),
+            x_permille,
+            y_permille,
+            key: key.map(String::from),
+        },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let IpcPayload::InputAck {
+            accepted, echo, ..
+        } = reply.payload
+        {
+            return Ok(InputAckResult { accepted, echo });
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
 pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError> {
     let msg = IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
@@ -350,11 +446,17 @@ mod tests {
     #[test]
     fn in_memory_navigate_example() {
         let r = navigate_in_memory(1, "https://example.com/").unwrap();
-        assert_eq!(r.title, "example.com");
+        assert_eq!(r.title, "Example Domain");
         assert!(r.url.starts_with("https://"));
     }
 
     #[test]
+    fn ud15_osr_input_in_memory() {
+        let ack = osr_input_in_memory(3, "key_down", 0, 0, Some("Enter")).unwrap();
+        assert!(ack.accepted);
+        assert!(ack.echo.as_deref().is_some_and(|s| s.contains("Enter")));
+    }
+
     fn ud14_paint_tick_in_memory_roundtrip() {
         let _ = navigate_in_memory(7, "https://example.com/");
         let a = paint_tick_in_memory(7).unwrap();
@@ -394,7 +496,7 @@ mod tests {
             renderer_bin: PathBuf::from(path),
         });
         let r = host.navigate_tab(2, "https://example.org/").unwrap();
-        assert_eq!(r.title, "example.org");
+        assert_eq!(r.title, "Example Organization");
         assert_eq!(host.process_count(), 1);
         let _ = host.navigate_tab(3, "https://other.example/");
         assert_eq!(host.process_count(), 2);

@@ -1,0 +1,121 @@
+//! UD3.2 — staged CEF Framework + arm64 subprocess helper (Tauri Resources).
+
+use serde::Deserialize;
+use std::path::{Path, PathBuf};
+
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub struct MacosCefBundleManifest {
+    pub schema: String,
+    pub arch: String,
+    pub staged: bool,
+    pub bundle_root: String,
+    pub cef_framework_relative: String,
+    pub subprocess_helper_relative: String,
+    #[serde(default)]
+    pub shim_dylib_relative: Option<String>,
+}
+
+const MANIFEST_NAME: &str = "cef-bundle-manifest.json";
+
+pub fn manifest_file_name() -> &'static str {
+    MANIFEST_NAME
+}
+
+/// Resolve bundle root: explicit env → `.app` Resources → dev `dist/`.
+pub fn resolve_macos_cef_bundle_root() -> Option<PathBuf> {
+    if let Ok(dir) = std::env::var("LERTIVAINT_MACOS_CEF_STAGE_DIR") {
+        let p = PathBuf::from(dir);
+        if p.join(MANIFEST_NAME).is_file() {
+            return Some(p);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(mac_os) = exe.parent().and_then(|p| p.parent()) {
+            let resources = mac_os.join("Resources/macos-beta-cef-resources");
+            if resources.join(MANIFEST_NAME).is_file() {
+                return Some(resources);
+            }
+        }
+    }
+    let dev = PathBuf::from("dist/macos-beta-cef-resources");
+    if dev.join(MANIFEST_NAME).is_file() {
+        return Some(dev);
+    }
+    None
+}
+
+pub fn load_macos_cef_bundle_manifest() -> Option<MacosCefBundleManifest> {
+    let root = resolve_macos_cef_bundle_root()?;
+    let raw = std::fs::read_to_string(root.join(MANIFEST_NAME)).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+#[cfg(target_os = "macos")]
+fn abs_under(root: &Path, relative: &str) -> PathBuf {
+    root.join(relative.trim_start_matches('/'))
+}
+
+/// UD3.2 — paketlenmiş CEF yollarını ortam değişkenlerine yazar (yalnızca boşsa).
+pub fn apply_macos_cef_bundle_env_if_unset() {
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = load_macos_cef_bundle_manifest();
+        return;
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let Some(manifest) = load_macos_cef_bundle_manifest() else {
+            return;
+        };
+        if !manifest.staged {
+            return;
+        }
+        let root = resolve_macos_cef_bundle_root().unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
+        if std::env::var("LERTIVAINT_CEF_ROOT").is_err() {
+            let fw = abs_under(&root, &manifest.cef_framework_relative);
+            if let Some(parent) = fw.parent() {
+                if parent.is_dir() {
+                    std::env::set_var("LERTIVAINT_CEF_ROOT", parent);
+                }
+            }
+        }
+        if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
+            let helper = abs_under(&root, &manifest.subprocess_helper_relative);
+            if helper.is_file() {
+                std::env::set_var(
+                    "LERTIVAINT_CEF_SUBPROCESS_PATH",
+                    helper.to_string_lossy().as_ref(),
+                );
+            }
+        }
+        if std::env::var("LERTIVAINT_CEF_SHIM_PATH").is_err() {
+            if let Some(rel) = &manifest.shim_dylib_relative {
+                let shim = abs_under(&root, rel);
+                if shim.is_file() {
+                    std::env::set_var("LERTIVAINT_CEF_SHIM_PATH", shim.to_string_lossy().as_ref());
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ud32_manifest_contract_fields() {
+        let sample = r#"{
+            "schema": "lertivaint/macos-cef-bundle/1",
+            "arch": "arm64",
+            "staged": false,
+            "bundle_root": "dist/macos-beta-cef-resources",
+            "cef_framework_relative": "Frameworks/Chromium Embedded Framework.framework",
+            "subprocess_helper_relative": "bin/cef_subprocess_helper"
+        }"#;
+        let m: MacosCefBundleManifest = serde_json::from_str(sample).unwrap();
+        assert_eq!(m.arch, "arm64");
+        assert_eq!(m.schema, "lertivaint/macos-cef-bundle/1");
+    }
+}

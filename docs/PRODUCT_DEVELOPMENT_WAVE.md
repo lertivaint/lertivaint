@@ -26,7 +26,7 @@ node scripts/verify-product-development-100.mjs
 | UD1.3 | CEF yoksa anlamlı hata (synthetic gizlenmesin) | `cef_osr.rs`, `main.js` | **tamam** ✓ wave-2 |
 | UD1.4 | OSR canlı kare döngüsü (SPA) | renderer message loop, UI | **tamam** ✓ wave-3 |
 | UD1.5 | Sayfaya fare/klavye girdisi | CEF + IPC + canvas | **tamam** ✓ wave-4 |
-| UD1.6 | macOS Metal / tam kare CPU yolu UI’da | `osr_macos`, `main.js` | açık |
+| UD1.6 | macOS Metal / tam kare CPU yolu UI’da | `osr_macos`, `main.js` | **tamam** ✓ wave-5 |
 
 ---
 
@@ -37,7 +37,7 @@ node scripts/verify-product-development-100.mjs
 | UD2.1 | Geri / ileri Tauri + UI + kısayol | **tamam** ✓ wave-1 |
 | UD2.2 | Omnibox URL aktif sekme ile senkron | **tamam** ✓ wave-2 |
 | UD2.3 | Sekme değişince omnibox + render yenile | **tamam** ✓ wave-3 |
-| UD2.4 | [MACOS_BETA_SITES.md](MACOS_BETA_SITES.md) iframe/CEF smoke | açık |
+| UD2.4 | [MACOS_BETA_SITES.md](MACOS_BETA_SITES.md) iframe/CEF smoke | **tamam** ✓ wave-5 |
 | UD2.5 | Belge başlığı renderer’dan | shell + bridge | **tamam** ✓ wave-4 |
 
 ---
@@ -47,7 +47,7 @@ node scripts/verify-product-development-100.mjs
 | ID | Madde | Durum |
 |----|--------|--------|
 | UD3.1 | macOS varsayılan `.dylib` shim yolu | **tamam** ✓ wave-1 |
-| UD3.2 | arm64 CEF + subprocess helper paket | stage script + bundle | açık |
+| UD3.2 | arm64 CEF + subprocess helper paket | stage script + bundle | **tamam** ✓ wave-5 |
 | UD3.3 | R3 Metal external texture (ürün, sadece gate değil) | `lertiva-osr-gpu` | açık |
 
 ---

@@ -769,6 +769,17 @@ mod tests {
     }
 
     #[test]
+    fn ud24_macos_beta_sites_fixture() {
+        let raw = include_str!("../../../testdata/cef/macos-beta-sites.json");
+        let v: serde_json::Value = serde_json::from_str(raw).expect("macos-beta-sites.json");
+        let urls = v["urls"].as_array().expect("urls array");
+        assert!(urls.len() >= 10);
+        assert!(urls
+            .iter()
+            .any(|u| u.as_str() == Some("https://example.com/")));
+    }
+
+    #[test]
     fn dbeta4_macos_beta_sites_minimum() {
         let doc = include_str!("../../../docs/MACOS_BETA_SITES.md");
         let urls = doc.lines().filter(|l| l.contains("https://")).count();

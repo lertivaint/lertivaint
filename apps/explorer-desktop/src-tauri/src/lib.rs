@@ -237,6 +237,43 @@ fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String
     build_navigate_view(&shell)
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct MacosBetaSitesView {
+    urls: Vec<String>,
+    iframe_fallback_env: bool,
+}
+
+/// UD2.4 — manuel beta smoke URL listesi + iframe fallback bayrağı.
+#[tauri::command]
+fn macos_beta_sites() -> MacosBetaSitesView {
+    let raw = include_str!("../../../../testdata/cef/macos-beta-sites.json");
+    let urls: Vec<String> = serde_json::from_str::<serde_json::Value>(raw)
+        .ok()
+        .and_then(|v| v.get("urls").cloned())
+        .and_then(|a| {
+            a.as_array().map(|arr| {
+                arr.iter()
+                    .filter_map(|u| u.as_str().map(String::from))
+                    .collect()
+            })
+        })
+        .unwrap_or_default();
+    let iframe_fallback_env = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    MacosBetaSitesView {
+        urls,
+        iframe_fallback_env,
+    }
+}
+
+/// UD1.6 — macOS Metal / CPU OSR profili (R3 gate).
+#[tauri::command]
+fn macos_osr_r3_status() -> lertiva_core::osr_macos::MacosOsrR3Gate {
+    lertiva_core::osr_macos::evaluate_macos_osr_r3_gate()
+}
+
 #[tauri::command]
 fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -3554,6 +3591,8 @@ pub fn run() {
             refresh_tab,
             osr_paint_tick,
             osr_input,
+            macos_beta_sites,
+            macos_osr_r3_status,
             shell_go_back,
             shell_go_forward,
             shell_snapshot,

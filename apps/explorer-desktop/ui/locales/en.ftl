@@ -37,6 +37,8 @@ arc-node-label = Node: { $label }
 render-status-line =
     Renderer: { $backend } · { $fw }×{ $fh } · OSR { $osr_fmt } { $osr_bytes }B #{ $osr_hash } · pid#{ $pid }{ $extra }
 render-status-cef-hash = · cef_hash={ $hash }
+osr-caption-macos-metal = macOS Metal R3
+osr-caption-macos-cpu = macOS CPU full-frame
 render-status-dmabuf = · DMABUF { $hint }
 render-status-prime = · PRIME fd={ $fd } { $status } stride={ $stride }
 render-status-gpu = · GPU { $backend } { $format } { $status }

@@ -431,6 +431,7 @@ const DESKTOP_OSR_E2E_PRESETS: &[(&str, &str)] = &[
 
 /// Desktop shell: enable production renderer subprocess + Tauri texture chain (ADR-063/065).
 pub fn bootstrap_desktop_engine_environment() {
+    super::macos_cef_bundle::apply_macos_cef_bundle_env_if_unset();
     if std::env::var("LERTIVAINT_PRODUCTION_RENDERER").is_err() {
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
     }

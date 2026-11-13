@@ -8,8 +8,9 @@ Plan: [PRODUCT_DEVELOPMENT_WAVE.md](PRODUCT_DEVELOPMENT_WAVE.md)
 | aynı dal (wave 2) | UD2.2, UD1.1, UD1.3 | `verify-product-development-wave-2.mjs` |
 | aynı dal (wave 3) | UD2.3, UD1.4 | `verify-product-development-wave-3.mjs` |
 | aynı dal (wave 4) | UD2.5, UD1.5 | `verify-product-development-wave-4.mjs` |
+| aynı dal (wave 5) | UD3.2, UD2.4, UD1.6 | `verify-product-development-wave-5.mjs` |
 
-**Sıradaki madde:** UD3.2 (CEF bundle) · UD2.4 (macOS smoke) · UD1.6
+**Sıradaki madde:** UD3.3 (Metal texture ürün) → UD4.1 (CEF Tauri bundle gömme)
 
 ```bash
 node scripts/verify-product-development-100.mjs

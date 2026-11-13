@@ -218,6 +218,23 @@ function applyRenderPreview(r) {
   }
 }
 
+async function appendMacosOsrProfileHint() {
+  try {
+    const gate = await invoke("macos_osr_r3_status");
+    if (!gate?.applicable) return;
+    const hint = gate.r3_production_ready
+      ? t("osr-caption-macos-metal")
+      : gate.cpu_fallback
+        ? t("osr-caption-macos-cpu")
+        : "";
+    if (hint && !osrCaption.textContent.includes(hint)) {
+      osrCaption.textContent += ` · ${hint}`;
+    }
+  } catch (err) {
+    console.warn("macos_osr_r3_status", err);
+  }
+}
+
 function syncOsrLiveLoop(view) {
   if (osrLiveTimer) {
     clearInterval(osrLiveTimer);
@@ -2463,6 +2480,9 @@ async function applyNavigateView(view) {
   }
 
   syncOsrLiveLoop(view);
+  if (view.tab_kind === "web" && view.render) {
+    await appendMacosOsrProfileHint();
+  }
 }
 
 async function runNavigate(fn) {

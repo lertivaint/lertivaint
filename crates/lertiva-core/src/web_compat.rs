@@ -1,7 +1,16 @@
 //! E9 — Web compatibility fixture catalog and production gate.
 
+#[path = "web_compat_depth.rs"]
+mod web_compat_depth;
+
 use serde::Deserialize;
 use serde::Serialize;
+
+pub use web_compat_depth::{
+    c9_web_compat_depth_competitor_gate, feature_detection_stubs, fixture_category_stats,
+    web_compat_depth_host_status, WebCompatDepthHostStatus, WebFeatureStub, D100_CATEGORY_MIN,
+    D100_FIXTURE_MIN, D100_WEB_SURFACES,
+};
 
 /// Program E9 floor; B9 product target (see `verify-b9-web-compat-product.mjs`).
 pub const FIXTURE_MIN_COUNT: usize = 50;
@@ -152,6 +161,13 @@ mod tests {
         let list: Vec<WebCompatFixture> = serde_json::from_str(RAW).expect("json");
         assert!(list.len() >= FIXTURE_MIN_COUNT);
         assert!(list.iter().all(|f| !f.category.trim().is_empty()));
+    }
+
+    #[test]
+    fn c9_web_compat_competitor_gate() {
+        assert!(c9_web_compat_depth_competitor_gate());
+        let status = web_compat_depth_host_status();
+        assert!(status.depth_ready);
     }
 
     #[test]

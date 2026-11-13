@@ -247,6 +247,13 @@ extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+web-compat-panel-summary = Web uyumluluk
+web-compat-panel-warning =
+    Fixture kataloğu CEF/Chromium motoru içindir; tam WPT matrisi değildir.
+web-compat-gate-status = Fixture { $count } · production={ $ready }
+web-compat-depth-idle = Web derinlik: yükleniyor…
+web-compat-depth-line =
+    Web derinlik: fixtures={ $fixtures } · categories={ $categories } · public={ $public } · features={ $features }
 mobile-panel-summary = Mobil (v2)
 mobile-v2-warning =
     Android/iOS MVP bu masaüstü kabuğundan yönetilmez; parite tablosu bilgi amaçlıdır.

@@ -2682,6 +2682,36 @@ async function initMobileV2Panel() {
 
 void initMobileV2Panel();
 
+async function initWebCompatV2Panel() {
+  const gateEl = document.getElementById("web-compat-gate-line");
+  const depthEl = document.getElementById("web-compat-depth-line");
+  if (!gateEl || !window.__TAURI__?.core) return;
+
+  const gate = await invoke("web_compat_production_gate");
+  gateEl.textContent = t("web-compat-gate-status", {
+    count: gate.fixture_count ?? 0,
+    ready: gate.production_ready ? "yes" : "no",
+  });
+
+  if (depthEl) {
+    try {
+      const depth = await invoke("web_compat_depth_host_status");
+      depthEl.textContent = depth.depth_ready
+        ? t("web-compat-depth-line", {
+            fixtures: depth.fixture_count ?? 0,
+            categories: depth.category_count ?? 0,
+            public: depth.public_fixture_count ?? 0,
+            features: depth.feature_stubs_ready ?? 0,
+          })
+        : depth.error || t("web-compat-depth-idle");
+    } catch {
+      depthEl.textContent = t("web-compat-depth-idle");
+    }
+  }
+}
+
+void initWebCompatV2Panel();
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");

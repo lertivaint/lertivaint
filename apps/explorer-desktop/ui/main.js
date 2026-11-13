@@ -2649,6 +2649,11 @@ void initMobileV2Panel();
 const SYNC_PROFILE_STORAGE_KEY = "lertivaint-sync-profile-id";
 const DEFAULT_SYNC_PROFILE_ID = "device-a";
 
+function readingExportStorageKey(profileId) {
+  const id = profileId?.trim() || DEFAULT_SYNC_PROFILE_ID;
+  return `lertivaint-reading-export-${id}`;
+}
+
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");
@@ -2789,9 +2794,10 @@ async function initPwaSyncSettings() {
     const profile = readProfileId();
     try {
       const json = await invoke("reading_list_export", { profile_id: profile });
-      localStorage.setItem("lertivaint-reading-export", json);
+      localStorage.setItem(readingExportStorageKey(profile), json);
+      localStorage.setItem("lertivaint-reading-export-last-profile", profile);
       const count = JSON.parse(json).entries?.length ?? 0;
-      statusEl.textContent = t("pwa-status-export", { count });
+      statusEl.textContent = t("pwa-status-export-profile", { count, profile });
     } catch (err) {
       showNavError(String(err));
     }
@@ -2800,6 +2806,7 @@ async function initPwaSyncSettings() {
   importBtn?.addEventListener("click", async () => {
     const profile = readProfileId();
     const json =
+      localStorage.getItem(readingExportStorageKey(profile)) ||
       localStorage.getItem("lertivaint-reading-export") ||
       (await invoke("reading_list_export", { profile_id: profile }).catch(() => ""));
     if (!json) {

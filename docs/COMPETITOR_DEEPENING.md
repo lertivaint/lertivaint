@@ -6,7 +6,7 @@
 |----|--------|--------|--------|
 | C+.10.1 | Uzantılar | `runtime.sendMessage` echo stub + host status | **tamam** wave-C+1 |
 | C+.10.2 | Uzantılar | `tabs.sendMessage` / content script | **tamam** wave-C+2 |
-| C+.13.1 | Sync | Okuma listesi profil → export dosya adı | plan |
+| C+.13.1 | Sync | Okuma listesi profil → export dosya adı | **tamam** wave-C+3 |
 | C+.9.1 | Web | +25 fixture kategorisi | plan |
 | C+.2.1 | Kabuk | Yer imi çubuğu stub satırı | plan |
 

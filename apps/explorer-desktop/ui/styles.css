@@ -542,6 +542,18 @@ body {
   font-size: 0.85rem;
 }
 
+.shell-settings-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 32rem);
+}
+
+.shell-settings-body {
+  overflow-y: auto;
+  min-height: 0;
+  padding-right: 2px;
+}
+
 .history-search {
   width: 100%;
   margin-bottom: 8px;

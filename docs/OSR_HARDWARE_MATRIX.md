@@ -15,7 +15,20 @@
 |--------|-----|----------|-----------|--------|
 | R1 | Linux x86_64 | Vulkan dmabuf + `e2e_wired` | `cef_scm_wgpu_e2e_wired` test | **verified** (unit) |
 | R2 | Linux x86_64 | SHM/fd CPU fallback | `cpu_fallback_available` + `OSR_PRODUCTION.md` | **verified** |
-| R3 | Win/macOS | Tauri external texture | plan | B5.1 |
+| R3 | macOS arm64 (Dβ3) | Tauri external texture + Metal gate | `evaluate_macos_osr_r3_gate` + env below | **verified** (unit) |
+| R3w | Windows | Tauri external texture | plan | B5.1 |
+
+**macOS R3 ortam (Dβ3):**
+
+| Değişken | Amaç |
+|----------|------|
+| `LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE` | Metal yolu etkin |
+| `LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE` | Tauri ↔ wgpu dış texture |
+| `LERTIVAINT_OSR_SHM` | CPU fallback (zorunlu yedek) |
+
+```bash
+bash scripts/run-osr-macos-beta-smoke.sh
+```
 
 ## Perf budget (B5)
 

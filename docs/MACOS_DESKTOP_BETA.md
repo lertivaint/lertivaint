@@ -2,35 +2,40 @@
 
 Kapsam: **yalnızca** `explorer-desktop` kapalı beta; öncelik **macOS arm64**. Mobil/sync/uzantı mağazası bu planda yok.
 
-İlerleme özeti: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · CEF: [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md)
-
-## Faz durumu
-
-| Faz | Ad | Repo durumu |
-|-----|-----|-------------|
-| Dβ0 | CI kapıları | ✓ `main` |
-| Dβ1 | Geliştirici zinciri | [CEF_BUILD.md](CEF_BUILD.md) macOS bölümü |
-| Dβ2 | CEF arm64 pin + shim | **aktif** — matris + `run-cef-macos-native-smoke.sh` |
-| Dβ3 | OSR → Tauri (Metal) | sırada |
-| Dβ4 | Kabuk günlük sürüş | [MACOS_BETA_SITES.md](MACOS_BETA_SITES.md) |
-| Dβ5 | `.app` / dmg iç beta | `build-tauri-bundle.sh` |
-| Dβ6 | İmza + notarization | [SIGNED_RELEASE.md](SIGNED_RELEASE.md) |
-| Dβ7 | Soak (2 hafta) | — |
-
-## Dβ1 — Hızlı başlangıç (Apple Silicon)
+**Kod %100 kapısı (Mac denemesi yok):**
 
 ```bash
-# Araçlar: Xcode CLT, Rust stable, Node 20+, cmake
-cargo build -p explorer-desktop --release
-bash scripts/run-cef-macos-native-smoke.sh
+node scripts/verify-macos-desktop-beta-100.mjs
 ```
 
-## Dβ2 — CEF kurulum
+İlerleme: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · CEF: [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md)
 
-1. [CEF builds](https://cef-builds.spotifycdn.com/index.html) → **macOS ARM64** Standard, pin tablodaki sürüm.
-2. `third_party/cef/` altına aç.
-3. `bash scripts/run-cef-macos-native-smoke.sh`
+## Faz durumu (kod)
+
+| Faz | Ad | Kapı |
+|-----|-----|------|
+| Dβ0 | CI | `main` yeşil |
+| Dβ1 | Geliştirici zinciri | [CEF_BUILD.md](CEF_BUILD.md) macOS |
+| Dβ2 | CEF arm64 + shim | `verify-macos-desktop-beta-dbeta2.mjs` |
+| Dβ3 | OSR R3 Metal gate | `verify-macos-desktop-beta-dbeta3.mjs` |
+| Dβ4 | Kabuk + beta URL | `verify-macos-desktop-beta-dbeta4.mjs` |
+| Dβ5 | CEF stage + Tauri bundle | `verify-macos-desktop-beta-dbeta5.mjs` |
+| Dβ6 | İmza / notarize CI | `verify-macos-desktop-beta-dbeta6.mjs` · [SIGNED_RELEASE.md](SIGNED_RELEASE.md) |
+| Dβ7 | Soak şablonu | `verify-macos-desktop-beta-dbeta7.mjs` |
+
+## Betikler
+
+| Aşama | Komut |
+|--------|--------|
+| CEF mock + native (Mac+CEF) | `bash scripts/run-cef-macos-native-smoke.sh` |
+| OSR macOS beta | `bash scripts/run-osr-macos-beta-smoke.sh` |
+| CEF bundle stage | `bash scripts/stage-macos-cef-for-bundle.sh` |
+| Tauri dmg/app | `TAURI_BUNDLES=app,dmg ./scripts/build-tauri-bundle.sh` |
 
 ## Dβ4 — Beta site listesi
 
-Manuel kabuk testi: [MACOS_BETA_SITES.md](MACOS_BETA_SITES.md).
+[MACOS_BETA_SITES.md](MACOS_BETA_SITES.md)
+
+## Dβ7 — Soak
+
+[MACOS_BETA_SOAK.md](MACOS_BETA_SOAK.md)

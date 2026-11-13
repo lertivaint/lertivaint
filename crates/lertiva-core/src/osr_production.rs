@@ -97,7 +97,13 @@ mod tests {
     #[test]
     fn b5_hardware_matrix_documents_profiles() {
         let doc = include_str!("../../../docs/OSR_HARDWARE_MATRIX.md");
-        for needle in ["R1", "R2", "e2e_wired", "LERTIVAINT_OSR_E2E_REQUIRE_GPU"] {
+        for needle in [
+            "R1",
+            "R2",
+            "R3",
+            "e2e_wired",
+            "LERTIVAINT_OSR_E2E_REQUIRE_GPU",
+        ] {
             assert!(doc.contains(needle), "OSR_HARDWARE_MATRIX missing {needle}");
         }
     }

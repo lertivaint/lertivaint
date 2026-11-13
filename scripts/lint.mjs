@@ -48,8 +48,8 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-b3-cef-production-smoke.mjs")) {
     execSync("node scripts/verify-b3-cef-production-smoke.mjs", { stdio: "inherit" });
   }
-  if (existsSync("scripts/verify-macos-desktop-beta-dbeta2.mjs")) {
-    execSync("node scripts/verify-macos-desktop-beta-dbeta2.mjs", {
+  if (existsSync("scripts/verify-macos-desktop-beta-100.mjs")) {
+    execSync("node scripts/verify-macos-desktop-beta-100.mjs", {
       stdio: "inherit",
     });
   }

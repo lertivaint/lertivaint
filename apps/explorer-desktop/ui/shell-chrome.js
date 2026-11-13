@@ -3,6 +3,67 @@ import { t } from "./i18n.js";
 let tabsEl;
 let navErrorEl;
 
+export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
+  if (!input || !list) return;
+
+  const hide = () => {
+    list.classList.add("hidden");
+    list.replaceChildren();
+    input.setAttribute("aria-expanded", "false");
+  };
+
+  const render = (payload) => {
+    list.replaceChildren();
+    const items = payload?.items ?? [];
+    if (!items.length) {
+      hide();
+      return;
+    }
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      const li = document.createElement("li");
+      li.className = `omnibox-suggestion omnibox-suggestion-${item.source}`;
+      li.setAttribute("role", "option");
+      li.dataset.url = item.url;
+      const title = document.createElement("span");
+      title.className = "omnibox-suggestion-title";
+      title.textContent = item.title || item.url;
+      const url = document.createElement("span");
+      url.className = "omnibox-suggestion-url";
+      url.textContent = item.url;
+      li.append(title, url);
+      li.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        onPick?.(item.url);
+        hide();
+      });
+      list.appendChild(li);
+    }
+    list.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  };
+
+  let debounce = 0;
+  const refresh = () => {
+    window.clearTimeout(debounce);
+    debounce = window.setTimeout(async () => {
+      try {
+        const payload = await fetchSuggestions(input.value ?? "");
+        render(payload);
+      } catch {
+        hide();
+      }
+    }, 120);
+  };
+
+  input.addEventListener("input", refresh);
+  input.addEventListener("focus", refresh);
+  input.addEventListener("blur", () => window.setTimeout(hide, 150));
+  input.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") hide();
+  });
+}
+
 export function initShellChrome({
   tabs,
   navError,

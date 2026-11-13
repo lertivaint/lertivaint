@@ -1,6 +1,7 @@
 import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
+  initOmniboxSuggestions,
   initFindBar,
   renderShellChrome,
   showNavError,
@@ -2515,6 +2516,14 @@ async function runNavigate(fn) {
 async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }));
 }
+
+initOmniboxSuggestions({
+  input: omnibox,
+  list: document.getElementById("omnibox-suggestions"),
+  onPick: (url) => navigate(url),
+  fetchSuggestions: (query) =>
+    invoke("shell_omnibox_suggestions", { query, limit: 8 }),
+});
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();

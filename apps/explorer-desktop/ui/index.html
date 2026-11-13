@@ -47,13 +47,21 @@
           name="url"
           type="url"
           inputmode="url"
-          autocomplete="url"
+          autocomplete="off"
           value="https://example.com/"
           spellcheck="false"
+          aria-autocomplete="list"
+          aria-controls="omnibox-suggestions"
+          aria-expanded="false"
           data-i18n="omnibox-label"
           data-i18n-attr="aria-label"
           aria-label="Adres veya arama"
         />
+        <ul
+          id="omnibox-suggestions"
+          class="omnibox-suggestions hidden"
+          role="listbox"
+        ></ul>
         <button type="submit" data-i18n="nav-go">Git</button>
         <button
           type="button"

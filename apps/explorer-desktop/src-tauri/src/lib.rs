@@ -635,6 +635,17 @@ fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeV
     Ok(shell_chrome(&shell))
 }
 
+/// S7 — omnibox typedown (history + bookmarks).
+#[tauri::command]
+fn shell_omnibox_suggestions(
+    state: State<AppState>,
+    query: String,
+    limit: Option<usize>,
+) -> Result<lertiva_shell::OmniboxSuggestions, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.omnibox_suggestions(&query, limit.unwrap_or(8)))
+}
+
 #[tauri::command]
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -4094,6 +4105,7 @@ pub fn run() {
             shell_rename_tab_group,
             shell_download_active_tab,
             shell_remove_download,
+            shell_omnibox_suggestions,
             ui_locale,
             updater_config,
             check_for_update,

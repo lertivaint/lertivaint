@@ -12,7 +12,7 @@
 | **S4** | Zoom → renderer | ~82% | ✓ |
 | **S5** | Sekme grupları | ~88% | ✓ |
 | **S6** | İndirmeler | ~92% | ✓ |
-| S7 | Omnibox geçmiş / öneri | ~95% | |
+| **S7** | Omnibox geçmiş / öneri | ~95% | ✓ |
 | S8 | Sekme ergonomisi (pin, drag) | ~98% | |
 | S9 | Playwright klavye turu (B2.1) | ~100% | |
 | S10 | Stub temizlik + D100 belge güncelleme | kilit | |
@@ -21,6 +21,21 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S7 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell-state.json` sürüm **5**; v1–v4 yüklenir | `s7_omnibox_history_navigate_suggest_and_persist` |
+| 2 | Navigasyon omnibox geçmişine yazılır; başlık güncellenir | aynı |
+| 3 | `omnibox_suggestions` — geçmiş + yer imi eşleşmesi | `s7_*` |
+| 4 | Tauri `shell_omnibox_suggestions`; typedown UI | `main.js` / `shell-chrome.js` |
+| 5 | `omnibox_suggest_stub` / `omnibox_history_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s7_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S6 kabul kriterleri
 

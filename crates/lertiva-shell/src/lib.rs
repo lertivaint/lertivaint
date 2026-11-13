@@ -2,6 +2,7 @@
 
 mod downloads;
 mod find;
+mod omnibox_history;
 mod tab_groups;
 
 use downloads::sanitize_download_filename;
@@ -14,6 +15,9 @@ use lertiva_bridge::{
 
 pub use find::FindInPageStatus;
 pub use downloads::{DownloadItem, DownloadShelfStatus, DownloadState};
+pub use omnibox_history::{
+    OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
+};
 pub use tab_groups::{TabGroup, TabGroupsStatus, TabGroupView};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
@@ -200,6 +204,7 @@ pub struct SessionRestoreSnapshot {
     pub nav_history_entries: usize,
     pub tab_group_count: usize,
     pub download_count: usize,
+    pub omnibox_history_count: usize,
 }
 
 #[derive(Debug)]
@@ -210,6 +215,7 @@ pub struct ShellState {
     pub bookmarks: Vec<BookmarkEntry>,
     pub tab_groups: Vec<TabGroup>,
     pub downloads: Vec<DownloadItem>,
+    omnibox_history: Vec<OmniboxHistoryEntry>,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -236,6 +242,7 @@ impl Default for ShellState {
             bookmarks: Vec::new(),
             tab_groups: Vec::new(),
             downloads: Vec::new(),
+            omnibox_history: Vec::new(),
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -357,18 +364,23 @@ impl ShellState {
         }
         let url = normalize_navigation_url(trimmed)?;
         policy_check_top_level(&url)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = url.host.clone();
-        if !matches!(&tab.kind, TabKind::Web(_)) {
-            tab.nav_history = TabNavHistory::reset_with(url.clone());
-        }
-        tab.nav_history.commit(url.clone());
-        tab.kind = TabKind::Web(url);
-        tab.render_meta = None;
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = url.host.clone();
+            if !matches!(&tab.kind, TabKind::Web(_)) {
+                tab.nav_history = TabNavHistory::reset_with(url.clone());
+            }
+            tab.nav_history.commit(url.clone());
+            tab.kind = TabKind::Web(url);
+            tab.render_meta = None;
+            (tab.display_location(), tab.title.clone())
+        };
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 
@@ -507,7 +519,25 @@ impl ShellState {
             nav_history_entries,
             tab_group_count: self.tab_groups.len(),
             download_count: self.downloads.len(),
+            omnibox_history_count: self.omnibox_history.len(),
         }
+    }
+
+    pub fn omnibox_suggestions(&self, query: &str, limit: usize) -> OmniboxSuggestions {
+        let bookmarks: Vec<(String, String)> = self
+            .bookmarks
+            .iter()
+            .map(|b| (b.url.clone(), b.title.clone()))
+            .collect();
+        omnibox_history::build_suggestions(&self.omnibox_history, &bookmarks, query, limit)
+    }
+
+    fn record_omnibox_visit(&mut self, url: &str, title: &str) {
+        omnibox_history::record_visit(&mut self.omnibox_history, url, title);
+    }
+
+    fn touch_omnibox_title(&mut self, url: &str, title: &str) {
+        omnibox_history::update_title_for_url(&mut self.omnibox_history, url, title);
     }
 
     pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
@@ -529,15 +559,19 @@ impl ShellState {
         tab_id: u32,
         title: &str,
     ) -> Result<(), ShellError> {
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == tab_id)
-            .ok_or(ShellError::TabNotFound)?;
-        tab.title = title.to_string();
-        if let Some(meta) = &mut tab.render_meta {
-            meta.document_title = title.to_string();
-        }
+        let loc = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.title = title.to_string();
+            if let Some(meta) = &mut tab.render_meta {
+                meta.document_title = title.to_string();
+            }
+            tab.display_location()
+        };
+        self.touch_omnibox_title(&loc, title);
         Ok(())
     }
 
@@ -903,17 +937,22 @@ impl ShellState {
             .integrations
             .dispatch_str(raw)
             .map_err(ShellError::Integration)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = response.title;
-        tab.kind = TabKind::Lertiva {
-            link,
-            preview_json: response.preview_json,
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = response.title;
+            tab.kind = TabKind::Lertiva {
+                link,
+                preview_json: response.preview_json,
+            };
+            tab.render_meta = None;
+            (tab.display_location(), tab.title.clone())
         };
-        tab.render_meta = None;
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 }
@@ -960,7 +999,7 @@ pub struct TabSummary {
     pub group_collapsed: Option<bool>,
 }
 
-const PERSIST_VERSION: u32 = 4;
+const PERSIST_VERSION: u32 = 5;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -982,6 +1021,8 @@ struct ShellPersistFile {
     downloads: Vec<DownloadItem>,
     #[serde(default)]
     next_download_id: u32,
+    #[serde(default)]
+    omnibox_history: Vec<OmniboxHistoryEntry>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1041,11 +1082,17 @@ impl ShellPersistFile {
             next_group_id: state.next_group_id,
             downloads: state.downloads.clone(),
             next_download_id: state.next_download_id,
+            omnibox_history: state.omnibox_history.clone(),
         }
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != 1 && self.version != 2 && self.version != 3 && self.version != PERSIST_VERSION {
+        if self.version != 1
+            && self.version != 2
+            && self.version != 3
+            && self.version != 4
+            && self.version != PERSIST_VERSION
+        {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -1131,6 +1178,11 @@ impl ShellPersistFile {
         } else {
             1
         };
+        let omnibox_history = if self.version >= 5 {
+            self.omnibox_history
+        } else {
+            Vec::new()
+        };
         ShellState {
             tabs,
             active_tab_id,
@@ -1138,6 +1190,7 @@ impl ShellPersistFile {
             bookmarks: self.bookmarks,
             tab_groups,
             downloads,
+            omnibox_history,
             next_id,
             next_group_id,
             next_download_id,
@@ -1433,12 +1486,32 @@ mod tests {
         assert_eq!(shelf.item_count, 1);
         assert_eq!(shelf.items[0].bytes_written, 42);
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 4);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.downloads.len(), 1);
         assert_eq!(restored.downloads[0].filename, "sample.txt");
         shell.remove_download(item.id).unwrap();
         assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s7_omnibox_history_navigate_suggest_and_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell
+            .set_document_title_from_renderer(shell.active_tab_id, "Example Domain")
+            .unwrap();
+        shell.navigate_active("https://mozilla.org/").unwrap();
+        let sug = shell.omnibox_suggestions("example", 5);
+        assert!(sug.items.iter().any(|i| i.url.contains("example.com")));
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 5);
+        assert_eq!(snapshot.omnibox_history.len(), 2);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.omnibox_suggestions("moz", 5).items.len(), 1);
+        shell.add_bookmark_active_tab().unwrap();
+        let mixed = shell.omnibox_suggestions("", 10);
+        assert!(!mixed.items.is_empty());
     }
 
     #[test]
@@ -1547,6 +1620,7 @@ mod tests {
             next_group_id: 1,
             downloads: Vec::new(),
             next_download_id: 1,
+            omnibox_history: Vec::new(),
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

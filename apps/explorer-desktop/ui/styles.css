@@ -154,10 +154,57 @@ body {
 }
 
 .omnibox-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.omnibox-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid #3a4050;
+  border-radius: 6px;
+  background: #1a1f2b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.omnibox-suggestions.hidden {
+  display: none;
+}
+
+.omnibox-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.omnibox-suggestion:hover,
+.omnibox-suggestion:focus {
+  background: #2a3140;
+}
+
+.omnibox-suggestion-title {
+  font-size: 0.9rem;
+}
+
+.omnibox-suggestion-url {
+  font-size: 0.75rem;
+  color: #9aa3b5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bookmark-bar {

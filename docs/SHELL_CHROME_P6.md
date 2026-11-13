@@ -1,0 +1,24 @@
+# Kabuk Chrome P6 (P5 merge sonrası)
+
+**Öncelik:** klavye turu ve P5 kısayol paritesi doğrulaması.
+
+| Faz | Konu | Durum |
+|-----|------|--------|
+| **S52** | Playwright turu: Ctrl+J / Ctrl+H / Ctrl+Shift+J (persist v39) | ✓ (bu dal) |
+
+**Önkoşul:** [SHELL_CHROME_P5_MERGE.md](SHELL_CHROME_P5_MERGE.md).
+
+## S52 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Tur P6 işaretçisi | `e2e/shell-keyboard-tour.spec.mjs` |
+| 2 | Ctrl+J / Ctrl+H / Ctrl+Shift+J adımları | aynı spec |
+| 3 | persist değişmez (v39) | `s52_chrome_p6_keyboard_tour_extend` |
+| 4 | Yerel tur | `node scripts/run-shell-keyboard-tour.mjs` |
+| 5 | `keyboard_tour_p6_stub` yasak | `verify-shell-chrome-p6-s52.mjs` |
+
+```bash
+cargo test -p lertiva-shell s52_
+node scripts/verify-shell-chrome-p6-s52.mjs
+```

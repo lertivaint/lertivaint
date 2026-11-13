@@ -250,6 +250,7 @@ export function focusDownloadShelf() {
   if (!shelf) return;
   shelf.scrollIntoView({ block: "nearest", behavior: "smooth" });
   shelf.focus({ preventScroll: true });
+  window.__keyboardTourInvokeLog?.push("focus_download_shelf");
 }
 
 export function renderDownloadShelf(downloads) {

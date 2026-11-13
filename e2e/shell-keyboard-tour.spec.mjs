@@ -1,5 +1,5 @@
 /**
- * S9 / B2.1 — klavye-only chrome turu (Playwright, Tauri mock).
+ * S9 / B2.1 + P6 S52 — klavye-only chrome turu (Playwright, Tauri mock).
  */
 import { test, expect } from "@playwright/test";
 
@@ -48,6 +48,16 @@ const MOCK_SHELL = {
     show_home_button: true,
     bookmark_bar_visible: true,
     remember_site_zoom: true,
+    downloads_shelf_keyboard_shortcut: true,
+    history_keyboard_shortcut: true,
+    active_download_keyboard_shortcut: true,
+    find_in_page_keyboard_shortcut: true,
+    omnibox_keyboard_shortcut: true,
+    refresh_keyboard_shortcut: true,
+    close_tab_keyboard_shortcut: true,
+    history_navigation_keyboard_shortcut: true,
+    zoom_keyboard_shortcut: true,
+    tab_shift_chord_keyboard_shortcut: true,
   },
 };
 
@@ -73,6 +83,11 @@ test.beforeEach(async ({ page }) => {
           window.__keyboardTourInvokeLog.push(cmd);
           switch (cmd) {
             case "shell_snapshot":
+              return shell;
+            case "shell_browsing_history":
+              return { entries: [] };
+            case "shell_download_active_tab":
+              return shell;
             case "shell_find_close":
             case "shell_remove_bookmark":
             case "shell_rename_bookmark":
@@ -136,6 +151,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
 
   await page.keyboard.press("Control+f");
   await expect(page.locator("#find-bar")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#find-bar")).toHaveClass(/hidden/);
 
   await page.keyboard.press("Control+r");
   await expect
@@ -151,6 +168,19 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("shell_navigate_home");
+
+  await page.keyboard.press("Control+j");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("focus_download_shelf");
+
+  await page.keyboard.press("Control+h");
+  await expect(page.locator("#history-panel")).not.toHaveClass(/hidden/);
+
+  await page.keyboard.press("Control+Shift+j");
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("shell_download_active_tab");
 
   await page.locator(".skip-link").focus();
   await expect(page.locator(".skip-link")).toBeFocused();

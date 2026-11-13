@@ -1072,6 +1072,23 @@ impl ShellState {
         before - self.downloads.len()
     }
 
+    /// S38 — başarısız indirmeyi yeniden kuyruğa al (URL + dosya adı korunur).
+    pub fn retry_failed_download(&mut self, id: u32) -> Result<DownloadItem, ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if item.state != DownloadState::Failed {
+            return Err(ShellError::DownloadNotRetryable);
+        }
+        item.state = DownloadState::Queued;
+        item.path = None;
+        item.bytes_written = 0;
+        item.error = None;
+        Ok(item.clone())
+    }
+
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
         if !self.tabs.iter().any(|t| t.id == tab_id) {
             return Err(ShellError::TabNotFound);
@@ -1308,7 +1325,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 27;
+const PERSIST_VERSION: u32 = 28;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1444,6 +1461,7 @@ impl ShellPersistFile {
             && self.version != 24
             && self.version != 25
             && self.version != 26
+            && self.version != 27
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1680,6 +1698,8 @@ pub enum ShellError {
     DownloadNotFound,
     #[error("download is not openable")]
     DownloadNotOpenable,
+    #[error("download is not retryable")]
+    DownloadNotRetryable,
     #[error("cannot reorder across pin boundary")]
     InvalidTabReorder,
     #[error("no recently closed tabs")]
@@ -2473,6 +2493,26 @@ mod tests {
         assert_eq!(states, vec![DownloadState::Complete]);
         assert!(states.iter().all(|s| *s != DownloadState::Queued));
         let _ = queued;
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s38_retry_failed_download_persist_v28() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let item = shell
+            .queue_download("https://retry.example/f.bin", "f.bin", tab_id)
+            .clone();
+        assert!(matches!(
+            shell.retry_failed_download(item.id),
+            Err(ShellError::DownloadNotRetryable)
+        ));
+        shell.mark_download_failed(item.id, "timeout").unwrap();
+        let retried = shell.retry_failed_download(item.id).unwrap();
+        assert_eq!(retried.state, DownloadState::Queued);
+        assert!(retried.error.is_none());
         let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
         let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
         assert_eq!(snap.version, PERSIST_VERSION);

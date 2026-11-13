@@ -202,6 +202,32 @@ fn reveal_path_in_os_file_manager(path: &std::path::Path) -> Result<(), String> 
     }
 }
 
+fn execute_download_fetch(
+    shell: &mut lertiva_shell::ShellState,
+    download_id: u32,
+    url: &str,
+    name: &str,
+    destination_path: Option<&str>,
+) -> Result<(), String> {
+    let path = shell
+        .plan_download_path(name, url, destination_path)
+        .map_err(|e| e.to_string())?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| format!("download dir: {e}"))?;
+    }
+    match fetch_url_to_path(url, &path) {
+        Ok(bytes) => {
+            shell
+                .mark_download_complete(download_id, path.display().to_string(), bytes)
+                .map_err(|e| e.to_string())?;
+        }
+        Err(message) => {
+            let _ = shell.mark_download_failed(download_id, &message);
+        }
+    }
+    Ok(())
+}
+
 fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
@@ -835,23 +861,30 @@ fn shell_download_active_tab(
         .map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
 
-    let path = shell
-        .plan_download_path(&name, &url, destination_path.as_deref())
-        .map_err(|e| e.to_string())?;
-    if let Some(parent) = path.parent() {
-        std::fs::create_dir_all(parent).map_err(|e| format!("download dir: {e}"))?;
-    }
+    execute_download_fetch(
+        &mut shell,
+        download_id,
+        &url,
+        &name,
+        destination_path.as_deref(),
+    )?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
 
-    match fetch_url_to_path(&url, &path) {
-        Ok(bytes) => {
-            shell
-                .mark_download_complete(download_id, path.display().to_string(), bytes)
-                .map_err(|e| e.to_string())?;
-        }
-        Err(message) => {
-            let _ = shell.mark_download_failed(download_id, &message);
-        }
-    }
+/// S38 — başarısız indirmeyi yeniden dene.
+#[tauri::command]
+fn shell_retry_download(state: State<AppState>, id: u32) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let item = shell.retry_failed_download(id).map_err(|e| e.to_string())?;
+    let download_id = item.id;
+    let url = item.url.clone();
+    let name = item.filename.clone();
+    shell
+        .mark_download_in_progress(download_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    execute_download_fetch(&mut shell, download_id, &url, &name, None)?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
 }
@@ -4453,6 +4486,7 @@ pub fn run() {
             shell_clear_completed_downloads,
             shell_clear_failed_downloads,
             shell_clear_pending_downloads,
+            shell_retry_download,
             shell_open_download,
             shell_show_download_in_folder,
             shell_copyable_download_path,

@@ -292,7 +292,8 @@ body {
   flex-shrink: 0;
 }
 
-.download-show-in-folder {
+.download-show-in-folder,
+.download-retry {
   border: none;
   background: transparent;
   color: #9aa3b5;
@@ -302,7 +303,8 @@ body {
   padding: 0 2px;
 }
 
-.download-show-in-folder:hover {
+.download-show-in-folder:hover,
+.download-retry:hover {
   color: #d4dae6;
 }
 

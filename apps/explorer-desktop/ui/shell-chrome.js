@@ -299,6 +299,19 @@ export function renderDownloadShelf(downloads) {
       });
       actions.appendChild(copyBtn);
     }
+    if (item.state === "failed") {
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "download-retry";
+      retry.textContent = "↻";
+      retry.title = t("download-retry");
+      retry.setAttribute("aria-label", t("download-retry"));
+      retry.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellRetryDownload?.(item.id);
+      });
+      actions.appendChild(retry);
+    }
     const dismiss = document.createElement("button");
     dismiss.type = "button";
     dismiss.className = "download-dismiss";

@@ -1,0 +1,31 @@
+# Kabuk Chrome P1 (P0 merge sonrası)
+
+**Öncelik:** günlük sürücü ayarları ve davranış (Chrome Settings alt kümesi).
+
+| Faz | Konu | Durum |
+|-----|------|--------|
+| **S16** | Ana sayfa, arama motoru, yer imi çubuğu (persist v10) | ✓ (bu dal) |
+
+**Önkoşul:** [SHELL_CHROME_P0_MERGE.md](SHELL_CHROME_P0_MERGE.md) / `cursor/shell-chrome-p0-merge-7ba5`.
+
+## S16 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `ShellSettings` + `resolve_omnibox_input` | `shell_settings.rs` |
+| 2 | Boş omnibox → ana sayfa; sorgu → DDG (ayarlı) | `s16_search_query_routes_to_ddg`, `s16_empty_uses_homepage` |
+| 3 | persist v10 `shell_settings` | `s16_settings_persist_v10` |
+| 4 | Tauri `shell_update_settings`; ⚙ panel | `explorer-desktop` |
+| 5 | `shell_settings_stub` yasak | `verify-shell-chrome-p1-s16.mjs` |
+
+```bash
+cargo test -p lertiva-shell s16_
+node scripts/verify-shell-chrome-p1-s16.mjs
+node scripts/verify-b2-shell-e2e.mjs
+```
+
+## Sonraki (P1.2)
+
+- Profil / çoklu pencere oturumu
+- Varsayılan indirme dizini
+- Startup (önceki sekmeler vs ana sayfa)

@@ -59,6 +59,7 @@ struct ShellChromeView {
     tab_groups: lertiva_shell::TabGroupsStatus,
     downloads: lertiva_shell::DownloadShelfStatus,
     closed_tabs: lertiva_shell::ClosedTabsStatus,
+    settings: lertiva_shell::ShellSettings,
 }
 
 #[derive(Serialize)]
@@ -108,6 +109,7 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         tab_groups: shell.tab_groups_status(),
         downloads: shell.download_shelf_status(),
         closed_tabs: shell.closed_tabs_status(),
+        settings: shell.shell_settings(),
     }
 }
 
@@ -551,6 +553,19 @@ fn shell_set_site_permission(
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell
         .set_site_permission(&origin, kind, decision)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_update_settings(
+    state: State<AppState>,
+    settings: lertiva_shell::ShellSettings,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .update_shell_settings(settings)
         .map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
@@ -4230,6 +4245,7 @@ pub fn run() {
             shell_remove_browsing_history,
             shell_site_permissions_panel,
             shell_set_site_permission,
+            shell_update_settings,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

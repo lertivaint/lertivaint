@@ -6,6 +6,7 @@ mod closed_tabs;
 mod downloads;
 mod find;
 mod omnibox_history;
+mod shell_settings;
 mod site_permissions;
 mod tab_groups;
 mod tab_strip;
@@ -22,6 +23,7 @@ pub use bookmarks::{
     BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
 };
 pub use browsing_history::BrowsingHistoryStatus;
+pub use shell_settings::{SearchEngine, ShellSettings};
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
     SitePermissionsStore,
@@ -220,6 +222,7 @@ pub struct ShellState {
     omnibox_history: Vec<OmniboxHistoryEntry>,
     closed_tabs: Vec<ClosedTabEntry>,
     site_permissions: SitePermissionsStore,
+    settings: ShellSettings,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -250,6 +253,7 @@ impl Default for ShellState {
             omnibox_history: Vec::new(),
             closed_tabs: Vec::new(),
             site_permissions: SitePermissionsStore::default(),
+            settings: ShellSettings::default(),
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -326,7 +330,19 @@ impl ShellState {
     }
 
     pub fn bookmark_bar_status(&self) -> BookmarkBarStatus {
-        self.bookmarks.bar_status()
+        let mut bar = self.bookmarks.bar_status();
+        bar.bar_visible = self.settings.bookmark_bar_visible;
+        bar
+    }
+
+    pub fn shell_settings(&self) -> ShellSettings {
+        self.settings.clone()
+    }
+
+    pub fn update_shell_settings(&mut self, settings: ShellSettings) -> Result<(), ShellError> {
+        settings.validate()?;
+        self.settings = settings;
+        Ok(())
     }
 
     pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
@@ -345,7 +361,7 @@ impl ShellState {
         if self.tabs.len() >= MAX_TABS_DEFAULT {
             return Err(ShellError::TabLimitReached);
         }
-        let url = normalize_navigation_url(raw_url)?;
+        let url = shell_settings::resolve_omnibox_input(&self.settings, raw_url)?;
         let group_id = self.active_tab().and_then(|t| t.group_id);
         let id = self.next_id;
         self.next_id += 1;
@@ -371,7 +387,7 @@ impl ShellState {
         if trimmed.to_ascii_lowercase().starts_with("lertiva://") {
             return self.navigate_lertiva(trimmed);
         }
-        let url = normalize_navigation_url(trimmed)?;
+        let url = shell_settings::resolve_omnibox_input(&self.settings, trimmed)?;
         policy_check_top_level(&url)?;
         let active_id = self.active_tab_id;
         let (loc, title) = {
@@ -1090,7 +1106,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 9;
+const PERSIST_VERSION: u32 = 10;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1122,6 +1138,8 @@ struct ShellPersistFile {
     closed_tabs: Vec<ClosedTabEntry>,
     #[serde(default)]
     site_permissions: Vec<site_permissions::SitePermissionEntry>,
+    #[serde(default)]
+    shell_settings: ShellSettings,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -1190,6 +1208,7 @@ impl ShellPersistFile {
             omnibox_history: state.omnibox_history.clone(),
             closed_tabs: state.closed_tabs.clone(),
             site_permissions: state.site_permissions.entries.clone(),
+            shell_settings: state.settings.clone(),
         }
     }
 
@@ -1202,6 +1221,7 @@ impl ShellPersistFile {
             && self.version != 6
             && self.version != 7
             && self.version != 8
+            && self.version != 9
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1315,6 +1335,11 @@ impl ShellPersistFile {
         } else {
             SitePermissionsStore::default()
         };
+        let settings = if self.version >= 10 {
+            self.shell_settings
+        } else {
+            ShellSettings::default()
+        };
         ShellState {
             tabs,
             active_tab_id,
@@ -1325,6 +1350,7 @@ impl ShellPersistFile {
             omnibox_history,
             closed_tabs,
             site_permissions,
+            settings,
             next_id,
             next_group_id,
             next_download_id,
@@ -1425,6 +1451,8 @@ pub enum ShellError {
     BrowsingHistoryEntryNotFound,
     #[error("invalid site origin")]
     InvalidSiteOrigin,
+    #[error("invalid homepage url")]
+    InvalidHomepageUrl,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -1743,6 +1771,28 @@ mod tests {
     }
 
     #[test]
+    fn s16_settings_persist_v10() {
+        let mut shell = ShellState::new();
+        let mut settings = ShellSettings::default();
+        settings.search_engine = SearchEngine::DuckDuckGo;
+        settings.homepage_url = "https://start.example/".into();
+        settings.bookmark_bar_visible = false;
+        shell.update_shell_settings(settings.clone()).unwrap();
+        let url =
+            shell_settings::resolve_omnibox_input(&shell.shell_settings(), "lertiva docs").unwrap();
+        assert!(url.to_string().contains("duckduckgo.com"));
+        assert!(!shell.bookmark_bar_status().bar_visible);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.shell_settings.search_engine, SearchEngine::DuckDuckGo);
+        let restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.shell_settings(), settings);
+        let home = shell_settings::resolve_omnibox_input(&restored.shell_settings(), "").unwrap();
+        assert!(home.to_string().contains("start.example"));
+    }
+
+    #[test]
     fn s15_chrome_p0_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P0_MERGE.md").is_file());
@@ -1951,6 +2001,7 @@ mod tests {
             bookmark_nodes: Vec::new(),
             next_bookmark_id: 1,
             site_permissions: Vec::new(),
+            shell_settings: ShellSettings::default(),
         };
         let loaded = legacy.into_state(IntegrationHub::new());
         assert_eq!(loaded.tabs.len(), 1);

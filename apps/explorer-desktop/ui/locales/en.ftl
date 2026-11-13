@@ -25,6 +25,16 @@ site-permissions-toggle = Site permissions
 site-permissions-label = Site permissions
 site-permissions-title = Permissions for this site
 site-permissions-no-origin = No site selected
+
+shell-settings-toggle = Settings
+shell-settings-label = Browser settings
+shell-settings-title = Settings
+shell-settings-homepage = Homepage
+shell-settings-search-engine = Search engine
+shell-settings-search-default = Default (host)
+shell-settings-search-ddg = DuckDuckGo
+shell-settings-bookmark-bar = Show bookmark bar
+shell-settings-save = Save
 find-input-label = Find in page
 find-input-placeholder = Find in page
 find-status =

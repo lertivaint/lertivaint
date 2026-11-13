@@ -354,6 +354,12 @@ function buildBookmarkChip(bm, index) {
 export function renderBookmarkBar(shell) {
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
+  const visible = shell?.settings?.bookmark_bar_visible !== false;
+  bar.classList.toggle("hidden", !visible);
+  if (!visible) {
+    bar.replaceChildren();
+    return;
+  }
   bar.replaceChildren();
   const items = shell?.bookmark_bar ?? [];
   for (let i = 0; i < items.length; i += 1) {
@@ -537,7 +543,24 @@ export async function refreshSitePermissionsPanel() {
   }
 }
 
-export function initChromeSidePanels({ onHistoryRefresh, onPermissionsRefresh }) {
+export async function refreshSettingsPanel() {
+  const homepage = document.getElementById("settings-homepage");
+  const engine = document.getElementById("settings-search-engine");
+  const bar = document.getElementById("settings-bookmark-bar");
+  if (!homepage || !engine || !window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const snap = await invoke("shell_snapshot");
+  const settings = snap?.settings ?? {};
+  homepage.value = settings.homepage_url ?? "";
+  engine.value = settings.search_engine ?? "default_host";
+  if (bar) bar.checked = settings.bookmark_bar_visible !== false;
+}
+
+export function initChromeSidePanels({
+  onHistoryRefresh,
+  onPermissionsRefresh,
+  onSettingsRefresh,
+}) {
   document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
     toggleSidePanel("history-panel", true);
     await onHistoryRefresh?.();
@@ -546,6 +569,13 @@ export function initChromeSidePanels({ onHistoryRefresh, onPermissionsRefresh })
     toggleSidePanel("site-permissions-panel", true);
     await onPermissionsRefresh?.();
   });
+  document.getElementById("shell-settings-toggle")?.addEventListener("click", async () => {
+    toggleSidePanel("shell-settings-panel", true);
+    await onSettingsRefresh?.();
+  });
+  document.getElementById("shell-settings-save")?.addEventListener("click", () =>
+    window.__lertivaShellSaveSettings?.(),
+  );
   document.getElementById("history-clear")?.addEventListener("click", () =>
     window.__lertivaShellClearHistory?.(),
   );

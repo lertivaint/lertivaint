@@ -4,6 +4,7 @@ import {
   initChromeSidePanels,
   refreshHistoryPanel,
   refreshSitePermissionsPanel,
+  refreshSettingsPanel,
   openHistoryPanel,
   initOmniboxSuggestions,
   initFindBar,
@@ -2588,7 +2589,27 @@ initFindBar({
 initChromeSidePanels({
   onHistoryRefresh: () => refreshHistoryPanel(),
   onPermissionsRefresh: () => refreshSitePermissionsPanel(),
+  onSettingsRefresh: () => refreshSettingsPanel(),
 });
+
+window.__lertivaShellSaveSettings = async () => {
+  const homepage = document.getElementById("settings-homepage")?.value?.trim() ?? "";
+  const searchEngine = document.getElementById("settings-search-engine")?.value ?? "default_host";
+  const bookmarkBarVisible = document.getElementById("settings-bookmark-bar")?.checked ?? true;
+  try {
+    const shell = await invoke("shell_update_settings", {
+      settings: {
+        homepage_url: homepage,
+        search_engine: searchEngine,
+        bookmark_bar_visible: bookmarkBarVisible,
+      },
+    });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
 
 window.__lertivaShellOpenHistoryUrl = (url) =>
   runNavigate(() => invoke("navigate", { url }));

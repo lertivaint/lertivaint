@@ -28,8 +28,9 @@ for (const phase of ["S12", "S13", "S14"]) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 9")) {
-  console.error("verify-shell-chrome-p0: expected persist v9");
+const persistMatch = lib.match(/PERSIST_VERSION: u32 = (\d+)/);
+if (!persistMatch || Number(persistMatch[1]) < 9) {
+  console.error("verify-shell-chrome-p0: expected persist >= v9");
   process.exit(1);
 }
 

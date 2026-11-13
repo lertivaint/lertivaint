@@ -2597,6 +2597,17 @@ mod tests {
     }
 
     #[test]
+    fn s125_chrome_p23_side_panel_open_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P23 S125"));
+        assert!(spec.contains("site-permissions-panel"));
+        assert!(spec.contains("shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P23.md")).expect("doc");
+        assert!(doc.contains("**S125**"));
+    }
+
+    #[test]
     fn s124_chrome_p23_side_panel_open_flag() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

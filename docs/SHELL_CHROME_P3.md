@@ -9,7 +9,8 @@
 | **S30** | İndirmeyi klasörde göster (persist v21) | ✓ |
 | **S31** | İndirme yolunu kopyala (persist v22) | ✓ |
 | **S32** | Ctrl+H geçmiş kısayolu ayarı (persist v23) | ✓ |
-| **S33** | Tamamlanan indirmeleri raftan temizle (persist v24) | ✓ (bu dal) |
+| **S33** | Tamamlanan indirmeleri raftan temizle (persist v24) | ✓ |
+| **S34** | Başarısız indirmeleri raftan temizle (persist v25) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md).
 
@@ -101,4 +102,19 @@ node scripts/verify-shell-chrome-p3-s32.mjs
 ```bash
 cargo test -p lertiva-shell s33_
 node scripts/verify-shell-chrome-p3-s33.mjs
+```
+
+## S34 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `clear_failed_downloads` | `lib.rs` |
+| 2 | Tauri `shell_clear_failed_downloads` | `explorer-desktop` |
+| 3 | persist v25 | `s34_clear_failed_downloads_persist_v25` |
+| 4 | “Başarısızları temizle” düğmesi | `index.html`, `shell-chrome.js` |
+| 5 | `clear_failed_downloads_stub` yasak | `verify-shell-chrome-p3-s34.mjs` |
+
+```bash
+cargo test -p lertiva-shell s34_
+node scripts/verify-shell-chrome-p3-s34.mjs
 ```

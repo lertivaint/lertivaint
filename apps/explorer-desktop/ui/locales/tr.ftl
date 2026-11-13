@@ -71,6 +71,7 @@ tab-pin-active = Sekmeyi sabitle
 download-active = Sayfayı indir
 download-shelf-label = İndirmeler
 download-clear-completed = Tamamlananları temizle
+download-clear-failed = Başarısızları temizle
 download-show-in-folder = Klasörde göster
 download-copy-path = Dosya yolunu kopyala
 download-copy-path-unavailable = Pano bu bağlamda kullanılamıyor

@@ -235,8 +235,19 @@ body {
   font-weight: 600;
 }
 
-.download-clear-completed {
+.download-shelf-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.download-clear-completed,
+.download-clear-failed {
   font-size: 0.75rem;
+}
+
+.download-shelf-actions .hidden {
+  display: none;
 }
 
 .download-shelf {

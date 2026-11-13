@@ -210,14 +210,24 @@
         aria-label="Downloads"
       >
         <span class="download-shelf-title" data-i18n="download-shelf-label">Downloads</span>
-        <button
-          type="button"
-          id="download-clear-completed"
-          class="chrome-action download-clear-completed"
-          data-i18n="download-clear-completed"
-        >
-          Clear completed
-        </button>
+        <span class="download-shelf-actions">
+          <button
+            type="button"
+            id="download-clear-completed"
+            class="chrome-action download-clear-completed hidden"
+            data-i18n="download-clear-completed"
+          >
+            Clear completed
+          </button>
+          <button
+            type="button"
+            id="download-clear-failed"
+            class="chrome-action download-clear-failed hidden"
+            data-i18n="download-clear-failed"
+          >
+            Clear failed
+          </button>
+        </span>
       </div>
       <div
         id="download-shelf"

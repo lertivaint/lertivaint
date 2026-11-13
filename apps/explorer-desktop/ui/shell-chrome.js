@@ -206,9 +206,16 @@ export function renderDownloadShelf(downloads) {
   if (!shelf) return;
   const items = downloads?.items ?? [];
   const completedCount = items.filter((d) => d.state === "complete").length;
+  const failedCount = items.filter((d) => d.state === "failed").length;
   if (toolbar) {
-    toolbar.classList.toggle("hidden", completedCount === 0);
+    toolbar.classList.toggle("hidden", completedCount === 0 && failedCount === 0);
   }
+  document
+    .getElementById("download-clear-completed")
+    ?.classList.toggle("hidden", completedCount === 0);
+  document
+    .getElementById("download-clear-failed")
+    ?.classList.toggle("hidden", failedCount === 0);
   if (badge) {
     const active = items.filter(
       (d) => d.state === "queued" || d.state === "in_progress",

@@ -11,10 +11,10 @@ Program **E10** gate: manifest, crate, `EXTENSIONS_PRODUCTION` policy.
 | `storage` | `local` okuma/yazma | round-trip test |
 | `tabs` | aktif sekme sorgu (salt okunur) | policy allowlist |
 
-## E2E (plan)
+## E2E (ürün ✓)
 
-1. Policy-list’e örnek uzantı ekle  
-2. Yükle → `storage` set → renderer mesajı al  
-3. Bozuk imza → reddedilir (negatif test)
+1. `extensions/builtin/policy-list` + `extensions/builtin/mvp-smoke`  
+2. `cargo test -p lertiva-extensions b10_` — yükleme, `storage`, `runtime`, `tabs`  
+3. Bozuk imza → `SignatureError::DigestMismatch`
 
-**Kapanış:** `verify-b10-extensions-mvp.mjs` (eklenecek) + E10 verify.
+**Kapanış:** `verify-b10-extensions-mvp.mjs` + E10 verify.

@@ -9,6 +9,7 @@
 | **Stable** | `v0.1.0` | Üretim masaüstü + servisler |
 | **Patch / security** | `v0.1.1` | Yalnızca güvenlik düzeltmeleri |
 | **Dev** | `main` branch artefactları | CI artifact (imasız) |
+| **Staging** | `LERTIVAINT_RELEASE_CHANNEL=staging` | B7 updater dry-run (`dry-run-updater-staging.mjs`) |
 
 ## Release akışı
 

@@ -27,4 +27,7 @@ export LERTIVAINT_SYNC_CLOUD=1   # hesap / sunucu entegrasyonu sonraki faz
 
 ```bash
 node scripts/verify-e13-sync-pwa.mjs
+node scripts/verify-b13-sync-mvp.mjs
 ```
+
+Ürün B13: [SYNC_PRODUCT_B13.md](SYNC_PRODUCT_B13.md).

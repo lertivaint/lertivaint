@@ -4,8 +4,8 @@ CEF motoru üzerinden hedeflenen **smoke fixture** kataloğu ve release blocker 
 
 ## Fixture kataloğu
 
-- Dosya: `testdata/web-compat/fixtures.json` (N ≥ 20)
-- Her giriş: `id`, `url`, `tier` (`public` | `internal`), isteğe bağlı `notes`
+- Dosya: `testdata/web-compat/fixtures.json` (N ≥ 50, ürün B9)
+- Her giriş: `id`, `url`, `tier`, **`category`**, isteğe bağlı `notes`
 - `https://` / `http://` ve `lertiva://` şemaları desteklenir
 
 ## Smoke (CI)
@@ -21,7 +21,7 @@ Workflow: `.github/workflows/web-compat.yml` (PR + `main`). WPT tam koşusu **a�
 Aşağıdakiler **stable tag** ve `LERTIVAINT_RELEASE_CHANNEL=stable` öncesi kırmızı sayılır:
 
 1. `verify-e9-web-compat.mjs` veya `web-compat` workflow hatası
-2. Fixture kataloğunda parse/şema ihlali veya sayı &lt; 20
+2. Fixture kataloğunda parse/şema ihlali, eksik `category` veya sayı &lt; 50
 3. CEF profil `osr-e2e` staging smoke kırılması (bkz. `docs/CEF_PRODUCTION.md`)
 
 Operatör onayı:

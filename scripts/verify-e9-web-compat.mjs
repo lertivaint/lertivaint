@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
-const MIN = 20;
+const MIN = 50;
 
 function mustExist(rel) {
   const p = join(root, rel);

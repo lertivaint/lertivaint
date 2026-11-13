@@ -39,6 +39,39 @@ if (existsSync("Cargo.toml")) {
       execSync(`node ${scriptPath}`, { stdio: "inherit" });
     }
   }
+  if (existsSync("scripts/verify-b1-core-product.mjs")) {
+    execSync("node scripts/verify-b1-core-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b2-shell-e2e.mjs")) {
+    execSync("node scripts/verify-b2-shell-e2e.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b3-cef-production-smoke.mjs")) {
+    execSync("node scripts/verify-b3-cef-production-smoke.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b4-sandbox-linux-parity.mjs")) {
+    execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b5-osr-product.mjs")) {
+    execSync("node scripts/verify-b5-osr-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b6-lertiva-roundtrip.mjs")) {
+    execSync("node scripts/verify-b6-lertiva-roundtrip.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b7-distribution-product.mjs")) {
+    execSync("node scripts/verify-b7-distribution-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b8-sdl-product.mjs")) {
+    execSync("node scripts/verify-b8-sdl-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b9-web-compat-product.mjs")) {
+    execSync("node scripts/verify-b9-web-compat-product.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-b10-extensions-mvp.mjs")) {
+    execSync("node scripts/verify-b10-extensions-mvp.mjs", { stdio: "inherit" });
+  }
+  if (existsSync("scripts/verify-merge-deploy-gate.mjs")) {
+    execSync("node scripts/verify-merge-deploy-gate.mjs", { stdio: "inherit" });
+  }
   execSync("node scripts/verify-maturity-matrix-100.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-code-gaps-faz-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-product-maturity-100.mjs", { stdio: "inherit" });

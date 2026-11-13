@@ -4,7 +4,7 @@ const CACHE = "lertivaint-shell-v1";
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
-      cache.addAll(["./index.html", "./styles.css", "./main.js"])
+      cache.addAll(["./index.html", "./offline.html", "./styles.css", "./main.js"])
     )
   );
   self.skipWaiting();

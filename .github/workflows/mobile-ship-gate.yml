@@ -1,0 +1,46 @@
+# B12 — Android static APK + iOS documented pipeline (no secrets required).
+name: mobile ship gate
+
+on:
+  pull_request:
+    paths:
+      - "apps/explorer-mobile/**"
+      - "apps/explorer-desktop/**"
+      - "crates/lertiva-mobile/**"
+      - "docs/mobile/**"
+      - "scripts/*mobile*"
+      - "scripts/*android*"
+      - "scripts/*ios*"
+      - "scripts/gate-*"
+      - ".github/workflows/mobile-ship-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-static-gate:
+    name: android debug apk (static)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: B12 Android static gate
+        run: bash scripts/build-android-debug-apk.sh
+
+  ios-pipeline-gate:
+    name: ios build pipeline (doc gate)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: B12 iOS documented pipeline
+        run: bash scripts/build-ios-gate.sh

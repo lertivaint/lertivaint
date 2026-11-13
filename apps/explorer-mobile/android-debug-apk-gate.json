@@ -1,0 +1,9 @@
+{
+  "schema": "lertivaint-android-debug-apk-gate-v1",
+  "application_id": "com.lertivaint.explorer",
+  "artifact": "debug.apk",
+  "tauri_app": "apps/explorer-desktop",
+  "build_script": "scripts/build-android-debug-apk.sh",
+  "static_gate_default": true,
+  "notes": "CI uses static gate; set LERTIVAINT_ANDROID_BUILD=1 on a host with Android SDK/NDK for full APK."
+}

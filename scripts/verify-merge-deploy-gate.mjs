@@ -76,6 +76,23 @@ const productJobs = [
   { script: "scripts/verify-b6-lertiva-roundtrip.mjs", job: "lertiva roundtrip (B6)" },
   { script: "scripts/verify-b7-distribution-product.mjs", job: "distribution product (B7)" },
   { script: "scripts/verify-b8-sdl-product.mjs", job: "sdl product (B8)" },
+  { script: "scripts/verify-b9-web-compat-product.mjs", job: "web-compat product (B9)" },
+  {
+    script: "scripts/verify-b10-extensions-mvp.mjs",
+    job: "extensions product (B10)",
+  },
+  {
+    script: "scripts/verify-b11-devtools-smoke.mjs",
+    job: "devtools product (B11)",
+  },
+  {
+    script: "scripts/verify-b12-mobile-ship-gate.mjs",
+    job: "mobile product (B12)",
+  },
+  {
+    script: "scripts/verify-b13-sync-mvp.mjs",
+    job: "sync/pwa product (B13)",
+  },
 ];
 for (const { script, job } of productJobs) {
   if (existsSync(script) && !check.includes(job)) {

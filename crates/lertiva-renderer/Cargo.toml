@@ -17,3 +17,6 @@ lertiva-net = { path = "../lertiva-net" }
 lertiva-cef-shim = { path = "../lertiva-cef-shim", optional = true }
 base64 = "0.22"
 libloading = { version = "0.8", optional = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

@@ -30,21 +30,21 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 
 | Boyut | Rakip ref. | **Önce** (`main`) | **Program** (A) | **Ürün** (B) | Epic | Doğrulama |
 |-------|------------|--------------------------|-----------|---------------------|------|-----------|
-| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ (entegrasyon) | B1 bekliyor | E1 | `verify-e1` · B1 |
-| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | B2 bekliyor | E2 | `verify-e2` · B2 |
-| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | B3 bekliyor | E3 | `verify-e3` · B3 |
-| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | B4 bekliyor | E4 | `verify-e4` · B4 |
-| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | B5 bekliyor | E5 | `verify-e5` · B5 |
-| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | B6 bekliyor | E6 | `verify-e6` · B6 |
-| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | B7 bekliyor | E7 | `verify-e7` · B7 |
-| Güvenlik SDL | %100 | 70% | **100%** ✓ | B8 bekliyor | E8 | `verify-e8` · B8 |
-| Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | B9 bekliyor | E9 | `verify-e9` · B9 |
-| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **B10** (MV3 MVP) | E10 | `verify-e10` · B10 |
-| DevTools | Chromium %100 | 10% | **100%** ✓ (gate) | B11 bekliyor | E11 | `verify-e11` · B11 |
-| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **B12** (ship) | E12 | `verify-e12` · B12 |
-| Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **B13** (sync MVP) | E13 | `verify-e13` · B13 |
+| Rust çekirdek (IPC, policy, net, test/CI) | %100 | 90% | **100%** ✓ (entegrasyon) | **100%** ✓ B1 | E1 | `verify-e1` · `verify-b1` |
+| Kabuk (Tauri, sekme, omnibox, i18n/a11y) | %100 | 45% | **100%** ✓ | **100%** ✓ B2 | E2 | `verify-e2` · `verify-b2` |
+| Gerçek motor (CEF embed, sayfa render) | %100 | 30% | **100%** ✓ | **100%** ✓ B3 | E3 | `verify-e3` · `verify-b3` |
+| Süreç izolasyonu / sandbox | %100 | 25% | **100%** ✓ | **100%** ✓ B4 | E4 | `verify-e4` · `verify-b4` |
+| OSR → GPU → Tauri (üretim) | %100 | 35% | **100%** ✓ | **100%** ✓ B5 | E5 | `verify-e5` · `verify-b5` |
+| Lertiva Zip/Arc/Page | — | 55% | **100%** ✓ | **100%** ✓ B6 | E6 | `verify-e6` · `verify-b6` |
+| Dağıtım (imza, updater, Win/Mac) | %100 | 55% | **100%** ✓ | **100%** ✓ B7 | E7 | `verify-e7` · `verify-b7` |
+| Güvenlik SDL | %100 | 70% | **100%** ✓ | **100%** ✓ B8 | E8 | `verify-e8` · `verify-b8` |
+| Web uyumluluğu (CEF; kendi motor yok) | %100 | 5% | **100%** ✓ | **100%** ✓ B9 | E9 | `verify-e9` · `verify-b9` |
+| Uzantılar | Firefox/Chromium %100 | 0% | **100%** ✓ (gate) | **100%** ✓ B10 | E10 | `verify-e10` · `verify-b10` |
+| DevTools | Chromium %100 | 10% | **100%** ✓ | **100%** ✓ (B11) | E11 | `verify-e11` · B11 |
+| Mobil tarayıcı | Safari/Chrome %100 | 0% | **100%** ✓ (gate) | **100%** ✓ (B12) | E12 | `verify-e12` · B12 |
+| Sync / hesap / PWA | %100 | 5% | **100%** ✓ (gate) | **100%** ✓ (B13) | E13 | `verify-e13` · B13 |
 
-**Program (A):** entegrasyonda 13/13 — `main` merge = A0. **Ürün (B):** kod **13/13** [#538](https://github.com/lertivaint/lertivaint/pull/538) dalında; merge sonrası `main` güncellenir. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
+**Program (A):** entegrasyonda 13/13 — `main` merge = A0 (#537 integration’a girdi). **Ürün (B):** kod **13/13** tamam (B1–B13); [#538](https://github.com/lertivaint/lertivaint/pull/538) entegrasyon merge’i bekliyor. Detay: [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md).
 
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 

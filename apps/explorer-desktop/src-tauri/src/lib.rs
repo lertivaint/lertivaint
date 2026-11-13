@@ -3326,6 +3326,20 @@ fn devtools_status() -> lertiva_core::devtools::DevToolsStatus {
 }
 
 #[tauri::command]
+fn set_devtools_user_enabled(
+    enable: bool,
+    security_ack: bool,
+) -> Result<lertiva_core::devtools::DevToolsStatus, String> {
+    lertiva_core::devtools::set_user_devtools_enabled(enable, security_ack)
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn devtools_health_check() -> lertiva_core::devtools::DevToolsHealth {
+    lertiva_core::devtools::devtools_health_check()
+}
+
+#[tauri::command]
 fn mobile_production_gate() -> lertiva_mobile::MobileProductionGate {
     lertiva_mobile::evaluate_mobile_production_gate()
 }
@@ -3364,6 +3378,21 @@ fn reading_list_get() -> Vec<lertiva_sync::ReadingListEntry> {
 }
 
 #[tauri::command]
+fn reading_list_export(profile_id: String) -> Result<String, String> {
+    lertiva_sync::export_reading_list(&profile_id).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn reading_list_import(json: String, merge: bool) -> Result<usize, String> {
+    lertiva_sync::import_reading_list(&json, merge).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn auth_stub_status() -> lertiva_sync::AuthStubStatus {
+    lertiva_sync::auth_stub_status()
+}
+
+#[tauri::command]
 fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
@@ -3399,6 +3428,8 @@ pub fn run() {
             policy_list_extension_entries,
             devtools_production_gate,
             devtools_status,
+            set_devtools_user_enabled,
+            devtools_health_check,
             mobile_production_gate,
             mobile_parity_table,
             mobile_navigate_stub,
@@ -3406,6 +3437,9 @@ pub fn run() {
             pwa_install_status,
             reading_list_add,
             reading_list_get,
+            reading_list_export,
+            reading_list_import,
+            auth_stub_status,
             read_osr_shm,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

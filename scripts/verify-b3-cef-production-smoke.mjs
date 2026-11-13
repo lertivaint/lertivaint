@@ -1,0 +1,45 @@
+#!/usr/bin/env node
+/**
+ * B3 — CEF üretim smoke (E3 + pin matris + fixture URL'ler).
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+for (const p of [
+  "docs/CEF_BINARY_MATRIX.md",
+  "docs/CEF_PRODUCTION.md",
+  "testdata/cef/production-smoke-urls.json",
+  "scripts/run-cef-production-smoke.sh",
+]) {
+  if (!existsSync(p)) {
+    console.error(`verify-b3-cef-production-smoke: missing ${p}`);
+    process.exit(1);
+  }
+}
+
+const matrix = readFileSync("docs/CEF_BINARY_MATRIX.md", "utf8");
+if (!matrix.includes("LERTIVAINT_CEF_PIN")) {
+  console.error("verify-b3-cef-production-smoke: CEF_BINARY_MATRIX must document CEF pin");
+  process.exit(1);
+}
+
+const fixtures = JSON.parse(
+  readFileSync("testdata/cef/production-smoke-urls.json", "utf8")
+);
+if (!Array.isArray(fixtures.urls) || fixtures.urls.length < 1) {
+  console.error("verify-b3-cef-production-smoke: need fixture urls");
+  process.exit(1);
+}
+
+const ui = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
+if (!ui.includes("cef-embed-error:") || !ui.includes("nav-error-texture")) {
+  console.error(
+    "verify-b3-cef-production-smoke: main.js must surface CEF texture errors"
+  );
+  process.exit(1);
+}
+
+execSync("node scripts/verify-e3-engine.mjs", { stdio: "inherit" });
+execSync("bash scripts/run-cef-production-smoke.sh", { stdio: "inherit" });
+
+console.log("verify-b3-cef-production-smoke: ok");

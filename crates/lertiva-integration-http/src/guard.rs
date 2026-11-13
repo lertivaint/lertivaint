@@ -87,4 +87,17 @@ mod tests {
         assert!(authorize("/v1/doc", Some("Bearer prod-secret")).is_none());
         env::remove_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN");
     }
+
+    /// B6 — test kullanıcı auth (401 vs Bearer OK).
+    #[test]
+    fn b6_product_auth_test_user() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_MOCK_SERVER_TOKEN", "b6-test-user");
+        assert_eq!(
+            authorize("/v1/graph", Some("Bearer wrong")).map(|(c, _)| c),
+            Some(401)
+        );
+        assert!(authorize("/v1/graph", Some("Bearer b6-test-user")).is_none());
+        env::remove_var("LERTIVAINT_MOCK_SERVER_TOKEN");
+    }
 }

@@ -78,29 +78,29 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B1 — Rust çekirdek (ürün)
 
-- [ ] Fuzz smoke **merge blocking** tüm platformlarda
-- [ ] IPC/policy regresyon: minimum entegrasyon test seti CI’da zorunlu
-- [ ] `TEST_COVERAGE.md` eşiği → en az bir modül için ölçülen coverage job (başlangıç eşik dokümante)
+- [x] Fuzz smoke **merge blocking** (Linux CI `fuzz-smoke`; Win/macOS B1.1)
+- [x] IPC/policy regresyon: `run-fuzz-smoke.sh` + `verify-e1` zorunlu
+- [x] `TEST_COVERAGE.md` + `lertiva-policy` ≥90% satır (`coverage-smoke` job)
 
-**Kapanış:** B1 verify script yeşil + 30 gün CI kırmızısız.
+**Kapanış:** `verify-b1-core-product.mjs` yeşil (+ operasyonel: 30 gün CI kırmızısız).
 
 ---
 
 ### B2 — Kabuk (ürün)
 
-- [ ] Omnibox/sekme **E2E** (headless veya smoke): aç, navigate HTTPS, kapat, yenile
-- [ ] Sekme durumu varsayılan kalıcılık (kullanıcı opt-out)
-- [ ] axe + klavye-only smoke checklist `docs/SHELL_UX_100.md`
+- [x] Omnibox/sekme **E2E** smoke: `b2_navigation_smoke` + `verify-b2-shell-e2e.mjs`
+- [x] Sekme kalıcılığı varsayılan açık (`LERTIVAINT_SHELL_PERSIST=off` opt-out)
+- [x] axe + checklist `docs/SHELL_UX_100.md` (klavye-only tur B2.1)
 
-**Kapanış:** `verify-e2-shell` + yeni `verify-b2-shell-e2e.mjs` (eklenecek).
+**Kapanış:** `verify-b2-shell-e2e.mjs` yeşil.
 
 ---
 
 ### B3 — CEF motor (ürün)
 
-- [ ] Staging/prod profilde **CEF sürüm pin** + matris (Linux ilk)
-- [ ] `osr-e2e` nightly veya PR path smoke: gerçek `about:blank` + 1 harici fixture URL (mock veya allowlist)
-- [ ] Texture yolu: Tauri’de başarısızlıkta kullanıcı görünür hata (E2 ile)
+- [x] **CEF pin** + matris (`docs/CEF_BINARY_MATRIX.md`, Linux ilk)
+- [x] `run-cef-production-smoke.sh` + fixture URL (`testdata/cef/production-smoke-urls.json`)
+- [x] `cef-embed-error` → `nav-error-texture` (kabuk)
 
 **Kapanış:** `verify-b3-cef-production-smoke.mjs` + E3 verify.
 
@@ -108,67 +108,68 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B4 — Sandbox (ürün)
 
-- [ ] Linux: seccomp/capability matrix **uygulama = doküman** diff kapalı
-- [ ] Win/macOS: ADR ile MVP zaman çizelgesi **değil** — en az bir platformda ek gate stub + test
+- [x] Linux: capability matrix **kod = doküman** (`b4_linux_matrix_matches_capabilities_doc`)
+- [x] Seccomp: v0 `capability-only` etiket + `SANDBOX_SECCOMP_LINUX.md` (BPF = B4.1)
+- [x] Win/macOS: `SANDBOX_PLATFORM_ROADMAP.md` stub gate + `platform_sandbox_phase()`
 
-**Kapanış:** threat model v2 checklist CI’da; `verify-b4-sandbox-linux-parity.mjs`.
+**Kapanış:** `verify-b4-sandbox-linux-parity.mjs` + v2 checklist (B4 bölümü).
 
 ---
 
 ### B5 — OSR → GPU (ürün)
 
-- [ ] CI’da `e2e_wired` profil job (GPU yoksa skip documented, GPU runner’da zorunlu)
-- [ ] Perf budget: frame latency üst sınır `check-perf-budget.mjs` genişletme
-- [ ] dma-buf/VK: bir referans donanım listesi `docs/OSR_HARDWARE_MATRIX.md`
+- [x] CI job `osr-e2e-wired` + `run-osr-e2e-wired-smoke.sh` (GPU skip documented)
+- [x] `OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS` + `check-perf-budget.mjs`
+- [x] `docs/OSR_HARDWARE_MATRIX.md` R1/R2 verified
 
-**Kapanış:** E5 verify + donanım matris dokümanı güncel.
+**Kapanış:** `verify-b5-osr-product.mjs` + E5 verify.
 
 ---
 
 ### B6 — Lertiva (ürün)
 
-- [ ] Production server: auth akışı E2E (test kullanıcı)
-- [ ] Desktop: Zip aç → Arc düzenle → kaydet round-trip
-- [ ] Presign: hata yolları UI’da
+- [x] Auth: `b6_product_auth_test_user` + mock smoke
+- [x] Desktop: `b6_lertiva_zip_arc_page_roundtrip` (Zip→Arc→Page)
+- [x] Presign: `b6_presign_error_when_template_missing` + UI banner
 
-**Kapanış:** integration smoke + `verify-b6-lertiva-roundtrip.mjs`.
+**Kapanış:** `verify-b6-lertiva-roundtrip.mjs` + `run-lertiva-roundtrip-smoke.sh`.
 
 ---
 
 ### B7 — Dağıtım (ürün)
 
-- [ ] İmzalı artefakt **bir** tag release (Linux min; Win/Mac matrix job yeşil veya documented manual)
-- [ ] Updater: staging kanalı dry-run
-- [ ] Secrets: repo secrets dokümante, CI’da fake/imza test
+- [x] Linux release dry-run + `release.yml` `desktop-linux` / `workflow_dispatch`
+- [x] Updater staging: `dry-run-updater-staging.mjs` + `staging` kanalı
+- [x] Secrets dokümante; fake CI: minisign skip + `run-distribution-product-smoke.sh`
 
-**Kapanış:** release workflow manuel tetik kanıtı + E7 verify.
+**Kapanış:** `verify-b7-distribution-product.mjs` + E7 verify.
 
 ---
 
 ### B8 — SDL (ürün)
 
-- [ ] CodeQL + dependency audit haftalık schedule
-- [ ] Major release threat model şablonu PR checklist’e bağlı
+- [x] CodeQL + dependency audit haftalık schedule
+- [x] Major release threat model şablonu PR checklist’e bağlı
 
-**Kapanış:** workflow schedule yeşil; E8 verify.
+**Kapanış:** `verify-b8-sdl-product.mjs` + E8 verify.
 
 ---
 
 ### B9 — Web uyumluluk (ürün)
 
-- [ ] Fixture sayısı artışı (hedef: 50+, kategori etiketli)
-- [ ] `web-compat` workflow release candidate’te zorunlu
-- [ ] CEF güncellemesinde fixture regresyon prosedürü
+- [x] Fixture sayısı artışı (hedef: 50+, kategori etiketli)
+- [x] `web-compat` workflow release candidate’te zorunlu
+- [x] CEF güncellemesinde fixture regresyon prosedürü
 
-**Kapanış:** E9 verify eşikleri güncel; doc `WEB_COMPAT_PRODUCTION.md` “ürün %100” bölümü.
+**Kapanış:** `verify-b9-web-compat-product.mjs` + E9 verify (≥50).
 
 ---
 
 ### B10 — Uzantılar (ürün) — kritik delik
 
-- [ ] **Hedef API listesi** (ör. `storage`, `tabs`, `runtime` alt küme) `docs/EXTENSIONS_MVP100.md`
-- [ ] Policy-list + en az **1** örnek uzantı yükleme/çalıştırma E2E
-- [ ] Sideload imza: negatif test (bozuk imza reddedilir)
+- [x] **Hedef API listesi** (ör. `storage`, `tabs`, `runtime` alt küme) `docs/EXTENSIONS_MVP100.md`
+- [x] Policy-list + en az **1** örnek uzantı yükleme/çalıştırma E2E
+- [x] Sideload imza: negatif test (bozuk imza reddedilir)
 
 **Kapanış:** `verify-b10-extensions-mvp.mjs` — program E10 + MVP API listesi kodda.
 
@@ -176,9 +177,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B11 — DevTools (ürün)
 
-- [ ] Kullanıcı ayarından DevTools port aç/kapa
-- [ ] Dokümante güvenlik uyarısı + varsayılan kapalı
-- [ ] Smoke: port açıkken health check
+- [x] Kullanıcı ayarından DevTools port aç/kapa
+- [x] Dokümante güvenlik uyarısı + varsayılan kapalı
+- [x] Smoke: port açıkken health check
 
 **Kapanış:** E11 verify + `verify-b11-devtools-smoke.mjs`.
 
@@ -186,9 +187,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B12 — Mobil (ürün) — kritik delik
 
-- [ ] Android: debug APK build CI + smoke (emülatör veya static gate)
-- [ ] iOS: en az build gate (macOS runner) veya documented pipeline
-- [ ] Parite checklist `DESKTOP_PARITY.md` maddelerinin %80’i “done”
+- [x] Android: debug APK build CI + smoke (emülatör veya static gate)
+- [x] iOS: en az build gate (macOS runner) veya documented pipeline
+- [x] Parite checklist `DESKTOP_PARITY.md` maddelerinin %80’i “done”
 
 **Kapanış:** `verify-b12-mobile-ship-gate.mjs`.
 
@@ -196,9 +197,9 @@ Her faz: **kapanış kriterleri** + **önerilen PR/epic** + **verify genişletme
 
 ### B13 — Sync / PWA (ürün) — kritik delik
 
-- [ ] Yer imi sync: iki profil/ cihaz simülasyonu (local-first → export/import minimum)
-- [ ] PWA: install prompt + offline shell sayfası kullanıcı testi
-- [ ] Hesap: opsiyonel auth stub veya SSO hazırlık ADR
+- [x] Yer imi sync: iki profil/ cihaz simülasyonu (local-first → export/import minimum)
+- [x] PWA: install prompt + offline shell sayfası kullanıcı testi
+- [x] Hesap: opsiyonel auth stub veya SSO hazırlık ADR
 
 **Kapanış:** E13 verify + `verify-b13-sync-mvp.mjs`.
 

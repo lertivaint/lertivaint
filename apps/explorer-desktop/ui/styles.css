@@ -155,7 +155,62 @@ body {
 
 .omnibox-row {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
+}
+
+.devtools-panel {
+  flex: 0 0 auto;
+  font-size: 0.85rem;
+  background: #252a3a;
+  border-radius: 8px;
+  padding: 4px 10px;
+  max-width: 22rem;
+}
+
+.devtools-panel summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-weight: 600;
+  list-style-position: inside;
+}
+
+.devtools-warning {
+  margin: 8px 0;
+  color: #fcd34d;
+  line-height: 1.35;
+}
+
+.devtools-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.devtools-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.devtools-actions button {
+  background: #31384d;
+  color: var(--text);
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.devtools-status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  word-break: break-all;
 }
 
 #omnibox {
@@ -236,6 +291,19 @@ body {
 
 .render-status.hidden,
 .integration-panel.hidden {
+  display: none;
+}
+
+.integration-presign-banner {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--warn, #c2410c) 12%, transparent);
+  color: var(--text, inherit);
+  font-size: 0.875rem;
+}
+
+.integration-presign-banner.hidden {
   display: none;
 }
 

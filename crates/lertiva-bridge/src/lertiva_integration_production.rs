@@ -52,6 +52,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn b6_presign_error_when_template_missing() {
+        let _lock = std::sync::Mutex::new(());
+        std::env::set_var("LERTIVAINT_OBJECT_STORE_PRESIGN", "1");
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE");
+        let err = crate::object_store::resolve_object_get_url("demo/key");
+        assert!(err.is_err());
+        std::env::remove_var("LERTIVAINT_OBJECT_STORE_PRESIGN");
+    }
+
+    #[test]
     fn gate_requires_auth_presign_and_products() {
         let _lock = std::sync::Mutex::new(());
         std::env::set_var("LERTIVAINT_INTEGRATION_SERVER_TOKEN", "test-token");

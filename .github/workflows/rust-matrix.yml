@@ -88,6 +88,8 @@ on:
       - cursor/shell-chrome-p10-s83-7ba5
       - cursor/shell-chrome-p10-s84-7ba5
       - cursor/shell-chrome-p10-s85-7ba5
+      - cursor/shell-chrome-p10-merge-7ba5
+      - cursor/shell-chrome-p10-s86-7ba5
   push:
     branches: [main]
 

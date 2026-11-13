@@ -7,7 +7,8 @@
 | **S82** | Escape ile ayarları kapat (persist v39) | ✓ |
 | **S83** | Escape ile tüm yan paneller (persist v39) | ✓ |
 | **S84** | Yan panel Kapat düğmeleri (persist v39) | ✓ |
-| **S85** | Ctrl+Enter ile ayarları kaydet (persist v39) | ✓ (bu dal) |
+| **S85** | Ctrl+Enter ile ayarları kaydet (persist v39) | ✓ |
+| **S86** | P10 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P9_MERGE.md](SHELL_CHROME_P9_MERGE.md).
 
@@ -67,4 +68,21 @@ node scripts/verify-shell-chrome-p10-s84.mjs
 ```bash
 cargo test -p lertiva-shell s85_
 node scripts/verify-shell-chrome-p10-s85.mjs
+```
+
+**Merge:** [SHELL_CHROME_P10_MERGE.md](SHELL_CHROME_P10_MERGE.md) · `node scripts/verify-shell-chrome-p10-merge.mjs`
+
+## S86 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P10_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p10-merge.mjs` |
+| 3 | Rust kapı testi | `s86_chrome_p10_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p10_merge_stub` yasak | `verify-shell-chrome-p10-s86.mjs` |
+
+```bash
+cargo test -p lertiva-shell s86_
+node scripts/verify-shell-chrome-p10-s86.mjs
 ```

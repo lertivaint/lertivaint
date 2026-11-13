@@ -3560,8 +3560,7 @@ fn osr_depth_host_status() -> lertiva_core::osr_production::OsrDepthHostStatus {
 }
 
 #[tauri::command]
-fn lertiva_integration_depth_host_status(
-) -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
+fn lertiva_integration_depth_host_status() -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
     lertiva_bridge::lertiva_integration_depth_host_status()
 }
 

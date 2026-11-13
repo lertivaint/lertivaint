@@ -3,10 +3,12 @@
 ## Merge sırası (A0 → ürün)
 
 ```text
-#537 plan → #477 E1–E13 entegrasyon → main
-       ↓
-cursor/b1-rust-product (#538) → entegrasyon veya main (tek hat)
+#537 plan → integration (program-e1-e13)
+#477 integration → main (A0 + program)
+#538 b1-rust-product → integration (ürün B1–B13, 13/13)
 ```
+
+**Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.
 

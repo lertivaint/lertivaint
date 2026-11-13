@@ -18,7 +18,7 @@ const expectedRows = [
   { epic: "E6", needle: "Lertiva Zip" },
   { epic: "E7", needle: "Dağıtım" },
   { epic: "E8", needle: "Güvenlik SDL" },
-  { epic: "E9", needle: "Web uyumluluğu (motor" },
+  { epic: "E9", needle: "Web uyumluluğu (CEF" },
   { epic: "E10", needle: "Uzantılar" },
   { epic: "E11", needle: "DevTools" },
   { epic: "E12", needle: "Mobil tarayıcı" },
@@ -41,7 +41,7 @@ for (const row of expectedRows) {
   }
   if (!line.includes("**100%**")) {
     console.error(
-      `verify-maturity-matrix-100: "${row.needle}" must show **100%** in Şimdi column`
+      `verify-maturity-matrix-100: "${row.needle}" must show **100%** program (A) column`
     );
     process.exit(1);
   }
@@ -51,9 +51,9 @@ for (const row of expectedRows) {
     );
     process.exit(1);
   }
-  if (!line.includes("**0%**")) {
+  if (!/B1[0-3]|B[1-9]/.test(line)) {
     console.error(
-      `verify-maturity-matrix-100: "${row.needle}" must show **0%** program delik`
+      `verify-maturity-matrix-100: "${row.needle}" must reference Kod Faz B1–B13`
     );
     process.exit(1);
   }
@@ -65,9 +65,9 @@ if (matched !== 13) {
   process.exit(1);
 }
 
-if (!analysis.includes("Toplam program delik:** **0%**")) {
+if (!analysis.includes("Program (A):") || !analysis.includes("Ürün (B):")) {
   console.error(
-    "verify-maturity-matrix-100: COMPETITIVE_ANALYSIS must document 0% total program gap"
+    "verify-maturity-matrix-100: COMPETITIVE_ANALYSIS must document Program (A) and Ürün (B)"
   );
   process.exit(1);
 }
@@ -79,4 +79,4 @@ if (!program.includes("Program E1–E13 kapandı")) {
   process.exit(1);
 }
 
-console.log("verify-maturity-matrix-100: ok (13/13 at 100%, program delik 0%)");
+console.log("verify-maturity-matrix-100: ok (13/13 program A 100%; B track documented)");

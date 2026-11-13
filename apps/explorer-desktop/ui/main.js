@@ -2733,6 +2733,28 @@ async function initOsrGpuV2Panel() {
 
 void initOsrGpuV2Panel();
 
+async function initLertivaIntegrationV2Panel() {
+  const depthEl = document.getElementById("lertiva-integration-depth-line");
+  if (!depthEl || !window.__TAURI__?.core) return;
+  try {
+    const depth = await invoke("lertiva_integration_depth_host_status");
+    depthEl.textContent = depth.depth_ready
+      ? t("lertiva-integration-depth-line", {
+          products: depth.products ?? 0,
+          zip: depth.zip_scheme ? "ok" : "no",
+          arc: depth.arc_scheme ? "ok" : "no",
+          page: depth.page_scheme ? "ok" : "no",
+          auth: depth.auth_configured ? "yes" : "no",
+          prod: depth.production_ready ? "yes" : "no",
+        })
+      : depth.error || t("lertiva-integration-depth-idle");
+  } catch {
+    depthEl.textContent = t("lertiva-integration-depth-idle");
+  }
+}
+
+void initLertivaIntegrationV2Panel();
+
 async function initCefEngineV2Panel() {
   const depthEl = document.getElementById("cef-engine-depth-line");
   if (!depthEl || !window.__TAURI__?.core) return;

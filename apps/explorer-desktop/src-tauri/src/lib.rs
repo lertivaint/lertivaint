@@ -3560,6 +3560,12 @@ fn osr_depth_host_status() -> lertiva_core::osr_production::OsrDepthHostStatus {
 }
 
 #[tauri::command]
+fn lertiva_integration_depth_host_status(
+) -> lertiva_bridge::LertivaIntegrationDepthHostStatus {
+    lertiva_bridge::lertiva_integration_depth_host_status()
+}
+
+#[tauri::command]
 fn extensions_production_gate() -> lertiva_extensions::ExtensionsProductionGate {
     lertiva_extensions::evaluate_extensions_production_gate()
 }
@@ -3773,6 +3779,7 @@ pub fn run() {
             sandbox_depth_host_status,
             cef_engine_depth_host_status,
             osr_depth_host_status,
+            lertiva_integration_depth_host_status,
             extensions_production_gate,
             policy_list_extension_entries,
             set_extensions_sideload_ack,

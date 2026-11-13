@@ -253,6 +253,12 @@ osr-gpu-panel-warning =
 osr-gpu-depth-idle = OSR depth: loading…
 osr-gpu-depth-line =
     OSR depth: budget={ $budget }ms · transport={ $transport } · prod_gate={ $prod } · cpu={ $fallback } · gpu={ $gpu }
+lertiva-integration-panel-summary = Lertiva integration
+lertiva-integration-panel-warning =
+    Zip / Arc / Page schemes, Bearer auth, tenant header, and presign production gate.
+lertiva-integration-depth-idle = Lertiva depth: loading…
+lertiva-integration-depth-line =
+    Lertiva depth: products={ $products } · zip={ $zip } · arc={ $arc } · page={ $page } · auth={ $auth } · prod={ $prod }
 cef-engine-panel-summary = CEF engine
 cef-engine-panel-warning =
     Chromium Embedded Framework: binary detection, subprocess model, and OSR production path.

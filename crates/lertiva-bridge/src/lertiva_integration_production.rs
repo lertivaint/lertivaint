@@ -1,5 +1,13 @@
 //! E6 — Lertiva Zip/Arc/Page production gate + object store presign readiness.
 
+#[path = "lertiva_integration_depth.rs"]
+mod lertiva_integration_depth;
+
+pub use lertiva_integration_depth::{
+    c6_lertiva_depth_competitor_gate, lertiva_integration_depth_host_status,
+    LertivaIntegrationDepthHostStatus,
+};
+
 use crate::object_store;
 use serde::Serialize;
 

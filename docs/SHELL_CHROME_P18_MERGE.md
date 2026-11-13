@@ -7,10 +7,10 @@ Plan: [SHELL_CHROME_P18.md](SHELL_CHROME_P18.md) · P17 merge: [SHELL_CHROME_P17
 ```text
 #696 S109 yan panel aria-describedby (persist v39)
 #697 S110 tur: üç panel describedby
-#698 S111 P18 merge kapısı (bu belge) · main merge #699
+#699 S111 P18 merge kapısı (bu belge) · main merge #698
 ```
 
-**Merge PR:** `cursor/shell-chrome-p18-merge-7ba5` → `main` (**#699**).
+**Merge PR:** `cursor/shell-chrome-p18-merge-7ba5` → `main` (**#698**).
 
 **Tepede ürün diff:** `cursor/shell-chrome-p18-s110-7ba5` (persist v39).
 
@@ -29,6 +29,6 @@ node scripts/verify-shell-chrome-p18-merge.mjs
 ## `main` merge sırası (özet)
 
 1. Chrome P17 merge (#695)
-2. Chrome P18 `#696`–`#698` (bu PR yığını) · main **#699**
+2. Chrome P18 `#696`–`#699` (bu PR yığını) · main **#698**
 
 Sonrası: kabuk P19 planı; kabuk P18 (S109–S110) tamamlanmış kabul edilir.

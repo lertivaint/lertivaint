@@ -4,6 +4,26 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+fuzz_smoke_is_windows() {
+  if [ "${RUNNER_OS:-}" = "Windows" ]; then
+    return 0
+  fi
+  case "$(uname -s 2>/dev/null)" in
+    MINGW* | MSYS* | CYGWIN*) return 0 ;;
+  esac
+  return 1
+}
+
+echo "[fuzz-smoke] unit redirect tests"
+cargo test -p lertiva-net redirect --quiet
+cargo test -p lertiva-core ipc_codec --quiet
+cargo test -p lertiva-net --test policy_integration production_path --quiet
+
+if fuzz_smoke_is_windows; then
+  echo "[fuzz-smoke] skip libFuzzer on Windows (libfuzzer-sys MSan stubs); covered on ubuntu rust.yml"
+  exit 0
+fi
+
 if ! command -v g++ >/dev/null 2>&1; then
   echo "[fuzz-smoke] g++ (build-essential) required for libFuzzer"
   exit 1
@@ -11,11 +31,6 @@ fi
 # libfuzzer-sys uses $CXX; default `c++` may be clang without libstdc++ headers on minimal images.
 export CC="${CC:-gcc}"
 export CXX="${CXX:-g++}"
-
-echo "[fuzz-smoke] unit redirect tests"
-cargo test -p lertiva-net redirect --quiet
-cargo test -p lertiva-core ipc_codec --quiet
-cargo test -p lertiva-net --test policy_integration production_path --quiet
 
 if ! command -v cargo-fuzz >/dev/null 2>&1; then
   echo "[fuzz-smoke] installing cargo-fuzz"

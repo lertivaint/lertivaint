@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S97** | `syncChromeSidePanelA11y` (persist v39) | ✓ |
-| **S98** | Tur: site izinleri + ayarlar a11y senkronu (persist v39) | ✓ (bu dal) |
+| **S98** | Tur: site izinleri + ayarlar a11y senkronu (persist v39) | ✓ |
+| **S99** | P14 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P13_MERGE.md](SHELL_CHROME_P13_MERGE.md).
 
@@ -37,4 +38,21 @@ node scripts/verify-shell-chrome-p14-s97.mjs
 ```bash
 cargo test -p lertiva-shell s98_
 node scripts/verify-shell-chrome-p14-s98.mjs
+```
+
+**Merge:** [SHELL_CHROME_P14_MERGE.md](SHELL_CHROME_P14_MERGE.md) · `node scripts/verify-shell-chrome-p14-merge.mjs`
+
+## S99 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi + yığın | `SHELL_CHROME_P14_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p14-merge.mjs` |
+| 3 | Rust kapı testi | `s99_chrome_p14_merge_docs_and_gate` |
+| 4 | Deploy gate atıfı | `MERGE_DEPLOY_GATE.md` |
+| 5 | `p14_merge_stub` yasak | `verify-shell-chrome-p14-s99.mjs` |
+
+```bash
+cargo test -p lertiva-shell s99_
+node scripts/verify-shell-chrome-p14-s99.mjs
 ```

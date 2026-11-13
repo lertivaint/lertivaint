@@ -2,11 +2,11 @@
 
 use lertiva_net::{
     parse_url, HttpClient, HttpMethod, HttpRequest, HttpResponse, MockHttpClient, NetError,
-    ResourceKind, Scheme, Url,
+    ResourceKind, Scheme,
 };
 use lertiva_policy::{
-    mixed_content_decision, ContentSecurityPolicy, CspDirective, CspSource, MixedContentDecision,
-    SitePolicy, SubresourceKind, TransportSecurity,
+    mixed_content_decision, production_connect_allowed, MixedContentDecision, SitePolicy,
+    SubresourceKind, TransportSecurity,
 };
 
 fn scheme_transport(scheme: Scheme) -> TransportSecurity {
@@ -121,22 +121,12 @@ fn allows_passive_http_image_on_https_page() {
     assert!(gated.send(&req).is_ok());
 }
 
-fn production_connect_allowed(policy: &ContentSecurityPolicy, url: &Url) -> bool {
-    let https_only = policy.directives.iter().any(|d| {
-        matches!(
-            d,
-            CspDirective::ConnectSrc(sources)
-                if sources.iter().any(|src| matches!(src, CspSource::Https))
-        )
-    });
-    https_only && url.scheme == Scheme::Https
-}
-
 #[test]
 fn production_path_strict_site_policy_and_mixed_content() {
     let site = SitePolicy::default();
     assert!(site.site_isolation);
     assert!(site.csp.blocks_inline_script());
+    assert!(lertiva_policy::c1_policy_depth_competitor_gate());
 
     let gated = PolicyGatedClient {
         page: TransportSecurity::Secure,
@@ -144,7 +134,16 @@ fn production_path_strict_site_policy_and_mixed_content() {
     };
 
     let https = parse_url("https://api.example/data").unwrap();
-    assert!(production_connect_allowed(&site.csp, &https));
+    assert!(production_connect_allowed(
+        &site.csp,
+        https.scheme == Scheme::Https
+    ));
+
+    let http_api = parse_url("http://api.example/data").unwrap();
+    assert!(!production_connect_allowed(
+        &site.csp,
+        http_api.scheme == Scheme::Https
+    ));
 
     let script = HttpRequest {
         method: HttpMethod::Get,
@@ -152,4 +151,11 @@ fn production_path_strict_site_policy_and_mixed_content() {
         resource_kind: ResourceKind::Script,
     };
     assert_eq!(gated.send(&script).unwrap_err(), NetError::PolicyBlocked);
+
+    let xhr = HttpRequest {
+        method: HttpMethod::Get,
+        url: parse_url("http://api.example/xhr").unwrap(),
+        resource_kind: ResourceKind::Xhr,
+    };
+    assert_eq!(gated.send(&xhr).unwrap_err(), NetError::PolicyBlocked);
 }

@@ -2,6 +2,9 @@
 
 use crate::{BrowserError, IpcEnvelope};
 
+/// Üretim üst sınırı — Chrome-scale IPC frame boyutu.
+pub const MAX_IPC_JSON_BYTES: usize = 16 * 1024 * 1024;
+
 pub fn encode_json(envelope: &IpcEnvelope) -> Result<Vec<u8>, BrowserError> {
     serde_json::to_vec(envelope).map_err(|e| BrowserError::Codec {
         message: e.to_string(),
@@ -9,11 +12,37 @@ pub fn encode_json(envelope: &IpcEnvelope) -> Result<Vec<u8>, BrowserError> {
 }
 
 pub fn decode_json(bytes: &[u8]) -> Result<IpcEnvelope, BrowserError> {
+  decode_json_bounded(bytes)
+}
+
+/// Decode with üretim boyut ve boş çerçeve kontrolleri (C1 D100).
+pub fn decode_json_bounded(bytes: &[u8]) -> Result<IpcEnvelope, BrowserError> {
+    if bytes.is_empty() {
+        return Err(BrowserError::Codec {
+            message: "empty IPC frame".into(),
+        });
+    }
+    if bytes.len() > MAX_IPC_JSON_BYTES {
+        return Err(BrowserError::Codec {
+            message: format!(
+                "IPC frame exceeds {} bytes (got {})",
+                MAX_IPC_JSON_BYTES,
+                bytes.len()
+            ),
+        });
+    }
     let envelope: IpcEnvelope = serde_json::from_slice(bytes).map_err(|e| BrowserError::Codec {
         message: e.to_string(),
     })?;
     envelope.validate_version()?;
     Ok(envelope)
+}
+
+/// Hızlı üretim yolu öz-denetimi (test / gate).
+pub fn ipc_production_path_self_test() -> bool {
+    decode_json_bounded(b"").is_err()
+        && decode_json_bounded(&[b'x'; MAX_IPC_JSON_BYTES + 1]).is_err()
+        && decode_json_bounded(b"{").is_err()
 }
 
 #[cfg(test)]
@@ -75,5 +104,16 @@ mod tests {
         let mut msg = IpcEnvelope::ping(ProcessRole::Renderer, 3);
         assert!(!msg.migrate_toward_latest());
         assert_eq!(msg.version, IpcEnvelope::PROTOCOL_VERSION);
+    }
+
+    #[test]
+    fn production_bounded_decode_rejects_empty_and_oversized() {
+        assert!(matches!(
+            decode_json_bounded(b""),
+            Err(BrowserError::Codec { .. })
+        ));
+        let huge = vec![b'a'; MAX_IPC_JSON_BYTES + 1];
+        assert!(decode_json_bounded(&huge).is_err());
+        assert!(ipc_production_path_self_test());
     }
 }

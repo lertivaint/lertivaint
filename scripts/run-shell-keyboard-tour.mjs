@@ -23,6 +23,10 @@ if (!main.includes('ev.key.toLowerCase() === "p"')) {
   process.exit(1);
 }
 
+if (process.env.CI) {
+  execSync("npx playwright install chromium", { stdio: "inherit" });
+}
+
 execSync("npx playwright test e2e/shell-keyboard-tour.spec.mjs --config playwright.config.mjs", {
   stdio: "inherit",
   env: { ...process.env, CI: process.env.CI || "1" },

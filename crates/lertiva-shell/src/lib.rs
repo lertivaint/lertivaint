@@ -1550,11 +1550,12 @@ impl From<tab_strip::TabStripError> for ShellError {
 }
 
 #[cfg(test)]
+pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
+    use crate::SHELL_TEST_ENV_LOCK as ENV_LOCK;
 
     #[test]
     fn smoke_open_example_com() {

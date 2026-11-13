@@ -182,9 +182,11 @@ pub fn resolve_startup_profile_id(registry: &ShellProfileRegistry) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::SHELL_TEST_ENV_LOCK;
 
     #[test]
     fn s19_registry_roundtrip_and_create() {
+        let _g = SHELL_TEST_ENV_LOCK.lock().unwrap();
         let dir = std::env::temp_dir().join(format!("lertiva-prof-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         std::env::remove_var("LERTIVAINT_SHELL_STATE");

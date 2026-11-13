@@ -92,7 +92,7 @@ B7 imza/notarize **ürün bitiş** aşamasında; bu faz günlük kullanım delik
 | UD7.1 | Sekme kalıcılığı Win/mac yolu | **tamam** ✓ wave-10 |
 | UD7.2 | Uzantı paneli → runtime host bağlantısı | **tamam** ✓ wave-10 |
 | UD7.3 | DevTools ürün UX (port + opt-in) | **tamam** ✓ wave-10 |
-| UD7.4 | Sync yerel-first (bulut kapalıyken stub gizle) | plan |
+| UD7.4 | Sync yerel-first (bulut kapalıyken stub gizle) | **tamam** ✓ wave-10 |
 | UD7.5 | Tauri `bundle.active` Linux installer | plan |
 
 ---

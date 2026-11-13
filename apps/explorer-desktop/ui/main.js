@@ -2636,6 +2636,7 @@ void initMobileV2Panel();
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
   const authEl = document.getElementById("sync-auth-status");
+  const localFirstEl = document.getElementById("sync-local-first-line");
   const ack = document.getElementById("pwa-ack");
   const installBtn = document.getElementById("pwa-install");
   const exportBtn = document.getElementById("reading-export");
@@ -2652,11 +2653,21 @@ async function initPwaSyncSettings() {
     if (cloudEnable) {
       cloudEnable.checked = Boolean(gate.cloud_sync_enabled);
     }
+    const cloudOn = Boolean(gate.cloud_sync_enabled);
+    if (localFirstEl) {
+      localFirstEl.classList.toggle("hidden", cloudOn);
+    }
     if (authEl) {
-      authEl.textContent = t("sync-auth-line", {
-        provider: auth.provider,
-        local: auth.local_only_default ? "local" : "cloud",
-      });
+      if (cloudOn && auth.ui_visible !== false) {
+        authEl.classList.remove("hidden");
+        authEl.textContent = t("sync-auth-line", {
+          provider: auth.provider,
+          local: auth.local_only_default ? "local" : "cloud",
+        });
+      } else {
+        authEl.classList.add("hidden");
+        authEl.textContent = "";
+      }
     }
   };
 

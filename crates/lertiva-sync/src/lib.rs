@@ -60,6 +60,8 @@ pub struct AuthStubStatus {
     pub provider: String,
     pub local_only_default: bool,
     pub adr_path: String,
+    /// UD7.4 — ürün panelinde yalnızca bulut sync açıkken gösterilir.
+    pub ui_visible: bool,
 }
 
 #[derive(Debug, thiserror::Error, PartialEq, Eq)]
@@ -226,12 +228,17 @@ pub fn simulate_two_profile_sync(
     Ok((imported, count_b))
 }
 
+pub fn auth_stub_ui_visible() -> bool {
+    cloud_sync_enabled()
+}
+
 pub fn auth_stub_status() -> AuthStubStatus {
     AuthStubStatus {
         sso_prepared: true,
         provider: "stub-oidc".into(),
         local_only_default: local_only_default(),
         adr_path: "docs/adr/468-b13-auth-sso-stub.md".into(),
+        ui_visible: auth_stub_ui_visible(),
     }
 }
 
@@ -314,6 +321,19 @@ mod tests {
     fn local_only_by_default() {
         std::env::remove_var(ENV_SYNC_CLOUD);
         assert!(local_only_default());
+    }
+
+    #[test]
+    fn ud74_auth_stub_hidden_when_local_first() {
+        std::env::remove_var(ENV_SYNC_CLOUD);
+        let off = auth_stub_status();
+        assert!(off.local_only_default);
+        assert!(!off.ui_visible);
+        set_user_cloud_sync(true, true).expect("cloud");
+        let on = auth_stub_status();
+        assert!(on.ui_visible);
+        set_user_cloud_sync(false, false).expect("off");
+        std::env::remove_var(ENV_SYNC_CLOUD);
     }
 
     #[test]

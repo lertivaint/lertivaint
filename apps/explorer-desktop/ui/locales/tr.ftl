@@ -254,6 +254,7 @@ sync-cloud-apply = Sync ayarını uygula
 sync-status-cloud-on = Bulut sync açık (stub)
 sync-status-cloud-off = Bulut sync kapalı (local-first)
 sync-auth-line = Auth stub: { $provider } · mod={ $local }
+sync-local-first-active = Yerel-first: bulut sync kapalı; SSO stub gizli.
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Uzaktan hata ayıklama yalnızca güvenilir ağlarda açılmalıdır. Varsayılan kapalıdır; önerilen bağlama: 127.0.0.1.

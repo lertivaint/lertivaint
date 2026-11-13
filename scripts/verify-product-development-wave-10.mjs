@@ -63,4 +63,15 @@ if (
 execSync("cargo test -p lertiva-core ud73_ -q", { stdio: "inherit" });
 execSync("node scripts/verify-b11-devtools-smoke.mjs", { stdio: "inherit" });
 
-console.log("verify-product-development-wave-10: ok (UD7.1–UD7.3)");
+const sync = readFileSync("crates/lertiva-sync/src/lib.rs", "utf8");
+if (!sync.includes("auth_stub_ui_visible") || !html.includes("sync-local-first-line")) {
+  console.error("verify-product-development-wave-10: UD7.4 local-first UX");
+  process.exit(1);
+}
+if (!mainJs.includes("sync-local-first-line") || !mainJs.includes("ui_visible")) {
+  console.error("verify-product-development-wave-10: UD7.4 panel wire");
+  process.exit(1);
+}
+execSync("cargo test -p lertiva-sync ud74_ -q", { stdio: "inherit" });
+
+console.log("verify-product-development-wave-10: ok (UD7.1–UD7.4)");

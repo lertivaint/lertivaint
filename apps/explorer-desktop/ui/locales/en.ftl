@@ -254,6 +254,7 @@ sync-cloud-apply = Apply sync setting
 sync-status-cloud-on = Cloud sync enabled (stub)
 sync-status-cloud-off = Cloud sync off (local-first)
 sync-auth-line = Auth stub: { $provider } · mode={ $local }
+sync-local-first-active = Local-first: cloud sync off; SSO stub hidden.
 devtools-panel-summary = DevTools
 devtools-security-warning =
     Remote debugging should only be enabled on trusted networks. Off by default; recommended bind: 127.0.0.1.

@@ -201,7 +201,8 @@ body {
 }
 
 .devtools-bind-line.hidden,
-.devtools-port-row.hidden {
+.devtools-port-row.hidden,
+.sync-auth-status.hidden {
   display: none;
 }
 

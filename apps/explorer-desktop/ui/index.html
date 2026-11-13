@@ -207,6 +207,15 @@
           </label>
           <button type="button" id="sync-cloud-apply" data-i18n="sync-cloud-apply">Sync ayarını uygula</button>
           <p
+            id="sync-local-first-line"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="sync-local-first-active"
+          >
+            Yerel-first: bulut sync kapalı; SSO stub gizli.
+          </p>
+          <p
             id="pwa-sync-status"
             class="devtools-status"
             role="status"
@@ -215,7 +224,12 @@
           >
             Hazır
           </p>
-          <p id="sync-auth-status" class="devtools-status" role="status" aria-live="polite"></p>
+          <p
+            id="sync-auth-status"
+            class="devtools-status sync-auth-status hidden"
+            role="status"
+            aria-live="polite"
+          ></p>
         </details>
         <details id="mobile-panel" class="devtools-panel mobile-panel">
           <summary data-i18n="mobile-panel-summary">Mobil (v2)</summary>

@@ -355,7 +355,11 @@ impl ShellState {
 
     pub fn update_shell_settings(&mut self, settings: ShellSettings) -> Result<(), ShellError> {
         settings.validate()?;
+        let clear_site_zoom = self.settings.remember_site_zoom && !settings.remember_site_zoom;
         self.settings = settings;
+        if clear_site_zoom {
+            self.site_zoom.clear();
+        }
         Ok(())
     }
 
@@ -459,6 +463,7 @@ impl ShellState {
         store: &site_zoom::SiteZoomStore,
     ) {
         if !settings.remember_site_zoom {
+            tab.zoom_factor = settings.clamped_default_zoom();
             return;
         }
         let TabKind::Web(url) = &tab.kind else {
@@ -1219,7 +1224,7 @@ pub struct TabSummary {
     pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 15;
+const PERSIST_VERSION: u32 = 16;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1343,6 +1348,7 @@ impl ShellPersistFile {
             && self.version != 12
             && self.version != 13
             && self.version != 14
+            && self.version != 15
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -2095,6 +2101,34 @@ mod tests {
         assert!(snap.shell_settings.show_home_button);
         let restored = snap.into_state(IntegrationHub::new());
         assert!(restored.shell_settings().show_home_button);
+    }
+
+    #[test]
+    fn s24_remember_site_zoom_off_clears_store_persist_v16() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.remember_site_zoom = true;
+        settings.default_zoom_factor = 1.0;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://zoom-clear-a.example/")
+            .unwrap();
+        shell.set_active_zoom(1.75).unwrap();
+        let warm = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let warm_snap: ShellPersistFile = serde_json::from_str(&warm).unwrap();
+        assert!(!warm_snap.site_zoom.is_empty());
+        let mut off = shell.shell_settings();
+        off.remember_site_zoom = false;
+        shell.update_shell_settings(off).unwrap();
+        shell
+            .navigate_active("https://zoom-clear-a.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.site_zoom.is_empty());
+        assert!(!snap.shell_settings.remember_site_zoom);
     }
 
     #[test]

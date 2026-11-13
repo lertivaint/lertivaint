@@ -6,7 +6,8 @@
 |-----|------|--------|
 | **S21** | Varsayılan zoom (yeni sekmeler + sıfırla, persist v13) | ✓ |
 | **S22** | Site başına zoom hafızası (persist v14) | ✓ |
-| **S23** | Ana sayfa düğmesi (persist v15) | ✓ (bu dal) |
+| **S23** | Ana sayfa düğmesi (persist v15) | ✓ |
+| **S24** | Site zoom hafızasını kapatınca temizle (persist v16) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P1_MERGE.md](SHELL_CHROME_P1_MERGE.md).
 
@@ -53,4 +54,19 @@ node scripts/verify-shell-chrome-p2-s22.mjs
 ```bash
 cargo test -p lertiva-shell s23_
 node scripts/verify-shell-chrome-p2-s23.mjs
+```
+
+## S24 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Kapatılınca `SiteZoomStore::clear` | `update_shell_settings`, `site_zoom.rs` |
+| 2 | Hafıza kapalıyken gezinmede varsayılan zoom | `apply_remembered_zoom` |
+| 3 | persist v16 boş `site_zoom` | `s24_remember_site_zoom_off_clears_store_persist_v16` |
+| 4 | Ayarlar paneli (mevcut checkbox) | `settings-remember-site-zoom` |
+| 5 | `site_zoom_clear_stub` yasak | `verify-shell-chrome-p2-s24.mjs` |
+
+```bash
+cargo test -p lertiva-shell s24_
+node scripts/verify-shell-chrome-p2-s24.mjs
 ```

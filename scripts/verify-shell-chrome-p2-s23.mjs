@@ -12,8 +12,10 @@ if (!doc.includes("**S23**") || !doc.includes("persist v15")) {
 }
 
 const lib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
-if (!lib.includes("PERSIST_VERSION: u32 = 15")) {
-  console.error("verify-shell-chrome-p2-s23: expected persist v15");
+const versionMatch = lib.match(/PERSIST_VERSION:\s*u32\s*=\s*(\d+)/);
+const persistVersion = versionMatch ? Number(versionMatch[1]) : 0;
+if (persistVersion < 15) {
+  console.error("verify-shell-chrome-p2-s23: expected persist >= v15");
   process.exit(1);
 }
 if (lib.includes("home_button_stub")) {

@@ -32,4 +32,9 @@ impl SiteZoomStore {
         }
         store
     }
+
+    /// S24 — ayar kapatıldığında saklanan site zoom verisini sil.
+    pub fn clear(&mut self) {
+        self.entries.clear();
+    }
 }

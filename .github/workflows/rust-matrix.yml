@@ -18,6 +18,7 @@ on:
       - cursor/shell-chrome-p2-s21-7ba5
       - cursor/shell-chrome-p2-s22-7ba5
       - cursor/shell-chrome-p2-s23-7ba5
+      - cursor/shell-chrome-p2-s24-7ba5
   push:
     branches: [main]
 

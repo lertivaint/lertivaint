@@ -5,8 +5,8 @@ mod osr_depth;
 
 pub use osr_depth::{
     c5_osr_depth_competitor_gate, osr_depth_host_status, osr_gpu_compositor_stub,
-    osr_zero_copy_stub, D100_OSR_SURFACES, OsrDepthHostStatus, OsrGpuCompositorStub,
-    OsrZeroCopyStub,
+    osr_zero_copy_stub, OsrDepthHostStatus, OsrGpuCompositorStub, OsrZeroCopyStub,
+    D100_OSR_SURFACES,
 };
 
 use crate::osr_dmabuf;

@@ -65,6 +65,13 @@ pub struct ShellSettings {
     /// Ctrl+F ile sayfada bul çubuğunu aç (S44).
     #[serde(default = "default_find_in_page_keyboard_shortcut")]
     pub find_in_page_keyboard_shortcut: bool,
+    /// Ctrl+L ile omnibox’a odaklan (S45).
+    #[serde(default = "default_omnibox_keyboard_shortcut")]
+    pub omnibox_keyboard_shortcut: bool,
+}
+
+fn default_omnibox_keyboard_shortcut() -> bool {
+    true
 }
 
 fn default_find_in_page_keyboard_shortcut() -> bool {
@@ -127,6 +134,7 @@ impl Default for ShellSettings {
             download_failed_enter_retries: true,
             active_download_keyboard_shortcut: true,
             find_in_page_keyboard_shortcut: true,
+            omnibox_keyboard_shortcut: true,
         }
     }
 }

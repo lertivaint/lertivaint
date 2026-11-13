@@ -5,7 +5,8 @@
 | Faz | Konu | Durum |
 |-----|------|--------|
 | **S28** | Ctrl+J indirme rafı odağı (persist v19) | ✓ |
-| **S29** | Tamamlanmış indirmeyi aç (persist v20) | ✓ (bu dal) |
+| **S29** | Tamamlanmış indirmeyi aç (persist v20) | ✓ |
+| **S30** | İndirmeyi klasörde göster (persist v21) | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P2_MERGE.md](SHELL_CHROME_P2_MERGE.md).
 
@@ -37,4 +38,19 @@ node scripts/verify-shell-chrome-p3-s28.mjs
 ```bash
 cargo test -p lertiva-shell s29_
 node scripts/verify-shell-chrome-p3-s29.mjs
+```
+
+## S30 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `show_in_folder_download_path` | `lib.rs` |
+| 2 | Tauri `shell_show_download_in_folder` | `explorer-desktop` |
+| 3 | persist v21 | `s30_show_in_folder_download_path_persist_v21` |
+| 4 | Raf 📁 + Shift+Enter | `shell-chrome.js` |
+| 5 | `show_in_folder_stub` yasak | `verify-shell-chrome-p3-s30.mjs` |
+
+```bash
+cargo test -p lertiva-shell s30_
+node scripts/verify-shell-chrome-p3-s30.mjs
 ```

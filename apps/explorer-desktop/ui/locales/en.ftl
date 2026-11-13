@@ -69,6 +69,7 @@ tab-group-ungroup = Remove from group
 tab-pin-active = Pin tab
 download-active = Download page
 download-shelf-label = Downloads
+download-show-in-folder = Show in folder
 nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
 nav-error-renderer =

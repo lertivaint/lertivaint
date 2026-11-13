@@ -250,6 +250,27 @@ body {
   text-decoration: underline;
 }
 
+.download-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.download-show-in-folder {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.download-show-in-folder:hover {
+  color: #d4dae6;
+}
+
 .download-dismiss {
   border: none;
   background: transparent;

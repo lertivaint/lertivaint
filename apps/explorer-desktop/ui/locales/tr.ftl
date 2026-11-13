@@ -69,6 +69,7 @@ tab-group-ungroup = Gruptan çıkar
 tab-pin-active = Sekmeyi sabitle
 download-active = Sayfayı indir
 download-shelf-label = İndirmeler
+download-show-in-folder = Klasörde göster
 nav-error-label = Navigasyon hatası
 nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
 nav-error-renderer =

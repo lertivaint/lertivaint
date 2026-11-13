@@ -163,6 +163,45 @@ fn open_path_in_os_shell(path: &std::path::Path) -> Result<(), String> {
     }
 }
 
+fn reveal_path_in_os_file_manager(path: &std::path::Path) -> Result<(), String> {
+    if !path.exists() {
+        return Err(format!("path does not exist: {}", path.display()));
+    }
+    #[cfg(target_os = "linux")]
+    {
+        let parent = path
+            .parent()
+            .filter(|p| !p.as_os_str().is_empty())
+            .ok_or_else(|| "download has no parent directory".to_string())?;
+        std::process::Command::new("xdg-open")
+            .arg(parent)
+            .spawn()
+            .map_err(|e| format!("xdg-open: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg("-R")
+            .arg(path)
+            .spawn()
+            .map_err(|e| format!("open -R: {e}"))?;
+        Ok(())
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("explorer")
+            .arg(format!("/select,{}", path.display()))
+            .spawn()
+            .map_err(|e| format!("explorer: {e}"))?;
+        Ok(())
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        Err("show download in folder: unsupported platform".into())
+    }
+}
+
 fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
@@ -834,6 +873,17 @@ fn shell_open_download(state: State<AppState>, id: u32) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     drop(shell);
     open_path_in_os_shell(&path)
+}
+
+/// S30 — tamamlanmış indirmenin klasörünü dosya yöneticisinde göster.
+#[tauri::command]
+fn shell_show_download_in_folder(state: State<AppState>, id: u32) -> Result<(), String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let path = shell
+        .show_in_folder_download_path(id)
+        .map_err(|e| e.to_string())?;
+    drop(shell);
+    reveal_path_in_os_file_manager(&path)
 }
 
 /// S7 — omnibox typedown (history + bookmarks).
@@ -4364,6 +4414,7 @@ pub fn run() {
             shell_download_active_tab,
             shell_remove_download,
             shell_open_download,
+            shell_show_download_in_folder,
             shell_omnibox_suggestions,
             shell_toggle_pin_tab,
             shell_reorder_tab,

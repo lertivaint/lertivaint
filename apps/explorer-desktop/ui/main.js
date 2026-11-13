@@ -2756,6 +2756,15 @@ window.__lertivaShellOpenDownload = async (id) => {
   }
 };
 
+window.__lertivaShellShowDownloadInFolder = async (id) => {
+  try {
+    await invoke("shell_show_download_in_folder", { id });
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
   try {
     const shell = await invoke("shell_toggle_pin_tab", { tabId: null });

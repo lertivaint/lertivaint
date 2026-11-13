@@ -27,6 +27,7 @@ zoom-percent = { $percent }%
 tab-group-add = Group tabs
 tab-group-prompt = Tab group name
 tab-group-ungroup = Remove from group
+tab-pin-active = Pin tab
 download-active = Download page
 download-shelf-label = Downloads
 nav-error-label = Navigation error

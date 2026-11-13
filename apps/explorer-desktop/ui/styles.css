@@ -319,6 +319,21 @@ body {
   user-select: none;
 }
 
+.tab.pinned {
+  min-width: 2.25rem;
+  max-width: 2.75rem;
+  padding-inline: 6px;
+  justify-content: center;
+}
+
+.tab.pinned .tab-label {
+  font-weight: 600;
+}
+
+.tab.pinned .tab-close {
+  display: none;
+}
+
 .tab.grouped {
   border-left-width: 3px;
   border-left-style: solid;

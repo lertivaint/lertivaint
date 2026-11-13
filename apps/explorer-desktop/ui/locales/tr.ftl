@@ -27,6 +27,7 @@ zoom-percent = %{ $percent }
 tab-group-add = Sekmeleri grupla
 tab-group-prompt = Sekme grubu adı
 tab-group-ungroup = Gruptan çıkar
+tab-pin-active = Sekmeyi sabitle
 download-active = Sayfayı indir
 download-shelf-label = İndirmeler
 nav-error-label = Navigasyon hatası

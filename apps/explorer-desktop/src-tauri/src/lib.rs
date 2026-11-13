@@ -637,6 +637,32 @@ fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeV
 
 /// S7 — omnibox typedown (history + bookmarks).
 #[tauri::command]
+fn shell_toggle_pin_tab(
+    state: State<AppState>,
+    tab_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let id = tab_id.unwrap_or(shell.active_tab_id);
+    shell.toggle_pin_tab(id).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_reorder_tab(
+    state: State<AppState>,
+    tab_id: u32,
+    before_tab_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .reorder_tab(tab_id, before_tab_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
 fn shell_omnibox_suggestions(
     state: State<AppState>,
     query: String,
@@ -4106,6 +4132,8 @@ pub fn run() {
             shell_download_active_tab,
             shell_remove_download,
             shell_omnibox_suggestions,
+            shell_toggle_pin_tab,
+            shell_reorder_tab,
             ui_locale,
             updater_config,
             check_for_update,

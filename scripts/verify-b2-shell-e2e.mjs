@@ -35,7 +35,7 @@ for (const needle of [
   "s1_bookmark",
   "session_restore_snapshot",
   "ShellPersistFile",
-  "PERSIST_VERSION: u32 = 5",
+  "PERSIST_VERSION: u32 = 6",
   "s2_session",
   "find_in_page_status",
   "apply_active_find_from_renderer",
@@ -51,6 +51,9 @@ for (const needle of [
   "s6_download",
   "omnibox_suggestions",
   "s7_omnibox",
+  "toggle_pin_tab",
+  "reorder_tab",
+  "s8_",
 ]) {
   if (!lib.includes(needle)) {
     console.error(`verify-b2-shell-e2e: shell product missing ${needle}`);
@@ -77,6 +80,10 @@ if (lib.includes("omnibox_suggest_stub") || lib.includes("omnibox_history_stub")
   console.error("verify-b2-shell-e2e: omnibox stub forbidden (S7)");
   process.exit(1);
 }
+if (lib.includes("tab_pin_stub") || lib.includes("tab_drag_stub")) {
+  console.error("verify-b2-shell-e2e: tab pin/drag stub forbidden (S8)");
+  process.exit(1);
+}
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
 for (const cmd of [
   "shell_remove_bookmark",
@@ -93,6 +100,8 @@ for (const cmd of [
   "shell_download_active_tab",
   "shell_remove_download",
   "shell_omnibox_suggestions",
+  "shell_toggle_pin_tab",
+  "shell_reorder_tab",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -110,6 +119,7 @@ execSync("cargo test -p lertiva-shell s4_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s5_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s6_ --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s7_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s8_ --quiet", { stdio: "inherit" });
 
 const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
 for (const needle of ["FindInPage", "FindInPageResult", "SetZoomLevel", "ZoomLevelAck"]) {

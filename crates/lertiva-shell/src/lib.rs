@@ -4,6 +4,7 @@ mod downloads;
 mod find;
 mod omnibox_history;
 mod tab_groups;
+mod tab_strip;
 
 use downloads::sanitize_download_filename;
 use find::{advance_find, apply_renderer_result, TabFindInPage};
@@ -167,6 +168,7 @@ pub struct Tab {
     pub zoom_factor: f32,
     pub find_in_page: TabFindInPage,
     pub group_id: Option<u32>,
+    pub pinned: bool,
 }
 
 impl Tab {
@@ -205,6 +207,7 @@ pub struct SessionRestoreSnapshot {
     pub tab_group_count: usize,
     pub download_count: usize,
     pub omnibox_history_count: usize,
+    pub pinned_tab_count: usize,
 }
 
 #[derive(Debug)]
@@ -234,6 +237,7 @@ impl Default for ShellState {
             zoom_factor: 1.0,
             find_in_page: TabFindInPage::default(),
             group_id: None,
+            pinned: false,
         };
         Self {
             tabs: vec![tab],
@@ -352,6 +356,7 @@ impl ShellState {
             zoom_factor: 1.0,
             find_in_page: TabFindInPage::default(),
             group_id,
+            pinned: false,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -520,6 +525,7 @@ impl ShellState {
             tab_group_count: self.tab_groups.len(),
             download_count: self.downloads.len(),
             omnibox_history_count: self.omnibox_history.len(),
+            pinned_tab_count: self.tabs.iter().filter(|t| t.pinned).count(),
         }
     }
 
@@ -678,6 +684,25 @@ impl ShellState {
         Ok(group.clone())
     }
 
+    pub fn toggle_pin_tab(&mut self, tab_id: u32) -> Result<bool, ShellError> {
+        let pinned = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.pinned = !tab.pinned;
+            tab.pinned
+        };
+        tab_strip::partition_pinned_first(&mut self.tabs);
+        Ok(pinned)
+    }
+
+    pub fn reorder_tab(&mut self, tab_id: u32, before_tab_id: Option<u32>) -> Result<(), ShellError> {
+        tab_strip::reorder_tab(&mut self.tabs, tab_id, before_tab_id)
+            .map_err(Into::into)
+    }
+
     pub fn toggle_tab_group_collapsed(&mut self, group_id: u32) -> Result<bool, ShellError> {
         let group = self
             .tab_groups
@@ -713,6 +738,7 @@ impl ShellState {
             group_label,
             group_color,
             group_collapsed,
+            pinned: tab.pinned,
         }
     }
 
@@ -997,9 +1023,10 @@ pub struct TabSummary {
     pub group_label: Option<String>,
     pub group_color: Option<String>,
     pub group_collapsed: Option<bool>,
+    pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 5;
+const PERSIST_VERSION: u32 = 6;
 
 fn default_zoom_factor() -> f32 {
     1.0
@@ -1040,6 +1067,8 @@ struct PersistedTabV2 {
     nav_history_index: usize,
     #[serde(default)]
     group_id: Option<u32>,
+    #[serde(default)]
+    pinned: bool,
 }
 
 impl ShellPersistFile {
@@ -1058,6 +1087,7 @@ impl ShellPersistFile {
                     nav_history_urls: t.nav_history.persist_urls(),
                     nav_history_index: t.nav_history.index,
                     group_id: t.group_id,
+                    pinned: t.pinned,
                 },
                 TabKind::Lertiva { link, preview_json } => PersistedTabV2 {
                     id: t.id,
@@ -1069,6 +1099,7 @@ impl ShellPersistFile {
                     nav_history_urls: Vec::new(),
                     nav_history_index: 0,
                     group_id: t.group_id,
+                    pinned: t.pinned,
                 },
             })
             .collect();
@@ -1091,6 +1122,7 @@ impl ShellPersistFile {
             && self.version != 2
             && self.version != 3
             && self.version != 4
+            && self.version != 5
             && self.version != PERSIST_VERSION
         {
             return ShellState::with_integrations(hub);
@@ -1145,6 +1177,7 @@ impl ShellPersistFile {
                 } else {
                     None
                 },
+                pinned: if self.version >= 6 { p.pinned } else { false },
             });
         }
         if tabs.is_empty() {
@@ -1279,12 +1312,23 @@ pub enum ShellError {
     InvalidTabGroupLabel,
     #[error("download not found")]
     DownloadNotFound,
+    #[error("cannot reorder across pin boundary")]
+    InvalidTabReorder,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
     Lertiva(#[from] lertiva_bridge::LertivaParseError),
     #[error(transparent)]
     Integration(#[from] lertiva_bridge::IntegrationError),
+}
+
+impl From<tab_strip::TabStripError> for ShellError {
+    fn from(value: tab_strip::TabStripError) -> Self {
+        match value {
+            tab_strip::TabStripError::TabNotFound => ShellError::TabNotFound,
+            tab_strip::TabStripError::PinBoundary => ShellError::InvalidTabReorder,
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1495,6 +1539,25 @@ mod tests {
     }
 
     #[test]
+    fn s8_pin_and_reorder_persist() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert!(shell.toggle_pin_tab(second).unwrap());
+        assert!(shell.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+        shell.reorder_tab(third, Some(1)).unwrap();
+        assert_eq!(
+            shell.tabs.iter().map(|t| t.id).collect::<Vec<_>>(),
+            vec![second, third, 1]
+        );
+        assert!(shell.reorder_tab(1, Some(second)).is_err());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, 6);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(restored.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+    }
+
+    #[test]
     fn s7_omnibox_history_navigate_suggest_and_persist() {
         let mut shell = ShellState::new();
         shell.navigate_active("https://example.com/").unwrap();
@@ -1505,7 +1568,7 @@ mod tests {
         let sug = shell.omnibox_suggestions("example", 5);
         assert!(sug.items.iter().any(|i| i.url.contains("example.com")));
         let snapshot = ShellPersistFile::from_state(&shell);
-        assert_eq!(snapshot.version, 5);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
         assert_eq!(snapshot.omnibox_history.len(), 2);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.omnibox_suggestions("moz", 5).items.len(), 1);
@@ -1614,6 +1677,7 @@ mod tests {
                 nav_history_urls: Vec::new(),
                 nav_history_index: 0,
                 group_id: None,
+                pinned: false,
             }],
             bookmarks: Vec::new(),
             tab_groups: Vec::new(),

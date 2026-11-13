@@ -75,6 +75,7 @@ export function initShellChrome({
   onZoomIn,
   onZoomOut,
   onZoomReset,
+  onReorderTab,
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
@@ -310,15 +311,19 @@ export function renderShellChrome(shell) {
       tab.group_id != null && tab.group_color
         ? ` grouped group-${tab.group_color}`
         : "";
-    btn.className = `tab${tab.is_active ? " active" : ""}${groupClass}`;
+    btn.className = `tab${tab.is_active ? " active" : ""}${tab.pinned ? " pinned" : ""}${groupClass}`;
     btn.dataset.tabId = String(tab.id);
+    btn.draggable = true;
     btn.setAttribute("role", "tab");
     btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
     btn.setAttribute("id", `tab-${tab.id}`);
 
     const label = document.createElement("span");
     label.className = "tab-label";
-    if (tab.group_label && tab.group_collapsed && tab.is_active) {
+    if (tab.pinned) {
+      label.textContent = (tab.title || tab.location).slice(0, 1).toUpperCase();
+      label.title = tab.title || tab.location;
+    } else if (tab.group_label && tab.group_collapsed && tab.is_active) {
       label.textContent = `${tab.group_label}: ${tab.title || tab.location}`;
     } else {
       label.textContent = tab.title || tab.location;
@@ -336,8 +341,38 @@ export function renderShellChrome(shell) {
 
     btn.append(label, close);
     btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
+    btn.addEventListener("dragstart", (ev) => {
+      ev.dataTransfer?.setData("text/tab-id", String(tab.id));
+      ev.dataTransfer?.setData("text/plain", String(tab.id));
+    });
+    btn.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+    });
+    btn.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const raw =
+        ev.dataTransfer?.getData("text/tab-id") ||
+        ev.dataTransfer?.getData("text/plain");
+      const movedId = Number(raw);
+      if (Number.isFinite(movedId) && movedId !== tab.id) {
+        onReorderTab?.(movedId, tab.id);
+      }
+    });
     tabsEl.appendChild(btn);
   }
+
+  tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
+  tabsEl.addEventListener("drop", (ev) => {
+    if (ev.target !== tabsEl) return;
+    ev.preventDefault();
+    const raw =
+      ev.dataTransfer?.getData("text/tab-id") ||
+      ev.dataTransfer?.getData("text/plain");
+    const movedId = Number(raw);
+    if (Number.isFinite(movedId)) {
+      onReorderTab?.(movedId, null);
+    }
+  });
 }
 
 export function showNavError(message) {

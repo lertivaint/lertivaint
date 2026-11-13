@@ -13,7 +13,7 @@
 | **S5** | Sekme grupları | ~88% | ✓ |
 | **S6** | İndirmeler | ~92% | ✓ |
 | **S7** | Omnibox geçmiş / öneri | ~95% | ✓ |
-| S8 | Sekme ergonomisi (pin, drag) | ~98% | |
+| **S8** | Sekme ergonomisi (pin, drag) | ~98% | ✓ |
 | S9 | Playwright klavye turu (B2.1) | ~100% | |
 | S10 | Stub temizlik + D100 belge güncelleme | kilit | |
 
@@ -21,6 +21,21 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S8 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `shell-state.json` sürüm **6**; `pinned` sekme alanı | `s8_pin_and_reorder_persist` |
+| 2 | Pin: sabitlenen sekmeler şeridin başında | `tab_strip::partition_pinned_first` |
+| 3 | Sürükle-bırak sıra; pin / normal sınırı | `s8_reorder_respects_pin_boundary` |
+| 4 | Tauri `shell_toggle_pin_tab`, `shell_reorder_tab`; Ctrl+Shift+P | desktop |
+| 5 | `tab_pin_stub` / `tab_drag_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s8_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S7 kabul kriterleri
 

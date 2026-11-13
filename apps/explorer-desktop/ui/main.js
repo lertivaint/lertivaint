@@ -2547,6 +2547,18 @@ initShellChrome({
   onZoomIn: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: 0.1 })),
   onZoomOut: () => runNavigate(() => invoke("shell_zoom_adjust", { delta: -0.1 })),
   onZoomReset: () => runNavigate(() => invoke("shell_zoom_reset")),
+  onReorderTab: async (tabId, beforeTabId) => {
+    try {
+      const shell = await invoke("shell_reorder_tab", {
+        tabId,
+        beforeTabId,
+      });
+      renderShellChrome(shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
 });
 
 initFindBar({
@@ -2604,6 +2616,16 @@ window.__lertivaShellRemoveDownload = async (id) => {
   }
 };
 
+document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
+  try {
+    const shell = await invoke("shell_toggle_pin_tab", { tabId: null });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+});
+
 document.getElementById("download-active")?.addEventListener("click", async () => {
   try {
     const shell = await invoke("shell_download_active_tab", { filename: null });
@@ -2629,6 +2651,16 @@ document.getElementById("tab-group-add")?.addEventListener("click", async () => 
 document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "p") {
+    ev.preventDefault();
+    invoke("shell_toggle_pin_tab", { tabId: null })
+      .then((shell) => {
+        renderShellChrome(shell);
+        clearNavError();
+      })
+      .catch((err) => showNavError(String(err)));
+    return;
+  }
   if (mod && ev.key.toLowerCase() === "j") {
     ev.preventDefault();
     document.getElementById("download-active")?.click();

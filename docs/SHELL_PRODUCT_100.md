@@ -8,7 +8,7 @@
 | **S0** | Bu belge + verify kapıları | — | ✓ |
 | **S1** | Yer imleri (gerçek çubuk, sil/yeniden ad) | ~75% | ✓ |
 | **S2** | Oturum restore (persist v2, zoom/history) | ~65% | ✓ |
-| S3 | Sayfada bul (CEF/renderer) | ~78% | |
+| **S3** | Sayfada bul (CEF/renderer) | ~78% | ✓ |
 | S4 | Zoom → renderer | ~82% | |
 | S5 | Sekme grupları | ~88% | |
 | S6 | İndirmeler | ~92% | |
@@ -21,6 +21,21 @@
 
 - `bookmark_bar_stub_status` veya sabit Example/MDN/Arc yer imi listesi
 - Çubukta gösterilen liste ≠ `ShellState::bookmarks`
+
+## S3 kabul kriterleri
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | `FindInPage` / `FindInPageResult` IPC (mock belge metni; CEF sonraki) | `cargo test -p lertiva-renderer s3_` |
+| 2 | `RendererHost::find_in_page_tab` + `shell_find_in_page` Tauri | `apps/explorer-desktop` |
+| 3 | Ctrl+F bul çubuğu; eşleşme sayacı | `shell-chrome.js` + manuel |
+| 4 | `find_in_page_stub` yasak | `verify-b2-shell-e2e.mjs` |
+
+```bash
+cargo test -p lertiva-shell s3_
+cargo test -p lertiva-bridge s3_
+node scripts/verify-b2-shell-e2e.mjs
+```
 
 ## S2 kabul kriterleri
 

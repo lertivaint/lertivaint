@@ -1,6 +1,7 @@
 import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
+  initFindBar,
   renderShellChrome,
   showNavError,
   clearNavError,
@@ -2534,6 +2535,26 @@ initShellChrome({
   onRefresh: () => runNavigate(() => invoke("refresh_tab")),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
+});
+
+initFindBar({
+  onFind: async (query, forward) => {
+    try {
+      const res = await invoke("shell_find_in_page", { query, forward });
+      renderShellChrome(res.shell);
+      clearNavError();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
+  onClose: async () => {
+    try {
+      const shell = await invoke("shell_find_close");
+      renderShellChrome(shell);
+    } catch (err) {
+      showNavError(String(err));
+    }
+  },
 });
 
 window.__lertivaShellOpenBookmark = (index) =>

@@ -48,8 +48,65 @@ export function initShellChrome({
       const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
       const id = active?.dataset?.tabId;
       if (id) onClose(Number(id));
+    } else if (mod && ev.key.toLowerCase() === "f") {
+      ev.preventDefault();
+      window.__lertivaShellOpenFind?.();
     }
   });
+}
+
+export function initFindBar({ onFind, onClose }) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const prev = document.getElementById("find-prev");
+  const next = document.getElementById("find-next");
+  const closeBtn = document.getElementById("find-close");
+
+  window.__lertivaShellOpenFind = () => {
+    bar?.classList.remove("hidden");
+    input?.focus();
+    input?.select();
+  };
+
+  const runFind = (forward) => {
+    const q = input?.value ?? "";
+    onFind?.(q, forward);
+  };
+
+  input?.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      runFind(!ev.shiftKey);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      onClose?.();
+    }
+  });
+  input?.addEventListener("input", () => runFind(true));
+  prev?.addEventListener("click", () => runFind(false));
+  next?.addEventListener("click", () => runFind(true));
+  closeBtn?.addEventListener("click", () => onClose?.());
+}
+
+export function renderFindBar(find) {
+  const bar = document.getElementById("find-bar");
+  const input = document.getElementById("find-input");
+  const status = document.getElementById("find-status");
+  if (!bar) return;
+  if (find?.bar_open) {
+    bar.classList.remove("hidden");
+    if (input && document.activeElement !== input) {
+      input.value = find.query ?? "";
+    }
+  } else {
+    bar.classList.add("hidden");
+  }
+  if (status && find) {
+    status.textContent = t("find-status", {
+      count: find.match_count ?? 0,
+      active: find.active_match ?? 0,
+    });
+  }
 }
 
 export function updateHistoryButtons(shell) {
@@ -113,6 +170,7 @@ export function renderShellChrome(shell) {
 
   updateHistoryButtons(shell);
   renderBookmarkBar(shell);
+  renderFindBar(shell?.find);
 
   tabsEl.replaceChildren();
 

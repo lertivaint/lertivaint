@@ -37,11 +37,18 @@ for (const needle of [
   "ShellPersistFile",
   "PERSIST_VERSION: u32 = 2",
   "s2_session",
+  "find_in_page_status",
+  "apply_active_find_from_renderer",
+  "s3_find",
 ]) {
   if (!lib.includes(needle)) {
-    console.error(`verify-b2-shell-e2e: S1 shell missing ${needle}`);
+    console.error(`verify-b2-shell-e2e: shell product missing ${needle}`);
     process.exit(1);
   }
+}
+if (lib.includes("find_in_page_stub")) {
+  console.error("verify-b2-shell-e2e: find_in_page_stub forbidden (S3)");
+  process.exit(1);
 }
 if (lib.includes("bookmark_bar_stub_status")) {
   console.error("verify-b2-shell-e2e: stub bookmark bar forbidden (S1)");
@@ -52,6 +59,8 @@ for (const cmd of [
   "shell_remove_bookmark",
   "shell_rename_bookmark",
   "shell_session_restore_snapshot",
+  "shell_find_in_page",
+  "shell_find_close",
 ]) {
   if (!tauri.includes(cmd)) {
     console.error(`verify-b2-shell-e2e: missing Tauri ${cmd}`);
@@ -60,5 +69,16 @@ for (const cmd of [
 }
 execSync("cargo test -p lertiva-shell s1_bookmark --quiet", { stdio: "inherit" });
 execSync("cargo test -p lertiva-shell s2_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-shell s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-bridge s3_ --quiet", { stdio: "inherit" });
+execSync("cargo test -p lertiva-renderer s3_ --quiet", { stdio: "inherit" });
+
+const ipc = readFileSync("crates/lertiva-core/src/lib.rs", "utf8");
+for (const needle of ["FindInPage", "FindInPageResult"]) {
+  if (!ipc.includes(needle)) {
+    console.error(`verify-b2-shell-e2e: S3 IPC missing ${needle}`);
+    process.exit(1);
+  }
+}
 
 console.log("verify-b2-shell-e2e: ok");

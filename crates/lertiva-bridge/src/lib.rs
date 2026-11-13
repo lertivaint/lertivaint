@@ -590,7 +590,7 @@ pub use grafana_contact::{
 };
 pub use grafana_org_secrets::{grafana_org_secrets_manifest, GrafanaOrgSecretsManifest};
 pub use grafana_schedule::{grafana_contact_schedule_status, GrafanaContactScheduleStatus};
-pub use host::{NavigationResult, RendererHost, RendererHostConfig};
+pub use host::{FindInPageResult, NavigationResult, RendererHost, RendererHostConfig};
 pub use http_service::service_get;
 pub use integration::{
     IntegrationError, IntegrationHub, LertivaIntegration, LertivaRequest, LertivaResponse,

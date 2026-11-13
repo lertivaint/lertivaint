@@ -165,6 +165,33 @@ impl RendererHost {
     }
 
     /// UD1.4 — aynı URL ile message-loop + yeniden boya.
+    /// S3 — in-page find via renderer subprocess.
+    pub fn find_in_page_tab(
+        &mut self,
+        tab_id: u32,
+        raw_url: &str,
+        query: &str,
+        forward: bool,
+        match_case: bool,
+    ) -> Result<FindInPageResult, BridgeError> {
+        let url = parse_url(raw_url).map_err(BridgeError::Net)?;
+        let site = SiteKey::from_host(&url.host);
+        let _rid = self.supervisor.ensure_renderer_for_site(&site);
+        let child = self.ensure_child_for_site(&site)?;
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::FindInPage {
+                tab_id,
+                query: query.to_string(),
+                forward,
+                match_case,
+            },
+        };
+        write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
+        self.read_until_find_result(&site, tab_id)
+    }
+
     pub fn paint_tick_tab(
         &mut self,
         tab_id: u32,
@@ -216,6 +243,39 @@ impl RendererHost {
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
+    }
+
+    fn read_until_find_result(
+        &mut self,
+        site: &SiteKey,
+        tab_id: u32,
+    ) -> Result<FindInPageResult, BridgeError> {
+        let child = self.children.get(site).ok_or(BridgeError::SpawnFailed)?;
+        let mut guard = child.reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
+        loop {
+            match read_frame(&mut *guard)? {
+                Some(env) => {
+                    if let IpcPayload::FindInPageResult {
+                        tab_id: got,
+                        query,
+                        match_count,
+                        active_match,
+                        final_update,
+                    } = env.payload
+                    {
+                        if got == tab_id {
+                            return Ok(FindInPageResult {
+                                query,
+                                match_count,
+                                active_match,
+                                final_update,
+                            });
+                        }
+                    }
+                }
+                None => return Err(BridgeError::NoReply),
+            }
+        }
     }
 
     fn read_until_input_ack(
@@ -275,6 +335,14 @@ impl RendererHost {
 pub struct InputAckResult {
     pub accepted: bool,
     pub echo: Option<String>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FindInPageResult {
+    pub query: String,
+    pub match_count: u32,
+    pub active_match: u32,
+    pub final_update: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -439,6 +507,48 @@ pub fn osr_input_in_memory(
 }
 
 #[allow(dead_code)]
+pub fn find_in_page_in_memory(
+    tab_id: u32,
+    url: &str,
+    query: &str,
+    forward: bool,
+    match_case: bool,
+) -> Result<FindInPageResult, BridgeError> {
+    let _ = navigate_in_memory(tab_id, url)?;
+    let msg = IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Browser,
+        payload: IpcPayload::FindInPage {
+            tab_id,
+            query: query.to_string(),
+            forward,
+            match_case,
+        },
+    };
+    let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
+    let replies =
+        lertiva_renderer::handle_envelope(&decode_json(&bytes).map_err(BridgeError::Core)?)
+            .map_err(BridgeError::Core)?;
+    for reply in replies {
+        if let IpcPayload::FindInPageResult {
+            query,
+            match_count,
+            active_match,
+            final_update,
+            ..
+        } = reply.payload
+        {
+            return Ok(FindInPageResult {
+                query,
+                match_count,
+                active_match,
+                final_update,
+            });
+        }
+    }
+    Err(BridgeError::NoReply)
+}
+
 pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError> {
     let msg = IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
@@ -487,6 +597,15 @@ mod tests {
         if a.osr_checksum_hex != "error" {
             assert_ne!(a.osr_checksum_hex, b.osr_checksum_hex);
         }
+    }
+
+    #[test]
+    fn s3_find_in_page_in_memory() {
+        let first = find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
+        assert!(first.match_count >= 3);
+        assert_eq!(first.active_match, 1);
+        let second = find_in_page_in_memory(11, "https://example.com/", "example", true, false).unwrap();
+        assert_eq!(second.active_match, 2);
     }
 
     #[test]

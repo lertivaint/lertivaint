@@ -54,6 +54,14 @@ struct ShellChromeView {
     /// UD2.2 — omnibox başlangıç / snapshot senkronu.
     active_location: String,
     bookmarks: Vec<lertiva_shell::BookmarkEntry>,
+    find: lertiva_shell::FindInPageStatus,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellFindView {
+    find: lertiva_shell::FindInPageStatus,
+    shell: ShellChromeView,
 }
 
 #[derive(Serialize)]
@@ -91,6 +99,35 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         can_go_forward: shell.active_can_go_forward(),
         active_location,
         bookmarks: shell.bookmark_entries().to_vec(),
+        find: shell.find_in_page_status(),
+    }
+}
+
+fn shell_find_impl(
+    shell: &mut ShellState,
+    host: &mut RendererHost,
+    query: &str,
+    forward: bool,
+    match_case: bool,
+) -> Result<lertiva_shell::FindInPageStatus, String> {
+    let tab = shell
+        .active_tab()
+        .ok_or_else(|| "no active tab".to_string())?;
+    let tab_id = tab.id;
+    match &tab.kind {
+        TabKind::Web(url) => {
+            let url = url.to_string();
+            let result = host
+                .find_in_page_tab(tab_id, &url, query, forward, match_case)
+                .map_err(|e| e.to_string())?;
+            shell
+                .apply_active_find_from_renderer(&result)
+                .map_err(|e| e.to_string())?;
+            Ok(shell.find_in_page_status())
+        }
+        TabKind::Lertiva { .. } => shell
+            .find_in_page_active_local(query, forward, match_case)
+            .map_err(|e| e.to_string()),
     }
 }
 
@@ -344,6 +381,37 @@ fn shell_session_restore_snapshot(
 ) -> Result<lertiva_shell::SessionRestoreSnapshot, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.session_restore_snapshot())
+}
+
+/// S3 — sayfada bul (renderer IPC veya lertiva sekmesi yerel).
+#[tauri::command]
+fn shell_find_in_page(
+    state: State<AppState>,
+    query: String,
+    forward: bool,
+    match_case: Option<bool>,
+) -> Result<ShellFindView, String> {
+    let match_case = match_case.unwrap_or(false);
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    // Ensure renderer knows tab URL/title before find (subprocess + in-memory).
+    sync_renderer(
+        &mut shell,
+        &mut host,
+        SyncRendererPolicy::PreferCachedRender,
+    );
+    let find = shell_find_impl(&mut shell, &mut host, &query, forward, match_case)?;
+    Ok(ShellFindView {
+        find,
+        shell: shell_chrome(&shell),
+    })
+}
+
+#[tauri::command]
+fn shell_find_close(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.close_find_in_page();
+    Ok(shell_chrome(&shell))
 }
 
 #[tauri::command]
@@ -3794,6 +3862,8 @@ pub fn run() {
             shell_remove_bookmark,
             shell_rename_bookmark,
             shell_session_restore_snapshot,
+            shell_find_in_page,
+            shell_find_close,
             ui_locale,
             updater_config,
             check_for_update,

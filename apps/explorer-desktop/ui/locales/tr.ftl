@@ -13,6 +13,16 @@ bookmark-add = Yer imi ekle
 bookmark-bar-label = Yer imleri
 bookmark-remove-label = Yer imini kaldır { $title }
 bookmark-rename-prompt = Yer imi başlığı
+find-input-label = Sayfada bul
+find-input-placeholder = Sayfada bul
+find-status =
+    { $count ->
+        [0] Eşleşme yok
+       *[other] { $active } / { $count }
+    }
+find-previous = Önceki
+find-next = Sonraki
+find-close = Bul panelini kapat
 nav-error-label = Navigasyon hatası
 nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
 nav-error-renderer =

@@ -1,8 +1,10 @@
 //! Renderer process message handling (mock paint; optional CEF dlopen spike).
 
 mod engine;
+mod find_in_page;
 
 pub use engine::{global_engine, navigate_with_global, paint_tick_with_global, NavigateOutcome};
+pub use find_in_page::{document_search_text, find_in_page_tab, FindInPageOutcome};
 
 use lertiva_core::ipc_codec::{decode_json, encode_json};
 use lertiva_core::process_model::SiteKey;
@@ -12,6 +14,8 @@ use std::io::{BufRead, BufReader, Write};
 use std::sync::{LazyLock, Mutex};
 
 static TAB_URLS: LazyLock<Mutex<HashMap<u32, String>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+static TAB_TITLES: LazyLock<Mutex<HashMap<u32, String>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
 fn remember_tab_url(tab_id: u32, url: &str) -> Result<(), BrowserError> {
@@ -153,6 +157,12 @@ fn commit_tab_paint(
         } else {
             paint.osr.pixel_format.clone()
         };
+    {
+        let mut titles = TAB_TITLES.lock().map_err(|_| BrowserError::Codec {
+            message: "tab title lock".into(),
+        })?;
+        titles.insert(tab_id, paint.title.clone());
+    }
     Ok(vec![IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
@@ -212,6 +222,34 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
                 *y_permille,
                 key.as_deref(),
             )?);
+        }
+        IpcPayload::FindInPage {
+            tab_id,
+            query,
+            forward,
+            match_case,
+        } => {
+            let url = tab_url(*tab_id)?;
+            let title = TAB_TITLES
+                .lock()
+                .map_err(|_| BrowserError::Codec {
+                    message: "tab title lock".into(),
+                })?
+                .get(tab_id)
+                .cloned()
+                .unwrap_or_else(|| url.clone());
+            let outcome = find_in_page_tab(*tab_id, &url, &title, query, *forward, *match_case);
+            out.push(IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Renderer,
+                payload: IpcPayload::FindInPageResult {
+                    tab_id: *tab_id,
+                    query: outcome.query,
+                    match_count: outcome.match_count,
+                    active_match: outcome.active_match,
+                    final_update: true,
+                },
+            });
         }
         IpcPayload::Shutdown => {}
         _ => {}

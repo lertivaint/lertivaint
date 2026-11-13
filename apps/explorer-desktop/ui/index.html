@@ -106,6 +106,62 @@
         data-i18n-attr="aria-label"
         aria-label="Yer imleri"
       ></div>
+      <div
+        id="find-bar"
+        class="find-bar hidden"
+        role="search"
+        aria-label="Find in page"
+      >
+        <label class="find-bar-label" for="find-input" data-i18n="find-input-label"
+          >Find</label
+        >
+        <input
+          id="find-input"
+          class="find-input"
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          data-i18n="find-input-placeholder"
+          data-i18n-attr="placeholder"
+          placeholder="Find in page"
+        />
+        <span
+          id="find-status"
+          class="find-status"
+          role="status"
+          aria-live="polite"
+        ></span>
+        <button
+          type="button"
+          id="find-prev"
+          class="chrome-action find-action"
+          data-i18n="find-previous"
+          data-i18n-attr="aria-label"
+          aria-label="Previous"
+        >
+          ↑
+        </button>
+        <button
+          type="button"
+          id="find-next"
+          class="chrome-action find-action"
+          data-i18n="find-next"
+          data-i18n-attr="aria-label"
+          aria-label="Next"
+        >
+          ↓
+        </button>
+        <button
+          type="button"
+          id="find-close"
+          class="chrome-action find-action"
+          data-i18n="find-close"
+          data-i18n-attr="aria-label"
+          aria-label="Close"
+        >
+          ×
+        </button>
+      </div>
       <div class="chrome-panels">
         <details id="extensions-panel" class="devtools-panel extensions-panel">
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>

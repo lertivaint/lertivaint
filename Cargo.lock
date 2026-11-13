@@ -2275,7 +2275,6 @@ dependencies = [
 name = "lertiva-extensions"
 version = "0.0.1"
 dependencies = [
- "lertiva-policy",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -2346,14 +2345,12 @@ name = "lertiva-mobile"
 version = "0.0.1"
 dependencies = [
  "serde",
- "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "lertiva-net"
 version = "0.0.1"
 dependencies = [
- "lertiva-core",
  "lertiva-policy",
  "thiserror 2.0.21",
 ]
@@ -2372,9 +2369,6 @@ dependencies = [
 [[package]]
 name = "lertiva-policy"
 version = "0.0.1"
-dependencies = [
- "lertiva-core",
-]
 
 [[package]]
 name = "lertiva-renderer"

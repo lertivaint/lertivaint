@@ -169,6 +169,41 @@ body {
   border-bottom: 1px solid #2a2f3f;
 }
 
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #2a2f3f;
+  background: #1a1f2b;
+}
+
+.find-bar.hidden {
+  display: none;
+}
+
+.find-input {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 20rem;
+  padding: 4px 8px;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #12151c;
+  color: inherit;
+}
+
+.find-status {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 5rem;
+}
+
+.find-bar-label {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+}
+
 .bookmark-chip-wrap {
   display: inline-flex;
   align-items: center;

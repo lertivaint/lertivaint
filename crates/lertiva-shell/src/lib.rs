@@ -1,8 +1,14 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod find;
+
+use find::{advance_find, apply_renderer_result, TabFindInPage};
 use lertiva_bridge::{
-    parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl, NavigationResult,
+    parse_lertiva_url, FindInPageResult, IntegrationHub, LertivaResponse, LertivaUrl,
+    NavigationResult,
 };
+
+pub use find::FindInPageStatus;
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 use serde::{Deserialize, Serialize};
@@ -123,6 +129,7 @@ pub struct Tab {
     pub render_meta: Option<TabRenderMeta>,
     pub(crate) nav_history: TabNavHistory,
     pub zoom_factor: f32,
+    pub find_in_page: TabFindInPage,
 }
 
 impl Tab {
@@ -180,6 +187,7 @@ impl Default for ShellState {
             render_meta: None,
             nav_history,
             zoom_factor: 1.0,
+            find_in_page: TabFindInPage::default(),
         };
         Self {
             tabs: vec![tab],
@@ -290,6 +298,7 @@ impl ShellState {
             render_meta: None,
             nav_history,
             zoom_factor: 1.0,
+            find_in_page: TabFindInPage::default(),
         });
         self.active_tab_id = id;
         Ok(id)
@@ -368,6 +377,69 @@ impl ShellState {
 
     pub fn active_zoom_factor(&self) -> f32 {
         self.active_tab().map(|t| t.zoom_factor).unwrap_or(1.0)
+    }
+
+    pub fn find_in_page_status(&self) -> FindInPageStatus {
+        self.active_tab()
+            .map(|t| (&t.find_in_page).into())
+            .unwrap_or_default()
+    }
+
+    pub fn close_find_in_page(&mut self) {
+        if let Some(tab) = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+        {
+            tab.find_in_page.bar_open = false;
+        }
+    }
+
+    pub fn apply_active_find_from_renderer(
+        &mut self,
+        result: &FindInPageResult,
+    ) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        apply_renderer_result(
+            &mut tab.find_in_page,
+            result.query.clone(),
+            result.match_count,
+            result.active_match,
+        );
+        Ok(())
+    }
+
+    /// S3 — fallback when renderer IPC yok (ör. `lertiva://` sekmeleri).
+    pub fn find_in_page_active_local(
+        &mut self,
+        query: &str,
+        forward: bool,
+        match_case: bool,
+    ) -> Result<FindInPageStatus, ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        let haystack = match &tab.kind {
+            TabKind::Lertiva { preview_json, .. } => {
+                format!("{} {}\n{}", tab.title, tab.display_location(), preview_json)
+            }
+            TabKind::Web(url) => format!("{} {}", tab.title, url),
+        };
+        Ok(advance_find(
+            &mut tab.find_in_page,
+            &haystack,
+            query,
+            forward,
+            match_case,
+            false,
+        ))
     }
 
     pub fn session_restore_snapshot(&self) -> SessionRestoreSnapshot {
@@ -712,6 +784,7 @@ impl ShellPersistFile {
                 render_meta: None,
                 nav_history,
                 zoom_factor,
+                find_in_page: TabFindInPage::default(),
             });
         }
         if tabs.is_empty() {
@@ -992,6 +1065,31 @@ mod tests {
         let snap = restored.session_restore_snapshot();
         assert_eq!(snap.persist_version, 2);
         assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s3_find_in_page_local_and_renderer_status() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].title = "Example Domain".into();
+        let local = shell
+            .find_in_page_active_local("example", true, false)
+            .unwrap();
+        assert!(local.match_count >= 1);
+        assert!(!local.renderer_sourced);
+        shell
+            .apply_active_find_from_renderer(&FindInPageResult {
+                query: "example".into(),
+                match_count: 4,
+                active_match: 2,
+                final_update: true,
+            })
+            .unwrap();
+        let st = shell.find_in_page_status();
+        assert_eq!(st.active_match, 2);
+        assert!(st.renderer_sourced);
+        assert!(st.bar_open);
+        shell.close_find_in_page();
+        assert!(!shell.find_in_page_status().bar_open);
     }
 
     #[test]

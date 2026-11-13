@@ -13,6 +13,16 @@ bookmark-add = Add bookmark
 bookmark-bar-label = Bookmarks
 bookmark-remove-label = Remove bookmark { $title }
 bookmark-rename-prompt = Bookmark title
+find-input-label = Find in page
+find-input-placeholder = Find in page
+find-status =
+    { $count ->
+        [0] No matches
+       *[other] { $active } of { $count }
+    }
+find-previous = Previous match
+find-next = Next match
+find-close = Close find bar
 nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
 nav-error-renderer =

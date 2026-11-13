@@ -7,10 +7,10 @@ Plan: [SHELL_CHROME_P22.md](SHELL_CHROME_P22.md) · P21 merge: [SHELL_CHROME_P21
 ```text
 #712 S121 inert nav-error/render-status (persist v39)
 #714 S122 tur: inert durum bölgeleri
-#715 S123 P22 merge kapısı (bu belge) · main merge #716
+#716 S123 P22 merge kapısı (bu belge) · main merge #715
 ```
 
-**Merge PR:** `cursor/shell-chrome-p22-merge-7ba5` → `main` (**#716**).
+**Merge PR:** `cursor/shell-chrome-p22-merge-7ba5` → `main` (**#715**).
 
 **Tepede ürün diff:** `cursor/shell-chrome-p22-s122-7ba5` (persist v39).
 
@@ -25,6 +25,6 @@ node scripts/verify-shell-chrome-p22-merge.mjs
 ## `main` merge sırası (özet)
 
 1. Chrome P21 merge (#711)
-2. Chrome P22 `#712`–`#715` · main **#716**
+2. Chrome P22 `#712`–`#716` · main **#715**
 
 Sonrası: kabuk P23 planı.

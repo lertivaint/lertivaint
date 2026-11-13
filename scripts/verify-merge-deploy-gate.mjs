@@ -10,7 +10,10 @@ if (!existsSync(doc)) {
   process.exit(1);
 }
 
-const integrationBase = "cursor/program-e1-e13-integration-7ba5";
+const prBaseBranches = [
+  "cursor/program-e1-e13-integration-7ba5",
+  "cursor/product-development-wave-1-7ba5",
+];
 
 const prWorkflows = [
   "check.yml",
@@ -28,9 +31,11 @@ for (const wf of prWorkflows) {
     process.exit(1);
   }
   const text = readFileSync(path, "utf8");
-  if (!text.includes(integrationBase)) {
-    console.error(`verify-merge-deploy-gate: ${wf} must run on integration base PRs`);
-    process.exit(1);
+  for (const base of prBaseBranches) {
+    if (!text.includes(base)) {
+      console.error(`verify-merge-deploy-gate: ${wf} must run on PRs to ${base}`);
+      process.exit(1);
+    }
   }
 }
 

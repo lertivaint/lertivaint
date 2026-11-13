@@ -40,9 +40,15 @@ jobs:
         run: cargo clippy --workspace --exclude explorer-desktop --all-targets -- -D warnings $EXTRA_CLIPPY
 
       - name: Test (crates)
+        shell: bash
         run: |
           cargo build -p explorer-renderer
-          cargo test --workspace --exclude explorer-desktop
+          test_args=()
+          if [ "${{ matrix.os }}" = "macos-latest" ]; then
+            # lertiva-osr-gpu env-flag unit tests share process env; serialize on macOS CI.
+            test_args=(-- --test-threads=1)
+          fi
+          cargo test --workspace --exclude explorer-desktop "${test_args[@]}"
 
   profile-verify:
     name: production-profile (${{ matrix.profile }})

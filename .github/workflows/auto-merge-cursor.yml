@@ -24,7 +24,7 @@ jobs:
       (github.event_name == 'pull_request' && startsWith(github.head_ref, 'cursor/')) ||
       (github.event_name == 'check_suite' && github.event.check_suite.conclusion == 'success')
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Detect Actions billing block
         id: billing

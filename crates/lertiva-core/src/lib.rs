@@ -17,6 +17,7 @@ pub mod competitor_parity;
 pub mod core_production;
 pub mod devtools;
 pub use devtools::c11_devtools_depth_competitor_gate;
+pub use sandbox::c4_sandbox_depth_competitor_gate;
 pub use web_compat::c9_web_compat_depth_competitor_gate;
 pub mod macos_seatbelt;
 pub mod perf_budget;

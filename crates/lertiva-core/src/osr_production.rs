@@ -1,5 +1,14 @@
 //! E5 — OSR üretim yolu gate (SCM validate, e2e_wired, CPU fallback).
 
+#[path = "osr_depth.rs"]
+mod osr_depth;
+
+pub use osr_depth::{
+    c5_osr_depth_competitor_gate, osr_depth_host_status, osr_gpu_compositor_stub,
+    osr_zero_copy_stub, D100_OSR_SURFACES, OsrDepthHostStatus, OsrGpuCompositorStub,
+    OsrZeroCopyStub,
+};
+
 use crate::osr_dmabuf;
 use crate::osr_e2e_metrics;
 use crate::osr_shm;

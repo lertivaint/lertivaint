@@ -247,6 +247,12 @@ extensions-status-ready = Sideload onayı kayıtlı
 extensions-runtime-host-idle = Runtime host: sideload onayı gerekli
 extensions-runtime-host-line =
     Runtime host ({ $id }): { $runtime } · local={ $storage } · sync={ $sync } · tab={ $tab } · action={ $action } · opts={ $options } · msg={ $message } · tabs={ $tabmsg } · cs={ $content }
+osr-gpu-panel-summary = OSR → GPU
+osr-gpu-panel-warning =
+    Ekran dışı render: shm, dma-buf, WGPU bağlama ve CPU yedek yolu.
+osr-gpu-depth-idle = OSR derinlik: yükleniyor…
+osr-gpu-depth-line =
+    OSR derinlik: bütçe={ $budget }ms · transport={ $transport } · prod={ $prod } · cpu={ $fallback } · gpu={ $gpu }
 cef-engine-panel-summary = CEF motor
 cef-engine-panel-warning =
     Chromium Embedded Framework: binary keşfi, subprocess modeli ve OSR üretim yolu.

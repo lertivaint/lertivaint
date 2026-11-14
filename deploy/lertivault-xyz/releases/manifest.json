@@ -14,6 +14,7 @@
     "chromeShellWavesManifestPr": 760,
     "chromeShellWavesSnapshotPr": 762,
     "chromeShellWavesSnapshotWavePr": 764,
+    "chromeShellWavesParityPr": 766,
     "macDmgStatus": "pending-upload"
   }
 }

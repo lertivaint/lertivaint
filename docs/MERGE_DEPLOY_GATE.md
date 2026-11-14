@@ -60,6 +60,10 @@ Chrome P22 (S121–S122): [SHELL_CHROME_P22_MERGE.md](SHELL_CHROME_P22_MERGE.md)
 
 Chrome P23 (S124–S125): [SHELL_CHROME_P23_MERGE.md](SHELL_CHROME_P23_MERGE.md) · `cursor/shell-chrome-p23-s125-7ba5`
 
+Chrome P24 (S127–S128): main **#724** · `cursor/shell-chrome-p24-merge-7ba5`
+
+Chrome P25 (S130–S131): [SHELL_CHROME_P25_MERGE.md](SHELL_CHROME_P25_MERGE.md) · `cursor/shell-chrome-p25-s131-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

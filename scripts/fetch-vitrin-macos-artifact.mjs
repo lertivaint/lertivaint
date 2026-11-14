@@ -1,24 +1,37 @@
 #!/usr/bin/env node
 /**
- * Download latest successful vitrin-macos-unsigned workflow artifact into dist/.
+ * Download vitrin-macos-unsigned-dmg artifact from latest green rust-matrix run.
  */
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync } from "node:fs";
+import { mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const runId = process.argv[2];
 mkdirSync("dist", { recursive: true });
 
-let id = runId;
-if (!id) {
-  const list = execSync(
-    'gh run list --repo lertivaint/lertivaint --workflow=vitrin-macos-unsigned.yml --status=success --limit=1 --json databaseId',
-    { encoding: "utf8" },
+function findRunWithDmg() {
+  const branch = process.env.VITRIN_MACOS_BRANCH ?? "cursor/vitrin-macos-ci-publish-7ba5";
+  const list = JSON.parse(
+    execSync(
+      `gh run list --repo lertivaint/lertivaint --workflow=rust-matrix.yml --branch=${branch} --status=success --limit=10 --json databaseId`,
+      { encoding: "utf8" },
+    ),
   );
-  id = JSON.parse(list)[0]?.databaseId;
+  for (const row of list) {
+    const view = JSON.parse(
+      execSync(`gh run view ${row.databaseId} --repo lertivaint/lertivaint --json jobs`, {
+        encoding: "utf8",
+      }),
+    );
+    const job = view.jobs?.find((j) => j.name?.includes("vitrin-macos-unsigned-dmg"));
+    if (job?.conclusion === "success") return row.databaseId;
+  }
+  return null;
 }
+
+const id = runId ?? findRunWithDmg();
 if (!id) {
-  console.error("[fetch-vitrin-macos] no successful run — trigger: gh workflow run vitrin-macos-unsigned.yml");
+  console.error("[fetch-vitrin-macos] no successful rust-matrix vitrin job yet");
   process.exit(1);
 }
 

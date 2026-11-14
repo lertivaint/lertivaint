@@ -678,6 +678,9 @@ const CHROME_SIDE_PANEL_DESC = {
 /** Option A inert wave (P19–P31): manifest frozen on main after P31 merge. */
 export const CHROME_SIDE_PANEL_INERT_WAVE_ID = "option-a-p19-p30";
 
+/** Side-panel a11y wave (P32–P35): frozen on main after P36 merge. */
+export const CHROME_SIDE_PANEL_A11Y_WAVE_ID = "side-panel-a11y-p32-p35";
+
 /** P32 — root focus-ring theme while a side panel is modal. */
 export const CHROME_A11Y_THEME_SIDE_PANEL = "side-panel-focus-v1";
 
@@ -889,6 +892,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
 }
 
 export function initChromeSidePanelA11y() {
+  document.documentElement.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
   syncChromeSidePanelA11y(null);
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
 }

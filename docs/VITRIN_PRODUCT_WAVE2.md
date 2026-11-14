@@ -16,3 +16,5 @@ LERTIVAULT_SSH=root@37.230.105.99 LERTIVAULT_PORT=23422 ./scripts/deploy-lertiva
 ```
 
 Önkoşul: [VITRIN_PRODUCT_WAVE1.md](VITRIN_PRODUCT_WAVE1.md) · Chrome P36 **#747**, P37 **#748**
+
+Sonrası: Chrome P38 — [SHELL_CHROME_P38_MERGE.md](SHELL_CHROME_P38_MERGE.md)

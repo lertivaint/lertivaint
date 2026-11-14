@@ -20,6 +20,7 @@ rsync -avz --delete \
   -f 'P releases/*.dmg' \
   -f 'P releases/*.AppImage' \
   -f 'P releases/*.tar.gz' \
+  -f 'P releases/updater-dev.json' \
   -e "ssh ${SSH_OPTS[*]}" \
   "${SRC}/" "${SSH_TARGET}:${DEST}/"
 

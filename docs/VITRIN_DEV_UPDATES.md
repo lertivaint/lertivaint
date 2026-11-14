@@ -27,7 +27,8 @@ GitHub Release şart değil. **Hangi dosyanın “güncel” olduğu** `manifest
 **Otomatik “Arka planda güncelle”** henüz varsayılan **kapalı**. Projede Tauri updater iskeleti var; üretimde GitHub Release + minisign imza beklenir. Dev vitrin için:
 
 - `LERTIVAINT_UPDATER=1` deneysel; manifest **imzasız** olduğu için çoğu kurulumda **elle indirme** güvenilir yoldur.
-- İleride: vitrin `updater-dev.json` + imza anahtarı → uygulama “Yeni sürüm var” diyebilir.
+- **Faz 5:** Uygulama açılışında `manifest.json` + `updater-dev.json` ile karşılaştırır; daha yüksek `vitrinProductVersion` / release sürümünde sarı banner + lertivault.xyz/#download linki.
+- İleride: imza anahtarı + Tauri updater → tek tık güncelleme.
 
 ### Geliştirici ekibin yaptığı (sizin gördüğünüz sonuç)
 

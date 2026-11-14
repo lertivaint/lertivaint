@@ -5,7 +5,11 @@ const STRINGS = {
       "Enterprise-grade modular browser built on Rust. Secure shell, embed engine, and Lertiva integrations.",
     "skip": "Skip to content",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.7",
+    "badge": "Premium · v0.0.8",
+    "updates.title": "Dev updates",
+    "updates.lead":
+      "The Explorer app compares its version to this vitrin manifest and updater-dev.json; download again when the banner appears.",
+    "updates.updater-link": "View updater-dev.json",
     "integrations.title": "Integrations (Phase 4)",
     "integrations.lead":
       "Desktop shell ships enterprise extensions sideload, localhost DevTools, local-first PWA/sync stubs, and a documented mobile parity table.",
@@ -94,7 +98,11 @@ const STRINGS = {
       "Rust çekirdekli kurumsal modüler tarayıcı. Güvenli kabuk, gömülü motor ve Lertiva entegrasyonları.",
     "skip": "İçeriğe geç",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.7",
+    "badge": "Premium · v0.0.8",
+    "updates.title": "Dev güncellemeleri",
+    "updates.lead":
+      "Explorer uygulaması sürümünü vitrin manifest ve updater-dev.json ile karşılaştırır; banner görününce yeniden indirin.",
+    "updates.updater-link": "updater-dev.json görüntüle",
     "integrations.title": "Entegrasyonlar (Faz 4)",
     "integrations.lead":
       "Masaüstü kabukta kurumsal uzantı sideload, localhost DevTools, yerel-öncelikli PWA/sync stub ve mobil parite tablosu.",

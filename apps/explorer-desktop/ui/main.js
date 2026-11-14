@@ -2595,6 +2595,69 @@ newTab.addEventListener("click", async () => {
   await runNavigate(() => invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }));
 });
 
+function semverTuple(v) {
+  const clean = String(v ?? "")
+    .trim()
+    .replace(/-dev.*$/i, "");
+  const parts = clean.split(".").map((n) => parseInt(n, 10));
+  if (parts.length < 2 || parts.some((n) => !Number.isFinite(n))) return null;
+  while (parts.length < 3) parts.push(0);
+  return parts;
+}
+
+function semverGt(a, b) {
+  const ta = semverTuple(a);
+  const tb = semverTuple(b);
+  if (!ta) return false;
+  if (!tb) return true;
+  for (let i = 0; i < 3; i++) {
+    if (ta[i] !== tb[i]) return ta[i] > tb[i];
+  }
+  return false;
+}
+
+async function checkVitrinUpdate(appVersion) {
+  const banner = document.getElementById("vitrin-update-banner");
+  const textEl = document.getElementById("vitrin-update-banner-text");
+  const linkEl = document.getElementById("vitrin-update-banner-link");
+  if (!banner || !textEl || !linkEl) return;
+  try {
+    const origin = await invoke("vitrin_origin");
+    let latest = null;
+    const mRes = await fetch(`${origin}/releases/manifest.json`, { cache: "no-store" });
+    if (mRes.ok) {
+      const manifest = await mRes.json();
+      const pv = manifest.product?.vitrinProductVersion;
+      if (pv) latest = pv;
+      for (const rel of manifest.releases ?? []) {
+        if (rel.version && semverGt(rel.version, latest ?? "0.0.0")) {
+          latest = rel.version;
+        }
+      }
+    }
+    const uRes = await fetch(`${origin}/releases/updater-dev.json`, { cache: "no-store" });
+    if (uRes.ok) {
+      const upd = await uRes.json();
+      const uv = String(upd.version ?? "").replace(/-dev$/i, "");
+      if (uv && semverGt(uv, latest ?? "0.0.0")) latest = uv;
+    }
+    if (!latest || !semverGt(latest, appVersion)) {
+      banner.classList.add("hidden");
+      return;
+    }
+    textEl.textContent = t("update-vitrin-banner", {
+      installed: appVersion,
+      latest,
+    });
+    linkEl.href = `${origin}/#download`;
+    linkEl.textContent = t("update-vitrin-cta");
+    banner.classList.remove("hidden");
+  } catch (err) {
+    console.warn("checkVitrinUpdate", err);
+    banner.classList.add("hidden");
+  }
+}
+
 async function syncProductVersionLabels() {
   try {
     const cfg = await invoke("updater_config");
@@ -2610,6 +2673,7 @@ async function syncProductVersionLabels() {
     } catch {
       /* cross-origin */
     }
+    await checkVitrinUpdate(v);
   } catch (err) {
     console.warn("updater_config", err);
   }

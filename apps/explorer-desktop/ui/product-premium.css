@@ -206,6 +206,34 @@ html[data-product-shell="premium-v2"] .bookmark-bar {
   padding-top: 6px;
 }
 
+html[data-product-shell="premium-v2"] .vitrin-update-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 12px 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgb(251 191 36 / 0.45);
+  background: rgb(251 191 36 / 0.12);
+  color: #fef3c7;
+  font-size: 0.85rem;
+}
+
+html[data-product-shell="premium-v2"] .vitrin-update-banner.hidden {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"] .vitrin-update-banner-link {
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
 html[data-product-shell="premium-v2"] .feature-panels-hub {
   margin: 8px 0 12px;
   padding: 12px 14px;

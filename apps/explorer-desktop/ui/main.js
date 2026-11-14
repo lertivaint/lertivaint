@@ -2545,7 +2545,7 @@ form.addEventListener("submit", (e) => {
 });
 
 newTab.addEventListener("click", async () => {
-  await runNavigate(() => invoke("new_tab", { url: "https://example.com/" }));
+  await runNavigate(() => invoke("new_tab", { url: "https://lertivault.xyz/?lang=tr" }));
 });
 
 installOsrInputHandlers();

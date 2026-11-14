@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-product-shell="premium-v2">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="product-premium.css" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -56,7 +57,7 @@
           type="url"
           inputmode="url"
           autocomplete="off"
-          value="https://example.com/"
+          value="https://lertivault.xyz/?lang=tr"
           spellcheck="false"
           aria-autocomplete="list"
           aria-controls="omnibox-suggestions"
@@ -176,8 +177,9 @@
         >
           ⚙
         </button>
+        <p class="product-ribbon" aria-label="Ürün kanalı">Premium · v0.0.3</p>
         <div id="nav-form-actions" class="nav-form-actions">
-        <span class="explorer-version" aria-label="Lertivaint Explorer sürüm">v0.0.2</span>
+        <span class="explorer-version" aria-label="Lertivaint Explorer sürüm">v0.0.3</span>
         <span
           id="zoom-indicator"
           class="zoom-indicator"
@@ -856,7 +858,7 @@
         data-i18n="content-frame-title"
         data-i18n-attr="title"
         sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-        src="https://example.com/"
+        src="https://lertivault.xyz/?lang=tr"
       ></iframe>
     </main>
     <script type="module" src="main.js"></script>

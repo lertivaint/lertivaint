@@ -1,0 +1,109 @@
+/* Premium product shell v2 — rakip tarayıcı seviyesi görünür chrome */
+
+html[data-product-shell="premium-v2"] body {
+  background: radial-gradient(1200px 600px at 10% -20%, rgb(99 102 241 / 0.12), transparent 55%), var(--bg);
+}
+
+html[data-product-shell="premium-v2"] .chrome {
+  padding: 12px 16px 14px;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+}
+
+html[data-product-shell="premium-v2"] .tab-strip {
+  padding: 0 4px;
+}
+
+html[data-product-shell="premium-v2"] .tab {
+  border-radius: 12px 12px 0 0;
+  min-height: 36px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset;
+}
+
+html[data-product-shell="premium-v2"] .omnibox-row {
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: rgb(9 11 16 / 0.55);
+  border: 1px solid var(--chrome-border);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
+}
+
+html[data-product-shell="premium-v2"] #omnibox {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 1rem;
+}
+
+html[data-product-shell="premium-v2"] #omnibox:focus {
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-action {
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 10px;
+  color: #c7d2fe;
+  font-size: 1rem;
+}
+
+html[data-product-shell="premium-v2"] .chrome-action:hover {
+  background: rgb(99 102 241 / 0.18);
+  color: #fff;
+}
+
+html[data-product-shell="premium-v2"] #nav-form button[type="submit"] {
+  border-radius: 12px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  min-width: 52px;
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] .product-ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border-radius: 999px;
+  color: #e0e7ff;
+  background: linear-gradient(135deg, rgb(99 102 241 / 0.35), rgb(168 85 247 / 0.25));
+  border: 1px solid rgb(199 210 254 / 0.25);
+}
+
+html[data-product-shell="premium-v2"] .explorer-version {
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] #chrome-panels > details,
+html[data-product-shell="premium-v2"] .integration-panel details {
+  border: 1px solid var(--chrome-border);
+  border-radius: 12px;
+  background: rgb(18 21 31 / 0.85);
+  margin-bottom: 8px;
+  padding: 4px 8px;
+}
+
+html[data-product-shell="premium-v2"] .viewport {
+  padding: 0 10px 10px;
+}
+
+html[data-product-shell="premium-v2"] #content {
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  border: 1px solid rgb(148 163 184 / 0.15);
+}
+
+html[data-product-shell="premium-v2"] .bookmark-bar {
+  border: none;
+  padding-top: 6px;
+}

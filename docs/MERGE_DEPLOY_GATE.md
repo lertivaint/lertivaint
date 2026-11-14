@@ -136,6 +136,8 @@ Chrome P49 (program snapshot panel): [SHELL_CHROME_P49_MERGE.md](SHELL_CHROME_P4
 
 Chrome P50 (kabuk dalga programı / C2): [SHELL_CHROME_P50_MERGE.md](SHELL_CHROME_P50_MERGE.md) · `cursor/shell-chrome-p50-s206-7ba5`
 
+Vitrin ürün dalga 13: [VITRIN_PRODUCT_WAVE13.md](VITRIN_PRODUCT_WAVE13.md) · `cursor/vitrin-product-wave13-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

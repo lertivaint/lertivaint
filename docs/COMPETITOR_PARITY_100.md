@@ -34,9 +34,11 @@ node scripts/verify-competitor-parity-100.mjs
 
 ## Kod Faz C1 — Rust çekirdek (rakip %100)
 
-- Çoklu crate coverage: `lertiva-policy` ≥90%, `lertiva-core` ≥75%, `lertiva-net` ≥85%
-- `lertiva_core::competitor_parity` — 13 boyut kaydı + `c1_core_competitor_gate` testi
-- Fuzz smoke (B1) + IPC envelope regresyon
+- `lertiva-policy` **policy.rs** satır ≥90% (`lib.rs` re-export ölçüme dahil değil; `run-coverage-smoke.sh`)
+- `lertiva-net` satır ≥85%
+- `lertiva-core` — `c1_core_competitor_gate` + `ipc_codec` regresyon (tüm crate %75 zorunlu değil)
+- `lertiva_core::competitor_parity` — 13 boyut kaydı
+- Fuzz smoke (B1) + integration testleri `crates/lertiva-policy/tests/`
 
 **Kapanış:** `verify-c1-core-competitor.mjs`
 

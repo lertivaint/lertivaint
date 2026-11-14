@@ -1,5 +1,15 @@
 {
-  "releases": [],
+  "releases": [
+    {
+      "platform": "Linux (x86_64, unsigned dev)",
+      "filename": "explorer-desktop-linux-0.0.1-dev",
+      "url": "/releases/explorer-desktop-linux-0.0.1-dev",
+      "label": "Download",
+      "sha256": "1168fd5252e10fea8b7cbe9df4da08eb95b56e93e14427d1993bea01e4dcb033",
+      "channel": "dev",
+      "version": "0.0.1"
+    }
+  ],
   "product": {
     "chromeInertWave": "option-a-p19-p30",
     "chromeWaveClosedPr": 741,
@@ -17,6 +27,10 @@
     "chromeShellWavesParityPr": 766,
     "chromeShellWavesParityWavePr": 768,
     "chromeShellWavesProgramPr": 771,
-    "macDmgStatus": "pending-upload"
+    "macDmgStatus": "pending-signed-ci",
+    "linuxVitrinRelease": "0.0.1-dev",
+    "linuxVitrinSha256": "1168fd5252e10fea8b7cbe9df4da08eb95b56e93e14427d1993bea01e4dcb033",
+    "signedReleaseDoc": "docs/SIGNED_RELEASE.md",
+    "endUserLinuxReleasePr": 773
   }
 }

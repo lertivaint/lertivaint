@@ -1,0 +1,40 @@
+# Vitrin only — winlrt untouched. See deploy/lertivault-xyz/SERVER_ISOLATION.md
+name: deploy-lertivault
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/lertivault-xyz/**"
+      - "scripts/deploy-lertivault-xyz.sh"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lertivault
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rsync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SSH key
+        if: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY != '' }}
+        env:
+          KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/lertivault_deploy
+          chmod 600 ~/.ssh/lertivault_deploy
+
+      - name: Rsync to lertivault-explorer
+        if: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY != '' }}
+        env:
+          LERTIVAULT_SSH: ${{ secrets.LERTIVAULT_SSH_HOST || 'root@37.230.105.99' }}
+          LERTIVAULT_PORT: ${{ secrets.LERTIVAULT_SSH_PORT || '23422' }}
+          LERTIVAULT_SSH_IDENTITY: ~/.ssh/lertivault_deploy
+        run: ./scripts/deploy-lertivault-xyz.sh

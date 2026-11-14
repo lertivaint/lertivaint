@@ -1,0 +1,141 @@
+const STRINGS = {
+  en: {
+    "meta.title": "Lertivaint Explorer — Modular browser platform",
+    "meta.description":
+      "Enterprise-grade modular browser built on Rust. Secure shell, embed engine, and Lertiva integrations.",
+    "skip": "Skip to content",
+    "brand": "Lertivaint Explorer",
+    "badge": "Early access",
+    "hero.title": "Browse with a modular, integration-first platform",
+    "hero.lead":
+      "Lertivaint Explorer combines a hardened Rust core with a modern shell and embed engine roadmap — built for teams that need policy, performance, and Lertiva workflows.",
+    "cta.download": "Download for Mac",
+    "cta.releases": "All builds",
+    "cta.docs": "Documentation",
+    "hero.list.1": "Tab shell, omnibox, bookmarks, and keyboard-first UX",
+    "hero.list.2": "Process isolation and policy-ready architecture",
+    "hero.list.3": "Designed for global distribution and signed releases",
+    "features.title": "Built for production paths",
+    "features.1.title": "Security by design",
+    "features.1.body": "STRIDE-modeled threat surface, sandbox roadmap, and auditable verify gates.",
+    "features.2.title": "Global delivery",
+    "features.2.body": "Static release channel, checksum-ready artifacts, and CDN-friendly assets.",
+    "features.3.title": "Open engineering",
+    "features.3.body": "Verifiable milestones, scripted quality gates, and transparent merge trains.",
+    "download.title": "Downloads",
+    "download.platform": "Platform",
+    "download.file": "File",
+    "download.action": "Action",
+    "download.empty":
+      "No signed build is published yet. macOS builds will appear here after release upload.",
+    "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
+    "footer.rights": "© Lertivaint. All rights reserved.",
+    "footer.dev": "Internal development channel — not a public production SLA.",
+  },
+  tr: {
+    "meta.title": "Lertivaint Explorer — Modüler tarayıcı platformu",
+    "meta.description":
+      "Rust çekirdekli kurumsal modüler tarayıcı. Güvenli kabuk, gömülü motor ve Lertiva entegrasyonları.",
+    "skip": "İçeriğe geç",
+    "brand": "Lertivaint Explorer",
+    "badge": "Erken erişim",
+    "hero.title": "Modüler, entegrasyon odaklı tarayıcı platformu",
+    "hero.lead":
+      "Lertivaint Explorer; sertleştirilmiş Rust çekirdeği, modern kabuk ve gömülü motor yol haritasını bir araya getirir — politika, performans ve Lertiva iş akışları için.",
+    "cta.download": "Mac için indir",
+    "cta.releases": "Tüm derlemeler",
+    "cta.docs": "Dokümantasyon",
+    "hero.list.1": "Sekme kabuğu, omnibox, yer imleri, klavye odaklı UX",
+    "hero.list.2": "Süreç izolasyonu ve politika hazır mimari",
+    "hero.list.3": "Küresel dağıtım ve imzalı sürümler için tasarlandı",
+    "features.title": "Üretim yoluna hazır",
+    "features.1.title": "Güvenlik odaklı",
+    "features.1.body": "STRIDE threat model, sandbox yol haritası ve denetlenebilir verify kapıları.",
+    "features.2.title": "Küresel dağıtım",
+    "features.2.body": "Statik sürüm kanalı, checksum’a hazır artefaktlar, CDN dostu dosyalar.",
+    "features.3.title": "Açık mühendislik",
+    "features.3.body": "Doğrulanabilir kilometre taşları, script kapıları, şeffaf merge hatları.",
+    "download.title": "İndirmeler",
+    "download.platform": "Platform",
+    "download.file": "Dosya",
+    "download.action": "İşlem",
+    "download.empty":
+      "Henüz imzalı build yayımlanmadı. macOS derlemeleri yükleme sonrası burada görünür.",
+    "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
+    "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
+    "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
+  },
+};
+
+const STORAGE_KEY = "lertivault-lang";
+const SUPPORTED = ["en", "tr"];
+
+function detectLang() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored && SUPPORTED.includes(stored)) return stored;
+  const nav = (navigator.language || "en").toLowerCase();
+  return nav.startsWith("tr") ? "tr" : "en";
+}
+
+function applyLang(lang) {
+  const dict = STRINGS[lang] || STRINGS.en;
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    const val = dict[key];
+    if (val == null) return;
+    if (el.tagName === "META") {
+      el.setAttribute("content", val);
+    } else {
+      el.textContent = val;
+    }
+  });
+  document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+    const spec = el.getAttribute("data-i18n-attr");
+    const [attr, key] = spec.split(":");
+    const val = dict[key];
+    if (val) el.setAttribute(attr, val);
+  });
+  document.querySelectorAll(".lang-switch button").forEach((btn) => {
+    const btnLang = btn.getAttribute("data-lang");
+    btn.setAttribute("aria-pressed", btnLang === lang ? "true" : "false");
+  });
+  localStorage.setItem(STORAGE_KEY, lang);
+}
+
+async function loadReleases() {
+  const tbody = document.getElementById("release-rows");
+  if (!tbody) return;
+  try {
+    const res = await fetch("/releases/manifest.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("no manifest");
+    const data = await res.json();
+    const items = data.releases || [];
+    if (!items.length) return;
+    tbody.innerHTML = "";
+    for (const item of items) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${item.platform}</td>
+        <td><code>${item.filename}</code></td>
+        <td><a class="btn btn-secondary" href="${item.url}" download>${item.label || "Download"}</a></td>
+      `;
+      tbody.appendChild(tr);
+    }
+    document.getElementById("download-empty")?.classList.add("hidden");
+  } catch {
+    /* keep empty state */
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const lang = detectLang();
+  applyLang(lang);
+  loadReleases();
+  document.querySelectorAll(".lang-switch button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.getAttribute("data-lang");
+      if (next) applyLang(next);
+    });
+  });
+});

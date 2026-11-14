@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="meta.title">Lertivaint Explorer</title>
+    <meta name="description" data-i18n="meta.description" content="" />
+    <meta name="theme-color" content="#6366f1" />
+    <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" hreflang="en" href="https://lertivault.xyz/?lang=en" />
+    <link rel="alternate" hreflang="tr" href="https://lertivault.xyz/?lang=tr" />
+    <link rel="alternate" hreflang="x-default" href="https://lertivault.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://lertivault.xyz/" />
+    <meta property="og:title" data-i18n="meta.title" content="" />
+    <meta property="og:description" data-i18n="meta.description" content="" />
+    <meta property="og:image" content="https://lertivault.xyz/assets/img/logo.svg" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="stylesheet" href="/assets/css/main.css" />
+    <script defer src="/assets/js/i18n.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+    <header class="wrap site-header">
+      <a class="brand" href="/">
+        <img src="/assets/img/logo.svg" width="44" height="44" alt="" />
+        <span data-i18n="brand">Lertivaint Explorer</span>
+      </a>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="wrap hero">
+        <div>
+          <p class="badge" data-i18n="badge">Early access</p>
+          <h1 data-i18n="hero.title">Browse with a modular platform</h1>
+          <p class="lead" data-i18n="hero.lead"></p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#download" data-i18n="cta.download">Download for Mac</a>
+            <a class="btn btn-secondary" href="/releases/" data-i18n="cta.releases">All builds</a>
+          </div>
+        </div>
+        <aside class="hero-card" aria-labelledby="hero-highlights">
+          <h2 id="hero-highlights" class="visually-hidden">Highlights</h2>
+          <ul>
+            <li data-i18n="hero.list.1"></li>
+            <li data-i18n="hero.list.2"></li>
+            <li data-i18n="hero.list.3"></li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="wrap section" aria-labelledby="features-title">
+        <h2 id="features-title" data-i18n="features.title">Built for production paths</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3 data-i18n="features.1.title">Security by design</h3>
+            <p data-i18n="features.1.body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.2.title">Global delivery</h3>
+            <p data-i18n="features.2.body"></p>
+          </article>
+          <article class="card">
+            <h3 data-i18n="features.3.title">Open engineering</h3>
+            <p data-i18n="features.3.body"></p>
+          </article>
+        </div>
+      </section>
+
+      <section class="wrap section" id="download" aria-labelledby="download-title">
+        <h2 id="download-title" data-i18n="download.title">Downloads</h2>
+        <p id="download-empty" class="download-empty" data-i18n="download.empty"></p>
+        <table class="download-table" aria-describedby="download-note">
+          <thead>
+            <tr>
+              <th scope="col" data-i18n="download.platform">Platform</th>
+              <th scope="col" data-i18n="download.file">File</th>
+              <th scope="col" data-i18n="download.action">Action</th>
+            </tr>
+          </thead>
+          <tbody id="release-rows"></tbody>
+        </table>
+        <p id="download-note" class="lead" style="margin-top: 1rem; font-size: 0.9rem" data-i18n="download.note"></p>
+      </section>
+    </main>
+
+    <footer class="wrap site-footer">
+      <p data-i18n="footer.rights"></p>
+      <p data-i18n="footer.dev"></p>
+    </footer>
+
+    <style>
+      .visually-hidden {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+    <script>
+      (function () {
+        const p = new URLSearchParams(location.search);
+        const q = p.get("lang");
+        if (q === "en" || q === "tr") localStorage.setItem("lertivault-lang", q);
+      })();
+    </script>
+  </body>
+</html>

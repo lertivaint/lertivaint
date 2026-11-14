@@ -139,10 +139,46 @@ button:focus-visible {
   color: #fff;
 }
 
+.premium-page .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+
 .hero {
   display: grid;
   gap: 2rem;
   padding: 3rem 0 2.5rem;
+}
+
+.hero-premium {
+  padding: 4rem 0 3rem;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--accent) 12%, var(--bg-elevated)),
+    color-mix(in srgb, var(--bg) 30%, var(--bg-elevated))
+  );
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  margin-top: 1rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.premium-page .hero h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 700;
+}
+
+.premium-page .download-table {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
 }
 
 @media (min-width: 768px) {

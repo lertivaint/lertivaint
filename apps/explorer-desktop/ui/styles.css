@@ -937,6 +937,11 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   box-shadow: 0 4px 14px var(--chrome-glow);
 }
 
+.product-ribbon {
+  display: none;
+  margin: 0;
+}
+
 .explorer-version {
   font-size: 0.72rem;
   font-weight: 600;

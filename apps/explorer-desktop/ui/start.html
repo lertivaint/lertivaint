@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lertivaint Explorer</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        --accent: #818cf8;
+        --text: #f8fafc;
+        --muted: #94a3b8;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem;
+        color: var(--text);
+        background:
+          radial-gradient(ellipse 70% 50% at 50% -10%, rgb(99 102 241 / 0.35), transparent),
+          #0b0d12;
+      }
+      .card {
+        width: min(520px, 100%);
+        padding: 2rem;
+        border-radius: 20px;
+        border: 1px solid rgb(148 163 184 / 0.18);
+        background: rgb(18 21 31 / 0.9);
+        box-shadow: 0 32px 64px rgb(0 0 0 / 0.4);
+      }
+      h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+      }
+      p {
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.35rem 0.65rem;
+        border-radius: 999px;
+        background: rgb(99 102 241 / 0.25);
+        color: #c7d2fe;
+        margin-bottom: 1rem;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      a {
+        color: #fff;
+        text-decoration: none;
+        font-weight: 600;
+        padding: 0.65rem 1.1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        box-shadow: 0 8px 24px rgb(99 102 241 / 0.35);
+      }
+      a.secondary {
+        background: transparent;
+        border: 1px solid rgb(148 163 184 / 0.3);
+        color: var(--text);
+        box-shadow: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <span class="badge">Premium shell · v0.0.3</span>
+      <h1>Lertivaint Explorer</h1>
+      <p>Modüler tarayıcı kabuğu — politika hazır çekirdek, vitrin üzerinden güncelleme.</p>
+      <div class="actions">
+        <a href="https://lertivault.xyz/?lang=tr#download">İndirme vitrini</a>
+        <a class="secondary" href="https://lertivault.xyz/releases/manifest.json">manifest.json</a>
+      </div>
+    </main>
+  </body>
+</html>

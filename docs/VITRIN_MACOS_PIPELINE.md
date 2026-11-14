@@ -53,6 +53,10 @@ git pull origin main
 
 Tek komut: derle → paketle → manifest → rsync.
 
+## Mac worker bağlama
+
+Adım adım: [MAC_WORKER_SETUP.md](MAC_WORKER_SETUP.md) (`agent worker start --name lertiva-mac`).
+
 ## Cloud Agent (sizin yerinize)
 
 1. `main` merge sonrası agent **Mac worker** üzerinde `publish-vitrin-macos-unsigned.sh` çalıştırır.

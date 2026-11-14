@@ -1465,6 +1465,10 @@ export function initChromeOverflowMenu() {
   if (!toggle || !menu) return;
   chromeOverflowMenuBound = true;
 
+  if (menu.parentElement !== document.body) {
+    document.body.appendChild(menu);
+  }
+
   toggle.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();

@@ -683,6 +683,9 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#bookmark-bar",
   "#download-shelf-toolbar",
   "#download-shelf",
+  ".tab-strip",
+  "#omnibox",
+  "#omnibox-suggestions",
 ];
 
 export function focusChromeSidePanelToggle(panelId) {

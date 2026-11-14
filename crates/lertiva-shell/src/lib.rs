@@ -2597,6 +2597,45 @@ mod tests {
     }
 
     #[test]
+    fn s138_chrome_p27_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P27_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p27-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P27_MERGE.md")).expect("p27 merge");
+        assert!(merge.contains("cursor/shell-chrome-p27-s137-7ba5"));
+        assert!(merge.contains("cursor/shell-chrome-p27-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p27-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p27-s138-7ba5"));
+    }
+
+    #[test]
+    fn s137_chrome_p27_inert_omnibox_tab_strip_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P27 S137"));
+        assert!(spec.contains("site-permissions-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P27.md")).expect("doc");
+        assert!(doc.contains("**S137**"));
+    }
+
+    #[test]
+    fn s136_chrome_p27_inert_omnibox_tab_strip() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains(".tab-strip"));
+        assert!(chrome.contains("#omnibox"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P27 S136"));
+        assert!(root.join("docs/SHELL_CHROME_P27.md").is_file());
+    }
+
+    #[test]
     fn s135_chrome_p26_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P26_MERGE.md").is_file());

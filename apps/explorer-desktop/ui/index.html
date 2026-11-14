@@ -644,7 +644,19 @@
         </button>
       </div>
       <div id="chrome-panels" class="chrome-panels">
-        <details id="extensions-panel" class="devtools-panel extensions-panel">
+        <div
+          id="feature-panels-hub"
+          class="feature-panels-hub"
+          role="region"
+          aria-labelledby="feature-panels-hub-title"
+        >
+          <h2 id="feature-panels-hub-title" class="feature-panels-hub-title" data-i18n="feature-panels-hub-title">
+            Integrations
+          </h2>
+          <p class="feature-panels-hub-lead" data-i18n="feature-panels-hub-lead"></p>
+          <ul id="feature-panels-pills" class="feature-panels-pills" role="list"></ul>
+        </div>
+        <details id="extensions-panel" class="devtools-panel extensions-panel" open>
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>
           <p class="devtools-warning" data-i18n="extensions-sideload-warning">
             Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.

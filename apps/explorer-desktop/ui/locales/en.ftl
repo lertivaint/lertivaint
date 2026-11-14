@@ -339,6 +339,14 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+feature-panels-hub-title = Integrations
+feature-panels-hub-lead = Extensions, DevTools, PWA/Sync, and mobile parity — MVP flows in the panels below.
+feature-panels-pill-extensions = Extensions
+feature-panels-pill-devtools = DevTools
+feature-panels-pill-pwa_sync = PWA / Sync
+feature-panels-pill-mobile = Mobile
+feature-panels-ready = Ready
+feature-panels-pending = Pending
 extensions-panel-summary = Extensions (enterprise)
 extensions-sideload-warning =
     Enterprise sideload only with IT approval. WebExtension store is disabled.

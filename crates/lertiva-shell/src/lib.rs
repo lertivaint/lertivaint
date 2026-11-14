@@ -2597,6 +2597,43 @@ mod tests {
     }
 
     #[test]
+    fn s180_chrome_p41_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P41_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p41-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P41_MERGE.md")).expect("p41 merge");
+        assert!(merge.contains("cursor/shell-chrome-p41-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p41-s180-7ba5"));
+    }
+
+    #[test]
+    fn s179_chrome_p41_shell_waves_tour_dataset() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P41 S179"));
+        assert!(spec.contains("data-chrome-shell-waves-tour-wave"));
+        assert!(spec.contains("shell-waves-tour-v1"));
+    }
+
+    #[test]
+    fn s178_chrome_p41_shell_waves_tour_wave_id() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SHELL_WAVES_TOUR_WAVE_ID"));
+        assert!(chrome.contains("chromeShellWavesTourWave"));
+        assert!(chrome.contains("tourWaveId"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P41 S179"));
+        assert!(root.join("docs/SHELL_CHROME_P41.md").is_file());
+    }
+
+    #[test]
     fn s177_chrome_p40_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P40_MERGE.md").is_file());

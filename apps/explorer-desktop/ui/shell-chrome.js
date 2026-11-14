@@ -700,6 +700,9 @@ export const CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS = {
 /** P37 — dismiss chord for panel close buttons (global Escape handler). */
 export const CHROME_SIDE_PANEL_CLOSE_KEYSHORTCUT = "Escape";
 
+/** P39 — wave markers refreshed on every side-panel a11y sync. */
+export const CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC = "v1";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -884,6 +887,7 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
+  syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelToggleHasPopup();
   syncChromeSidePanelToggleKeyShortcuts();
@@ -902,6 +906,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_haspopup");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_keyshortcuts");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_close_keyshortcuts");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_wave_markers");
 }
 
 export function syncChromeSidePanelWaveMarkers() {
@@ -911,9 +916,7 @@ export function syncChromeSidePanelWaveMarkers() {
 }
 
 export function initChromeSidePanelA11y() {
-  syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelA11y(null);
-  window.__keyboardTourInvokeLog?.push("init_side_panel_wave_markers");
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
 }
 

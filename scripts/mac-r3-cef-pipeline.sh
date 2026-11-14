@@ -9,6 +9,8 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+bash "$ROOT/scripts/mac-r3-deps-check.sh"
+
 export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
 

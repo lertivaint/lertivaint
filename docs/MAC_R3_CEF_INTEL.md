@@ -17,10 +17,22 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
 
 ## Gereksinimler
 
-- Xcode CLT + CMake (`cmake --version`)
-- Rust stable (`rustup default stable`)
-- Node 18+ (verify / shim script)
-- Disk: ~2 GB boş (CEF + target)
+Ön kontrol:
+
+```bash
+./scripts/mac-r3-deps-check.sh
+```
+
+| Araç | Kurulum (Big Sur) |
+|------|-------------------|
+| **Xcode CLT** | `xcode-select --install` |
+| **CMake** | `brew install cmake` (Homebrew: https://brew.sh) |
+| **Rust** | `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \| sh` |
+| **Node** | zaten var (v22+) |
+
+Disk: ~2 GB boş (CEF + target).
+
+**Sık hata:** `cmake: command not found` → yukarıdaki `brew install cmake`, sonra pipeline tekrar.
 
 ## Adım adım
 

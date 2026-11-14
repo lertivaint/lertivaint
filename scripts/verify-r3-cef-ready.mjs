@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 const must = [
   "scripts/download-cef-macos.sh",
   "scripts/mac-r3-cef-pipeline.sh",
+  "scripts/mac-r3-deps-check.sh",
   "docs/MAC_R3_CEF_INTEL.md",
 ];
 const errors = [];

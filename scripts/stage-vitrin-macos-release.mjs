@@ -64,6 +64,15 @@ manifest.product.macVitrinPublishedAt = publishedAt;
 manifest.product.macDmgStatus = isDmg ? "unsigned-vitrin" : "unsigned-binary-vitrin";
 manifest.product.vitrinProductVersion = version;
 manifest.product.vitrinPremiumWave = `premium-v${version}`;
+const cefManifestPath = path.join(process.cwd(), "dist/macos-beta-cef-resources/cef-bundle-manifest.json");
+if (existsSync(cefManifestPath)) {
+  try {
+    const cef = JSON.parse(readFileSync(cefManifestPath, "utf8"));
+    manifest.product.macCefBundleStaged = cef.staged === true;
+  } catch {
+    /* ignore */
+  }
+}
 saveManifest(manifestPath, manifest);
 rewriteSha256Sums(dir);
 execSync("node scripts/render-vitrin-updater-dev.mjs", { stdio: "inherit" });

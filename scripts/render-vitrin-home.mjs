@@ -1,0 +1,112 @@
+#!/usr/bin/env node
+/**
+ * Vitrin ön sayfa — manifest.product.vitrinHome + vitrin-status.json (otomatik).
+ * Çalıştır: deploy öncesi, publish/stage sonrası, CI.
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import {
+  loadManifest,
+  readAppVersion,
+  releasesDir,
+  saveManifest,
+} from "./stage-vitrin-release-manifest.mjs";
+
+const root = process.cwd();
+const cargoVersion = readAppVersion(root);
+const { manifestPath, manifest } = loadManifest(releasesDir(root));
+manifest.product = manifest.product ?? {};
+
+const macRel = (manifest.releases ?? []).find((r) => r.filename?.endsWith(".dmg"));
+const linuxRel = (manifest.releases ?? []).find((r) =>
+  r.filename?.includes("explorer-desktop-linux"),
+);
+
+let cefStaged = false;
+const cefManifestPath = path.join(root, "dist/macos-beta-cef-resources/cef-bundle-manifest.json");
+if (existsSync(cefManifestPath)) {
+  try {
+    const cef = JSON.parse(readFileSync(cefManifestPath, "utf8"));
+    cefStaged = cef.staged === true;
+  } catch {
+    /* ignore */
+  }
+}
+if (manifest.product.macCefBundleStaged === true) {
+  cefStaged = true;
+}
+
+const version =
+  cargoVersion === manifest.product.vitrinProductVersion
+    ? cargoVersion
+    : (manifest.product.vitrinProductVersion ?? cargoVersion);
+
+if (cargoVersion !== manifest.product.vitrinProductVersion) {
+  console.warn(
+    `[vitrin-home] uyarı: Cargo ${cargoVersion} ≠ manifest vitrinProductVersion ${manifest.product.vitrinProductVersion}`,
+  );
+}
+
+manifest.product.vitrinProductVersion = version;
+manifest.product.vitrinPremiumWave =
+  manifest.product.vitrinPremiumWave ?? `premium-v${version}`;
+manifest.product.macCefBundleStaged = cefStaged;
+manifest.product.realCompetitorWave = cefStaged ? "R3-live" : "R1-R2";
+
+const macFile = macRel?.filename ?? "(henüz yok)";
+const trStatus = cefStaged
+  ? `Canlı vitrin · Explorer v${version} — Mac dmg CEF gömülü; gerçek HTTPS siteleri açılır. Dosya: ${macFile}`
+  : `Canlı vitrin · Explorer v${version} — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: ${macFile}`;
+
+const enStatus = cefStaged
+  ? `Live vitrin · Explorer v${version} — Mac dmg ships with CEF; real HTTPS sites render. File: ${macFile}`
+  : `Live vitrin · Explorer v${version} — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: ${macFile}`;
+
+manifest.product.vitrinHome = {
+  generatedAt: new Date().toISOString(),
+  badge: `Premium · v${version}`,
+  tr: trStatus,
+  en: enStatus,
+  macCefBundleStaged: cefStaged,
+  macDmgFilename: macRel?.filename ?? null,
+  linuxFilename: linuxRel?.filename ?? null,
+  docs: {
+    r3: "docs/MAC_R3_CEF_INTEL.md",
+    devUpdates: "docs/VITRIN_DEV_UPDATES.md",
+  },
+};
+
+saveManifest(manifestPath, manifest);
+
+const dataDir = path.join(root, "deploy/lertivault-xyz/assets/data");
+mkdirSync(dataDir, { recursive: true });
+const statusPath = path.join(dataDir, "vitrin-status.json");
+writeFileSync(
+  statusPath,
+  `${JSON.stringify(
+    {
+      ...manifest.product.vitrinHome,
+      vitrinProductVersion: version,
+      updater: "/releases/updater-dev.json",
+      manifest: "/releases/manifest.json",
+    },
+    null,
+    2,
+  )}\n`,
+);
+
+const indexPath = path.join(root, "deploy/lertivault-xyz/index.html");
+if (existsSync(indexPath)) {
+  let html = readFileSync(indexPath, "utf8");
+  html = html.replace(/main\.css\?v=[^"]+/, `main.css?v=${version}`);
+  html = html.replace(/i18n\.js\?v=[^"]+/, `i18n.js?v=${version}`);
+  if (!html.includes("i18n.js?v=")) {
+    html = html.replace(
+      'src="/assets/js/i18n.js"',
+      `src="/assets/js/i18n.js?v=${version}"`,
+    );
+  }
+  writeFileSync(indexPath, html);
+}
+
+console.log(`[vitrin-home] ok → v${version} cef=${cefStaged} → ${statusPath}`);

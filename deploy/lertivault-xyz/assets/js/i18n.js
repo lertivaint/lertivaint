@@ -391,8 +391,54 @@ async function loadReleases() {
       tbody.appendChild(tr);
     }
     document.getElementById("download-empty")?.classList.add("hidden");
+    applyVitrinHome(data.product, lang);
   } catch {
     /* keep empty state */
+  }
+}
+
+function applyVitrinHome(product, lang) {
+  if (!product) return;
+  const home = product.vitrinHome;
+  const ver = product.vitrinProductVersion ?? home?.badge?.replace(/^Premium · v/, "");
+  const badgeEl =
+    document.getElementById("vitrin-badge") || document.querySelector('[data-i18n="badge"]');
+  if (badgeEl && (home?.badge || ver)) {
+    badgeEl.textContent = home?.badge ?? `Premium · v${ver}`;
+  }
+  const statusEl = document.getElementById("vitrin-live-status");
+  if (statusEl && home) {
+    const msg = lang === "tr" ? home.tr : home.en;
+    if (msg) {
+      statusEl.textContent = msg;
+      statusEl.classList.remove("hidden");
+    }
+  }
+  const engineHint = document.getElementById("vitrin-engine-hint");
+  if (engineHint && home) {
+    const cef = product.macCefBundleStaged === true;
+    const hint =
+      lang === "tr"
+        ? cef
+          ? "Motor: CEF paketi vitrin dmg ile yayında (R3)."
+          : "Motor: Mac R3 — CMake kurulumu sonrası mac-r3-cef-pipeline (bkz. #engine)."
+        : cef
+          ? "Engine: CEF bundle ships with the Mac dmg (R3)."
+          : "Engine: Mac R3 — after CMake, run mac-r3-cef-pipeline (see #engine).";
+    engineHint.textContent = hint;
+    engineHint.hidden = false;
+  }
+  const engineLead = document.querySelector("#engine .lead");
+  if (engineLead && home?.generatedAt) {
+    const cef = product.macCefBundleStaged === true;
+    engineLead.textContent =
+      lang === "tr"
+        ? cef
+          ? "Güncellendi: canlı vitrin dmg CEF içerir; Big Sur Intel’de gerçek sayfa render."
+          : "Güncellendi: kabuk ve yeni sekme yayında; tam motor Mac host’ta R3 hattı ile vitrine yansır."
+        : cef
+          ? "Updated: live Mac dmg includes CEF; real page render on Big Sur Intel."
+          : "Updated: shell and new tab are live; full engine reaches vitrin via Mac R3 pipeline.";
   }
 }
 

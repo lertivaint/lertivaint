@@ -26,4 +26,5 @@ if (!deploy.includes("updater-dev.json")) {
 }
 
 execSync("node scripts/render-vitrin-updater-dev.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-vitrin-home-sync.mjs", { stdio: "inherit" });
 console.log("verify-faz5-premium-wave: ok");

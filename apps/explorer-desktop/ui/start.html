@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lertivaint Explorer</title>
+    <title>Lertivaint Explorer — Yeni sekme</title>
     <style>
       :root {
         color-scheme: dark;
@@ -24,7 +24,7 @@
           #0b0d12;
       }
       .card {
-        width: min(520px, 100%);
+        width: min(560px, 100%);
         padding: 2rem;
         border-radius: 20px;
         border: 1px solid rgb(148 163 184 / 0.18);
@@ -52,13 +52,37 @@
         color: #c7d2fe;
         margin-bottom: 1rem;
       }
+      .quick {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+        gap: 0.65rem;
+        margin: 1.25rem 0;
+        padding: 0;
+        list-style: none;
+      }
+      .quick a {
+        display: block;
+        text-align: center;
+        padding: 0.65rem 0.5rem;
+        border-radius: 12px;
+        border: 1px solid rgb(148 163 184 / 0.2);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        background: rgb(30 35 50 / 0.6);
+      }
+      .quick a:hover {
+        border-color: var(--accent);
+        color: #e0e7ff;
+      }
       .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 0.75rem;
-        margin-top: 1.5rem;
+        margin-top: 1.25rem;
       }
-      a {
+      .actions a {
         color: #fff;
         text-decoration: none;
         font-weight: 600;
@@ -67,7 +91,7 @@
         background: linear-gradient(135deg, #6366f1, #8b5cf6);
         box-shadow: 0 8px 24px rgb(99 102 241 / 0.35);
       }
-      a.secondary {
+      .actions a.secondary {
         background: transparent;
         border: 1px solid rgb(148 163 184 / 0.3);
         color: var(--text);
@@ -77,13 +101,27 @@
   </head>
   <body>
     <main class="card">
-      <span class="badge">Premium shell · v0.0.3</span>
+      <span class="badge" id="start-version-badge">Premium shell</span>
       <h1>Lertivaint Explorer</h1>
-      <p>Modüler tarayıcı kabuğu — politika hazır çekirdek, vitrin üzerinden güncelleme.</p>
+      <p>Modüler tarayıcı kabuğu — vitrin üzerinden güncelleme, politika hazır çekirdek.</p>
+      <ul class="quick">
+        <li><a href="https://lertivault.xyz/?lang=tr#download" target="_blank" rel="noopener">İndir</a></li>
+        <li><a href="https://duckduckgo.com/" target="_blank" rel="noopener">Arama</a></li>
+        <li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wiki</a></li>
+        <li><a href="https://github.com/lertivaint/lertivaint" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
       <div class="actions">
         <a href="https://lertivault.xyz/?lang=tr#download">İndirme vitrini</a>
-        <a class="secondary" href="https://lertivault.xyz/releases/manifest.json">manifest.json</a>
+        <a class="secondary" href="https://lertivault.xyz/releases/manifest.json" target="_blank" rel="noopener">manifest.json</a>
       </div>
     </main>
+    <script>
+      window.addEventListener("message", (ev) => {
+        if (ev.data?.type === "lertivaint-version" && ev.data.version) {
+          const el = document.getElementById("start-version-badge");
+          if (el) el.textContent = `Premium shell · v${ev.data.version}`;
+        }
+      });
+    </script>
   </body>
 </html>

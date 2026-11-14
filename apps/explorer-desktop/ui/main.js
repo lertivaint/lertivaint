@@ -26,6 +26,32 @@ await initI18n();
 
 const { invoke } = window.__TAURI__.core;
 
+const PRODUCT_NEWTAB_HOME = "https://newtab.lertivaint/";
+
+function usesLocalStartPage(location) {
+  if (!location) return true;
+  const lower = location.toLowerCase();
+  return (
+    lower.includes("newtab.lertivaint") ||
+    lower.includes("lertivault.xyz") ||
+    lower.includes("example.com")
+  );
+}
+
+function resolveContentFrameSrc(location) {
+  if (usesLocalStartPage(location)) {
+    return new URL("start.html", window.location.href).href;
+  }
+  return location;
+}
+
+function omniboxDisplayLocation(location) {
+  if (usesLocalStartPage(location)) {
+    return "";
+  }
+  return location;
+}
+
 const omnibox = document.getElementById("omnibox");
 const frame = document.getElementById("content");
 const osrCanvas = document.getElementById("osr-canvas");
@@ -277,6 +303,8 @@ function applyDocumentTitle(view) {
   const base = "Lertivaint Explorer";
   if (view?.document_title) {
     document.title = `${view.document_title} — ${base}`;
+  } else if (usesLocalStartPage(view?.location)) {
+    document.title = `${t("newtab-title")} — ${base}`;
   } else if (view?.location) {
     try {
       document.title = `${new URL(view.location).hostname} — ${base}`;
@@ -313,7 +341,7 @@ async function applyNavigateView(view) {
   if (view.shell) {
     renderShellChrome(view.shell);
   }
-  omnibox.value = view.location;
+  omnibox.value = omniboxDisplayLocation(view.location);
   applyDocumentTitle(view);
 
   if (view.tab_kind === "lertiva") {
@@ -1526,7 +1554,11 @@ async function applyNavigateView(view) {
     osrCanvas.classList.add("hidden");
     if (view.use_iframe) {
       frame.classList.remove("hidden");
-      frame.src = view.location;
+      const src = resolveContentFrameSrc(view.location);
+      frame.onload = () => {
+        syncProductVersionLabels();
+      };
+      frame.src = src;
     } else {
       frame.classList.add("hidden");
       showNavError(t("nav-error-renderer"));
@@ -2545,8 +2577,30 @@ form.addEventListener("submit", (e) => {
 });
 
 newTab.addEventListener("click", async () => {
-  await runNavigate(() => invoke("new_tab", { url: "https://lertivault.xyz/?lang=tr" }));
+  await runNavigate(() => invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }));
 });
+
+async function syncProductVersionLabels() {
+  try {
+    const cfg = await invoke("updater_config");
+    const v = cfg.app_version;
+    const ribbon = document.querySelector(".product-ribbon");
+    if (ribbon) ribbon.textContent = `Premium · v${v}`;
+    const ver = document.querySelector(".explorer-version");
+    if (ver) ver.textContent = `v${v}`;
+    const startBadge = document.getElementById("start-version-badge");
+    if (startBadge) startBadge.textContent = `Premium shell · v${v}`;
+    try {
+      frame.contentWindow?.postMessage?.({ type: "lertivaint-version", version: v }, "*");
+    } catch {
+      /* cross-origin */
+    }
+  } catch (err) {
+    console.warn("updater_config", err);
+  }
+}
+
+syncProductVersionLabels();
 
 installOsrInputHandlers();
 

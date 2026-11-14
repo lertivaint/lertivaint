@@ -242,12 +242,12 @@ impl Default for ShellState {
     fn default() -> Self {
         let settings = ShellSettings::default();
         let default_zoom = settings.clamped_default_zoom();
-        let url = parse_url("https://example.com/").expect("static url");
+        let url = parse_url(shell_settings::PRODUCT_NEWTAB_HOME).expect("static url");
         let nav_history = TabNavHistory::reset_with(url.clone());
         let tab = Tab {
             id: 1,
             kind: TabKind::Web(url),
-            title: "Example".into(),
+            title: "New Tab".into(),
             render_meta: None,
             nav_history,
             zoom_factor: default_zoom,

@@ -91,7 +91,7 @@ fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
     }
     std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+        .unwrap_or(true)
 }
 
 fn shell_chrome(shell: &ShellState) -> ShellChromeView {

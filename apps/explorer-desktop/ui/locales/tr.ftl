@@ -4,6 +4,7 @@ skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 nav-go = Git
 new-tab-label = Yeni sekme
+newtab-title = Yeni sekme
 tablist-label = Sekmeler
 tab-close-label = { $title } sekmesini kapat
 nav-back = Geri

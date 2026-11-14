@@ -3,7 +3,7 @@
 **Kapsam:** (1) **lertivault.xyz** vitrin, (2) **Explorer** kabuk + sayfa alanı, (3) **dağıtım/güncelleme**.  
 **Referans:** Chrome / Firefox / Arc günlük sürücü; teknik kapılar: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md), [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md).
 
-**Bugün (0.0.3):** Premium ribbon, ghost toolbar CSS, vitrin hero — **görünür taban**. Tam rakip = aşağıdaki fazlar.
+**Bugün (0.0.4):** Premium ribbon, yerel `start.html` (beyaz iframe yok), vitrin indirme kartları — **Faz 1 devam**. Tam rakip = aşağıdaki fazlar.
 
 ---
 
@@ -16,7 +16,7 @@
 | Dev güncelleme modeli | [VITRIN_DEV_UPDATES.md](VITRIN_DEV_UPDATES.md) |
 | Premium shell v2 CSS | `product-premium.css`, `data-product-shell=premium-v2` |
 
-**Sizin taraf:** Her özellik dalından sonra `git pull` + `publish-vitrin-macos-unsigned.sh` + yeni dmg.
+**Sizin taraf:** Fazlar tamamlanana kadar ara kurulum yok; en sonda tek `git pull` + `publish-vitrin-macos-unsigned.sh` (veya vitrinden hazır dmg).
 
 ---
 

@@ -31,17 +31,15 @@
 
 **Kural:** Geliştirme hızlı giderken “bir kere indirdim, bir daha dokunmam” beklentisi yerine **“manifest değişti mi?”** bakmak veya arada **tekrar indirmek** dev kanalının parçasıdır.
 
-## Mac .dmg üretimi (imzasız)
+## Mac .dmg üretimi (imzasız, bizim vitrin)
 
-CI `vitrin-macos-unsigned` job’u veya **kendi Mac’inizde:**
+GitHub Actions zorunlu değil — [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md).
 
 ```bash
-bash scripts/package-macos-unsigned-dmg.sh
-node scripts/stage-vitrin-macos-release.mjs dist/Lertivaint_Explorer_*_unsigned_*.dmg
-./scripts/deploy-lertivault-xyz.sh   # sunucu SSH ile
+./scripts/publish-vitrin-macos-unsigned.sh
 ```
 
-Apple Silicon Mac’ten çıkan `.dmg` genelde `aarch64` içindir; Intel Mac için ayrı build gerekir.
+Apple Silicon → `aarch64` dmg; Intel Mac ayrı build.
 
 ## İmzalı sürüme geçince (ileri)
 

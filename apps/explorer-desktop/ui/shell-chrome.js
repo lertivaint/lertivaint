@@ -680,6 +680,9 @@ export const CHROME_SIDE_PANEL_INERT_WAVE_ID = "option-a-p19-p30";
 /** P32 — root focus-ring theme while a side panel is modal. */
 export const CHROME_A11Y_THEME_SIDE_PANEL = "side-panel-focus-v1";
 
+/** P33 — screen-reader status when side panels open/close. */
+export const CHROME_SIDE_PANEL_ANNOUNCER_ID = "chrome-side-panel-announcer";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -789,6 +792,22 @@ export function syncChromeSidePanelA11yTheme(openPanelId) {
   }
 }
 
+function chromeSidePanelAnnouncerMessage(openPanelId) {
+  if (!openPanelId) return t("chrome-side-panel-closed");
+  const titleId = CHROME_SIDE_PANEL_TITLE[openPanelId];
+  const titleEl = titleId ? document.getElementById(titleId) : null;
+  const panelName = titleEl?.textContent?.trim() || openPanelId;
+  return t("chrome-side-panel-opened", { panel: panelName });
+}
+
+export function syncChromeSidePanelAnnouncer(openPanelId) {
+  const el = document.getElementById(CHROME_SIDE_PANEL_ANNOUNCER_ID);
+  if (!el) return;
+  const msg = chromeSidePanelAnnouncerMessage(openPanelId);
+  el.textContent = "";
+  el.textContent = msg;
+}
+
 export function syncChromeSidePanelDialogRole(openPanelId) {
   for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
     const panel = document.getElementById(panelId);
@@ -821,8 +840,10 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelInert(openPanelId);
   syncChromeSidePanelA11yTheme(openPanelId);
   syncChromeSidePanelOpenFlag(openPanelId);
+  syncChromeSidePanelAnnouncer(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_announcer");
 }
 
 export function initChromeSidePanelA11y() {

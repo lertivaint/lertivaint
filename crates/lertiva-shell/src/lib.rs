@@ -2597,6 +2597,42 @@ mod tests {
     }
 
     #[test]
+    fn s195_chrome_p46_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P46_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p46-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P46_MERGE.md")).expect("p46 merge");
+        assert!(merge.contains("cursor/shell-chrome-p46-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p46-s195-7ba5"));
+    }
+
+    #[test]
+    fn s194_chrome_p46_shell_waves_parity_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P46 S194"));
+        assert!(spec.contains("parityOk"));
+        assert!(spec.contains("chrome_shell_waves_parity_ok"));
+    }
+
+    #[test]
+    fn s193_chrome_p46_shell_waves_parity() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SHELL_WAVES_PARITY_WAVE_ID"));
+        assert!(chrome.contains("chromeShellWavesManifestHtmlParity"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P46 S193"));
+        assert!(root.join("docs/SHELL_CHROME_P46.md").is_file());
+    }
+
+    #[test]
     fn s192_chrome_p45_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P45_MERGE.md").is_file());

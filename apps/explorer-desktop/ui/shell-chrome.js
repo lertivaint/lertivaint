@@ -726,25 +726,47 @@ export function publishChromeShellWavesForTour() {
   window.__chromeShellWaves = { ...CHROME_SHELL_WAVES_MANIFEST };
 }
 
+/** P46 — frozen parity stamp for snapshot manifest/html alignment. */
+export const CHROME_SHELL_WAVES_PARITY_WAVE_ID = "shell-waves-parity-v1";
+
+export function chromeShellWavesManifestHtmlParity(manifest, html) {
+  return (
+    manifest.inertWaveId === html.inertWave &&
+    manifest.a11yWaveId === html.a11yWave &&
+    manifest.markersSync === html.markersSync &&
+    manifest.tourWaveId === html.tourWave &&
+    manifest.manifestId === html.manifestId &&
+    manifest.snapshotWaveId === html.snapshotWave
+  );
+}
+
 export function chromeShellWavesSnapshotForTour() {
   const root = document.documentElement;
+  const manifest = { ...CHROME_SHELL_WAVES_MANIFEST };
+  const html = Object.freeze({
+    inertWave: root.dataset.chromeSidePanelInertWave,
+    a11yWave: root.dataset.chromeSidePanelA11yWave,
+    markersSync: root.dataset.chromeSidePanelWaveMarkersSync,
+    tourWave: root.dataset.chromeShellWavesTourWave,
+    manifestId: root.dataset.chromeShellWavesManifest,
+    snapshotWave: root.dataset.chromeShellWavesSnapshotWave,
+  });
+  const parityOk = chromeShellWavesManifestHtmlParity(manifest, html);
   return Object.freeze({
     snapshotWaveId: CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID,
-    manifest: { ...CHROME_SHELL_WAVES_MANIFEST },
-    html: Object.freeze({
-      inertWave: root.dataset.chromeSidePanelInertWave,
-      a11yWave: root.dataset.chromeSidePanelA11yWave,
-      markersSync: root.dataset.chromeSidePanelWaveMarkersSync,
-      tourWave: root.dataset.chromeShellWavesTourWave,
-      manifestId: root.dataset.chromeShellWavesManifest,
-      snapshotWave: root.dataset.chromeShellWavesSnapshotWave,
-    }),
+    parityWaveId: CHROME_SHELL_WAVES_PARITY_WAVE_ID,
+    parityOk,
+    manifest: Object.freeze(manifest),
+    html,
   });
 }
 
 export function publishChromeShellWavesSnapshotForTour() {
   window.__chromeShellWavesSnapshot = chromeShellWavesSnapshotForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves_snapshot");
+  if (window.__chromeShellWavesSnapshot?.parityOk) {
+    window.__keyboardTourInvokeLog?.push("chrome_shell_waves_parity_ok");
+  }
 }
 
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [

@@ -7,6 +7,13 @@ cd "$ROOT"
 OUT="${LERTIVAINT_MACOS_CEF_STAGE_DIR:-$ROOT/dist/macos-beta-cef-resources}"
 CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 
+HOST_ARCH="$(uname -m)"
+case "$HOST_ARCH" in
+  arm64) MANIFEST_ARCH=arm64 ;;
+  x86_64) MANIFEST_ARCH=x86_64 ;;
+  *) MANIFEST_ARCH="$HOST_ARCH" ;;
+esac
+
 write_manifest() {
   local staged="$1"
   local shim_rel="${2:-}"
@@ -15,7 +22,7 @@ write_manifest() {
   cat >"$OUT/cef-bundle-manifest.json" <<EOF
 {
   "schema": "lertivaint/macos-cef-bundle/1",
-  "arch": "arm64",
+  "arch": "$MANIFEST_ARCH",
   "staged": $staged,
   "cef_framework_embedded": $embedded,
   "bundle_root": "$OUT",

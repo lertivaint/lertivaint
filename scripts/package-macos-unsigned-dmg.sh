@@ -16,6 +16,9 @@ case "$ARCH" in
   *) ARCH_TAG="$ARCH" ;;
 esac
 
+# Tauri bundle resources path must exist (CEF yoksa staged=false manifest).
+bash scripts/stage-macos-cef-for-bundle.sh
+
 cargo build --release -p explorer-desktop
 BIN="target/release/explorer-desktop"
 APP_ROOT="pack/Lertivaint Explorer.app"

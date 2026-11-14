@@ -9,4 +9,4 @@ node scripts/verify-shell-chrome-p50-merge.mjs
 node scripts/verify-shell-chrome-program-complete.mjs
 ```
 
-Sonrası: vitrin dalga 13 — [VITRIN_PRODUCT_WAVE13.md](VITRIN_PRODUCT_WAVE13.md)
+Sonrası: vitrin dalga 13 — [VITRIN_PRODUCT_WAVE13.md](VITRIN_PRODUCT_WAVE13.md) · C2 — `verify-shell-chrome-program-complete.mjs`

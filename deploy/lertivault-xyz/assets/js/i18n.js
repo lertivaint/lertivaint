@@ -52,6 +52,8 @@ const STRINGS = {
       "Shell waves snapshot checks manifest/html alignment (parityOk, P46 #766 on main).",
     "download.chromeShellWavesParityWave":
       "Parity wave stamp on html and manifest (shell-waves-parity-v1, P47 #768 on main).",
+    "download.chromeShellWavesProgram":
+      "Chrome/Firefox daily-driver shell wave program sealed (shell-waves-program-v1, P50 #771 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -109,6 +111,8 @@ const STRINGS = {
       "Kabuk dalga anlık görüntüsü manifest/html uyumunu doğrular (parityOk, P46 #766 main).",
     "download.chromeShellWavesParityWave":
       "Parity dalga işareti html ve manifest üzerinde (shell-waves-parity-v1, P47 #768 main).",
+    "download.chromeShellWavesProgram":
+      "Chrome/Firefox günlük sürücü kabuk dalga programı mühürlendi (shell-waves-program-v1, P50 #771 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -180,6 +184,7 @@ async function loadReleases() {
     const shellWavesParityWaveEl = document.getElementById(
       "download-chrome-shell-waves-parity-wave",
     );
+    const shellWavesProgramEl = document.getElementById("download-chrome-shell-waves-program");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -261,6 +266,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeShellWavesParityWave"];
       shellWavesParityWaveEl.textContent = msg;
       shellWavesParityWaveEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeShellWavesProgramPr && shellWavesProgramEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeShellWavesProgram"] ??
+        STRINGS.en["download.chromeShellWavesProgram"];
+      shellWavesProgramEl.textContent = msg;
+      shellWavesProgramEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

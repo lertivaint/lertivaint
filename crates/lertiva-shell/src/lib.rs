@@ -2597,6 +2597,42 @@ mod tests {
     }
 
     #[test]
+    fn s177_chrome_p40_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P40_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p40-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P40_MERGE.md")).expect("p40 merge");
+        assert!(merge.contains("cursor/shell-chrome-p40-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p40-s177-7ba5"));
+    }
+
+    #[test]
+    fn s176_chrome_p40_shell_waves_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P40 S176"));
+        assert!(spec.contains("__chromeShellWaves"));
+    }
+
+    #[test]
+    fn s175_chrome_p40_shell_waves_manifest() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SHELL_WAVES_MANIFEST"));
+        assert!(chrome.contains("publishChromeShellWavesForTour"));
+        assert!(chrome.contains("publish_chrome_shell_waves"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P40 S175"));
+        assert!(root.join("docs/SHELL_CHROME_P40.md").is_file());
+    }
+
+    #[test]
     fn s174_chrome_p39_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P39_MERGE.md").is_file());

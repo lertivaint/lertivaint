@@ -205,6 +205,10 @@ on:
       - cursor/shell-chrome-p39-s173-7ba5
       - cursor/shell-chrome-p39-merge-7ba5
       - cursor/shell-chrome-p39-s174-7ba5
+      - cursor/shell-chrome-p40-s175-7ba5
+      - cursor/shell-chrome-p40-s176-7ba5
+      - cursor/shell-chrome-p40-merge-7ba5
+      - cursor/shell-chrome-p40-s177-7ba5
   push:
     branches: [main]
 

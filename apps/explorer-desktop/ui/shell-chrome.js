@@ -703,6 +703,17 @@ export const CHROME_SIDE_PANEL_CLOSE_KEYSHORTCUT = "Escape";
 /** P39 — wave markers refreshed on every side-panel a11y sync. */
 export const CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC = "v1";
 
+/** P40 — frozen manifest for keyboard tour / diagnostics. */
+export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
+  inertWaveId: CHROME_SIDE_PANEL_INERT_WAVE_ID,
+  a11yWaveId: CHROME_SIDE_PANEL_A11Y_WAVE_ID,
+  markersSync: CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC,
+});
+
+export function publishChromeShellWavesForTour() {
+  window.__chromeShellWaves = { ...CHROME_SHELL_WAVES_MANIFEST };
+}
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -913,6 +924,8 @@ export function syncChromeSidePanelWaveMarkers() {
   const root = document.documentElement;
   root.dataset.chromeSidePanelInertWave = CHROME_SIDE_PANEL_INERT_WAVE_ID;
   root.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
+  publishChromeShellWavesForTour();
+  window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");
 }
 
 export function initChromeSidePanelA11y() {

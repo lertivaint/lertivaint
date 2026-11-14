@@ -6,7 +6,7 @@
 |-----|------|--------|
 | **S133** | download shelf inert (persist v39) | ✓ |
 | **S134** | Tur: üç panelde | ✓ (bu dal) |
-| **S135** | P26 merge kapısı | |
+| **S135** | P26 merge kapısı | ✓ (bu dal) |
 
 **Önkoşul:** [SHELL_CHROME_P25.md](SHELL_CHROME_P25.md) · main merge **#728**.
 
@@ -35,4 +35,17 @@ node scripts/verify-shell-chrome-p26-s133.mjs
 ```bash
 cargo test -p lertiva-shell s134_
 node scripts/verify-shell-chrome-p26-s134.mjs
+```
+
+## S135 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Merge belgesi | `SHELL_CHROME_P26_MERGE.md` |
+| 2 | CI dalları | `verify-shell-chrome-p26-merge.mjs` |
+| 3 | Rust kapı | `s135_chrome_p26_merge_docs_and_gate` |
+
+```bash
+cargo test -p lertiva-shell s135_
+node scripts/verify-shell-chrome-p26-s135.mjs
 ```

@@ -36,6 +36,8 @@ const STRINGS = {
       "Shell exposes dual wave markers on startup (inert + a11y data attributes, P38 #750 on main).",
     "download.chromeWaveMarkersSync":
       "Wave markers refresh on every side-panel a11y sync (P39 #752 on main).",
+    "download.chromeShellWavesTour":
+      "Shell wave manifest exposed for tours as window.__chromeShellWaves (P40 #754 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -77,6 +79,8 @@ const STRINGS = {
       "Kabuk çift dalga işaretini açılışta yazar (inert + a11y data öznitelikleri, P38 #750 main).",
     "download.chromeWaveMarkersSync":
       "Dalga işaretleri her yan panel a11y senkronunda yenilenir (P39 #752 main).",
+    "download.chromeShellWavesTour":
+      "Kabuk dalga manifesti tur için window.__chromeShellWaves ile yayınlanır (P40 #754 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -132,6 +136,7 @@ async function loadReleases() {
     const a11yWaveEl = document.getElementById("download-chrome-a11y-wave");
     const markersEl = document.getElementById("download-chrome-wave-markers");
     const markersSyncEl = document.getElementById("download-chrome-wave-markers-sync");
+    const shellWavesTourEl = document.getElementById("download-chrome-shell-waves-tour");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -157,6 +162,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeWaveMarkersSync"];
       markersSyncEl.textContent = msg;
       markersSyncEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeShellWavesTourPr && shellWavesTourEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeShellWavesTour"] ??
+        STRINGS.en["download.chromeShellWavesTour"];
+      shellWavesTourEl.textContent = msg;
+      shellWavesTourEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

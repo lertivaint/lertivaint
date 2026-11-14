@@ -100,6 +100,8 @@ Vitrin ürün dalga 4: [VITRIN_PRODUCT_WAVE4.md](VITRIN_PRODUCT_WAVE4.md) · `cu
 
 Chrome P40 (shell dalga tur manifesti): [SHELL_CHROME_P40_MERGE.md](SHELL_CHROME_P40_MERGE.md) · `cursor/shell-chrome-p40-s176-7ba5`
 
+Vitrin ürün dalga 5: [VITRIN_PRODUCT_WAVE5.md](VITRIN_PRODUCT_WAVE5.md) · `cursor/vitrin-product-wave5-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

@@ -40,11 +40,15 @@ Disk: ~2 GB boş (CEF + target).
 | `brew install` **already locked** | Önceki kurulum hâlâ çalışıyor; bitene kadar bekleyin, sonra `brew install cmake` tekrar |
 | `LERTIVAINT_CEF_ROOT` = ssh key | **Yanlış.** `unset LERTIVAINT_CEF_ROOT` — CEF `third_party/cef`’e iner |
 
-CMake .dmg sonrası (her yeni terminalde veya `~/.zshrc`):
+CMake .dmg: indirin → **Applications’a sürükleyin** → sonra PATH. Kurmadan sadece `export PATH=...` işe yaramaz.
 
 ```bash
+ls /Applications/CMake.app/Contents/bin/cmake   # dosya olmalı
 export PATH="/Applications/CMake.app/Contents/bin:$PATH"
+cmake --version
 ```
+
+Teşhis: `./scripts/mac-cmake-status.sh`
 
 Deploy değişkenleri (CEF ile karıştırmayın):
 

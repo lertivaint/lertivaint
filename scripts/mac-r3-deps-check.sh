@@ -51,13 +51,17 @@ if [[ ${#missing[@]} -gt 0 ]]; then
       echo "  Bittiğinde: cmake --version"
       exit 1
     fi
-    echo "CMake (Big Sur Intel):"
-    echo "  A) brew install cmake  (kaynak derleme 15–40 dk; kilitleme varsa önce bitmesini bekleyin)"
-    echo "     Hata: 'already locked' → başka brew penceresi/bitmemiş kurulum; bekleyin veya:"
-    echo "       ps aux | grep '[b]rew'"
-    echo "  B) Hızlı: https://cmake.org/download/ → macOS .dmg"
-    echo "       export PATH=\"/Applications/CMake.app/Contents/bin:\$PATH\""
-    echo "       cmake --version"
+    if [[ ! -d /Applications/CMake.app ]]; then
+      echo ""
+      echo "CMake.app Applications'ta YOK — önce .dmg kurun (PATH tek başına yetmez)."
+      echo "  ./scripts/mac-cmake-status.sh"
+    else
+      echo ""
+      echo "CMake.app var ama PATH'te değil:"
+      echo '  export PATH="/Applications/CMake.app/Contents/bin:$PATH"'
+    fi
+    echo ""
+    echo "  Detay: ./scripts/mac-cmake-status.sh"
   fi
   if [[ " ${missing[*]} " == *" cargo "* ]]; then
     echo "Rust:"

@@ -218,6 +218,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("chrome_shell_waves_parity_ok"); // P46 S193
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.parityWaveId))
+    .toBe("shell-waves-parity-v1"); // P47 S197
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-parity-wave",
+    "shell-waves-parity-v1",
+  ); // P47 S197
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",

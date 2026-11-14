@@ -62,6 +62,11 @@ if (!html.includes('id="tab-group-dialog"')) {
   errors.push("tab-group-dialog missing (no window.prompt for tab groups on macOS)");
 }
 
+const css = readFileSync(`${UI}/product-premium.css`, "utf8");
+if (!css.includes(".chrome-lite-dialog:not([open])")) {
+  errors.push("chrome-lite-dialog must hide when closed (WebKit shows inline otherwise)");
+}
+
 const toolbarBoot = readFileSync(`${UI}/chrome-toolbar-boot.js`, "utf8");
 if (!toolbarBoot.includes('"addBookmark"') && !toolbarBoot.includes("'addBookmark'")) {
   errors.push("chrome-toolbar-boot must call addBookmark");

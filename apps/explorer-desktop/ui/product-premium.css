@@ -383,6 +383,10 @@ html[data-product-shell="premium-v2"] .chrome-toast.hidden {
   display: none;
 }
 
+html[data-product-shell="premium-v2"] .chrome-lite-dialog:not([open]) {
+  display: none;
+}
+
 html[data-product-shell="premium-v2"] .chrome-lite-dialog {
   max-width: min(92vw, 400px);
   padding: 0;

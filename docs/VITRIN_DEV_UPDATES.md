@@ -31,6 +31,18 @@
 
 **Kural:** Geliştirme hızlı giderken “bir kere indirdim, bir daha dokunmam” beklentisi yerine **“manifest değişti mi?”** bakmak veya arada **tekrar indirmek** dev kanalının parçasıdır.
 
+## Mac .dmg üretimi (imzasız)
+
+CI `vitrin-macos-unsigned` job’u veya **kendi Mac’inizde:**
+
+```bash
+bash scripts/package-macos-unsigned-dmg.sh
+node scripts/stage-vitrin-macos-release.mjs dist/Lertivaint_Explorer_*_unsigned_*.dmg
+./scripts/deploy-lertivault-xyz.sh   # sunucu SSH ile
+```
+
+Apple Silicon Mac’ten çıkan `.dmg` genelde `aarch64` içindir; Intel Mac için ayrı build gerekir.
+
 ## İmzalı sürüme geçince (ileri)
 
 Tag (`v0.1.0`) + Apple secret → notarize `.dmg`; updater GitHub’dan imzalı manifest çeker; uygulama içinden güncelleme daha sorunsuz olur. Bkz. [UPDATER.md](UPDATER.md), [SIGNED_RELEASE.md](SIGNED_RELEASE.md).

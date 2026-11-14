@@ -23,18 +23,26 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install SSH key
-        if: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY != '' }}
         env:
           KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
         run: |
+          if [[ -z "${KEY}" ]]; then
+            echo "LERTIVAULT_SSH_PRIVATE_KEY unset — skip deploy"
+            exit 0
+          fi
           install -d -m 700 ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/lertivault_deploy
           chmod 600 ~/.ssh/lertivault_deploy
 
       - name: Rsync to lertivault-explorer
-        if: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY != '' }}
         env:
+          KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
           LERTIVAULT_SSH: ${{ secrets.LERTIVAULT_SSH_HOST || 'root@37.230.105.99' }}
           LERTIVAULT_PORT: ${{ secrets.LERTIVAULT_SSH_PORT || '23422' }}
           LERTIVAULT_SSH_IDENTITY: ~/.ssh/lertivault_deploy
-        run: ./scripts/deploy-lertivault-xyz.sh
+        run: |
+          if [[ -z "${KEY}" ]] || [[ ! -f ~/.ssh/lertivault_deploy ]]; then
+            echo "deploy-lertivault: skip (no SSH key)"
+            exit 0
+          fi
+          ./scripts/deploy-lertivault-xyz.sh

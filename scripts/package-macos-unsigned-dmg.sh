@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Local Mac — imzasız .dmg (CI ile aynı paket). macOS only.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[macos-dmg] run on macOS only"
+  exit 1
+fi
+
+VERSION=$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
+ARCH=$(uname -m)
+case "$ARCH" in
+  arm64) ARCH_TAG=aarch64 ;;
+  x86_64) ARCH_TAG=x86_64 ;;
+  *) ARCH_TAG="$ARCH" ;;
+esac
+
+cargo build --release -p explorer-desktop
+BIN="target/release/explorer-desktop"
+APP_ROOT="pack/Lertivaint Explorer.app"
+rm -rf pack dist
+mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources" dist
+cp "$BIN" "$APP_ROOT/Contents/MacOS/explorer-desktop"
+chmod +x "$APP_ROOT/Contents/MacOS/explorer-desktop"
+cat > "$APP_ROOT/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>explorer-desktop</string>
+<key>CFBundleIdentifier</key><string>xyz.lertivault.explorer.dev</string>
+<key>CFBundleName</key><string>Lertivaint Explorer</string>
+<key>CFBundleVersion</key><string>${VERSION}</string>
+<key>CFBundleShortVersionString</key><string>${VERSION}</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+</dict></plist>
+PLIST
+
+DMG="Lertivaint_Explorer_${VERSION}_unsigned_${ARCH_TAG}.dmg"
+hdiutil create -volname "Lertivaint Explorer" -srcfolder pack -ov -format UDZO -quiet "dist/${DMG}"
+echo "[macos-dmg] ok → dist/${DMG}"

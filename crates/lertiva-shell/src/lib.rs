@@ -2597,6 +2597,41 @@ mod tests {
     }
 
     #[test]
+    fn s192_chrome_p45_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P45_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p45-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P45_MERGE.md")).expect("p45 merge");
+        assert!(merge.contains("cursor/shell-chrome-p45-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p45-s192-7ba5"));
+    }
+
+    #[test]
+    fn s191_chrome_p45_snapshot_wave_dataset_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P45 S191"));
+        assert!(spec.contains("data-chrome-shell-waves-snapshot-wave"));
+    }
+
+    #[test]
+    fn s190_chrome_p45_snapshot_wave_manifest_html() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("chromeShellWavesSnapshotWave"));
+        assert!(chrome.contains("snapshotWaveId"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P45 S191"));
+        assert!(root.join("docs/SHELL_CHROME_P45.md").is_file());
+    }
+
+    #[test]
     fn s189_chrome_p44_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P44_MERGE.md").is_file());

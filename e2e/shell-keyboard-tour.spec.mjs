@@ -202,6 +202,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("publish_chrome_shell_waves_snapshot"); // P44 S187
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.snapshotWaveId))
+    .toBe("shell-waves-snapshot-v1"); // P45 S191
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-snapshot-wave",
+    "shell-waves-snapshot-v1",
+  ); // P45 S191
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",

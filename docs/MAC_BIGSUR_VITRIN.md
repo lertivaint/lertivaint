@@ -74,10 +74,24 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/lertivault_deploy_ed25519"
 
 **Önce güncel `main`:** Premium Faz 1–6 kabuğu yalnızca güncel ağaçta (şu an `0.0.8`). Eski ağaçta `0.0.3` dmg üretilir; vitrin `vitrinProductVersion` ile uyumsuz kalır.
 
+Mac publish `deploy/lertivault-xyz/releases/*` dosyalarını değiştirir; `git pull` bu yüzden sık **abort** olur. Önce:
+
 ```bash
-cd lertivaint
-git checkout main && git pull origin main
-grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml   # örn. 0.0.8
+cd ~/lertivaint
+./scripts/mac-sync-main-for-vitrin.sh
+```
+
+Elle pull (yorum satırı **ayrı satırda** olmalı; `# ...` aynı satırda komutu bozar):
+
+```bash
+cd ~/lertivaint
+git remote -v
+git fetch origin
+git checkout main
+git stash push -u -m mac-vitrin -- Cargo.lock deploy/lertivault-xyz/releases/
+git pull origin main
+grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml
+```
 export LERTIVAULT_SSH=root@37.230.105.99
 export LERTIVAULT_PORT=23422
 export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"   # veya lertivault_deploy_ed25519

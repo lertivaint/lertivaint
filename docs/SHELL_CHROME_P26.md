@@ -4,8 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S133** | download shelf inert (persist v39) | ✓ (bu dal) |
-| **S134** | Tur: üç panelde | |
+| **S133** | download shelf inert (persist v39) | ✓ |
+| **S134** | Tur: üç panelde | ✓ (bu dal) |
 | **S135** | P26 merge kapısı | |
 
 **Önkoşul:** [SHELL_CHROME_P25.md](SHELL_CHROME_P25.md) · main merge **#728**.
@@ -22,4 +22,17 @@
 ```bash
 cargo test -p lertiva-shell s133_
 node scripts/verify-shell-chrome-p26-s133.mjs
+```
+
+## S134 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Başlangıç + site/ayarlar download inert | `shell-keyboard-tour.spec.mjs` |
+| 2 | persist değişmez (v39) | `s134_chrome_p26_inert_download_shelf_tour` |
+| 3 | `inert_download_shelf_tour_stub` yasak | `verify-shell-chrome-p26-s134.mjs` |
+
+```bash
+cargo test -p lertiva-shell s134_
+node scripts/verify-shell-chrome-p26-s134.mjs
 ```

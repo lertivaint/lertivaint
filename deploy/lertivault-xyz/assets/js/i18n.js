@@ -55,7 +55,9 @@ const STRINGS = {
     "download.chromeShellWavesProgram":
       "Chrome/Firefox daily-driver shell wave program sealed (shell-waves-program-v1, P50 #771 on main).",
     "download.endUserLinuxRelease":
-      "Linux dev binary on vitrin (unsigned, SHA256 in manifest); signed macOS .dmg via release.yml + Apple secrets.",
+      "Linux dev binary on vitrin (unsigned, SHA256 in manifest).",
+    "download.endUserMacRelease":
+      "macOS unsigned .dmg on vitrin — first open: right-click → Open. Dev updates: re-download when manifest version changes (see docs/VITRIN_DEV_UPDATES.md).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -116,7 +118,9 @@ const STRINGS = {
     "download.chromeShellWavesProgram":
       "Chrome/Firefox günlük sürücü kabuk dalga programı mühürlendi (shell-waves-program-v1, P50 #771 main).",
     "download.endUserLinuxRelease":
-      "Linux dev binary vitrinde (imzasız, SHA256 manifest’te); imzalı macOS .dmg release.yml + Apple secret ile.",
+      "Linux dev binary vitrinde (imzasız, SHA256 manifest’te).",
+    "download.endUserMacRelease":
+      "macOS imzasız .dmg vitrinde — ilk açılış: Sağ tık → Aç. Dev güncelleme: manifest sürümü değişince sayfadan tekrar indirin (bkz. VITRIN_DEV_UPDATES.md).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -190,6 +194,7 @@ async function loadReleases() {
     );
     const shellWavesProgramEl = document.getElementById("download-chrome-shell-waves-program");
     const endUserLinuxEl = document.getElementById("download-end-user-linux-release");
+    const endUserMacEl = document.getElementById("download-end-user-mac-release");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -285,6 +290,13 @@ async function loadReleases() {
         STRINGS.en["download.endUserLinuxRelease"];
       endUserLinuxEl.textContent = msg;
       endUserLinuxEl.classList.remove("hidden");
+    }
+    if (data.product?.macVitrinRelease && endUserMacEl) {
+      const msg =
+        STRINGS[lang]?.["download.endUserMacRelease"] ??
+        STRINGS.en["download.endUserMacRelease"];
+      endUserMacEl.textContent = msg;
+      endUserMacEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

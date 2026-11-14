@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 /**
- * Stage unsigned Linux explorer-desktop into deploy/lertivault-xyz/releases/
- * and refresh manifest.json (vitrin dev channel).
+ * Stage unsigned Linux explorer-desktop into deploy/lertivault-xyz/releases/.
  */
-import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import {
+  loadManifest,
+  readAppVersion,
+  releasesDir,
+  rewriteSha256Sums,
+  saveManifest,
+  sha256File,
+  upsertRelease,
+} from "./stage-vitrin-release-manifest.mjs";
 
 const root = process.cwd();
 const binSrc = path.join(root, "target/release/explorer-desktop");
@@ -21,45 +22,31 @@ if (!existsSync(binSrc)) {
   process.exit(1);
 }
 
-const version =
-  readFileSync("apps/explorer-desktop/src-tauri/Cargo.toml", "utf8").match(
-    /^version\s*=\s*"([^"]+)"/m,
-  )?.[1] ?? "0.0.1";
-
-const releasesDir = path.join(root, "deploy/lertivault-xyz/releases");
-mkdirSync(releasesDir, { recursive: true });
+const version = readAppVersion(root);
+const dir = releasesDir(root);
+mkdirSync(dir, { recursive: true });
 
 const filename = `explorer-desktop-linux-${version}-dev`;
-const dest = path.join(releasesDir, filename);
+const dest = path.join(dir, filename);
 copyFileSync(binSrc, dest);
 execSync(`chmod +x ${JSON.stringify(dest)}`);
 
-const buf = readFileSync(dest);
-const sha256 = createHash("sha256").update(buf).digest("hex");
-const sums = `${sha256}  ${filename}\n`;
-writeFileSync(path.join(releasesDir, "SHA256SUMS"), sums);
-
-const manifestPath = path.join(releasesDir, "manifest.json");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-manifest.releases = [
-  {
-    platform: "Linux (x86_64, unsigned dev)",
-    filename,
-    url: `/releases/${filename}`,
-    label: "Download",
-    sha256,
-    channel: "dev",
-    version,
-  },
-];
+const sha256 = sha256File(dest);
+const { manifestPath, manifest } = loadManifest(dir);
+upsertRelease(manifest, {
+  platform: "Linux (x86_64, unsigned dev)",
+  filename,
+  url: `/releases/${filename}`,
+  label: "Download",
+  sha256,
+  channel: "dev",
+  version,
+});
 manifest.product = manifest.product ?? {};
 manifest.product.linuxVitrinRelease = `${version}-dev`;
 manifest.product.linuxVitrinSha256 = sha256;
-manifest.product.macDmgStatus = "pending-signed-ci";
-manifest.product.signedReleaseDoc = "docs/SIGNED_RELEASE.md";
-manifest.product.endUserLinuxReleasePr = Number(
-  process.env.END_USER_LINUX_RELEASE_PR ?? "773",
-);
-writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+saveManifest(manifestPath, manifest);
+rewriteSha256Sums(dir);
+execSync("node scripts/render-vitrin-updater-dev.mjs", { stdio: "inherit" });
 
-console.log(`[stage-vitrin-linux] ok → ${filename} (${(buf.length / 1024 / 1024).toFixed(1)} MiB)`);
+console.log(`[stage-vitrin-linux] ok → ${filename} (${(readFileSync(dest).length / 1024 / 1024).toFixed(1)} MiB)`);

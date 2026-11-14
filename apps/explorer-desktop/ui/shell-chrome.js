@@ -686,6 +686,8 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   ".tab-strip",
   "#omnibox",
   "#omnibox-suggestions",
+  "#nav-form-chrome",
+  "#nav-form-actions",
 ];
 
 export function focusChromeSidePanelToggle(panelId) {

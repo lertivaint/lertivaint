@@ -180,6 +180,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox-suggestions")).not.toHaveAttribute("inert"); // P27 S137
+  await expect(page.locator("#nav-form-chrome")).not.toHaveAttribute("inert"); // P28 S140
+  await expect(page.locator("#nav-form-actions")).not.toHaveAttribute("inert"); // P28 S140
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S125
 
   await page.keyboard.press("Control+l");
@@ -257,6 +259,11 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).toHaveAttribute("inert", ""); // P27 S136
   await expect(page.locator("#omnibox")).toHaveAttribute("inert", ""); // P27 S136
   await expect(page.locator("#omnibox-suggestions")).toHaveAttribute("inert", ""); // P27 S136
+  await expect(page.locator("#nav-form-chrome")).toHaveAttribute("inert", ""); // P28 S139
+  await expect(page.locator("#nav-form-actions")).toHaveAttribute("inert", ""); // P28 S139
+  await expect(page.locator("#history-panel-toggle")).not.toHaveAttribute("inert"); // P28 S139
+  await expect(page.locator("#site-permissions-toggle")).not.toHaveAttribute("inert"); // P28 S139
+  await expect(page.locator("#shell-settings-toggle")).not.toHaveAttribute("inert"); // P28 S139
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "history-panel",
@@ -293,6 +300,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).not.toHaveAttribute("inert"); // P27 S136
   await expect(page.locator("#omnibox")).not.toHaveAttribute("inert"); // P27 S136
   await expect(page.locator("#omnibox-suggestions")).not.toHaveAttribute("inert"); // P27 S136
+  await expect(page.locator("#nav-form-chrome")).not.toHaveAttribute("inert"); // P28 S139
+  await expect(page.locator("#nav-form-actions")).not.toHaveAttribute("inert"); // P28 S139
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S124
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S91
@@ -331,6 +340,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).toHaveAttribute("inert", ""); // P27 S137
   await expect(page.locator("#omnibox")).toHaveAttribute("inert", ""); // P27 S137
   await expect(page.locator("#omnibox-suggestions")).toHaveAttribute("inert", ""); // P27 S137
+  await expect(page.locator("#nav-form-chrome")).toHaveAttribute("inert", ""); // P28 S140
+  await expect(page.locator("#nav-form-actions")).toHaveAttribute("inert", ""); // P28 S140
+  await expect(page.locator("#site-permissions-toggle")).not.toHaveAttribute("inert"); // P28 S140
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "site-permissions-panel",
@@ -369,6 +381,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox-suggestions")).not.toHaveAttribute("inert"); // P27 S137
+  await expect(page.locator("#nav-form-chrome")).not.toHaveAttribute("inert"); // P28 S140
+  await expect(page.locator("#nav-form-actions")).not.toHaveAttribute("inert"); // P28 S140
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S125
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#site-permissions-toggle")).toBeFocused(); // P11 S89
@@ -440,6 +454,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).toHaveAttribute("inert", ""); // P27 S137
   await expect(page.locator("#omnibox")).toHaveAttribute("inert", ""); // P27 S137
   await expect(page.locator("#omnibox-suggestions")).toHaveAttribute("inert", ""); // P27 S137
+  await expect(page.locator("#nav-form-chrome")).toHaveAttribute("inert", ""); // P28 S140
+  await expect(page.locator("#nav-form-actions")).toHaveAttribute("inert", ""); // P28 S140
+  await expect(page.locator("#shell-settings-toggle")).not.toHaveAttribute("inert"); // P28 S140
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "shell-settings-panel",
@@ -538,6 +555,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator(".tab-strip")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox")).not.toHaveAttribute("inert"); // P27 S137
   await expect(page.locator("#omnibox-suggestions")).not.toHaveAttribute("inert"); // P27 S137
+  await expect(page.locator("#nav-form-chrome")).not.toHaveAttribute("inert"); // P28 S140
+  await expect(page.locator("#nav-form-actions")).not.toHaveAttribute("inert"); // P28 S140
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S125
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S92
   await expect(page.locator("#shell-settings-toggle")).toBeFocused(); // P11 S89

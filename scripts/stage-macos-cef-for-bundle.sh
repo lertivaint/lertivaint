@@ -60,8 +60,10 @@ for candidate in \
 done
 
 if [[ -z "$FW" ]]; then
-  echo "[macos-cef-stage] framework not found under $CEF_ROOT"
-  exit 1
+  echo "[macos-cef-stage] framework not found under $CEF_ROOT (placeholder — vitrin/imzasız build)"
+  mkdir -p "$OUT/Frameworks" "$OUT/bin"
+  write_manifest false "" false ""
+  exit 0
 fi
 
 mkdir -p "$OUT/Frameworks"

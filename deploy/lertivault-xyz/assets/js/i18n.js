@@ -5,7 +5,19 @@ const STRINGS = {
       "Enterprise-grade modular browser built on Rust. Secure shell, embed engine, and Lertiva integrations.",
     "skip": "Skip to content",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.6",
+    "badge": "Premium · v0.0.7",
+    "integrations.title": "Integrations (Phase 4)",
+    "integrations.lead":
+      "Desktop shell ships enterprise extensions sideload, localhost DevTools, local-first PWA/sync stubs, and a documented mobile parity table.",
+    "integrations.1.title": "Extensions",
+    "integrations.1.body":
+      "Policy list + sideload acknowledgement — open Integrations hub in the app chrome.",
+    "integrations.2.title": "DevTools",
+    "integrations.2.body":
+      "Inspector on 127.0.0.1 after security ack; health check from the DevTools panel.",
+    "integrations.3.title": "PWA & Sync",
+    "integrations.3.body":
+      "Reading list export/import and optional cloud sync stub; PWA install is opt-in.",
     "engine.title": "Embed engine (Phase 3)",
     "engine.lead":
       "Unsigned Mac builds preview HTTPS sites via the shell iframe; full Chromium Embedded Framework packaging is staged on Intel macOS 11+ hosts.",
@@ -82,7 +94,19 @@ const STRINGS = {
       "Rust çekirdekli kurumsal modüler tarayıcı. Güvenli kabuk, gömülü motor ve Lertiva entegrasyonları.",
     "skip": "İçeriğe geç",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.6",
+    "badge": "Premium · v0.0.7",
+    "integrations.title": "Entegrasyonlar (Faz 4)",
+    "integrations.lead":
+      "Masaüstü kabukta kurumsal uzantı sideload, localhost DevTools, yerel-öncelikli PWA/sync stub ve mobil parite tablosu.",
+    "integrations.1.title": "Uzantılar",
+    "integrations.1.body":
+      "Politika listesi + sideload onayı — uygulama chrome’unda Entegrasyonlar hub’ı.",
+    "integrations.2.title": "DevTools",
+    "integrations.2.body":
+      "Güvenlik onayı sonrası 127.0.0.1 inspector; DevTools panelinden sağlık kontrolü.",
+    "integrations.3.title": "PWA ve Sync",
+    "integrations.3.body":
+      "Okuma listesi dışa/içe aktarma ve isteğe bağlı bulut sync stub; PWA kurulum opt-in.",
     "engine.title": "Gömülü motor (Faz 3)",
     "engine.lead":
       "İmzasız Mac derlemeleri HTTPS siteleri kabuk iframe ile önizler; tam CEF paketi Intel macOS 11+ üzerinde stage edilir.",

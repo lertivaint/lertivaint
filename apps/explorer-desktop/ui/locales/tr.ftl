@@ -339,6 +339,22 @@ render-status-vk-present-queue-present-resubmit-gate-stretch = · present resubm
 render-status-vk-present-queue-present-resubmit-gate-stretch-outcome = · present resubmit gate stretch { $label }
 osr-caption-prime = · PRIME memfd={ $memfd }
 osr-caption-gpu-staging = · GPU staging: { $hint }
+feature-panels-hub-title = Entegrasyonlar
+feature-panels-hub-lead = Uzantılar, DevTools, PWA/Sync ve mobil parite — MVP akışları aşağıdaki panellerde.
+feature-panels-pill-extensions = Uzantılar
+feature-panels-pill-devtools = DevTools
+feature-panels-pill-pwa_sync = PWA / Sync
+feature-panels-pill-mobile = Mobil
+feature-panels-ready = Hazır
+feature-panels-pending = Bekliyor
+feature-panels-hub-title = Entegrasyonlar
+feature-panels-hub-lead = Uzantılar, DevTools, PWA/Sync ve mobil parite — MVP akışları aşağıdaki panellerde.
+feature-panels-pill-extensions = Uzantılar
+feature-panels-pill-devtools = DevTools
+feature-panels-pill-pwa_sync = PWA / Sync
+feature-panels-pill-mobile = Mobil
+feature-panels-ready = Hazır
+feature-panels-pending = Bekliyor
 extensions-panel-summary = Uzantılar (kurumsal)
 extensions-sideload-warning =
     Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.

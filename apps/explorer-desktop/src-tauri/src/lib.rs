@@ -549,6 +549,76 @@ fn shell_engine_status() -> ShellEngineStatusView {
     }
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct FeaturePanelRow {
+    id: String,
+    ready: bool,
+    detail: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct FeaturePanelsStatusView {
+    app_version: String,
+    panels: Vec<FeaturePanelRow>,
+    mvp_flows_ready: bool,
+}
+
+/// Faz 4 — Extensions / DevTools / PWA-Sync / Mobile panelleri özet durumu.
+#[tauri::command]
+fn feature_panels_status() -> FeaturePanelsStatusView {
+    let ext = lertiva_extensions::evaluate_extensions_production_gate();
+    let dev = lertiva_core::devtools::evaluate_devtools_production_gate();
+    let sync = lertiva_sync::evaluate_sync_pwa_production_gate();
+    let mob = lertiva_mobile::evaluate_mobile_production_gate();
+    let panels = vec![
+        FeaturePanelRow {
+            id: "extensions".into(),
+            ready: ext.production_ready || ext.sideload_acknowledged,
+            detail: if ext.sideload_acknowledged {
+                "sideload_ack".into()
+            } else {
+                "ack_required".into()
+            },
+        },
+        FeaturePanelRow {
+            id: "devtools".into(),
+            ready: dev.production_ready || dev.ui_acknowledged,
+            detail: if dev.enabled {
+                format!("port_{}", dev.port)
+            } else {
+                "off".into()
+            },
+        },
+        FeaturePanelRow {
+            id: "pwa_sync".into(),
+            ready: sync.production_ready
+                || sync.pwa_acknowledged
+                || sync.reading_list_ready,
+            detail: if sync.cloud_sync_enabled {
+                "cloud_on".into()
+            } else {
+                "local_first".into()
+            },
+        },
+        FeaturePanelRow {
+            id: "mobile".into(),
+            ready: mob.parity_documented,
+            detail: format!(
+                "parity_{:.0}%",
+                (mob.parity_done_ratio * 100.0).clamp(0.0, 100.0)
+            ),
+        },
+    ];
+    let mvp_flows_ready = panels.iter().filter(|p| p.id != "mobile").all(|p| p.ready);
+    FeaturePanelsStatusView {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        panels,
+        mvp_flows_ready,
+    }
+}
+
 /// UD1.6 — macOS Metal / CPU OSR profili (R3 gate).
 #[tauri::command]
 fn macos_osr_r3_status() -> lertiva_core::osr_macos::MacosOsrR3Gate {
@@ -4504,6 +4574,7 @@ pub fn run() {
             osr_input,
             macos_beta_sites,
             shell_engine_status,
+            feature_panels_status,
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
             shell_go_back,

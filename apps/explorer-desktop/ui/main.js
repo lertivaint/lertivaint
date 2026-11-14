@@ -3145,6 +3145,7 @@ async function initExtensionsV2Panel() {
       await invoke("set_extensions_sideload_ack", { acknowledged: true });
       clearNavError();
       await refresh();
+      window.__lertivaRefreshFeaturePanelsHub?.();
     } catch (err) {
       showNavError(String(err));
     }
@@ -3153,6 +3154,54 @@ async function initExtensionsV2Panel() {
   await refresh();
 }
 
+async function initFeaturePanelsHub() {
+  const list = document.getElementById("feature-panels-pills");
+  if (!list || !window.__TAURI__?.core) return;
+  const pillKey = {
+    extensions: "feature-panels-pill-extensions",
+    devtools: "feature-panels-pill-devtools",
+    pwa_sync: "feature-panels-pill-pwa_sync",
+    mobile: "feature-panels-pill-mobile",
+  };
+  const refresh = async () => {
+    try {
+      const status = await invoke("feature_panels_status");
+      list.replaceChildren();
+      for (const row of status.panels ?? []) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `feature-panels-pill${row.ready ? " ready" : ""}`;
+        const label = t(pillKey[row.id] ?? row.id);
+        const state = row.ready ? t("feature-panels-ready") : t("feature-panels-pending");
+        btn.textContent = `${label} · ${state}`;
+        btn.title = row.detail;
+        btn.addEventListener("click", () => {
+          const panelMap = {
+            extensions: "extensions-panel",
+            devtools: "devtools-panel",
+            pwa_sync: "pwa-sync-panel",
+            mobile: "mobile-panel",
+          };
+          const id = panelMap[row.id];
+          const panel = id ? document.getElementById(id) : null;
+          if (panel) {
+            panel.open = true;
+            panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+        });
+        li.append(btn);
+        list.appendChild(li);
+      }
+    } catch (err) {
+      console.warn("feature_panels_status", err);
+    }
+  };
+  await refresh();
+  window.__lertivaRefreshFeaturePanelsHub = refresh;
+}
+
+void initFeaturePanelsHub();
 void initExtensionsV2Panel();
 
 async function initMobileV2Panel() {
@@ -3230,6 +3279,7 @@ async function initPwaSyncSettings() {
       const ok = await registerPwaServiceWorkerStub();
       statusEl.textContent = ok ? t("pwa-status-installed") : t("pwa-status-idle");
       await refreshSyncMeta();
+      window.__lertivaRefreshFeaturePanelsHub?.();
     } catch (err) {
       showNavError(String(err));
     }
@@ -3245,6 +3295,7 @@ async function initPwaSyncSettings() {
         ? t("sync-status-cloud-on")
         : t("sync-status-cloud-off");
       await refreshSyncMeta();
+      window.__lertivaRefreshFeaturePanelsHub?.();
       clearNavError();
     } catch (err) {
       showNavError(String(err));
@@ -3362,6 +3413,7 @@ async function initDevToolsSettings() {
         statusEl.textContent = t("devtools-renderer-restarted");
       }
       await refreshStatus();
+      window.__lertivaRefreshFeaturePanelsHub?.();
     } catch (err) {
       showNavError(String(err));
     }

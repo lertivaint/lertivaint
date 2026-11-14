@@ -1,0 +1,16 @@
+#!/usr/bin/env node
+import { existsSync, readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
+
+if (!existsSync("docs/SHELL_CHROME_P50_MERGE.md")) {
+  console.error("verify-shell-chrome-program-complete: missing P50 merge doc");
+  process.exit(1);
+}
+const parity = readFileSync("docs/SHELL_COMPETITOR_PARITY.md", "utf8");
+if (!parity.includes("P40–P50") || !parity.includes("verify-shell-chrome-program-complete")) {
+  console.error("verify-shell-chrome-program-complete: SHELL_COMPETITOR_PARITY incomplete");
+  process.exit(1);
+}
+execSync("node scripts/verify-shell-chrome-p50-merge.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-c2-shell-competitor.mjs", { stdio: "inherit" });
+console.log("verify-shell-chrome-program-complete: ok");

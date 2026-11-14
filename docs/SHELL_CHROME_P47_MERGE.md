@@ -8,4 +8,4 @@ Plan: [SHELL_CHROME_P47.md](SHELL_CHROME_P47.md)
 node scripts/verify-shell-chrome-p47-merge.mjs
 ```
 
-Sonrası: vitrin dalga 12 — [VITRIN_PRODUCT_WAVE12.md](VITRIN_PRODUCT_WAVE12.md)
+Sonrası: vitrin dalga 12 — [VITRIN_PRODUCT_WAVE12.md](VITRIN_PRODUCT_WAVE12.md) · Chrome P48 — [SHELL_CHROME_P48.md](SHELL_CHROME_P48.md)

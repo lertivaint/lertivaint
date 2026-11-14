@@ -237,6 +237,18 @@ on:
       - cursor/shell-chrome-p47-s197-7ba5
       - cursor/shell-chrome-p47-merge-7ba5
       - cursor/shell-chrome-p47-s198-7ba5
+      - cursor/shell-chrome-p48-s199-7ba5
+      - cursor/shell-chrome-p48-s200-7ba5
+      - cursor/shell-chrome-p48-merge-7ba5
+      - cursor/shell-chrome-p48-s201-7ba5
+      - cursor/shell-chrome-p49-s202-7ba5
+      - cursor/shell-chrome-p49-s203-7ba5
+      - cursor/shell-chrome-p49-merge-7ba5
+      - cursor/shell-chrome-p49-s204-7ba5
+      - cursor/shell-chrome-p50-s205-7ba5
+      - cursor/shell-chrome-p50-s206-7ba5
+      - cursor/shell-chrome-p50-merge-7ba5
+      - cursor/shell-chrome-p50-s207-7ba5
   push:
     branches: [main]
 

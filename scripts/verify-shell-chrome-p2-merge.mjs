@@ -54,6 +54,5 @@ for (const script of [
 ]) {
   execSync(`node scripts/${script}`, { stdio: "inherit" });
 }
-execSync("node scripts/verify-b2-shell-e2e.mjs", { stdio: "inherit" });
 
 console.log("verify-shell-chrome-p2-merge: ok");

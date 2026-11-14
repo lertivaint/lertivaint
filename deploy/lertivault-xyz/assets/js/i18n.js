@@ -32,6 +32,8 @@ const STRINGS = {
       "Shell Option A (side-panel inert, wave option-a-p19-p30, P31 on main) is complete in source; desktop .dmg is the next milestone.",
     "download.chromeA11yWave":
       "Side-panel a11y wave (side-panel-a11y-p32-p35, P36 on main; close Escape labels P37) is complete in source.",
+    "download.chromeWaveMarkers":
+      "Shell exposes dual wave markers on startup (inert + a11y data attributes, P38 #750 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -69,6 +71,8 @@ const STRINGS = {
       "Kabukta Option A (yan panel inert, option-a-p19-p30, P31 main) kaynakta tamam; sıradaki kilometre taşı masaüstü .dmg.",
     "download.chromeA11yWave":
       "Yan panel a11y dalgası (side-panel-a11y-p32-p35, P36 main; kapat Escape P37) kaynakta tamam.",
+    "download.chromeWaveMarkers":
+      "Kabuk çift dalga işaretini açılışta yazar (inert + a11y data öznitelikleri, P38 #750 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -122,6 +126,7 @@ async function loadReleases() {
     const emptyEl = document.getElementById("download-empty");
     const waveEl = document.getElementById("download-chrome-wave");
     const a11yWaveEl = document.getElementById("download-chrome-a11y-wave");
+    const markersEl = document.getElementById("download-chrome-wave-markers");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -133,6 +138,13 @@ async function loadReleases() {
         STRINGS[lang]?.["download.chromeA11yWave"] ?? STRINGS.en["download.chromeA11yWave"];
       a11yWaveEl.textContent = msg;
       a11yWaveEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeWaveMarkersPr && markersEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeWaveMarkers"] ??
+        STRINGS.en["download.chromeWaveMarkers"];
+      markersEl.textContent = msg;
+      markersEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

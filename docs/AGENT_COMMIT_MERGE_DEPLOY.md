@@ -36,7 +36,7 @@ Kabuk fazları (P25, P26, …) için **varsayılan: hiçbir şey yapma.** Kaynak
 Mac yalnızca şu isteklerde gerekir:
 
 - Masaüstü uygulamayı **yerelde çalıştırmak / denemek**
-- **`.dmg` build** ve sunucuya `releases/` yükleme (indirme linki)
+- **`.dmg` build** — varsayılan **agent / Mac worker**: [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md) (`publish-vitrin-macos-unsigned.sh`)
 - İsteğe bağlı: `git pull` + verify (Agent zaten merge öncesi çalıştırır)
 
 ```bash

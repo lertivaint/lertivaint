@@ -24,7 +24,7 @@
 ### Geliştirici ekibin yaptığı (sizin gördüğünüz sonuç)
 
 1. Kod merge → sürüm aynı kalsa bile bazen yeniden build gerekir.
-2. CI **vitrin-macos-unsigned** (veya agent) yeni `.dmg` üretir.
+2. **Mac build host** veya agent: `./scripts/publish-vitrin-macos-unsigned.sh` (bkz. [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md)).
 3. `node scripts/stage-vitrin-macos-release.mjs …` + Linux stage → `manifest.json` güncellenir.
 4. `deploy-lertivault-xyz.sh` → siteye yüklenir.
 5. Siz ön sayfayı yenilersiniz; tabloda yeni dosya / yeni SHA256 görürsünüz.

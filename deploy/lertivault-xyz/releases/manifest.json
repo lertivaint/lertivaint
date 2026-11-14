@@ -1,3 +1,8 @@
 {
-  "releases": []
+  "releases": [],
+  "product": {
+    "chromeInertWave": "option-a-p19-p30",
+    "chromeWaveClosedPr": 741,
+    "macDmgStatus": "pending-upload"
+  }
 }

@@ -27,7 +27,7 @@ LERTIVAULT_PORT=23422 \
 ./scripts/deploy-lertivault-xyz.sh
 ```
 
-`main`’e vitrin push sonrası: GitHub Actions [deploy-lertivault.yml](../.github/workflows/deploy-lertivault.yml) (secret: `LERTIVAULT_SSH_PRIVATE_KEY`).
+`main`’e vitrin push sonrası: GitHub Actions [deploy-lertivault.yml](../.github/workflows/deploy-lertivault.yml) (secret: `LERTIVAULT_SSH_PRIVATE_KEY`), veya Cloud Agent `deploy-lertivault-xyz.sh` (deploy key; [VITRIN_PRODUCT_WAVE1.md](VITRIN_PRODUCT_WAVE1.md)).
 
 ## Mac (kullanıcı) — **zorunlu değil**
 

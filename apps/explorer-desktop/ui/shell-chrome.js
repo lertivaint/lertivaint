@@ -761,6 +761,16 @@ export function syncChromeSidePanelInert(openPanelId) {
       el.removeAttribute("inert");
     }
   }
+  for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
+    const panel = document.getElementById(panelId);
+    if (!panel) continue;
+    const isOpen = openPanelId != null && panelId === openPanelId;
+    if (inert && !isOpen) {
+      panel.setAttribute("inert", "");
+    } else {
+      panel.removeAttribute("inert");
+    }
+  }
 }
 
 export function syncChromeSidePanelDialogRole(openPanelId) {

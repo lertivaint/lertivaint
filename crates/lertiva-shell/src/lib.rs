@@ -2597,6 +2597,48 @@ mod tests {
     }
 
     #[test]
+    fn s156_chrome_p33_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P33_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p33-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P33_MERGE.md")).expect("p33 merge");
+        assert!(merge.contains("cursor/shell-chrome-p33-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p33-s156-7ba5"));
+    }
+
+    #[test]
+    fn s155_chrome_p33_announcer_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P33 S155"));
+        assert!(spec.contains("chrome-side-panel-announcer"));
+        let tr =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/locales/tr.ftl")).expect("tr");
+        assert!(tr.contains("chrome-side-panel-opened"));
+        assert!(tr.contains("chrome-side-panel-closed"));
+    }
+
+    #[test]
+    fn s154_chrome_p33_side_panel_announcer() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_ANNOUNCER_ID"));
+        assert!(chrome.contains("syncChromeSidePanelAnnouncer"));
+        assert!(chrome.contains("sync_side_panel_announcer"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("chrome-side-panel-announcer"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P33 S154"));
+        assert!(root.join("docs/SHELL_CHROME_P33.md").is_file());
+    }
+
+    #[test]
     fn s153_chrome_p32_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P32_MERGE.md").is_file());

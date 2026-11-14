@@ -279,6 +279,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-a11y-theme",
     "side-panel-focus-v1",
   ); // P32 S151
+  await expect(page.locator("#chrome-side-panel-announcer")).toContainText("Geçmiş"); // P33 S155
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "history-panel",
@@ -286,6 +287,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("sync_side_panel_a11y"); // P14 S97 unified a11y sync
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("sync_side_panel_announcer"); // P33 S154
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S94
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S91
@@ -321,6 +325,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).not.toHaveAttribute("inert"); // P30 S145
   await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("inert"); // P30 S145
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-a11y-theme"); // P32 S151
+  await expect(page.locator("#chrome-side-panel-announcer")).toContainText("kapandı"); // P33 S155
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S124
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P12 S91
@@ -370,6 +375,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-a11y-theme",
     "side-panel-focus-v1",
   ); // P32 S152
+  await expect(page.locator("#chrome-side-panel-announcer")).toContainText("izin"); // P33 S155
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "site-permissions-panel",
@@ -496,6 +502,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-a11y-theme",
     "side-panel-focus-v1",
   ); // P32 S152
+  await expect(page.locator("#chrome-side-panel-announcer")).toContainText("Ayarlar"); // P33 S155
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "shell-settings-panel",

@@ -108,6 +108,8 @@ Vitrin ürün dalga 6: [VITRIN_PRODUCT_WAVE6.md](VITRIN_PRODUCT_WAVE6.md) · `cu
 
 Chrome P42 (dalga sync sürümü html): [SHELL_CHROME_P42_MERGE.md](SHELL_CHROME_P42_MERGE.md) · `cursor/shell-chrome-p42-s182-7ba5`
 
+Vitrin ürün dalga 7: [VITRIN_PRODUCT_WAVE7.md](VITRIN_PRODUCT_WAVE7.md) · `cursor/vitrin-product-wave7-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

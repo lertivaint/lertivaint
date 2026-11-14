@@ -40,6 +40,8 @@ const STRINGS = {
       "Shell wave manifest exposed for tours as window.__chromeShellWaves (P40 #754 on main).",
     "download.chromeShellWavesTourStamp":
       "Shell tour wave stamp on html and manifest (shell-waves-tour-v1, P41 #756 on main).",
+    "download.chromeWaveMarkersSyncHtml":
+      "Side-panel wave markers sync version on html (data-chrome-side-panel-wave-markers-sync v1, P42 #758 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -85,6 +87,8 @@ const STRINGS = {
       "Kabuk dalga manifesti tur için window.__chromeShellWaves ile yayınlanır (P40 #754 main).",
     "download.chromeShellWavesTourStamp":
       "Kabuk tur dalga mührü html ve manifest üzerinde (shell-waves-tour-v1, P41 #756 main).",
+    "download.chromeWaveMarkersSyncHtml":
+      "Yan panel dalga işaretleri sync sürümü html üzerinde (data-chrome-side-panel-wave-markers-sync v1, P42 #758 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -144,6 +148,9 @@ async function loadReleases() {
     const shellWavesTourStampEl = document.getElementById(
       "download-chrome-shell-waves-tour-stamp",
     );
+    const waveMarkersSyncHtmlEl = document.getElementById(
+      "download-chrome-wave-markers-sync-html",
+    );
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -183,6 +190,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeShellWavesTourStamp"];
       shellWavesTourStampEl.textContent = msg;
       shellWavesTourStampEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeWaveMarkersSyncHtmlPr && waveMarkersSyncHtmlEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeWaveMarkersSyncHtml"] ??
+        STRINGS.en["download.chromeWaveMarkersSyncHtml"];
+      waveMarkersSyncHtmlEl.textContent = msg;
+      waveMarkersSyncHtmlEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

@@ -16,4 +16,4 @@ Plan: [SHELL_CHROME_P29.md](SHELL_CHROME_P29.md) · P28 merge: **#738**
 node scripts/verify-shell-chrome-p29-merge.mjs
 ```
 
-Sonrası: P30 (gizli yan paneller + entegrasyon aside polish).
+Sonrası: P30 — [SHELL_CHROME_P30_MERGE.md](SHELL_CHROME_P30_MERGE.md).

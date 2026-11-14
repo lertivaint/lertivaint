@@ -165,6 +165,10 @@ on:
       - cursor/shell-chrome-p29-s143-7ba5
       - cursor/shell-chrome-p29-merge-7ba5
       - cursor/shell-chrome-p29-s144-7ba5
+      - cursor/shell-chrome-p30-s145-7ba5
+      - cursor/shell-chrome-p30-s146-7ba5
+      - cursor/shell-chrome-p30-merge-7ba5
+      - cursor/shell-chrome-p30-s147-7ba5
   push:
     branches: [main]
 

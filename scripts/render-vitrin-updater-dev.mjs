@@ -10,7 +10,29 @@ const manifest = JSON.parse(
   readFileSync("deploy/lertivault-xyz/releases/manifest.json", "utf8"),
 );
 const releases = manifest.releases ?? [];
-const version = releases[0]?.version ?? "0.0.1";
+const semverParts = (v) => {
+  const clean = String(v ?? "")
+    .trim()
+    .replace(/-dev.*$/i, "");
+  const p = clean.split(".").map((n) => parseInt(n, 10));
+  if (p.length < 2 || p.some((n) => !Number.isFinite(n))) return null;
+  while (p.length < 3) p.push(0);
+  return p;
+};
+const semverGt = (a, b) => {
+  const ta = semverParts(a);
+  const tb = semverParts(b);
+  if (!ta) return false;
+  if (!tb) return true;
+  for (let i = 0; i < 3; i++) {
+    if (ta[i] !== tb[i]) return ta[i] > tb[i];
+  }
+  return false;
+};
+let version = manifest.product?.vitrinProductVersion ?? "0.0.1";
+for (const rel of releases) {
+  if (rel.version && semverGt(rel.version, version)) version = rel.version;
+}
 
 const platforms = {};
 for (const rel of releases) {

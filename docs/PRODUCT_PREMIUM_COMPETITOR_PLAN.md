@@ -3,7 +3,7 @@
 **Kapsam:** (1) **lertivault.xyz** vitrin, (2) **Explorer** kabuk + sayfa alanı, (3) **dağıtım/güncelleme**.  
 **Referans:** Chrome / Firefox / Arc günlük sürücü; teknik kapılar: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md), [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md).
 
-**Bugün (0.0.7):** Faz 4 — entegrasyon hub’ı, dört panel MVP özeti, vitrin integrations bölümü. Tam rakip = aşağıdaki fazlar.
+**Bugün (0.0.8):** Faz 5 — vitrin manifest/updater-dev, uygulama içi güncelleme banner’ı, deploy’da updater-dev koruma. Tam rakip = aşağıdaki fazlar.
 
 ---
 

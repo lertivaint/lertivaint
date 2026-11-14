@@ -565,6 +565,12 @@ struct FeaturePanelsStatusView {
     mvp_flows_ready: bool,
 }
 
+/// Faz 5 — vitrin manifest / updater JSON kaynağı.
+#[tauri::command]
+fn vitrin_origin() -> String {
+    std::env::var("LERTIVAULT_ORIGIN").unwrap_or_else(|_| "https://lertivault.xyz".into())
+}
+
 /// Faz 4 — Extensions / DevTools / PWA-Sync / Mobile panelleri özet durumu.
 #[tauri::command]
 fn feature_panels_status() -> FeaturePanelsStatusView {
@@ -4575,6 +4581,7 @@ pub fn run() {
             macos_beta_sites,
             shell_engine_status,
             feature_panels_status,
+            vitrin_origin,
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
             shell_go_back,

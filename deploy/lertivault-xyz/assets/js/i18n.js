@@ -42,6 +42,8 @@ const STRINGS = {
       "Shell tour wave stamp on html and manifest (shell-waves-tour-v1, P41 #756 on main).",
     "download.chromeWaveMarkersSyncHtml":
       "Side-panel wave markers sync version on html (data-chrome-side-panel-wave-markers-sync v1, P42 #758 on main).",
+    "download.chromeShellWavesManifest":
+      "Shell waves manifest bundle id on html and tour (shell-waves-manifest-v1, P43 #760 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -89,6 +91,8 @@ const STRINGS = {
       "Kabuk tur dalga mührü html ve manifest üzerinde (shell-waves-tour-v1, P41 #756 main).",
     "download.chromeWaveMarkersSyncHtml":
       "Yan panel dalga işaretleri sync sürümü html üzerinde (data-chrome-side-panel-wave-markers-sync v1, P42 #758 main).",
+    "download.chromeShellWavesManifest":
+      "Kabuk dalga manifest paket kimliği html ve turda (shell-waves-manifest-v1, P43 #760 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -151,6 +155,7 @@ async function loadReleases() {
     const waveMarkersSyncHtmlEl = document.getElementById(
       "download-chrome-wave-markers-sync-html",
     );
+    const shellWavesManifestEl = document.getElementById("download-chrome-shell-waves-manifest");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -197,6 +202,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeWaveMarkersSyncHtml"];
       waveMarkersSyncHtmlEl.textContent = msg;
       waveMarkersSyncHtmlEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeShellWavesManifestPr && shellWavesManifestEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeShellWavesManifest"] ??
+        STRINGS.en["download.chromeShellWavesManifest"];
+      shellWavesManifestEl.textContent = msg;
+      shellWavesManifestEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

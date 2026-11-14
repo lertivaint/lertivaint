@@ -28,8 +28,18 @@ if (!manifest.product?.linuxVitrinSha256) {
   console.error("verify-end-user-product-100: product.linuxVitrinSha256");
   process.exit(1);
 }
-if (manifest.product.macDmgStatus !== "pending-signed-ci") {
-  console.error("verify-end-user-product-100: macDmgStatus must be pending-signed-ci");
+const mac = manifest.releases.find((r) => r.filename?.endsWith(".dmg") || r.filename?.includes("macos"));
+const macStatus = manifest.product?.macDmgStatus;
+const macOk =
+  macStatus === "pending-signed-ci" ||
+  macStatus === "unsigned-vitrin" ||
+  macStatus === "unsigned-binary-vitrin";
+if (!macOk) {
+  console.error("verify-end-user-product-100: macDmgStatus invalid");
+  process.exit(1);
+}
+if (macStatus.startsWith("unsigned") && !mac?.sha256) {
+  console.error("verify-end-user-product-100: unsigned mac vitrin row missing");
   process.exit(1);
 }
 

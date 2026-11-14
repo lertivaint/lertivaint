@@ -6,9 +6,10 @@
   --text-muted: #475569;
   --accent: #6366f1;
   --accent-strong: #4f46e5;
+  --accent-glow: rgb(99 102 241 / 0.35);
   --border: #e2e8f0;
-  --shadow: 0 24px 48px -12px rgb(15 23 42 / 0.12);
-  --radius: 16px;
+  --shadow: 0 28px 56px -16px rgb(15 23 42 / 0.14);
+  --radius: 18px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
@@ -20,6 +21,7 @@
     --text-muted: #94a3b8;
     --accent: #818cf8;
     --accent-strong: #a5b4fc;
+    --accent-glow: rgb(129 140 248 / 0.28);
     --border: #1e293b;
     --shadow: 0 24px 48px -12px rgb(0 0 0 / 0.45);
   }
@@ -43,6 +45,18 @@ body {
   line-height: 1.6;
   color: var(--text);
   background: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 20% -10%, var(--accent-glow), transparent 55%),
+    radial-gradient(ellipse 60% 50% at 100% 0%, rgb(168 85 247 / 0.12), transparent 50%);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--bg) 92%, transparent) 80%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 a {
@@ -166,6 +180,12 @@ button:focus-visible {
   margin-bottom: 0.75rem;
 }
 
+.badge-premium {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--bg-elevated)), color-mix(in srgb, #a855f7 18%, var(--bg-elevated)));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: 0 8px 24px -8px var(--accent-glow);
+}
+
 .cta-row {
   display: flex;
   flex-wrap: wrap;
@@ -187,12 +207,75 @@ button:focus-visible {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent-strong) 0%, var(--accent) 100%);
   color: #fff;
+  box-shadow: 0 12px 28px -10px var(--accent-glow);
 }
 
 .btn-primary:hover {
-  filter: brightness(1.05);
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.showcase {
+  padding: 0 0 2.5rem;
+}
+
+.browser-frame {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow);
+}
+
+.browser-frame-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #0f1117;
+  border-bottom: 1px solid #1e293b;
+}
+
+.browser-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #475569;
+}
+
+.browser-dot:nth-child(1) {
+  background: #f87171;
+}
+
+.browser-dot:nth-child(2) {
+  background: #fbbf24;
+}
+
+.browser-dot:nth-child(3) {
+  background: #34d399;
+}
+
+.browser-omnibox {
+  flex: 1;
+  height: 28px;
+  margin-left: 0.5rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #1e293b, #312e81 120%);
+  border: 1px solid rgb(148 163 184 / 0.2);
+}
+
+.browser-frame-body {
+  padding: 2rem 1.5rem;
+  min-height: 8rem;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  background: linear-gradient(180deg, var(--bg-elevated), color-mix(in srgb, var(--bg) 40%, var(--bg-elevated)));
+}
+
+.download-table tbody tr:hover {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 .btn-secondary {

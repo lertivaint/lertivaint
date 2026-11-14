@@ -31,6 +31,8 @@
     "linuxVitrinRelease": "0.0.1-dev",
     "linuxVitrinSha256": "1168fd5252e10fea8b7cbe9df4da08eb95b56e93e14427d1993bea01e4dcb033",
     "signedReleaseDoc": "docs/SIGNED_RELEASE.md",
-    "endUserLinuxReleasePr": 773
+    "endUserLinuxReleasePr": 773,
+    "vitrinPremiumWave": "premium-v0.0.2",
+    "vitrinProductVersion": "0.0.2"
   }
 }

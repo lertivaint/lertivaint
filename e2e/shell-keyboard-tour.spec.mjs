@@ -187,6 +187,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).not.toHaveAttribute("inert"); // P30 S146
   await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("inert"); // P30 S146
   await expect(page.locator("html")).not.toHaveAttribute("data-chrome-side-panel-open"); // P23 S125
+  await expect(page.locator("#history-panel-toggle")).toBeVisible(); // P31 S149 option A wave baseline
 
   await page.keyboard.press("Control+l");
   await expect(page.locator("#omnibox")).toBeFocused(); // P7 S64 omnibox tour

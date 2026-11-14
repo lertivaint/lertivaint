@@ -59,6 +59,9 @@ if (!html.includes('data-shell-action="openHistoryPanel"')) {
 if (!html.includes('id="bookmark-folder-dialog"')) {
   errors.push("bookmark-folder-dialog missing (Tauri-safe folder prompt)");
 }
+if (!html.includes('id="tab-group-dialog"')) {
+  errors.push("tab-group-dialog missing (Tauri-safe tab group prompt)");
+}
 if (!html.includes("address-bar-overflow")) {
   errors.push("overflow toggle should live inside address-bar");
 }

@@ -10,6 +10,10 @@ VERSION="$(
 echo "[publish-vitrin-macos] Cargo.toml sürüm: ${VERSION}"
 echo "[publish-vitrin-macos] Beklenen çıktı: dist/Lertivaint_Explorer_${VERSION}_unsigned_*.dmg"
 
+if [[ "${SKIP_EXPLORER_PREFLIGHT:-}" != "1" ]]; then
+  bash "${ROOT}/scripts/explorer-publish-preflight.sh"
+fi
+
 VITRIN_EXPECTED="$(node -e "
   const m = require('./deploy/lertivault-xyz/releases/manifest.json');
   process.stdout.write(m.product?.vitrinProductVersion ?? '');

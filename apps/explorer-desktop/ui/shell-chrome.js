@@ -870,9 +870,6 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#nav-form-chrome",
   "#address-bar",
   "#toolbar-trailing",
-  ".toolbar-primary-row",
-  "#chrome-overflow-menu",
-  "#chrome-overflow-toggle",
   "#nav-form-actions",
   "#chrome-panels",
 ];
@@ -1427,6 +1424,7 @@ export function initChromeSidePanels({
 }
 
 let chromeOverflowMenuBound = false;
+let chromeOverflowTogglePointer = false;
 
 function positionChromeOverflowMenu() {
   const menu = document.getElementById("chrome-overflow-menu");
@@ -1437,7 +1435,8 @@ function positionChromeOverflowMenu() {
   menu.style.top = `${Math.round(rect.bottom + 6)}px`;
   menu.style.right = `${Math.round(window.innerWidth - rect.right)}px`;
   menu.style.left = "auto";
-  menu.style.zIndex = "10000";
+  menu.style.zIndex = "20000";
+  menu.style.pointerEvents = "auto";
 }
 
 function closeChromeOverflowMenu() {
@@ -1468,16 +1467,36 @@ export function initChromeOverflowMenu() {
   if (menu.parentElement !== document.body) {
     document.body.appendChild(menu);
   }
+  toggle.setAttribute("type", "button");
 
-  toggle.addEventListener("click", (event) => {
+  const onOverflowToggle = (event) => {
     event.preventDefault();
     event.stopPropagation();
+    if (event.type === "click" && chromeOverflowTogglePointer) {
+      chromeOverflowTogglePointer = false;
+    }
     if (menu.classList.contains("hidden")) {
       openChromeOverflowMenu();
     } else {
       closeChromeOverflowMenu();
     }
+  };
+
+  toggle.addEventListener("pointerdown", (event) => {
+    chromeOverflowTogglePointer = true;
+    event.stopPropagation();
   });
+  toggle.addEventListener("mousedown", (event) => {
+    event.stopPropagation();
+  });
+  toggle.addEventListener("click", onOverflowToggle);
+  toggle.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    onOverflowToggle(event);
+  });
+
+  window.__lertivaToggleChromeOverflowMenu = () => onOverflowToggle(new Event("click"));
 
   menu.querySelectorAll("[data-overflow-target]").forEach((item) => {
     item.addEventListener("click", (event) => {
@@ -1502,16 +1521,16 @@ export function initChromeOverflowMenu() {
     });
   });
 
-  document.addEventListener(
-    "click",
-    (event) => {
-      if (menu.classList.contains("hidden")) return;
-      const target = event.target;
-      if (target instanceof Node && (menu.contains(target) || toggle.contains(target))) return;
-      closeChromeOverflowMenu();
-    },
-    true,
-  );
+  document.addEventListener("click", (event) => {
+    if (menu.classList.contains("hidden")) return;
+    if (chromeOverflowTogglePointer) {
+      chromeOverflowTogglePointer = false;
+      return;
+    }
+    const target = event.target;
+    if (target instanceof Node && (menu.contains(target) || toggle.contains(target))) return;
+    closeChromeOverflowMenu();
+  });
 
   window.addEventListener("resize", () => positionChromeOverflowMenu());
   window.addEventListener("scroll", () => positionChromeOverflowMenu(), true);

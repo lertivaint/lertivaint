@@ -32,7 +32,9 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
     if [[ "${BEHIND}" -gt 0 ]]; then
       echo "[publish-vitrin-macos] origin/main'den ${BEHIND} commit geride"
       if [[ "${ALLOW_BEHIND_MAIN:-}" != "1" ]]; then
-        echo "[publish-vitrin-macos] HATA: önce git pull origin main (veya ALLOW_BEHIND_MAIN=1)"
+        echo "[publish-vitrin-macos] HATA: önce main ile senkron"
+        echo "  ./scripts/mac-sync-main-for-vitrin.sh"
+        echo "  veya ALLOW_BEHIND_MAIN=1 (önerilmez)"
         exit 1
       fi
     fi

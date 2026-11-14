@@ -5,7 +5,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-REL="deploy/lertivault-xyz/releases"
+REL="deploy/lertivault-xyz"
+REL_RELEASES="${REL}/releases"
 
 if ! git rev-parse --is-inside-work-tree &>/dev/null; then
   echo "[mac-sync-main] git repo değil"
@@ -15,28 +16,18 @@ fi
 echo "[mac-sync-main] fetch origin/main…"
 git fetch origin main
 
-# Untracked updater-dev.json pull ile çakışır
-if [[ -f "${REL}/updater-dev.json" ]] && ! git ls-files -- "${REL}/updater-dev.json" | grep -q .; then
-  echo "[mac-sync-main] kaldırılıyor (untracked): ${REL}/updater-dev.json"
-  rm -f "${REL}/updater-dev.json"
-fi
-
-CHANGED=0
-for f in Cargo.lock "${REL}/manifest.json" "${REL}/SHA256SUMS" "${REL}/updater-dev.json"; do
-  if git status --porcelain -- "$f" 2>/dev/null | grep -q .; then
-    CHANGED=1
-    break
+# Untracked release json pull ile çakışır
+for untracked in "${REL_RELEASES}/updater-dev.json"; do
+  if [[ -f "${untracked}" ]] && ! git ls-files -- "${untracked}" | grep -q .; then
+    echo "[mac-sync-main] kaldırılıyor (untracked): ${untracked}"
+    rm -f "${untracked}"
   fi
 done
 
-if [[ "${CHANGED}" -eq 1 ]]; then
+if git status --porcelain -- Cargo.lock "${REL}" 2>/dev/null | grep -q .; then
   STASH_MSG="mac-vitrin-$(date -u +%Y%m%dT%H%M%SZ)"
   echo "[mac-sync-main] stash: vitrin publish artefaktları (${STASH_MSG})"
-  git stash push -u -m "${STASH_MSG}" -- \
-    Cargo.lock \
-    "${REL}/manifest.json" \
-    "${REL}/SHA256SUMS" \
-    "${REL}/updater-dev.json" || true
+  git stash push -u -m "${STASH_MSG}" -- Cargo.lock "${REL}" || true
 fi
 
 git checkout main

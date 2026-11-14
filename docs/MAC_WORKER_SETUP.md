@@ -11,7 +11,23 @@ Resmi referans: [My Machines](https://cursor.com/docs/cloud-agent/self-hosted/my
 
 ## 2. Mac’te Cursor CLI
 
-Terminal (macOS):
+### macOS sürümü (önemli)
+
+Güncel `agent` paketi gömülü Node ile **macOS 13.5+** hedefler. Terminal’de şunu çalıştırın:
+
+```bash
+sw_vers
+```
+
+`dyld: Symbol not found` + `built for Mac OS X 13.5` görürseniz sistem **Monterey 12 / Big Sur 11** vb. olabilir — CLI bu Mac’te **çalışmaz** (Cursor forum: Monterey Intel’de bilinen uyumsuzluk).
+
+| Durum | Ne yapılır |
+|--------|------------|
+| Ventura 13.5+ veya Sonoma/Sequoia | Aşağıdaki `curl … install` + `agent login` |
+| En fazla Monterey 12 (ör. MacBook Air 2017) | **Worker CLI yok** → [Plan B: worker olmadan](#plan-b-worker-olmadan-eski-macos-veya-agent-çöküyorsa) veya macOS yükseltilebilen başka Mac |
+| Yükseltme mümkün | Sistem Ayarları → yazılım güncellemesi → en az **13.5** |
+
+Kurulum (uyumlu macOS):
 
 ```bash
 curl https://cursor.com/install -fsS | bash
@@ -25,11 +41,34 @@ Tarayıcı yoksa:
 export CURSOR_API_KEY="…"   # Dashboard → API Keys
 ```
 
+Eski sürüme düşürme yalnızca `~/.local/share/cursor-agent/versions/` içinde **eski bir build kaldıysa** mümkün; yeni kurulumda genelde tek sürüm kalır.
+
 ## 3. Repo + build önkoşulları
 
+Repo **private** — anonim `https://github.com/...` ile `Repository not found` normaldir.
+
+**Önerilen (GitHub CLI):**
+
 ```bash
-git clone https://github.com/lertivaint/lertivaint.git
+brew install gh    # yoksa https://cli.github.com
+gh auth login      # hesap: lertivaint erişimi olan kullanıcı
+gh repo clone lertivaint/lertivaint
 cd lertivaint
+```
+
+**Alternatif SSH:**
+
+```bash
+ssh-keygen -t ed25519 -C "macbook" -f ~/.ssh/id_ed25519 -N ""
+# GitHub → Settings → SSH keys → public key yapıştır
+git clone git@github.com:lertivaint/lertivaint.git
+cd lertivaint
+```
+
+Sonra:
+
+```bash
+git checkout main && git pull
 ./scripts/mac-worker-once-setup.sh
 ```
 
@@ -104,11 +143,30 @@ node scripts/verify-live-vitrin-releases.mjs
 
 Siz yalnızca [lertivault.xyz/#download](https://lertivault.xyz/#download) üzerinden indirirsiniz.
 
+## Plan B: worker olmadan (eski macOS veya agent çöküyorsa)
+
+Worker = otomasyon. **Vitrin için asıl iş** Mac’te tek script:
+
+1. `gh repo clone` veya SSH ile repoyu alın (yukarı).
+2. Deploy anahtarı + `LERTIVAULT_*` (aşağı, §4).
+3. Sadece build + vitrin (agent worker gerekmez):
+
+```bash
+cd lertivaint
+./scripts/publish-vitrin-macos-unsigned.sh
+```
+
+Bu, Linux agent’ın yaptığı deploy’u da yapar (`LERTIVAULT_SSH` tanımlıysa).  
+İsterseniz bitince buraya *“dmg vitrine gitti”* yazın; cloud agent `verify-live-vitrin-releases` ile kontrol eder.
+
+Uzun vadede otomasyon için **macOS 13.5+** bir Mac’te `agent worker start --name lertiva-mac` gerekir (Intel 2017 Monterey’de genelde mümkün değil).
+
 ## Kontrol listesi
 
-- [ ] Dashboard’da personal/self-hosted machines izni
-- [ ] `agent login` (veya API key)
-- [ ] `lertivaint` klon + `mac-worker-once-setup.sh`
+- [ ] `sw_vers` → 13.5+ ise worker yolu; değilse Plan B veya başka Mac
+- [ ] Dashboard’da personal/self-hosted machines izni (worker için)
+- [ ] `gh auth login` + clone (private repo)
+- [ ] `agent login` (worker için, uyumlu macOS)
 - [ ] Deploy SSH private key + `LERTIVAULT_*` env
-- [ ] `agent worker start --name lertiva-mac` **çalışıyor**
-- [ ] Sohbette “worker hazır” → agent publish + canlı verify
+- [ ] Worker: `agent worker start --name lertiva-mac` **çalışıyor** *veya* Plan B publish
+- [ ] Sohbette “hazır” → agent verify (+ gerekiyorsa deploy)

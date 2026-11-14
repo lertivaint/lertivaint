@@ -310,10 +310,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("sync_side_panel_keyshortcuts"); // P35 S160
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("sync_side_panel_close_keyshortcuts"); // P37 S166
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S94
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S91
   await expect(page.locator("#history-panel-close")).toBeFocused(); // P11 S87 panel close focus
+  await expect(page.locator("#history-panel-close")).toHaveAttribute("aria-keyshortcuts", "Escape"); // P37 S167
   await page.locator("#history-search").focus();
   await page.keyboard.press("Tab");
   await expect

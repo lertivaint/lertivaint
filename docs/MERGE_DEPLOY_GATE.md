@@ -86,6 +86,8 @@ Chrome P35 (toggle aria-keyshortcuts): [SHELL_CHROME_P35_MERGE.md](SHELL_CHROME_
 
 Chrome P36 (a11y dalga kapanışı): [SHELL_CHROME_P36_MERGE.md](SHELL_CHROME_P36_MERGE.md) · `cursor/shell-chrome-p36-s164-7ba5`
 
+Chrome P37 (panel kapat Escape): [SHELL_CHROME_P37_MERGE.md](SHELL_CHROME_P37_MERGE.md) · `cursor/shell-chrome-p37-s167-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

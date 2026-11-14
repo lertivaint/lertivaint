@@ -697,6 +697,9 @@ export const CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS = {
   "shell-settings-toggle": "Control+,",
 };
 
+/** P37 — dismiss chord for panel close buttons (global Escape handler). */
+export const CHROME_SIDE_PANEL_CLOSE_KEYSHORTCUT = "Escape";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -740,6 +743,14 @@ export function syncChromeSidePanelToggleHasPopup() {
     document
       .getElementById(toggleId)
       ?.setAttribute("aria-haspopup", CHROME_SIDE_PANEL_TOGGLE_HASPOPUP);
+  }
+}
+
+export function syncChromeSidePanelCloseKeyShortcuts() {
+  for (const panelId of Object.keys(CHROME_SIDE_PANEL_TOGGLE)) {
+    document
+      .getElementById(`${panelId}-close`)
+      ?.setAttribute("aria-keyshortcuts", CHROME_SIDE_PANEL_CLOSE_KEYSHORTCUT);
   }
 }
 
@@ -876,6 +887,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelToggleHasPopup();
   syncChromeSidePanelToggleKeyShortcuts();
+  syncChromeSidePanelCloseKeyShortcuts();
   syncChromeSidePanelAriaHidden(openPanelId);
   syncChromeSidePanelDialogRole(openPanelId);
   syncChromeSidePanelLabelledBy(openPanelId);
@@ -889,6 +901,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_announcer");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_haspopup");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_keyshortcuts");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_close_keyshortcuts");
 }
 
 export function initChromeSidePanelA11y() {

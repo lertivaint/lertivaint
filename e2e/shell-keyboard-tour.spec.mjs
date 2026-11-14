@@ -154,6 +154,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("init_side_panel_a11y"); // P15 S100 startup a11y
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("init_side_panel_wave_markers"); // P38 S169
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-inert-wave",
+    "option-a-p19-p30",
+  ); // P38 S170
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-a11y-wave",
     "side-panel-a11y-p32-p35",
@@ -407,6 +414,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#site-permissions-panel-close")).toBeFocused(); // P11 S89 site perms focus
+  await expect(page.locator("#site-permissions-panel-close")).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Escape",
+  ); // P38 S170
   await expect(page.locator("#site-permissions-rows select").first()).toBeVisible();
   await page.evaluate(() => {
     const panel = document.getElementById("site-permissions-panel");
@@ -534,6 +545,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("role", "region"); // P16 S104
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S92
   await expect(page.locator("#shell-settings-panel-close")).toBeFocused(); // P11 S89 settings focus
+  await expect(page.locator("#shell-settings-panel-close")).toHaveAttribute(
+    "aria-keyshortcuts",
+    "Escape",
+  ); // P38 S170
   await page.evaluate(() => {
     const panel = document.getElementById("shell-settings-panel");
     const selector =

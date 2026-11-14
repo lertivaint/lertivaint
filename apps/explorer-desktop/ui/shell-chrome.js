@@ -904,9 +904,16 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_close_keyshortcuts");
 }
 
+export function syncChromeSidePanelWaveMarkers() {
+  const root = document.documentElement;
+  root.dataset.chromeSidePanelInertWave = CHROME_SIDE_PANEL_INERT_WAVE_ID;
+  root.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
+}
+
 export function initChromeSidePanelA11y() {
-  document.documentElement.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
+  syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelA11y(null);
+  window.__keyboardTourInvokeLog?.push("init_side_panel_wave_markers");
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
 }
 

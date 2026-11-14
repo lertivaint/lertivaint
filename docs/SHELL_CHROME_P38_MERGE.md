@@ -1,0 +1,9 @@
+# Chrome P38 → main
+
+Plan: [SHELL_CHROME_P38.md](SHELL_CHROME_P38.md)
+
+**Merge:** `cursor/shell-chrome-p38-merge-7ba5` · tip `cursor/shell-chrome-p38-s170-7ba5`
+
+```bash
+node scripts/verify-shell-chrome-p38-merge.mjs
+```

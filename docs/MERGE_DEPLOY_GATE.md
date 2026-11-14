@@ -90,6 +90,8 @@ Chrome P37 (panel kapat Escape): [SHELL_CHROME_P37_MERGE.md](SHELL_CHROME_P37_ME
 
 Vitrin ürün dalga 2: [VITRIN_PRODUCT_WAVE2.md](VITRIN_PRODUCT_WAVE2.md) · `cursor/vitrin-product-wave2-7ba5`
 
+Chrome P38 (dalga işaretleri): [SHELL_CHROME_P38_MERGE.md](SHELL_CHROME_P38_MERGE.md) · `cursor/shell-chrome-p38-s170-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

@@ -561,6 +561,20 @@ body {
   line-height: 1;
 }
 
+html[data-chrome-a11y-theme="side-panel-focus-v1"] .chrome-side-panel-close:focus-visible,
+html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome-side-panel,
+  .skip-link {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 .shell-settings-panel {
   display: flex;
   flex-direction: column;

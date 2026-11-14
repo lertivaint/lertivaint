@@ -677,6 +677,9 @@ const CHROME_SIDE_PANEL_DESC = {
 /** Option A inert wave (P19–P31): manifest frozen on main after P31 merge. */
 export const CHROME_SIDE_PANEL_INERT_WAVE_ID = "option-a-p19-p30";
 
+/** P32 — root focus-ring theme while a side panel is modal. */
+export const CHROME_A11Y_THEME_SIDE_PANEL = "side-panel-focus-v1";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -774,6 +777,16 @@ export function syncChromeSidePanelInert(openPanelId) {
       panel.removeAttribute("inert");
     }
   }
+  document.querySelector(".skip-link")?.removeAttribute("inert");
+}
+
+export function syncChromeSidePanelA11yTheme(openPanelId) {
+  const root = document.documentElement;
+  if (openPanelId) {
+    root.dataset.chromeA11yTheme = CHROME_A11Y_THEME_SIDE_PANEL;
+  } else {
+    delete root.dataset.chromeA11yTheme;
+  }
 }
 
 export function syncChromeSidePanelDialogRole(openPanelId) {
@@ -806,8 +819,10 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelLabelledBy(openPanelId);
   syncChromeSidePanelDescribedBy(openPanelId);
   syncChromeSidePanelInert(openPanelId);
+  syncChromeSidePanelA11yTheme(openPanelId);
   syncChromeSidePanelOpenFlag(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
 }
 
 export function initChromeSidePanelA11y() {

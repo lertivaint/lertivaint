@@ -12,4 +12,4 @@ Plan: [SHELL_CHROME_P31.md](SHELL_CHROME_P31.md) · P30 **#740**
 node scripts/verify-shell-chrome-p31-merge.mjs
 ```
 
-Sonrası: [VITRIN_PRODUCT_WAVE1.md](VITRIN_PRODUCT_WAVE1.md) · Mac `.dmg` yükleme · veya Chrome P32+.
+Sonrası: Chrome P32 — [SHELL_CHROME_P32_MERGE.md](SHELL_CHROME_P32_MERGE.md) · [VITRIN_PRODUCT_WAVE1.md](VITRIN_PRODUCT_WAVE1.md).

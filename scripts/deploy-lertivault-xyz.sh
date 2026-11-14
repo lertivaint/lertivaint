@@ -8,10 +8,15 @@ SRC="${ROOT}/deploy/lertivault-xyz"
 DEST="${LERTIVAULT_DEST:-/var/www/lertivault-explorer}"
 SSH_TARGET="${LERTIVAULT_SSH:?set LERTIVAULT_SSH e.g. root@37.230.105.99}"
 PORT="${LERTIVAULT_PORT:-23422}"
+IDENTITY="${LERTIVAULT_SSH_IDENTITY:-}"
+SSH_OPTS=(-p "${PORT}")
+if [[ -n "${IDENTITY}" ]]; then
+  SSH_OPTS+=(-i "${IDENTITY}" -o IdentitiesOnly=yes)
+fi
 
 rsync -avz --delete \
   --exclude '.git' \
-  -e "ssh -p ${PORT}" \
+  -e "ssh ${SSH_OPTS[*]}" \
   "${SRC}/" "${SSH_TARGET}:${DEST}/"
 
 echo "deploy-lertivault-xyz: ok → ${SSH_TARGET}:${DEST}"

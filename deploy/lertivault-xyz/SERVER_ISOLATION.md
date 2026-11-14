@@ -17,3 +17,5 @@ LERTIVAULT_SSH=root@37.230.105.99 LERTIVAULT_PORT=23422 ./scripts/deploy-lertiva
 ```
 
 Parolayı repoya veya bu dosyaya **yazmayın**; SSH key veya ortam değişkeni kullanın.
+
+Agent / CI ritmi: [docs/AGENT_COMMIT_MERGE_DEPLOY.md](../../docs/AGENT_COMMIT_MERGE_DEPLOY.md) · anahtarlar: [DEPLOY_KEYS.md](DEPLOY_KEYS.md)

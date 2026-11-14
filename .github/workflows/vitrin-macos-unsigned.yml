@@ -2,6 +2,11 @@ name: vitrin-macos-unsigned
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/vitrin-macos-unsigned.yml"
+      - "apps/explorer-desktop/**"
+      - "crates/**"
   push:
     branches: [main]
     paths:

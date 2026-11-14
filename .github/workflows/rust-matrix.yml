@@ -1,9 +1,11 @@
 name: rust-matrix
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
+      - cursor/gha-hotfix-dispatch-7ba5
       - cursor/vitrin-macos-ci-publish-7ba5
       - cursor/program-e1-e13-integration-7ba5
       - cursor/product-development-wave-1-7ba5

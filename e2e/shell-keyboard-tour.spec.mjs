@@ -156,7 +156,7 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toContain("init_side_panel_a11y"); // P15 S100 startup a11y
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("init_side_panel_wave_markers"); // P38 S169
+    .toContain("sync_side_panel_wave_markers"); // P39 S172
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",
@@ -300,6 +300,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "side-panel-focus-v1",
   ); // P32 S151
   await expect(page.locator("#chrome-side-panel-announcer")).toContainText("Geçmiş"); // P33 S155
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-inert-wave",
+    "option-a-p19-p30",
+  ); // P39 S173
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-a11y-wave",
+    "side-panel-a11y-p32-p35",
+  ); // P39 S173
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "history-panel",

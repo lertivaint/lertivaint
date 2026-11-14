@@ -2597,6 +2597,41 @@ mod tests {
     }
 
     #[test]
+    fn s174_chrome_p39_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P39_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p39-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P39_MERGE.md")).expect("p39 merge");
+        assert!(merge.contains("cursor/shell-chrome-p39-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p39-s174-7ba5"));
+    }
+
+    #[test]
+    fn s173_chrome_p39_wave_markers_open_panel() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P39 S173"));
+        assert!(spec.contains("sync_side_panel_wave_markers"));
+    }
+
+    #[test]
+    fn s172_chrome_p39_wave_markers_a11y_sync() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC"));
+        assert!(chrome.contains("sync_side_panel_wave_markers"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P39 S172"));
+        assert!(root.join("docs/SHELL_CHROME_P39.md").is_file());
+    }
+
+    #[test]
     fn s171_chrome_p38_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P38_MERGE.md").is_file());
@@ -2626,10 +2661,10 @@ mod tests {
         let chrome =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelWaveMarkers"));
-        assert!(chrome.contains("init_side_panel_wave_markers"));
+        assert!(chrome.contains("sync_side_panel_wave_markers"));
         assert!(chrome.contains("chromeSidePanelInertWave"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
-        assert!(spec.contains("P38 S169"));
+        assert!(spec.contains("P39 S172") || spec.contains("P38 S169"));
         assert!(root.join("docs/SHELL_CHROME_P38.md").is_file());
     }
 

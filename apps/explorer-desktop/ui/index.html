@@ -134,8 +134,80 @@
           </div>
           <button type="submit" class="nav-go-compact visually-hidden" data-i18n="nav-go">Git</button>
         </div>
+        <div class="chrome-overflow-anchor">
+          <button
+            type="button"
+            id="chrome-overflow-toggle"
+            class="chrome-action chrome-overflow-toggle"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="chrome-overflow-menu"
+            data-i18n="chrome-overflow-menu-toggle"
+            data-i18n-attr="aria-label"
+            aria-label="Tarayıcı menüsü"
+          >
+            ⋮
+          </button>
+          <div
+            id="chrome-overflow-menu"
+            class="chrome-overflow-menu hidden"
+            role="menu"
+            data-i18n="chrome-overflow-menu-label"
+            data-i18n-attr="aria-label"
+            aria-label="Tarayıcı menüsü"
+          >
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="nav-home">
+              <span class="chrome-overflow-icon" aria-hidden="true">⌂</span>
+              <span class="chrome-overflow-label" data-i18n="nav-home">Ana sayfa</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="bookmark-folder-add">
+              <span class="chrome-overflow-icon" aria-hidden="true">📁+</span>
+              <span class="chrome-overflow-label" data-i18n="bookmark-folder-add">Yeni klasör</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="history-panel-toggle">
+              <span class="chrome-overflow-icon" aria-hidden="true">⌚</span>
+              <span class="chrome-overflow-label" data-i18n="history-panel-toggle">Geçmiş</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="site-permissions-toggle">
+              <span class="chrome-overflow-icon" aria-hidden="true">🔒</span>
+              <span class="chrome-overflow-label" data-i18n="site-permissions-toggle">Site izinleri</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="shell-settings-toggle">
+              <span class="chrome-overflow-icon" aria-hidden="true">⚙</span>
+              <span class="chrome-overflow-label" data-i18n="shell-settings-toggle">Ayarlar</span>
+            </button>
+            <div class="chrome-overflow-sep" role="separator"></div>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-item-premium"
+              data-overflow-vitrin="https://lertivault.xyz"
+            >
+              <span class="chrome-overflow-icon chrome-overflow-icon-premium" aria-hidden="true">◆</span>
+              <span class="chrome-overflow-label" data-i18n="product-channel-premium">Premium</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="tab-group-add">
+              <span class="chrome-overflow-icon" aria-hidden="true">⊞</span>
+              <span class="chrome-overflow-label" data-i18n="tab-group-add">Sekmeleri grupla</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="tab-pin-active">
+              <span class="chrome-overflow-icon" aria-hidden="true">📌</span>
+              <span class="chrome-overflow-label" data-i18n="tab-pin-active">Sekmeyi sabitle</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item" data-overflow-target="download-active">
+              <span class="chrome-overflow-icon" aria-hidden="true">⬇</span>
+              <span class="chrome-overflow-label" data-i18n="download-active">Sayfayı indir</span>
+            </button>
+          </div>
         </div>
-        <div id="toolbar-trailing" class="toolbar-trailing toolbar-secondary-row" role="toolbar" aria-label="Araç çubuğu eylemleri">
+        </div>
+        <div
+          id="toolbar-trailing"
+          class="toolbar-trailing toolbar-secondary-row toolbar-actions-proxy"
+          role="toolbar"
+          aria-label="Araç çubuğu eylemleri"
+          aria-hidden="true"
+        >
           <div class="toolbar-nav-secondary" role="group" aria-label="More navigation">
             <button
               type="button"

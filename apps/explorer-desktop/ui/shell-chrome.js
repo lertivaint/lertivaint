@@ -871,6 +871,8 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#address-bar",
   "#toolbar-trailing",
   ".toolbar-primary-row",
+  "#chrome-overflow-menu",
+  "#chrome-overflow-toggle",
   "#nav-form-actions",
   "#chrome-panels",
 ];
@@ -1421,6 +1423,66 @@ export function initChromeSidePanels({
   );
 
   initChromeSidePanelA11y();
+  initChromeOverflowMenu();
+}
+
+function closeChromeOverflowMenu() {
+  const menu = document.getElementById("chrome-overflow-menu");
+  const toggle = document.getElementById("chrome-overflow-toggle");
+  menu?.classList.add("hidden");
+  toggle?.setAttribute("aria-expanded", "false");
+}
+
+export function initChromeOverflowMenu() {
+  const toggle = document.getElementById("chrome-overflow-toggle");
+  const menu = document.getElementById("chrome-overflow-menu");
+  if (!toggle || !menu) return;
+
+  toggle.addEventListener("click", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const willOpen = menu.classList.contains("hidden");
+    if (willOpen) {
+      menu.classList.remove("hidden");
+      toggle.setAttribute("aria-expanded", "true");
+    } else {
+      closeChromeOverflowMenu();
+    }
+  });
+
+  menu.querySelectorAll("[data-overflow-target]").forEach((item) => {
+    item.addEventListener("click", (event) => {
+      event.preventDefault();
+      const targetId = item.getAttribute("data-overflow-target");
+      if (!targetId) return;
+      document.getElementById(targetId)?.click();
+      closeChromeOverflowMenu();
+    });
+  });
+
+  menu.querySelectorAll("[data-overflow-vitrin]").forEach((item) => {
+    item.addEventListener("click", (event) => {
+      event.preventDefault();
+      const url = item.getAttribute("data-overflow-vitrin");
+      if (url) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+      closeChromeOverflowMenu();
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (menu.classList.contains("hidden")) return;
+    const target = event.target;
+    if (target instanceof Node && (menu.contains(target) || toggle.contains(target))) return;
+    closeChromeOverflowMenu();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || menu.classList.contains("hidden")) return;
+    closeChromeOverflowMenu();
+    toggle.focus();
+  });
 }
 
 export function openHistoryPanel() {

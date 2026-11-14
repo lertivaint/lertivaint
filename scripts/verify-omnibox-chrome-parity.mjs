@@ -38,8 +38,14 @@ if (!css.includes("flex-direction: column")) {
 if (!html.includes("toolbar-primary-row")) {
   errors.push("toolbar-primary-row missing");
 }
-if (!html.includes("toolbar-secondary-row")) {
-  errors.push("toolbar-secondary-row missing");
+if (!html.includes("chrome-overflow-menu")) {
+  errors.push("chrome-overflow-menu missing");
+}
+if (!html.includes("chrome-overflow-toggle")) {
+  errors.push("chrome-overflow-toggle missing");
+}
+if (!html.includes('data-overflow-target="history-panel-toggle"')) {
+  errors.push("overflow menu missing history action");
 }
 if (!css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");

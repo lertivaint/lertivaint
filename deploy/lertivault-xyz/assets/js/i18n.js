@@ -5,7 +5,9 @@ const STRINGS = {
       "Enterprise-grade modular browser built on Rust. Secure shell, embed engine, and Lertiva integrations.",
     "skip": "Skip to content",
     "brand": "Lertivaint Explorer",
-    "badge": "Early access",
+    "badge": "Premium · v0.0.2",
+    "showcase.caption":
+      "Premium shell — tabs, omnibox, side panels, and a policy-ready Rust core. Built for daily driver parity.",
     "hero.title": "Browse with a modular, integration-first platform",
     "hero.lead":
       "Lertivaint Explorer combines a hardened Rust core with a modern shell and embed engine roadmap — built for teams that need policy, performance, and Lertiva workflows.",
@@ -68,7 +70,9 @@ const STRINGS = {
       "Rust çekirdekli kurumsal modüler tarayıcı. Güvenli kabuk, gömülü motor ve Lertiva entegrasyonları.",
     "skip": "İçeriğe geç",
     "brand": "Lertivaint Explorer",
-    "badge": "Erken erişim",
+    "badge": "Premium · v0.0.2",
+    "showcase.caption":
+      "Premium kabuk — sekmeler, omnibox, yan paneller ve politika hazır Rust çekirdeği. Günlük kullanım için.",
     "hero.title": "Modüler, entegrasyon odaklı tarayıcı platformu",
     "hero.lead":
       "Lertivaint Explorer; sertleştirilmiş Rust çekirdeği, modern kabuk ve gömülü motor yol haritasını bir araya getirir — politika, performans ve Lertiva iş akışları için.",

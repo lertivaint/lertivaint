@@ -2597,6 +2597,19 @@ mod tests {
     }
 
     #[test]
+    fn s133_chrome_p26_inert_download_shelf() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#download-shelf"));
+        assert!(chrome.contains("#download-shelf-toolbar"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P26 S133"));
+        assert!(root.join("docs/SHELL_CHROME_P26.md").is_file());
+    }
+
+    #[test]
     fn s132_chrome_p25_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P25_MERGE.md").is_file());

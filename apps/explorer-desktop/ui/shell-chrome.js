@@ -681,6 +681,8 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#render-status",
   "#find-bar",
   "#bookmark-bar",
+  "#download-shelf-toolbar",
+  "#download-shelf",
 ];
 
 export function focusChromeSidePanelToggle(panelId) {

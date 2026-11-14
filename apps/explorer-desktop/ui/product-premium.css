@@ -9,6 +9,8 @@ html[data-product-shell="premium-v2"] .chrome {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   overflow: visible;
+  position: relative;
+  z-index: 50;
 }
 
 html[data-product-shell="premium-v2"] .tab-strip {

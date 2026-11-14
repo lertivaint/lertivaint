@@ -93,6 +93,7 @@ export function initShellChrome({
   backBtn?.addEventListener("click", () => onBack?.());
   forwardBtn?.addEventListener("click", () => onForward?.());
   document.getElementById("nav-home")?.addEventListener("click", () => onHome?.());
+  window.__lertivaRegisterShellAction?.("home", () => onHome?.());
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
@@ -558,6 +559,19 @@ function buildBookmarkChip(bm, index) {
   return wrap;
 }
 
+export function syncBookmarkStarButton(shell) {
+  const star = document.getElementById("bookmark-add");
+  if (!star || !shell) return;
+  const loc = shell.active_location ?? "";
+  const items = shell.bookmark_bar ?? [];
+  const bookmarked = items.some(
+    (bm) => bm.kind !== "folder" && bm.url && loc && bm.url === loc,
+  );
+  star.classList.toggle("bookmark-star-active", bookmarked);
+  star.textContent = bookmarked ? "★" : "☆";
+  star.setAttribute("aria-pressed", bookmarked ? "true" : "false");
+}
+
 export function renderBookmarkBar(shell) {
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
@@ -628,6 +642,7 @@ export function renderShellChrome(shell) {
   updateHistoryButtons(shell);
   updateHomeButton(shell);
   renderBookmarkBar(shell);
+  syncBookmarkStarButton(shell);
   renderFindBar(shell?.find);
   renderZoomIndicator(shell);
   renderDownloadShelf(shell?.downloads);
@@ -1391,18 +1406,30 @@ export function initChromeSidePanels({
     });
   }
 
-  document.getElementById("history-panel-toggle")?.addEventListener("click", async () => {
+  const openHistory = async () => {
     toggleSidePanel("history-panel", true);
     await onHistoryRefresh?.();
-  });
-  document.getElementById("site-permissions-toggle")?.addEventListener("click", async () => {
+  };
+  const openSitePermissions = async () => {
     toggleSidePanel("site-permissions-panel", true);
     await onPermissionsRefresh?.();
-  });
-  document.getElementById("shell-settings-toggle")?.addEventListener("click", async () => {
+  };
+  const openShellSettings = async () => {
     toggleSidePanel("shell-settings-panel", true);
     await onSettingsRefresh?.();
-  });
+  };
+
+  document.getElementById("history-panel-toggle")?.addEventListener("click", () => openHistory());
+  document.getElementById("site-permissions-toggle")?.addEventListener("click", () =>
+    openSitePermissions(),
+  );
+  document.getElementById("shell-settings-toggle")?.addEventListener("click", () =>
+    openShellSettings(),
+  );
+
+  window.__lertivaRegisterShellAction?.("openHistoryPanel", openHistory);
+  window.__lertivaRegisterShellAction?.("openSitePermissionsPanel", openSitePermissions);
+  window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   document.getElementById("shell-settings-save")?.addEventListener("click", () =>
     window.__lertivaShellSaveSettings?.(),
   );
@@ -1502,13 +1529,12 @@ export function initChromeOverflowMenu() {
 
   window.__lertivaToggleChromeOverflowMenu = () => onOverflowToggle(new Event("click"));
 
-  menu.querySelectorAll("[data-overflow-target]").forEach((item) => {
+  menu.querySelectorAll("[data-shell-action]").forEach((item) => {
     item.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const targetId = item.getAttribute("data-overflow-target");
-      if (!targetId) return;
-      document.getElementById(targetId)?.click();
+      const action = item.getAttribute("data-shell-action");
+      if (action) window.__lertivaRunShellAction?.(action);
       closeChromeOverflowMenu();
     });
   });

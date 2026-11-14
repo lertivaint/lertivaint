@@ -44,14 +44,23 @@ if (!html.includes("chrome-overflow-menu")) {
 if (!html.includes("chrome-overflow-toggle")) {
   errors.push("chrome-overflow-toggle missing");
 }
+if (!html.includes("shell-actions-registry.js")) {
+  errors.push("shell-actions-registry.js script missing");
+}
+if (!html.includes("chrome-toolbar-boot.js")) {
+  errors.push("chrome-toolbar-boot.js script missing");
+}
 if (!html.includes("chrome-overflow-boot.js")) {
   errors.push("chrome-overflow-boot.js script missing");
 }
+if (!html.includes('data-shell-action="openHistoryPanel"')) {
+  errors.push("overflow menu missing openHistoryPanel shell action");
+}
+if (!html.includes('id="bookmark-folder-dialog"')) {
+  errors.push("bookmark-folder-dialog missing (Tauri-safe folder prompt)");
+}
 if (!html.includes("address-bar-overflow")) {
   errors.push("overflow toggle should live inside address-bar");
-}
-if (!html.includes('data-overflow-target="history-panel-toggle"')) {
-  errors.push("overflow menu missing history action");
 }
 if (!css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");

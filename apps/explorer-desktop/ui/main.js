@@ -28,6 +28,89 @@ await initI18n();
 
 const { invoke } = window.__TAURI__.core;
 
+function showChromeToast(message) {
+  if (!message) return;
+  let el = document.getElementById("chrome-toast");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "chrome-toast";
+    el.className = "chrome-toast hidden";
+    el.setAttribute("role", "status");
+    el.setAttribute("aria-live", "polite");
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
+  el.classList.remove("hidden");
+  window.clearTimeout(el._hideTimer);
+  el._hideTimer = window.setTimeout(() => el.classList.add("hidden"), 3200);
+}
+
+async function shellActionAddBookmark() {
+  try {
+    await invoke("shell_add_bookmark");
+    const shell = await invoke("shell_snapshot");
+    renderShellChrome(shell);
+    clearNavError();
+    showChromeToast(t("bookmark-added-toast"));
+  } catch (err) {
+    const msg = String(err);
+    if (/already exists|duplicate|BookmarkDuplicate/i.test(msg)) {
+      try {
+        const shell = await invoke("shell_snapshot");
+        renderShellChrome(shell);
+      } catch {
+        /* ignore */
+      }
+      showChromeToast(t("bookmark-already-saved"));
+    } else {
+      showNavError(msg);
+    }
+  }
+}
+
+async function shellActionCreateBookmarkFolder(title) {
+  try {
+    const shell = await invoke("shell_create_bookmark_folder", {
+      title,
+      parentId: null,
+    });
+    renderShellChrome(shell);
+    clearNavError();
+    showChromeToast(t("bookmark-folder-created"));
+  } catch (err) {
+    showNavError(String(err));
+  }
+}
+
+function initBookmarkFolderDialog() {
+  const dialog = document.getElementById("bookmark-folder-dialog");
+  const form = document.getElementById("bookmark-folder-form");
+  const input = document.getElementById("bookmark-folder-input");
+  if (!dialog || !form || !input) return;
+
+  window.__lertivaRegisterShellAction?.("createBookmarkFolder", () => {
+    input.value = t("bookmark-folder-default");
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+      input.focus();
+      input.select();
+      return;
+    }
+    const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
+    if (label?.trim()) shellActionCreateBookmarkFolder(label.trim());
+  });
+
+  form.addEventListener("submit", async (event) => {
+    const value = event.submitter?.value ?? "";
+    if (value === "cancel") return;
+    event.preventDefault();
+    const label = input.value.trim();
+    dialog.close();
+    if (!label) return;
+    await shellActionCreateBookmarkFolder(label);
+  });
+}
+
 const PRODUCT_NEWTAB_HOME = "https://newtab.lertivaint/";
 
 function usesLocalStartPage(location) {
@@ -2592,9 +2675,12 @@ form.addEventListener("submit", (e) => {
   navigate(omnibox.value);
 });
 
-newTab.addEventListener("click", async () => {
+async function shellActionNewTab() {
   await runNavigate(() => invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }));
-});
+}
+
+window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);
+newTab.addEventListener("click", () => shellActionNewTab());
 
 function semverTuple(v) {
   const clean = String(v ?? "")
@@ -2736,6 +2822,8 @@ initChromeSidePanels({
   onSettingsRefresh: () => refreshSettingsPanel(),
 });
 initChromeOverflowMenu();
+initBookmarkFolderDialog();
+window.__lertivaRegisterShellAction?.("addBookmark", shellActionAddBookmark);
 
 window.__lertivaShellSwitchProfile = async () => {
   const profileId = document.getElementById("settings-profile")?.value;
@@ -3002,7 +3090,7 @@ window.__lertivaShellCopyDownloadPath = async (id) => {
   }
 };
 
-document.getElementById("tab-pin-active")?.addEventListener("click", async () => {
+async function shellActionPinTab() {
   try {
     const shell = await invoke("shell_toggle_pin_tab", { tabId: null });
     renderShellChrome(shell);
@@ -3010,9 +3098,9 @@ document.getElementById("tab-pin-active")?.addEventListener("click", async () =>
   } catch (err) {
     showNavError(String(err));
   }
-});
+}
 
-document.getElementById("download-active")?.addEventListener("click", async () => {
+async function shellActionDownloadActive() {
   try {
     const snap = await invoke("shell_snapshot");
     const settings = snap?.settings ?? {};
@@ -3035,9 +3123,9 @@ document.getElementById("download-active")?.addEventListener("click", async () =
   } catch (err) {
     showNavError(String(err));
   }
-});
+}
 
-document.getElementById("tab-group-add")?.addEventListener("click", async () => {
+async function shellActionTabGroupAdd() {
   const label = window.prompt(t("tab-group-prompt"), "Group");
   if (label == null) return;
   try {
@@ -3047,7 +3135,21 @@ document.getElementById("tab-group-add")?.addEventListener("click", async () => 
   } catch (err) {
     showNavError(String(err));
   }
-});
+}
+
+document.getElementById("tab-pin-active")?.addEventListener("click", () => shellActionPinTab());
+document.getElementById("download-active")?.addEventListener("click", () =>
+  shellActionDownloadActive(),
+);
+document.getElementById("tab-group-add")?.addEventListener("click", () => shellActionTabGroupAdd());
+
+window.__lertivaRegisterShellAction?.("tabPinActive", shellActionPinTab);
+window.__lertivaRegisterShellAction?.("downloadActive", shellActionDownloadActive);
+window.__lertivaRegisterShellAction?.("tabGroupAdd", shellActionTabGroupAdd);
+
+document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
+  window.__lertivaRunShellAction?.("createBookmarkFolder"),
+);
 
 document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
@@ -3116,32 +3218,6 @@ document.addEventListener("keydown", (ev) => {
         clearNavError();
       })
       .catch((err) => showNavError(String(err)));
-  }
-});
-
-document.getElementById("bookmark-add")?.addEventListener("click", async () => {
-  try {
-    await invoke("shell_add_bookmark");
-    const shell = await invoke("shell_snapshot");
-    renderShellChrome(shell);
-    clearNavError();
-  } catch (err) {
-    showNavError(String(err));
-  }
-});
-
-document.getElementById("bookmark-folder-add")?.addEventListener("click", async () => {
-  const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
-  if (label == null) return;
-  try {
-    const shell = await invoke("shell_create_bookmark_folder", {
-      title: label,
-      parentId: null,
-    });
-    renderShellChrome(shell);
-    clearNavError();
-  } catch (err) {
-    showNavError(String(err));
   }
 });
 

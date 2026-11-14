@@ -57,12 +57,12 @@
       true,
     );
 
-    menu.querySelectorAll("[data-overflow-target]").forEach((item) => {
+    menu.querySelectorAll("[data-shell-action]").forEach((item) => {
       item.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        const targetId = item.getAttribute("data-overflow-target");
-        if (targetId) document.getElementById(targetId)?.click();
+        const action = item.getAttribute("data-shell-action");
+        if (action) window.__lertivaRunShellAction?.(action);
         close();
       });
     });

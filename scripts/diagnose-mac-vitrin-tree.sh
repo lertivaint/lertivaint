@@ -45,5 +45,14 @@ if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; 
   exit 1
 fi
 
+SHELL_ACTIONS="apps/explorer-desktop/ui/shell-actions-registry.js"
+if [[ ! -f "${SHELL_ACTIONS}" ]]; then
+  echo ""
+  echo "UYARI: ${SHELL_ACTIONS} yok — bu ağaçta yıldız / + / overflow eylem düzeltmesi yok (v0.0.14, PR #799)."
+  echo "       Şu an derleyeceğiniz DMG yalnızca ⋮ menü açılır (v0.0.13) seviyesinde kalır."
+  echo "       GitHub'da #799'u main'e merge edin, sonra: ./scripts/mac-sync-main-for-vitrin.sh"
+  exit 2
+fi
+
 echo ""
-echo "OK: kabuk sürümü vitrin ile uyumlu; publish çalıştırılabilir."
+echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."

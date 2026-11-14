@@ -44,6 +44,12 @@ if (!html.includes("chrome-overflow-menu")) {
 if (!html.includes("chrome-overflow-toggle")) {
   errors.push("chrome-overflow-toggle missing");
 }
+if (!html.includes("chrome-overflow-boot.js")) {
+  errors.push("chrome-overflow-boot.js script missing");
+}
+if (!html.includes("address-bar-overflow")) {
+  errors.push("overflow toggle should live inside address-bar");
+}
 if (!html.includes('data-overflow-target="history-panel-toggle"')) {
   errors.push("overflow menu missing history action");
 }

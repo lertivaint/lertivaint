@@ -2,6 +2,8 @@
 chrome-navigation-label = Browser toolbar
 skip-to-content = Skip to content
 omnibox-label = Address or search
+omnibox-placeholder = Search Google or type a URL
+toolbar-nav-cluster = Navigation buttons
 omnibox-secure = Secure connection (HTTPS)
 omnibox-search = Search or address
 omnibox-newtab = New tab page

@@ -591,7 +591,7 @@ export function updateOmniboxPageInfo(location) {
     raw.toLowerCase().includes("lertivault.xyz");
   if (isNewTab) {
     chip.className = "omnibox-page-info omnibox-page-info-newtab";
-    chip.textContent = "◆";
+    chip.textContent = "⌕";
     chip.setAttribute("title", t("omnibox-newtab"));
     chip.setAttribute("aria-label", t("omnibox-newtab"));
     chip.removeAttribute("aria-hidden");
@@ -868,6 +868,7 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#omnibox",
   "#omnibox-suggestions",
   "#nav-form-chrome",
+  "#address-bar",
   "#nav-form-actions",
   "#chrome-panels",
 ];

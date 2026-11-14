@@ -2,6 +2,8 @@
 chrome-navigation-label = Tarayıcı araç çubuğu
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
+omnibox-placeholder = Google'da arayın veya URL girin
+toolbar-nav-cluster = Gezinti düğmeleri
 omnibox-secure = Güvenli bağlantı (HTTPS)
 omnibox-search = Arama veya adres
 omnibox-newtab = Yeni sekme sayfası

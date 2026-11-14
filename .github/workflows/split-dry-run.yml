@@ -23,7 +23,7 @@ jobs:
           node scripts/split-filter-repo-plan.mjs
           node scripts/split-push-remote-plan.mjs
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: split-dry-run-plans
           path: |

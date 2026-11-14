@@ -169,7 +169,7 @@ jobs:
             package.json AGENTS.md docs packages scripts LICENSE README.md
 
       - name: Upload artifact (${{ matrix.environment }})
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lertivaint-dist-${{ matrix.environment }}-${{ github.sha }}
           path: dist-artifact/${{ matrix.environment }}/

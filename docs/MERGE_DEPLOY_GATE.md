@@ -126,6 +126,8 @@ Chrome P46 (snapshot parity): [SHELL_CHROME_P46_MERGE.md](SHELL_CHROME_P46_MERGE
 
 Vitrin ürün dalga 11: [VITRIN_PRODUCT_WAVE11.md](VITRIN_PRODUCT_WAVE11.md) · `cursor/vitrin-product-wave11-7ba5`
 
+Chrome P47 (parity dalga işareti): [SHELL_CHROME_P47_MERGE.md](SHELL_CHROME_P47_MERGE.md) · `cursor/shell-chrome-p47-s197-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

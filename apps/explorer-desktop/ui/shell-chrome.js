@@ -712,6 +712,9 @@ export const CHROME_SHELL_WAVES_MANIFEST_ID = "shell-waves-manifest-v1";
 /** P44 — frozen snapshot id for tour html/manifest parity. */
 export const CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID = "shell-waves-snapshot-v1";
 
+/** P46 — frozen parity stamp for snapshot manifest/html alignment. */
+export const CHROME_SHELL_WAVES_PARITY_WAVE_ID = "shell-waves-parity-v1";
+
 /** P40 — frozen manifest for keyboard tour / diagnostics. */
 export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
   manifestId: CHROME_SHELL_WAVES_MANIFEST_ID,
@@ -720,14 +723,12 @@ export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
   markersSync: CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC,
   tourWaveId: CHROME_SHELL_WAVES_TOUR_WAVE_ID,
   snapshotWaveId: CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID,
+  parityWaveId: CHROME_SHELL_WAVES_PARITY_WAVE_ID,
 });
 
 export function publishChromeShellWavesForTour() {
   window.__chromeShellWaves = { ...CHROME_SHELL_WAVES_MANIFEST };
 }
-
-/** P46 — frozen parity stamp for snapshot manifest/html alignment. */
-export const CHROME_SHELL_WAVES_PARITY_WAVE_ID = "shell-waves-parity-v1";
 
 export function chromeShellWavesManifestHtmlParity(manifest, html) {
   return (
@@ -736,7 +737,8 @@ export function chromeShellWavesManifestHtmlParity(manifest, html) {
     manifest.markersSync === html.markersSync &&
     manifest.tourWaveId === html.tourWave &&
     manifest.manifestId === html.manifestId &&
-    manifest.snapshotWaveId === html.snapshotWave
+    manifest.snapshotWaveId === html.snapshotWave &&
+    manifest.parityWaveId === html.parityWave
   );
 }
 
@@ -750,6 +752,7 @@ export function chromeShellWavesSnapshotForTour() {
     tourWave: root.dataset.chromeShellWavesTourWave,
     manifestId: root.dataset.chromeShellWavesManifest,
     snapshotWave: root.dataset.chromeShellWavesSnapshotWave,
+    parityWave: root.dataset.chromeShellWavesParityWave,
   });
   const parityOk = chromeShellWavesManifestHtmlParity(manifest, html);
   return Object.freeze({
@@ -983,6 +986,7 @@ export function syncChromeSidePanelWaveMarkers() {
   root.dataset.chromeShellWavesTourWave = CHROME_SHELL_WAVES_TOUR_WAVE_ID;
   root.dataset.chromeShellWavesManifest = CHROME_SHELL_WAVES_MANIFEST_ID;
   root.dataset.chromeShellWavesSnapshotWave = CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID;
+  root.dataset.chromeShellWavesParityWave = CHROME_SHELL_WAVES_PARITY_WAVE_ID;
   publishChromeShellWavesForTour();
   publishChromeShellWavesSnapshotForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");

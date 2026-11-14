@@ -29,13 +29,20 @@ LERTIVAULT_PORT=23422 \
 
 `main`’e vitrin push sonrası: GitHub Actions [deploy-lertivault.yml](../.github/workflows/deploy-lertivault.yml) (secret: `LERTIVAULT_SSH_PRIVATE_KEY`).
 
-## Mac (kullanıcı)
+## Mac (kullanıcı) — **zorunlu değil**
+
+Kabuk fazları (P25, P26, …) için **varsayılan: hiçbir şey yapma.** Kaynak doğruluk = GitHub `main` + Agent merge + CI.
+
+Mac yalnızca şu isteklerde gerekir:
+
+- Masaüstü uygulamayı **yerelde çalıştırmak / denemek**
+- **`.dmg` build** ve sunucuya `releases/` yükleme (indirme linki)
+- İsteğe bağlı: `git pull` + verify (Agent zaten merge öncesi çalıştırır)
 
 ```bash
+# Sadece sen yerelde test/build istediğinde:
 cd ~/dev/lertivaint && git pull origin main
 ```
-
-İndirilebilir uygulama: build → `releases/` + `manifest.json` → deploy (henüz otomatik CI yok).
 
 ## Tek seferlik: Cloud Agent deploy anahtarı
 

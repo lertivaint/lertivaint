@@ -154,10 +154,57 @@ body {
 }
 
 .omnibox-row {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.omnibox-suggestions {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  margin: 4px 0 0;
+  padding: 4px 0;
+  list-style: none;
+  max-height: 16rem;
+  overflow-y: auto;
+  border: 1px solid #3a4050;
+  border-radius: 6px;
+  background: #1a1f2b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.omnibox-suggestions.hidden {
+  display: none;
+}
+
+.omnibox-suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.omnibox-suggestion:hover,
+.omnibox-suggestion:focus {
+  background: #2a3140;
+}
+
+.omnibox-suggestion-title {
+  font-size: 0.9rem;
+}
+
+.omnibox-suggestion-url {
+  font-size: 0.75rem;
+  color: #9aa3b5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .bookmark-bar {
@@ -169,6 +216,240 @@ body {
   border-bottom: 1px solid #2a2f3f;
 }
 
+.download-shelf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 2px;
+  font-size: 0.8rem;
+  color: #9aa3b5;
+  border-bottom: 1px solid #2a2f3f;
+}
+
+.download-shelf-toolbar.hidden {
+  display: none;
+}
+
+.download-shelf-title {
+  font-weight: 600;
+}
+
+.download-shelf-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.download-clear-completed,
+.download-clear-failed,
+.download-clear-pending,
+.download-clear-all {
+  font-size: 0.75rem;
+}
+
+.download-clear-all {
+  font-weight: 600;
+}
+
+.download-shelf-actions .hidden {
+  display: none;
+}
+
+.download-shelf {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 8px 8px;
+  border-bottom: 1px solid #2a2f3f;
+  font-size: 0.85rem;
+}
+
+.download-shelf:empty {
+  display: none;
+}
+
+.download-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: #1a1f2b;
+}
+
+.download-filename {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.download-filename-openable,
+.download-filename-retryable {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.download-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.download-show-in-folder,
+.download-retry {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 0.9rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.download-show-in-folder:hover,
+.download-retry:hover {
+  color: #d4dae6;
+}
+
+.download-copy-path {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.download-copy-path:hover {
+  color: #d4dae6;
+}
+
+.download-dismiss {
+  border: none;
+  background: transparent;
+  color: #9aa3b5;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.download-trigger {
+  position: relative;
+}
+
+.download-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 1rem;
+  padding: 0 3px;
+  font-size: 0.65rem;
+  line-height: 1rem;
+  text-align: center;
+  border-radius: 8px;
+  background: #5b8def;
+  color: #fff;
+}
+
+.download-badge.hidden {
+  display: none;
+}
+
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #2a2f3f;
+  background: #1a1f2b;
+}
+
+.find-bar.hidden {
+  display: none;
+}
+
+.find-input {
+  flex: 1;
+  min-width: 8rem;
+  max-width: 20rem;
+  padding: 4px 8px;
+  border: 1px solid #3a4050;
+  border-radius: 4px;
+  background: #12151c;
+  color: inherit;
+}
+
+.find-status {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 5rem;
+}
+
+.find-bar-label {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+}
+
+.zoom-indicator {
+  font-size: 0.85rem;
+  color: #9aa3b5;
+  min-width: 3rem;
+  text-align: center;
+  user-select: none;
+}
+
+.tab.pinned {
+  min-width: 2.25rem;
+  max-width: 2.75rem;
+  padding-inline: 6px;
+  justify-content: center;
+}
+
+.tab.pinned .tab-label {
+  font-weight: 600;
+}
+
+.tab.pinned .tab-close {
+  display: none;
+}
+
+.tab.grouped {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+.tab.group-blue {
+  border-left-color: #5b8def;
+}
+
+.tab.group-pink {
+  border-left-color: #e879a8;
+}
+
+.tab.group-green {
+  border-left-color: #4ade80;
+}
+
+.tab.group-orange {
+  border-left-color: #fb923c;
+}
+
+.tab.group-purple {
+  border-left-color: #a78bfa;
+}
+
+.bookmark-chip-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 16rem;
+  position: relative;
+}
+
 .bookmark-chip {
   font-size: 0.8rem;
   padding: 4px 10px;
@@ -177,7 +458,8 @@ body {
   background: #252a38;
   color: var(--text);
   cursor: pointer;
-  max-width: 14rem;
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -185,6 +467,310 @@ body {
 
 .bookmark-chip:hover {
   border-color: var(--accent);
+}
+
+.bookmark-chip-close {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 2px 5px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.bookmark-folder-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  min-width: 10rem;
+  margin-top: 2px;
+  padding: 4px;
+  background: var(--surface-elevated, #2a2a2e);
+  border: 1px solid var(--border-subtle, #444);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.bookmark-folder-menu.hidden {
+  display: none;
+}
+
+.bookmark-folder-row {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.bookmark-folder-row:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.bookmark-folder-row:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.chrome-side-panel {
+  margin: 6px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle, #3b4258);
+  border-radius: 8px;
+  background: #1a1d28;
+}
+
+.chrome-side-panel.hidden {
+  display: none;
+}
+
+.chrome-side-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.85rem;
+}
+
+.chrome-side-panel-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.chrome-side-panel-close {
+  min-width: 2rem;
+  padding: 2px 8px;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.shell-settings-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 32rem);
+}
+
+.shell-settings-body {
+  overflow-y: auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  padding-right: 2px;
+}
+
+.shell-settings-panel > .shell-settings-actions-group {
+  flex-shrink: 0;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle, #3b4258);
+}
+
+.history-search {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: inherit;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.history-row {
+  display: flex;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.history-open {
+  flex: 1;
+  text-align: left;
+  padding: 6px 8px;
+  border: 1px solid #3b4258;
+  border-radius: 6px;
+  background: #252a38;
+  color: inherit;
+  cursor: pointer;
+}
+
+.history-title {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.history-url {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.history-remove {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 0 6px;
+}
+
+.site-permissions-origin {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.site-permissions-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-permission-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+}
+
+.shell-settings-actions-group {
+  border: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.shell-settings-actions-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.shell-settings-appearance-group {
+  border: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.shell-settings-appearance-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.shell-settings-profile-group {
+  border: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.shell-settings-profile-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.shell-settings-downloads-group {
+  border: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.shell-settings-downloads-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.shell-settings-shortcuts-group {
+  border: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+.shell-settings-shortcuts-group legend {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+  padding: 0;
+}
+
+.shell-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+
+.shell-settings-field.shell-settings-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.shell-settings-input {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: inherit;
+}
+
+.shell-settings-save {
+  margin-top: 4px;
+}
+
+.shell-settings-save-status {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  color: #9aa3bc;
+  min-height: 1rem;
+}
+
+.shell-settings-profile-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.site-permission-select {
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: inherit;
+}
+
+.bookmark-chip-close:hover {
+  color: var(--text);
+  background: #3b4258;
 }
 
 .extensions-policy-list {

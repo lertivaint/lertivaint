@@ -1,0 +1,299 @@
+//! S16+ (P1) — kabuk ayarları (ana sayfa, arama, yer imi çubuğu, indirme dizini).
+
+use crate::{normalize_navigation_url, ShellError};
+use lertiva_net::Url;
+use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum ShellStartupMode {
+    #[default]
+    RestoreLastSession,
+    OpenHomepage,
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SearchEngine {
+    /// Omnibox’ta nokta içeren girdiler `https://…` (mevcut davranış).
+    DefaultHost,
+    DuckDuckGo,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ShellSettings {
+    pub homepage_url: String,
+    pub search_engine: SearchEngine,
+    pub bookmark_bar_visible: bool,
+    /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
+    pub download_directory: String,
+    pub startup_mode: ShellStartupMode,
+    /// Yeni sekmeler için varsayılan yakınlaştırma (0.5–3.0).
+    pub default_zoom_factor: f32,
+    /// Site başına yakınlaştırmayı hatırla (S22).
+    #[serde(default = "default_remember_site_zoom")]
+    pub remember_site_zoom: bool,
+    /// Araç çubuğunda ana sayfa düğmesini göster (S23).
+    #[serde(default = "default_show_home_button")]
+    pub show_home_button: bool,
+    /// Her indirmede hedef yolu kullanıcıdan iste (S25; UI/Tauri `destination_path`).
+    #[serde(default)]
+    pub ask_where_to_save_each_time: bool,
+    /// Alt+Home ile ana sayfaya git (S26).
+    #[serde(default = "default_home_keyboard_shortcut")]
+    pub home_keyboard_shortcut: bool,
+    /// Ctrl+J ile indirme rafına odaklan (S28).
+    #[serde(default = "default_downloads_shelf_keyboard_shortcut")]
+    pub downloads_shelf_keyboard_shortcut: bool,
+    /// Ctrl+H ile tarama geçmişi panelini aç (S32).
+    #[serde(default = "default_history_keyboard_shortcut")]
+    pub history_keyboard_shortcut: bool,
+    /// Ctrl+Shift+E ile site izinleri panelini aç (S35).
+    #[serde(default = "default_site_permissions_keyboard_shortcut")]
+    pub site_permissions_keyboard_shortcut: bool,
+    /// Ctrl+, ile kabuk ayarları panelini aç (S40).
+    #[serde(default = "default_shell_settings_keyboard_shortcut")]
+    pub shell_settings_keyboard_shortcut: bool,
+    /// Başarısız indirme satırında Enter/Space ile yeniden dene (S41).
+    #[serde(default = "default_download_failed_enter_retries")]
+    pub download_failed_enter_retries: bool,
+    /// Ctrl+Shift+J ile aktif sayfayı indir (S43).
+    #[serde(default = "default_active_download_keyboard_shortcut")]
+    pub active_download_keyboard_shortcut: bool,
+    /// Ctrl+F ile sayfada bul çubuğunu aç (S44).
+    #[serde(default = "default_find_in_page_keyboard_shortcut")]
+    pub find_in_page_keyboard_shortcut: bool,
+    /// Ctrl+L ile omnibox’a odaklan (S45).
+    #[serde(default = "default_omnibox_keyboard_shortcut")]
+    pub omnibox_keyboard_shortcut: bool,
+    /// Ctrl+R ile sayfayı yenile (S46).
+    #[serde(default = "default_refresh_keyboard_shortcut")]
+    pub refresh_keyboard_shortcut: bool,
+    /// Ctrl+W ile aktif sekmeyi kapat (S47).
+    #[serde(default = "default_close_tab_keyboard_shortcut")]
+    pub close_tab_keyboard_shortcut: bool,
+    /// Ctrl+← / Ctrl+→ ile geri/ileri (S48).
+    #[serde(default = "default_history_navigation_keyboard_shortcut")]
+    pub history_navigation_keyboard_shortcut: bool,
+    /// Ctrl++/Ctrl+-/Ctrl+0 ile yakınlaştırma (S49).
+    #[serde(default = "default_zoom_keyboard_shortcut")]
+    pub zoom_keyboard_shortcut: bool,
+    /// Ctrl+Shift+T/P/G sekme gelişmiş kısayolları (S50).
+    #[serde(default = "default_tab_shift_chord_keyboard_shortcut")]
+    pub tab_shift_chord_keyboard_shortcut: bool,
+}
+
+fn default_tab_shift_chord_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_zoom_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_history_navigation_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_close_tab_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_refresh_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_omnibox_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_find_in_page_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_active_download_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_download_failed_enter_retries() -> bool {
+    true
+}
+
+fn default_shell_settings_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_site_permissions_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_history_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_downloads_shelf_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_home_keyboard_shortcut() -> bool {
+    true
+}
+
+fn default_remember_site_zoom() -> bool {
+    true
+}
+
+fn default_show_home_button() -> bool {
+    true
+}
+
+impl Default for ShellSettings {
+    fn default() -> Self {
+        Self {
+            homepage_url: "https://example.com/".into(),
+            search_engine: SearchEngine::DefaultHost,
+            bookmark_bar_visible: true,
+            download_directory: String::new(),
+            startup_mode: ShellStartupMode::default(),
+            default_zoom_factor: 1.0,
+            remember_site_zoom: true,
+            show_home_button: true,
+            ask_where_to_save_each_time: false,
+            home_keyboard_shortcut: true,
+            downloads_shelf_keyboard_shortcut: true,
+            history_keyboard_shortcut: true,
+            site_permissions_keyboard_shortcut: true,
+            shell_settings_keyboard_shortcut: true,
+            download_failed_enter_retries: true,
+            active_download_keyboard_shortcut: true,
+            find_in_page_keyboard_shortcut: true,
+            omnibox_keyboard_shortcut: true,
+            refresh_keyboard_shortcut: true,
+            close_tab_keyboard_shortcut: true,
+            history_navigation_keyboard_shortcut: true,
+            zoom_keyboard_shortcut: true,
+            tab_shift_chord_keyboard_shortcut: true,
+        }
+    }
+}
+
+impl ShellSettings {
+    pub fn validate(&self) -> Result<(), ShellError> {
+        if self.homepage_url.trim().is_empty() {
+            return Err(ShellError::InvalidHomepageUrl);
+        }
+        let _ = normalize_navigation_url(&self.homepage_url)?;
+        if self.download_directory.contains('\0') {
+            return Err(ShellError::InvalidDownloadDirectory);
+        }
+        if !self.default_zoom_factor.is_finite() {
+            return Err(ShellError::InvalidZoomFactor);
+        }
+        let _ = self.clamped_default_zoom();
+        Ok(())
+    }
+
+    pub fn clamped_default_zoom(&self) -> f32 {
+        self.default_zoom_factor.clamp(0.5, 3.0)
+    }
+
+    /// `LERTIVAINT_DOWNLOADS` → ayar → platform varsayılanı.
+    pub fn resolve_download_directory(&self) -> Result<PathBuf, ShellError> {
+        self.validate()?;
+        if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
+            return Ok(PathBuf::from(p));
+        }
+        let custom = self.download_directory.trim();
+        if !custom.is_empty() {
+            return Ok(PathBuf::from(custom));
+        }
+        crate::default_download_dir()
+    }
+}
+
+fn looks_like_url(raw: &str) -> bool {
+    let t = raw.trim();
+    if t.is_empty() {
+        return false;
+    }
+    if t.contains("://") || t.starts_with("lertiva://") {
+        return true;
+    }
+    !t.contains(' ') && !t.contains('\t') && t.contains('.')
+}
+
+fn percent_encode_query(q: &str) -> String {
+    let mut out = String::with_capacity(q.len());
+    for b in q.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char);
+            }
+            b' ' => out.push('+'),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
+pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
+    settings.validate()?;
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return normalize_navigation_url(&settings.homepage_url);
+    }
+    if looks_like_url(trimmed) {
+        return normalize_navigation_url(trimmed);
+    }
+    if settings.search_engine == SearchEngine::DuckDuckGo {
+        let q = percent_encode_query(trimmed);
+        return normalize_navigation_url(&format!("https://duckduckgo.com/?q={q}"));
+    }
+    normalize_navigation_url(trimmed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn s16_search_query_routes_to_ddg() {
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DuckDuckGo,
+            ..Default::default()
+        };
+        let u = resolve_omnibox_input(&settings, "rust browser").unwrap();
+        assert!(u.to_string().contains("duckduckgo.com"));
+        assert!(u.to_string().contains("rust+browser"));
+    }
+
+    #[test]
+    fn s16_empty_uses_homepage() {
+        let settings = ShellSettings {
+            homepage_url: "https://home.test/".into(),
+            ..Default::default()
+        };
+        let u = resolve_omnibox_input(&settings, "").unwrap();
+        assert!(u.to_string().contains("home.test"));
+    }
+
+    #[test]
+    fn s18_startup_mode_default_restore() {
+        let settings = ShellSettings::default();
+        assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
+    }
+
+    #[test]
+    fn s17_custom_download_dir() {
+        std::env::remove_var("LERTIVAINT_DOWNLOADS");
+        let settings = ShellSettings {
+            download_directory: "/tmp/lertiva-custom-dl".into(),
+            ..Default::default()
+        };
+        let p = settings.resolve_download_directory().unwrap();
+        assert_eq!(p, PathBuf::from("/tmp/lertiva-custom-dl"));
+    }
+}

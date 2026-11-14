@@ -1,13 +1,52 @@
 //! Tab and omnibox state (UI-agnostic; Tauri/egui bind in Faz 2+).
 
+mod bookmarks;
+mod browsing_history;
+mod closed_tabs;
+mod downloads;
+mod find;
+mod omnibox_history;
+mod shell_profiles;
+mod shell_settings;
+mod site_permissions;
+mod site_zoom;
+mod tab_groups;
+mod tab_strip;
+
+use downloads::sanitize_download_filename;
+use find::{advance_find, apply_renderer_result, TabFindInPage};
 use lertiva_bridge::{
-    parse_lertiva_url, IntegrationHub, LertivaResponse, LertivaUrl, NavigationResult,
+    parse_lertiva_url, FindInPageResult, IntegrationHub, LertivaResponse, LertivaUrl,
+    NavigationResult,
 };
+use tab_groups::{color_for_group_id, sanitize_group_label};
+
+pub use bookmarks::{
+    BookmarkBarItem, BookmarkBarStatus, BookmarkEntry, BookmarkFolderChild, BookmarkNode,
+};
+pub use browsing_history::BrowsingHistoryStatus;
+pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
+pub use find::FindInPageStatus;
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
+pub use omnibox_history::{
+    OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
+};
 use serde::{Deserialize, Serialize};
+pub use shell_profiles::{
+    resolve_startup_profile_id, sanitize_profile_id, ShellProfileEntry, ShellProfileRegistry,
+    ShellProfilesStatus, DEFAULT_PROFILE_ID,
+};
+pub use shell_settings::{SearchEngine, ShellSettings, ShellStartupMode};
+pub use site_permissions::{
+    SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
+    SitePermissionsStore,
+};
+use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
+pub use tab_groups::{TabGroup, TabGroupView, TabGroupsStatus};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum TabKind {
@@ -18,7 +57,7 @@ pub enum TabKind {
     },
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Default)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct TabRenderMeta {
     /// UD2.5 — renderer’dan gelen belge başlığı (sekme etiketi).
     pub document_title: String,
@@ -37,6 +76,31 @@ pub struct TabRenderMeta {
     pub osr_dma_buf_hint: Option<String>,
     pub osr_cef_accelerated_stub: bool,
     pub osr_accelerated_fd: Option<i32>,
+    pub zoom_factor: f32,
+}
+
+impl Default for TabRenderMeta {
+    fn default() -> Self {
+        Self {
+            document_title: String::new(),
+            paint_backend: String::new(),
+            cef_api_hash: None,
+            renderer_id: 0,
+            frame_width: 0,
+            frame_height: 0,
+            osr_pixel_format: String::new(),
+            osr_byte_len: 0,
+            osr_checksum_hex: String::new(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+        }
+    }
 }
 
 impl TabRenderMeta {
@@ -58,11 +122,12 @@ impl TabRenderMeta {
             osr_dma_buf_hint: n.osr_dma_buf_hint.clone(),
             osr_cef_accelerated_stub: n.osr_cef_accelerated_stub,
             osr_accelerated_fd: n.osr_accelerated_fd,
+            zoom_factor: n.zoom_factor,
         }
     }
 }
 
-/// C2 — Chrome-like per-tab back/forward stack (in-memory; not persisted in v1).
+/// C2 — Chrome-like per-tab back/forward stack (S2 persist v2).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct TabNavHistory {
     pub entries: Vec<Url>,
@@ -95,15 +160,37 @@ impl TabNavHistory {
     fn can_go_forward(&self) -> bool {
         self.index + 1 < self.entries.len()
     }
+
+    fn persist_urls(&self) -> Vec<String> {
+        self.entries.iter().map(|u| u.to_string()).collect()
+    }
+
+    fn restore_from_persist(urls: &[String], index: usize, fallback: &Url) -> Self {
+        let mut entries = Vec::new();
+        for s in urls {
+            if let Ok(u) = parse_url(s) {
+                entries.push(u);
+            }
+        }
+        if entries.is_empty() {
+            return Self::reset_with(fallback.clone());
+        }
+        let index = index.min(entries.len().saturating_sub(1));
+        Self { entries, index }
+    }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Tab {
     pub id: u32,
     pub kind: TabKind,
     pub title: String,
     pub render_meta: Option<TabRenderMeta>,
     pub(crate) nav_history: TabNavHistory,
+    pub zoom_factor: f32,
+    pub find_in_page: TabFindInPage,
+    pub group_id: Option<u32>,
+    pub pinned: bool,
 }
 
 impl Tab {
@@ -115,10 +202,21 @@ impl Tab {
     }
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
-pub struct BookmarkEntry {
-    pub url: String,
-    pub title: String,
+/// S2 — oturum özet (startup / IPC).
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct SessionRestoreSnapshot {
+    pub active_tab_id: u32,
+    pub tab_count: usize,
+    pub locations: Vec<String>,
+    pub persist_version: u32,
+    pub nav_history_entries: usize,
+    pub tab_group_count: usize,
+    pub download_count: usize,
+    pub omnibox_history_count: usize,
+    pub pinned_tab_count: usize,
+    pub closed_tab_count: usize,
+    pub profile_id: String,
 }
 
 #[derive(Debug)]
@@ -126,12 +224,24 @@ pub struct ShellState {
     pub tabs: Vec<Tab>,
     pub active_tab_id: u32,
     pub integrations: IntegrationHub,
-    pub bookmarks: Vec<BookmarkEntry>,
+    bookmarks: bookmarks::BookmarkStore,
+    pub tab_groups: Vec<TabGroup>,
+    pub downloads: Vec<DownloadItem>,
+    omnibox_history: Vec<OmniboxHistoryEntry>,
+    closed_tabs: Vec<ClosedTabEntry>,
+    site_permissions: SitePermissionsStore,
+    site_zoom: site_zoom::SiteZoomStore,
+    settings: ShellSettings,
+    pub profile_id: String,
     next_id: u32,
+    next_group_id: u32,
+    next_download_id: u32,
 }
 
 impl Default for ShellState {
     fn default() -> Self {
+        let settings = ShellSettings::default();
+        let default_zoom = settings.clamped_default_zoom();
         let url = parse_url("https://example.com/").expect("static url");
         let nav_history = TabNavHistory::reset_with(url.clone());
         let tab = Tab {
@@ -140,13 +250,27 @@ impl Default for ShellState {
             title: "Example".into(),
             render_meta: None,
             nav_history,
+            zoom_factor: default_zoom,
+            find_in_page: TabFindInPage::default(),
+            group_id: None,
+            pinned: false,
         };
         Self {
             tabs: vec![tab],
             active_tab_id: 1,
             integrations: IntegrationHub::new(),
-            bookmarks: Vec::new(),
+            bookmarks: bookmarks::BookmarkStore::default(),
+            tab_groups: Vec::new(),
+            downloads: Vec::new(),
+            omnibox_history: Vec::new(),
+            closed_tabs: Vec::new(),
+            site_permissions: SitePermissionsStore::default(),
+            site_zoom: site_zoom::SiteZoomStore::default(),
+            settings,
+            profile_id: DEFAULT_PROFILE_ID.into(),
             next_id: 2,
+            next_group_id: 1,
+            next_download_id: 1,
         }
     }
 }
@@ -166,49 +290,169 @@ impl ShellState {
         self.tabs.iter().find(|t| t.id == self.active_tab_id)
     }
 
-    pub fn bookmark_entries(&self) -> &[BookmarkEntry] {
-        &self.bookmarks
+    pub fn bookmark_entries(&self) -> Vec<BookmarkEntry> {
+        self.bookmarks.all_url_entries()
     }
 
     /// Chrome-like: bookmark active tab URL + title (dedupe by URL).
     pub fn add_bookmark_active_tab(&mut self) -> Result<BookmarkEntry, ShellError> {
+        self.add_bookmark_active_tab_in_folder(None)
+    }
+
+    pub fn add_bookmark_active_tab_in_folder(
+        &mut self,
+        parent_id: Option<u32>,
+    ) -> Result<BookmarkEntry, ShellError> {
         let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
         let url = match &tab.kind {
             TabKind::Web(u) => u.to_string(),
             TabKind::Lertiva { link, .. } => link.to_string(),
         };
-        if self.bookmarks.iter().any(|b| b.url == url) {
-            return Err(ShellError::BookmarkDuplicate);
-        }
         let title = if tab.title.trim().is_empty() {
             url.clone()
         } else {
             tab.title.clone()
         };
-        let entry = BookmarkEntry { url, title };
-        self.bookmarks.push(entry.clone());
-        Ok(entry)
+        self.bookmarks.add_url_active(parent_id, url, title)
+    }
+
+    pub fn create_bookmark_folder(
+        &mut self,
+        parent_id: Option<u32>,
+        title: &str,
+    ) -> Result<u32, ShellError> {
+        self.bookmarks.create_folder(parent_id, title)
+    }
+
+    pub fn bookmark_folder_children(
+        &self,
+        folder_id: u32,
+    ) -> Result<Vec<BookmarkFolderChild>, ShellError> {
+        self.bookmarks.folder_children(folder_id)
     }
 
     pub fn navigate_bookmark(&mut self, index: usize) -> Result<u32, ShellError> {
-        let url = self
-            .bookmarks
-            .get(index)
-            .ok_or(ShellError::BookmarkNotFound)?
-            .url
-            .clone();
+        let url = self.bookmarks.navigate_bar_index(index)?;
         self.navigate_active(&url)?;
         Ok(self.active_tab_id)
+    }
+
+    pub fn navigate_bookmark_by_id(&mut self, id: u32) -> Result<u32, ShellError> {
+        let url = self.bookmarks.navigate_node_id(id)?;
+        self.navigate_active(&url)?;
+        Ok(self.active_tab_id)
+    }
+
+    pub fn bookmark_bar_status(&self) -> BookmarkBarStatus {
+        let mut bar = self.bookmarks.bar_status();
+        bar.bar_visible = self.settings.bookmark_bar_visible;
+        bar
+    }
+
+    pub fn shell_settings(&self) -> ShellSettings {
+        self.settings.clone()
+    }
+
+    pub fn update_shell_settings(&mut self, settings: ShellSettings) -> Result<(), ShellError> {
+        settings.validate()?;
+        let clear_site_zoom = self.settings.remember_site_zoom && !settings.remember_site_zoom;
+        self.settings = settings;
+        if clear_site_zoom {
+            self.site_zoom.clear();
+        }
+        Ok(())
+    }
+
+    pub fn resolve_download_directory(&self) -> Result<std::path::PathBuf, ShellError> {
+        self.settings.resolve_download_directory()
+    }
+
+    /// S25 — indirme hedef yolu (ayar açıksa `explicit_destination` zorunlu).
+    pub fn plan_download_path(
+        &self,
+        filename: &str,
+        url: &str,
+        explicit_destination: Option<&str>,
+    ) -> Result<std::path::PathBuf, ShellError> {
+        let name = sanitize_download_filename(filename, url);
+        if self.settings.ask_where_to_save_each_time {
+            let raw = explicit_destination
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .ok_or(ShellError::DownloadDestinationRequired)?;
+            let path = std::path::PathBuf::from(raw);
+            if path.is_dir() {
+                return Ok(downloads::unique_path_in_directory(&path, &name));
+            }
+            if raw.contains('\0') {
+                return Err(ShellError::InvalidDownloadDirectory);
+            }
+            if let Some(parent) = path.parent() {
+                if parent.as_os_str().is_empty() {
+                    return Err(ShellError::InvalidDownloadDirectory);
+                }
+            } else {
+                return Err(ShellError::InvalidDownloadDirectory);
+            }
+            return Ok(path);
+        }
+        let dir = self.resolve_download_directory()?;
+        Ok(downloads::unique_path_in_directory(&dir, &name))
+    }
+
+    /// S18 — açılışta sekme şeridini ayara göre daralt (yer imleri/ayarlar korunur).
+    pub fn apply_startup_policy(&mut self) {
+        if matches!(
+            self.settings.startup_mode,
+            ShellStartupMode::RestoreLastSession
+        ) {
+            return;
+        }
+        let Ok(url) = shell_settings::resolve_omnibox_input(&self.settings, "") else {
+            return;
+        };
+        let title = url.host.clone();
+        let nav_history = TabNavHistory::reset_with(url.clone());
+        let tab = Tab {
+            id: 1,
+            kind: TabKind::Web(url),
+            title,
+            render_meta: None,
+            nav_history,
+            zoom_factor: self.settings.clamped_default_zoom(),
+            find_in_page: TabFindInPage::default(),
+            group_id: None,
+            pinned: false,
+        };
+        self.tabs = vec![tab];
+        self.active_tab_id = 1;
+        self.next_id = self.next_id.max(2);
+        self.closed_tabs.clear();
+        self.tab_groups.clear();
+    }
+
+    pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
+        self.bookmarks.remove_bar_index(index)
+    }
+
+    pub fn rename_bookmark(
+        &mut self,
+        index: usize,
+        title: &str,
+    ) -> Result<BookmarkEntry, ShellError> {
+        self.bookmarks.rename_bar_index(index, title)
     }
 
     pub fn new_tab(&mut self, raw_url: &str) -> Result<u32, ShellError> {
         if self.tabs.len() >= MAX_TABS_DEFAULT {
             return Err(ShellError::TabLimitReached);
         }
-        let url = normalize_navigation_url(raw_url)?;
+        let url = shell_settings::resolve_omnibox_input(&self.settings, raw_url)?;
+        let group_id = self.active_tab().and_then(|t| t.group_id);
         let id = self.next_id;
         self.next_id += 1;
         let title = url.host.clone();
+        let zoom_factor = self.zoom_for_web_url(&url);
         let nav_history = TabNavHistory::reset_with(url.clone());
         self.tabs.push(Tab {
             id,
@@ -216,9 +460,54 @@ impl ShellState {
             title,
             render_meta: None,
             nav_history,
+            zoom_factor,
+            find_in_page: TabFindInPage::default(),
+            group_id,
+            pinned: false,
         });
         self.active_tab_id = id;
         Ok(id)
+    }
+
+    fn zoom_for_web_url(&self, url: &lertiva_net::Url) -> f32 {
+        if self.settings.remember_site_zoom {
+            if let Some(origin) = site_permissions::origin_from_url(&url.to_string()) {
+                if let Some(z) = self.site_zoom.get(&origin) {
+                    return z;
+                }
+            }
+        }
+        self.settings.clamped_default_zoom()
+    }
+
+    fn sync_site_zoom_from_active_tab(&mut self) {
+        if !self.settings.remember_site_zoom {
+            return;
+        }
+        if let Some(origin) = self.active_site_origin() {
+            let factor = self.active_zoom_factor();
+            self.site_zoom.set(origin, factor);
+        }
+    }
+
+    fn apply_remembered_zoom(
+        tab: &mut Tab,
+        settings: &ShellSettings,
+        store: &site_zoom::SiteZoomStore,
+    ) {
+        if !settings.remember_site_zoom {
+            tab.zoom_factor = settings.clamped_default_zoom();
+            return;
+        }
+        let TabKind::Web(url) = &tab.kind else {
+            return;
+        };
+        let Some(origin) = site_permissions::origin_from_url(&url.to_string()) else {
+            return;
+        };
+        tab.zoom_factor = store
+            .get(&origin)
+            .unwrap_or_else(|| settings.clamped_default_zoom());
     }
 
     pub fn navigate_active(&mut self, raw_url: &str) -> Result<(), ShellError> {
@@ -226,20 +515,26 @@ impl ShellState {
         if trimmed.to_ascii_lowercase().starts_with("lertiva://") {
             return self.navigate_lertiva(trimmed);
         }
-        let url = normalize_navigation_url(trimmed)?;
+        let url = shell_settings::resolve_omnibox_input(&self.settings, trimmed)?;
         policy_check_top_level(&url)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = url.host.clone();
-        if !matches!(&tab.kind, TabKind::Web(_)) {
-            tab.nav_history = TabNavHistory::reset_with(url.clone());
-        }
-        tab.nav_history.commit(url.clone());
-        tab.kind = TabKind::Web(url);
-        tab.render_meta = None;
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = url.host.clone();
+            if !matches!(&tab.kind, TabKind::Web(_)) {
+                tab.nav_history = TabNavHistory::reset_with(url.clone());
+            }
+            tab.nav_history.commit(url.clone());
+            tab.kind = TabKind::Web(url);
+            tab.render_meta = None;
+            Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
+            (tab.display_location(), tab.title.clone())
+        };
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 
@@ -259,6 +554,7 @@ impl ShellState {
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
+        Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
         Ok(())
     }
 
@@ -278,7 +574,131 @@ impl ShellState {
         tab.title = url.host.clone();
         tab.kind = TabKind::Web(url);
         tab.render_meta = None;
+        Self::apply_remembered_zoom(tab, &self.settings, &self.site_zoom);
         Ok(())
+    }
+
+    /// S23 — ayarlı ana sayfaya git (boş omnibox çözümü).
+    pub fn navigate_home_active(&mut self) -> Result<(), ShellError> {
+        self.navigate_active("")
+    }
+
+    pub fn set_active_zoom(&mut self, factor: f32) -> Result<f32, ShellError> {
+        let clamped = factor.clamp(0.5, 3.0);
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        tab.zoom_factor = clamped;
+        self.sync_site_zoom_from_active_tab();
+        Ok(clamped)
+    }
+
+    pub fn adjust_active_zoom(&mut self, delta: f32) -> Result<f32, ShellError> {
+        let next = self.active_zoom_factor() + delta;
+        self.set_active_zoom(next)
+    }
+
+    pub fn reset_active_zoom(&mut self) -> Result<f32, ShellError> {
+        self.set_active_zoom(self.settings.clamped_default_zoom())
+    }
+
+    pub fn active_zoom_factor(&self) -> f32 {
+        self.active_tab().map(|t| t.zoom_factor).unwrap_or(1.0)
+    }
+
+    pub fn find_in_page_status(&self) -> FindInPageStatus {
+        self.active_tab()
+            .map(|t| (&t.find_in_page).into())
+            .unwrap_or_default()
+    }
+
+    pub fn close_find_in_page(&mut self) {
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == self.active_tab_id) {
+            tab.find_in_page.bar_open = false;
+        }
+    }
+
+    pub fn apply_active_find_from_renderer(
+        &mut self,
+        result: &FindInPageResult,
+    ) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == self.active_tab_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        apply_renderer_result(
+            &mut tab.find_in_page,
+            result.query.clone(),
+            result.match_count,
+            result.active_match,
+        );
+        Ok(())
+    }
+
+    /// S3 — fallback when renderer IPC yok (ör. `lertiva://` sekmeleri).
+    pub fn find_in_page_active_local(
+        &mut self,
+        query: &str,
+        forward: bool,
+        match_case: bool,
+    ) -> Result<FindInPageStatus, ShellError> {
+        let active_id = self.active_tab_id;
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == active_id)
+            .ok_or(ShellError::NoActiveTab)?;
+        let haystack = match &tab.kind {
+            TabKind::Lertiva { preview_json, .. } => {
+                format!("{} {}\n{}", tab.title, tab.display_location(), preview_json)
+            }
+            TabKind::Web(url) => format!("{} {}", tab.title, url),
+        };
+        Ok(advance_find(
+            &mut tab.find_in_page,
+            &haystack,
+            query,
+            forward,
+            match_case,
+            false,
+        ))
+    }
+
+    pub fn session_restore_snapshot(&self) -> SessionRestoreSnapshot {
+        let nav_history_entries = self.tabs.iter().map(|t| t.nav_history.entries.len()).sum();
+        SessionRestoreSnapshot {
+            active_tab_id: self.active_tab_id,
+            tab_count: self.tabs.len(),
+            locations: self.tabs.iter().map(|t| t.display_location()).collect(),
+            persist_version: PERSIST_VERSION,
+            nav_history_entries,
+            tab_group_count: self.tab_groups.len(),
+            download_count: self.downloads.len(),
+            omnibox_history_count: self.omnibox_history.len(),
+            pinned_tab_count: self.tabs.iter().filter(|t| t.pinned).count(),
+            closed_tab_count: self.closed_tabs.len(),
+            profile_id: self.profile_id.clone(),
+        }
+    }
+
+    pub fn omnibox_suggestions(&self, query: &str, limit: usize) -> OmniboxSuggestions {
+        let bookmarks: Vec<(String, String)> = self
+            .bookmark_entries()
+            .into_iter()
+            .map(|b| (b.url, b.title))
+            .collect();
+        omnibox_history::build_suggestions(&self.omnibox_history, &bookmarks, query, limit)
+    }
+
+    fn record_omnibox_visit(&mut self, url: &str, title: &str) {
+        omnibox_history::record_visit(&mut self.omnibox_history, url, title);
+    }
+
+    fn touch_omnibox_title(&mut self, url: &str, title: &str) {
+        omnibox_history::update_title_for_url(&mut self.omnibox_history, url, title);
     }
 
     pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
@@ -300,15 +720,19 @@ impl ShellState {
         tab_id: u32,
         title: &str,
     ) -> Result<(), ShellError> {
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == tab_id)
-            .ok_or(ShellError::TabNotFound)?;
-        tab.title = title.to_string();
-        if let Some(meta) = &mut tab.render_meta {
-            meta.document_title = title.to_string();
-        }
+        let loc = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.title = title.to_string();
+            if let Some(meta) = &mut tab.render_meta {
+                meta.document_title = title.to_string();
+            }
+            tab.display_location()
+        };
+        self.touch_omnibox_title(&loc, title);
         Ok(())
     }
 
@@ -331,13 +755,345 @@ impl ShellState {
     pub fn tab_summaries(&self) -> Vec<TabSummary> {
         self.tabs
             .iter()
-            .map(|t| TabSummary {
-                id: t.id,
-                title: t.title.clone(),
-                location: t.display_location(),
-                is_active: t.id == self.active_tab_id,
-            })
+            .filter(|t| self.tab_visible_in_strip(t))
+            .map(|t| self.tab_summary(t))
             .collect()
+    }
+
+    pub fn tab_groups_status(&self) -> TabGroupsStatus {
+        let groups = self
+            .tab_groups
+            .iter()
+            .map(|g| TabGroupView {
+                id: g.id,
+                label: g.label.clone(),
+                color: g.color.clone(),
+                collapsed: g.collapsed,
+                tab_ids: self
+                    .tabs
+                    .iter()
+                    .filter(|t| t.group_id == Some(g.id))
+                    .map(|t| t.id)
+                    .collect(),
+            })
+            .collect();
+        TabGroupsStatus { groups }
+    }
+
+    /// S5 — aktif sekmeyi yeni gruba ata (yoksa oluştur).
+    pub fn create_tab_group(&mut self, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let id = self.next_group_id;
+        self.next_group_id += 1;
+        let group = TabGroup {
+            id,
+            label,
+            color: color_for_group_id(id),
+            collapsed: false,
+        };
+        self.tab_groups.push(group.clone());
+        let active = self.active_tab_id;
+        if let Some(tab) = self.tabs.iter_mut().find(|t| t.id == active) {
+            tab.group_id = Some(id);
+        }
+        Ok(group)
+    }
+
+    pub fn assign_tab_to_group(&mut self, tab_id: u32, group_id: u32) -> Result<(), ShellError> {
+        if !self.tab_groups.iter().any(|g| g.id == group_id) {
+            return Err(ShellError::TabGroupNotFound);
+        }
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = Some(group_id);
+        Ok(())
+    }
+
+    pub fn ungroup_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
+        let tab = self
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
+        tab.group_id = None;
+        self.prune_empty_tab_groups();
+        Ok(())
+    }
+
+    pub fn ungroup_active_tab(&mut self) -> Result<(), ShellError> {
+        let id = self.active_tab_id;
+        self.ungroup_tab(id)
+    }
+
+    pub fn rename_tab_group(&mut self, group_id: u32, label: &str) -> Result<TabGroup, ShellError> {
+        let label = sanitize_group_label(label).ok_or(ShellError::InvalidTabGroupLabel)?;
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.label = label;
+        Ok(group.clone())
+    }
+
+    pub fn toggle_pin_tab(&mut self, tab_id: u32) -> Result<bool, ShellError> {
+        let pinned = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == tab_id)
+                .ok_or(ShellError::TabNotFound)?;
+            tab.pinned = !tab.pinned;
+            tab.pinned
+        };
+        tab_strip::partition_pinned_first(&mut self.tabs);
+        Ok(pinned)
+    }
+
+    pub fn reorder_tab(
+        &mut self,
+        tab_id: u32,
+        before_tab_id: Option<u32>,
+    ) -> Result<(), ShellError> {
+        tab_strip::reorder_tab(&mut self.tabs, tab_id, before_tab_id).map_err(Into::into)
+    }
+
+    pub fn toggle_tab_group_collapsed(&mut self, group_id: u32) -> Result<bool, ShellError> {
+        let group = self
+            .tab_groups
+            .iter_mut()
+            .find(|g| g.id == group_id)
+            .ok_or(ShellError::TabGroupNotFound)?;
+        group.collapsed = !group.collapsed;
+        Ok(group.collapsed)
+    }
+
+    fn tab_summary(&self, tab: &Tab) -> TabSummary {
+        let (group_id, group_label, group_color, group_collapsed) = if let Some(gid) = tab.group_id
+        {
+            if let Some(g) = self.tab_groups.iter().find(|g| g.id == gid) {
+                (
+                    Some(gid),
+                    Some(g.label.clone()),
+                    Some(g.color.clone()),
+                    Some(g.collapsed),
+                )
+            } else {
+                (None, None, None, None)
+            }
+        } else {
+            (None, None, None, None)
+        };
+        TabSummary {
+            id: tab.id,
+            title: tab.title.clone(),
+            location: tab.display_location(),
+            is_active: tab.id == self.active_tab_id,
+            group_id,
+            group_label,
+            group_color,
+            group_collapsed,
+            pinned: tab.pinned,
+        }
+    }
+
+    fn tab_visible_in_strip(&self, tab: &Tab) -> bool {
+        let Some(gid) = tab.group_id else {
+            return true;
+        };
+        let Some(group) = self.tab_groups.iter().find(|g| g.id == gid) else {
+            return true;
+        };
+        if !group.collapsed {
+            return true;
+        }
+        self.collapsed_group_representative(gid) == Some(tab.id)
+    }
+
+    fn collapsed_group_representative(&self, group_id: u32) -> Option<u32> {
+        if self
+            .tabs
+            .iter()
+            .any(|t| t.id == self.active_tab_id && t.group_id == Some(group_id))
+        {
+            return Some(self.active_tab_id);
+        }
+        self.first_tab_id_in_group(group_id)
+    }
+
+    fn first_tab_id_in_group(&self, group_id: u32) -> Option<u32> {
+        self.tabs
+            .iter()
+            .find(|t| t.group_id == Some(group_id))
+            .map(|t| t.id)
+    }
+
+    fn prune_empty_tab_groups(&mut self) {
+        self.tab_groups
+            .retain(|g| self.tabs.iter().any(|t| t.group_id == Some(g.id)));
+    }
+
+    pub fn download_shelf_status(&self) -> DownloadShelfStatus {
+        DownloadShelfStatus {
+            item_count: self.downloads.len(),
+            items: self.downloads.clone(),
+        }
+    }
+
+    /// S6 — aktif sekmeden kuyruğa ekle (CEF `OnBeforeDownload` sonraki).
+    pub fn queue_download_active_tab(
+        &mut self,
+        filename: Option<&str>,
+    ) -> Result<DownloadItem, ShellError> {
+        let tab = self.active_tab().ok_or(ShellError::NoActiveTab)?.clone();
+        let url = tab.display_location();
+        let name = sanitize_download_filename(filename.unwrap_or(""), &url);
+        Ok(self.queue_download(&url, &name, tab.id))
+    }
+
+    pub fn queue_download(&mut self, url: &str, filename: &str, tab_id: u32) -> DownloadItem {
+        let id = self.next_download_id;
+        self.next_download_id += 1;
+        let item = DownloadItem {
+            id,
+            url: url.to_string(),
+            filename: sanitize_download_filename(filename, url),
+            state: DownloadState::Queued,
+            path: None,
+            bytes_written: 0,
+            error: None,
+            tab_id,
+        };
+        self.downloads.push(item.clone());
+        item
+    }
+
+    pub fn mark_download_in_progress(&mut self, id: u32) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::InProgress;
+        item.error = None;
+        Ok(())
+    }
+
+    pub fn mark_download_complete(
+        &mut self,
+        id: u32,
+        path: String,
+        bytes_written: u64,
+    ) -> Result<DownloadItem, ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Complete;
+        item.path = Some(path);
+        item.bytes_written = bytes_written;
+        item.error = None;
+        Ok(item.clone())
+    }
+
+    pub fn mark_download_failed(&mut self, id: u32, message: &str) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        item.state = DownloadState::Failed;
+        item.error = Some(message.to_string());
+        Ok(())
+    }
+
+    /// S29 — tamamlanmış indirmenin dosya yolu (harici açıcı için).
+    pub fn openable_download_path(&self, id: u32) -> Result<std::path::PathBuf, ShellError> {
+        let item = self
+            .downloads
+            .iter()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if item.state != DownloadState::Complete {
+            return Err(ShellError::DownloadNotOpenable);
+        }
+        let path = item.path.as_ref().ok_or(ShellError::DownloadNotOpenable)?;
+        if path.contains('\0') {
+            return Err(ShellError::DownloadNotOpenable);
+        }
+        Ok(std::path::PathBuf::from(path))
+    }
+
+    /// S30 — tamamlanmış indirmeyi dosya yöneticisinde göster (S29 ile aynı doğrulama).
+    pub fn show_in_folder_download_path(&self, id: u32) -> Result<std::path::PathBuf, ShellError> {
+        self.openable_download_path(id)
+    }
+
+    /// S31 — tamamlanmış indirmenin dosya yolu (panoya kopyalama).
+    pub fn copyable_download_path(&self, id: u32) -> Result<std::path::PathBuf, ShellError> {
+        self.openable_download_path(id)
+    }
+
+    pub fn remove_download(&mut self, id: u32) -> Result<(), ShellError> {
+        let pos = self
+            .downloads
+            .iter()
+            .position(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        self.downloads.remove(pos);
+        Ok(())
+    }
+
+    /// S33 — tamamlanmış indirmeleri raftan kaldır (dosyayı silmez).
+    pub fn clear_completed_downloads(&mut self) -> usize {
+        let before = self.downloads.len();
+        self.downloads
+            .retain(|d| d.state != DownloadState::Complete);
+        before - self.downloads.len()
+    }
+
+    /// S34 — başarısız indirmeleri raftan kaldır.
+    pub fn clear_failed_downloads(&mut self) -> usize {
+        let before = self.downloads.len();
+        self.downloads.retain(|d| d.state != DownloadState::Failed);
+        before - self.downloads.len()
+    }
+
+    /// S37 — kuyruk ve devam eden indirmeleri raftan kaldır (aktif HTTP’yi iptal etmez).
+    pub fn clear_pending_downloads(&mut self) -> usize {
+        let before = self.downloads.len();
+        self.downloads.retain(|d| {
+            d.state != DownloadState::Queued && d.state != DownloadState::InProgress
+        });
+        before - self.downloads.len()
+    }
+
+    /// S38 — başarısız indirmeyi yeniden kuyruğa al (URL + dosya adı korunur).
+    pub fn retry_failed_download(&mut self, id: u32) -> Result<DownloadItem, ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if item.state != DownloadState::Failed {
+            return Err(ShellError::DownloadNotRetryable);
+        }
+        item.state = DownloadState::Queued;
+        item.path = None;
+        item.bytes_written = 0;
+        item.error = None;
+        Ok(item.clone())
+    }
+
+    /// S39 — tüm indirme satırlarını raftan kaldır.
+    pub fn clear_all_downloads(&mut self) -> usize {
+        let n = self.downloads.len();
+        self.downloads.clear();
+        n
     }
 
     pub fn activate_tab(&mut self, tab_id: u32) -> Result<(), ShellError> {
@@ -357,6 +1113,8 @@ impl ShellState {
             .iter()
             .position(|t| t.id == tab_id)
             .ok_or(ShellError::TabNotFound)?;
+        let closed = self.tabs[pos].clone();
+        closed_tabs::push_from_tab(&mut self.closed_tabs, &closed);
         self.tabs.remove(pos);
         if self.active_tab_id == tab_id {
             self.active_tab_id = self
@@ -366,6 +1124,63 @@ impl ShellState {
                 .ok_or(ShellError::NoActiveTab)?;
         }
         Ok(())
+    }
+
+    /// S12 — Ctrl+Shift+T: reopen most recently closed tab.
+    pub fn reopen_closed_tab(&mut self) -> Result<u32, ShellError> {
+        if self.tabs.len() >= MAX_TABS_DEFAULT {
+            return Err(ShellError::TabLimitReached);
+        }
+        let entry = self
+            .closed_tabs
+            .first()
+            .cloned()
+            .ok_or(ShellError::NoClosedTabs)?;
+        self.closed_tabs.remove(0);
+        let id = self.next_id;
+        self.next_id += 1;
+        let tab = closed_tabs::entry_to_tab(id, &entry).map_err(|_| ShellError::NoClosedTabs)?;
+        self.tabs.push(tab);
+        tab_strip::partition_pinned_first(&mut self.tabs);
+        self.active_tab_id = id;
+        Ok(id)
+    }
+
+    pub fn closed_tabs_status(&self) -> ClosedTabsStatus {
+        closed_tabs::status(&self.closed_tabs)
+    }
+
+    pub fn browsing_history_status(&self, query: &str, limit: usize) -> BrowsingHistoryStatus {
+        browsing_history::list(&self.omnibox_history, query, limit)
+    }
+
+    pub fn clear_browsing_history(&mut self) {
+        browsing_history::clear(&mut self.omnibox_history);
+    }
+
+    pub fn remove_browsing_history_entry(&mut self, url: &str) -> Result<(), ShellError> {
+        browsing_history::remove_url(&mut self.omnibox_history, url)
+    }
+
+    pub fn active_site_origin(&self) -> Option<String> {
+        self.active_tab().and_then(|t| match &t.kind {
+            TabKind::Web(u) => site_permissions::origin_from_url(&u.to_string()),
+            TabKind::Lertiva { .. } => None,
+        })
+    }
+
+    pub fn site_permissions_panel(&self) -> SitePermissionsPanelStatus {
+        self.site_permissions
+            .panel_for_origin(self.active_site_origin().as_deref())
+    }
+
+    pub fn set_site_permission(
+        &mut self,
+        origin: &str,
+        kind: SitePermissionKind,
+        decision: SitePermissionDecision,
+    ) -> Result<(), ShellError> {
+        self.site_permissions.set(origin, kind, decision)
     }
 
     /// Re-run navigation for the active tab (same URL / lertiva link).
@@ -405,32 +1220,47 @@ impl ShellState {
         if !persist_enabled() {
             return;
         }
-        let Ok(path) = persist_path() else {
+        let Ok(path) = persist_path_for_profile(&self.profile_id) else {
             return;
         };
-        let snapshot = ShellPersistV1::from_state(self);
+        let snapshot = ShellPersistFile::from_state(self);
         if let Ok(json) = serde_json::to_string_pretty(&snapshot) {
             if let Some(parent) = path.parent() {
                 let _ = fs::create_dir_all(parent);
             }
-            let _ = fs::write(path, json);
+            let tmp = path.with_extension("json.tmp");
+            if fs::write(&tmp, &json).is_ok() && fs::rename(&tmp, &path).is_err() {
+                let _ = fs::write(&path, json);
+                let _ = fs::remove_file(&tmp);
+            }
         }
     }
 
+    pub fn load_persisted_for_profile(hub: IntegrationHub, profile_id: &str) -> Self {
+        let profile_id = shell_profiles::sanitize_profile_id(profile_id)
+            .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+        let mut state = if !persist_enabled() {
+            Self::with_integrations(hub)
+        } else if let Ok(path) = persist_path_for_profile(&profile_id) {
+            if let Ok(text) = fs::read_to_string(path) {
+                if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
+                    p.into_state(hub)
+                } else {
+                    Self::with_integrations(hub)
+                }
+            } else {
+                Self::with_integrations(hub)
+            }
+        } else {
+            Self::with_integrations(hub)
+        };
+        state.profile_id = profile_id;
+        state.apply_startup_policy();
+        state
+    }
+
     pub fn load_persisted_or_default(hub: IntegrationHub) -> Self {
-        if !persist_enabled() {
-            return Self::with_integrations(hub);
-        }
-        let Ok(path) = persist_path() else {
-            return Self::with_integrations(hub);
-        };
-        let Ok(text) = fs::read_to_string(path) else {
-            return Self::with_integrations(hub);
-        };
-        match serde_json::from_str::<ShellPersistV1>(&text) {
-            Ok(p) => p.into_state(hub),
-            Err(_) => Self::with_integrations(hub),
-        }
+        Self::load_persisted_for_profile(hub, DEFAULT_PROFILE_ID)
     }
 
     fn navigate_lertiva(&mut self, raw: &str) -> Result<(), ShellError> {
@@ -439,17 +1269,22 @@ impl ShellState {
             .integrations
             .dispatch_str(raw)
             .map_err(ShellError::Integration)?;
-        let tab = self
-            .tabs
-            .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
-        tab.title = response.title;
-        tab.kind = TabKind::Lertiva {
-            link,
-            preview_json: response.preview_json,
+        let active_id = self.active_tab_id;
+        let (loc, title) = {
+            let tab = self
+                .tabs
+                .iter_mut()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            tab.title = response.title;
+            tab.kind = TabKind::Lertiva {
+                link,
+                preview_json: response.preview_json,
+            };
+            tab.render_meta = None;
+            (tab.display_location(), tab.title.clone())
         };
-        tab.render_meta = None;
+        self.record_omnibox_visit(&loc, &title);
         Ok(())
     }
 }
@@ -490,48 +1325,99 @@ pub struct TabSummary {
     pub title: String,
     pub location: String,
     pub is_active: bool,
+    pub group_id: Option<u32>,
+    pub group_label: Option<String>,
+    pub group_color: Option<String>,
+    pub group_collapsed: Option<bool>,
+    pub pinned: bool,
 }
 
-const PERSIST_VERSION: u32 = 1;
+const PERSIST_VERSION: u32 = 39;
+
+fn default_zoom_factor() -> f32 {
+    1.0
+}
 
 #[derive(Debug, Serialize, Deserialize)]
-struct ShellPersistV1 {
+struct ShellPersistFile {
     version: u32,
     active_tab_id: u32,
     next_id: u32,
-    tabs: Vec<PersistedTabV1>,
+    tabs: Vec<PersistedTabV2>,
     #[serde(default)]
     bookmarks: Vec<BookmarkEntry>,
+    #[serde(default)]
+    bookmark_nodes: Vec<BookmarkNode>,
+    #[serde(default)]
+    next_bookmark_id: u32,
+    #[serde(default)]
+    tab_groups: Vec<TabGroup>,
+    #[serde(default)]
+    next_group_id: u32,
+    #[serde(default)]
+    downloads: Vec<DownloadItem>,
+    #[serde(default)]
+    next_download_id: u32,
+    #[serde(default)]
+    omnibox_history: Vec<OmniboxHistoryEntry>,
+    #[serde(default)]
+    closed_tabs: Vec<ClosedTabEntry>,
+    #[serde(default)]
+    site_permissions: Vec<site_permissions::SitePermissionEntry>,
+    #[serde(default)]
+    shell_settings: ShellSettings,
+    #[serde(default)]
+    site_zoom: HashMap<String, f32>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-struct PersistedTabV1 {
+struct PersistedTabV2 {
     id: u32,
     title: String,
     web_url: Option<String>,
     lertiva_url: Option<String>,
     lertiva_preview: Option<String>,
+    #[serde(default = "default_zoom_factor")]
+    zoom_factor: f32,
+    #[serde(default)]
+    nav_history_urls: Vec<String>,
+    #[serde(default)]
+    nav_history_index: usize,
+    #[serde(default)]
+    group_id: Option<u32>,
+    #[serde(default)]
+    pinned: bool,
 }
 
-impl ShellPersistV1 {
+impl ShellPersistFile {
     fn from_state(state: &ShellState) -> Self {
         let tabs = state
             .tabs
             .iter()
             .map(|t| match &t.kind {
-                TabKind::Web(u) => PersistedTabV1 {
+                TabKind::Web(u) => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: Some(u.to_string()),
                     lertiva_url: None,
                     lertiva_preview: None,
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: t.nav_history.persist_urls(),
+                    nav_history_index: t.nav_history.index,
+                    group_id: t.group_id,
+                    pinned: t.pinned,
                 },
-                TabKind::Lertiva { link, preview_json } => PersistedTabV1 {
+                TabKind::Lertiva { link, preview_json } => PersistedTabV2 {
                     id: t.id,
                     title: t.title.clone(),
                     web_url: None,
                     lertiva_url: Some(link.to_string()),
                     lertiva_preview: Some(preview_json.clone()),
+                    zoom_factor: t.zoom_factor,
+                    nav_history_urls: Vec::new(),
+                    nav_history_index: 0,
+                    group_id: t.group_id,
+                    pinned: t.pinned,
                 },
             })
             .collect();
@@ -540,12 +1426,62 @@ impl ShellPersistV1 {
             active_tab_id: state.active_tab_id,
             next_id: state.next_id,
             tabs,
-            bookmarks: state.bookmarks.clone(),
+            bookmarks: Vec::new(),
+            bookmark_nodes: state.bookmarks.nodes.clone(),
+            next_bookmark_id: state.bookmarks.next_id,
+            tab_groups: state.tab_groups.clone(),
+            next_group_id: state.next_group_id,
+            downloads: state.downloads.clone(),
+            next_download_id: state.next_download_id,
+            omnibox_history: state.omnibox_history.clone(),
+            closed_tabs: state.closed_tabs.clone(),
+            site_permissions: state.site_permissions.entries.clone(),
+            shell_settings: state.settings.clone(),
+            site_zoom: state.site_zoom.entries().clone(),
         }
     }
 
     fn into_state(self, hub: IntegrationHub) -> ShellState {
-        if self.version != PERSIST_VERSION {
+        if self.version != 1
+            && self.version != 2
+            && self.version != 3
+            && self.version != 4
+            && self.version != 5
+            && self.version != 6
+            && self.version != 7
+            && self.version != 8
+            && self.version != 9
+            && self.version != 10
+            && self.version != 11
+            && self.version != 12
+            && self.version != 13
+            && self.version != 14
+            && self.version != 15
+            && self.version != 16
+            && self.version != 17
+            && self.version != 18
+            && self.version != 19
+            && self.version != 20
+            && self.version != 21
+            && self.version != 22
+            && self.version != 23
+            && self.version != 24
+            && self.version != 25
+            && self.version != 26
+            && self.version != 27
+            && self.version != 28
+            && self.version != 29
+            && self.version != 30
+            && self.version != 31
+            && self.version != 32
+            && self.version != 33
+            && self.version != 34
+            && self.version != 35
+            && self.version != 36
+            && self.version != 37
+            && self.version != 38
+            && self.version != PERSIST_VERSION
+        {
             return ShellState::with_integrations(hub);
         }
         let mut tabs = Vec::new();
@@ -567,8 +1503,23 @@ impl ShellPersistV1 {
                 continue;
             };
             let nav_history = match &kind {
-                TabKind::Web(u) => TabNavHistory::reset_with(u.clone()),
+                TabKind::Web(u) => {
+                    if self.version >= 2 && !p.nav_history_urls.is_empty() {
+                        TabNavHistory::restore_from_persist(
+                            &p.nav_history_urls,
+                            p.nav_history_index,
+                            u,
+                        )
+                    } else {
+                        TabNavHistory::reset_with(u.clone())
+                    }
+                }
                 TabKind::Lertiva { .. } => TabNavHistory::default(),
+            };
+            let zoom_factor = if self.version >= 2 {
+                p.zoom_factor.clamp(0.5, 3.0)
+            } else {
+                1.0
             };
             tabs.push(Tab {
                 id: p.id,
@@ -576,6 +1527,10 @@ impl ShellPersistV1 {
                 title: p.title,
                 render_meta: None,
                 nav_history,
+                zoom_factor,
+                find_in_page: TabFindInPage::default(),
+                group_id: if self.version >= 3 { p.group_id } else { None },
+                pinned: if self.version >= 6 { p.pinned } else { false },
             });
         }
         if tabs.is_empty() {
@@ -589,12 +1544,77 @@ impl ShellPersistV1 {
         let next_id = self
             .next_id
             .max(tabs.iter().map(|t| t.id).max().unwrap_or(0) + 1);
+        let tab_groups = if self.version >= 3 {
+            self.tab_groups
+        } else {
+            Vec::new()
+        };
+        let next_group_id = if self.version >= 3 {
+            self.next_group_id.max(1)
+        } else {
+            1
+        };
+        let downloads = if self.version >= 4 {
+            self.downloads
+        } else {
+            Vec::new()
+        };
+        let next_download_id = if self.version >= 4 {
+            self.next_download_id.max(1)
+        } else {
+            1
+        };
+        let omnibox_history = if self.version >= 5 {
+            self.omnibox_history
+        } else {
+            Vec::new()
+        };
+        let closed_tabs = if self.version >= 7 {
+            self.closed_tabs
+        } else {
+            Vec::new()
+        };
+        let bookmarks = if self.version >= 8 {
+            bookmarks::BookmarkStore {
+                nodes: self.bookmark_nodes,
+                next_id: self.next_bookmark_id.max(1),
+            }
+        } else {
+            bookmarks::BookmarkStore::from_legacy(&self.bookmarks)
+        };
+        let site_permissions = if self.version >= 9 {
+            SitePermissionsStore {
+                entries: self.site_permissions,
+            }
+        } else {
+            SitePermissionsStore::default()
+        };
+        let settings = if self.version >= 10 {
+            self.shell_settings
+        } else {
+            ShellSettings::default()
+        };
+        let site_zoom = if self.version >= 14 {
+            site_zoom::SiteZoomStore::from_entries(self.site_zoom)
+        } else {
+            site_zoom::SiteZoomStore::default()
+        };
         ShellState {
             tabs,
             active_tab_id,
             integrations: hub,
-            bookmarks: self.bookmarks,
+            bookmarks,
+            tab_groups,
+            downloads,
+            omnibox_history,
+            closed_tabs,
+            site_permissions,
+            site_zoom,
+            settings,
+            profile_id: DEFAULT_PROFILE_ID.into(),
             next_id,
+            next_group_id,
+            next_download_id,
         }
     }
 }
@@ -609,7 +1629,7 @@ fn persist_enabled() -> bool {
     }
 }
 
-fn config_base_dir() -> Result<PathBuf, ShellError> {
+pub(crate) fn config_base_dir() -> Result<PathBuf, ShellError> {
     #[cfg(target_os = "windows")]
     {
         if let Ok(app) = std::env::var("APPDATA") {
@@ -631,13 +1651,33 @@ fn config_base_dir() -> Result<PathBuf, ShellError> {
     Err(ShellError::PersistPathUnavailable)
 }
 
-fn persist_path() -> Result<PathBuf, ShellError> {
-    if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
-        return Ok(PathBuf::from(p));
+/// S19 — profil başına kalıcı durum (`LERTIVAINT_SHELL_STATE` tüm profili geçersiz kılar).
+pub fn persist_path_for_profile(profile_id: &str) -> Result<PathBuf, ShellError> {
+    let id = shell_profiles::sanitize_profile_id(profile_id)
+        .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+    if id == DEFAULT_PROFILE_ID {
+        if let Ok(p) = std::env::var("LERTIVAINT_SHELL_STATE") {
+            return Ok(PathBuf::from(p));
+        }
     }
     Ok(config_base_dir()?
         .join("lertivaint")
+        .join("profiles")
+        .join(id)
         .join("shell-state.json"))
+}
+
+/// S6 — platform varsayılan indirme dizini (ayar/env öncesi).
+pub fn default_download_dir() -> Result<PathBuf, ShellError> {
+    Ok(config_base_dir()?.join("lertivaint").join("downloads"))
+}
+
+/// S6 — Tauri yazma hedefi (`LERTIVAINT_DOWNLOADS` ile override).
+pub fn download_dir() -> Result<PathBuf, ShellError> {
+    if let Ok(p) = std::env::var("LERTIVAINT_DOWNLOADS") {
+        return Ok(PathBuf::from(p));
+    }
+    default_download_dir()
 }
 
 #[derive(Debug, Eq, PartialEq, thiserror::Error)]
@@ -662,6 +1702,44 @@ pub enum ShellError {
     BookmarkDuplicate,
     #[error("bookmark not found")]
     BookmarkNotFound,
+    #[error("bookmark title empty")]
+    InvalidBookmarkTitle,
+    #[error("bookmark folder not found")]
+    BookmarkFolderNotFound,
+    #[error("bookmark is a folder")]
+    BookmarkIsFolder,
+    #[error("tab group not found")]
+    TabGroupNotFound,
+    #[error("tab group label empty")]
+    InvalidTabGroupLabel,
+    #[error("download not found")]
+    DownloadNotFound,
+    #[error("download is not openable")]
+    DownloadNotOpenable,
+    #[error("download is not retryable")]
+    DownloadNotRetryable,
+    #[error("cannot reorder across pin boundary")]
+    InvalidTabReorder,
+    #[error("no recently closed tabs")]
+    NoClosedTabs,
+    #[error("browsing history entry not found")]
+    BrowsingHistoryEntryNotFound,
+    #[error("invalid site origin")]
+    InvalidSiteOrigin,
+    #[error("invalid homepage url")]
+    InvalidHomepageUrl,
+    #[error("invalid download directory")]
+    InvalidDownloadDirectory,
+    #[error("download destination required when ask-where-to-save is enabled")]
+    DownloadDestinationRequired,
+    #[error("invalid profile id")]
+    InvalidProfileId,
+    #[error("profile not found")]
+    ProfileNotFound,
+    #[error("profile label empty")]
+    ProfileLabelEmpty,
+    #[error("invalid zoom factor")]
+    InvalidZoomFactor,
     #[error(transparent)]
     Net(#[from] lertiva_net::ParseError),
     #[error(transparent)]
@@ -670,12 +1748,22 @@ pub enum ShellError {
     Integration(#[from] lertiva_bridge::IntegrationError),
 }
 
+impl From<tab_strip::TabStripError> for ShellError {
+    fn from(value: tab_strip::TabStripError) -> Self {
+        match value {
+            tab_strip::TabStripError::TabNotFound => ShellError::TabNotFound,
+            tab_strip::TabStripError::PinBoundary => ShellError::InvalidTabReorder,
+        }
+    }
+}
+
+#[cfg(test)]
+pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
-
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
+    use crate::SHELL_TEST_ENV_LOCK as ENV_LOCK;
 
     #[test]
     fn smoke_open_example_com() {
@@ -795,10 +1883,2100 @@ mod tests {
             .unwrap()
             .display_location()
             .contains("example.org"));
-        let snapshot = ShellPersistV1::from_state(&shell);
+        let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
-        assert_eq!(restored.bookmarks.len(), 1);
-        assert_eq!(restored.bookmarks[0].title, "Org");
+        assert_eq!(restored.bookmark_entries().len(), 1);
+        assert_eq!(restored.bookmark_entries()[0].title, "Org");
+    }
+
+    #[test]
+    fn s1_bookmark_bar_status_matches_store() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.tabs[0].title = "Org".into();
+        shell.add_bookmark_active_tab().unwrap();
+        let bar = shell.bookmark_bar_status();
+        assert!(bar.bar_visible);
+        assert_eq!(bar.item_count, 1);
+        assert_eq!(bar.items[0].url.as_deref(), Some("https://example.org/"));
+        assert_eq!(bar.items[0].title, "Org");
+    }
+
+    #[test]
+    fn s1_bookmark_remove_and_rename_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://a.example/").unwrap();
+        shell.tabs[0].title = "A".into();
+        shell.add_bookmark_active_tab().unwrap();
+        shell.rename_bookmark(0, "Alpha").expect("rename");
+        assert_eq!(shell.bookmark_entries()[0].title, "Alpha");
+        assert_eq!(
+            shell.rename_bookmark(0, "  "),
+            Err(ShellError::InvalidBookmarkTitle)
+        );
+        shell.remove_bookmark(0).unwrap();
+        assert!(shell.bookmark_entries().is_empty());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(restored.bookmark_entries().is_empty());
+    }
+
+    #[test]
+    fn s2_session_nav_history_and_zoom_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell.navigate_active("https://example.org/").unwrap();
+        shell.go_back_active().unwrap();
+        shell.set_active_zoom(1.5).unwrap();
+        assert!(shell.active_can_go_forward());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        let tab = restored.active_tab().unwrap();
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("web tab");
+        };
+        assert_eq!(url.host, "example.com");
+        assert!(restored.active_can_go_forward());
+        assert!((tab.zoom_factor - 1.5).abs() < f32::EPSILON);
+        let snap = restored.session_restore_snapshot();
+        assert_eq!(snap.persist_version, PERSIST_VERSION);
+        assert!(snap.nav_history_entries >= 2);
+    }
+
+    #[test]
+    fn s6_download_queue_persist_and_shelf() {
+        let mut shell = ShellState::new();
+        shell
+            .navigate_active("https://example.com/sample.txt")
+            .unwrap();
+        let tab_id = shell.active_tab().unwrap().id;
+        let item = shell.queue_download("https://example.com/sample.txt", "sample.txt", tab_id);
+        assert_eq!(item.state, DownloadState::Queued);
+        shell
+            .mark_download_complete(item.id, "/tmp/sample.txt".into(), 42)
+            .unwrap();
+        let shelf = shell.download_shelf_status();
+        assert_eq!(shelf.item_count, 1);
+        assert_eq!(shelf.items[0].bytes_written, 42);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.downloads.len(), 1);
+        assert_eq!(restored.downloads[0].filename, "sample.txt");
+        shell.remove_download(item.id).unwrap();
+        assert!(shell.download_shelf_status().items.is_empty());
+    }
+
+    #[test]
+    fn s14_history_and_permissions_persist_v9() {
+        let mut shell = ShellState::new();
+        shell
+            .navigate_active("https://history.example/page")
+            .unwrap();
+        shell.tabs[0].title = "Hist".into();
+        let status = shell.browsing_history_status("", 20);
+        assert!(!status.entries.is_empty());
+        shell
+            .set_site_permission(
+                "https://history.example",
+                SitePermissionKind::Javascript,
+                SitePermissionDecision::Block,
+            )
+            .unwrap();
+        let panel = shell.site_permissions_panel();
+        assert_eq!(
+            panel.active_origin.as_deref(),
+            Some("https://history.example")
+        );
+        assert_eq!(panel.override_count, 1);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.site_permissions.len(), 1);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.site_permissions_panel().override_count, 1);
+        restored
+            .remove_browsing_history_entry("https://history.example/page")
+            .unwrap();
+        assert!(restored.browsing_history_status("", 20).entries.is_empty());
+    }
+
+    #[test]
+    fn s13_bookmark_folder_persist_v8() {
+        let mut shell = ShellState::new();
+        let folder = shell.create_bookmark_folder(None, "Reading").unwrap();
+        shell.navigate_active("https://news.example/").unwrap();
+        shell.tabs[0].title = "News".into();
+        shell
+            .add_bookmark_active_tab_in_folder(Some(folder))
+            .unwrap();
+        assert_eq!(
+            shell.add_bookmark_active_tab(),
+            Err(ShellError::BookmarkDuplicate)
+        );
+        shell.navigate_active("https://other.example/").unwrap();
+        shell.add_bookmark_active_tab().unwrap();
+        let bar = shell.bookmark_bar_status();
+        assert_eq!(bar.item_count, 2);
+        assert_eq!(bar.items[0].kind, "folder");
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.bookmark_nodes.len(), 3);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        let kids = restored.bookmark_folder_children(folder).unwrap();
+        assert_eq!(kids.len(), 1);
+        restored.navigate_bookmark_by_id(kids[0].id).unwrap();
+        assert!(restored
+            .active_tab()
+            .unwrap()
+            .display_location()
+            .contains("news.example"));
+    }
+
+    #[test]
+    fn s12_reopen_closed_tab_persist() {
+        let hub = IntegrationHub::new();
+        let mut shell = ShellState::with_integrations(hub);
+        let second = shell
+            .new_tab("https://closed-tab.example/")
+            .expect("new tab");
+        shell.activate_tab(second).unwrap();
+        shell.close_tab(second).unwrap();
+        assert_eq!(shell.tabs.len(), 1);
+        assert_eq!(shell.closed_tabs_status().count, 1);
+        let reopened = shell.reopen_closed_tab().unwrap();
+        assert_eq!(shell.tabs.len(), 2);
+        assert_eq!(shell.active_tab_id, reopened);
+        assert!(shell
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("closed-tab.example")));
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snapshot: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        assert_eq!(snapshot.closed_tabs.len(), 0);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.closed_tabs_status().count, 0);
+        assert_eq!(restored.tabs.len(), 2);
+    }
+
+    #[test]
+    fn s18_startup_homepage_clears_tabs_on_load() {
+        let hub = IntegrationHub::new();
+        let mut shell = ShellState::with_integrations(hub);
+        shell.new_tab("https://session-a.example/").expect("tab a");
+        shell.new_tab("https://session-b.example/").expect("tab b");
+        assert_eq!(shell.tabs.len(), 3);
+        let mut settings = shell.shell_settings();
+        settings.homepage_url = "https://startup-home.example/".into();
+        settings.startup_mode = ShellStartupMode::OpenHomepage;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        let mut loaded = snap.into_state(IntegrationHub::new());
+        loaded.apply_startup_policy();
+        assert_eq!(loaded.tabs.len(), 1);
+        assert!(loaded
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("startup-home.example")));
+    }
+
+    #[test]
+    fn s19_profiles_isolated_persist_paths() {
+        let _g = ENV_LOCK.lock().unwrap();
+        let base = std::env::temp_dir().join(format!("lertiva-s19-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        std::env::set_var("XDG_CONFIG_HOME", &base);
+        std::env::remove_var("HOME");
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+
+        let work_id = format!("work-{}", std::process::id());
+        assert_ne!(
+            persist_path_for_profile("default").unwrap(),
+            persist_path_for_profile(&work_id).unwrap()
+        );
+
+        let mut a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
+        let mut a_settings = a.shell_settings();
+        a_settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        a.update_shell_settings(a_settings).unwrap();
+        a.navigate_active("https://profile-a.example/").unwrap();
+        a.persist_if_enabled();
+
+        let mut b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
+        let mut b_settings = b.shell_settings();
+        b_settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        b.update_shell_settings(b_settings).unwrap();
+        b.new_tab("https://profile-b.example/").unwrap();
+        b.persist_if_enabled();
+
+        let reload_a = ShellState::load_persisted_for_profile(IntegrationHub::new(), "default");
+        assert_eq!(reload_a.tabs.len(), 1);
+        assert!(reload_a
+            .active_tab()
+            .is_some_and(|t| t.display_location().contains("profile-a.example")));
+        let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
+        assert_eq!(reload_b.tabs.len(), 2);
+
+        std::env::remove_var("XDG_CONFIG_HOME");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn s18_startup_restore_keeps_tabs() {
+        let mut shell = ShellState::new();
+        shell.new_tab("https://keep.example/").unwrap();
+        assert_eq!(shell.tabs.len(), 2);
+        let mut settings = shell.shell_settings();
+        settings.startup_mode = ShellStartupMode::RestoreLastSession;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        let mut loaded = snap.into_state(IntegrationHub::new());
+        loaded.apply_startup_policy();
+        assert_eq!(loaded.tabs.len(), 2);
+    }
+
+    #[test]
+    fn s17_download_directory_settings_persist_v11() {
+        std::env::remove_var("LERTIVAINT_DOWNLOADS");
+        let mut shell = ShellState::new();
+        let dir = std::env::temp_dir().join("lertiva-s17-dl");
+        let _ = std::fs::remove_dir_all(&dir);
+        let mut settings = shell.shell_settings();
+        settings.download_directory = dir.display().to_string();
+        shell.update_shell_settings(settings).unwrap();
+        let resolved = shell.resolve_download_directory().unwrap();
+        assert_eq!(resolved, dir);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(
+            snap.shell_settings.download_directory,
+            dir.display().to_string()
+        );
+        let restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.resolve_download_directory().unwrap(), dir);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn s16_settings_persist_v10() {
+        let mut shell = ShellState::new();
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DuckDuckGo,
+            homepage_url: "https://start.example/".into(),
+            bookmark_bar_visible: false,
+            ..Default::default()
+        };
+        shell.update_shell_settings(settings.clone()).unwrap();
+        let url =
+            shell_settings::resolve_omnibox_input(&shell.shell_settings(), "lertiva docs").unwrap();
+        assert!(url.to_string().contains("duckduckgo.com"));
+        assert!(!shell.bookmark_bar_status().bar_visible);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.shell_settings.search_engine, SearchEngine::DuckDuckGo);
+        let restored = snap.into_state(IntegrationHub::new());
+        assert_eq!(restored.shell_settings(), settings);
+        let home = shell_settings::resolve_omnibox_input(&restored.shell_settings(), "").unwrap();
+        assert!(home.to_string().contains("start.example"));
+    }
+
+    #[test]
+    fn s22_site_zoom_remembered_persist_v14() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.remember_site_zoom = true;
+        settings.default_zoom_factor = 1.0;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://zoom-site-a.example/")
+            .unwrap();
+        shell.set_active_zoom(1.5).unwrap();
+        shell
+            .navigate_active("https://zoom-site-b.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        shell
+            .navigate_active("https://zoom-site-a.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.5).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.site_zoom.contains_key("https://zoom-site-a.example"));
+        let restored = snap.into_state(IntegrationHub::new());
+        let active = restored
+            .tabs
+            .iter()
+            .find(|t| t.id == restored.active_tab_id)
+            .expect("active tab");
+        assert!((active.zoom_factor - 1.5).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn s23_home_button_navigate_home_persist_v15() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.homepage_url = "https://home-s23.example/".into();
+        settings.show_home_button = true;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://away-from-home.example/")
+            .unwrap();
+        shell.navigate_home_active().unwrap();
+        let active = shell.active_tab().expect("active tab");
+        assert!(active.display_location().contains("home-s23.example"));
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.shell_settings.show_home_button);
+        let restored = snap.into_state(IntegrationHub::new());
+        assert!(restored.shell_settings().show_home_button);
+    }
+
+    #[test]
+    fn s24_remember_site_zoom_off_clears_store_persist_v16() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.remember_site_zoom = true;
+        settings.default_zoom_factor = 1.0;
+        shell.update_shell_settings(settings).unwrap();
+        shell
+            .navigate_active("https://zoom-clear-a.example/")
+            .unwrap();
+        shell.set_active_zoom(1.75).unwrap();
+        let warm = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let warm_snap: ShellPersistFile = serde_json::from_str(&warm).unwrap();
+        assert!(!warm_snap.site_zoom.is_empty());
+        let mut off = shell.shell_settings();
+        off.remember_site_zoom = false;
+        shell.update_shell_settings(off).unwrap();
+        shell
+            .navigate_active("https://zoom-clear-a.example/")
+            .unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.site_zoom.is_empty());
+        assert!(!snap.shell_settings.remember_site_zoom);
+    }
+
+    #[test]
+    fn s25_ask_where_to_save_download_path_persist_v17() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.ask_where_to_save_each_time = true;
+        shell.update_shell_settings(settings).unwrap();
+        let err = shell
+            .plan_download_path("file.bin", "https://dl.example/a", None)
+            .unwrap_err();
+        assert!(matches!(err, ShellError::DownloadDestinationRequired));
+        let path = shell
+            .plan_download_path(
+                "file.bin",
+                "https://dl.example/a",
+                Some("/tmp/lertiva-s25-test/file.bin"),
+            )
+            .unwrap();
+        assert_eq!(
+            path,
+            std::path::PathBuf::from("/tmp/lertiva-s25-test/file.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.shell_settings.ask_where_to_save_each_time);
+    }
+
+    #[test]
+    fn s26_home_keyboard_shortcut_setting_persist_v18() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.home_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.home_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s36_chrome_p3_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P3_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p3-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P3_MERGE.md")).expect("p3 merge");
+        assert!(merge.contains("#608"));
+        assert!(merge.contains("cursor/shell-chrome-p3-s35-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p3-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p3-s36-7ba5"));
+    }
+
+    #[test]
+    fn s27_chrome_p2_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P2_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p2-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P2_MERGE.md")).expect("p2 merge");
+        assert!(merge.contains("#599"));
+        assert!(merge.contains("cursor/shell-chrome-p2-s26-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p2-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p2-s27-7ba5"));
+    }
+
+    #[test]
+    fn s28_downloads_shelf_shortcut_persist_v19() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.downloads_shelf_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.downloads_shelf_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s29_openable_download_path_persist_v20() {
+        let mut shell = ShellState::new();
+        let item = shell
+            .queue_download("https://dl.example/x.bin", "x.bin", shell.active_tab_id)
+            .clone();
+        assert!(matches!(
+            shell.openable_download_path(item.id),
+            Err(ShellError::DownloadNotOpenable)
+        ));
+        shell
+            .mark_download_complete(item.id, "/tmp/s29-x.bin".into(), 4)
+            .unwrap();
+        assert_eq!(
+            shell.openable_download_path(item.id).unwrap(),
+            std::path::PathBuf::from("/tmp/s29-x.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s30_show_in_folder_download_path_persist_v21() {
+        let mut shell = ShellState::new();
+        let item = shell
+            .queue_download("https://dl.example/y.bin", "y.bin", shell.active_tab_id)
+            .clone();
+        assert!(matches!(
+            shell.show_in_folder_download_path(item.id),
+            Err(ShellError::DownloadNotOpenable)
+        ));
+        shell
+            .mark_download_complete(item.id, "/tmp/s30-y.bin".into(), 8)
+            .unwrap();
+        assert_eq!(
+            shell.show_in_folder_download_path(item.id).unwrap(),
+            std::path::PathBuf::from("/tmp/s30-y.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s31_copyable_download_path_persist_v22() {
+        let mut shell = ShellState::new();
+        let item = shell
+            .queue_download("https://dl.example/z.bin", "z.bin", shell.active_tab_id)
+            .clone();
+        assert!(matches!(
+            shell.copyable_download_path(item.id),
+            Err(ShellError::DownloadNotOpenable)
+        ));
+        shell
+            .mark_download_complete(item.id, "/tmp/s31-z.bin".into(), 12)
+            .unwrap();
+        assert_eq!(
+            shell.copyable_download_path(item.id).unwrap(),
+            std::path::PathBuf::from("/tmp/s31-z.bin")
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s32_history_keyboard_shortcut_persist_v23() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.history_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.history_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s33_clear_completed_downloads_persist_v24() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let a = shell.queue_download("https://a", "a.bin", tab_id).id;
+        let b = shell.queue_download("https://b", "b.bin", tab_id).id;
+        let c = shell.queue_download("https://c", "c.bin", tab_id).id;
+        shell.mark_download_complete(a, "/tmp/a".into(), 1).unwrap();
+        shell.mark_download_complete(b, "/tmp/b".into(), 1).unwrap();
+        shell.mark_download_failed(c, "net").unwrap();
+        assert_eq!(shell.clear_completed_downloads(), 2);
+        let states: Vec<_> = shell
+            .download_shelf_status()
+            .items
+            .iter()
+            .map(|d| d.state.clone())
+            .collect();
+        assert_eq!(states, vec![DownloadState::Failed]);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert_eq!(snap.downloads.len(), 1);
+    }
+
+    #[test]
+    fn s34_clear_failed_downloads_persist_v25() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let ok_id = shell.queue_download("https://ok", "ok.bin", tab_id).id;
+        let fail_a = shell.queue_download("https://a", "a.bin", tab_id).id;
+        let fail_b = shell.queue_download("https://b", "b.bin", tab_id).id;
+        shell
+            .mark_download_complete(ok_id, "/tmp/ok".into(), 1)
+            .unwrap();
+        shell.mark_download_failed(fail_a, "timeout").unwrap();
+        shell.mark_download_failed(fail_b, "reset").unwrap();
+        assert_eq!(shell.clear_failed_downloads(), 2);
+        assert_eq!(shell.download_shelf_status().items.len(), 1);
+        assert_eq!(
+            shell.download_shelf_status().items[0].state,
+            DownloadState::Complete
+        );
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s35_site_permissions_keyboard_shortcut_persist_v26() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.site_permissions_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.site_permissions_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s37_clear_pending_downloads_persist_v27() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let queued = shell.queue_download("https://q", "q.bin", tab_id).id;
+        let active = shell.queue_download("https://a", "a.bin", tab_id).id;
+        let done = shell.queue_download("https://d", "d.bin", tab_id).id;
+        shell.mark_download_in_progress(active).unwrap();
+        shell
+            .mark_download_complete(done, "/tmp/d.bin".into(), 3)
+            .unwrap();
+        assert_eq!(shell.clear_pending_downloads(), 2);
+        let states: Vec<_> = shell
+            .download_shelf_status()
+            .items
+            .iter()
+            .map(|d| d.state.clone())
+            .collect();
+        assert_eq!(states, vec![DownloadState::Complete]);
+        assert!(states.iter().all(|s| *s != DownloadState::Queued));
+        let _ = queued;
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s38_retry_failed_download_persist_v28() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let item = shell
+            .queue_download("https://retry.example/f.bin", "f.bin", tab_id)
+            .clone();
+        assert!(matches!(
+            shell.retry_failed_download(item.id),
+            Err(ShellError::DownloadNotRetryable)
+        ));
+        shell.mark_download_failed(item.id, "timeout").unwrap();
+        let retried = shell.retry_failed_download(item.id).unwrap();
+        assert_eq!(retried.state, DownloadState::Queued);
+        assert!(retried.error.is_none());
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+    }
+
+    #[test]
+    fn s39_clear_all_downloads_persist_v29() {
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        shell.queue_download("https://a", "a.bin", tab_id);
+        shell.queue_download("https://b", "b.bin", tab_id);
+        assert_eq!(shell.clear_all_downloads(), 2);
+        assert!(shell.download_shelf_status().items.is_empty());
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(snap.downloads.is_empty());
+    }
+
+    #[test]
+    fn s40_shell_settings_keyboard_shortcut_persist_v30() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.shell_settings_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.shell_settings_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s41_download_failed_enter_retries_persist_v31() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.download_failed_enter_retries = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.download_failed_enter_retries);
+    }
+
+    #[test]
+    fn s50_tab_shift_chord_keyboard_shortcut_persist_v39() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.tab_shift_chord_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.tab_shift_chord_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s52_chrome_p6_keyboard_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P6 S52"));
+        assert!(spec.contains("Control+j"));
+        assert!(spec.contains("shell_download_active_tab"));
+        assert!(root.join("docs/SHELL_CHROME_P6.md").is_file());
+    }
+
+    #[test]
+    fn s128_chrome_p24_inert_find_bar_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P24 S128"));
+        assert!(spec.contains("#find-bar"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P24.md")).expect("doc");
+        assert!(doc.contains("**S128**"));
+    }
+
+    #[test]
+    fn s127_chrome_p24_inert_find_bar() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#find-bar"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P24 S127"));
+        assert!(root.join("docs/SHELL_CHROME_P24.md").is_file());
+    }
+
+    #[test]
+    fn s126_chrome_p23_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P23_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p23-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P23_MERGE.md")).expect("p23 merge");
+        assert!(merge.contains("#718"));
+        assert!(merge.contains("cursor/shell-chrome-p23-s125-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p23-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p23-s126-7ba5"));
+    }
+
+    #[test]
+    fn s125_chrome_p23_side_panel_open_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P23 S125"));
+        assert!(spec.contains("site-permissions-panel"));
+        assert!(spec.contains("shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P23.md")).expect("doc");
+        assert!(doc.contains("**S125**"));
+    }
+
+    #[test]
+    fn s124_chrome_p23_side_panel_open_flag() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelOpenFlag"));
+        assert!(chrome.contains("chromeSidePanelOpen"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P23 S124"));
+        assert!(root.join("docs/SHELL_CHROME_P23.md").is_file());
+    }
+
+    #[test]
+    fn s123_chrome_p22_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P22_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p22-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P22_MERGE.md")).expect("p22 merge");
+        assert!(merge.contains("#714"));
+        assert!(merge.contains("cursor/shell-chrome-p22-s122-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p22-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p22-s123-7ba5"));
+    }
+
+    #[test]
+    fn s122_chrome_p22_inert_status_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P22 S122"));
+        assert!(spec.contains("#render-status"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P22.md")).expect("doc");
+        assert!(doc.contains("**S122**"));
+    }
+
+    #[test]
+    fn s121_chrome_p22_inert_status_regions() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#nav-error"));
+        assert!(chrome.contains("#render-status"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P22 S121"));
+        assert!(root.join("docs/SHELL_CHROME_P22.md").is_file());
+    }
+
+    #[test]
+    fn s120_chrome_p21_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P21_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p21-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P21_MERGE.md")).expect("p21 merge");
+        assert!(merge.contains("#709"));
+        assert!(merge.contains("cursor/shell-chrome-p21-s119-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p21-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p21-s120-7ba5"));
+    }
+
+    #[test]
+    fn s119_chrome_p21_site_perms_shift_trap() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P21 S119"));
+        assert!(spec.contains("Shift+Tab"));
+        assert!(spec.contains("shell_site_permissions_panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P21.md")).expect("doc");
+        assert!(doc.contains("**S119**"));
+    }
+
+    #[test]
+    fn s118_chrome_p21_tab_trap_site_perms() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome_trap = chrome.split("handleChromeSidePanelTabTrap").nth(1).unwrap_or("");
+        assert!(chrome_trap.contains("aria-modal"));
+        assert!(chrome_trap.contains("dialog"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P21 S118"));
+        assert!(spec.contains("site-permissions-rows"));
+        assert!(root.join("docs/SHELL_CHROME_P21.md").is_file());
+    }
+
+    #[test]
+    fn s117_chrome_p20_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P20_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p20-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P20_MERGE.md")).expect("p20 merge");
+        assert!(merge.contains("#705"));
+        assert!(merge.contains("cursor/shell-chrome-p20-s116-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p20-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p20-s117-7ba5"));
+    }
+
+    #[test]
+    fn s116_chrome_p20_tab_trap_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P20 S116"));
+        assert!(spec.contains("Shift+Tab"));
+        assert!(spec.contains("shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P20.md")).expect("doc");
+        assert!(doc.contains("**S116**"));
+    }
+
+    #[test]
+    fn s115_chrome_p20_side_panel_tab_trap() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("handleChromeSidePanelTabTrap"));
+        assert!(chrome.contains("side_panel_tab_trap"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P20 S115"));
+        assert!(root.join("docs/SHELL_CHROME_P20.md").is_file());
+    }
+
+    #[test]
+    fn s114_chrome_p19_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P19_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p19-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P19_MERGE.md")).expect("p19 merge");
+        assert!(merge.contains("#701"));
+        assert!(merge.contains("cursor/shell-chrome-p19-s113-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p19-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p19-s114-7ba5"));
+    }
+
+    #[test]
+    fn s113_chrome_p19_inert_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P19 S113"));
+        assert!(spec.contains("#integration-panel"));
+        assert!(spec.contains("main.viewport"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P19.md")).expect("doc");
+        assert!(doc.contains("**S113**"));
+    }
+
+    #[test]
+    fn s112_chrome_p19_side_panel_inert() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelInert"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P19 S112"));
+        assert!(root.join("docs/SHELL_CHROME_P19.md").is_file());
+    }
+
+    #[test]
+    fn s111_chrome_p18_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P18_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p18-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P18_MERGE.md")).expect("p18 merge");
+        assert!(merge.contains("#697"));
+        assert!(merge.contains("cursor/shell-chrome-p18-s110-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p18-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p18-s111-7ba5"));
+    }
+
+    #[test]
+    fn s110_chrome_p18_describedby_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P18 S110"));
+        assert!(spec.contains("site-permissions-panel-desc"));
+        assert!(spec.contains("shell-settings-panel-desc"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P18.md")).expect("doc");
+        assert!(doc.contains("**S110**"));
+    }
+
+    #[test]
+    fn s109_chrome_p18_side_panel_describedby() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelDescribedBy"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_DESC"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("history-panel-desc"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P18 S109"));
+        assert!(root.join("docs/SHELL_CHROME_P18.md").is_file());
+    }
+
+    #[test]
+    fn s108_chrome_p17_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P17_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p17-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P17_MERGE.md")).expect("p17 merge");
+        assert!(merge.contains("#693"));
+        assert!(merge.contains("cursor/shell-chrome-p17-s107-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p17-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p17-s108-7ba5"));
+    }
+
+    #[test]
+    fn s107_chrome_p17_labelledby_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P17 S107"));
+        assert!(spec.contains("site-permissions-panel-title"));
+        assert!(spec.contains("shell-settings-panel-title"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P17.md")).expect("doc");
+        assert!(doc.contains("**S107**"));
+    }
+
+    #[test]
+    fn s106_chrome_p17_side_panel_labelledby() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelLabelledBy"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TITLE"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("history-panel-title"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P17 S106"));
+        assert!(root.join("docs/SHELL_CHROME_P17.md").is_file());
+    }
+
+    #[test]
+    fn s105_chrome_p16_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P16_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p16-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P16_MERGE.md")).expect("p16 merge");
+        assert!(merge.contains("#689"));
+        assert!(merge.contains("cursor/shell-chrome-p16-s104-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p16-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p16-s105-7ba5"));
+    }
+
+    #[test]
+    fn s104_chrome_p16_dialog_role_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P16 S104"));
+        assert!(spec.contains("#shell-settings-panel"));
+        assert!(spec.contains("#site-permissions-panel"));
+        assert!(root.join("docs/SHELL_CHROME_P16.md").is_file());
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P16.md")).expect("doc");
+        assert!(doc.contains("**S104**"));
+    }
+
+    #[test]
+    fn s103_chrome_p16_side_panel_dialog_role() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelDialogRole"));
+        assert!(chrome.contains("aria-modal"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P16 S103"));
+        assert!(root.join("docs/SHELL_CHROME_P16.md").is_file());
+    }
+
+    #[test]
+    fn s102_chrome_p15_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P15_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p15-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P15_MERGE.md")).expect("p15 merge");
+        assert!(merge.contains("#685"));
+        assert!(merge.contains("cursor/shell-chrome-p15-s101-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p15-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p15-s102-7ba5"));
+    }
+
+    #[test]
+    fn s101_chrome_p15_startup_aria_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P15 S101"));
+        assert!(spec.contains("#site-permissions-toggle"));
+        assert!(spec.contains("#shell-settings-toggle"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P15.md")).expect("p15");
+        assert!(doc.contains("**S101**"));
+    }
+
+    #[test]
+    fn s100_chrome_p15_side_panel_a11y_init() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("initChromeSidePanelA11y"));
+        assert!(chrome.contains("initChromeSidePanelA11y();"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P15 S100"));
+        assert!(spec.contains("init_side_panel_a11y"));
+        assert!(root.join("docs/SHELL_CHROME_P15.md").is_file());
+    }
+
+    #[test]
+    fn s99_chrome_p14_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P14_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p14-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P14_MERGE.md")).expect("p14 merge");
+        assert!(merge.contains("#681"));
+        assert!(merge.contains("cursor/shell-chrome-p14-s98-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p14-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p14-s99-7ba5"));
+    }
+
+    #[test]
+    fn s98_chrome_p14_a11y_sync_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P14 S98"));
+        assert!(spec.contains("sync_side_panel_a11y"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P14.md")).expect("p14");
+        assert!(doc.contains("**S98**"));
+    }
+
+    #[test]
+    fn s97_chrome_p14_side_panel_a11y_sync() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelA11y"));
+        assert!(chrome.contains("syncChromeSidePanelToggleExpanded"));
+        assert!(chrome.contains("syncChromeSidePanelA11y(id)"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P14 S97"));
+        assert!(spec.contains("sync_side_panel_a11y"));
+        assert!(root.join("docs/SHELL_CHROME_P14.md").is_file());
+    }
+
+    #[test]
+    fn s96_chrome_p13_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P13_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p13-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P13_MERGE.md")).expect("p13 merge");
+        assert!(merge.contains("#677"));
+        assert!(merge.contains("cursor/shell-chrome-p13-s95-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p13-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p13-s96-7ba5"));
+    }
+
+    #[test]
+    fn s95_chrome_p13_settings_aria_hidden_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P13 S95"));
+        assert!(spec.contains("#shell-settings-panel"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P13.md")).expect("p13");
+        assert!(doc.contains("**S95**"));
+    }
+
+    #[test]
+    fn s94_chrome_p13_side_panel_aria_hidden() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelAriaHidden"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("history-panel"));
+        assert!(html.contains("aria-hidden=\"true\""));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P13 S94"));
+        assert!(root.join("docs/SHELL_CHROME_P13.md").is_file());
+    }
+
+    #[test]
+    fn s93_chrome_p12_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P12_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p12-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P12_MERGE.md")).expect("p12 merge");
+        assert!(merge.contains("#673"));
+        assert!(merge.contains("cursor/shell-chrome-p12-s92-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p12-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p12-s93-7ba5"));
+    }
+
+    #[test]
+    fn s92_chrome_p12_side_panel_aria_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains(r#"aria-controls="site-permissions-panel""#));
+        assert!(html.contains(r#"aria-controls="shell-settings-panel""#));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P12 S92"));
+        assert!(spec.contains("#site-permissions-toggle"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P12.md")).expect("p12");
+        assert!(doc.contains("**S92**"));
+    }
+
+    #[test]
+    fn s91_chrome_p12_side_panel_aria_expanded() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("syncChromeSidePanelToggleExpanded"));
+        assert!(chrome.contains("aria-expanded"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains(r#"aria-controls="history-panel""#));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P12 S91"));
+        assert!(root.join("docs/SHELL_CHROME_P12.md").is_file());
+    }
+
+    #[test]
+    fn s90_chrome_p11_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P11_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p11-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P11_MERGE.md")).expect("p11 merge");
+        assert!(merge.contains("#669"));
+        assert!(merge.contains("cursor/shell-chrome-p11-s89-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p11-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p11-s90-7ba5"));
+    }
+
+    #[test]
+    fn s89_chrome_p11_side_panel_focus_tour_extend() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("site-permissions-toggle"));
+        assert!(chrome.contains("shell-settings-toggle"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S89"));
+        assert!(spec.contains("#site-permissions-panel-close"));
+        assert!(spec.contains("#shell-settings-toggle"));
+    }
+
+    #[test]
+    fn s88_chrome_p11_side_panel_close_focus_toggle() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("focusChromeSidePanelToggle"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE"));
+        assert!(chrome.contains("history-panel-toggle"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S88"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P11.md")).expect("p11");
+        assert!(doc.contains("**S88**"));
+    }
+
+    #[test]
+    fn s87_chrome_p11_side_panel_open_focus_close() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("focusChromeSidePanelClose"));
+        assert!(chrome.contains("chrome-side-panel-close"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P11 S87"));
+        assert!(root.join("docs/SHELL_CHROME_P11.md").is_file());
+    }
+
+    #[test]
+    fn s86_chrome_p10_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P10_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p10-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P10_MERGE.md")).expect("p10 merge");
+        assert!(merge.contains("#664"));
+        assert!(merge.contains("cursor/shell-chrome-p10-s85-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p10-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p10-s86-7ba5"));
+    }
+
+    #[test]
+    fn s85_chrome_p10_settings_ctrl_enter_save() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("__lertivaShellSaveSettings"));
+        assert!(chrome.contains("shell-settings-panel"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S85"));
+    }
+
+    #[test]
+    fn s84_chrome_p10_side_panel_close_buttons() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        for id in [
+            "history-panel-close",
+            "site-permissions-panel-close",
+            "shell-settings-panel-close",
+        ] {
+            assert!(html.contains(id), "missing {id}");
+        }
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("panelId}-close"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S84"));
+    }
+
+    #[test]
+    fn s83_chrome_p10_side_panel_escape_dismiss() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("dismissOpenChromeSidePanel"));
+        assert!(chrome.contains("chrome-side-panel:not(.hidden)"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S83"));
+    }
+
+    #[test]
+    fn s82_chrome_p10_settings_escape_dismiss() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("dismissOpenChromeSidePanel"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P10 S82"));
+        assert!(root.join("docs/SHELL_CHROME_P10.md").is_file());
+    }
+
+    #[test]
+    fn s81_chrome_p9_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P9_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p9-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P9_MERGE.md")).expect("p9 merge");
+        assert!(merge.contains("#658"));
+        assert!(merge.contains("cursor/shell-chrome-p9-s80-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p9-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p9-s81-7ba5"));
+    }
+
+    #[test]
+    fn s80_chrome_p9_settings_save_status() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-save-status"));
+        assert!(html.contains("aria-live=\"polite\""));
+        let main_js = fs::read_to_string(root.join("apps/explorer-desktop/ui/main.js")).expect("main");
+        assert!(main_js.contains("shell-settings-saved-status"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S80"));
+    }
+
+    #[test]
+    fn s79_chrome_p9_settings_sticky_save() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let profile = html.find("shell-settings-profile-group").expect("profile");
+        let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
+        let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
+        let actions = html.find("shell-settings-actions-group").expect("actions");
+        assert!(actions > body_close);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S79"));
+    }
+
+    #[test]
+    fn s78_chrome_p9_settings_section_order() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let order = [
+            "shell-settings-appearance-group",
+            "shell-settings-shortcuts-group",
+            "shell-settings-downloads-group",
+            "shell-settings-profile-group",
+            "shell-settings-actions-group",
+        ];
+        let mut last = 0usize;
+        for id in order {
+            let pos = html.find(id).expect(id);
+            assert!(pos > last, "section order: {id}");
+            last = pos;
+        }
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S78"));
+    }
+
+    #[test]
+    fn s77_chrome_p9_settings_scroll_body() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-body"));
+        assert!(html.contains("shell-settings-panel"));
+        let body_start = html.find("shell-settings-body").expect("body");
+        let profile = html.find("shell-settings-profile-group").expect("profile");
+        let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
+        let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
+        let actions = html.find("shell-settings-actions-group").expect("actions");
+        assert!(actions > body_close);
+        let appearance = html.find("shell-settings-appearance-group").expect("app");
+        assert!(appearance > body_start && appearance < body_close);
+        let css = fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
+        assert!(css.contains("overflow-y: auto"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S77"));
+    }
+
+    #[test]
+    fn s76_chrome_p9_settings_actions_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-actions-group"));
+        let group_start = html.find("shell-settings-actions-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let save_pos = html.find("shell-settings-save").expect("save");
+        assert!(save_pos > group_start && save_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P9 S76"));
+        assert!(root.join("docs/SHELL_CHROME_P9.md").is_file());
+    }
+
+    #[test]
+    fn s75_chrome_p8_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P8_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p8-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P8_MERGE.md")).expect("p8 merge");
+        assert!(merge.contains("#651"));
+        assert!(merge.contains("cursor/shell-chrome-p8-s74-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p8-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p8-s75-7ba5"));
+    }
+
+    #[test]
+    fn s74_chrome_p8_settings_appearance_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-appearance-group"));
+        let group_start = html.find("shell-settings-appearance-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let homepage_pos = html.find("settings-homepage").expect("homepage");
+        assert!(homepage_pos > group_start && homepage_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S74"));
+    }
+
+    #[test]
+    fn s73_chrome_p8_settings_profile_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-profile-group"));
+        let group_start = html.find("shell-settings-profile-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let profile_pos = html.find("settings-profile").expect("profile");
+        let startup_pos = html.find("settings-startup-mode").expect("startup");
+        assert!(profile_pos > group_start && profile_pos < group_end);
+        assert!(startup_pos > group_start && startup_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S73"));
+    }
+
+    #[test]
+    fn s72_chrome_p8_settings_downloads_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-downloads-group"));
+        let group_start = html.find("shell-settings-downloads-group").expect("group");
+        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        for needle in ["settings-download-dir", "settings-download-failed-enter-retries"] {
+            let pos = html.find(needle).expect(needle);
+            assert!(pos > group_start && pos < group_end);
+        }
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S72"));
+    }
+
+    #[test]
+    fn s71_chrome_p8_home_shortcut_in_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let group_start = html.find("shell-settings-shortcuts-group").expect("group");
+        let home_pos = html.find("settings-home-keyboard-shortcut").expect("home");
+        let group_end = html[group_start..].find("</fieldset>").expect("fieldset end") + group_start;
+        assert!(home_pos > group_start && home_pos < group_end);
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S71"));
+    }
+
+    #[test]
+    fn s70_chrome_p8_settings_shortcuts_group() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("shell-settings-shortcuts-group"));
+        assert!(root.join("docs/SHELL_CHROME_P8.md").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P8 S70"));
+    }
+
+    #[test]
+    fn s69_chrome_p7_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P7_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p7-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P7_MERGE.md")).expect("p7 merge");
+        assert!(merge.contains("#644"));
+        assert!(merge.contains("cursor/shell-chrome-p7-s68-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p7-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p7-s69-7ba5"));
+    }
+
+    #[test]
+    fn s68_chrome_p7_keyboard_tour_tab_chords() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S68"));
+        assert!(spec.contains("shell_toggle_pin_tab"));
+        assert!(spec.contains("tab_shift_chord_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s67_chrome_p7_keyboard_tour_history_back() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S67"));
+        assert!(spec.contains("shell_go_back"));
+        assert!(spec.contains("history_navigation_keyboard_shortcut is off for back"));
+    }
+
+    #[test]
+    fn s66_chrome_p7_keyboard_tour_refresh() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S66"));
+        assert!(spec.contains("refresh_tab"));
+        assert!(spec.contains("refresh_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s65_chrome_p7_keyboard_tour_find_in_page() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S65"));
+        assert!(spec.contains("find-bar"));
+        assert!(spec.contains("find_in_page_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s64_chrome_p7_keyboard_tour_omnibox() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S64"));
+        assert!(spec.contains("Control+l"));
+        assert!(spec.contains("omnibox_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s63_chrome_p7_keyboard_tour_shell_settings() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S63"));
+        assert!(spec.contains("shell-settings-panel"));
+        assert!(spec.contains("shell_settings_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s62_chrome_p7_keyboard_tour_active_download() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S62"));
+        assert!(spec.contains("shell_download_active_tab"));
+        assert!(spec.contains("active_download_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s61_chrome_p7_keyboard_tour_downloads_shelf() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S61"));
+        assert!(spec.contains("focus_download_shelf"));
+        assert!(spec.contains("downloads_shelf_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s60_chrome_p7_keyboard_tour_history() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S60"));
+        assert!(spec.contains("history-panel"));
+        assert!(spec.contains("history_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s59_chrome_p7_keyboard_tour_home() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S59"));
+        assert!(spec.contains("shell_navigate_home"));
+        assert!(spec.contains("home_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s58_chrome_p7_keyboard_tour_history_forward() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S58"));
+        assert!(spec.contains("shell_go_forward"));
+        assert!(spec.contains("history_navigation_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s57_chrome_p7_keyboard_tour_zoom() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S57"));
+        assert!(spec.contains("shell_zoom_reset"));
+        assert!(spec.contains("zoom_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s56_chrome_p7_keyboard_tour_site_permissions() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P7.md").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P7 S56"));
+        assert!(spec.contains("Control+Shift+e"));
+        assert!(spec.contains("shell_site_permissions_panel"));
+        assert!(spec.contains("site_permissions_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s55_chrome_p6_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P6_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p6-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P6_MERGE.md")).expect("p6 merge");
+        assert!(merge.contains("#629"));
+        assert!(merge.contains("cursor/shell-chrome-p6-s54-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p6-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p6-s55-7ba5"));
+    }
+
+    #[test]
+    fn s54_chrome_p6_keyboard_tour_gates() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P6 S54 shortcut setting gates"));
+        assert!(spec.contains("shell_reopen_closed_tab"));
+        assert!(spec.contains("close_tab_keyboard_shortcut is off"));
+    }
+
+    #[test]
+    fn s53_chrome_p6_keyboard_tour_close_settings() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P6 S53") || spec.contains("S52–S5"));
+        assert!(spec.contains("Control+w"));
+        assert!(spec.contains("shell-settings-panel"));
+    }
+
+    #[test]
+    fn s51_chrome_p5_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P5_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p5-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P5_MERGE.md")).expect("p5 merge");
+        assert!(merge.contains("#624"));
+        assert!(merge.contains("cursor/shell-chrome-p5-s50-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p5-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p5-s51-7ba5"));
+    }
+
+    #[test]
+    fn s49_zoom_keyboard_shortcut_persist_v38() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.zoom_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.zoom_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s48_history_navigation_keyboard_shortcut_persist_v37() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.history_navigation_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.history_navigation_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s47_close_tab_keyboard_shortcut_persist_v36() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.close_tab_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.close_tab_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s46_refresh_keyboard_shortcut_persist_v35() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.refresh_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.refresh_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s45_omnibox_keyboard_shortcut_persist_v34() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.omnibox_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.omnibox_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s44_find_in_page_keyboard_shortcut_persist_v33() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.find_in_page_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.find_in_page_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s43_active_download_keyboard_shortcut_persist_v32() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.active_download_keyboard_shortcut = false;
+        shell.update_shell_settings(settings).unwrap();
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!(!snap.shell_settings.active_download_keyboard_shortcut);
+    }
+
+    #[test]
+    fn s42_chrome_p4_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P4_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p4-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P4_MERGE.md")).expect("p4 merge");
+        assert!(merge.contains("#614"));
+        assert!(merge.contains("cursor/shell-chrome-p4-s41-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p4-merge-7ba5"));
+        assert!(check.contains("cursor/shell-chrome-p4-s42-7ba5"));
+    }
+
+    #[test]
+    fn s21_default_zoom_new_tab_persist_v13() {
+        let mut shell = ShellState::new();
+        let mut settings = shell.shell_settings();
+        settings.default_zoom_factor = 1.25;
+        shell.update_shell_settings(settings).unwrap();
+        let id = shell.new_tab("https://zoom-new-tab.example/").unwrap();
+        let tab = shell.tabs.iter().find(|t| t.id == id).unwrap();
+        assert!((tab.zoom_factor - 1.25).abs() < f32::EPSILON);
+        assert!((shell.reset_active_zoom().unwrap() - 1.25).abs() < f32::EPSILON);
+        let json = serde_json::to_string(&ShellPersistFile::from_state(&shell)).unwrap();
+        let snap: ShellPersistFile = serde_json::from_str(&json).unwrap();
+        assert_eq!(snap.version, PERSIST_VERSION);
+        assert!((snap.shell_settings.default_zoom_factor - 1.25).abs() < f32::EPSILON);
+        let mut restored = snap.into_state(IntegrationHub::new());
+        let id2 = restored.new_tab("https://zoom-new-tab-2.example/").unwrap();
+        let t2 = restored.tabs.iter().find(|t| t.id == id2).unwrap();
+        assert!((t2.zoom_factor - 1.25).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn s20_chrome_p1_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P1_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p1-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P1_MERGE.md")).expect("p1 merge");
+        assert!(merge.contains("#591"));
+        assert!(merge.contains("cursor/shell-chrome-p1-s19-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p1-merge-7ba5"));
+    }
+
+    #[test]
+    fn s15_chrome_p0_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P0_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p0-merge.mjs")
+            .is_file());
+        assert!(root.join("scripts/verify-shell-chrome-p0.mjs").is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P0_MERGE.md")).expect("chrome merge");
+        assert!(merge.contains("#586"));
+        assert!(merge.contains("cursor/shell-chrome-p0-s14-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p0-merge-7ba5"));
+    }
+
+    #[test]
+    fn s11_merge_to_main_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_PRODUCT_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-product-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_PRODUCT_MERGE.md")).expect("merge doc");
+        assert!(merge.contains("#581"));
+        assert!(merge.contains("cursor/shell-product-s10-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-product-s10-7ba5"));
+    }
+
+    #[test]
+    fn s10_product_d100_doc_and_no_chrome_stubs() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let d100_path = root.join("docs/SHELL_PRODUCT_D100.md");
+        assert!(d100_path.is_file());
+        assert!(root.join("scripts/verify-shell-product-s10.mjs").is_file());
+        let d100 = fs::read_to_string(&d100_path).expect("d100 doc");
+        assert!(d100.contains("osr_cef_accelerated_stub"));
+        assert!(d100.contains("Yasak tanımlayıcılar"));
+        assert!(d100.contains("verify-shell-product-s10.mjs"));
+        let product =
+            fs::read_to_string(root.join("docs/SHELL_PRODUCT_100.md")).expect("product doc");
+        assert!(product.contains("**S10**"));
+        let lib_path = root.join("crates/lertiva-shell/src/lib.rs");
+        let lib_full = fs::read_to_string(&lib_path).expect("lib.rs");
+        let prod_end = lib_full.find("#[cfg(test)]").unwrap_or(lib_full.len());
+        let lib_prod = &lib_full[..prod_end];
+        assert!(
+            !lib_prod.contains("fn bookmark_bar_stub"),
+            "chrome bookmark stub fn in production lib.rs"
+        );
+    }
+
+    #[test]
+    fn s9_b21_playwright_keyboard_tour_assets() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("e2e/shell-keyboard-tour.spec.mjs").is_file());
+        assert!(root.join("scripts/run-shell-keyboard-tour.mjs").is_file());
+        assert!(root.join("playwright.config.mjs").is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("keyboardTourInvokeLog"));
+        assert!(spec.contains("S9 B2.1"));
+    }
+
+    #[test]
+    fn s8_pin_and_reorder_persist() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert!(shell.toggle_pin_tab(second).unwrap());
+        assert!(shell.tabs.iter().find(|t| t.id == second).unwrap().pinned);
+        shell.reorder_tab(third, Some(1)).unwrap();
+        assert_eq!(
+            shell.tabs.iter().map(|t| t.id).collect::<Vec<_>>(),
+            vec![second, third, 1]
+        );
+        assert!(shell.reorder_tab(1, Some(second)).is_err());
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!(
+            restored
+                .tabs
+                .iter()
+                .find(|t| t.id == second)
+                .unwrap()
+                .pinned
+        );
+    }
+
+    #[test]
+    fn s7_omnibox_history_navigate_suggest_and_persist() {
+        let mut shell = ShellState::new();
+        shell.navigate_active("https://example.com/").unwrap();
+        shell
+            .set_document_title_from_renderer(shell.active_tab_id, "Example Domain")
+            .unwrap();
+        shell.navigate_active("https://mozilla.org/").unwrap();
+        let sug = shell.omnibox_suggestions("example", 5);
+        assert!(sug.items.iter().any(|i| i.url.contains("example.com")));
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        assert_eq!(snapshot.omnibox_history.len(), 2);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.omnibox_suggestions("moz", 5).items.len(), 1);
+        shell.add_bookmark_active_tab().unwrap();
+        let mixed = shell.omnibox_suggestions("", 10);
+        assert!(!mixed.items.is_empty());
+    }
+
+    #[test]
+    fn s6_sanitize_download_filename_from_url() {
+        assert_eq!(
+            sanitize_download_filename("", "https://cdn.example/assets/report.pdf?x=1"),
+            "report.pdf"
+        );
+        assert_eq!(
+            sanitize_download_filename("my/file", "https://example.com/"),
+            "my_file"
+        );
+    }
+
+    #[test]
+    fn s5_tab_group_create_persist_and_collapsed_strip() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(second).unwrap();
+        let group = shell.create_tab_group("Research").unwrap();
+        assert_eq!(group.label, "Research");
+        assert_eq!(shell.active_tab().unwrap().group_id, Some(group.id));
+        let third = shell.new_tab("https://example.net/").unwrap();
+        assert_eq!(
+            shell.tabs.iter().find(|t| t.id == third).unwrap().group_id,
+            Some(group.id)
+        );
+        assert_eq!(shell.tab_summaries().len(), 3);
+        shell.toggle_tab_group_collapsed(group.id).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 2);
+        shell.ungroup_tab(second).unwrap();
+        assert_eq!(shell.tab_summaries().len(), 3);
+        let snapshot = ShellPersistFile::from_state(&shell);
+        assert_eq!(snapshot.version, PERSIST_VERSION);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert_eq!(restored.tab_groups.len(), 1);
+        assert_eq!(
+            restored
+                .tabs
+                .iter()
+                .find(|t| t.id == third)
+                .and_then(|t| t.group_id),
+            Some(group.id)
+        );
+    }
+
+    #[test]
+    fn s4_renderer_zoom_roundtrip_via_bridge() {
+        use lertiva_bridge::{navigate_in_memory, set_zoom_in_memory};
+        set_zoom_in_memory(88, "https://example.com/", 2.0).unwrap();
+        let nav = navigate_in_memory(88, "https://example.com/").unwrap();
+        assert!((nav.zoom_factor - 2.0).abs() < f32::EPSILON);
+        assert_eq!(nav.frame_width, 1600);
+    }
+
+    #[test]
+    fn s4_shell_zoom_adjust_and_persist() {
+        let mut shell = ShellState::new();
+        assert!((shell.adjust_active_zoom(0.25).unwrap() - 1.25).abs() < f32::EPSILON);
+        shell.reset_active_zoom().unwrap();
+        assert!((shell.active_zoom_factor() - 1.0).abs() < f32::EPSILON);
+        shell.set_active_zoom(1.5).unwrap();
+        let snapshot = ShellPersistFile::from_state(&shell);
+        let restored = snapshot.into_state(IntegrationHub::new());
+        assert!((restored.active_zoom_factor() - 1.5).abs() < f32::EPSILON);
+    }
+
+    #[test]
+    fn s3_find_in_page_local_and_renderer_status() {
+        let mut shell = ShellState::new();
+        shell.tabs[0].title = "Example Domain".into();
+        let local = shell
+            .find_in_page_active_local("example", true, false)
+            .unwrap();
+        assert!(local.match_count >= 1);
+        assert!(!local.renderer_sourced);
+        shell
+            .apply_active_find_from_renderer(&FindInPageResult {
+                query: "example".into(),
+                match_count: 4,
+                active_match: 2,
+                final_update: true,
+            })
+            .unwrap();
+        let st = shell.find_in_page_status();
+        assert_eq!(st.active_match, 2);
+        assert!(st.renderer_sourced);
+        assert!(st.bar_open);
+        shell.close_find_in_page();
+        assert!(!shell.find_in_page_status().bar_open);
+    }
+
+    #[test]
+    fn s2_persist_v1_migrates_without_history() {
+        let legacy = ShellPersistFile {
+            version: 1,
+            active_tab_id: 1,
+            next_id: 2,
+            tabs: vec![PersistedTabV2 {
+                id: 1,
+                title: "Ex".into(),
+                web_url: Some("https://example.com/".into()),
+                lertiva_url: None,
+                lertiva_preview: None,
+                zoom_factor: 1.0,
+                nav_history_urls: Vec::new(),
+                nav_history_index: 0,
+                group_id: None,
+                pinned: false,
+            }],
+            bookmarks: Vec::new(),
+            tab_groups: Vec::new(),
+            next_group_id: 1,
+            downloads: Vec::new(),
+            next_download_id: 1,
+            omnibox_history: Vec::new(),
+            closed_tabs: Vec::new(),
+            bookmark_nodes: Vec::new(),
+            next_bookmark_id: 1,
+            site_permissions: Vec::new(),
+            shell_settings: ShellSettings::default(),
+            site_zoom: HashMap::new(),
+        };
+        let loaded = legacy.into_state(IntegrationHub::new());
+        assert_eq!(loaded.tabs.len(), 1);
+        assert_eq!(loaded.tabs[0].nav_history.entries.len(), 1);
     }
 
     /// B2 smoke: aç → HTTPS navigate → yeni sekme → kapat → yenile.
@@ -867,8 +4045,15 @@ mod tests {
             let appdata =
                 std::env::temp_dir().join(format!("lertiva-appdata-{}", std::process::id()));
             std::env::set_var("APPDATA", &appdata);
-            let path = persist_path().expect("persist path");
-            assert_eq!(path, appdata.join("lertivaint").join("shell-state.json"));
+            let path = persist_path_for_profile(DEFAULT_PROFILE_ID).expect("persist path");
+            assert_eq!(
+                path,
+                appdata
+                    .join("lertivaint")
+                    .join("profiles")
+                    .join("default")
+                    .join("shell-state.json")
+            );
             std::env::remove_var("APPDATA");
         }
         #[cfg(not(target_os = "windows"))]
@@ -876,8 +4061,14 @@ mod tests {
             let xdg = std::env::temp_dir().join(format!("lertiva-xdg-{}", std::process::id()));
             std::env::set_var("XDG_CONFIG_HOME", &xdg);
             std::env::remove_var("HOME");
-            let path = persist_path().expect("persist path");
-            assert_eq!(path, xdg.join("lertivaint").join("shell-state.json"));
+            let path = persist_path_for_profile(DEFAULT_PROFILE_ID).expect("persist path");
+            assert_eq!(
+                path,
+                xdg.join("lertivaint")
+                    .join("profiles")
+                    .join("default")
+                    .join("shell-state.json")
+            );
             std::env::remove_var("XDG_CONFIG_HOME");
         }
     }

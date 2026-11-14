@@ -47,14 +47,14 @@ impl fmt::Display for ProcessRole {
 }
 
 /// Versioned envelope for cross-process messages (schema evolves via `version`).
-#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 pub struct IpcEnvelope {
     pub version: u16,
     pub from: ProcessRole,
     pub payload: IpcPayload,
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 #[allow(clippy::large_enum_variant)] // NavigationCommitted carries OSR preview + paths
 pub enum IpcPayload {
@@ -128,8 +128,45 @@ pub enum IpcPayload {
         /// Renderer-local fd hint from CEF shim accelerated paint (dup in browser via SCM optional).
         #[serde(default, skip_serializing_if = "Option::is_none")]
         osr_accelerated_fd: Option<i32>,
+        /// S4 — aktif zoom (shell ile senkron).
+        #[serde(default = "default_zoom_factor_one")]
+        zoom_factor: f32,
+    },
+    /// S3 — browser → renderer: in-page find (CEF / mock document).
+    FindInPage {
+        tab_id: u32,
+        query: String,
+        /// `true` = next match, `false` = previous (same query).
+        forward: bool,
+        #[serde(default)]
+        match_case: bool,
+    },
+    /// S3 — renderer → browser: find result for UI.
+    FindInPageResult {
+        tab_id: u32,
+        query: String,
+        match_count: u32,
+        /// 1-based index; `0` when `match_count == 0`.
+        active_match: u32,
+        #[serde(default)]
+        final_update: bool,
+    },
+    /// S4 — browser → renderer: sekme zoom (CEF `SetZoomLevel` bağlanacak).
+    SetZoomLevel {
+        tab_id: u32,
+        zoom_factor: f32,
+    },
+    /// S4 — renderer → browser: zoom uygulandı.
+    ZoomLevelAck {
+        tab_id: u32,
+        zoom_factor: f32,
+        applied: bool,
     },
     Shutdown,
+}
+
+fn default_zoom_factor_one() -> f32 {
+    1.0
 }
 
 impl IpcEnvelope {

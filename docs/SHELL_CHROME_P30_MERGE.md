@@ -12,4 +12,4 @@ Plan: [SHELL_CHROME_P30.md](SHELL_CHROME_P30.md) · P29 **#739**
 node scripts/verify-shell-chrome-p30-merge.mjs
 ```
 
-Sonrası: P31 (Option A inert dalgası kapanış / özet kapı).
+Sonrası: P31 — [SHELL_CHROME_P31_MERGE.md](SHELL_CHROME_P31_MERGE.md).

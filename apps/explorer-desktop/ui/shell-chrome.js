@@ -674,6 +674,9 @@ const CHROME_SIDE_PANEL_DESC = {
   "shell-settings-panel": "shell-settings-panel-desc",
 };
 
+/** Option A inert wave (P19–P31): manifest frozen on main after P31 merge. */
+export const CHROME_SIDE_PANEL_INERT_WAVE_ID = "option-a-p19-p30";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",

@@ -2597,6 +2597,44 @@ mod tests {
     }
 
     #[test]
+    fn s150_chrome_p31_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P31_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p31-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P31_MERGE.md")).expect("p31 merge");
+        assert!(merge.contains("cursor/shell-chrome-p31-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p31-s150-7ba5"));
+    }
+
+    #[test]
+    fn s149_chrome_p31_option_a_verify_script() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root
+            .join("scripts/verify-shell-chrome-p31-option-a.mjs")
+            .is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P31 S149"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P31.md")).expect("doc");
+        assert!(doc.contains("**S149**"));
+    }
+
+    #[test]
+    fn s148_chrome_p31_option_a_inert_wave_manifest() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_WAVE_ID"));
+        assert!(chrome.contains("option-a-p19-p30"));
+        assert!(chrome.contains("#chrome-panels"));
+        assert!(root.join("docs/SHELL_CHROME_P31.md").is_file());
+    }
+
+    #[test]
     fn s147_chrome_p30_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P30_MERGE.md").is_file());

@@ -104,11 +104,18 @@
       <span class="badge" id="start-version-badge">Premium shell</span>
       <h1>Lertivaint Explorer</h1>
       <p>Modüler tarayıcı kabuğu — vitrin üzerinden güncelleme, politika hazır çekirdek.</p>
+      <p style="margin: 0.75rem 0 0.5rem; font-size: 0.85rem; color: var(--muted)">
+        Gerçek web (Faz 3) — kabuk içinde aç:
+      </p>
+      <ul class="quick">
+        <li><a href="#" data-nav="https://developer.mozilla.org/">MDN</a></li>
+        <li><a href="#" data-nav="https://www.rust-lang.org/">Rust</a></li>
+        <li><a href="#" data-nav="https://en.wikipedia.org/wiki/Main_Page">Wikipedia</a></li>
+        <li><a href="#" data-nav="https://github.com/">GitHub</a></li>
+      </ul>
       <ul class="quick">
         <li><a href="https://lertivault.xyz/?lang=tr#download" target="_blank" rel="noopener">İndir</a></li>
-        <li><a href="https://duckduckgo.com/" target="_blank" rel="noopener">Arama</a></li>
-        <li><a href="https://en.wikipedia.org/" target="_blank" rel="noopener">Wiki</a></li>
-        <li><a href="https://github.com/lertivaint/lertivaint" target="_blank" rel="noopener">GitHub</a></li>
+        <li><a href="#" data-nav="https://duckduckgo.com/">Arama</a></li>
       </ul>
       <div class="actions">
         <a href="https://lertivault.xyz/?lang=tr#download">İndirme vitrini</a>
@@ -116,6 +123,13 @@
       </div>
     </main>
     <script>
+      document.querySelectorAll("[data-nav]").forEach((a) => {
+        a.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          const url = a.getAttribute("data-nav");
+          if (url) window.parent.postMessage({ type: "lertivaint-navigate", url }, "*");
+        });
+      });
       window.addEventListener("message", (ev) => {
         if (ev.data?.type === "lertivaint-version" && ev.data.version) {
           const el = document.getElementById("start-version-badge");

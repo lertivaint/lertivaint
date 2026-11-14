@@ -491,6 +491,42 @@ body {
   border-left-color: #a78bfa;
 }
 
+.settings-engine-status {
+  margin: 0 0 0.75rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #9aa3b5;
+}
+
+.settings-engine-smoke {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settings-engine-smoke-link {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #3b4258;
+  background: #252a38;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.settings-engine-smoke-link:hover {
+  border-color: var(--accent);
+}
+
+.shell-settings-field-label {
+  font-size: 0.82rem;
+  color: #9aa3b5;
+  margin: 0 0 0.35rem;
+}
+
 .bookmark-chip-wrap {
   display: inline-flex;
   align-items: center;

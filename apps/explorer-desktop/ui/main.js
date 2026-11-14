@@ -2565,6 +2565,14 @@ async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }));
 }
 
+window.__lertivaShellNavigateUrl = (url) => navigate(url);
+
+window.addEventListener("message", (ev) => {
+  if (ev.data?.type === "lertivaint-navigate" && ev.data.url) {
+    navigate(String(ev.data.url));
+  }
+});
+
 initOmniboxSuggestions({
   input: omnibox,
   list: document.getElementById("omnibox-suggestions"),

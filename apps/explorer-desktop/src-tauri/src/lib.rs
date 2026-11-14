@@ -497,10 +497,55 @@ fn macos_beta_sites() -> MacosBetaSitesView {
         .unwrap_or_default();
     let iframe_fallback_env = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false);
+        .unwrap_or(true);
     MacosBetaSitesView {
         urls,
         iframe_fallback_env,
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellEngineStatusView {
+    app_version: String,
+    iframe_fallback_active: bool,
+    iframe_fallback_env_raw: Option<String>,
+    content_mode: String,
+    cef_bundle_staged: Option<bool>,
+    sandbox_roadmap_phase: String,
+    smoke_urls: Vec<String>,
+}
+
+/// Faz 3 — kullanıcıya görünür motor / sandbox durumu (ayarlar paneli).
+#[tauri::command]
+fn shell_engine_status() -> ShellEngineStatusView {
+    let iframe_fallback_env_raw = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK").ok();
+    let iframe_fallback_active = iframe_fallback_env_raw
+        .as_deref()
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(true);
+    let content_mode = if iframe_fallback_active {
+        "iframe_preview".into()
+    } else {
+        "osr_renderer".into()
+    };
+    let manifest_path = std::path::Path::new("dist/macos-beta-cef-resources/cef-bundle-manifest.json");
+    let cef_bundle_staged = manifest_path.exists().then(|| {
+        std::fs::read_to_string(manifest_path)
+            .ok()
+            .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+            .and_then(|v| v.get("staged").and_then(|b| b.as_bool()))
+            .unwrap_or(false)
+    });
+    let smoke = macos_beta_sites();
+    ShellEngineStatusView {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        iframe_fallback_active,
+        iframe_fallback_env_raw,
+        content_mode,
+        cef_bundle_staged,
+        sandbox_roadmap_phase: "C4 — process sandbox and site isolation on the roadmap; macOS CEF bundle stages via stage-macos-cef-for-bundle.sh (Faz 3.1).".into(),
+        smoke_urls: smoke.urls,
     }
 }
 
@@ -4458,6 +4503,7 @@ pub fn run() {
             osr_paint_tick,
             osr_input,
             macos_beta_sites,
+            shell_engine_status,
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
             shell_go_back,

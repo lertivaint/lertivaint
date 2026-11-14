@@ -170,6 +170,7 @@ function applyLang(lang) {
 async function loadReleases() {
   const tbody = document.getElementById("release-rows");
   if (!tbody) return;
+  const devMode = new URLSearchParams(location.search).get("dev") === "1";
   try {
     const res = await fetch("/releases/manifest.json", { cache: "no-store" });
     if (!res.ok) throw new Error("no manifest");
@@ -200,88 +201,88 @@ async function loadReleases() {
     const endUserLinuxEl = document.getElementById("download-end-user-linux-release");
     const endUserMacEl = document.getElementById("download-end-user-mac-release");
     const lang = detectLang();
-    if (data.product?.chromeInertWave && waveEl) {
+    if (devMode && data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
       waveEl.textContent = msg;
       waveEl.classList.remove("hidden");
     }
-    if (data.product?.chromeA11yWave && a11yWaveEl) {
+    if (devMode && data.product?.chromeA11yWave && a11yWaveEl) {
       const msg =
         STRINGS[lang]?.["download.chromeA11yWave"] ?? STRINGS.en["download.chromeA11yWave"];
       a11yWaveEl.textContent = msg;
       a11yWaveEl.classList.remove("hidden");
     }
-    if (data.product?.chromeWaveMarkersPr && markersEl) {
+    if (devMode && data.product?.chromeWaveMarkersPr && markersEl) {
       const msg =
         STRINGS[lang]?.["download.chromeWaveMarkers"] ??
         STRINGS.en["download.chromeWaveMarkers"];
       markersEl.textContent = msg;
       markersEl.classList.remove("hidden");
     }
-    if (data.product?.chromeWaveMarkersSyncPr && markersSyncEl) {
+    if (devMode && data.product?.chromeWaveMarkersSyncPr && markersSyncEl) {
       const msg =
         STRINGS[lang]?.["download.chromeWaveMarkersSync"] ??
         STRINGS.en["download.chromeWaveMarkersSync"];
       markersSyncEl.textContent = msg;
       markersSyncEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesTourPr && shellWavesTourEl) {
+    if (devMode && data.product?.chromeShellWavesTourPr && shellWavesTourEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesTour"] ??
         STRINGS.en["download.chromeShellWavesTour"];
       shellWavesTourEl.textContent = msg;
       shellWavesTourEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesTourStampPr && shellWavesTourStampEl) {
+    if (devMode && data.product?.chromeShellWavesTourStampPr && shellWavesTourStampEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesTourStamp"] ??
         STRINGS.en["download.chromeShellWavesTourStamp"];
       shellWavesTourStampEl.textContent = msg;
       shellWavesTourStampEl.classList.remove("hidden");
     }
-    if (data.product?.chromeWaveMarkersSyncHtmlPr && waveMarkersSyncHtmlEl) {
+    if (devMode && data.product?.chromeWaveMarkersSyncHtmlPr && waveMarkersSyncHtmlEl) {
       const msg =
         STRINGS[lang]?.["download.chromeWaveMarkersSyncHtml"] ??
         STRINGS.en["download.chromeWaveMarkersSyncHtml"];
       waveMarkersSyncHtmlEl.textContent = msg;
       waveMarkersSyncHtmlEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesManifestPr && shellWavesManifestEl) {
+    if (devMode && data.product?.chromeShellWavesManifestPr && shellWavesManifestEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesManifest"] ??
         STRINGS.en["download.chromeShellWavesManifest"];
       shellWavesManifestEl.textContent = msg;
       shellWavesManifestEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesSnapshotPr && shellWavesSnapshotEl) {
+    if (devMode && data.product?.chromeShellWavesSnapshotPr && shellWavesSnapshotEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesSnapshot"] ??
         STRINGS.en["download.chromeShellWavesSnapshot"];
       shellWavesSnapshotEl.textContent = msg;
       shellWavesSnapshotEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesSnapshotWavePr && shellWavesSnapshotWaveEl) {
+    if (devMode && data.product?.chromeShellWavesSnapshotWavePr && shellWavesSnapshotWaveEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesSnapshotWave"] ??
         STRINGS.en["download.chromeShellWavesSnapshotWave"];
       shellWavesSnapshotWaveEl.textContent = msg;
       shellWavesSnapshotWaveEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesParityPr && shellWavesParityEl) {
+    if (devMode && data.product?.chromeShellWavesParityPr && shellWavesParityEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesParity"] ??
         STRINGS.en["download.chromeShellWavesParity"];
       shellWavesParityEl.textContent = msg;
       shellWavesParityEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesParityWavePr && shellWavesParityWaveEl) {
+    if (devMode && data.product?.chromeShellWavesParityWavePr && shellWavesParityWaveEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesParityWave"] ??
         STRINGS.en["download.chromeShellWavesParityWave"];
       shellWavesParityWaveEl.textContent = msg;
       shellWavesParityWaveEl.classList.remove("hidden");
     }
-    if (data.product?.chromeShellWavesProgramPr && shellWavesProgramEl) {
+    if (devMode && data.product?.chromeShellWavesProgramPr && shellWavesProgramEl) {
       const msg =
         STRINGS[lang]?.["download.chromeShellWavesProgram"] ??
         STRINGS.en["download.chromeShellWavesProgram"];
@@ -302,7 +303,25 @@ async function loadReleases() {
       endUserMacEl.textContent = msg;
       endUserMacEl.classList.remove("hidden");
     }
+    const cardsEl = document.getElementById("download-cards");
     if (!items.length) return;
+  if (cardsEl) {
+      cardsEl.replaceChildren();
+      cardsEl.hidden = false;
+      for (const item of items) {
+        const card = document.createElement("article");
+        card.className = "download-card";
+        const dlLabel =
+          STRINGS[lang]?.["download.action"] ?? STRINGS.en["download.action"] ?? "Download";
+        card.innerHTML = `
+          <h3>${item.platform}</h3>
+          <p class="meta">${item.version ? `v${item.version}` : ""}</p>
+          <code>${item.filename}</code>
+          <a class="btn btn-primary" href="${item.url}" download>${item.label || dlLabel}</a>
+        `;
+        cardsEl.appendChild(card);
+      }
+    }
     tbody.innerHTML = "";
     for (const item of items) {
       const tr = document.createElement("tr");

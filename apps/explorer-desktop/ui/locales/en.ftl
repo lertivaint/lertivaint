@@ -4,6 +4,7 @@ skip-to-content = Skip to content
 omnibox-label = Address or search
 nav-go = Go
 new-tab-label = New tab
+newtab-title = New Tab
 tablist-label = Tabs
 tab-close-label = Close tab { $title }
 nav-back = Back

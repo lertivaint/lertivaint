@@ -1,6 +1,9 @@
 //! S16+ (P1) — kabuk ayarları (ana sayfa, arama, yer imi çubuğu, indirme dizini).
 
 use crate::{normalize_navigation_url, ShellError};
+
+/// Ürün yeni sekme; masaüstü UI bunu yerel `start.html` ile eşler (X-Frame / vitrin embed yok).
+pub const PRODUCT_NEWTAB_HOME: &str = "https://newtab.lertivaint/";
 use lertiva_net::Url;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -152,7 +155,7 @@ fn default_show_home_button() -> bool {
 impl Default for ShellSettings {
     fn default() -> Self {
         Self {
-            homepage_url: "https://example.com/".into(),
+            homepage_url: PRODUCT_NEWTAB_HOME.into(),
             search_engine: SearchEngine::DefaultHost,
             bookmark_bar_visible: true,
             download_directory: String::new(),

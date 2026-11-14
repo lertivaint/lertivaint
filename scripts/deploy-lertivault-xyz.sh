@@ -14,8 +14,12 @@ if [[ -n "${IDENTITY}" ]]; then
   SSH_OPTS+=(-i "${IDENTITY}" -o IdentitiesOnly=yes)
 fi
 
+# Yerel repoda dmg/AppImage yokken --delete uzaktaki vitrin binary'lerini silmesin.
 rsync -avz --delete \
   --exclude '.git' \
+  -f 'P releases/*.dmg' \
+  -f 'P releases/*.AppImage' \
+  -f 'P releases/*.tar.gz' \
   -e "ssh ${SSH_OPTS[*]}" \
   "${SRC}/" "${SSH_TARGET}:${DEST}/"
 

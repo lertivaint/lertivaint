@@ -722,6 +722,29 @@ export function publishChromeShellWavesForTour() {
   window.__chromeShellWaves = { ...CHROME_SHELL_WAVES_MANIFEST };
 }
 
+/** P44 — frozen snapshot id for tour html/manifest parity. */
+export const CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID = "shell-waves-snapshot-v1";
+
+export function chromeShellWavesSnapshotForTour() {
+  const root = document.documentElement;
+  return Object.freeze({
+    snapshotWaveId: CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID,
+    manifest: { ...CHROME_SHELL_WAVES_MANIFEST },
+    html: Object.freeze({
+      inertWave: root.dataset.chromeSidePanelInertWave,
+      a11yWave: root.dataset.chromeSidePanelA11yWave,
+      markersSync: root.dataset.chromeSidePanelWaveMarkersSync,
+      tourWave: root.dataset.chromeShellWavesTourWave,
+      manifestId: root.dataset.chromeShellWavesManifest,
+    }),
+  });
+}
+
+export function publishChromeShellWavesSnapshotForTour() {
+  window.__chromeShellWavesSnapshot = chromeShellWavesSnapshotForTour();
+  window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves_snapshot");
+}
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -936,6 +959,7 @@ export function syncChromeSidePanelWaveMarkers() {
   root.dataset.chromeShellWavesTourWave = CHROME_SHELL_WAVES_TOUR_WAVE_ID;
   root.dataset.chromeShellWavesManifest = CHROME_SHELL_WAVES_MANIFEST_ID;
   publishChromeShellWavesForTour();
+  publishChromeShellWavesSnapshotForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");
 }
 

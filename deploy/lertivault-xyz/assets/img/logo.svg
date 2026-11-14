@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Lertivaint Explorer">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0f1117"/>
+  <path fill="url(#g)" d="M128 352V160h64v128l96-96 45 45-96 96h91v64H128z"/>
+  <path fill="#a5b4fc" opacity="0.9" d="M96 368h320" stroke="#a5b4fc" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="368" cy="144" r="28" fill="#22d3ee" opacity="0.85"/>
+</svg>

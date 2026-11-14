@@ -45,6 +45,12 @@ if [[ ${#missing[@]} -gt 0 ]]; then
   echo "[mac-r3-deps] Eksik: ${missing[*]}"
   echo ""
   if [[ " ${missing[*]} " == *" cmake "* ]]; then
+    if pgrep -f 'brew.rb install cmake' >/dev/null 2>&1; then
+      echo "CMake: Homebrew hâlâ cmake kuruyor (arka planda). Bitene kadar bekleyin."
+      echo "  İzleme: ps aux | grep '[b]rew.rb install cmake'"
+      echo "  Bittiğinde: cmake --version"
+      exit 1
+    fi
     echo "CMake (Big Sur Intel):"
     echo "  A) brew install cmake  (kaynak derleme 15–40 dk; kilitleme varsa önce bitmesini bekleyin)"
     echo "     Hata: 'already locked' → başka brew penceresi/bitmemiş kurulum; bekleyin veya:"

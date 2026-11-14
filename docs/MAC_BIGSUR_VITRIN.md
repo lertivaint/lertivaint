@@ -99,4 +99,9 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"   # veya lertivault_deplo
 - [lertivault.xyz/#download](https://lertivault.xyz/#download) → macOS satırı
 - Bu Mac **x86_64** → Intel Mac `.dmg`; Apple Silicon için ayrı Mac gerekir
 
-Cloud agent canlı doğrular: `verify-live-vitrin-releases.mjs`
+Canlı doğrulama (tam indirme ~30+ MiB, birkaç dakika sürebilir; stderr’de adımlar görünür):
+
+```bash
+node scripts/verify-live-vitrin-releases.mjs
+node scripts/verify-live-vitrin-releases.mjs --quick   # sadece manifest + SHA256SUMS
+```

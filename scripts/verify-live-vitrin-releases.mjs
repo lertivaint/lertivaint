@@ -1,67 +1,132 @@
 #!/usr/bin/env node
 /**
- * Canlı lertivault.xyz — manifest, SHA256SUMS ve indirme binary doğrulama.
+ * Canlı lertivault.xyz — manifest, SHA256SUMS ve (varsayılan) tam binary SHA256 doğrulama.
+ *
+ * Tam indirme yavaş ağda dakikalar sürebilir; ilerleme stderr'de görünür.
+ * Hızlı kontrol: node scripts/verify-live-vitrin-releases.mjs --quick
  */
 import { createHash } from "node:crypto";
 
 const ORIGIN = process.env.LERTIVAULT_ORIGIN ?? "https://lertivault.xyz";
+const quick =
+  process.argv.includes("--quick") ||
+  process.argv.includes("-q") ||
+  process.env.VERIFY_VITRIN_QUICK === "1";
+const timeoutMs = Number(process.env.VERIFY_VITRIN_TIMEOUT_MS ?? 300_000);
 
-const manifestRes = await fetch(`${ORIGIN}/releases/manifest.json`, { cache: "no-store" });
-if (!manifestRes.ok) {
-  console.error(`verify-live-vitrin: manifest HTTP ${manifestRes.status}`);
-  process.exit(1);
+function log(step) {
+  console.error(`[verify-live-vitrin] ${step}`);
 }
-const manifest = await manifestRes.json();
 
-const sumsRes = await fetch(`${ORIGIN}/releases/SHA256SUMS`, { cache: "no-store" });
-if (!sumsRes.ok) {
-  console.error("verify-live-vitrin: SHA256SUMS missing");
-  process.exit(1);
+async function fetchText(url, label) {
+  log(`GET ${label}…`);
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) {
+    throw new Error(`${label} HTTP ${res.status}`);
+  }
+  return res.text();
 }
-const sumsText = await sumsRes.text();
+
+async function fetchJson(url, label) {
+  log(`GET ${label}…`);
+  const res = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) {
+    throw new Error(`${label} HTTP ${res.status}`);
+  }
+  return res.json();
+}
 
 async function verifyArtifact(rel, label) {
   if (!rel?.sha256) {
-    console.error(`verify-live-vitrin: no ${label} release in manifest`);
-    process.exit(1);
+    throw new Error(`no ${label} release in manifest`);
   }
   if (!sumsText.includes(rel.sha256) || !sumsText.includes(rel.filename)) {
-    console.error(`verify-live-vitrin: SHA256SUMS mismatch (${label})`);
-    process.exit(1);
+    throw new Error(`SHA256SUMS mismatch (${label})`);
   }
-  const binRes = await fetch(`${ORIGIN}${rel.url}`, { cache: "no-store" });
+  if (quick) {
+    const sizeMiB = rel.sizeBytes
+      ? (rel.sizeBytes / 1024 / 1024).toFixed(1)
+      : rel.fileSizeMiB ?? "?";
+    return { rel, buf: null, quick: true, sizeNote: sizeMiB };
+  }
+
+  const url = rel.url?.startsWith("http") ? rel.url : `${ORIGIN}${rel.url}`;
+  log(`indiriliyor ${label}: ${rel.filename}${rel.sizeBytes ? ` (~${(rel.sizeBytes / 1024 / 1024).toFixed(1)} MiB)` : ""}…`);
+  const binRes = await fetch(url, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+  });
   if (!binRes.ok) {
-    console.error(`verify-live-vitrin: ${label} HTTP ${binRes.status}`);
-    process.exit(1);
+    throw new Error(`${label} HTTP ${binRes.status}`);
   }
   const buf = Buffer.from(await binRes.arrayBuffer());
+  log(`${label} indirildi (${(buf.length / 1024 / 1024).toFixed(1)} MiB), sha256…`);
   const hash = createHash("sha256").update(buf).digest("hex");
   if (hash !== rel.sha256) {
-    console.error(`verify-live-vitrin: ${label} sha256 mismatch`);
-    process.exit(1);
+    throw new Error(`${label} sha256 mismatch (got ${hash.slice(0, 12)}…)`);
   }
   return { rel, buf };
 }
 
-const linux = manifest.releases?.find((r) => r.filename?.includes("explorer-desktop-linux"));
-const { rel: linuxRel, buf: linuxBuf } = await verifyArtifact(linux, "linux");
+let manifest;
+let sumsText;
 
-const mac = manifest.releases?.find(
-  (r) => r.filename?.endsWith(".dmg") || r.filename?.includes("macos"),
-);
-let macNote = "mac: (yok)";
-if (mac?.sha256) {
-  const { rel } = await verifyArtifact(mac, "mac");
-  macNote = `mac: ${rel.filename}`;
-}
-
-const htmlRes = await fetch(`${ORIGIN}/`, { cache: "no-store" });
-const html = await htmlRes.text();
-if (!html.includes('id="release-rows"') || !html.includes("download-end-user-linux-release")) {
-  console.error("verify-live-vitrin: homepage download shell missing");
+try {
+  manifest = await fetchJson(`${ORIGIN}/releases/manifest.json`, "manifest.json");
+  sumsText = await fetchText(`${ORIGIN}/releases/SHA256SUMS`, "SHA256SUMS");
+} catch (err) {
+  console.error(`verify-live-vitrin: ${err.message}`);
   process.exit(1);
 }
 
-console.log(
-  `verify-live-vitrin: ok (linux ${linuxRel.filename}, ${(linuxBuf.length / 1024 / 1024).toFixed(1)} MiB; ${macNote})`,
-);
+const vitrinVer = manifest.product?.vitrinProductVersion ?? manifest.product?.version ?? "?";
+log(`vitrinProductVersion=${vitrinVer}${quick ? " (quick — binary indirme yok)" : ""}`);
+
+try {
+  const linux = manifest.releases?.find((r) => r.filename?.includes("explorer-desktop-linux"));
+  const { rel: linuxRel, buf: linuxBuf, sizeNote } = await verifyArtifact(linux, "linux");
+
+  const mac = manifest.releases?.find(
+    (r) => r.filename?.endsWith(".dmg") || r.filename?.includes("macos"),
+  );
+  let macNote = "mac: (yok)";
+  if (mac?.sha256) {
+    const { rel } = await verifyArtifact(mac, "mac");
+    macNote = `mac: ${rel.filename}`;
+  }
+
+  if (!quick) {
+    log("ana sayfa…");
+    const htmlRes = await fetch(`${ORIGIN}/`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const html = await htmlRes.text();
+    if (!html.includes('id="release-rows"') || !html.includes("download-end-user-linux-release")) {
+      throw new Error("homepage download shell missing");
+    }
+  }
+
+  const linuxSize =
+    linuxBuf != null
+      ? `${(linuxBuf.length / 1024 / 1024).toFixed(1)} MiB`
+      : sizeNote != null
+        ? `~${sizeNote} MiB (manifest)`
+        : "?";
+
+  console.log(
+    `verify-live-vitrin: ok (linux ${linuxRel.filename}, ${linuxSize}; ${macNote}; vitrin ${vitrinVer})${quick ? " [quick]" : ""}`,
+  );
+} catch (err) {
+  console.error(`verify-live-vitrin: ${err.message}`);
+  if (!quick && String(err.message).includes("timeout")) {
+    console.error("verify-live-vitrin: ipucu: node scripts/verify-live-vitrin-releases.mjs --quick");
+  }
+  process.exit(1);
+}

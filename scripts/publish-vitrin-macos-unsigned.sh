@@ -4,6 +4,23 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+VERSION="$(
+  grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/'
+)"
+echo "[publish-vitrin-macos] Cargo.toml sürüm: ${VERSION}"
+echo "[publish-vitrin-macos] Beklenen çıktı: dist/Lertivaint_Explorer_${VERSION}_unsigned_*.dmg"
+
+if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/null; then
+  git fetch origin main 2>/dev/null || true
+  if git rev-parse origin/main &>/dev/null; then
+    BEHIND="$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
+    if [[ "${BEHIND}" -gt 0 ]]; then
+      echo "[publish-vitrin-macos] UYARI: origin/main'den ${BEHIND} commit geridesiniz — eski kabuk (ör. 0.0.3) derlenebilir."
+      echo "  Önce: git checkout main && git pull origin main"
+    fi
+  fi
+fi
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[publish-vitrin-macos] macOS gerekli — build bu makinede çalışmaz"
   echo "  Alternatif: .dmg hazırsa → node scripts/stage-vitrin-macos-release.mjs <dosya.dmg>"
@@ -29,3 +46,6 @@ else
 fi
 
 echo "[publish-vitrin-macos] ok → ${DMG}"
+if [[ "${DMG}" != *"${VERSION}"* ]]; then
+  echo "[publish-vitrin-macos] UYARI: dmg adında ${VERSION} yok — git pull yaptığınızdan emin olun."
+fi

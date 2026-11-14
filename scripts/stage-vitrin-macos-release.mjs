@@ -62,6 +62,8 @@ manifest.product.macVitrinRelease = `${version}-dev-${arch}`;
 manifest.product.macVitrinSha256 = sha256;
 manifest.product.macVitrinPublishedAt = publishedAt;
 manifest.product.macDmgStatus = isDmg ? "unsigned-vitrin" : "unsigned-binary-vitrin";
+manifest.product.vitrinProductVersion = version;
+manifest.product.vitrinPremiumWave = `premium-v${version}`;
 saveManifest(manifestPath, manifest);
 rewriteSha256Sums(dir);
 execSync("node scripts/render-vitrin-updater-dev.mjs", { stdio: "inherit" });

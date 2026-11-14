@@ -72,10 +72,19 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/lertivault_deploy_ed25519"
 
 ## 4. Paket + vitrin (asıl iş)
 
+**Önce güncel `main`:** Premium Faz 1–6 kabuğu yalnızca güncel ağaçta (şu an `0.0.8`). Eski ağaçta `0.0.3` dmg üretilir; vitrin `vitrinProductVersion` ile uyumsuz kalır.
+
 ```bash
 cd lertivaint
+git checkout main && git pull origin main
+grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml   # örn. 0.0.8
+export LERTIVAULT_SSH=root@37.230.105.99
+export LERTIVAULT_PORT=23422
+export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"   # veya lertivault_deploy_ed25519
 ./scripts/publish-vitrin-macos-unsigned.sh
 ```
+
+Çıktıda `Lertivaint_Explorer_0.0.8_unsigned_x86_64.dmg` (veya aynı sürüm) görülmeli; `0.0.3` ise `git pull` eksik demektir.
 
 İlk seferde sadece build:
 

@@ -12,5 +12,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Yer imi sil / yeniden ad | S1 ✓ | `remove_bookmark` / `rename_bookmark` |
 | a11y tablist | ✓ | `verify-e2-shell` |
 | Klavye `:focus-visible` | ✓ | `verify-e2-shell` |
+| Chrome kabuk dalga işaretleri P40–P50 | ✓ | `CHROME_SHELL_WAVES_PROGRAM_WAVE_ID` + tur snapshot |
+| Firefox / Chrome günlük sürücü B2 turu | ✓ | `verify-b2-shell-e2e.mjs` |
 
-**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs`
+**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs`

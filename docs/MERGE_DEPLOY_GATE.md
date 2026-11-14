@@ -128,6 +128,14 @@ Vitrin ürün dalga 11: [VITRIN_PRODUCT_WAVE11.md](VITRIN_PRODUCT_WAVE11.md) · 
 
 Chrome P47 (parity dalga işareti): [SHELL_CHROME_P47_MERGE.md](SHELL_CHROME_P47_MERGE.md) · `cursor/shell-chrome-p47-s197-7ba5`
 
+Vitrin ürün dalga 12: [VITRIN_PRODUCT_WAVE12.md](VITRIN_PRODUCT_WAVE12.md) · `cursor/vitrin-product-wave12-7ba5`
+
+Chrome P48 (program dalga işareti): [SHELL_CHROME_P48_MERGE.md](SHELL_CHROME_P48_MERGE.md) · `cursor/shell-chrome-p48-s200-7ba5`
+
+Chrome P49 (program snapshot panel): [SHELL_CHROME_P49_MERGE.md](SHELL_CHROME_P49_MERGE.md) · `cursor/shell-chrome-p49-s203-7ba5`
+
+Chrome P50 (kabuk dalga programı / C2): [SHELL_CHROME_P50_MERGE.md](SHELL_CHROME_P50_MERGE.md) · `cursor/shell-chrome-p50-s206-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

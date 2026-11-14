@@ -715,6 +715,9 @@ export const CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID = "shell-waves-snapshot-v1";
 /** P46 — frozen parity stamp for snapshot manifest/html alignment. */
 export const CHROME_SHELL_WAVES_PARITY_WAVE_ID = "shell-waves-parity-v1";
 
+/** P48 — frozen program stamp closing Chrome shell wave markers (P40–P47). */
+export const CHROME_SHELL_WAVES_PROGRAM_WAVE_ID = "shell-waves-program-v1";
+
 /** P40 — frozen manifest for keyboard tour / diagnostics. */
 export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
   manifestId: CHROME_SHELL_WAVES_MANIFEST_ID,
@@ -724,6 +727,7 @@ export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
   tourWaveId: CHROME_SHELL_WAVES_TOUR_WAVE_ID,
   snapshotWaveId: CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID,
   parityWaveId: CHROME_SHELL_WAVES_PARITY_WAVE_ID,
+  programWaveId: CHROME_SHELL_WAVES_PROGRAM_WAVE_ID,
 });
 
 export function publishChromeShellWavesForTour() {
@@ -738,7 +742,8 @@ export function chromeShellWavesManifestHtmlParity(manifest, html) {
     manifest.tourWaveId === html.tourWave &&
     manifest.manifestId === html.manifestId &&
     manifest.snapshotWaveId === html.snapshotWave &&
-    manifest.parityWaveId === html.parityWave
+    manifest.parityWaveId === html.parityWave &&
+    manifest.programWaveId === html.programWave
   );
 }
 
@@ -753,11 +758,14 @@ export function chromeShellWavesSnapshotForTour() {
     manifestId: root.dataset.chromeShellWavesManifest,
     snapshotWave: root.dataset.chromeShellWavesSnapshotWave,
     parityWave: root.dataset.chromeShellWavesParityWave,
+    programWave: root.dataset.chromeShellWavesProgramWave,
   });
   const parityOk = chromeShellWavesManifestHtmlParity(manifest, html);
   return Object.freeze({
     snapshotWaveId: CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID,
     parityWaveId: CHROME_SHELL_WAVES_PARITY_WAVE_ID,
+    programWaveId: CHROME_SHELL_WAVES_PROGRAM_WAVE_ID,
+    programOk: parityOk,
     parityOk,
     manifest: Object.freeze(manifest),
     html,
@@ -769,6 +777,9 @@ export function publishChromeShellWavesSnapshotForTour() {
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves_snapshot");
   if (window.__chromeShellWavesSnapshot?.parityOk) {
     window.__keyboardTourInvokeLog?.push("chrome_shell_waves_parity_ok");
+  }
+  if (window.__chromeShellWavesSnapshot?.programOk) {
+    window.__keyboardTourInvokeLog?.push("chrome_shell_waves_program_ok");
   }
 }
 
@@ -987,6 +998,7 @@ export function syncChromeSidePanelWaveMarkers() {
   root.dataset.chromeShellWavesManifest = CHROME_SHELL_WAVES_MANIFEST_ID;
   root.dataset.chromeShellWavesSnapshotWave = CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID;
   root.dataset.chromeShellWavesParityWave = CHROME_SHELL_WAVES_PARITY_WAVE_ID;
+  root.dataset.chromeShellWavesProgramWave = CHROME_SHELL_WAVES_PROGRAM_WAVE_ID;
   publishChromeShellWavesForTour();
   publishChromeShellWavesSnapshotForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");

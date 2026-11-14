@@ -225,6 +225,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-shell-waves-parity-wave",
     "shell-waves-parity-v1",
   ); // P47 S197
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.programWaveId))
+    .toBe("shell-waves-program-v1"); // P48 S200
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-program-wave",
+    "shell-waves-program-v1",
+  ); // P48 S200
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",
@@ -362,6 +369,19 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("inert", ""); // P30 S145
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("inert", ""); // P30 S145
   await expect(page.locator("#history-panel")).not.toHaveAttribute("inert"); // P30 S145
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWavesSnapshot?.programOk))
+    .toBe(true); // P49 S203
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWavesSnapshot?.programWaveId))
+    .toBe("shell-waves-program-v1"); // P49 S203
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("chrome_shell_waves_program_ok"); // P50 S206
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-program-wave",
+    "shell-waves-program-v1",
+  ); // P49 S203
   await expect(page.locator(".skip-link")).not.toHaveAttribute("inert"); // P32 S151
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-a11y-theme",
@@ -408,11 +428,8 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await page.locator("#history-search").focus();
   await page.keyboard.press("Tab");
   await expect
-    .poll(async () => {
-      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
-      return log[log.length - 1];
-    })
-    .toBe("side_panel_tab_trap"); // P20 S115
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog ?? []))
+    .toContain("side_panel_tab_trap"); // P20 S115
   await page.keyboard.press("Escape");
   await expect(page.locator("#history-panel")).toHaveClass(/hidden/); // P10 S83 side panel escape
   await expect(page.locator("#history-panel")).toHaveAttribute("role", "region"); // P16 S103

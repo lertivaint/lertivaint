@@ -379,14 +379,32 @@ export function renderDownloadShelf(downloads) {
       });
       actions.appendChild(retry);
     }
+    if (item.state === "in_progress" || item.state === "queued") {
+      const prog = document.createElement("div");
+      prog.className = "download-progress";
+      prog.setAttribute("role", "progressbar");
+      prog.setAttribute("aria-valuemin", "0");
+      prog.setAttribute("aria-valuemax", "100");
+      if (item.bytes_written > 0) {
+        prog.classList.add("download-progress-active");
+        prog.setAttribute("aria-valuenow", "66");
+      } else {
+        prog.classList.add("download-progress-indeterminate");
+        prog.setAttribute("aria-valuenow", "0");
+      }
+      row.append(label, prog, actions);
+    } else {
+      row.append(label, actions);
+    }
     const dismiss = document.createElement("button");
     dismiss.type = "button";
     dismiss.className = "download-dismiss";
     dismiss.textContent = "×";
+    dismiss.setAttribute("aria-label", t("download-dismiss"));
     dismiss.addEventListener("click", () =>
       window.__lertivaShellRemoveDownload?.(item.id),
     );
-    row.append(label, actions, dismiss);
+    row.appendChild(dismiss);
     shelf.appendChild(row);
   }
 }
@@ -551,9 +569,55 @@ export function renderBookmarkBar(shell) {
   }
   bar.replaceChildren();
   const items = shell?.bookmark_bar ?? [];
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "bookmark-bar-empty";
+    empty.textContent = t("bookmark-bar-empty");
+    bar.appendChild(empty);
+    return;
+  }
   for (let i = 0; i < items.length; i += 1) {
     bar.appendChild(buildBookmarkChip(items[i], items[i].bar_index ?? i));
   }
+}
+
+export function updateOmniboxPageInfo(location) {
+  const chip = document.getElementById("omnibox-page-info");
+  if (!chip) return;
+  const raw = (location ?? "").trim();
+  const isNewTab =
+    !raw ||
+    raw.toLowerCase().includes("newtab.lertivaint") ||
+    raw.toLowerCase().includes("lertivault.xyz");
+  if (isNewTab) {
+    chip.className = "omnibox-page-info omnibox-page-info-newtab";
+    chip.textContent = "◆";
+    chip.setAttribute("title", t("omnibox-newtab"));
+    chip.setAttribute("aria-label", t("omnibox-newtab"));
+    chip.removeAttribute("aria-hidden");
+    return;
+  }
+  let secure = false;
+  try {
+    const href = raw.includes("://") ? raw : `https://${raw}`;
+    const u = new URL(href);
+    secure = u.protocol === "https:";
+  } catch {
+    secure = false;
+  }
+  if (secure) {
+    chip.className = "omnibox-page-info omnibox-page-info-secure";
+    chip.textContent = "🔒";
+    chip.setAttribute("title", t("omnibox-secure"));
+    chip.setAttribute("aria-label", t("omnibox-secure"));
+    chip.removeAttribute("aria-hidden");
+    return;
+  }
+  chip.className = "omnibox-page-info omnibox-page-info-search";
+  chip.textContent = "⌕";
+  chip.setAttribute("title", t("omnibox-search"));
+  chip.setAttribute("aria-label", t("omnibox-search"));
+  chip.removeAttribute("aria-hidden");
 }
 
 export function renderShellChrome(shell) {
@@ -611,11 +675,19 @@ export function renderShellChrome(shell) {
       ev.dataTransfer?.setData("text/tab-id", String(tab.id));
       ev.dataTransfer?.setData("text/plain", String(tab.id));
     });
+    btn.addEventListener("dragenter", (ev) => {
+      ev.preventDefault();
+      btn.classList.add("tab-drop-target");
+    });
+    btn.addEventListener("dragleave", () => {
+      btn.classList.remove("tab-drop-target");
+    });
     btn.addEventListener("dragover", (ev) => {
       ev.preventDefault();
     });
     btn.addEventListener("drop", (ev) => {
       ev.preventDefault();
+      btn.classList.remove("tab-drop-target");
       const raw =
         ev.dataTransfer?.getData("text/tab-id") ||
         ev.dataTransfer?.getData("text/plain");

@@ -81,7 +81,105 @@ html[data-product-shell="premium-v2"] .product-ribbon {
 }
 
 html[data-product-shell="premium-v2"] .explorer-version {
-  display: none;
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(15 18 26 / 0.6);
+  border: 1px solid rgb(148 163 184 / 0.15);
+}
+
+html[data-product-shell="premium-v2"] .omnibox-page-info {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  user-select: none;
+}
+
+html[data-product-shell="premium-v2"] .omnibox-page-info-secure {
+  color: #86efac;
+  background: rgb(34 197 94 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .omnibox-page-info-newtab {
+  color: #c7d2fe;
+  background: rgb(99 102 241 / 0.18);
+  font-size: 0.75rem;
+}
+
+html[data-product-shell="premium-v2"] .omnibox-page-info-search {
+  color: #94a3b8;
+  background: rgb(148 163 184 / 0.1);
+}
+
+html[data-product-shell="premium-v2"] .tab-drop-target {
+  outline: 2px dashed rgb(129 140 248 / 0.85);
+  outline-offset: 2px;
+}
+
+html[data-product-shell="premium-v2"] .tab[draggable="true"]:active {
+  opacity: 0.88;
+  cursor: grabbing;
+}
+
+html[data-product-shell="premium-v2"] .bookmark-bar-empty {
+  margin: 0;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+html[data-product-shell="premium-v2"] .download-progress {
+  height: 4px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: rgb(148 163 184 / 0.2);
+  overflow: hidden;
+  grid-column: 1 / -1;
+}
+
+html[data-product-shell="premium-v2"] .download-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6366f1, #a78bfa);
+}
+
+html[data-product-shell="premium-v2"] .download-progress-indeterminate::after {
+  animation: download-indeterminate 1.2s ease-in-out infinite;
+}
+
+html[data-product-shell="premium-v2"] .download-progress-active::after {
+  width: 66%;
+  animation: download-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes download-indeterminate {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes download-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 html[data-product-shell="premium-v2"] #chrome-panels > details,

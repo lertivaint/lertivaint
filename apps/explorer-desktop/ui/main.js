@@ -9,6 +9,7 @@ import {
   initOmniboxSuggestions,
   initFindBar,
   renderShellChrome,
+  updateOmniboxPageInfo,
   showNavError,
   clearNavError,
   focusDownloadShelf,
@@ -342,6 +343,7 @@ async function applyNavigateView(view) {
     renderShellChrome(view.shell);
   }
   omnibox.value = omniboxDisplayLocation(view.location);
+  updateOmniboxPageInfo(view.location);
   applyDocumentTitle(view);
 
   if (view.tab_kind === "lertiva") {
@@ -2570,6 +2572,11 @@ initOmniboxSuggestions({
   fetchSuggestions: (query) =>
     invoke("shell_omnibox_suggestions", { query, limit: 8 }),
 });
+
+omnibox?.addEventListener("input", () => {
+  updateOmniboxPageInfo(omnibox.value || PRODUCT_NEWTAB_HOME);
+});
+updateOmniboxPageInfo(PRODUCT_NEWTAB_HOME);
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();

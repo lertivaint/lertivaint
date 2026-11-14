@@ -34,6 +34,8 @@ const STRINGS = {
       "Side-panel a11y wave (side-panel-a11y-p32-p35, P36 on main; close Escape labels P37) is complete in source.",
     "download.chromeWaveMarkers":
       "Shell exposes dual wave markers on startup (inert + a11y data attributes, P38 #750 on main).",
+    "download.chromeWaveMarkersSync":
+      "Wave markers refresh on every side-panel a11y sync (P39 #752 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -73,6 +75,8 @@ const STRINGS = {
       "Yan panel a11y dalgası (side-panel-a11y-p32-p35, P36 main; kapat Escape P37) kaynakta tamam.",
     "download.chromeWaveMarkers":
       "Kabuk çift dalga işaretini açılışta yazar (inert + a11y data öznitelikleri, P38 #750 main).",
+    "download.chromeWaveMarkersSync":
+      "Dalga işaretleri her yan panel a11y senkronunda yenilenir (P39 #752 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -127,6 +131,7 @@ async function loadReleases() {
     const waveEl = document.getElementById("download-chrome-wave");
     const a11yWaveEl = document.getElementById("download-chrome-a11y-wave");
     const markersEl = document.getElementById("download-chrome-wave-markers");
+    const markersSyncEl = document.getElementById("download-chrome-wave-markers-sync");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -145,6 +150,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeWaveMarkers"];
       markersEl.textContent = msg;
       markersEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeWaveMarkersSyncPr && markersSyncEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeWaveMarkersSync"] ??
+        STRINGS.en["download.chromeWaveMarkersSync"];
+      markersSyncEl.textContent = msg;
+      markersSyncEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

@@ -7,6 +7,7 @@
     "chromeA11yWaveClosedPr": 747,
     "chromePostA11yPr": 748,
     "chromeWaveMarkersPr": 750,
+    "chromeWaveMarkersSyncPr": 752,
     "macDmgStatus": "pending-upload"
   }
 }

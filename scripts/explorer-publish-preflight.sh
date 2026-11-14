@@ -13,6 +13,15 @@ fi
 echo "[explorer-preflight] toolbar contract…"
 node scripts/verify-explorer-toolbar-contract.mjs
 
+if [[ "${SKIP_EXPLORER_PLAYWRIGHT:-}" != "1" ]] && command -v npx >/dev/null 2>&1; then
+  echo "[explorer-preflight] Playwright smoke (SKIP_EXPLORER_PLAYWRIGHT=1 atla)"
+  if npx playwright --version >/dev/null 2>&1; then
+  npx playwright test e2e/explorer-toolbar-smoke.spec.mjs --config playwright.config.mjs
+  else
+    echo "[explorer-preflight] UYARI: playwright yok — yalnızca static contract"
+  fi
+fi
+
 if [[ -f scripts/verify-vitrin-home-sync.mjs ]]; then
   echo "[explorer-preflight] vitrin home sync…"
   node scripts/verify-vitrin-home-sync.mjs

@@ -1,0 +1,82 @@
+/**
+ * Explorer araç çubuğu — yıldız, +, overflow, gizli dialog (sunucu/CI smoke).
+ */
+import { test, expect } from "@playwright/test";
+
+const MOCK_SHELL = {
+  tabs: [
+    {
+      id: 1,
+      title: "New Tab",
+      location: "https://newtab.lertivaint/",
+      is_active: true,
+      pinned: false,
+      group_id: null,
+    },
+  ],
+  active_tab_id: 1,
+  can_go_back: false,
+  can_go_forward: false,
+  active_location: "https://newtab.lertivaint/",
+  bookmark_bar: [],
+  settings: { bookmark_bar_visible: true, show_home_button: true },
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((shell) => {
+    window.__toolbarSmokeLog = [];
+    window.__TAURI__ = {
+      core: {
+        invoke: async (cmd, args = {}) => {
+          window.__toolbarSmokeLog.push(cmd);
+          switch (cmd) {
+            case "shell_snapshot":
+            case "shell_add_bookmark":
+            case "shell_create_bookmark_folder":
+            case "shell_create_tab_group":
+              return { ...shell, bookmark_bar: [{ kind: "url", title: "New Tab", url: shell.active_location }] };
+            case "new_tab":
+              return {
+                location: "https://newtab.lertivaint/",
+                shell,
+              };
+            default:
+              if (cmd.startsWith("shell_") || cmd.startsWith("init_") || cmd.startsWith("sync_") || cmd.startsWith("publish_")) {
+                return shell;
+              }
+              return shell;
+          }
+        },
+      },
+    };
+  }, MOCK_SHELL);
+});
+
+test("dialogs stay hidden until opened", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#bookmark-folder-dialog")).toBeHidden();
+  await expect(page.locator("#tab-group-dialog")).toBeHidden();
+  await expect(page.locator("text=Klasör adı")).not.toBeVisible();
+});
+
+test("star and new tab wire shell actions", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#bookmark-add").click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("shell_add_bookmark");
+
+  await page.locator("#new-tab").click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("new_tab");
+});
+
+test("overflow new folder opens dialog only", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await expect(page.locator("#chrome-overflow-menu")).toBeVisible();
+  await page.locator('[data-shell-action="createBookmarkFolder"]').click();
+  await expect(page.locator("#bookmark-folder-dialog")).toBeVisible();
+  await expect(page.locator("#tab-group-dialog")).toBeHidden();
+});

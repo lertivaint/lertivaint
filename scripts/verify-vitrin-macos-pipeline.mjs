@@ -8,6 +8,8 @@ const required = [
   "scripts/explorer-publish-preflight.sh",
   "scripts/mac-vitrin-publish-auto.sh",
   "scripts/verify-explorer-toolbar-contract.mjs",
+  "scripts/run-explorer-ui-gate.sh",
+  "e2e/explorer-toolbar-smoke.spec.mjs",
   "scripts/publish-vitrin-macos-from-dmg.sh",
   "scripts/stage-vitrin-macos-release.mjs",
   "scripts/stage-vitrin-release-manifest.mjs",

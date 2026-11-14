@@ -2597,6 +2597,44 @@ mod tests {
     }
 
     #[test]
+    fn s165_chrome_p36_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P36_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p36-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P36_MERGE.md")).expect("p36 merge");
+        assert!(merge.contains("cursor/shell-chrome-p36-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p36-s165-7ba5"));
+    }
+
+    #[test]
+    fn s164_chrome_p36_a11y_wave_verify_script() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root
+            .join("scripts/verify-shell-chrome-p36-a11y-wave.mjs")
+            .is_file());
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P36 S164"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P36.md")).expect("doc");
+        assert!(doc.contains("**S164**"));
+    }
+
+    #[test]
+    fn s163_chrome_p36_side_panel_a11y_wave_manifest() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_A11Y_WAVE_ID"));
+        assert!(chrome.contains("side-panel-a11y-p32-p35"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS"));
+        assert!(root.join("docs/SHELL_CHROME_P36.md").is_file());
+    }
+
+    #[test]
     fn s162_chrome_p35_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P35_MERGE.md").is_file());

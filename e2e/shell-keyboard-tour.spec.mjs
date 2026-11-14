@@ -154,6 +154,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("init_side_panel_a11y"); // P15 S100 startup a11y
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-a11y-wave",
+    "side-panel-a11y-p32-p35",
+  ); // P36 S164
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S100
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S101
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S101

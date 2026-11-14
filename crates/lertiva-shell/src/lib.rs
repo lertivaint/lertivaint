@@ -2597,6 +2597,16 @@ mod tests {
     }
 
     #[test]
+    fn s131_chrome_p25_inert_bookmark_bar_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P25 S131"));
+        assert!(spec.contains("#bookmark-bar"));
+        let doc = fs::read_to_string(root.join("docs/SHELL_CHROME_P25.md")).expect("doc");
+        assert!(doc.contains("**S131**"));
+    }
+
+    #[test]
     fn s130_chrome_p25_inert_bookmark_bar() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let chrome =

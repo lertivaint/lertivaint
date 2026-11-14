@@ -4,8 +4,8 @@
 
 | Faz | Konu | Durum |
 |-----|------|--------|
-| **S130** | `#bookmark-bar` inert (persist v39) | ✓ (bu dal) |
-| **S131** | Tur: bookmark-bar inert üç panelde | |
+| **S130** | `#bookmark-bar` inert (persist v39) | ✓ |
+| **S131** | Tur: bookmark-bar inert üç panelde | ✓ (bu dal) |
 | **S132** | P25 merge kapısı | |
 
 **Önkoşul:** [SHELL_CHROME_P24.md](SHELL_CHROME_P24.md) · main merge **#724**.
@@ -22,4 +22,17 @@
 ```bash
 cargo test -p lertiva-shell s130_
 node scripts/verify-shell-chrome-p25-s130.mjs
+```
+
+## S131 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Başlangıç + site/ayarlar bookmark-bar inert | `shell-keyboard-tour.spec.mjs` |
+| 2 | persist değişmez (v39) | `s131_chrome_p25_inert_bookmark_bar_tour` |
+| 3 | `inert_bookmark_bar_tour_stub` yasak | `verify-shell-chrome-p25-s131.mjs` |
+
+```bash
+cargo test -p lertiva-shell s131_
+node scripts/verify-shell-chrome-p25-s131.mjs
 ```

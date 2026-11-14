@@ -27,7 +27,9 @@ const STRINGS = {
     "download.file": "File",
     "download.action": "Action",
     "download.empty":
-      "No signed build is published yet. macOS builds will appear here after release upload.",
+      "No signed macOS build is published yet. Uploads appear in the table below when ready.",
+    "download.chromeWave":
+      "Shell Option A (side-panel inert, wave option-a-p19-p30, P31 on main) is complete in source; desktop .dmg is the next milestone.",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -60,7 +62,9 @@ const STRINGS = {
     "download.file": "Dosya",
     "download.action": "İşlem",
     "download.empty":
-      "Henüz imzalı build yayımlanmadı. macOS derlemeleri yükleme sonrası burada görünür.",
+      "Henüz imzalı macOS build yayımlanmadı. Yükleme sonrası tabloda görünür.",
+    "download.chromeWave":
+      "Kabukta Option A (yan panel inert, option-a-p19-p30, P31 main) kaynakta tamam; sıradaki kilometre taşı masaüstü .dmg.",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -111,6 +115,14 @@ async function loadReleases() {
     if (!res.ok) throw new Error("no manifest");
     const data = await res.json();
     const items = data.releases || [];
+    const emptyEl = document.getElementById("download-empty");
+    const waveEl = document.getElementById("download-chrome-wave");
+    if (data.product?.chromeInertWave && waveEl) {
+      const lang = detectLang();
+      const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
+      waveEl.textContent = msg;
+      waveEl.classList.remove("hidden");
+    }
     if (!items.length) return;
     tbody.innerHTML = "";
     for (const item of items) {

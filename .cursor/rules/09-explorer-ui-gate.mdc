@@ -1,0 +1,30 @@
+---
+description: Explorer kabuk (apps/explorer-desktop/ui) değişince zorunlu doğrulama
+globs:
+  - apps/explorer-desktop/ui/**
+  - scripts/verify-explorer-toolbar-contract.mjs
+  - scripts/run-explorer-ui-gate.sh
+  - e2e/explorer-toolbar-smoke.spec.mjs
+alwaysApply: false
+---
+
+# Explorer UI gate
+
+`apps/explorer-desktop/ui` veya ilgili boot/overflow scriptlerinde değişiklik yaptıysan PR/commit öncesi **mutlaka** çalıştır:
+
+```bash
+./scripts/run-explorer-ui-gate.sh
+```
+
+Mac vitrin yayını öncesi:
+
+```bash
+./scripts/explorer-publish-preflight.sh
+LERTIVAULT_SSH=... LERTIVAULT_PORT=... ./scripts/publish-vitrin-macos-unsigned.sh
+```
+
+Yasak: overflow menüde gizli düğmeye `.click()`; `window.prompt` (yer imi klasörü / sekme grubu); `data-overflow-target` proxy.
+
+Zorunlu: `data-shell-action` + `shell-actions-registry.js` + erken `chrome-toolbar-boot.js`; kapalı `<dialog>` için CSS `.chrome-lite-dialog:not([open]) { display: none }`.
+
+Sürüm bump → `node scripts/render-vitrin-home.mjs` (Cargo = vitrin).

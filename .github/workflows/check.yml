@@ -296,6 +296,22 @@ jobs:
           test -f branding/logo.svg
           test -d archive
 
+  explorer-ui-gate:
+    name: explorer ui gate (toolbar smoke)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci 2>/dev/null || npm install --ignore-scripts
+      - name: Static contract + Playwright toolbar smoke
+        env:
+          CI: "true"
+        run: bash scripts/run-explorer-ui-gate.sh
+
   renderer-profile-matrix:
     name: renderer-profile (${{ matrix.profile }})
     runs-on: ubuntu-latest

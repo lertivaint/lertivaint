@@ -50,6 +50,8 @@ const STRINGS = {
       "Snapshot wave stamp on html and manifest (shell-waves-snapshot-v1, P45 #764 on main).",
     "download.chromeShellWavesParity":
       "Shell waves snapshot checks manifest/html alignment (parityOk, P46 #766 on main).",
+    "download.chromeShellWavesParityWave":
+      "Parity wave stamp on html and manifest (shell-waves-parity-v1, P47 #768 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -105,6 +107,8 @@ const STRINGS = {
       "Snapshot dalga işareti html ve manifest üzerinde (shell-waves-snapshot-v1, P45 #764 main).",
     "download.chromeShellWavesParity":
       "Kabuk dalga anlık görüntüsü manifest/html uyumunu doğrular (parityOk, P46 #766 main).",
+    "download.chromeShellWavesParityWave":
+      "Parity dalga işareti html ve manifest üzerinde (shell-waves-parity-v1, P47 #768 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -173,6 +177,9 @@ async function loadReleases() {
       "download-chrome-shell-waves-snapshot-wave",
     );
     const shellWavesParityEl = document.getElementById("download-chrome-shell-waves-parity");
+    const shellWavesParityWaveEl = document.getElementById(
+      "download-chrome-shell-waves-parity-wave",
+    );
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -247,6 +254,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeShellWavesParity"];
       shellWavesParityEl.textContent = msg;
       shellWavesParityEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeShellWavesParityWavePr && shellWavesParityWaveEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeShellWavesParityWave"] ??
+        STRINGS.en["download.chromeShellWavesParityWave"];
+      shellWavesParityWaveEl.textContent = msg;
+      shellWavesParityWaveEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

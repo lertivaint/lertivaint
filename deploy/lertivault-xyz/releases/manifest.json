@@ -6,6 +6,7 @@
     "chromeA11yWave": "side-panel-a11y-p32-p35",
     "chromeA11yWaveClosedPr": 747,
     "chromePostA11yPr": 748,
+    "chromeWaveMarkersPr": 750,
     "macDmgStatus": "pending-upload"
   }
 }

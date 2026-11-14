@@ -29,4 +29,4 @@ node scripts/verify-shell-chrome-p28-merge.mjs
 1. Chrome P27 merge (**#737**)
 2. Chrome P28 stack · `cursor/shell-chrome-p28-merge-7ba5`
 
-Sonrası: P29 (kalan chrome header bölgeleri / entegrasyon şeridi polish).
+Sonrası: P29 — bkz. [SHELL_CHROME_P29_MERGE.md](SHELL_CHROME_P29_MERGE.md).

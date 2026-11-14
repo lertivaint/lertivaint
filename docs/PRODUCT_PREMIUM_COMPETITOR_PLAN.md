@@ -3,7 +3,7 @@
 **Kapsam:** (1) **lertivault.xyz** vitrin, (2) **Explorer** kabuk + sayfa alanı, (3) **dağıtım/güncelleme**.  
 **Referans:** Chrome / Firefox / Arc günlük sürücü; teknik kapılar: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md), [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md).
 
-**Bugün:** Faz 6 — vitrin sürüm notları sayfası, canonical/OG, CTA. Premium program Faz 0–6 tamam (dmg yine Mac publish ile). Tam rakip = CEF imzalı updater ve marka görselleri.
+**Bugün:** Gerçek rakip master plan: [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) (R1–R10). Premium Faz 0–6 vitrin/kabuk metadata; **ürün parity** R3+ (CEF). Dalga R1–R2 = 0.0.9 (yeni sekme dashboard, entegrasyon çekmecesi).
 
 ---
 

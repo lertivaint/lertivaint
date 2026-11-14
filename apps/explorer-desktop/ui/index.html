@@ -643,6 +643,14 @@
           ×
         </button>
       </div>
+      <details id="integrations-drawer" class="integrations-drawer">
+        <summary
+          id="integrations-drawer-summary"
+          class="integrations-drawer-summary"
+          data-i18n="integrations-drawer-summary"
+        >
+          Entegrasyonlar
+        </summary>
       <div id="chrome-panels" class="chrome-panels">
         <div
           id="feature-panels-hub"
@@ -656,7 +664,7 @@
           <p class="feature-panels-hub-lead" data-i18n="feature-panels-hub-lead"></p>
           <ul id="feature-panels-pills" class="feature-panels-pills" role="list"></ul>
         </div>
-        <details id="extensions-panel" class="devtools-panel extensions-panel" open>
+        <details id="extensions-panel" class="devtools-panel extensions-panel">
           <summary data-i18n="extensions-panel-summary">Uzantılar</summary>
           <p class="devtools-warning" data-i18n="extensions-sideload-warning">
             Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
@@ -809,7 +817,24 @@
           <ul id="mobile-parity-list" class="extensions-policy-list" aria-label="mobile parity"></ul>
         </details>
       </div>
+      </details>
     </header>
+    <div
+      id="engine-gate-banner"
+      class="engine-gate-banner hidden"
+      role="alert"
+      aria-live="assertive"
+    >
+      <p id="engine-gate-banner-text"></p>
+      <a
+        id="engine-gate-banner-link"
+        class="engine-gate-banner-link"
+        href="https://lertivault.xyz/?lang=tr#engine"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-i18n="engine-gate-docs"
+      >Motor rehberi</a>
+    </div>
     <div
       id="vitrin-update-banner"
       class="vitrin-update-banner hidden"

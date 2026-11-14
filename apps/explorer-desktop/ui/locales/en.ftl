@@ -349,6 +349,12 @@ feature-panels-pill-pwa_sync = PWA / Sync
 feature-panels-pill-mobile = Mobile
 feature-panels-ready = Ready
 feature-panels-pending = Pending
+integrations-drawer-summary = Integrations (developer)
+engine-gate-banner-text =
+    CEF engine is not bundled in this build yet. Start page and shell are ready; real sites open after R3 (CEF bundle) on Mac.
+engine-gate-docs = Engine guide
+engine-gate-placeholder = CEF pending
+engine-gate-ready = CEF ready
 extensions-panel-summary = Extensions (enterprise)
 extensions-sideload-warning =
     Enterprise sideload only with IT approval. WebExtension store is disabled.

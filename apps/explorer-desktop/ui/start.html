@@ -3,137 +3,377 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lertivaint Explorer — Yeni sekme</title>
+    <title>Yeni sekme — Lertivaint Explorer</title>
     <style>
       :root {
-        color-scheme: dark;
         font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        --accent: #818cf8;
-        --text: #f8fafc;
-        --muted: #94a3b8;
+        --bg: #f0f4f8;
+        --card: #fff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --accent: #6366f1;
+        --accent-soft: #818cf8;
+        --border: rgb(148 163 184 / 0.35);
+      }
+      * {
+        box-sizing: border-box;
       }
       body {
         margin: 0;
         min-height: 100vh;
-        display: grid;
-        place-items: center;
-        padding: 2rem;
         color: var(--text);
-        background:
-          radial-gradient(ellipse 70% 50% at 50% -10%, rgb(99 102 241 / 0.35), transparent),
-          #0b0d12;
+        background: var(--bg);
       }
-      .card {
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+      }
+      .search-wrap {
+        display: flex;
+        justify-content: center;
+        margin: 1.5rem 0 2rem;
+      }
+      .search {
         width: min(560px, 100%);
-        padding: 2rem;
-        border-radius: 20px;
-        border: 1px solid rgb(148 163 184 / 0.18);
-        background: rgb(18 21 31 / 0.9);
-        box-shadow: 0 32px 64px rgb(0 0 0 / 0.4);
-      }
-      h1 {
-        margin: 0 0 0.5rem;
-        font-size: 1.75rem;
-        letter-spacing: -0.02em;
-      }
-      p {
-        color: var(--muted);
-        line-height: 1.5;
-      }
-      .badge {
-        display: inline-block;
-        font-size: 0.72rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.1em;
-        padding: 0.35rem 0.65rem;
-        border-radius: 999px;
-        background: rgb(99 102 241 / 0.25);
-        color: #c7d2fe;
-        margin-bottom: 1rem;
-      }
-      .quick {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+        display: flex;
+        align-items: center;
         gap: 0.65rem;
-        margin: 1.25rem 0;
+        padding: 0.85rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: 0 8px 24px rgb(15 23 42 / 0.06);
+      }
+      .search input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        background: transparent;
+        color: var(--text);
+      }
+      .search button {
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 1rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--accent);
+        cursor: pointer;
+      }
+      .shortcuts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 2.5rem;
         padding: 0;
         list-style: none;
       }
-      .quick a {
-        display: block;
-        text-align: center;
-        padding: 0.65rem 0.5rem;
-        border-radius: 12px;
-        border: 1px solid rgb(148 163 184 / 0.2);
-        color: var(--text);
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 600;
-        background: rgb(30 35 50 / 0.6);
-      }
-      .quick a:hover {
-        border-color: var(--accent);
-        color: #e0e7ff;
-      }
-      .actions {
+      .shortcuts a {
         display: flex;
-        flex-wrap: wrap;
-        gap: 0.75rem;
-        margin-top: 1.25rem;
-      }
-      .actions a {
-        color: #fff;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        width: 5.5rem;
         text-decoration: none;
-        font-weight: 600;
-        padding: 0.65rem 1.1rem;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        box-shadow: 0 8px 24px rgb(99 102 241 / 0.35);
-      }
-      .actions a.secondary {
-        background: transparent;
-        border: 1px solid rgb(148 163 184 / 0.3);
         color: var(--text);
-        box-shadow: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .shortcuts .icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent-soft);
+      }
+      .tools-title {
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 1rem;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .widget {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem 1.1rem;
+        min-height: 160px;
+      }
+      .widget h2 {
+        margin: 0 0 0.75rem;
+        font-size: 0.95rem;
+      }
+      .clocks {
+        display: grid;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+      }
+      .clock-row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+      }
+      .clock-row strong {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .pomo-ring {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 0.75rem;
+        border-radius: 50%;
+        border: 6px solid rgb(99 102 241 / 0.2);
+        border-top-color: var(--accent);
+        display: grid;
+        place-items: center;
+        font-size: 1.35rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .pomo-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .pomo-actions button {
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        padding: 0.35rem 0.85rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+        background: #fff;
+      }
+      .pomo-actions button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
+      }
+      .tasks input[type="text"] {
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        margin-bottom: 0.5rem;
+      }
+      .tasks ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.85rem;
+      }
+      .tasks li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+      }
+      .badge-row {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.3rem 0.55rem;
+        border-radius: 999px;
+        background: rgb(99 102 241 / 0.12);
+        color: var(--accent);
       }
     </style>
   </head>
   <body>
-    <main class="card">
-      <span class="badge" id="start-version-badge">Premium shell</span>
-      <h1>Lertivaint Explorer</h1>
-      <p>Modüler tarayıcı kabuğu — vitrin üzerinden güncelleme, politika hazır çekirdek.</p>
-      <p style="margin: 0.75rem 0 0.5rem; font-size: 0.85rem; color: var(--muted)">
-        Gerçek web (Faz 3) — kabuk içinde aç:
-      </p>
-      <ul class="quick">
-        <li><a href="#" data-nav="https://developer.mozilla.org/">MDN</a></li>
-        <li><a href="#" data-nav="https://www.rust-lang.org/">Rust</a></li>
-        <li><a href="#" data-nav="https://en.wikipedia.org/wiki/Main_Page">Wikipedia</a></li>
-        <li><a href="#" data-nav="https://github.com/">GitHub</a></li>
-      </ul>
-      <ul class="quick">
-        <li><a href="https://lertivault.xyz/?lang=tr#download" target="_blank" rel="noopener">İndir</a></li>
-        <li><a href="#" data-nav="https://duckduckgo.com/">Arama</a></li>
-      </ul>
-      <div class="actions">
-        <a href="https://lertivault.xyz/?lang=tr#download">İndirme vitrini</a>
-        <a class="secondary" href="https://lertivault.xyz/releases/manifest.json" target="_blank" rel="noopener">manifest.json</a>
+    <div class="page">
+      <div class="badge-row">
+        <span class="badge" id="start-version-badge">Premium shell</span>
+        <span class="badge" id="start-engine-badge">Motor kontrol ediliyor</span>
       </div>
-    </main>
+      <div class="search-wrap">
+        <form class="search" id="start-search-form">
+          <span aria-hidden="true">⌕</span>
+          <input
+            id="start-search"
+            type="search"
+            name="q"
+            placeholder="Arama yapın veya adres yazın"
+            autocomplete="off"
+            autofocus
+          />
+          <button type="submit">Git</button>
+        </form>
+      </div>
+      <ul class="shortcuts">
+        <li><a href="#" data-nav="https://lertivault.xyz/?lang=tr#download"><span class="icon">L</span>Vitrin</a></li>
+        <li><a href="#" data-nav="https://duckduckgo.com/"><span class="icon">D</span>Arama</a></li>
+        <li><a href="#" data-nav="https://developer.mozilla.org/"><span class="icon">M</span>MDN</a></li>
+        <li><a href="#" data-nav="https://github.com/lertivaint/lertivaint"><span class="icon">G</span>GitHub</a></li>
+        <li><a href="#" data-nav="https://www.wikipedia.org/"><span class="icon">W</span>Wiki</a></li>
+        <li><a href="#" data-nav="https://rust-lang.org/"><span class="icon">R</span>Rust</a></li>
+      </ul>
+      <p class="tools-title">Araçlar</p>
+      <div class="tools">
+        <section class="widget" aria-labelledby="w-clocks">
+          <h2 id="w-clocks">Dünya saati</h2>
+          <div class="clocks" id="world-clocks"></div>
+        </section>
+        <section class="widget" aria-labelledby="w-pomo">
+          <h2 id="w-pomo">Odak (Pomodoro)</h2>
+          <div class="pomo-ring" id="pomo-display">25:00</div>
+          <div class="pomo-actions">
+            <button type="button" class="primary" id="pomo-start">Odaklan</button>
+            <button type="button" id="pomo-break">Mola ver</button>
+          </div>
+        </section>
+        <section class="widget" aria-labelledby="w-tasks">
+          <h2 id="w-tasks">Görev listesi</h2>
+          <input type="text" id="task-input" placeholder="Yeni görev" aria-label="Yeni görev" />
+          <ul id="task-list"></ul>
+        </section>
+      </div>
+    </div>
     <script>
+      function navigate(url) {
+        window.parent.postMessage({ type: "lertivaint-navigate", url }, "*");
+      }
       document.querySelectorAll("[data-nav]").forEach((a) => {
         a.addEventListener("click", (ev) => {
           ev.preventDefault();
-          const url = a.getAttribute("data-nav");
-          if (url) window.parent.postMessage({ type: "lertivaint-navigate", url }, "*");
+          navigate(a.getAttribute("data-nav"));
         });
       });
+      document.getElementById("start-search-form")?.addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const q = document.getElementById("start-search")?.value?.trim();
+        if (!q) return;
+        let url = q;
+        if (!/^https?:\/\//i.test(url) && !url.includes(" ")) {
+          if (url.includes(".") && !url.includes(" ")) {
+            url = `https://${url}`;
+          } else {
+            url = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+          }
+        }
+        navigate(url);
+      });
+
+      const zones = [
+        { city: "İstanbul", tz: "Europe/Istanbul" },
+        { city: "Berlin", tz: "Europe/Berlin" },
+        { city: "New York", tz: "America/New_York" },
+        { city: "Sydney", tz: "Australia/Sydney" },
+      ];
+      function renderClocks() {
+        const root = document.getElementById("world-clocks");
+        if (!root) return;
+        root.replaceChildren();
+        for (const z of zones) {
+          const row = document.createElement("div");
+          row.className = "clock-row";
+          const t = new Intl.DateTimeFormat("tr-TR", {
+            timeZone: z.tz,
+            hour: "2-digit",
+            minute: "2-digit",
+          }).format(new Date());
+          row.innerHTML = `<span>${z.city}</span><strong>${t}</strong>`;
+          root.appendChild(row);
+        }
+      }
+      renderClocks();
+      setInterval(renderClocks, 30_000);
+
+      let pomoSec = 25 * 60;
+      let pomoTimer = null;
+      const pomoEl = document.getElementById("pomo-display");
+      function fmtPomo(s) {
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      }
+      function tickPomo() {
+        if (pomoSec <= 0) {
+          clearInterval(pomoTimer);
+          pomoTimer = null;
+          return;
+        }
+        pomoSec -= 1;
+        if (pomoEl) pomoEl.textContent = fmtPomo(pomoSec);
+      }
+      document.getElementById("pomo-start")?.addEventListener("click", () => {
+        if (pomoTimer) return;
+        pomoTimer = setInterval(tickPomo, 1000);
+      });
+      document.getElementById("pomo-break")?.addEventListener("click", () => {
+        clearInterval(pomoTimer);
+        pomoTimer = null;
+        pomoSec = 5 * 60;
+        if (pomoEl) pomoEl.textContent = fmtPomo(pomoSec);
+      });
+
+      const TASK_KEY = "lertivaint-start-tasks";
+      const taskList = document.getElementById("task-list");
+      const taskInput = document.getElementById("task-input");
+      function loadTasks() {
+        try {
+          return JSON.parse(localStorage.getItem(TASK_KEY) || "[]");
+        } catch {
+          return [];
+        }
+      }
+      function saveTasks(items) {
+        localStorage.setItem(TASK_KEY, JSON.stringify(items));
+      }
+      function renderTasks() {
+        if (!taskList) return;
+        taskList.replaceChildren();
+        for (const text of loadTasks()) {
+          const li = document.createElement("li");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.addEventListener("change", () => {
+            const rest = loadTasks().filter((x) => x !== text);
+            saveTasks(rest);
+            renderTasks();
+          });
+          li.append(cb, document.createTextNode(text));
+          taskList.appendChild(li);
+        }
+      }
+      taskInput?.addEventListener("keydown", (ev) => {
+        if (ev.key !== "Enter") return;
+        const text = taskInput.value.trim();
+        if (!text) return;
+        const items = loadTasks();
+        items.push(text);
+        saveTasks(items);
+        taskInput.value = "";
+        renderTasks();
+      });
+      renderTasks();
+
       window.addEventListener("message", (ev) => {
         if (ev.data?.type === "lertivaint-version" && ev.data.version) {
           const el = document.getElementById("start-version-badge");
-          if (el) el.textContent = `Premium shell · v${ev.data.version}`;
+          if (el) el.textContent = `Premium · v${ev.data.version}`;
+        }
+        if (ev.data?.type === "lertivaint-engine" && ev.data.label) {
+          const el = document.getElementById("start-engine-badge");
+          if (el) el.textContent = ev.data.label;
         }
       });
     </script>

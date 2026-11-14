@@ -357,6 +357,12 @@ feature-panels-pill-pwa_sync = PWA / Sync
 feature-panels-pill-mobile = Mobil
 feature-panels-ready = Hazır
 feature-panels-pending = Bekliyor
+integrations-drawer-summary = Entegrasyonlar (geliştirici)
+engine-gate-banner-text =
+    Gerçek web sayfaları için CEF motoru henüz bu build’de yok. Yeni sekme ve kabuk hazır; Mac’te R3 (CEF bundle) sonrası siteler açılır.
+engine-gate-docs = Motor rehberi
+engine-gate-placeholder = CEF bekleniyor
+engine-gate-ready = CEF hazır
 extensions-panel-summary = Uzantılar (kurumsal)
 extensions-sideload-warning =
     Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.

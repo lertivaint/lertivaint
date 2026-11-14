@@ -3266,6 +3266,30 @@ async function initFeaturePanelsHub() {
 }
 
 void initFeaturePanelsHub();
+
+async function initEngineGateBanner() {
+  const banner = document.getElementById("engine-gate-banner");
+  const textEl = document.getElementById("engine-gate-banner-text");
+  const frame = document.getElementById("content");
+  if (!banner || !textEl || !window.__TAURI__?.core) return;
+  try {
+    const eng = await invoke("shell_engine_status");
+    const cefReady = eng.cef_bundle_staged === true;
+    const label = cefReady
+      ? t("engine-gate-ready")
+      : t("engine-gate-placeholder");
+    frame?.contentWindow?.postMessage?.({ type: "lertivaint-engine", label }, "*");
+    if (!cefReady) {
+      banner.classList.remove("hidden");
+      textEl.textContent = t("engine-gate-banner-text");
+    }
+  } catch {
+    textEl.textContent = t("engine-gate-banner-text");
+    banner.classList.remove("hidden");
+  }
+}
+
+void initEngineGateBanner();
 void initExtensionsV2Panel();
 
 async function initMobileV2Panel() {

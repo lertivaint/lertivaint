@@ -24,24 +24,22 @@
 ### Geliştirici ekibin yaptığı (sizin gördüğünüz sonuç)
 
 1. Kod merge → sürüm aynı kalsa bile bazen yeniden build gerekir.
-2. CI **vitrin-macos-unsigned** (veya agent) yeni `.dmg` üretir.
+2. **Mac build host** veya agent: `./scripts/publish-vitrin-macos-unsigned.sh` (bkz. [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md)).
 3. `node scripts/stage-vitrin-macos-release.mjs …` + Linux stage → `manifest.json` güncellenir.
 4. `deploy-lertivault-xyz.sh` → siteye yüklenir.
 5. Siz ön sayfayı yenilersiniz; tabloda yeni dosya / yeni SHA256 görürsünüz.
 
 **Kural:** Geliştirme hızlı giderken “bir kere indirdim, bir daha dokunmam” beklentisi yerine **“manifest değişti mi?”** bakmak veya arada **tekrar indirmek** dev kanalının parçasıdır.
 
-## Mac .dmg üretimi (imzasız)
+## Mac .dmg üretimi (imzasız, bizim vitrin)
 
-CI `vitrin-macos-unsigned` job’u veya **kendi Mac’inizde:**
+GitHub Actions zorunlu değil — [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md).
 
 ```bash
-bash scripts/package-macos-unsigned-dmg.sh
-node scripts/stage-vitrin-macos-release.mjs dist/Lertivaint_Explorer_*_unsigned_*.dmg
-./scripts/deploy-lertivault-xyz.sh   # sunucu SSH ile
+./scripts/publish-vitrin-macos-unsigned.sh
 ```
 
-Apple Silicon Mac’ten çıkan `.dmg` genelde `aarch64` içindir; Intel Mac için ayrı build gerekir.
+Apple Silicon → `aarch64` dmg; Intel Mac ayrı build.
 
 ## İmzalı sürüme geçince (ileri)
 

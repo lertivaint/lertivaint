@@ -6,7 +6,8 @@ Geliştirici/repo **kod ürünü** PF01–15 + C1–C13 ile kapanır. Son kullan
 |-------|--------|------|
 | Linux vitrin indirme (unsigned dev) | `deploy/lertivault-xyz/releases/` + `manifest.json` | `stage-vitrin-linux-release.mjs` |
 | SHA256 + saha smoke | `SHA256SUMS`, klavye turu, dağıtım smoke | `verify-field-release-smoke.mjs` |
-| macOS imzalı `.dmg` | GitHub `release.yml` + `APPLE_*` secret | `macDmgStatus: pending-signed-ci` |
+| macOS imzasız `.dmg` (vitrin) | Mac'te `publish-vitrin-macos-unsigned.sh` + deploy | [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md) |
+| macOS imzalı `.dmg` | İleride `APPLE_*` secret | `macDmgStatus: pending-signed-ci` |
 | Vitrin dalga 14 | `endUserLinuxReleasePr` | `verify-vitrin-product-wave14.mjs` |
 
 **Tek komut:**

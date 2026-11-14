@@ -7,3 +7,5 @@ Plan: [SHELL_CHROME_P45.md](SHELL_CHROME_P45.md)
 ```bash
 node scripts/verify-shell-chrome-p45-merge.mjs
 ```
+
+Sonrası: vitrin dalga 10 — [VITRIN_PRODUCT_WAVE10.md](VITRIN_PRODUCT_WAVE10.md)

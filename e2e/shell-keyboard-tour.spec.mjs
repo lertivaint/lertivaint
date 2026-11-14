@@ -164,8 +164,15 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .poll(async () => page.evaluate(() => window.__chromeShellWaves?.a11yWaveId))
     .toBe("side-panel-a11y-p32-p35"); // P40 S176
   await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.tourWaveId))
+    .toBe("shell-waves-tour-v1"); // P41 S179
+  await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("publish_chrome_shell_waves"); // P40 S175
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-tour-wave",
+    "shell-waves-tour-v1",
+  ); // P41 S179
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",

@@ -44,6 +44,8 @@ const STRINGS = {
       "Side-panel wave markers sync version on html (data-chrome-side-panel-wave-markers-sync v1, P42 #758 on main).",
     "download.chromeShellWavesManifest":
       "Shell waves manifest bundle id on html and tour (shell-waves-manifest-v1, P43 #760 on main).",
+    "download.chromeShellWavesSnapshot":
+      "Shell waves tour snapshot for html/manifest parity (window.__chromeShellWavesSnapshot, P44 #762 on main).",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -93,6 +95,8 @@ const STRINGS = {
       "Yan panel dalga işaretleri sync sürümü html üzerinde (data-chrome-side-panel-wave-markers-sync v1, P42 #758 main).",
     "download.chromeShellWavesManifest":
       "Kabuk dalga manifest paket kimliği html ve turda (shell-waves-manifest-v1, P43 #760 main).",
+    "download.chromeShellWavesSnapshot":
+      "Kabuk dalga tur anlık görüntüsü html/manifest uyumu (window.__chromeShellWavesSnapshot, P44 #762 main).",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -156,6 +160,7 @@ async function loadReleases() {
       "download-chrome-wave-markers-sync-html",
     );
     const shellWavesManifestEl = document.getElementById("download-chrome-shell-waves-manifest");
+    const shellWavesSnapshotEl = document.getElementById("download-chrome-shell-waves-snapshot");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -209,6 +214,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeShellWavesManifest"];
       shellWavesManifestEl.textContent = msg;
       shellWavesManifestEl.classList.remove("hidden");
+    }
+    if (data.product?.chromeShellWavesSnapshotPr && shellWavesSnapshotEl) {
+      const msg =
+        STRINGS[lang]?.["download.chromeShellWavesSnapshot"] ??
+        STRINGS.en["download.chromeShellWavesSnapshot"];
+      shellWavesSnapshotEl.textContent = msg;
+      shellWavesSnapshotEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

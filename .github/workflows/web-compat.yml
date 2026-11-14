@@ -173,6 +173,10 @@ on:
       - cursor/shell-chrome-p31-s149-7ba5
       - cursor/shell-chrome-p31-merge-7ba5
       - cursor/shell-chrome-p31-s150-7ba5
+      - cursor/shell-chrome-p32-s151-7ba5
+      - cursor/shell-chrome-p32-s152-7ba5
+      - cursor/shell-chrome-p32-merge-7ba5
+      - cursor/shell-chrome-p32-s153-7ba5
   push:
     branches: [main]
 

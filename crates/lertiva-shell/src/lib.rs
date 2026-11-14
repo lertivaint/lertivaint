@@ -2597,6 +2597,44 @@ mod tests {
     }
 
     #[test]
+    fn s153_chrome_p32_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P32_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p32-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P32_MERGE.md")).expect("p32 merge");
+        assert!(merge.contains("cursor/shell-chrome-p32-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p32-s153-7ba5"));
+    }
+
+    #[test]
+    fn s152_chrome_p32_a11y_theme_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P32 S152"));
+        assert!(spec.contains("data-chrome-a11y-theme"));
+        let css = fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
+        assert!(css.contains("side-panel-focus-v1"));
+    }
+
+    #[test]
+    fn s151_chrome_p32_side_panel_a11y_theme() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_A11Y_THEME_SIDE_PANEL"));
+        assert!(chrome.contains("syncChromeSidePanelA11yTheme"));
+        assert!(chrome.contains("sync_side_panel_a11y_theme"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P32 S151"));
+        assert!(root.join("docs/SHELL_CHROME_P32.md").is_file());
+    }
+
+    #[test]
     fn s150_chrome_p31_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P31_MERGE.md").is_file());

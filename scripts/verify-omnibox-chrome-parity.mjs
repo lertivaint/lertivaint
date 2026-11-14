@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+/** Chrome-parity omnibox: nav cluster → white pill address bar → star inside. */
+import { readFileSync } from "node:fs";
+
+const html = readFileSync("apps/explorer-desktop/ui/index.html", "utf8");
+const css = readFileSync("apps/explorer-desktop/ui/product-premium.css", "utf8");
+const errors = [];
+
+const order = html.indexOf("toolbar-nav-cluster");
+const addr = html.indexOf('id="address-bar"');
+const back = html.indexOf('id="nav-back"');
+const omnibox = html.indexOf('id="omnibox"');
+const star = html.indexOf('id="bookmark-add"');
+if (order < 0 || addr < 0 || back < order || addr < back) {
+  errors.push("DOM order: toolbar-nav-cluster → address-bar expected");
+}
+if (omnibox < addr || star < omnibox) {
+  errors.push("address-bar should wrap omnibox then bookmark-add");
+}
+if (!html.includes("address-bar-bookmark")) {
+  errors.push("bookmark-add missing address-bar-bookmark");
+}
+if (!html.includes("nav-go-compact visually-hidden")) {
+  errors.push("Git submit should be visually hidden (Enter navigates)");
+}
+if (!css.includes(".address-bar:focus-within")) {
+  errors.push("product-premium.css missing address-bar focus ring");
+}
+if (!html.includes("omnibox-placeholder")) {
+  errors.push("omnibox placeholder i18n missing");
+}
+if (!html.includes('id="toolbar-trailing"')) {
+  errors.push("toolbar-trailing wrapper missing (full-width address bar)");
+}
+if (!css.includes("flex-direction: column")) {
+  errors.push("omnibox-row should stack primary + secondary toolbar rows");
+}
+if (!html.includes("toolbar-primary-row")) {
+  errors.push("toolbar-primary-row missing");
+}
+if (!html.includes("chrome-overflow-menu")) {
+  errors.push("chrome-overflow-menu missing");
+}
+if (!html.includes("chrome-overflow-toggle")) {
+  errors.push("chrome-overflow-toggle missing");
+}
+if (!html.includes('data-overflow-target="history-panel-toggle"')) {
+  errors.push("overflow menu missing history action");
+}
+if (!css.includes("flex: 1 1 0%")) {
+  errors.push("address-bar flex grow missing");
+}
+
+if (errors.length) {
+  console.error("verify-omnibox-chrome-parity: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log("verify-omnibox-chrome-parity: ok");

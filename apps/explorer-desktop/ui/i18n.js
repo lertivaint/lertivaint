@@ -41,7 +41,7 @@ function applyDom(getMessage) {
     const attr = el.getAttribute("data-i18n-attr");
     const msg = getMessage(id);
     if (!msg) continue;
-    if (attr === "aria-label" || attr === "title") {
+    if (attr === "aria-label" || attr === "title" || attr === "placeholder") {
       el.setAttribute(attr, msg);
     } else if (attr === "text") {
       el.textContent = msg;

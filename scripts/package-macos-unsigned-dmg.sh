@@ -24,6 +24,8 @@ mkdir -p dist
 # Tauri bundle resources path must exist (CEF yoksa staged=false manifest).
 bash scripts/stage-macos-cef-for-bundle.sh
 
+# UI değişince gömülü asset’lerin yenilenmesi için build.rs tetikle
+touch apps/explorer-desktop/ui/index.html apps/explorer-desktop/ui/product-premium.css
 cargo build --release -p explorer-desktop
 rm -f dist/Lertivaint_Explorer_*.dmg 2>/dev/null || true
 mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources" dist

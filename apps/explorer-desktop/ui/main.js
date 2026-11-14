@@ -2,6 +2,7 @@ import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
   initChromeSidePanels,
+  initChromeOverflowMenu,
   refreshHistoryPanel,
   refreshSitePermissionsPanel,
   refreshSettingsPanel,
@@ -2734,6 +2735,7 @@ initChromeSidePanels({
   onPermissionsRefresh: () => refreshSitePermissionsPanel(),
   onSettingsRefresh: () => refreshSettingsPanel(),
 });
+initChromeOverflowMenu();
 
 window.__lertivaShellSwitchProfile = async () => {
   const profileId = document.getElementById("settings-profile")?.value;

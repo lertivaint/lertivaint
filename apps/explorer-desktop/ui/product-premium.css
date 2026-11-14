@@ -32,9 +32,10 @@ html[data-product-shell="premium-v2"] .tab-strip {
 
 html[data-product-shell="premium-v2"] .omnibox-row {
   display: flex;
+  flex-direction: column;
   flex-wrap: nowrap;
-  align-items: center;
-  gap: 6px;
+  align-items: stretch;
+  gap: 4px;
   width: 100%;
   box-sizing: border-box;
   padding: 6px 10px 8px;
@@ -45,22 +46,34 @@ html[data-product-shell="premium-v2"] .omnibox-row {
   box-shadow: none;
 }
 
+html[data-product-shell="premium-v2"] .toolbar-primary-row {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+
 html[data-product-shell="premium-v2"] .nav-form-chrome {
   display: flex;
-  flex: 1 1 0%;
+  flex: 1 1 auto;
+  width: 100%;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  max-width: 100%;
 }
 
-html[data-product-shell="premium-v2"] .toolbar-trailing {
+html[data-product-shell="premium-v2"] .toolbar-trailing.toolbar-secondary-row {
   display: flex;
   flex: 0 0 auto;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: none;
   align-items: center;
-  gap: 2px;
-  max-width: 42%;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 4px 2px 0;
+  margin: 0;
+  border-top: 1px solid rgb(60 64 67 / 0.1);
 }
 
 html[data-product-shell="premium-v2"] #nav-form-actions {
@@ -90,11 +103,18 @@ html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action-trailing:
 }
 
 html[data-product-shell="premium-v2"] .toolbar-trailing .product-ribbon {
-  display: none;
+  display: inline-flex;
+  margin: 0 4px 0 auto;
+  font-size: 0.62rem;
+  padding: 4px 10px;
 }
 
 html[data-product-shell="premium-v2"] .toolbar-trailing .explorer-version {
-  display: none;
+  font-size: 0.65rem;
+  padding: 2px 8px;
+  color: #5f6368;
+  background: rgb(255 255 255 / 0.55);
+  border: none;
 }
 
 html[data-product-shell="premium-v2"] .toolbar-nav-cluster,

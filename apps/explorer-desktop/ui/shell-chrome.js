@@ -870,6 +870,7 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#nav-form-chrome",
   "#address-bar",
   "#toolbar-trailing",
+  ".toolbar-primary-row",
   "#nav-form-actions",
   "#chrome-panels",
 ];

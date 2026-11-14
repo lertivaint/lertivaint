@@ -32,8 +32,14 @@ if (!html.includes("omnibox-placeholder")) {
 if (!html.includes('id="toolbar-trailing"')) {
   errors.push("toolbar-trailing wrapper missing (full-width address bar)");
 }
-if (!css.includes("flex-wrap: nowrap")) {
-  errors.push("omnibox-row should not wrap (full width bar)");
+if (!css.includes("flex-direction: column")) {
+  errors.push("omnibox-row should stack primary + secondary toolbar rows");
+}
+if (!html.includes("toolbar-primary-row")) {
+  errors.push("toolbar-primary-row missing");
+}
+if (!html.includes("toolbar-secondary-row")) {
+  errors.push("toolbar-secondary-row missing");
 }
 if (!css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");

@@ -437,6 +437,9 @@ pub fn bootstrap_desktop_engine_environment() {
         if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
             std::env::set_var("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
         }
+        if std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK").is_err() {
+            std::env::set_var("LERTIVAINT_SHELL_IFRAME_FALLBACK", "0");
+        }
     }
     if std::env::var("LERTIVAINT_PRODUCTION_RENDERER").is_err() {
         std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");

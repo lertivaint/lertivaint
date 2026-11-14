@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# R3 — Big Sur Intel / Apple Silicon: CEF indir → shim → renderer → stage → dmg.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[mac-r3] macOS gerekli"
+  exit 1
+fi
+
+export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
+export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
+
+if ! LERTIVAINT_CEF_OPTIONAL=1 node scripts/verify-cef.mjs 2>/dev/null; then
+  echo "[mac-r3] CEF yok — indiriliyor (birkaç yüz MB, sabır)..."
+  bash scripts/download-cef-macos.sh
+fi
+
+echo "[mac-r3] OSR shim"
+node scripts/build-cef-osr-shim.mjs
+SHIM_DIR="$(cd target/cef-shim/build && pwd)"
+export LERTIVAINT_CEF_SHIM_PATH="${LERTIVAINT_CEF_SHIM_PATH:-$SHIM_DIR/liblertiva_cef_osr.dylib}"
+export LERTIVAINT_CEF_SUBPROCESS_PATH="${LERTIVAINT_CEF_SUBPROCESS_PATH:-$SHIM_DIR/cef_subprocess_helper}"
+
+echo "[mac-r3] explorer-renderer (release, cef-embed)"
+cargo build --release -p explorer-renderer --features cef-embed
+export LERTIVAINT_RENDERER_BIN="$ROOT/target/release/explorer-renderer"
+
+echo "[mac-r3] native smoke (shim + renderer)"
+bash scripts/run-cef-macos-native-smoke.sh
+
+echo "[mac-r3] stage CEF → dist/macos-beta-cef-resources"
+bash scripts/stage-macos-cef-for-bundle.sh
+if ! grep -q '"staged": true' dist/macos-beta-cef-resources/cef-bundle-manifest.json; then
+  echo "[mac-r3] HATA: stage başarısız (staged=false). Framework yolu kontrol edin."
+  exit 1
+fi
+
+if [[ "${MAC_R3_BUILD_DMG:-1}" == "1" ]]; then
+  echo "[mac-r3] imzasız dmg (CEF gömülü)"
+  bash scripts/package-macos-unsigned-dmg.sh
+fi
+
+if [[ -n "${LERTIVAULT_SSH:-}" ]]; then
+  echo "[mac-r3] vitrin deploy"
+  node scripts/stage-vitrin-macos-release.mjs dist/*.dmg
+  ./scripts/deploy-lertivault-xyz.sh
+fi
+
+echo "[mac-r3] bitti."
+echo "  Doğrula: omnibox → https://example.com veya start’tan MDN"
+echo "  node scripts/verify-live-vitrin-releases.mjs --quick"

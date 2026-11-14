@@ -29,6 +29,13 @@ rm -f dist/Lertivaint_Explorer_*.dmg 2>/dev/null || true
 mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources" dist
 cp "$BIN" "$APP_ROOT/Contents/MacOS/explorer-desktop"
 chmod +x "$APP_ROOT/Contents/MacOS/explorer-desktop"
+
+CEF_STAGE="$ROOT/dist/macos-beta-cef-resources"
+if [[ -f "$CEF_STAGE/cef-bundle-manifest.json" ]]; then
+  mkdir -p "$APP_ROOT/Contents/Resources/macos-beta-cef-resources"
+  rsync -a "$CEF_STAGE/" "$APP_ROOT/Contents/Resources/macos-beta-cef-resources/"
+  echo "[macos-dmg] embedded CEF stage → Contents/Resources/macos-beta-cef-resources"
+fi
 cat > "$APP_ROOT/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

@@ -7,6 +7,7 @@ CI binary içermez; üretim/staging **pin** ve platform matrisi burada tanımlı
 | Linux x86_64 | Standard 64 | `131.3.5+g4c0a8c+chromium-131.0.6778.264` (örnek; güncelleme prosedürü aşağıda) | `verify-b3` + yerel `third_party/cef` |
 | Win x64 | Standard | `131.3.5+g4c0a8c+chromium-131.0.6778.264` (PF03) | `run-cef-windows-native-smoke.sh` |
 | **macOS arm64** | Standard | **`131.3.5+g4c0a8c+chromium-131.0.6778.264`** (Dβ2 — Linux ile aynı Chromium sürümü) | `verify-cef.mjs` + `run-cef-macos-native-smoke.sh` |
+| **macOS x86_64** (Big Sur Intel) | Standard | Aynı pin | `download-cef-macos.sh` → `mac-r3-cef-pipeline.sh` |
 
 ## Ortam
 

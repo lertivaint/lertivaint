@@ -89,7 +89,16 @@ if [[ -f "$SHIM" ]]; then
   SHIM_REL="lib/liblertiva_cef_osr.dylib"
 fi
 
-RENDERER_BIN="${LERTIVAINT_RENDERER_BIN:-$ROOT/target/debug/explorer-renderer}"
+RENDERER_BIN="${LERTIVAINT_RENDERER_BIN:-}"
+if [[ -z "$RENDERER_BIN" ]]; then
+  for candidate in "$ROOT/target/release/explorer-renderer" "$ROOT/target/debug/explorer-renderer"; do
+    if [[ -x "$candidate" ]]; then
+      RENDERER_BIN="$candidate"
+      break
+    fi
+  done
+fi
+RENDERER_BIN="${RENDERER_BIN:-$ROOT/target/debug/explorer-renderer}"
 RENDERER_REL=""
 if [[ -x "$RENDERER_BIN" ]]; then
   mkdir -p "$OUT/bin"

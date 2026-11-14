@@ -100,6 +100,8 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"   # veya lertivault_deplo
 
 Çıktıda `Lertivaint_Explorer_0.0.8_unsigned_x86_64.dmg` (veya aynı sürüm) görülmeli; `0.0.3` ise `git pull` eksik demektir.
 
+**Gerçek web (R3):** [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md) — `./scripts/mac-r3-cef-pipeline.sh`
+
 Publish öncesi teşhis:
 
 ```bash

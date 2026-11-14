@@ -12,7 +12,7 @@
 |-------|-------------------|------------|-------------|
 | **R1** | Entegrasyonlar varsayılan kapalı; viewport öncelikli; motor uyarı banner | — | **Bu dalga (0.0.9)** |
 | **R2** | Yeni sekme: arama, kısayollar, saat/pomodoro/görev widget’ları | R1 | **Bu dalga (0.0.9)** |
-| **R3** | macOS gerçek CEF bundle → gerçek URL render | Big Sur build + `third_party/cef` | Mac host |
+| **R3** | macOS gerçek CEF bundle → gerçek URL render | Big Sur build + `third_party/cef` | **Hazır:** `mac-r3-cef-pipeline.sh` (Mac’te çalıştır) |
 | **R4** | OSR/GPU üretim yolu; karmaşık SPA smoke | R3 | Linux/Mac CI |
 | **R5** | Günlük sürücü polish: indirme rafı, sekme grupları, omnibox öneri | R3 | Kod |
 | **R6** | Uzantı runtime host (sideload sonrası çalışan MV3 minimal) | R3 | Kod |
@@ -43,4 +43,4 @@
 ./scripts/publish-vitrin-macos-unsigned.sh   # 0.0.9+
 ```
 
-R3 için: [MAC_BIGSUR_VITRIN.md](MAC_BIGSUR_VITRIN.md) + `stage-macos-cef-for-bundle.sh`.
+R3 için: [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md) → `./scripts/mac-r3-cef-pipeline.sh`

@@ -1,0 +1,52 @@
+# R3 — macOS (Big Sur Intel) gerçek CEF motoru
+
+**Hedef:** Explorer içinde gerçek `https://` sayfaları (CEF + explorer-renderer), yeni sekme hâlâ yerel dashboard.
+
+## Tek komut (önerilen)
+
+```bash
+cd ~/lertivaint
+./scripts/mac-sync-main-for-vitrin.sh
+export LERTIVAULT_SSH=root@37.230.105.99
+export LERTIVAULT_PORT=23422
+export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
+./scripts/mac-r3-cef-pipeline.sh
+```
+
+İlk seferde CEF ~300–400 MB indirilir (`third_party/cef/`, git’e girmez).
+
+## Gereksinimler
+
+- Xcode CLT + CMake (`cmake --version`)
+- Rust stable (`rustup default stable`)
+- Node 18+ (verify / shim script)
+- Disk: ~2 GB boş (CEF + target)
+
+## Adım adım
+
+| # | Komut | Ne olur |
+|---|--------|---------|
+| 1 | `bash scripts/download-cef-macos.sh` | Spotify CEF Standard, `macosx64` veya `macosarm64` |
+| 2 | `node scripts/build-cef-osr-shim.mjs` | `liblertiva_cef_osr.dylib` + helper |
+| 3 | `cargo build --release -p explorer-renderer --features cef-embed` | Motor süreci |
+| 4 | `bash scripts/stage-macos-cef-for-bundle.sh` | `dist/macos-beta-cef-resources`, manifest `staged: true` |
+| 5 | `bash scripts/package-macos-unsigned-dmg.sh` | `.app` içine `Resources/macos-beta-cef-resources` kopyalanır |
+| 6 | `./scripts/publish-vitrin-macos-unsigned.sh` | vitrin + dmg |
+
+## Başarı işaretleri
+
+- Build log: `[macos-cef-stage] staged →` (placeholder değil)
+- `[macos-dmg] embedded CEF stage`
+- Uygulama: kırmızı motor banner **yok**; omnibox’tan `https://example.com` içerik gelir (iframe değil OSR)
+- Ayarlar / motor: `CEF hazır` (start sayfası badge)
+
+## Sorun giderme
+
+| Belirti | Çözüm |
+|---------|--------|
+| `framework not found` | `ls third_party/cef/Release/` — Framework var mı? `download-cef-macos.sh` tekrar |
+| Shim build fail | `xcode-select --install`, CMake |
+| Hâlâ beyaz kutu | Eski dmg; `mac-r3-cef-pipeline` ile yeni dmg kur |
+| Gatekeeper | İmzasız: Sağ tık → Aç |
+
+Plan: [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) dalga **R3**.

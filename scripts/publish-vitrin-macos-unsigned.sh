@@ -45,6 +45,15 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+if [[ "${REQUIRE_CEF_STAGED:-}" == "1" ]]; then
+  bash scripts/stage-macos-cef-for-bundle.sh
+  if ! grep -q '"staged": true' dist/macos-beta-cef-resources/cef-bundle-manifest.json 2>/dev/null; then
+    echo "[publish-vitrin-macos] HATA: REQUIRE_CEF_STAGED=1 ama CEF stage yok."
+    echo "  ./scripts/mac-r3-cef-pipeline.sh"
+    exit 1
+  fi
+fi
+
 bash scripts/package-macos-unsigned-dmg.sh
 DMG=$(ls -1 dist/*.dmg 2>/dev/null | head -1)
 if [[ -z "${DMG}" ]]; then

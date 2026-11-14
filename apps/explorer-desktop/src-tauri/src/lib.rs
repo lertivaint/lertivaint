@@ -89,9 +89,11 @@ fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
     if tab.render_meta.is_some() {
         return false;
     }
+    let cef_staged = lertiva_bridge::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged);
+    let default_on = !cef_staged;
     std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(true)
+        .unwrap_or(default_on)
 }
 
 fn shell_chrome(shell: &ShellState) -> ShellChromeView {
@@ -529,14 +531,8 @@ fn shell_engine_status() -> ShellEngineStatusView {
     } else {
         "osr_renderer".into()
     };
-    let manifest_path = std::path::Path::new("dist/macos-beta-cef-resources/cef-bundle-manifest.json");
-    let cef_bundle_staged = manifest_path.exists().then(|| {
-        std::fs::read_to_string(manifest_path)
-            .ok()
-            .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
-            .and_then(|v| v.get("staged").and_then(|b| b.as_bool()))
-            .unwrap_or(false)
-    });
+    let cef_bundle_staged =
+        lertiva_bridge::load_macos_cef_bundle_manifest().map(|m| m.staged);
     let smoke = macos_beta_sites();
     ShellEngineStatusView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),

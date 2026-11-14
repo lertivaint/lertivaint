@@ -16,7 +16,7 @@ echo "[mac-sync-main] fetch origin/main…"
 git fetch origin main
 
 # Untracked updater-dev.json pull ile çakışır
-if [[ -f "${REL}/updater-dev.json" ]] && ! git ls-files --error-unmute "${REL}/updater-dev.json" &>/dev/null; then
+if [[ -f "${REL}/updater-dev.json" ]] && ! git ls-files -- "${REL}/updater-dev.json" | grep -q .; then
   echo "[mac-sync-main] kaldırılıyor (untracked): ${REL}/updater-dev.json"
   rm -f "${REL}/updater-dev.json"
 fi

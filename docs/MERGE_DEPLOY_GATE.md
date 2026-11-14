@@ -114,6 +114,8 @@ Chrome P43 (manifest paket kimliği): [SHELL_CHROME_P43_MERGE.md](SHELL_CHROME_P
 
 Vitrin ürün dalga 8: [VITRIN_PRODUCT_WAVE8.md](VITRIN_PRODUCT_WAVE8.md) · `cursor/vitrin-product-wave8-7ba5`
 
+Chrome P44 (tur snapshot parity): [SHELL_CHROME_P44_MERGE.md](SHELL_CHROME_P44_MERGE.md) · `cursor/shell-chrome-p44-s188-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

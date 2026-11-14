@@ -187,6 +187,21 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-shell-waves-manifest",
     "shell-waves-manifest-v1",
   ); // P43 S185
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWavesSnapshot?.snapshotWaveId))
+    .toBe("shell-waves-snapshot-v1"); // P44 S188
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        () =>
+          window.__chromeShellWavesSnapshot?.html?.manifestId ===
+          window.__chromeShellWavesSnapshot?.manifest?.manifestId,
+      ),
+    )
+    .toBe(true); // P44 S188
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("publish_chrome_shell_waves_snapshot"); // P44 S187
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",

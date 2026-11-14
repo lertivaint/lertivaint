@@ -6,6 +6,14 @@
 2. **İmzasız Mac .dmg** — Apple notarize/imza yok; ilk açılışta **Sağ tık → Aç** (Gatekeeper). Bu normal dev kanalı davranışıdır.
 3. **Linux** — Tek binary; çalıştırmak için terminalden `chmod +x` yeterli olabilir.
 
+## Tek kaynak: vitrin (lertivault.xyz)
+
+```text
+Kod değişti → yeni build → releases/ + manifest.json → deploy → kullanıcı vitrin
+```
+
+GitHub Release şart değil. **Hangi dosyanın “güncel” olduğu** `manifest.json` + `SHA256SUMS` ile bellidir.
+
 ## Mac’e indirdim; sonra kodda değişiklik oldu — nasıl güncellerim?
 
 ### Şu anki pratik yol (dev kanalı)
@@ -30,6 +38,24 @@
 5. Siz ön sayfayı yenilersiniz; tabloda yeni dosya / yeni SHA256 görürsünüz.
 
 **Kural:** Geliştirme hızlı giderken “bir kere indirdim, bir daha dokunmam” beklentisi yerine **“manifest değişti mi?”** bakmak veya arada **tekrar indirmek** dev kanalının parçasıdır.
+
+### Geliştirici döngüsü (her güncelleme paketi)
+
+1. **Sürüm** — Anlamlı kullanıcı güncellemesi için `apps/explorer-desktop/src-tauri/Cargo.toml` içindeki `version` artırın (`0.0.1` → `0.0.2`). Aynı sürümle yeniden build ederseniz yalnızca **SHA256** / `publishedAt` değişir.
+2. **Mac** — `git pull` + `./scripts/publish-vitrin-macos-unsigned.sh` (manifest + `updater-dev.json` + deploy).
+3. **Linux** — agent veya `stage-vitrin-linux-release.mjs` + deploy.
+4. **Siz (Mac uygulaması)** — [lertivault.xyz/#download](https://lertivault.xyz/#download) → yeni sürüm veya yeni SHA256 → dmg indir → Uygulamalar’a sür (eskiyi silmek şart değil).
+
+### Uygulama içi otomatik güncelleme (durum)
+
+| Katman | Bugün | Sonra |
+|--------|--------|--------|
+| Vitrin manifest + indir sayfası | **Çalışıyor** | Aynı |
+| `releases/updater-dev.json` | Mac publish sonrası üretilir (vitrin URL’leri) | UI’da “yeni sürüm var” |
+| Tauri `check_for_update` | Kapalı; endpoint hâlâ GitHub + **minisign** ister | Vitrin + imzalı manifest |
+| İmzasız `.dmg` | Otomatik kurulum yok — **elle dmg** normal | Notarize sonrası iyileşir |
+
+Kurulu sürüm: uygulama **0.0.1** (pencere / About); vitrin: manifest’teki `version` + `sha256`.
 
 ## Mac .dmg üretimi (imzasız, bizim vitrin)
 

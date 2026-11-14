@@ -46,6 +46,7 @@ const platformLabel = isDmg
   : `macOS (${arch}, unsigned dev binary)`;
 
 const { manifestPath, manifest } = loadManifest(dir);
+const publishedAt = new Date().toISOString();
 upsertRelease(manifest, {
   platform: platformLabel,
   filename,
@@ -54,12 +55,15 @@ upsertRelease(manifest, {
   sha256,
   channel: "dev",
   version,
+  publishedAt,
 });
 manifest.product = manifest.product ?? {};
 manifest.product.macVitrinRelease = `${version}-dev-${arch}`;
 manifest.product.macVitrinSha256 = sha256;
+manifest.product.macVitrinPublishedAt = publishedAt;
 manifest.product.macDmgStatus = isDmg ? "unsigned-vitrin" : "unsigned-binary-vitrin";
 saveManifest(manifestPath, manifest);
 rewriteSha256Sums(dir);
+execSync("node scripts/render-vitrin-updater-dev.mjs", { stdio: "inherit" });
 
 console.log(`[stage-vitrin-macos] ok → ${filename} (${(readFileSync(dest).length / 1024 / 1024).toFixed(1)} MiB)`);

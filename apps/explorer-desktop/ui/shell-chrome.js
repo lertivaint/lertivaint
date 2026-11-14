@@ -1462,6 +1462,10 @@ export function initChromeOverflowMenu() {
   const toggle = document.getElementById("chrome-overflow-toggle");
   const menu = document.getElementById("chrome-overflow-menu");
   if (!toggle || !menu) return;
+  if (toggle.dataset.overflowBoot === "1") {
+    chromeOverflowMenuBound = true;
+    return;
+  }
   chromeOverflowMenuBound = true;
 
   if (menu.parentElement !== document.body) {

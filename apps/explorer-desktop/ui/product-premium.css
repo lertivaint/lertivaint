@@ -52,6 +52,7 @@ html[data-product-shell="premium-v2"] .omnibox-row {
 
 html[data-product-shell="premium-v2"] .toolbar-primary-row {
   display: flex;
+  flex-wrap: nowrap;
   width: 100%;
   min-width: 0;
   align-items: center;
@@ -356,6 +357,20 @@ html[data-product-shell="premium-v2"] .address-bar-bookmark {
 html[data-product-shell="premium-v2"] .address-bar-bookmark:hover {
   background: rgb(32 33 36 / 0.08);
   color: #1a73e8;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .address-bar-overflow {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  max-width: 34px;
+  max-height: 34px;
+  margin: 0 0 0 2px;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  line-height: 1;
 }
 
 html[data-product-shell="premium-v2"] .toolbar-primary-row .chrome-action:not(.chrome-overflow-toggle),

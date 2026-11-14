@@ -86,6 +86,22 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"   # veya lertivault_deplo
 
 Çıktıda `Lertivaint_Explorer_0.0.8_unsigned_x86_64.dmg` (veya aynı sürüm) görülmeli; `0.0.3` ise `git pull` eksik demektir.
 
+Publish öncesi teşhis:
+
+```bash
+./scripts/diagnose-mac-vitrin-tree.sh
+```
+
+`Cargo.toml` ile `vitrinProductVersion` eşleşmezse güncel script publish’i **durdurur** (eski 0.0.3 dmg vitrine gitmesin diye).
+
+Hâlâ `v0.0.3` derleniyorsa tipik nedenler:
+
+1. `git pull` yapılmadı veya farklı branch (çıktınızda `[publish-vitrin-macos] Cargo.toml sürüm:` satırı yoksa **eski** publish script’i kullanıyorsunuz).
+2. `origin` başka bir fork — `git remote -v` içinde `lertivaint/lertivaint` olmalı; fork ise:  
+   `git remote add upstream git@github.com:lertivaint/lertivaint.git`  
+   `git fetch upstream && git checkout main && git merge upstream/main`
+3. Yerel değişiklikler pull’u engelliyor — `git status`, gerekirse commit/stash sonra pull.
+
 İlk seferde sadece build:
 
 ```bash

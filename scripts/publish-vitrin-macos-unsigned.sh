@@ -10,13 +10,31 @@ VERSION="$(
 echo "[publish-vitrin-macos] Cargo.toml sürüm: ${VERSION}"
 echo "[publish-vitrin-macos] Beklenen çıktı: dist/Lertivaint_Explorer_${VERSION}_unsigned_*.dmg"
 
+VITRIN_EXPECTED="$(node -e "
+  const m = require('./deploy/lertivault-xyz/releases/manifest.json');
+  process.stdout.write(m.product?.vitrinProductVersion ?? '');
+" 2>/dev/null || true)"
+if [[ -n "${VITRIN_EXPECTED}" ]] && [[ "${VERSION}" != "${VITRIN_EXPECTED}" ]]; then
+  if [[ "${ALLOW_VITRIN_VERSION_MISMATCH:-}" != "1" ]]; then
+    echo "[publish-vitrin-macos] HATA: Cargo.toml ${VERSION} ≠ vitrinProductVersion ${VITRIN_EXPECTED}"
+    echo "  git checkout main && git pull origin main"
+    echo "  ./scripts/diagnose-mac-vitrin-tree.sh"
+    echo "  Bilerek eski sürüm: ALLOW_VITRIN_VERSION_MISMATCH=1 ./scripts/publish-vitrin-macos-unsigned.sh"
+    exit 1
+  fi
+  echo "[publish-vitrin-macos] UYARI: ALLOW_VITRIN_VERSION_MISMATCH=1 — ${VERSION} yayınlanıyor (vitrin ${VITRIN_EXPECTED})"
+fi
+
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/null; then
   git fetch origin main 2>/dev/null || true
   if git rev-parse origin/main &>/dev/null; then
     BEHIND="$(git rev-list --count HEAD..origin/main 2>/dev/null || echo 0)"
     if [[ "${BEHIND}" -gt 0 ]]; then
-      echo "[publish-vitrin-macos] UYARI: origin/main'den ${BEHIND} commit geridesiniz — eski kabuk (ör. 0.0.3) derlenebilir."
-      echo "  Önce: git checkout main && git pull origin main"
+      echo "[publish-vitrin-macos] origin/main'den ${BEHIND} commit geride"
+      if [[ "${ALLOW_BEHIND_MAIN:-}" != "1" ]]; then
+        echo "[publish-vitrin-macos] HATA: önce git pull origin main (veya ALLOW_BEHIND_MAIN=1)"
+        exit 1
+      fi
     fi
   fi
 fi

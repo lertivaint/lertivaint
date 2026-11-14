@@ -13,3 +13,5 @@ Deploy (yalnızca `deploy/lertivault-xyz/`, winlrt yasak):
 ```bash
 LERTIVAULT_SSH=root@37.230.105.99 LERTIVAULT_PORT=23422 ./scripts/deploy-lertivault-xyz.sh
 ```
+
+Sonrası: [VITRIN_PRODUCT_WAVE2.md](VITRIN_PRODUCT_WAVE2.md)

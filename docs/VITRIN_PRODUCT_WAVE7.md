@@ -22,4 +22,4 @@ LERTIVAULT_SSH=root@37.230.105.99 LERTIVAULT_PORT=23422 ./scripts/deploy-lertiva
 
 Önkoşul: [VITRIN_PRODUCT_WAVE6.md](VITRIN_PRODUCT_WAVE6.md) · Chrome P42 **#758**
 
-Sonrası: Chrome P43 — kabuk planı (TBD)
+Sonrası: Chrome P43 — [SHELL_CHROME_P43_MERGE.md](SHELL_CHROME_P43_MERGE.md)

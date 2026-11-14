@@ -217,6 +217,10 @@ on:
       - cursor/shell-chrome-p42-s182-7ba5
       - cursor/shell-chrome-p42-merge-7ba5
       - cursor/shell-chrome-p42-s183-7ba5
+      - cursor/shell-chrome-p43-s184-7ba5
+      - cursor/shell-chrome-p43-s185-7ba5
+      - cursor/shell-chrome-p43-merge-7ba5
+      - cursor/shell-chrome-p43-s186-7ba5
   push:
     branches: [main]
 

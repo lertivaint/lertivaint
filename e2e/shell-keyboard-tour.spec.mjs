@@ -180,6 +180,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__chromeShellWaves?.markersSync))
     .toBe("v1"); // P42 S182
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.manifestId))
+    .toBe("shell-waves-manifest-v1"); // P43 S185
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-shell-waves-manifest",
+    "shell-waves-manifest-v1",
+  ); // P43 S185
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",

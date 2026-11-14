@@ -706,8 +706,12 @@ export const CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC = "v1";
 /** P41 — frozen tour wave stamp (html dataset + tour manifest). */
 export const CHROME_SHELL_WAVES_TOUR_WAVE_ID = "shell-waves-tour-v1";
 
+/** P43 — frozen manifest bundle id (html dataset + tour manifest). */
+export const CHROME_SHELL_WAVES_MANIFEST_ID = "shell-waves-manifest-v1";
+
 /** P40 — frozen manifest for keyboard tour / diagnostics. */
 export const CHROME_SHELL_WAVES_MANIFEST = Object.freeze({
+  manifestId: CHROME_SHELL_WAVES_MANIFEST_ID,
   inertWaveId: CHROME_SIDE_PANEL_INERT_WAVE_ID,
   a11yWaveId: CHROME_SIDE_PANEL_A11Y_WAVE_ID,
   markersSync: CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC,
@@ -930,6 +934,7 @@ export function syncChromeSidePanelWaveMarkers() {
   root.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
   root.dataset.chromeSidePanelWaveMarkersSync = CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC;
   root.dataset.chromeShellWavesTourWave = CHROME_SHELL_WAVES_TOUR_WAVE_ID;
+  root.dataset.chromeShellWavesManifest = CHROME_SHELL_WAVES_MANIFEST_ID;
   publishChromeShellWavesForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");
 }

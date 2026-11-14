@@ -559,6 +559,7 @@ export function renderBookmarkBar(shell) {
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell?.tabs) return;
   chromeShellSettings = shell?.settings ?? {};
+  syncChromeSidePanelToggleKeyShortcuts();
 
   updateHistoryButtons(shell);
   updateHomeButton(shell);
@@ -686,6 +687,13 @@ export const CHROME_SIDE_PANEL_ANNOUNCER_ID = "chrome-side-panel-announcer";
 /** P34 — toggles open modal side panels. */
 export const CHROME_SIDE_PANEL_TOGGLE_HASPOPUP = "dialog";
 
+/** P35 — keyboard chords (must match `main.js` panel shortcuts). */
+export const CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS = {
+  "history-panel-toggle": "Control+H",
+  "site-permissions-toggle": "Control+Shift+E",
+  "shell-settings-toggle": "Control+,",
+};
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -729,6 +737,24 @@ export function syncChromeSidePanelToggleHasPopup() {
     document
       .getElementById(toggleId)
       ?.setAttribute("aria-haspopup", CHROME_SIDE_PANEL_TOGGLE_HASPOPUP);
+  }
+}
+
+export function syncChromeSidePanelToggleKeyShortcuts() {
+  const enabled = {
+    "history-panel-toggle": chromeShellSettings.history_keyboard_shortcut !== false,
+    "site-permissions-toggle":
+      chromeShellSettings.site_permissions_keyboard_shortcut !== false,
+    "shell-settings-toggle": chromeShellSettings.shell_settings_keyboard_shortcut !== false,
+  };
+  for (const [toggleId, shortcut] of Object.entries(CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS)) {
+    const btn = document.getElementById(toggleId);
+    if (!btn) continue;
+    if (enabled[toggleId]) {
+      btn.setAttribute("aria-keyshortcuts", shortcut);
+    } else {
+      btn.removeAttribute("aria-keyshortcuts");
+    }
   }
 }
 
@@ -846,6 +872,7 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelToggleHasPopup();
+  syncChromeSidePanelToggleKeyShortcuts();
   syncChromeSidePanelAriaHidden(openPanelId);
   syncChromeSidePanelDialogRole(openPanelId);
   syncChromeSidePanelLabelledBy(openPanelId);
@@ -858,6 +885,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_announcer");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_haspopup");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_keyshortcuts");
 }
 
 export function initChromeSidePanelA11y() {

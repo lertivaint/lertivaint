@@ -82,6 +82,8 @@ Chrome P33 (yan panel duyurusu): [SHELL_CHROME_P33_MERGE.md](SHELL_CHROME_P33_ME
 
 Chrome P34 (toggle aria-haspopup): [SHELL_CHROME_P34_MERGE.md](SHELL_CHROME_P34_MERGE.md) · `cursor/shell-chrome-p34-s158-7ba5`
 
+Chrome P35 (toggle aria-keyshortcuts): [SHELL_CHROME_P35_MERGE.md](SHELL_CHROME_P35_MERGE.md) · `cursor/shell-chrome-p35-s161-7ba5`
+
 **Durum:** #538 entegrasyon tabanıyla senkron (`mergeable`); CI bitince stack merge.
 
 Stretch PR’lar (#512+) merge hattına **dahil değil**.

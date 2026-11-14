@@ -2597,6 +2597,44 @@ mod tests {
     }
 
     #[test]
+    fn s162_chrome_p35_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P35_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p35-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P35_MERGE.md")).expect("p35 merge");
+        assert!(merge.contains("cursor/shell-chrome-p35-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p35-s162-7ba5"));
+    }
+
+    #[test]
+    fn s161_chrome_p35_keyshortcuts_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P35 S161"));
+        assert!(spec.contains("aria-keyshortcuts"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("aria-keyshortcuts=\"Control+H\""));
+    }
+
+    #[test]
+    fn s160_chrome_p35_side_panel_toggle_keyshortcuts() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS"));
+        assert!(chrome.contains("syncChromeSidePanelToggleKeyShortcuts"));
+        assert!(chrome.contains("sync_side_panel_keyshortcuts"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P35 S160"));
+        assert!(root.join("docs/SHELL_CHROME_P35.md").is_file());
+    }
+
+    #[test]
     fn s159_chrome_p34_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P34_MERGE.md").is_file());

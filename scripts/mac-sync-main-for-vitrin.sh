@@ -43,4 +43,8 @@ else
 fi
 
 echo ""
-echo "Sonraki adım: ./scripts/publish-vitrin-macos-unsigned.sh"
+echo "Sonraki adım (tek komut, önerilen):"
+echo "  LERTIVAULT_SSH=... LERTIVAULT_PORT=... ./scripts/mac-vitrin-publish-auto.sh"
+echo "veya adım adım:"
+echo "  ./scripts/explorer-publish-preflight.sh"
+echo "  ./scripts/publish-vitrin-macos-unsigned.sh"

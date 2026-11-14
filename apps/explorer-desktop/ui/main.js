@@ -111,6 +111,46 @@ function initBookmarkFolderDialog() {
   });
 }
 
+async function shellActionTabGroupCreate(label) {
+  try {
+    const shell = await invoke("shell_create_tab_group", { label });
+    renderShellChrome(shell);
+    clearNavError();
+    showChromeToast(t("tab-group-created"));
+  } catch (err) {
+    showNavError(String(err));
+  }
+}
+
+function initTabGroupDialog() {
+  const dialog = document.getElementById("tab-group-dialog");
+  const form = document.getElementById("tab-group-form");
+  const input = document.getElementById("tab-group-input");
+  if (!dialog || !form || !input) return;
+
+  window.__lertivaRegisterShellAction?.("tabGroupAdd", () => {
+    input.value = t("tab-group-default");
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+      input.focus();
+      input.select();
+      return;
+    }
+    const label = window.prompt(t("tab-group-prompt"), t("tab-group-default"));
+    if (label?.trim()) shellActionTabGroupCreate(label.trim());
+  });
+
+  form.addEventListener("submit", async (event) => {
+    const value = event.submitter?.value ?? "";
+    if (value === "cancel") return;
+    event.preventDefault();
+    const label = input.value.trim();
+    dialog.close();
+    if (!label) return;
+    await shellActionTabGroupCreate(label);
+  });
+}
+
 const PRODUCT_NEWTAB_HOME = "https://newtab.lertivaint/";
 
 function usesLocalStartPage(location) {
@@ -2823,6 +2863,7 @@ initChromeSidePanels({
 });
 initChromeOverflowMenu();
 initBookmarkFolderDialog();
+initTabGroupDialog();
 window.__lertivaRegisterShellAction?.("addBookmark", shellActionAddBookmark);
 
 window.__lertivaShellSwitchProfile = async () => {
@@ -3125,27 +3166,16 @@ async function shellActionDownloadActive() {
   }
 }
 
-async function shellActionTabGroupAdd() {
-  const label = window.prompt(t("tab-group-prompt"), "Group");
-  if (label == null) return;
-  try {
-    const shell = await invoke("shell_create_tab_group", { label });
-    renderShellChrome(shell);
-    clearNavError();
-  } catch (err) {
-    showNavError(String(err));
-  }
-}
-
 document.getElementById("tab-pin-active")?.addEventListener("click", () => shellActionPinTab());
 document.getElementById("download-active")?.addEventListener("click", () =>
   shellActionDownloadActive(),
 );
-document.getElementById("tab-group-add")?.addEventListener("click", () => shellActionTabGroupAdd());
+document.getElementById("tab-group-add")?.addEventListener("click", () =>
+  window.__lertivaRunShellAction?.("tabGroupAdd"),
+);
 
 window.__lertivaRegisterShellAction?.("tabPinActive", shellActionPinTab);
 window.__lertivaRegisterShellAction?.("downloadActive", shellActionDownloadActive);
-window.__lertivaRegisterShellAction?.("tabGroupAdd", shellActionTabGroupAdd);
 
 document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
   window.__lertivaRunShellAction?.("createBookmarkFolder"),

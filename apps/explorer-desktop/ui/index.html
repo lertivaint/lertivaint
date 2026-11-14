@@ -969,6 +969,27 @@
         </div>
       </form>
     </dialog>
+    <dialog id="tab-group-dialog" class="chrome-lite-dialog">
+      <form id="tab-group-form" method="dialog" class="chrome-lite-dialog-form">
+        <h2 class="chrome-lite-dialog-title" data-i18n="tab-group-prompt">Sekme grubu adı</h2>
+        <input
+          id="tab-group-input"
+          class="chrome-lite-dialog-input"
+          type="text"
+          name="group"
+          autocomplete="off"
+          data-i18n="tab-group-default"
+          data-i18n-attr="placeholder"
+          placeholder="Grup"
+        />
+        <div class="chrome-lite-dialog-actions">
+          <button type="submit" value="cancel" class="chrome-action" data-i18n="dialog-cancel">
+            İptal
+          </button>
+          <button type="submit" value="ok" class="chrome-action" data-i18n="dialog-ok">Tamam</button>
+        </div>
+      </form>
+    </dialog>
     <div
       id="nav-error"
       class="nav-error hidden"

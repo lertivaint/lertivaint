@@ -2597,6 +2597,18 @@ mod tests {
     }
 
     #[test]
+    fn s130_chrome_p25_inert_bookmark_bar() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("#bookmark-bar"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P25 S130"));
+        assert!(root.join("docs/SHELL_CHROME_P25.md").is_file());
+    }
+
+    #[test]
     fn s128_chrome_p24_inert_find_bar_tour() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

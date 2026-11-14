@@ -1,0 +1,25 @@
+# Kabuk Chrome P25 (P24 merge sonrası)
+
+**Öncelik:** inert kapsamı — yer imi çubuğu (`#bookmark-bar`).
+
+| Faz | Konu | Durum |
+|-----|------|--------|
+| **S130** | `#bookmark-bar` inert (persist v39) | ✓ (bu dal) |
+| **S131** | Tur: bookmark-bar inert üç panelde | |
+| **S132** | P25 merge kapısı | |
+
+**Önkoşul:** [SHELL_CHROME_P24.md](SHELL_CHROME_P24.md) · main merge **#724**.
+
+## S130 kabul
+
+| # | Kriter | Doğrulama |
+|---|--------|-----------|
+| 1 | Genişletilmiş `CHROME_SIDE_PANEL_INERT_TARGETS` | `shell-chrome.js` |
+| 2 | Klavye turu (geçmiş panel aç/kapa) | `e2e/shell-keyboard-tour.spec.mjs` |
+| 3 | persist değişmez (v39) | `s130_chrome_p25_inert_bookmark_bar` |
+| 4 | `inert_bookmark_bar_stub` yasak | `verify-shell-chrome-p25-s130.mjs` |
+
+```bash
+cargo test -p lertiva-shell s130_
+node scripts/verify-shell-chrome-p25-s130.mjs
+```

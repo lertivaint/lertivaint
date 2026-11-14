@@ -680,6 +680,7 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#nav-error",
   "#render-status",
   "#find-bar",
+  "#bookmark-bar",
 ];
 
 export function focusChromeSidePanelToggle(panelId) {

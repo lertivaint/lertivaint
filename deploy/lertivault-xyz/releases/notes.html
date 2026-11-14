@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sürüm notları — Lertivaint Explorer</title>
+    <meta name="description" content="Premium faz sürüm notları ve vitrin kanalı." />
+    <link rel="stylesheet" href="/assets/css/main.css?v=0.0.8" />
+    <link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml" />
+  </head>
+  <body class="premium-page">
+    <header class="wrap site-header">
+      <a class="brand" href="/">
+        <img src="/assets/img/logo.svg" width="44" height="44" alt="" />
+        <span>Lertivaint Explorer</span>
+      </a>
+      <div class="header-actions">
+        <a class="btn btn-secondary" href="/">← Vitrin</a>
+      </div>
+    </header>
+    <main class="wrap section">
+      <h1>Sürüm notları (dev vitrin)</h1>
+      <p class="lead">
+        İndirme kanalı <a href="https://lertivault.xyz/releases/manifest.json">manifest.json</a> ile
+        senkron. Güncel ürün sürümü: <strong id="notes-version">—</strong>.
+      </p>
+      <article class="card" style="margin-top: 1.25rem">
+        <h2>0.0.8 — Faz 5</h2>
+        <ul>
+          <li>Uygulama içi vitrin güncelleme banner’ı (<code>updater-dev.json</code>)</li>
+          <li>Deploy’da <code>updater-dev.json</code> koruma</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>0.0.7 — Faz 4</h2>
+        <ul>
+          <li>Entegrasyonlar hub (Uzantılar, DevTools, PWA/Sync, Mobil)</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>0.0.6 — Faz 3</h2>
+        <ul>
+          <li>Motor durumu, start sayfası web smoke, vitrin engine bölümü</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>0.0.5 — Faz 2</h2>
+        <ul>
+          <li>Omnibox güvenlik göstergesi, indirme çubuğu, yer imi boş durumu</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>0.0.4 — Faz 1</h2>
+        <ul>
+          <li>Yerel start sayfası, vitrin indirme kartları</li>
+        </ul>
+      </article>
+    </main>
+    <footer class="wrap site-footer">
+      <p>© Lertivaint. Dev kanalı — üretim SLA değildir.</p>
+    </footer>
+    <script>
+      fetch("/releases/manifest.json", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((m) => {
+          const v = m.product?.vitrinProductVersion ?? m.releases?.[0]?.version;
+          const el = document.getElementById("notes-version");
+          if (el && v) el.textContent = v;
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

@@ -2597,6 +2597,41 @@ mod tests {
     }
 
     #[test]
+    fn s183_chrome_p42_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P42_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p42-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P42_MERGE.md")).expect("p42 merge");
+        assert!(merge.contains("cursor/shell-chrome-p42-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p42-s183-7ba5"));
+    }
+
+    #[test]
+    fn s182_chrome_p42_wave_markers_sync_dataset() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P42 S182"));
+        assert!(spec.contains("data-chrome-side-panel-wave-markers-sync"));
+    }
+
+    #[test]
+    fn s181_chrome_p42_wave_markers_sync_html() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("chromeSidePanelWaveMarkersSync"));
+        assert!(chrome.contains("CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P42 S182"));
+        assert!(root.join("docs/SHELL_CHROME_P42.md").is_file());
+    }
+
+    #[test]
     fn s180_chrome_p41_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P41_MERGE.md").is_file());

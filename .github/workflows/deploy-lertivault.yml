@@ -37,8 +37,8 @@ jobs:
       - name: Rsync to lertivault-explorer
         env:
           KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
-          LERTIVAULT_SSH: ${{ secrets.LERTIVAULT_SSH_HOST || 'root@37.230.105.99' }}
-          LERTIVAULT_PORT: ${{ secrets.LERTIVAULT_SSH_PORT || '23422' }}
+          LERTIVAULT_SSH: root@37.230.105.99
+          LERTIVAULT_PORT: "23422"
           LERTIVAULT_SSH_IDENTITY: ~/.ssh/lertivault_deploy
         run: |
           if [[ -z "${KEY}" ]] || [[ ! -f ~/.ssh/lertivault_deploy ]]; then

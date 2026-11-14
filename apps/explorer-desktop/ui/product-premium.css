@@ -8,6 +8,7 @@ html[data-product-shell="premium-v2"] .chrome {
   padding: 6px 0 0;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  overflow: visible;
 }
 
 html[data-product-shell="premium-v2"] .tab-strip {
@@ -44,6 +45,7 @@ html[data-product-shell="premium-v2"] .omnibox-row {
   background: rgb(222 225 230 / 0.96);
   border: none;
   box-shadow: none;
+  overflow: visible;
 }
 
 html[data-product-shell="premium-v2"] .toolbar-primary-row {
@@ -100,10 +102,7 @@ html[data-product-shell="premium-v2"] .chrome-overflow-toggle[aria-expanded="tru
 }
 
 html[data-product-shell="premium-v2"] .chrome-overflow-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 50;
+  position: fixed;
   min-width: 280px;
   max-width: min(360px, 92vw);
   padding: 6px 0;
@@ -112,25 +111,31 @@ html[data-product-shell="premium-v2"] .chrome-overflow-menu {
   background: #fff;
   box-shadow: 0 4px 24px rgb(60 64 67 / 0.18);
   color: #202124;
+  z-index: 10000;
 }
 
 html[data-product-shell="premium-v2"] .chrome-overflow-menu.hidden {
-  display: none;
+  display: none !important;
 }
 
-html[data-product-shell="premium-v2"] .chrome-overflow-item {
+html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-item {
   display: flex;
   align-items: center;
   gap: 14px;
   width: 100%;
   padding: 10px 18px;
   border: none;
-  background: transparent;
+  background: #fff;
   font: inherit;
   font-size: 0.9rem;
-  color: #202124;
+  color: #1f1f1f !important;
   text-align: left;
   cursor: pointer;
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-label {
+  color: #1f1f1f !important;
 }
 
 html[data-product-shell="premium-v2"] .chrome-overflow-item:hover,
@@ -314,19 +319,31 @@ html[data-product-shell="premium-v2"] .address-bar-bookmark:hover {
   color: #1a73e8;
 }
 
-html[data-product-shell="premium-v2"] .chrome-action {
+html[data-product-shell="premium-v2"] .toolbar-primary-row .chrome-action,
+html[data-product-shell="premium-v2"] .toolbar-nav-cluster .chrome-action {
   background: transparent;
   border: none;
-  border-radius: 10px;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 6px 10px;
-  color: #c7d2fe;
-  font-size: 1rem;
+  color: #3c4043;
 }
 
-html[data-product-shell="premium-v2"] .chrome-action:hover {
-  background: rgb(99 102 241 / 0.18);
+html[data-product-shell="premium-v2"] .toolbar-primary-row .chrome-action:hover,
+html[data-product-shell="premium-v2"] .toolbar-nav-cluster .chrome-action:hover {
+  background: rgb(32 33 36 / 0.08);
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-side-panel .chrome-action,
+html[data-product-shell="premium-v2"] .integration-panel .chrome-action,
+html[data-product-shell="premium-v2"] .devtools-panel .chrome-action {
+  background: rgb(37 42 58 / 0.9);
+  border: 1px solid var(--chrome-border);
+  color: #e8eaed;
+}
+
+html[data-product-shell="premium-v2"] .chrome-side-panel .chrome-action:hover,
+html[data-product-shell="premium-v2"] .integration-panel .chrome-action:hover,
+html[data-product-shell="premium-v2"] .devtools-panel .chrome-action:hover {
+  background: rgb(52 58 78 / 0.95);
   color: #fff;
 }
 

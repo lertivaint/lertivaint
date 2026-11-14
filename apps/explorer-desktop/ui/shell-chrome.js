@@ -1426,25 +1426,50 @@ export function initChromeSidePanels({
   initChromeOverflowMenu();
 }
 
+let chromeOverflowMenuBound = false;
+
+function positionChromeOverflowMenu() {
+  const menu = document.getElementById("chrome-overflow-menu");
+  const toggle = document.getElementById("chrome-overflow-toggle");
+  if (!menu || !toggle || menu.classList.contains("hidden")) return;
+  const rect = toggle.getBoundingClientRect();
+  menu.style.position = "fixed";
+  menu.style.top = `${Math.round(rect.bottom + 6)}px`;
+  menu.style.right = `${Math.round(window.innerWidth - rect.right)}px`;
+  menu.style.left = "auto";
+  menu.style.zIndex = "10000";
+}
+
 function closeChromeOverflowMenu() {
   const menu = document.getElementById("chrome-overflow-menu");
   const toggle = document.getElementById("chrome-overflow-toggle");
   menu?.classList.add("hidden");
+  menu?.setAttribute("data-menu-open", "false");
   toggle?.setAttribute("aria-expanded", "false");
 }
 
+function openChromeOverflowMenu() {
+  const menu = document.getElementById("chrome-overflow-menu");
+  const toggle = document.getElementById("chrome-overflow-toggle");
+  if (!menu || !toggle) return;
+  menu.classList.remove("hidden");
+  menu.setAttribute("data-menu-open", "true");
+  toggle.setAttribute("aria-expanded", "true");
+  positionChromeOverflowMenu();
+}
+
 export function initChromeOverflowMenu() {
+  if (chromeOverflowMenuBound) return;
   const toggle = document.getElementById("chrome-overflow-toggle");
   const menu = document.getElementById("chrome-overflow-menu");
   if (!toggle || !menu) return;
+  chromeOverflowMenuBound = true;
 
   toggle.addEventListener("click", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const willOpen = menu.classList.contains("hidden");
-    if (willOpen) {
-      menu.classList.remove("hidden");
-      toggle.setAttribute("aria-expanded", "true");
+    if (menu.classList.contains("hidden")) {
+      openChromeOverflowMenu();
     } else {
       closeChromeOverflowMenu();
     }
@@ -1453,6 +1478,7 @@ export function initChromeOverflowMenu() {
   menu.querySelectorAll("[data-overflow-target]").forEach((item) => {
     item.addEventListener("click", (event) => {
       event.preventDefault();
+      event.stopPropagation();
       const targetId = item.getAttribute("data-overflow-target");
       if (!targetId) return;
       document.getElementById(targetId)?.click();
@@ -1463,6 +1489,7 @@ export function initChromeOverflowMenu() {
   menu.querySelectorAll("[data-overflow-vitrin]").forEach((item) => {
     item.addEventListener("click", (event) => {
       event.preventDefault();
+      event.stopPropagation();
       const url = item.getAttribute("data-overflow-vitrin");
       if (url) {
         window.open(url, "_blank", "noopener,noreferrer");
@@ -1471,12 +1498,19 @@ export function initChromeOverflowMenu() {
     });
   });
 
-  document.addEventListener("click", (event) => {
-    if (menu.classList.contains("hidden")) return;
-    const target = event.target;
-    if (target instanceof Node && (menu.contains(target) || toggle.contains(target))) return;
-    closeChromeOverflowMenu();
-  });
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (menu.classList.contains("hidden")) return;
+      const target = event.target;
+      if (target instanceof Node && (menu.contains(target) || toggle.contains(target))) return;
+      closeChromeOverflowMenu();
+    },
+    true,
+  );
+
+  window.addEventListener("resize", () => positionChromeOverflowMenu());
+  window.addEventListener("scroll", () => positionChromeOverflowMenu(), true);
 
   document.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || menu.classList.contains("hidden")) return;

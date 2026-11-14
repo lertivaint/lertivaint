@@ -36,17 +36,7 @@ if (manifest.product.macCefBundleStaged === true) {
   cefStaged = true;
 }
 
-const version =
-  cargoVersion === manifest.product.vitrinProductVersion
-    ? cargoVersion
-    : (manifest.product.vitrinProductVersion ?? cargoVersion);
-
-if (cargoVersion !== manifest.product.vitrinProductVersion) {
-  console.warn(
-    `[vitrin-home] uyarı: Cargo ${cargoVersion} ≠ manifest vitrinProductVersion ${manifest.product.vitrinProductVersion}`,
-  );
-}
-
+const version = cargoVersion;
 manifest.product.vitrinProductVersion = version;
 manifest.product.vitrinPremiumWave =
   manifest.product.vitrinPremiumWave ?? `premium-v${version}`;

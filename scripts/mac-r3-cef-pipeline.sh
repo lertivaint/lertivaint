@@ -11,6 +11,10 @@ fi
 
 bash "$ROOT/scripts/mac-r3-deps-check.sh"
 
+if [[ -n "${LERTIVAINT_CEF_ROOT:-}" && "$LERTIVAINT_CEF_ROOT" == *".ssh"* ]]; then
+  echo "[mac-r3] HATA: LERTIVAINT_CEF_ROOT SSH yolu gibi görünüyor — unset edin."
+  exit 1
+fi
 export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
 

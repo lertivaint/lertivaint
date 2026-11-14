@@ -32,7 +32,27 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
 
 Disk: ~2 GB boş (CEF + target).
 
-**Sık hata:** `cmake: command not found` → yukarıdaki `brew install cmake`, sonra pipeline tekrar.
+**Sık hatalar**
+
+| Hata | Çözüm |
+|------|--------|
+| `cmake: command not found` | `brew install cmake` **veya** CMake .dmg + `PATH` (aşağı) |
+| `brew install` **already locked** | Önceki kurulum hâlâ çalışıyor; bitene kadar bekleyin, sonra `brew install cmake` tekrar |
+| `LERTIVAINT_CEF_ROOT` = ssh key | **Yanlış.** `unset LERTIVAINT_CEF_ROOT` — CEF `third_party/cef`’e iner |
+
+CMake .dmg sonrası (her yeni terminalde veya `~/.zshrc`):
+
+```bash
+export PATH="/Applications/CMake.app/Contents/bin:$PATH"
+```
+
+Deploy değişkenleri (CEF ile karıştırmayın):
+
+```bash
+export LERTIVAULT_SSH=root@37.230.105.99
+export LERTIVAULT_PORT=23422
+export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
+```
 
 ## Adım adım
 

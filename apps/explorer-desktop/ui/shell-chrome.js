@@ -1320,6 +1320,40 @@ export async function refreshSettingsPanel() {
       profileSelect.appendChild(opt);
     }
   }
+  const engineStatus = document.getElementById("settings-engine-status");
+  const engineSmoke = document.getElementById("settings-engine-smoke");
+  if (engineStatus && engineSmoke) {
+    try {
+      const eng = await invoke("shell_engine_status");
+      const lines = [];
+      lines.push(
+        eng.content_mode === "osr_renderer"
+          ? t("shell-settings-engine-status-osr", { version: eng.app_version })
+          : t("shell-settings-engine-status-iframe", { version: eng.app_version }),
+      );
+      if (eng.cef_bundle_staged === true) {
+        lines.push(t("shell-settings-engine-cef-staged"));
+      } else if (eng.cef_bundle_staged === false) {
+        lines.push(t("shell-settings-engine-cef-placeholder"));
+      }
+      lines.push(t("shell-settings-engine-sandbox", { phase: eng.sandbox_roadmap_phase }));
+      engineStatus.textContent = lines.join(" · ");
+      engineSmoke.replaceChildren();
+      for (const url of eng.smoke_urls ?? []) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "settings-engine-smoke-link";
+        btn.textContent = url.replace(/^https:\/\//, "");
+        btn.addEventListener("click", () => window.__lertivaShellNavigateUrl?.(url));
+        li.append(btn);
+        engineSmoke.appendChild(li);
+      }
+    } catch (err) {
+      engineStatus.textContent = String(err);
+      engineSmoke.replaceChildren();
+    }
+  }
 }
 
 export function initChromeSidePanels({

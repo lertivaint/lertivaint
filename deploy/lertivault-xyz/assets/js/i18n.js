@@ -5,7 +5,19 @@ const STRINGS = {
       "Enterprise-grade modular browser built on Rust. Secure shell, embed engine, and Lertiva integrations.",
     "skip": "Skip to content",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.3",
+    "badge": "Premium · v0.0.6",
+    "engine.title": "Embed engine (Phase 3)",
+    "engine.lead":
+      "Unsigned Mac builds preview HTTPS sites via the shell iframe; full Chromium Embedded Framework packaging is staged on Intel macOS 11+ hosts.",
+    "engine.1.title": "macOS CEF bundle",
+    "engine.1.body":
+      "Run stage-macos-cef-for-bundle.sh on your Mac, then publish-vitrin-macos-unsigned.sh. See docs/VITRIN_MACOS_PIPELINE.md.",
+    "engine.2.title": "Daily preview",
+    "engine.2.body":
+      "Try MDN, Wikipedia, and GitHub from the in-app start page or Settings → Engine & security smoke URLs.",
+    "engine.3.title": "Sandbox roadmap",
+    "engine.3.body":
+      "Process sandbox and site isolation (C4) ship on the production motor path; policy-ready core is already in main.",
     "showcase.caption":
       "Premium shell — tabs, omnibox, side panels, and a policy-ready Rust core. Built for daily driver parity.",
     "hero.title": "Browse with a modular, integration-first platform",
@@ -70,7 +82,19 @@ const STRINGS = {
       "Rust çekirdekli kurumsal modüler tarayıcı. Güvenli kabuk, gömülü motor ve Lertiva entegrasyonları.",
     "skip": "İçeriğe geç",
     "brand": "Lertivaint Explorer",
-    "badge": "Premium · v0.0.3",
+    "badge": "Premium · v0.0.6",
+    "engine.title": "Gömülü motor (Faz 3)",
+    "engine.lead":
+      "İmzasız Mac derlemeleri HTTPS siteleri kabuk iframe ile önizler; tam CEF paketi Intel macOS 11+ üzerinde stage edilir.",
+    "engine.1.title": "macOS CEF paketi",
+    "engine.1.body":
+      "Mac’te stage-macos-cef-for-bundle.sh, ardından publish-vitrin-macos-unsigned.sh. Bkz. docs/VITRIN_MACOS_PIPELINE.md.",
+    "engine.2.title": "Günlük önizleme",
+    "engine.2.body":
+      "MDN, Vikipedi ve GitHub’ı uygulama start sayfasından veya Ayarlar → Motor ve güvenlik duman URL’lerinden deneyin.",
+    "engine.3.title": "Sandbox yol haritası",
+    "engine.3.body":
+      "İşlem sandbox ve site izolasyonu (C4) üretim motor yolunda; politika hazır çekirdek main’de.",
     "showcase.caption":
       "Premium kabuk — sekmeler, omnibox, yan paneller ve politika hazır Rust çekirdeği. Günlük kullanım için.",
     "hero.title": "Modüler, entegrasyon odaklı tarayıcı platformu",

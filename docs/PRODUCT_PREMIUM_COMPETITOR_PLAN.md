@@ -3,7 +3,7 @@
 **Kapsam:** (1) **lertivault.xyz** vitrin, (2) **Explorer** kabuk + sayfa alanı, (3) **dağıtım/güncelleme**.  
 **Referans:** Chrome / Firefox / Arc günlük sürücü; teknik kapılar: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md), [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md).
 
-**Bugün (0.0.5):** Faz 1 kapandı (merge + vitrin deploy). Faz 2 — omnibox güvenlik göstergesi, sekme DnD vurgusu, indirme çubuğu, yer imi boş durumu. Tam rakip = aşağıdaki fazlar.
+**Bugün (0.0.6):** Faz 3 dalı — motor durumu ayarlarda, start sayfasından gerçek URL, vitrin motor bölümü; tam CEF paketi Mac build host’ta (3.1). Tam rakip = aşağıdaki fazlar.
 
 ---
 

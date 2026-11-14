@@ -35,8 +35,20 @@ GitHub Release şart değil. **Hangi dosyanın “güncel” olduğu** `manifest
 1. Kod merge → sürüm aynı kalsa bile bazen yeniden build gerekir.
 2. **Mac build host** veya agent: `./scripts/publish-vitrin-macos-unsigned.sh` (bkz. [VITRIN_MACOS_PIPELINE.md](VITRIN_MACOS_PIPELINE.md)).
 3. `node scripts/stage-vitrin-macos-release.mjs …` + Linux stage → `manifest.json` güncellenir.
-4. `deploy-lertivault-xyz.sh` → siteye yüklenir.
+4. `deploy-lertivault-xyz.sh` → siteye yüklenir (deploy öncesi otomatik `render-vitrin-home`).
 5. Siz ön sayfayı yenilersiniz; tabloda yeni dosya / yeni SHA256 görürsünüz.
+
+### Ön sayfa otomatik (badge + durum metni)
+
+`node scripts/render-vitrin-home.mjs` şunları tek seferde yapar:
+
+- `releases/manifest.json` içine `product.vitrinHome` (TR/EN durum, badge, CEF bayrağı)
+- `assets/data/vitrin-status.json` (statik yedek / hata durumunda)
+- `index.html` içinde CSS/JS cache buster (`?v=<sürüm>`)
+
+Ön sayfa JS, `manifest.json` yüklendiğinde badge ve `#vitrin-live-status` alanını günceller — elle HTML düzenlemek gerekmez.
+
+Stage / publish / deploy hattında bu script zaten çağrılır; doğrulama: `node scripts/verify-vitrin-home-sync.mjs`.
 
 **Kural:** Geliştirme hızlı giderken “bir kere indirdim, bir daha dokunmam” beklentisi yerine **“manifest değişti mi?”** bakmak veya arada **tekrar indirmek** dev kanalının parçasıdır.
 

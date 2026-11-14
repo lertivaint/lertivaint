@@ -4,6 +4,8 @@ set -euo pipefail
 # Example: LERTIVAULT_SSH=root@37.230.105.99 LERTIVAULT_PORT=23422 ./scripts/deploy-lertivault-xyz.sh
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "${ROOT}"
+node scripts/render-vitrin-updater-dev.mjs 2>/dev/null || node scripts/render-vitrin-home.mjs
 SRC="${ROOT}/deploy/lertivault-xyz"
 DEST="${LERTIVAULT_DEST:-/var/www/lertivault-explorer}"
 SSH_TARGET="${LERTIVAULT_SSH:?set LERTIVAULT_SSH e.g. root@37.230.105.99}"

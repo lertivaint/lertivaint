@@ -2,6 +2,7 @@
 /**
  * Vitrin dev kanalı updater.json (imzasız — signature placeholder).
  */
+import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -70,3 +71,4 @@ const out = {
 const outPath = path.join("deploy/lertivault-xyz/releases/updater-dev.json");
 writeFileSync(outPath, `${JSON.stringify(out, null, 2)}\n`);
 console.log(`[vitrin-updater-dev] wrote ${outPath} (${Object.keys(platforms).length} platforms)`);
+execSync("node scripts/render-vitrin-home.mjs", { stdio: "inherit" });

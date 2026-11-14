@@ -928,6 +928,7 @@ export function syncChromeSidePanelWaveMarkers() {
   const root = document.documentElement;
   root.dataset.chromeSidePanelInertWave = CHROME_SIDE_PANEL_INERT_WAVE_ID;
   root.dataset.chromeSidePanelA11yWave = CHROME_SIDE_PANEL_A11Y_WAVE_ID;
+  root.dataset.chromeSidePanelWaveMarkersSync = CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC;
   root.dataset.chromeShellWavesTourWave = CHROME_SHELL_WAVES_TOUR_WAVE_ID;
   publishChromeShellWavesForTour();
   window.__keyboardTourInvokeLog?.push("publish_chrome_shell_waves");

@@ -174,6 +174,13 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "shell-waves-tour-v1",
   ); // P41 S179
   await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-wave-markers-sync",
+    "v1",
+  ); // P42 S182
+  await expect
+    .poll(async () => page.evaluate(() => window.__chromeShellWaves?.markersSync))
+    .toBe("v1"); // P42 S182
+  await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-inert-wave",
     "option-a-p19-p30",
   ); // P38 S170
@@ -324,6 +331,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "data-chrome-side-panel-a11y-wave",
     "side-panel-a11y-p32-p35",
   ); // P39 S173
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-wave-markers-sync",
+    "v1",
+  ); // P42 S182
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-side-panel-open",
     "history-panel",

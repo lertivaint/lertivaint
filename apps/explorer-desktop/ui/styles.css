@@ -161,6 +161,11 @@ body {
   gap: 8px;
 }
 
+.nav-form-chrome,
+.nav-form-actions {
+  display: contents;
+}
+
 .omnibox-suggestions {
   position: absolute;
   left: 0;

@@ -5,9 +5,9 @@ html[data-product-shell="premium-v2"] body {
 }
 
 html[data-product-shell="premium-v2"] .chrome {
-  padding: 12px 16px 14px;
-  backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  padding: 6px 0 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 html[data-product-shell="premium-v2"] .tab-strip {
@@ -22,29 +22,79 @@ html[data-product-shell="premium-v2"] .tab {
 
 /* Chrome-parity toolbar row (light omnibox pill) */
 html[data-product-shell="premium-v2"] .tab-strip {
-  background: rgb(222 225 230 / 0.92);
-  border-radius: 12px 12px 0 0;
-  margin: 0 -4px;
-  padding: 6px 8px 0;
+  background: rgb(222 225 230 / 0.96);
+  border-radius: 0;
+  margin: 0;
+  padding: 6px 10px 0;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 html[data-product-shell="premium-v2"] .omnibox-row {
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px 10px;
-  margin: 0 -4px;
-  border-radius: 0 0 12px 12px;
-  background: rgb(222 225 230 / 0.92);
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 10px 8px;
+  margin: 0;
+  border-radius: 0;
+  background: rgb(222 225 230 / 0.96);
   border: none;
   box-shadow: none;
 }
 
 html[data-product-shell="premium-v2"] .nav-form-chrome {
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   align-items: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-trailing {
+  display: flex;
+  flex: 0 0 auto;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  max-width: 42%;
+}
+
+html[data-product-shell="premium-v2"] #nav-form-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action-trailing,
+html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action-nav,
+html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action {
+  color: #5f6368;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 6px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action:hover,
+html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action-trailing:hover {
+  background: rgb(32 33 36 / 0.08);
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-trailing .product-ribbon {
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-trailing .explorer-version {
+  display: none;
 }
 
 html[data-product-shell="premium-v2"] .toolbar-nav-cluster,
@@ -77,13 +127,14 @@ html[data-product-shell="premium-v2"] .chrome-action-nav:disabled {
 html[data-product-shell="premium-v2"] .address-bar {
   position: relative;
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   align-items: center;
   gap: 8px;
-  min-width: 12rem;
+  min-width: 0;
+  width: 100%;
   height: 36px;
-  margin: 0 2px;
-  padding: 0 12px;
+  margin: 0;
+  padding: 0 14px;
   border-radius: 999px;
   background: #fff;
   border: 1px solid transparent;
@@ -99,8 +150,10 @@ html[data-product-shell="premium-v2"] .address-bar:focus-within {
 }
 
 html[data-product-shell="premium-v2"] .address-bar #omnibox {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
   padding: 0;
   border: none;
   background: transparent;

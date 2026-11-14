@@ -29,6 +29,15 @@ if (!css.includes(".address-bar:focus-within")) {
 if (!html.includes("omnibox-placeholder")) {
   errors.push("omnibox placeholder i18n missing");
 }
+if (!html.includes('id="toolbar-trailing"')) {
+  errors.push("toolbar-trailing wrapper missing (full-width address bar)");
+}
+if (!css.includes("flex-wrap: nowrap")) {
+  errors.push("omnibox-row should not wrap (full width bar)");
+}
+if (!css.includes("flex: 1 1 0%")) {
+  errors.push("address-bar flex grow missing");
+}
 
 if (errors.length) {
   console.error("verify-omnibox-chrome-parity: FAIL");

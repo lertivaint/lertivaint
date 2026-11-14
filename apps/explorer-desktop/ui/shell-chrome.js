@@ -869,6 +869,7 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#omnibox-suggestions",
   "#nav-form-chrome",
   "#address-bar",
+  "#toolbar-trailing",
   "#nav-form-actions",
   "#chrome-panels",
 ];

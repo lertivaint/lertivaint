@@ -16,13 +16,16 @@ case "$ARCH" in
   *) ARCH_TAG="$ARCH" ;;
 esac
 
+BIN="target/release/explorer-desktop"
+APP_ROOT="pack/Lertivaint Explorer.app"
+rm -rf pack
+mkdir -p dist
+
 # Tauri bundle resources path must exist (CEF yoksa staged=false manifest).
 bash scripts/stage-macos-cef-for-bundle.sh
 
 cargo build --release -p explorer-desktop
-BIN="target/release/explorer-desktop"
-APP_ROOT="pack/Lertivaint Explorer.app"
-rm -rf pack dist
+rm -f dist/Lertivaint_Explorer_*.dmg 2>/dev/null || true
 mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources" dist
 cp "$BIN" "$APP_ROOT/Contents/MacOS/explorer-desktop"
 chmod +x "$APP_ROOT/Contents/MacOS/explorer-desktop"

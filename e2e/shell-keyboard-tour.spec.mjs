@@ -157,6 +157,9 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S100
   await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S101
   await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-expanded", "false"); // P15 S101
+  await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-haspopup", "dialog"); // P34 S158
+  await expect(page.locator("#site-permissions-toggle")).toHaveAttribute("aria-haspopup", "dialog"); // P34 S158
+  await expect(page.locator("#shell-settings-toggle")).toHaveAttribute("aria-haspopup", "dialog"); // P34 S158
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S101
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S101
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "true"); // P15 S100
@@ -290,6 +293,10 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
     .toContain("sync_side_panel_announcer"); // P33 S154
+  await expect
+    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+    .toContain("sync_side_panel_haspopup"); // P34 S157
+  await expect(page.locator("#chrome-side-panel-announcer")).not.toHaveAttribute("inert"); // P34 S157
   await expect(page.locator("#history-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S94
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S94
   await expect(page.locator("#history-panel-toggle")).toHaveAttribute("aria-expanded", "true"); // P12 S91

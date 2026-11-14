@@ -2597,6 +2597,44 @@ mod tests {
     }
 
     #[test]
+    fn s159_chrome_p34_merge_docs_and_gate() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        assert!(root.join("docs/SHELL_CHROME_P34_MERGE.md").is_file());
+        assert!(root
+            .join("scripts/verify-shell-chrome-p34-merge.mjs")
+            .is_file());
+        let merge =
+            fs::read_to_string(root.join("docs/SHELL_CHROME_P34_MERGE.md")).expect("p34 merge");
+        assert!(merge.contains("cursor/shell-chrome-p34-merge-7ba5"));
+        let check =
+            fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
+        assert!(check.contains("cursor/shell-chrome-p34-s159-7ba5"));
+    }
+
+    #[test]
+    fn s158_chrome_p34_haspopup_tour() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P34 S158"));
+        assert!(spec.contains("aria-haspopup"));
+        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        assert!(html.contains("aria-haspopup=\"dialog\""));
+    }
+
+    #[test]
+    fn s157_chrome_p34_side_panel_toggle_haspopup() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let chrome =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_HASPOPUP"));
+        assert!(chrome.contains("syncChromeSidePanelToggleHasPopup"));
+        assert!(chrome.contains("sync_side_panel_haspopup"));
+        let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
+        assert!(spec.contains("P34 S157"));
+        assert!(root.join("docs/SHELL_CHROME_P34.md").is_file());
+    }
+
+    #[test]
     fn s156_chrome_p33_merge_docs_and_gate() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/SHELL_CHROME_P33_MERGE.md").is_file());

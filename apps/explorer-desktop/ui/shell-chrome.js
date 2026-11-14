@@ -683,6 +683,9 @@ export const CHROME_A11Y_THEME_SIDE_PANEL = "side-panel-focus-v1";
 /** P33 — screen-reader status when side panels open/close. */
 export const CHROME_SIDE_PANEL_ANNOUNCER_ID = "chrome-side-panel-announcer";
 
+/** P34 — toggles open modal side panels. */
+export const CHROME_SIDE_PANEL_TOGGLE_HASPOPUP = "dialog";
+
 export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "main.viewport",
   "#integration-panel",
@@ -718,6 +721,14 @@ export function syncChromeSidePanelToggleExpanded(openPanelId) {
   for (const [panelId, toggleId] of Object.entries(CHROME_SIDE_PANEL_TOGGLE)) {
     const expanded = openPanelId != null && panelId === openPanelId;
     document.getElementById(toggleId)?.setAttribute("aria-expanded", expanded ? "true" : "false");
+  }
+}
+
+export function syncChromeSidePanelToggleHasPopup() {
+  for (const toggleId of Object.values(CHROME_SIDE_PANEL_TOGGLE)) {
+    document
+      .getElementById(toggleId)
+      ?.setAttribute("aria-haspopup", CHROME_SIDE_PANEL_TOGGLE_HASPOPUP);
   }
 }
 
@@ -781,6 +792,7 @@ export function syncChromeSidePanelInert(openPanelId) {
     }
   }
   document.querySelector(".skip-link")?.removeAttribute("inert");
+  document.getElementById(CHROME_SIDE_PANEL_ANNOUNCER_ID)?.removeAttribute("inert");
 }
 
 export function syncChromeSidePanelA11yTheme(openPanelId) {
@@ -833,6 +845,7 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
 
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelToggleExpanded(openPanelId);
+  syncChromeSidePanelToggleHasPopup();
   syncChromeSidePanelAriaHidden(openPanelId);
   syncChromeSidePanelDialogRole(openPanelId);
   syncChromeSidePanelLabelledBy(openPanelId);
@@ -844,6 +857,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_announcer");
+  window.__keyboardTourInvokeLog?.push("sync_side_panel_haspopup");
 }
 
 export function initChromeSidePanelA11y() {

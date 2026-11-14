@@ -7,3 +7,5 @@ Plan: [SHELL_CHROME_P33.md](SHELL_CHROME_P33.md)
 ```bash
 node scripts/verify-shell-chrome-p33-merge.mjs
 ```
+
+Sonrası: Chrome P34 — [SHELL_CHROME_P34_MERGE.md](SHELL_CHROME_P34_MERGE.md).

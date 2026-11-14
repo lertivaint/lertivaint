@@ -54,6 +54,8 @@ const STRINGS = {
       "Parity wave stamp on html and manifest (shell-waves-parity-v1, P47 #768 on main).",
     "download.chromeShellWavesProgram":
       "Chrome/Firefox daily-driver shell wave program sealed (shell-waves-program-v1, P50 #771 on main).",
+    "download.endUserLinuxRelease":
+      "Linux dev binary on vitrin (unsigned, SHA256 in manifest); signed macOS .dmg via release.yml + Apple secrets.",
     "download.note": "Gatekeeper may require right-click → Open for unsigned dev builds.",
     "footer.rights": "© Lertivaint. All rights reserved.",
     "footer.dev": "Internal development channel — not a public production SLA.",
@@ -113,6 +115,8 @@ const STRINGS = {
       "Parity dalga işareti html ve manifest üzerinde (shell-waves-parity-v1, P47 #768 main).",
     "download.chromeShellWavesProgram":
       "Chrome/Firefox günlük sürücü kabuk dalga programı mühürlendi (shell-waves-program-v1, P50 #771 main).",
+    "download.endUserLinuxRelease":
+      "Linux dev binary vitrinde (imzasız, SHA256 manifest’te); imzalı macOS .dmg release.yml + Apple secret ile.",
     "download.note": "İmzasız geliştirme build’lerinde Gatekeeper için Sağ tık → Aç gerekebilir.",
     "footer.rights": "© Lertivaint. Tüm hakları saklıdır.",
     "footer.dev": "Dahili geliştirme kanalı — genel SLA değildir.",
@@ -185,6 +189,7 @@ async function loadReleases() {
       "download-chrome-shell-waves-parity-wave",
     );
     const shellWavesProgramEl = document.getElementById("download-chrome-shell-waves-program");
+    const endUserLinuxEl = document.getElementById("download-end-user-linux-release");
     const lang = detectLang();
     if (data.product?.chromeInertWave && waveEl) {
       const msg = STRINGS[lang]?.["download.chromeWave"] ?? STRINGS.en["download.chromeWave"];
@@ -273,6 +278,13 @@ async function loadReleases() {
         STRINGS.en["download.chromeShellWavesProgram"];
       shellWavesProgramEl.textContent = msg;
       shellWavesProgramEl.classList.remove("hidden");
+    }
+    if (data.product?.linuxVitrinRelease && endUserLinuxEl) {
+      const msg =
+        STRINGS[lang]?.["download.endUserLinuxRelease"] ??
+        STRINGS.en["download.endUserLinuxRelease"];
+      endUserLinuxEl.textContent = msg;
+      endUserLinuxEl.classList.remove("hidden");
     }
     if (!items.length) return;
     tbody.innerHTML = "";

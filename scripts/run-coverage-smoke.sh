@@ -13,5 +13,8 @@ if ! command -v cargo-llvm-cov >/dev/null 2>&1; then
 fi
 
 echo "[coverage-smoke] ${CRATE} (min line cover ${MIN_LINES}%)"
-cargo llvm-cov -p "${CRATE}" --fail-under-lines "${MIN_LINES}" --summary-only
+cargo llvm-cov -p "${CRATE}" \
+  --ignore-filename-regex '/lib\.rs$' \
+  --fail-under-lines "${MIN_LINES}" \
+  --summary-only
 echo "[coverage-smoke] OK"

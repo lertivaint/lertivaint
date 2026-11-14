@@ -314,12 +314,18 @@ body {
 
 .download-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 2px 4px;
-  border-radius: 4px;
+  gap: 6px 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
   background: #1a1f2b;
+}
+
+.download-row .download-progress {
+  flex: 1 1 100%;
+  order: 10;
 }
 
 .download-filename {

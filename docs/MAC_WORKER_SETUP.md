@@ -24,7 +24,8 @@ sw_vers
 | Durum | Ne yapılır |
 |--------|------------|
 | Ventura 13.5+ veya Sonoma/Sequoia | Aşağıdaki `curl … install` + `agent login` |
-| En fazla Monterey 12 (ör. MacBook Air 2017) | **Worker CLI yok** → [Plan B: worker olmadan](#plan-b-worker-olmadan-eski-macos-veya-agent-çöküyorsa) veya macOS yükseltilebilen başka Mac |
+| **Big Sur 11** veya Monterey 12 (ör. MacBook Air 2017) | **Worker + brew `gh` genelde yok** → [MAC_BIGSUR_VITRIN.md](MAC_BIGSUR_VITRIN.md) (SSH clone + publish) |
+| Monterey 12, agent yine çöküyor | [Plan B](#plan-b-worker-olmadan-eski-macos-veya-agent-çöküyorsa) |
 | Yükseltme mümkün | Sistem Ayarları → yazılım güncellemesi → en az **13.5** |
 
 Kurulum (uyumlu macOS):

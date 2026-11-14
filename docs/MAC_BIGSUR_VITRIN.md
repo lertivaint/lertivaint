@@ -1,0 +1,93 @@
+# macOS 11 (Big Sur) — vitrin .dmg (agent / brew gh yok)
+
+Bu profil: **Cursor `agent` çalışmaz** (macOS 13.5+ ister), **Homebrew `gh` kurulumu** genelde macOS 12+ ister.  
+**Mac indirme paketi vitrinde yine mümkündür** — diğer siteler gibi: Mac’te derle → `publish-vitrin-macos-unsigned.sh`.
+
+## 1. Repo (private) — `gh` olmadan
+
+### A) SSH (önerilir)
+
+```bash
+ssh-keygen -t ed25519 -C "macbook-bigsur" -f ~/.ssh/id_ed25519 -N ""
+cat ~/.ssh/id_ed25519.pub
+```
+
+GitHub → **Settings → SSH and GPG keys → New SSH key** → yapıştır.
+
+```bash
+ssh -T git@github.com
+git clone git@github.com:lertivaint/lertivaint.git
+cd lertivaint
+git checkout main && git pull
+```
+
+### B) HTTPS + Personal Access Token
+
+GitHub → **Settings → Developer settings → Personal access tokens** → classic → `repo` scope.
+
+```bash
+git clone https://github.com/lertivaint/lertivaint.git
+# Username: GitHub kullanıcı adı
+# Password: token (şifre değil)
+cd lertivaint
+```
+
+`Repository not found` = giriş yok veya hesabın repoya erişimi yok.
+
+### C) `gh` (brew olmadan)
+
+[cli/releases](https://github.com/cli/cli/releases) — `macOS amd64` zip, Big Sur’da genelde çalışır:
+
+```bash
+unzip gh_*_macOS_amd64.zip
+sudo mv bin/gh /usr/local/bin/
+gh auth login
+gh repo clone lertivaint/lertivaint
+```
+
+## 2. Araçlar (Big Sur)
+
+```bash
+xcode-select --install
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+```
+
+Manifest için **Node** (staging script):
+
+```bash
+# https://nodejs.org — v18 veya v20 LTS installer (macOS 11)
+node -v
+```
+
+## 3. Vitrin deploy (bir kez)
+
+[deploy/lertivault-xyz/DEPLOY_KEYS.md](../deploy/lertivault-xyz/DEPLOY_KEYS.md) — private key `~/.ssh/lertivault_deploy_ed25519`, chmod 600.
+
+```bash
+export LERTIVAULT_SSH=root@37.230.105.99
+export LERTIVAULT_PORT=23422
+export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/lertivault_deploy_ed25519"
+```
+
+## 4. Paket + vitrin (asıl iş)
+
+```bash
+cd lertivaint
+./scripts/publish-vitrin-macos-unsigned.sh
+```
+
+İlk seferde sadece build:
+
+```bash
+./scripts/mac-worker-once-setup.sh   # Rust + ilk cargo build (Node gerekir verify için)
+```
+
+`agent` / `agent worker` **gerekmez**.
+
+## 5. Sonuç
+
+- [lertivault.xyz/#download](https://lertivault.xyz/#download) → macOS satırı
+- Bu Mac **x86_64** → Intel Mac `.dmg`; Apple Silicon için ayrı Mac gerekir
+
+Cloud agent canlı doğrular: `verify-live-vitrin-releases.mjs`

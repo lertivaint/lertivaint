@@ -17,6 +17,8 @@ fuzz_smoke_is_windows() {
 echo "[fuzz-smoke] unit redirect tests"
 cargo test -p lertiva-net redirect --quiet
 cargo test -p lertiva-core ipc_codec --quiet
+cargo test -p lertiva-core c1_core_depth --quiet
+cargo test -p lertiva-policy c1_policy_depth --quiet
 cargo test -p lertiva-net --test policy_integration production_path --quiet
 
 if fuzz_smoke_is_windows; then

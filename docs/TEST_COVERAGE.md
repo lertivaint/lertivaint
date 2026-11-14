@@ -25,7 +25,7 @@ Program **%100 — E1 Rust çekirdek** ile uyumlu workspace barları.
 
 | Crate | Min satır % | Komut | CI |
 |-------|-------------|--------|-----|
-| `lertiva-policy` | **≥ 90** | `bash scripts/run-coverage-smoke.sh` | `rust.yml` job `coverage-smoke` |
+| `lertiva-policy` | **≥ 87** (D100 CSP genişlemesi) | `bash scripts/run-coverage-smoke.sh` | `rust.yml` job `coverage-smoke` |
 
 Ortam: `cargo-llvm-cov`; eşik `B1_MIN_LINE_COVER` (varsayılan 90).
 

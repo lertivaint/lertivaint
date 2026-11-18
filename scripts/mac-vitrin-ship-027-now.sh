@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kesin 0.0.27 vitrin — stash, doğru dal, publish, Applications kurulum (tırnak/boşluk hatası yok).
+# Mac vitrin: origin/main (varsayılan) → publish → Applications. git pull değil; hard reset.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -9,20 +9,13 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-BRANCH="${SHIP_BRANCH:-cursor/explorer-v027-cache-probe-7ba5}"
+BRANCH="${SHIP_BRANCH:-main}"
 
 echo "=== mac-vitrin-ship-027-now ==="
+echo "[ship-027] dal: ${BRANCH} (SHIP_BRANCH ile değiştirilir)"
 
-if ! git diff --quiet -- deploy/lertivault-xyz Cargo.lock 2>/dev/null || \
-   ! git diff --cached --quiet -- deploy/lertivault-xyz Cargo.lock 2>/dev/null; then
-  echo "[ship-027] yerel vitrin/Cargo değişiklikleri stash'leniyor…"
-  git stash push -u -m "ship-027-$(date -u +%Y%m%dT%H%M%SZ)" -- deploy/lertivault-xyz Cargo.lock 2>/dev/null || \
-    git stash push -m "ship-027" -- deploy/lertivault-xyz Cargo.lock 2>/dev/null || true
-fi
-
-git fetch origin "${BRANCH}" main
-git checkout "${BRANCH}"
-git reset --hard "origin/${BRANCH}"
+export SHIP_GIT_REF="${BRANCH}"
+bash "${ROOT}/scripts/mac-git-sync-main-for-ship.sh"
 
 # Sürüm/dal doğrulaması reset SONRASI (aksi halde eski script EXPECTED_VER ile yeni Cargo çakışır).
 VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')"

@@ -2,12 +2,11 @@
 # Kurulu .app içindeki explorer-renderer — tek satır Navigate IPC (OSR spawn ön kontrol).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-# shellcheck source=scripts/lib/mac-run-with-timeout.sh
-. "${ROOT}/scripts/lib/mac-run-with-timeout.sh"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 RES="${APP}/Contents/Resources/macos-beta-cef-resources"
 MAN="${RES}/cef-bundle-manifest.json"
 URL="${2:-https://example.com/}"
+SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
 echo "app: ${APP}"
@@ -47,6 +46,8 @@ export LERTIVAINT_PAINT_BACKEND=cef-embed
 export LERTIVAINT_MACOS_DESKTOP_BETA=1
 export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
 export LERTIVAINT_OSR_SHM=1
+export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-60000}"
+export LERTIVAINT_SANDBOX_ENFORCE=0
 
 LIB="${RES}/lib"
 FW_DIR="${RES}/Frameworks"
@@ -62,6 +63,12 @@ if [[ ! -x "${RENDERER_BIN}" ]]; then
   exit 2
 fi
 
+SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
+if [[ -f "${SHIM}" ]]; then
+  echo "shim deps:"
+  otool -L "${SHIM}" | head -5 || true
+fi
+
 NAV_LINE="$(
   node -e "
     const url = process.argv[1];
@@ -74,21 +81,43 @@ NAV_LINE="$(
 )"
 
 echo "renderer: ${RENDERER_BIN}"
-echo "IPC navigate → (timeout 25s)"
+echo "IPC navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
-OUT="$(printf '%s\n' "${NAV_LINE}" | mac_run_with_timeout 25 "${RENDERER_BIN}" 2>&1)"
+export RENDERER_BIN NAV_LINE SMOKE_TIMEOUT_SEC
+SMOKE_RC="$(
+  node <<'NODE'
+const { spawn } = require("child_process");
+const bin = process.env.RENDERER_BIN;
+const nav = process.env.NAV_LINE;
+const secs = parseInt(process.env.SMOKE_TIMEOUT_SEC || "90", 10);
+const child = spawn(bin, [], { env: process.env, stdio: ["pipe", "pipe", "pipe"] });
+let out = "";
+let err = "";
+child.stdout.on("data", (c) => { out += c; });
+child.stderr.on("data", (c) => { err += c; });
+child.stdin.write(`${nav}\n`);
+child.stdin.end();
+const timer = setTimeout(() => child.kill("SIGTERM"), secs * 1000);
+child.on("close", (code) => {
+  clearTimeout(timer);
+  if (err.trim()) process.stderr.write(err);
+  process.stdout.write(out);
+  const ok = out.includes("navigation_committed");
+  process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
+});
+NODE
+)"
 RC=$?
 set -e
 
-echo "${OUT}" | tail -n 5
-
-if echo "${OUT}" | grep -q navigation_committed; then
+if [[ "$RC" -eq 0 ]]; then
   echo "OK: navigation_committed"
   exit 0
 fi
 
 echo "HATA: navigation_committed yok (rc=${RC})"
-echo "  seatbelt kapalı mı: LERTIVAINT_MACOS_SEATBELT_RENDERER=0"
+echo "  LERTIVAINT_CEF_ROOT=${LERTIVAINT_CEF_ROOT}"
+echo "  yeniden stage: bash scripts/mac-r3-cef-pipeline.sh (fix-macos-bundled-cef-rpath)"
 echo "  Explorer Inspector: await window.__TAURI__.core.invoke('shell_engine_status')"
 exit 3

@@ -102,6 +102,9 @@ if [[ -x "$RENDERER_BIN" ]]; then
 fi
 
 write_manifest true "$SHIM_REL" true "$RENDERER_REL"
+if [[ -f "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" ]]; then
+  bash "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" "$OUT"
+fi
 # Tauri build.rs manifest okur; framework yalnızca package-macos-unsigned-dmg rsync ile .app'e gider.
 chmod -R u+rwX "$OUT" 2>/dev/null || true
 if command -v xattr >/dev/null 2>&1; then

@@ -502,6 +502,12 @@ fn spawn_renderer(
     }
     crate::renderer_env::apply_production_renderer_env(&mut cmd);
     crate::renderer_env::apply_sandbox_renderer_env(&mut cmd);
+    #[cfg(target_os = "macos")]
+    if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
+        if root.join(crate::macos_cef_bundle::manifest_file_name()).is_file() {
+            cmd.current_dir(&root);
+        }
+    }
     let mut child = cmd.spawn().map_err(|e| {
         eprintln!(
             "[explorer-renderer] spawn failed path={} err={e}",

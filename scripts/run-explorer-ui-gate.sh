@@ -12,8 +12,12 @@ if [[ "${SKIP_EXPLORER_PLAYWRIGHT:-}" == "1" ]]; then
   exit 0
 fi
 
+bash "${ROOT}/scripts/ensure-playwright-deps.sh"
+
 if [[ "${CI:-}" == "true" ]] || [[ "${CI:-}" == "1" ]]; then
   npx playwright install chromium --with-deps 2>/dev/null || npx playwright install chromium
+else
+  npx playwright install chromium 2>/dev/null || true
 fi
 
 echo "[explorer-ui-gate] Playwright toolbar smoke"

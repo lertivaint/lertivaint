@@ -1,0 +1,138 @@
+/* NTP iframe — kabuk product-premium ile hizalı (P1) */
+:root {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ntp-bg: #eef1f6;
+  --ntp-card: #fff;
+  --ntp-text: #0f172a;
+  --ntp-muted: #64748b;
+  --ntp-accent: #5b5bd6;
+  --ntp-accent-hover: #4f46e5;
+  --ntp-border: rgb(15 23 42 / 0.08);
+  --ntp-radius: 16px;
+  --ntp-shadow: 0 12px 40px rgb(15 23 42 / 0.08);
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  color: var(--ntp-text);
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, #e8eaff 0%, var(--ntp-bg) 55%);
+}
+
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 2.5rem;
+}
+
+.ntp-hero {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.ntp-hero h1 {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.ntp-hero p {
+  margin: 0.35rem 0 0;
+  color: var(--ntp-muted);
+  font-size: 0.95rem;
+}
+
+.search-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.search {
+  width: min(520px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--ntp-border);
+  background: var(--ntp-card);
+  box-shadow: var(--ntp-shadow);
+}
+
+.search input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 1rem;
+  background: transparent;
+}
+
+.search button {
+  border: none;
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--ntp-accent);
+  cursor: pointer;
+}
+
+.search button:hover {
+  background: var(--ntp-accent-hover);
+}
+
+.shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.shortcuts a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 4.5rem;
+  padding: 0.65rem 0.5rem;
+  border-radius: var(--ntp-radius);
+  text-decoration: none;
+  color: var(--ntp-text);
+  background: var(--ntp-card);
+  border: 1px solid var(--ntp-border);
+  font-size: 0.8rem;
+  box-shadow: 0 4px 16px rgb(15 23 42 / 0.04);
+}
+
+.shortcuts a:hover {
+  border-color: var(--ntp-accent);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--ntp-card);
+  border: 1px solid var(--ntp-border);
+  border-radius: var(--ntp-radius);
+  padding: 1rem 1.1rem;
+  box-shadow: 0 6px 20px rgb(15 23 42 / 0.05);
+}
+
+.card h2 {
+  margin: 0 0 0.65rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}

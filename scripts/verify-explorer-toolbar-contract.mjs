@@ -163,6 +163,9 @@ if (!mainJs.includes("syncShellNtpState") || !mainJs.includes("dataset.shellNtp"
 if (!css.includes("data-shell-ntp")) {
   errors.push("product-premium.css must style data-shell-ntp viewport");
 }
+if (!existsSync(`${UI}/ntp-premium.css`)) {
+  errors.push("ntp-premium.css missing (start.html NTP iframe)");
+}
 
 const pkg = readFileSync("scripts/package-macos-unsigned-dmg.sh", "utf8");
 for (const name of bootScripts) {

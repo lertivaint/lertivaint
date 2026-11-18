@@ -86,7 +86,7 @@ fi
 if [[ "${SKIP_LOCAL_INSTALL:-}" != "1" ]] && [[ -x "${ROOT}/scripts/mac-explorer-apply-local-build.sh" ]]; then
   echo ""
   echo "[publish-vitrin-macos] yerel kurulum (pack/ → Applications, tırnaklı yol):"
-  bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh" || {
+  if ! bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh"; then
     echo "[publish-vitrin-macos] UYARI: yerel kurulum başarısız — elle:"
     echo "  bash scripts/mac-explorer-apply-local-build.sh"
     echo "  YANLIŞ: cp -R pack/Lertivaint Explorer.app ...  (boşluksuz — iki dosya sanır)"

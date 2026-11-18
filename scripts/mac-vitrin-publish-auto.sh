@@ -29,4 +29,5 @@ echo "[mac-vitrin-publish-auto] 2/3 preflight"
 bash "${ROOT}/scripts/explorer-publish-preflight.sh"
 
 echo "[mac-vitrin-publish-auto] 3/3 publish (kabuk + iframe NTP; gerçek web için CEF gerekir)"
-exec bash "${ROOT}/scripts/publish-vitrin-macos-unsigned.sh" "$@"
+echo "[mac-vitrin-publish-auto] Tek komut 0.0.27: bash scripts/mac-vitrin-ship-027-now.sh"
+bash "${ROOT}/scripts/publish-vitrin-macos-unsigned.sh" "$@"

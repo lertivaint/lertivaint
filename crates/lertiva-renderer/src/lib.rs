@@ -364,6 +364,33 @@ mod tests {
     }
 
     #[test]
+    fn product_newtab_skips_cef_paint() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "cef-embed");
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 3,
+                url: "https://newtab.lertivaint/".into(),
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        let IpcPayload::NavigationCommitted {
+            paint_backend,
+            frame_width,
+            osr_preview_width,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert_eq!(paint_backend, "shell-ntp:cef-skipped");
+        assert_eq!(*frame_width, 0);
+        assert_eq!(*osr_preview_width, 0);
+    }
+
+    #[test]
     fn navigate_returns_committed() {
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,

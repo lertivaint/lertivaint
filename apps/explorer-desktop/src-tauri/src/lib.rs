@@ -395,8 +395,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
     match &tab.kind {
-        TabKind::Web(_) => {
-            let use_iframe = shell_iframe_fallback(tab);
+        TabKind::Web(url) => {
+            let is_ntp = lertiva_shell::is_product_newtab_url(&url.to_string());
+            let use_iframe = shell_iframe_fallback(tab) || is_ntp;
             Ok(NavigateView {
                 location: tab.display_location(),
                 document_title: shell
@@ -484,6 +485,16 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     }
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
+            if t.render_meta.is_some() {
+                t.render_meta = None;
+                shell.persist_if_enabled();
+            }
+        }
+        explorer_trace(&format!("sync_renderer skip ntp tab={tab_id}"));
+        return;
+    }
     let zoom = tab.zoom_factor;
     push_renderer_zoom(shell, host, tab_id, &url, zoom);
     if policy == SyncRendererPolicy::PreferCachedRender
@@ -5038,6 +5049,19 @@ mod ui_locale_tests {
             super::shell_iframe_fallback(tab),
             "unsigned Mac vitrin must default to iframe (no renderer IPC hang)"
         );
+    }
+
+    #[test]
+    fn navigate_view_uses_iframe_for_product_newtab() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let view = super::build_navigate_view(&shell).expect("navigate view");
+        assert!(lertiva_shell::is_product_newtab_url(&view.location));
+        assert!(
+            view.use_iframe,
+            "product newtab must use local start.html, not CEF OSR"
+        );
+        assert!(view.render.is_none());
     }
 
     #[test]

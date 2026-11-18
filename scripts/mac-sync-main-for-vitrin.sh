@@ -5,6 +5,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+if [[ "${LERTIVAINT_SKIP_MAIN_SYNC:-}" == "1" ]] || [[ "${BRANCH}" != "main" ]]; then
+  echo "[mac-sync-main] atlanıyor (branch=${BRANCH})"
+  echo "[mac-sync-main] main kullanmak için: git switch main && git pull origin main"
+  echo "[mac-sync-main] veya zorla sync: LERTIVAINT_SKIP_MAIN_SYNC=0 bash scripts/mac-sync-main-for-vitrin.sh"
+  git log -1 --oneline
+  exit 0
+fi
+
 REL="deploy/lertivault-xyz"
 REL_RELEASES="${REL}/releases"
 

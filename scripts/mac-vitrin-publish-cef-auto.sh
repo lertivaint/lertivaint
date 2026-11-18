@@ -13,8 +13,13 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-echo "[mac-vitrin-publish-cef-auto] 1/3 main sync"
-bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
+if [[ "${BRANCH}" != "main" ]]; then
+  echo "[mac-vitrin-publish-cef-auto] 1/3 main sync atlanıyor (branch=${BRANCH})"
+else
+  echo "[mac-vitrin-publish-cef-auto] 1/3 main sync"
+  bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+fi
 
 echo "[mac-vitrin-publish-cef-auto] 2/3 R3 sözleşme"
 node scripts/verify-r3-cef-ready.mjs

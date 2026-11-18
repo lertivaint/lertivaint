@@ -4789,7 +4789,7 @@ pub fn run() {
                     let _ = shell.persist_if_enabled();
                 }
             }
-            run_startup_tab_probe_if_traced(state);
+            run_startup_tab_probe_if_traced(&*state);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

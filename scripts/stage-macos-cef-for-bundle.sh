@@ -73,6 +73,11 @@ HELPER="${LERTIVAINT_CEF_SUBPROCESS_PATH:-$ROOT/target/cef-shim/build/cef_subpro
 if [[ -x "$HELPER" ]]; then
   mkdir -p "$OUT/bin"
   cp "$HELPER" "$OUT/bin/cef_subprocess_helper"
+  bash "${ROOT}/scripts/stage-macos-cef-helper-app.sh" "$OUT"
+  HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+  if [[ -x "$HELPER_APP" ]]; then
+    export LERTIVAINT_CEF_SUBPROCESS_PATH="$HELPER_APP"
+  fi
 fi
 
 SHIM="${LERTIVAINT_CEF_SHIM_PATH:-$ROOT/target/cef-shim/build/liblertiva_cef_osr.dylib}"

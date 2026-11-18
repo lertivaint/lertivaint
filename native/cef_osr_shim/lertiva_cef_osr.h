@@ -27,6 +27,9 @@ int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv);
 /// macOS AppKit bootstrap before `cef_initialize` (custom NSApplication subclass).
 void lertiva_cef_osr_mac_bootstrap(void);
 
+/// macOS runtime load of Chromium Embedded Framework + `cef_api_hash`.
+int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
+
 /// Initialize CEF in this process (browser). Requires unpacked Standard distribution.
 lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root);
 

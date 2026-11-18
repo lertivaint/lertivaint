@@ -74,8 +74,11 @@ const bundledLaunch = readFileSync("scripts/explorer-renderer-bundled-launch.sh"
 if (!bundledLaunch.includes("cef-bundle-manifest.json")) {
   errors.push("explorer-renderer-bundled-launch must read subprocess path from cef-bundle-manifest.json");
 }
-if (bundledLaunch.includes("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
-  errors.push("bundled renderer launcher must not set LERTIVAINT_CEF_MAIN_BUNDLE_PATH to Explorer.app");
+if (!bundledLaunch.includes("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+  errors.push("bundled renderer launcher must set LERTIVAINT_CEF_MAIN_BUNDLE_PATH to Renderer.app");
+}
+if (bundledLaunch.includes("Lertivaint Explorer.app")) {
+  errors.push("bundled renderer launcher must not set main bundle to Explorer.app");
 }
 const bundledIpc = readFileSync("scripts/mac-explorer-renderer-bundled-ipc.sh", "utf8");
 if (!bundledIpc.includes("cef-bundle-manifest.json")) {
@@ -98,6 +101,13 @@ if (!bundledLaunch.includes("Lertivaint Explorer Renderer.app")) {
 }
 if (!macLoad.includes("NSBundle") || !macLoad.includes("bundleWithPath")) {
   errors.push("mac_load must register CEF.framework via NSBundle before dlopen");
+}
+if (!macLoad.includes("executablePath") || !macLoad.includes("RTLD_FIRST")) {
+  errors.push("mac_load must dlopen CEF via NSBundle executablePath (ICU bundle)");
+}
+const rendererAppStage2 = readFileSync("scripts/stage-macos-cef-renderer-app.sh", "utf8");
+if (!rendererAppStage2.includes("Contents/Frameworks/Chromium Embedded Framework.framework")) {
+  errors.push("stage-macos-cef-renderer-app must symlink CEF.framework inside Renderer.app");
 }
 
 if (errors.length) {

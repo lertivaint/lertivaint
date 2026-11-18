@@ -19,6 +19,17 @@ paths=(
   "${STAGE}/Frameworks/Lertivaint Explorer Renderer.app/Contents/Resources/icudtl.dat"
 )
 
+for app in \
+  "Lertivaint Explorer Renderer.app" \
+  "Lertivaint Explorer Helper.app"; do
+  fw="${STAGE}/Frameworks/${app}/Contents/Frameworks/Chromium Embedded Framework.framework"
+  if [[ -L "${fw}" || -d "${fw}" ]]; then
+    echo "OK: ${fw}"
+  else
+    echo "MISS: ${fw} (CEF ICU bundle lookup)"
+  fi
+done
+
 ok=0
 for p in "${paths[@]}"; do
   if [[ -f "${p}" ]]; then

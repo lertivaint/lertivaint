@@ -249,6 +249,28 @@ std::string mac_cef_resources_dir(const std::string& root) {
 }
 #endif
 
+#if defined(__APPLE__)
+void mac_apply_main_bundle_from_argv(int argc, char** argv, cef_settings_t* settings) {
+    if (settings == nullptr || argc < 1 || argv == nullptr || argv[0] == nullptr) {
+        return;
+    }
+    if (settings->main_bundle_path.length > 0) {
+        return;
+    }
+    const std::string exec_path(argv[0]);
+    const std::string needle = ".app/Contents/MacOS/";
+    const auto pos = exec_path.find(needle);
+    if (pos == std::string::npos) {
+        return;
+    }
+    const std::string bundle = exec_path.substr(0, pos + 4U);
+    const std::string icu = bundle + "/Contents/Resources/icudtl.dat";
+    if (path_is_reg_file(icu.c_str())) {
+        set_cef_string_utf8(bundle.c_str(), &settings->main_bundle_path);
+    }
+}
+#endif
+
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string root(cef_root);
 #if defined(__APPLE__)
@@ -359,6 +381,9 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     lertiva_cef_osr_mac_bootstrap();
 #endif
     configure_settings_paths(&settings, cef_root);
+#if defined(__APPLE__)
+    mac_apply_main_bundle_from_argv(argc, argv, &settings);
+#endif
     set_subprocess_path(&settings, subprocess_path);
 
     if (!browser_should_skip_execute_process(subprocess_path, argc, argv)) {

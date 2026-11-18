@@ -26,6 +26,10 @@ fi
 if [[ ! -x "${BIN}" ]]; then
   BIN="${FALLBACK_BIN}"
 fi
+RENDERER_APP_BUNDLE="${STAGE_ROOT}/Frameworks/${RENDERER_APP_NAME}.app"
+if [[ -d "${RENDERER_APP_BUNDLE}/Contents/Resources" && -f "${RENDERER_APP_BUNDLE}/Contents/Resources/icudtl.dat" ]]; then
+  export LERTIVAINT_CEF_MAIN_BUNDLE_PATH="${RENDERER_APP_BUNDLE}"
+fi
 export LERTIVAINT_RENDERER_BIN="${BIN}"
 export LERTIVAINT_PRODUCTION_RENDERER=1
 export LERTIVAINT_PAINT_BACKEND=cef-embed

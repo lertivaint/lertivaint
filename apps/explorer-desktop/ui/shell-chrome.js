@@ -31,6 +31,90 @@ function tabFaviconGlyph(tab) {
   return host.slice(0, 1).toUpperCase();
 }
 
+const PRODUCT_NEWTAB_FALLBACK = "https://newtab.lertivaint/";
+
+function normalizeTabRow(tab) {
+  if (!tab || typeof tab !== "object") return null;
+  const id = Number(tab.id ?? tab.tab_id ?? tab.tabId);
+  if (!Number.isFinite(id)) return null;
+  const location = String(tab.location ?? tab.url ?? PRODUCT_NEWTAB_FALLBACK);
+  return {
+    id,
+    title: String(tab.title ?? ""),
+    location,
+    is_active: Boolean(tab.is_active ?? tab.isActive),
+    pinned: Boolean(tab.pinned),
+    group_id: tab.group_id ?? tab.groupId ?? null,
+    group_label: tab.group_label ?? tab.groupLabel ?? null,
+    group_color: tab.group_color ?? tab.groupColor ?? null,
+    group_collapsed: tab.group_collapsed ?? tab.groupCollapsed ?? null,
+  };
+}
+
+export function fallbackShellChromeView() {
+  return {
+    tabs: [
+      {
+        id: 1,
+        title: "",
+        location: PRODUCT_NEWTAB_FALLBACK,
+        is_active: true,
+        pinned: false,
+        group_id: null,
+      },
+    ],
+    active_tab_id: 1,
+    active_location: PRODUCT_NEWTAB_FALLBACK,
+    can_go_back: false,
+    can_go_forward: false,
+    bookmark_bar: [],
+    settings: {},
+  };
+}
+
+/** IPC / snapshot alanlarını kabuk UI için güvenli hale getirir (boş sekme şeridi önlenir). */
+export function prepareShellChromeView(shell) {
+  if (!shell || typeof shell !== "object") {
+    return fallbackShellChromeView();
+  }
+  const rawTabs = shell.tabs ?? shell.Tabs;
+  const tabs = Array.isArray(rawTabs)
+    ? rawTabs.map(normalizeTabRow).filter(Boolean)
+  : [];
+  const activeLoc =
+    shell.active_location ??
+    shell.activeLocation ??
+    tabs.find((t) => t.is_active)?.location ??
+    PRODUCT_NEWTAB_FALLBACK;
+  const activeId = Number(
+    shell.active_tab_id ?? shell.activeTabId ?? tabs.find((t) => t.is_active)?.id ?? 1,
+  );
+  if (tabs.length === 0) {
+    tabs.push({
+      id: Number.isFinite(activeId) ? activeId : 1,
+      title: "",
+      location: activeLoc,
+      is_active: true,
+      pinned: false,
+      group_id: null,
+    });
+  } else if (!tabs.some((t) => t.is_active)) {
+    tabs.forEach((t) => {
+      t.is_active = t.id === activeId;
+    });
+    if (!tabs.some((t) => t.is_active) && tabs[0]) {
+      tabs[0].is_active = true;
+    }
+  }
+  document.documentElement.dataset.shellTabCount = String(tabs.length);
+  return {
+    ...shell,
+    tabs,
+    active_location: activeLoc,
+    active_tab_id: Number.isFinite(activeId) ? activeId : tabs[0].id,
+  };
+}
+
 function bindTabsStripDnD() {
   if (!tabsEl || tabsStripDnDBound) return;
   tabsStripDnDBound = true;
@@ -686,17 +770,18 @@ export function updateOmniboxPageInfo(location) {
 
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
-  const tabList = Array.isArray(shell.tabs) ? shell.tabs : [];
-  chromeShellSettings = shell?.settings ?? {};
+  const prepared = prepareShellChromeView(shell);
+  const tabList = prepared.tabs;
+  chromeShellSettings = prepared?.settings ?? {};
   syncChromeSidePanelToggleKeyShortcuts();
 
-  updateHistoryButtons(shell);
-  updateHomeButton(shell);
-  renderBookmarkBar(shell);
-  syncBookmarkStarButton(shell);
-  renderFindBar(shell?.find);
-  renderZoomIndicator(shell);
-  renderDownloadShelf(shell?.downloads);
+  updateHistoryButtons(prepared);
+  updateHomeButton(prepared);
+  renderBookmarkBar(prepared);
+  syncBookmarkStarButton(prepared);
+  renderFindBar(prepared?.find);
+  renderZoomIndicator(prepared);
+  renderDownloadShelf(prepared?.downloads);
 
   tabsEl.replaceChildren();
 

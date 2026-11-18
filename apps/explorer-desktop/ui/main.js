@@ -10,6 +10,8 @@ import {
   initOmniboxSuggestions,
   initFindBar,
   renderShellChrome,
+  prepareShellChromeView,
+  fallbackShellChromeView,
   updateOmniboxPageInfo,
   showNavError,
   clearNavError,
@@ -52,7 +54,15 @@ function openChromeLiteDialog(dialog, input) {
 
 await initI18n();
 
-const { invoke } = window.__TAURI__.core;
+function tauriInvoke(command, args) {
+  const fn = window.__TAURI__?.core?.invoke;
+  if (typeof fn !== "function") {
+    return Promise.reject(new Error("Tauri invoke unavailable"));
+  }
+  return fn(command, args);
+}
+
+const invoke = tauriInvoke;
 
 function showChromeToast(message) {
   if (!message) return;
@@ -2886,6 +2896,43 @@ initShellChrome({
   },
 });
 
+async function bootstrapShellSession() {
+  try {
+    const snap = await invoke("shell_snapshot");
+    const shell = prepareShellChromeView(snap);
+    renderShellChrome(shell);
+    const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
+    omnibox.value = omniboxDisplayLocation(loc);
+    updateOmniboxPageInfo(loc);
+    syncShellNtpState(loc);
+    const view = await invoke("navigate", { url: loc });
+    await applyNavigateView(view);
+    clearNavError();
+  } catch (err) {
+    console.warn("bootstrapShellSession", err);
+    const shell = fallbackShellChromeView();
+    renderShellChrome(shell);
+    const loc = PRODUCT_NEWTAB_HOME;
+    omnibox.value = omniboxDisplayLocation(loc);
+    updateOmniboxPageInfo(loc);
+    syncShellNtpState(loc);
+    showNavError(String(err));
+    try {
+      await applyNavigateView({
+        location: loc,
+        document_title: t("newtab-title"),
+        tab_kind: "web",
+        use_iframe: true,
+        shell,
+      });
+    } catch (frameErr) {
+      console.warn("bootstrapShellSession frame", frameErr);
+    }
+  }
+}
+
+await bootstrapShellSession();
+
 initFindBar({
   onFind: async (query, forward) => {
     try {
@@ -3300,18 +3347,6 @@ document.addEventListener("keydown", (ev) => {
       .catch((err) => showNavError(String(err)));
   }
 });
-
-try {
-  const shell = await invoke("shell_snapshot");
-  renderShellChrome(shell);
-  const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
-  omnibox.value = omniboxDisplayLocation(loc);
-  updateOmniboxPageInfo(loc);
-  syncShellNtpState(loc);
-} catch (err) {
-  console.warn("shell_snapshot", err);
-  syncShellNtpState(PRODUCT_NEWTAB_HOME);
-}
 
 async function registerPwaServiceWorkerStub() {
   if (!("serviceWorker" in navigator)) return false;

@@ -35,6 +35,18 @@ test.beforeEach(async ({ page }) => {
             case "shell_create_bookmark_folder":
             case "shell_create_tab_group":
               return { ...shell, bookmark_bar: [{ kind: "url", title: "New Tab", url: shell.active_location }] };
+            case "navigate": {
+              const url = args?.url ?? shell.active_location;
+              const nextShell = { ...shell, active_location: url };
+              window.__mockShell = nextShell;
+              return {
+                location: url,
+                document_title: "New Tab",
+                tab_kind: "web",
+                use_iframe: true,
+                shell: nextShell,
+              };
+            }
             case "new_tab": {
               const nextId = shell.tabs.length
                 ? Math.max(...shell.tabs.map((t) => t.id)) + 1

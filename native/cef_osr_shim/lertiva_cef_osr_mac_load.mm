@@ -20,6 +20,29 @@ static bool path_is_reg_file(const std::string& path) {
     return S_ISREG(st.st_mode);
 }
 
+static bool mac_load_cef_framework_bundle(const std::string& root) {
+    const char* bundle_rels[] = {
+        "/Frameworks/Chromium Embedded Framework.framework",
+        "/Chromium Embedded Framework.framework",
+        "/Release/Chromium Embedded Framework.framework",
+    };
+    for (const char* rel : bundle_rels) {
+        const std::string fw_bundle = root + rel;
+        struct stat st {};
+        if (stat(fw_bundle.c_str(), &st) != 0 || !S_ISDIR(st.st_mode)) {
+            continue;
+        }
+        @autoreleasepool {
+            NSString* path = [NSString stringWithUTF8String:fw_bundle.c_str()];
+            NSBundle* bundle = [NSBundle bundleWithPath:path];
+            if (bundle != nil && [bundle load]) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 static std::string mac_framework_binary_candidates(const char* cef_root) {
     const std::string root(cef_root);
     const char* rels[] = {
@@ -53,6 +76,8 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root) {
     if (cef_root == nullptr || cef_root[0] == '\0') {
         return 0;
     }
+    const std::string root(cef_root);
+    (void)mac_load_cef_framework_bundle(root);
     const std::string fw_binary = mac_framework_binary_candidates(cef_root);
     if (fw_binary.empty()) {
         return 0;

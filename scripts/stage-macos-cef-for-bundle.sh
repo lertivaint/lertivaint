@@ -20,6 +20,7 @@ write_manifest() {
   local embedded="${3:-false}"
   local renderer_rel="${4:-}"
   local subprocess_rel="${5:-Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper}"
+  local renderer_bundle_rel="${6:-}"
   LERTIVAINT_CEF_MANIFEST_OUT="$OUT" \
   LERTIVAINT_CEF_MANIFEST_ARCH="$MANIFEST_ARCH" \
   LERTIVAINT_CEF_MANIFEST_STAGED="$staged" \
@@ -27,6 +28,7 @@ write_manifest() {
   LERTIVAINT_CEF_SHIM_REL="$shim_rel" \
   LERTIVAINT_CEF_RENDERER_REL="$renderer_rel" \
   LERTIVAINT_CEF_SUBPROCESS_REL="$subprocess_rel" \
+  LERTIVAINT_CEF_RENDERER_BUNDLE_REL="$renderer_bundle_rel" \
     node "${ROOT}/scripts/write-cef-bundle-manifest.mjs"
 }
 
@@ -132,8 +134,9 @@ if [[ -x "$RENDERER_BIN" ]]; then
   cp "$RENDERER_BIN" "$OUT/bin/explorer-renderer-bin"
   cp "${ROOT}/scripts/explorer-renderer-bundled-launch.sh" "$OUT/bin/explorer-renderer"
   chmod +x "$OUT/bin/explorer-renderer" "$OUT/bin/explorer-renderer-bin" 2>/dev/null || true
+  bash "${ROOT}/scripts/stage-macos-cef-renderer-app.sh" "$OUT"
   RENDERER_REL="bin/explorer-renderer"
-  echo "[macos-cef-stage] renderer launcher → bin/explorer-renderer (bin → explorer-renderer-bin)"
+  echo "[macos-cef-stage] renderer launcher → bin/explorer-renderer (Renderer.app → explorer-renderer-bin)"
 fi
 
 SUBPROCESS_REL="bin/cef_subprocess_helper"
@@ -141,7 +144,12 @@ HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertiv
 if [[ -x "$HELPER_APP" ]]; then
   SUBPROCESS_REL="Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
 fi
-write_manifest true "$SHIM_REL" true "$RENDERER_REL" "$SUBPROCESS_REL"
+RENDERER_BUNDLE_REL=""
+RENDERER_APP_EXE="$OUT/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"
+if [[ -x "$RENDERER_APP_EXE" ]]; then
+  RENDERER_BUNDLE_REL="Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"
+fi
+write_manifest true "$SHIM_REL" true "$RENDERER_REL" "$SUBPROCESS_REL" "$RENDERER_BUNDLE_REL"
 if [[ -f "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" ]]; then
   bash "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" "$OUT"
 fi

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Mac: main sync → R3 sözleşme → CEF indir/build/stage → imzasız dmg (+ isteğe bağlı vitrin deploy).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[mac-vitrin-publish-cef-auto] HATA: yalnızca macOS"
+  exit 1
+fi
+
+echo "[mac-vitrin-publish-cef-auto] 1/3 main sync"
+bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+
+echo "[mac-vitrin-publish-cef-auto] 2/3 R3 sözleşme"
+node scripts/verify-r3-cef-ready.mjs
+
+echo "[mac-vitrin-publish-cef-auto] 3/3 R3 pipeline (CEF + renderer + dmg)"
+exec bash "${ROOT}/scripts/mac-r3-cef-pipeline.sh" "$@"

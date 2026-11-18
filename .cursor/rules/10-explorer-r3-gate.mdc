@@ -1,0 +1,31 @@
+---
+description: Mac CEF R3 pipeline ve dmg gömme sözleşmesi
+globs:
+  - scripts/mac-r3-cef-pipeline.sh
+  - scripts/mac-vitrin-publish-cef-auto.sh
+  - scripts/verify-r3-cef-ready.mjs
+  - scripts/run-explorer-r3-gate.sh
+  - scripts/package-macos-unsigned-dmg.sh
+  - scripts/stage-macos-cef-for-bundle.sh
+  - crates/lertiva-bridge/src/renderer_env.rs
+  - crates/lertiva-bridge/src/macos_cef_bundle.rs
+alwaysApply: false
+---
+
+# Explorer R3 (CEF) gate
+
+R3 scriptleri veya dmg gömme değiştiyse:
+
+```bash
+./scripts/run-explorer-r3-gate.sh
+```
+
+Mac’te gerçek web yayını (iframe değil CEF):
+
+```bash
+./scripts/mac-vitrin-publish-cef-auto.sh
+```
+
+Kabuk-only (iframe NTP) yayını ayrı: `./scripts/mac-vitrin-publish-auto.sh`.
+
+Sözleşme: `verify-r3-cef-ready.mjs` — pipeline dosyaları, tauri `macos-beta-cef-resources`, dmg rsync, bootstrap’ta `LERTIVAINT_SHELL_IFRAME_FALLBACK=0` varsayılanı.

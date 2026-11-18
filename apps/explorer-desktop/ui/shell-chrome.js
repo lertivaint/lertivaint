@@ -3,6 +3,50 @@ import { t } from "./i18n.js";
 let tabsEl;
 let navErrorEl;
 let chromeShellSettings = {};
+let reorderTabHandler;
+let tabsStripDnDBound = false;
+
+function isProductNewtabLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return lower.includes("newtab.lertivaint") || lower === "about:newtab";
+}
+
+function tabStripTitle(tab) {
+  if (tab.pinned) {
+    return (tab.title || tab.location).slice(0, 1).toUpperCase();
+  }
+  if (isProductNewtabLocation(tab.location)) {
+    return t("newtab-title");
+  }
+  if (tab.group_label && tab.group_collapsed && tab.is_active) {
+    return `${tab.group_label}: ${tab.title || tab.location}`;
+  }
+  return tab.title || tab.location || t("newtab-title");
+}
+
+function tabFaviconGlyph(tab) {
+  if (isProductNewtabLocation(tab.location)) return "◆";
+  const host = String(tab.location ?? "").replace(/^https?:\/\//i, "").split("/")[0];
+  if (!host) return "⌁";
+  return host.slice(0, 1).toUpperCase();
+}
+
+function bindTabsStripDnD() {
+  if (!tabsEl || tabsStripDnDBound) return;
+  tabsStripDnDBound = true;
+  tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
+  tabsEl.addEventListener("drop", (ev) => {
+    if (ev.target !== tabsEl) return;
+    ev.preventDefault();
+    const raw =
+      ev.dataTransfer?.getData("text/tab-id") ||
+      ev.dataTransfer?.getData("text/plain");
+    const movedId = Number(raw);
+    if (Number.isFinite(movedId)) {
+      reorderTabHandler?.(movedId, null);
+    }
+  });
+}
 
 export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
   if (!input || !list) return;
@@ -81,6 +125,8 @@ export function initShellChrome({
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
+  reorderTabHandler = onReorderTab;
+  bindTabsStripDnD();
 
   window.__lertivaShellActivateTab = onActivate;
   window.__lertivaShellCloseTab = onClose;
@@ -116,6 +162,10 @@ export function initShellChrome({
       if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
       ev.preventDefault();
       onRefresh();
+    } else if (mod && ev.key.toLowerCase() === "t") {
+      if (chromeShellSettings.new_tab_keyboard_shortcut === false) return;
+      ev.preventDefault();
+      window.__lertivaRunShellAction?.("newTab");
     } else if (mod && ev.key.toLowerCase() === "w") {
       if (chromeShellSettings.close_tab_keyboard_shortcut === false) return;
       ev.preventDefault();
@@ -635,7 +685,8 @@ export function updateOmniboxPageInfo(location) {
 }
 
 export function renderShellChrome(shell) {
-  if (!tabsEl || !shell?.tabs) return;
+  if (!tabsEl || !shell) return;
+  const tabList = Array.isArray(shell.tabs) ? shell.tabs : [];
   chromeShellSettings = shell?.settings ?? {};
   syncChromeSidePanelToggleKeyShortcuts();
 
@@ -649,7 +700,7 @@ export function renderShellChrome(shell) {
 
   tabsEl.replaceChildren();
 
-  for (const tab of shell.tabs) {
+  for (const tab of tabList) {
     const btn = document.createElement("button");
     btn.type = "button";
     const groupClass =
@@ -663,16 +714,16 @@ export function renderShellChrome(shell) {
     btn.setAttribute("aria-selected", tab.is_active ? "true" : "false");
     btn.setAttribute("id", `tab-${tab.id}`);
 
+    const favicon = document.createElement("span");
+    favicon.className = "tab-favicon";
+    favicon.setAttribute("aria-hidden", "true");
+    favicon.textContent = tabFaviconGlyph(tab);
+
     const label = document.createElement("span");
     label.className = "tab-label";
-    if (tab.pinned) {
-      label.textContent = (tab.title || tab.location).slice(0, 1).toUpperCase();
-      label.title = tab.title || tab.location;
-    } else if (tab.group_label && tab.group_collapsed && tab.is_active) {
-      label.textContent = `${tab.group_label}: ${tab.title || tab.location}`;
-    } else {
-      label.textContent = tab.title || tab.location;
-    }
+    const displayTitle = tabStripTitle(tab);
+    label.textContent = displayTitle;
+    label.title = displayTitle;
 
     const close = document.createElement("button");
     close.type = "button";
@@ -684,7 +735,7 @@ export function renderShellChrome(shell) {
       window.__lertivaShellCloseTab?.(tab.id);
     });
 
-    btn.append(label, close);
+    btn.append(favicon, label, close);
     btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
     btn.addEventListener("dragstart", (ev) => {
       ev.dataTransfer?.setData("text/tab-id", String(tab.id));
@@ -708,24 +759,11 @@ export function renderShellChrome(shell) {
         ev.dataTransfer?.getData("text/plain");
       const movedId = Number(raw);
       if (Number.isFinite(movedId) && movedId !== tab.id) {
-        onReorderTab?.(movedId, tab.id);
+        reorderTabHandler?.(movedId, tab.id);
       }
     });
     tabsEl.appendChild(btn);
   }
-
-  tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
-  tabsEl.addEventListener("drop", (ev) => {
-    if (ev.target !== tabsEl) return;
-    ev.preventDefault();
-    const raw =
-      ev.dataTransfer?.getData("text/tab-id") ||
-      ev.dataTransfer?.getData("text/plain");
-    const movedId = Number(raw);
-    if (Number.isFinite(movedId)) {
-      onReorderTab?.(movedId, null);
-    }
-  });
 }
 
 export function showNavError(message) {

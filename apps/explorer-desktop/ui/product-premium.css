@@ -13,24 +13,112 @@ html[data-product-shell="premium-v2"] .chrome {
   z-index: 50;
 }
 
+/* Chrome-parity tab strip */
 html[data-product-shell="premium-v2"] .tab-strip {
-  padding: 0 4px;
-}
-
-html[data-product-shell="premium-v2"] .tab {
-  border-radius: 12px 12px 0 0;
-  min-height: 36px;
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset;
-}
-
-/* Chrome-parity toolbar row (light omnibox pill) */
-html[data-product-shell="premium-v2"] .tab-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
   background: rgb(222 225 230 / 0.96);
   border-radius: 0;
   margin: 0;
   padding: 6px 10px 0;
   width: 100%;
+  min-height: 42px;
   box-sizing: border-box;
+}
+
+html[data-product-shell="premium-v2"] .tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+html[data-product-shell="premium-v2"] .tab:not(.new) {
+  flex: 0 1 auto;
+  max-width: 240px;
+  min-width: 52px;
+  min-height: 34px;
+  padding: 0 10px 0 8px;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid transparent;
+  background: rgb(195 198 203 / 0.95);
+  color: #202124;
+  box-shadow: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"] .tab:not(.new):hover {
+  background: rgb(210 213 218 / 0.98);
+}
+
+html[data-product-shell="premium-v2"] .tab.active {
+  background: #fff !important;
+  color: #202124 !important;
+  border-color: rgb(32 33 36 / 0.08);
+  box-shadow: 0 -1px 0 #fff inset;
+}
+
+html[data-product-shell="premium-v2"] .tab-favicon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #5f6368;
+  border-radius: 4px;
+  background: rgb(32 33 36 / 0.06);
+}
+
+html[data-product-shell="premium-v2"] .tab.active .tab-favicon {
+  color: #4f46e5;
+  background: rgb(79 70 229 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .tab-label {
+  max-width: 180px;
+  color: inherit;
+}
+
+html[data-product-shell="premium-v2"] .tab-close {
+  color: #5f6368;
+  margin-left: 4px;
+}
+
+html[data-product-shell="premium-v2"] .tab-close:hover {
+  color: #202124;
+  background: rgb(32 33 36 / 0.08);
+}
+
+html[data-product-shell="premium-v2"] button.tab.new {
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 34px;
+  margin-bottom: 0;
+  padding: 0;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #202124;
+  font-size: 1.25rem;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] button.tab.new:hover {
+  background: rgb(32 33 36 / 0.08);
 }
 
 html[data-product-shell="premium-v2"] .omnibox-row {

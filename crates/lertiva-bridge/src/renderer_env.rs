@@ -14,6 +14,7 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_CEF_ROOT",
     "LERTIVAINT_CEF_SHIM_PATH",
     "LERTIVAINT_CEF_SUBPROCESS_PATH",
+    "LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE",
     "DYLD_LIBRARY_PATH",
     "DYLD_FRAMEWORK_PATH",
     "LD_LIBRARY_PATH",
@@ -734,6 +735,9 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
                     cmd.env("LERTIVAINT_CEF_ROOT", &root);
                 }
             }
+        }
+        if std::env::var("LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE").is_err() {
+            cmd.env("LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE", "1");
         }
     }
     for key in PASSTHROUGH {

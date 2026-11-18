@@ -17,18 +17,22 @@ pub struct CefEmbedEngine {
 
 impl CefEmbedEngine {
     pub fn try_new() -> Result<Self, CefShimError> {
-        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
-            .map(PathBuf::from)
-            .unwrap_or_else(|_| PathBuf::from("third_party/cef"));
         let shim_path = lertiva_cef_shim::shim_path_from_env();
         if !shim_path.is_file() {
             return Err(CefShimError::MissingShim(shim_path.display().to_string()));
         }
-        if !SHIM_INIT.load(Ordering::Acquire) {
-            init(cef_root.to_str().unwrap_or("third_party/cef"))?;
-            SHIM_INIT.store(true, Ordering::Release);
-        }
         Ok(Self { shim_path })
+    }
+
+    fn ensure_init(&self) -> Result<(), CefShimError> {
+        if SHIM_INIT.load(Ordering::Acquire) {
+            return Ok(());
+        }
+        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
+            .unwrap_or_else(|_| "third_party/cef".to_string());
+        init(cef_root.as_str())?;
+        SHIM_INIT.store(true, Ordering::Release);
+        Ok(())
     }
 }
 
@@ -76,6 +80,9 @@ impl PaintEngine for CefEmbedEngine {
     }
 
     fn paint_tick(&self, url: &Url) -> NavigateOutcome {
+        if let Err(e) = self.ensure_init() {
+            return self.outcome_from_paint(url, ":paint-tick", Err(e));
+        }
         lertiva_cef_shim::do_message_loop_work();
         match repaint_osr_cached_with_accel() {
             Ok(paint) => self.outcome_from_paint(url, ":paint-tick", Ok(paint)),
@@ -84,6 +91,9 @@ impl PaintEngine for CefEmbedEngine {
     }
 
     fn navigate(&self, url: &Url) -> NavigateOutcome {
+        if let Err(e) = self.ensure_init() {
+            return self.outcome_from_paint(url, "", Err(e));
+        }
         let url_str = url.to_string();
         let timeout = std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS")
             .ok()

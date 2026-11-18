@@ -315,29 +315,29 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
 #endif
     set_cef_string_utf8(profile_cache.c_str(), &settings->cache_path);
 #if defined(__APPLE__)
-    // CefSettings.framework_dir_path: parent dir of Chromium Embedded Framework.framework.
+    // CefSettings.framework_dir_path: absolute path to Chromium Embedded Framework.framework bundle.
     const char* fw_name = "Chromium Embedded Framework.framework";
-    std::string fw_dir;
+    std::string fw_bundle;
     if (const char* main_bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (main_bundle[0] != '\0') {
-            const std::string parent = std::string(main_bundle) + "/Contents/Frameworks";
-            const std::string embedded = parent + "/" + fw_name;
+            const std::string embedded =
+                std::string(main_bundle) + "/Contents/Frameworks/" + fw_name;
             if (path_is_dir(embedded.c_str())) {
-                fw_dir = parent;
+                fw_bundle = embedded;
             }
         }
     }
-    if (fw_dir.empty()) {
-        const std::string stage_parent = root + "/Frameworks";
-        if (path_is_dir((stage_parent + "/" + fw_name).c_str())) {
-            fw_dir = stage_parent;
+    if (fw_bundle.empty()) {
+        const std::string stage_bundle = root + "/Frameworks/" + fw_name;
+        if (path_is_dir(stage_bundle.c_str())) {
+            fw_bundle = stage_bundle;
         } else if (path_is_dir((root + "/" + fw_name).c_str())) {
-            fw_dir = root;
+            fw_bundle = root + "/" + fw_name;
         } else {
-            fw_dir = stage_parent;
+            fw_bundle = stage_bundle;
         }
     }
-    set_cef_string_utf8(fw_dir.c_str(), &settings->framework_dir_path);
+    set_cef_string_utf8(fw_bundle.c_str(), &settings->framework_dir_path);
     // Renderer child: never point main_bundle_path at Explorer.app (no icudtl.dat there).
     if (const char* bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (bundle[0] != '\0') {
@@ -384,6 +384,7 @@ static void mac_log_init_settings(const cef_settings_t* settings, int argc, char
             "[lertiva_cef_osr] multi_threaded_message_loop=%d external_message_pump=%d\n",
             settings->multi_threaded_message_loop,
             settings->external_message_pump);
+    fflush(stderr);
 }
 #endif
 
@@ -467,9 +468,9 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     settings.no_sandbox = 1;
     settings.windowless_rendering_enabled = 1;
 #if defined(__APPLE__)
-    // CEF 132: multi_threaded_message_loop is only valid on Windows/Linux.
+    // CEF 132: multi_threaded_message_loop is Win/Linux only; external_message_pump needs CefApp.
     settings.multi_threaded_message_loop = 0;
-    settings.external_message_pump = 1;
+    settings.external_message_pump = 0;
     lertiva_cef_osr_mac_bootstrap();
 #else
     settings.multi_threaded_message_loop = 0;
@@ -500,16 +501,15 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
         fprintf(stderr,
                 "[lertiva_cef_osr] cef_initialize failed "
                 "(see settings dump above; ~/Library/Logs may have CEF debug.log)\n");
+        fflush(stderr);
 #endif
         return fail("cef_initialize failed");
     }
 
 #if defined(__APPLE__)
-    if (settings.external_message_pump) {
-        for (int i = 0; i < 120; ++i) {
-            cef_do_message_loop_work();
-            std::this_thread::sleep_for(std::chrono::milliseconds(10));
-        }
+    for (int i = 0; i < 120; ++i) {
+        cef_do_message_loop_work();
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
     }
 #endif
 

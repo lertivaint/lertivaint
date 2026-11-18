@@ -69,7 +69,7 @@ Kurulu yollar (`Resources/macos-beta-cef-resources/`):
 | Subprocess | `Frameworks/Lertivaint Explorer Renderer Helper.app/...` (+ `Helper (GPU).app` sibling) |
 | Launcher (IPC test) | `bin/explorer-renderer-bin` |
 
-Child env: `LERTIVAINT_CEF_ROOT` → stage kökü, `LERTIVAINT_CEF_MAIN_BUNDLE_PATH` → Renderer `.app` (yalnızca browser süreci; helpers miras almamalı), `LERTIVAINT_RENDERER_BIN` → Renderer `.app` içindeki Mach-O (`cef_initialize` argv0). macOS’ta CEF **external_message_pump** kullanır (`multi_threaded_message_loop` yalnızca Win/Linux). `framework_dir_path` → `…/Frameworks` (CEF `.framework` üst dizini); gömülü child’ta `DYLD_FRAMEWORK_PATH` kullanmayın (`cef_load_library`). Shim değişince yalnızca `git pull` yetmez: `bash scripts/mac-vitrin-publish-cef-auto.sh`.
+Child env: `LERTIVAINT_CEF_ROOT` → stage kökü, `LERTIVAINT_CEF_MAIN_BUNDLE_PATH` → Renderer `.app` (yalnızca browser süreci; helpers miras almamalı), `LERTIVAINT_RENDERER_BIN` → Renderer `.app` içindeki Mach-O (`cef_initialize` argv0). macOS’ta **DoMessageLoopWork** ile pump (`multi_threaded_message_loop` / `external_message_pump` kapalı; external pump `CefApp` ister). `framework_dir_path` → `Chromium Embedded Framework.framework` mutlak yolu; gömülü child’ta `DYLD_FRAMEWORK_PATH` kullanmayın. Shim değişince: `bash scripts/mac-vitrin-publish-cef-auto.sh`.
 
 Doğrulama: `bash scripts/mac-explorer-bundled-renderer-smoke.sh` → `OK: navigation_committed`. Ayrıntı: [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md).
 

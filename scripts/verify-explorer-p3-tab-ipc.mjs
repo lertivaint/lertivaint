@@ -3,9 +3,14 @@
 import { readFileSync } from "node:fs";
 
 const lib = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+const shellLib = readFileSync("crates/lertiva-shell/src/lib.rs", "utf8");
 const trace = readFileSync("scripts/mac-explorer-launch-trace.sh", "utf8");
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
 
+if (!shellLib.includes("PRODUCT_NEWTAB_HOME")) {
+  console.error("verify-explorer-p3-tab-ipc: lertiva_shell must export PRODUCT_NEWTAB_HOME");
+  process.exit(1);
+}
 if (!lib.includes("shell_tab_probe_new") || !lib.includes("LERTIVAINT_SHELL_TAB_PROBE")) {
   console.error("verify-explorer-p3-tab-ipc: shell_tab_probe_new missing");
   process.exit(1);

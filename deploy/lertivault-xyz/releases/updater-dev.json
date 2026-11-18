@@ -1,7 +1,7 @@
 {
-  "version": "0.0.11-dev",
+  "version": "0.0.17-dev",
   "notes": "Lertivaint Explorer dev channel — vitrin manifest; re-download or enable LERTIVAINT_UPDATER when signed.",
-  "pub_date": "2026-11-14T19:49:25.122Z",
+  "pub_date": "2026-11-18T07:23:56.800Z",
   "platforms": {
     "linux-x86_64": {
       "url": "https://lertivault.xyz/releases/explorer-desktop-linux-0.0.1-dev",

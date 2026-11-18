@@ -90,8 +90,8 @@ const toolbarBoot = readFileSync(`${UI}/chrome-toolbar-boot.js`, "utf8");
 if (!toolbarBoot.includes('"addBookmark"') && !toolbarBoot.includes("'addBookmark'")) {
   errors.push("chrome-toolbar-boot must call addBookmark");
 }
-if (!toolbarBoot.includes("newTab")) {
-  errors.push("chrome-toolbar-boot must call newTab");
+if (toolbarBoot.includes('invoke("new_tab"')) {
+  errors.push("chrome-toolbar-boot must not invoke new_tab directly (use main.js runNavigate)");
 }
 
 const overflowBoot = readFileSync(`${UI}/chrome-overflow-boot.js`, "utf8");
@@ -115,6 +115,12 @@ if (mainJs.includes('getElementById("bookmark-add")?.addEventListener') &&
 }
 if (/shellActionTabGroupAdd[\s\S]{0,200}window\.prompt/.test(mainJs)) {
   errors.push("tabGroupAdd must not use window.prompt (use tab-group-dialog)");
+}
+if (!mainJs.includes('getElementById("new-tab")?.addEventListener')) {
+  errors.push("main.js must wire #new-tab to shellActionNewTab");
+}
+if (!mainJs.includes("ensureNavigateShell") || !mainJs.includes('invoke("shell_snapshot")')) {
+  errors.push("main.js must fall back to shell_snapshot when navigate omits shell");
 }
 if (!mainJs.includes("syncShellNtpState") || !mainJs.includes("dataset.shellNtp")) {
   errors.push("main.js must sync data-shell-ntp for local start / new tab");

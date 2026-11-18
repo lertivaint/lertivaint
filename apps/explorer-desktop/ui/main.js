@@ -544,10 +544,25 @@ function installOsrInputHandlers() {
   });
 }
 
+async function ensureNavigateShell(view) {
+  const shell = view?.shell;
+  const tabs = shell?.tabs ?? shell?.Tabs;
+  if (shell && Array.isArray(tabs) && tabs.length > 0) {
+    return shell;
+  }
+  try {
+    return await invoke("shell_snapshot");
+  } catch (err) {
+    console.warn("ensureNavigateShell", err);
+    return shell ?? null;
+  }
+}
+
 async function applyNavigateView(view) {
   clearNavError();
-  if (view.shell) {
-    renderShellChrome(view.shell);
+  const shell = await ensureNavigateShell(view);
+  if (shell) {
+    renderShellChrome(shell);
   }
   omnibox.value = omniboxDisplayLocation(view.location);
   updateOmniboxPageInfo(view.location);
@@ -2767,7 +2782,7 @@ async function applyNavigateView(view) {
   }
 }
 
-let navigateInFlight = null;
+let navigateQueue = Promise.resolve();
 
 const SHELL_INVOKE_TIMEOUT_MS = 12_000;
 
@@ -2783,21 +2798,17 @@ function withShellInvokeTimeout(promise, label) {
   ]);
 }
 
-async function runNavigate(fn) {
-  if (navigateInFlight) {
-    return navigateInFlight;
-  }
-  navigateInFlight = (async () => {
+function runNavigate(fn) {
+  const task = navigateQueue.then(async () => {
     try {
       const view = await fn();
       await applyNavigateView(view);
     } catch (err) {
       showNavError(String(err));
-    } finally {
-      navigateInFlight = null;
     }
-  })();
-  return navigateInFlight;
+  });
+  navigateQueue = task.catch(() => {});
+  return task;
 }
 
 async function navigate(raw) {
@@ -2847,6 +2858,15 @@ async function shellActionNewTab() {
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);
+document.getElementById("new-tab")?.addEventListener(
+  "click",
+  (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void shellActionNewTab();
+  },
+  true,
+);
 
 function semverTuple(v) {
   const clean = String(v ?? "")
@@ -2984,7 +3004,6 @@ async function bootstrapShellSession() {
       document_title: t("newtab-title"),
       tab_kind: "web",
       use_iframe: true,
-      shell,
     });
     clearNavError();
   } catch (err) {
@@ -3002,7 +3021,6 @@ async function bootstrapShellSession() {
         document_title: t("newtab-title"),
         tab_kind: "web",
         use_iframe: true,
-        shell,
       });
     } catch (frameErr) {
       console.warn("bootstrapShellSession frame", frameErr);

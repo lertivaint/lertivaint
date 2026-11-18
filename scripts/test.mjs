@@ -12,6 +12,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/smoke-integration-mock.mjs", { stdio: "inherit" });
   execSync("node scripts/smoke-integration-production.mjs", { stdio: "inherit" });
   execSync("node scripts/smoke-integration-production-profiles.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-resolve-cef-macos-download.mjs", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-r3-cef-ready.mjs", { stdio: "inherit" });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");

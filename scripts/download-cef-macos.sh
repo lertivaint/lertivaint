@@ -4,7 +4,6 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
-PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
 DEST="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 ARCH="$(uname -m)"
 case "$ARCH" in
@@ -21,25 +20,24 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-ENC_PIN="$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1], safe=''))" "$PIN")"
-ARCHIVE="cef_binary_${PIN}_${PLATFORM}.tar.bz2"
-URL="https://cef-builds.spotifycdn.com/${ARCHIVE}"
-# Spotify CDN bazen + ile yayımlar; quote başarısızsa düz dene
-ALT_URL="https://cef-builds.spotifycdn.com/cef_binary_${ENC_PIN}_${PLATFORM}.tar.bz2"
-
 TMP="${TMPDIR:-/tmp}/lertivaint-cef-$$"
 mkdir -p "$TMP" "$(dirname "$DEST")"
 
+# Pin + dosya adı Spotify index.json ile doğrulanır; CDN URL'de + → %2B zorunlu.
+eval "$(node "$ROOT/scripts/resolve-cef-macos-download.mjs" --platform "$PLATFORM" --shell)"
+PIN="$LERTIVAINT_CEF_PIN"
+ARCHIVE="$LERTIVAINT_CEF_ARCHIVE"
+URL="$LERTIVAINT_CEF_URL"
+export LERTIVAINT_CEF_PIN="$PIN"
+
 echo "[download-cef] pin=$PIN platform=$PLATFORM"
+echo "[download-cef] arşiv=$ARCHIVE"
 echo "[download-cef] hedef: $DEST"
 
-if curl -fL --retry 3 --connect-timeout 30 -o "$TMP/archive.tar.bz2" "$URL" 2>/dev/null; then
-  :
-elif curl -fL --retry 3 --connect-timeout 30 -o "$TMP/archive.tar.bz2" "$ALT_URL"; then
-  :
-else
+if ! curl -fL --retry 3 --connect-timeout 30 -o "$TMP/archive.tar.bz2" "$URL"; then
   echo "[download-cef] indirme başarısız. Manuel: https://cef-builds.spotifycdn.com/index.html"
   echo "  Dosya: $ARCHIVE"
+  echo "  İpucu: LERTIVAINT_CEF_PIN=auto (en güncel stable) veya matrix'teki pin"
   exit 1
 fi
 

@@ -37,6 +37,18 @@ for (const wf of prWorkflows) {
       process.exit(1);
     }
   }
+  const branchLines = text.match(
+    /pull_request:\s*\n    branches:\s*\n((?:      - .+\n)+)/,
+  )?.[1];
+  const count = branchLines
+    ? branchLines.split("\n").filter((l) => l.trim().startsWith("-")).length
+    : 0;
+  if (count > 24) {
+    console.error(
+      `verify-merge-deploy-gate: ${wf} has ${count} PR base branches (max 24; run trim-gha-pr-base-branches.mjs)`,
+    );
+    process.exit(1);
+  }
 }
 
 const check = readFileSync(".github/workflows/check.yml", "utf8");

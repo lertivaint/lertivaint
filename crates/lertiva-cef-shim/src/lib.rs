@@ -97,10 +97,7 @@ fn browser_init_argv() -> Vec<std::ffi::CString> {
 
 #[cfg(target_os = "macos")]
 fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CString> {
-    // Paths come from cef_settings_t in the shim; duplicating switches here breaks cef_initialize.
-    if macos_embedded_cef_bundle() {
-        return out;
-    }
+    // Path switches belong in cef_settings_t; GPU off keeps Big Sur helpers stable after init.
     let gpu_on = std::env::var("LERTIVAINT_CEF_ENABLE_GPU")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);

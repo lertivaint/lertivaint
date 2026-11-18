@@ -280,7 +280,10 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
 #endif
     std::string locales = resources + "/locales";
 #if defined(__APPLE__)
-    if (!path_is_dir(locales.c_str())) {
+    const std::string stage_locales = root + "/Resources/locales";
+    if (path_is_dir(stage_locales.c_str())) {
+        locales = stage_locales;
+    } else if (!path_is_dir(locales.c_str())) {
         locales = resources;
     }
 #endif
@@ -315,10 +318,13 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
 #endif
     set_cef_string_utf8(profile_cache.c_str(), &settings->cache_path);
 #if defined(__APPLE__)
-    // CefSettings.framework_dir_path: absolute path to Chromium Embedded Framework.framework bundle.
+    // CefSettings.framework_dir_path: canonical stage Framework copy (not Renderer.app symlink).
     const char* fw_name = "Chromium Embedded Framework.framework";
     std::string fw_bundle;
-    if (const char* main_bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+    const std::string stage_bundle = root + "/Frameworks/" + fw_name;
+    if (path_is_dir(stage_bundle.c_str())) {
+        fw_bundle = stage_bundle;
+    } else if (const char* main_bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (main_bundle[0] != '\0') {
             const std::string embedded =
                 std::string(main_bundle) + "/Contents/Frameworks/" + fw_name;
@@ -328,10 +334,7 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
         }
     }
     if (fw_bundle.empty()) {
-        const std::string stage_bundle = root + "/Frameworks/" + fw_name;
-        if (path_is_dir(stage_bundle.c_str())) {
-            fw_bundle = stage_bundle;
-        } else if (path_is_dir((root + "/" + fw_name).c_str())) {
+        if (path_is_dir((root + "/" + fw_name).c_str())) {
             fw_bundle = root + "/" + fw_name;
         } else {
             fw_bundle = stage_bundle;
@@ -505,6 +508,10 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
 #endif
         return fail("cef_initialize failed");
     }
+#if defined(__APPLE__)
+    fprintf(stderr, "[lertiva_cef_osr] cef_initialize ok\n");
+    fflush(stderr);
+#endif
 
 #if defined(__APPLE__)
     for (int i = 0; i < 120; ++i) {

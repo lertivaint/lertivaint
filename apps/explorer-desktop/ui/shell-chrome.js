@@ -860,7 +860,10 @@ export function formatNavErrorMessage(message) {
   if (lower.includes("maximum tab count") || lower.includes("tablimitreached")) {
     return t("nav-error-tab-limit", { max: NAV_ERROR_TAB_MAX });
   }
-  if (lower.includes("insecure top-level") || lower.includes("insecur") && lower.includes("navigation")) {
+  if (
+    lower.includes("insecure top-level") ||
+    (lower.includes("insecure") && lower.includes("navigation"))
+  ) {
     return t("nav-error-insecure");
   }
   if (lower.includes("empty url") || lower.includes("emptyurl")) {

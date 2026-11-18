@@ -22,19 +22,26 @@ const linuxRel = (manifest.releases ?? []).find((r) =>
   r.filename?.includes("explorer-desktop-linux"),
 );
 
-let cefStaged = false;
-const cefManifestPath = path.join(root, "dist/macos-beta-cef-resources/cef-bundle-manifest.json");
-if (existsSync(cefManifestPath)) {
+function cefManifestStaged(filePath) {
+  if (!existsSync(filePath)) return false;
   try {
-    const cef = JSON.parse(readFileSync(cefManifestPath, "utf8"));
-    cefStaged = cef.staged === true;
+    const cef = JSON.parse(readFileSync(filePath, "utf8"));
+    return cef.staged === true || cef.cef_framework_embedded === true;
   } catch {
-    /* ignore */
+    return false;
   }
 }
-if (manifest.product.macCefBundleStaged === true) {
-  cefStaged = true;
-}
+
+const cefManifestCandidates = [
+  path.join(root, "dist/macos-beta-cef-resources/cef-bundle-manifest.json"),
+  path.join(
+    root,
+    "pack/Lertivaint Explorer.app/Contents/Resources/macos-beta-cef-resources/cef-bundle-manifest.json",
+  ),
+];
+let cefStaged =
+  cefManifestCandidates.some(cefManifestStaged) ||
+  manifest.product.macCefBundleStaged === true;
 
 const version = cargoVersion;
 manifest.product.vitrinProductVersion = version;

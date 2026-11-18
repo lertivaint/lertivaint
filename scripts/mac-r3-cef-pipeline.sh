@@ -69,6 +69,23 @@ fi
 if [[ "${MAC_R3_BUILD_DMG:-1}" == "1" ]]; then
   echo "[mac-r3] imzasız dmg (CEF gömülü)"
   bash scripts/package-macos-unsigned-dmg.sh
+  if command -v node >/dev/null 2>&1; then
+    DMG=$(ls -1 dist/Lertivaint_Explorer_*_unsigned_*.dmg 2>/dev/null | head -1 || true)
+    if [[ -n "${DMG}" ]]; then
+      node scripts/stage-vitrin-macos-release.mjs "${DMG}"
+    else
+      node scripts/render-vitrin-home.mjs
+    fi
+  fi
+fi
+
+if [[ "${MAC_R3_SKIP_LOCAL_INSTALL:-}" != "1" ]] &&
+  [[ -x "${ROOT}/scripts/mac-explorer-apply-local-build.sh" ]]; then
+  echo "[mac-r3] yerel kurulum (pack/ → Applications)"
+  bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh" || true
+  if [[ -x "${ROOT}/scripts/mac-explorer-verify-cef-installed.sh" ]]; then
+    bash "${ROOT}/scripts/mac-explorer-verify-cef-installed.sh" || true
+  fi
 fi
 
 if [[ -n "${LERTIVAULT_SSH:-}" ]]; then

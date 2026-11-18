@@ -210,6 +210,37 @@ fn commit_tab_paint(
     }])
 }
 
+const PAINT_TICK_SKIP_BACKEND: &str = "paint-tick:skipped-unknown-tab";
+
+fn paint_tick_skipped_envelope(tab_id: u32) -> IpcEnvelope {
+    IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Renderer,
+        payload: IpcPayload::NavigationCommitted {
+            tab_id,
+            url: String::new(),
+            title: String::new(),
+            renderer_id: 0,
+            paint_backend: PAINT_TICK_SKIP_BACKEND.into(),
+            cef_api_hash: None,
+            frame_width: 0,
+            frame_height: 0,
+            osr_pixel_format: "bgra8".into(),
+            osr_byte_len: 0,
+            osr_checksum_hex: "skipped".into(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_full_fd_sent: false,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+        },
+    }
+}
+
 /// Handle one inbound envelope; returns outbound replies (0..n).
 pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, BrowserError> {
     envelope.validate_version()?;
@@ -225,7 +256,13 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             out.extend(commit_tab_paint(*tab_id, url, false)?);
         }
         IpcPayload::PaintTick { tab_id } => {
-            let url = tab_url(*tab_id)?;
+            let url = match tab_url(*tab_id) {
+                Ok(u) => u,
+                Err(_) => {
+                    out.push(paint_tick_skipped_envelope(*tab_id));
+                    return Ok(out);
+                }
+            };
             out.extend(commit_tab_paint(*tab_id, &url, true)?);
         }
         IpcPayload::OsrInput {
@@ -577,6 +614,21 @@ mod tests {
             "backend={paint_backend}"
         );
         std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
+    }
+
+    #[test]
+    fn paint_tick_unknown_tab_returns_skip_not_error() {
+        let tick = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id: 77 },
+        };
+        let replies = handle_envelope(&tick).unwrap();
+        assert_eq!(replies.len(), 1);
+        let IpcPayload::NavigationCommitted { paint_backend, .. } = &replies[0].payload else {
+            panic!("expected navigation_committed");
+        };
+        assert!(paint_backend.contains("skipped"));
     }
 
     #[test]

@@ -250,7 +250,7 @@ impl RendererHost {
             Err(e) if is_renderer_ipc_dead(&e) => {
                 self.log_child_exit_if_trace(&site, "paint_tick");
                 self.evict_child_for_site(&site);
-                self.paint_tick_tab_once(tab_id, &site)
+                Err(BridgeError::PaintTickSkipped)
             }
             other => other,
         }
@@ -265,6 +265,17 @@ impl RendererHost {
         // Paint tick must not spawn a fresh renderer — Navigate registers tab state first.
         if !self.children.contains_key(site) {
             return Err(BridgeError::PaintTickSkipped);
+        }
+        if let Some(child) = self.children.get_mut(site) {
+            if child
+                .child
+                .try_wait()
+                .map_err(|_| BridgeError::SpawnFailed)?
+                .is_some()
+            {
+                self.children.remove(site);
+                return Err(BridgeError::PaintTickSkipped);
+            }
         }
         let child = self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)?;
         let msg = IpcEnvelope {

@@ -532,6 +532,7 @@ function syncOsrLiveLoop(view) {
     view.tab_kind !== "web" ||
     !view.render ||
     view.render.paint_backend?.startsWith("cef-embed-error:") ||
+    view.render.paint_backend?.startsWith("paint-tick:skipped") ||
     document.documentElement.dataset.navPending === "1"
   ) {
     return;

@@ -99,9 +99,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-paint-tick-guard";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-paint-tick-safe";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-paint-tick-guard";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-paint-tick-safe";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -350,6 +350,16 @@ fn push_renderer_zoom(
     let _ = host.set_zoom_tab(tab_id, url, zoom);
 }
 
+fn clear_active_tab_render_meta(shell: &mut ShellState) {
+    if let Some(tab) = shell
+        .tabs
+        .iter_mut()
+        .find(|t| t.id == shell.active_tab_id)
+    {
+        tab.render_meta = None;
+    }
+}
+
 fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Result<(), String> {
     let tab = shell
         .active_tab()
@@ -362,11 +372,20 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     if lertiva_shell::is_product_newtab_url(&url) {
         return Ok(());
     }
+    if tab.render_meta.is_none() {
+        return Ok(());
+    }
     let zoom = tab.zoom_factor;
     push_renderer_zoom(shell, host, tab_id, &url, zoom);
-    let nav = host
-        .paint_tick_tab(tab_id, &url)
-        .map_err(|e| e.to_string())?;
+    let nav = match host.paint_tick_tab(tab_id, &url) {
+        Ok(nav) => nav,
+        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => return Ok(()),
+        Err(e) => return Err(e.to_string()),
+    };
+    if nav.paint_backend.starts_with("paint-tick:skipped") {
+        clear_active_tab_render_meta(shell);
+        return Ok(());
+    }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
         .set_active_render_meta(meta)
@@ -730,6 +749,8 @@ fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<Navig
     let (view, defer) =
         build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     if defer {
+        clear_active_tab_render_meta(&mut shell);
+        shell.persist_if_enabled();
         drop(shell);
         spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
     }
@@ -1614,9 +1635,22 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let nav = match host.paint_tick_tab(tab_id, &url) {
         Ok(nav) => nav,
-        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => return Ok(None),
-        Err(e) => return Err(e.to_string()),
+        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
+            clear_active_tab_render_meta(&mut shell);
+            shell.persist_if_enabled();
+            return Ok(None);
+        }
+        Err(e) => {
+            clear_active_tab_render_meta(&mut shell);
+            shell.persist_if_enabled();
+            return Err(e.to_string());
+        }
     };
+    if nav.paint_backend.starts_with("paint-tick:skipped") {
+        clear_active_tab_render_meta(&mut shell);
+        shell.persist_if_enabled();
+        return Ok(None);
+    }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
         .set_active_render_meta(meta.clone())

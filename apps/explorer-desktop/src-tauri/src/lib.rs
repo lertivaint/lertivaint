@@ -86,7 +86,7 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.22-nav-i18n";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.23-persist-repair";
 
 fn cef_bundle_staged() -> bool {
     lertiva_bridge::macos_cef_bundle_runtime_ready()

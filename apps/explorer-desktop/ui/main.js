@@ -2819,7 +2819,11 @@ window.__lertivaShellNavigateUrl = (url) => navigate(url);
 
 window.addEventListener("message", (ev) => {
   if (ev.data?.type === "lertivaint-navigate" && ev.data.url) {
-    navigate(String(ev.data.url));
+  const url = String(ev.data.url);
+  omnibox.value = omniboxDisplayLocation(url) || url;
+  updateOmniboxPageInfo(url);
+  syncShellNtpState(url);
+    navigate(url);
   }
 });
 

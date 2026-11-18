@@ -851,9 +851,36 @@ export function renderShellChrome(shell) {
   }
 }
 
+const NAV_ERROR_TAB_MAX = 32;
+
+export function formatNavErrorMessage(message) {
+  const raw = String(message ?? "").trim();
+  if (!raw) return t("nav-error-generic");
+  const lower = raw.toLowerCase();
+  if (lower.includes("maximum tab count") || lower.includes("tablimitreached")) {
+    return t("nav-error-tab-limit", { max: NAV_ERROR_TAB_MAX });
+  }
+  if (lower.includes("insecure top-level") || lower.includes("insecur") && lower.includes("navigation")) {
+    return t("nav-error-insecure");
+  }
+  if (lower.includes("empty url") || lower.includes("emptyurl")) {
+    return t("nav-error-empty-url");
+  }
+  if (lower.includes("tab not found")) {
+    return t("nav-error-tab-not-found");
+  }
+  if (lower.includes("cannot close the last tab") || lower.includes("lasttab")) {
+    return t("nav-error-last-tab");
+  }
+  if (lower.includes("zaman aşımı") || lower.includes("timed out")) {
+    return t("nav-error-timeout", { detail: raw });
+  }
+  return raw;
+}
+
 export function showNavError(message) {
   if (!navErrorEl) return;
-  navErrorEl.textContent = message || t("nav-error-generic");
+  navErrorEl.textContent = formatNavErrorMessage(message);
   navErrorEl.classList.remove("hidden");
 }
 

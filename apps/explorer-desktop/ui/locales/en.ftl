@@ -130,6 +130,13 @@ download-copy-path = Copy file path
 download-copy-path-unavailable = Clipboard is not available in this context
 nav-error-label = Navigation error
 nav-error-generic = Navigation failed. Check the address and try again.
+nav-error-tab-limit =
+    Tab limit reached (max { $max }). Close a tab or reset the session in Settings.
+nav-error-insecure = Insecure address blocked. Use HTTPS.
+nav-error-empty-url = Address is empty. Enter a URL or search in the omnibox.
+nav-error-tab-not-found = Tab not found.
+nav-error-last-tab = Cannot close the last tab.
+nav-error-timeout = Shell timed out ({ $detail }). Try again.
 nav-error-renderer =
     Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
 nav-error-texture =

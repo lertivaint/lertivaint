@@ -15,6 +15,7 @@ function mustExist(path) {
 mustExist(`${UI}/shell-actions-registry.js`);
 mustExist(`${UI}/chrome-toolbar-boot.js`);
 mustExist(`${UI}/chrome-overflow-boot.js`);
+mustExist(`${UI}/explorer-tab-emergency-boot.js`);
 
 const html = readFileSync(`${UI}/index.html`, "utf8");
 const mainModuleMatch = html.match(

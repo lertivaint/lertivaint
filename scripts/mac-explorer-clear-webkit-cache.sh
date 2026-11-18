@@ -45,4 +45,4 @@ else
   echo "[clear-webkit-cache] ok (${removed} yol)"
 fi
 echo "Sonra: open -a \"Lertivaint Explorer\""
-echo "Şerit: Premium · v0.0.26 · 0.0.26-shell-boot-order ve + sekme deneyin."
+echo "Şerit: Premium · v${CARGO_VER} · ${WAVE:-?} ve + sekme deneyin."

@@ -17,7 +17,10 @@ mustExist(`${UI}/chrome-toolbar-boot.js`);
 mustExist(`${UI}/chrome-overflow-boot.js`);
 
 const html = readFileSync(`${UI}/index.html`, "utf8");
-const mainIdx = html.indexOf('type="module" src="main.js"');
+const mainModuleMatch = html.match(
+  /type="module"\s+src="main\.js(\?v=([^"]+))?"/,
+);
+const mainIdx = mainModuleMatch ? html.indexOf(mainModuleMatch[0]) : -1;
 const bootScripts = [
   "shell-actions-registry.js",
   "chrome-toolbar-boot.js",
@@ -124,6 +127,12 @@ if (/^\s*await initI18n\(\)/m.test(mainJs)) {
 }
 if (!mainJs.includes("const i18nReady = initI18n()") || !mainJs.includes("await i18nReady")) {
   errors.push("main.js must defer initI18n via i18nReady before bootstrapShellSession");
+}
+if (!mainModuleMatch?.[2]) {
+  errors.push('index.html must load main.js with ?v= cache buster');
+}
+if (!mainJs.includes('dataset.shellBootComplete = "1"')) {
+  errors.push("main.js must set shellBootComplete after bootstrapShellSession");
 }
 if (!mainJs.includes("ensureNavigateShell") || !mainJs.includes('invoke("shell_snapshot")')) {
   errors.push("main.js must fall back to shell_snapshot when navigate omits shell");

@@ -116,6 +116,12 @@ if (mainJs.includes('getElementById("bookmark-add")?.addEventListener') &&
 if (/shellActionTabGroupAdd[\s\S]{0,200}window\.prompt/.test(mainJs)) {
   errors.push("tabGroupAdd must not use window.prompt (use tab-group-dialog)");
 }
+if (!mainJs.includes("syncShellNtpState") || !mainJs.includes("dataset.shellNtp")) {
+  errors.push("main.js must sync data-shell-ntp for local start / new tab");
+}
+if (!css.includes("data-shell-ntp")) {
+  errors.push("product-premium.css must style data-shell-ntp viewport");
+}
 
 const pkg = readFileSync("scripts/package-macos-unsigned-dmg.sh", "utf8");
 for (const name of bootScripts) {

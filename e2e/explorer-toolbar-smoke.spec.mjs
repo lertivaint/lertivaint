@@ -52,6 +52,20 @@ test.beforeEach(async ({ page }) => {
   }, MOCK_SHELL);
 });
 
+test("ntp iframe fills the main viewport", async ({ page }) => {
+  await page.goto("/");
+  const main = page.locator("main.viewport");
+  const frame = page.locator("#content");
+  await expect(frame).toBeVisible();
+  const mainBox = await main.boundingBox();
+  const frameBox = await frame.boundingBox();
+  expect(mainBox?.height ?? 0).toBeGreaterThan(280);
+  expect(frameBox?.height ?? 0).toBeGreaterThan(260);
+  const gap = Math.abs((mainBox?.height ?? 0) - (frameBox?.height ?? 0));
+  expect(gap).toBeLessThan(28);
+  await expect(page.locator("html")).toHaveAttribute("data-shell-ntp", "1");
+});
+
 test("dialogs stay hidden until opened", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#bookmark-folder-dialog")).toBeHidden();

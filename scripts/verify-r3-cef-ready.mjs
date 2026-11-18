@@ -40,8 +40,13 @@ if (!pipeline.includes(pin132)) {
   errors.push("mac-r3-cef-pipeline default CEF pin must match CEF_BINARY_MATRIX");
 }
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "utf8");
-if (!tauri.includes("macos-beta-cef-resources")) {
-  errors.push("tauri.conf.json must bundle macos-beta-cef-resources");
+if (
+  !tauri.includes("macos-beta-cef-resources") ||
+  !tauri.includes("cef-bundle-manifest.json")
+) {
+  errors.push(
+    "tauri.conf.json must embed cef-bundle-manifest (full CEF via package-macos rsync)"
+  );
 }
 const cefAuto = readFileSync("scripts/mac-vitrin-publish-cef-auto.sh", "utf8");
 if (!cefAuto.includes("mac-r3-cef-pipeline.sh")) {

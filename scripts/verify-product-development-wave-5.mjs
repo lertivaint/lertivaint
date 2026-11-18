@@ -19,8 +19,11 @@ if (!bundleRs.includes("apply_macos_cef_bundle_env_if_unset")) {
   console.error("verify-product-development-wave-5: bundle env apply");
   process.exit(1);
 }
-if (!tauri.includes("macos-beta-cef-resources")) {
-  console.error("verify-product-development-wave-5: tauri bundle resources");
+if (
+  !tauri.includes("macos-beta-cef-resources") ||
+  !tauri.includes("cef-bundle-manifest.json")
+) {
+  console.error("verify-product-development-wave-5: tauri CEF manifest embed");
   process.exit(1);
 }
 if (!existsSync("testdata/cef/macos-beta-sites.json")) {

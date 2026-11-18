@@ -108,4 +108,9 @@ if [[ -x "$RENDERER_BIN" ]]; then
 fi
 
 write_manifest true "$SHIM_REL" true "$RENDERER_REL"
+# Tauri build.rs manifest okur; framework yalnızca package-macos-unsigned-dmg rsync ile .app'e gider.
+chmod -R u+rwX "$OUT" 2>/dev/null || true
+if command -v xattr >/dev/null 2>&1; then
+  xattr -cr "$OUT" 2>/dev/null || true
+fi
 echo "[macos-cef-stage] staged → $OUT"

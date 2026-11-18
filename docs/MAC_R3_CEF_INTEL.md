@@ -70,6 +70,10 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
 | 5 | `bash scripts/package-macos-unsigned-dmg.sh` | `.app` içine `Resources/macos-beta-cef-resources` kopyalanır |
 | 6 | `./scripts/publish-vitrin-macos-unsigned.sh` | vitrin + dmg |
 
+Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'ü değil); tam CEF gömme `package-macos-unsigned-dmg.sh` rsync ile yapılır — aksi halde `cargo build` sırasında `Permission denied (os error 13)` görülebilir.
+
+`ship-027` derleme hatası sonrası kurulum: `bash scripts/mac-explorer-apply-from-dmg.sh` (önceki R3 dmg).
+
 ## Başarı işaretleri
 
 - Build log: `[macos-cef-stage] staged →` (placeholder değil)

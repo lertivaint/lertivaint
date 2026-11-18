@@ -25,7 +25,7 @@
     "createUpdaterArtifacts": true,
     "icon": ["icons/icon.png"],
     "resources": {
-      "../../../dist/macos-beta-cef-resources/": "macos-beta-cef-resources/"
+      "../../../dist/macos-beta-cef-resources/cef-bundle-manifest.json": "macos-beta-cef-resources/cef-bundle-manifest.json"
     },
     "linux": {
       "appimage": {

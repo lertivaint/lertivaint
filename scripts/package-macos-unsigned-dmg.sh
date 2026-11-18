@@ -54,3 +54,7 @@ PLIST
 DMG="Lertivaint_Explorer_${VERSION}_unsigned_${ARCH_TAG}.dmg"
 hdiutil create -volname "Lertivaint Explorer" -srcfolder pack -ov -format UDZO -quiet "dist/${DMG}"
 echo "[macos-dmg] ok → dist/${DMG}"
+
+if command -v node >/dev/null 2>&1; then
+  node scripts/render-vitrin-home.mjs
+fi

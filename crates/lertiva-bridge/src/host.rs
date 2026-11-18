@@ -27,6 +27,10 @@ pub fn resolve_renderer_bin() -> PathBuf {
         }
     }
     if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
+        #[cfg(target_os = "macos")]
+        if let Some(exec) = crate::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
+            return exec;
+        }
         if let Some(manifest) = crate::macos_cef_bundle::load_macos_cef_bundle_manifest() {
             if let Some(rel) = &manifest.explorer_renderer_relative {
                 let candidate = root.join(rel.trim_start_matches('/'));
@@ -504,7 +508,10 @@ fn spawn_renderer(
     crate::renderer_env::apply_sandbox_renderer_env(&mut cmd);
     #[cfg(target_os = "macos")]
     if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
-        if root.join(crate::macos_cef_bundle::manifest_file_name()).is_file() {
+        if root
+            .join(crate::macos_cef_bundle::manifest_file_name())
+            .is_file()
+        {
             cmd.current_dir(&root);
         }
     }

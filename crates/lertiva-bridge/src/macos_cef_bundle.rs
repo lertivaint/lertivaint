@@ -126,6 +126,64 @@ fn abs_under(root: &Path, relative: &str) -> PathBuf {
     root.join(relative.trim_start_matches('/'))
 }
 
+#[cfg(target_os = "macos")]
+fn app_bundle_from_macos_executable(exec: &Path) -> Option<PathBuf> {
+    let macos = exec.parent()?;
+    if macos.file_name()? != "MacOS" {
+        return None;
+    }
+    let contents = macos.parent()?;
+    let app = contents.parent()?;
+    if app.extension()? != "app" {
+        return None;
+    }
+    Some(app.to_path_buf())
+}
+
+/// `Lertivaint Explorer Renderer.app` for CEF `main_bundle_path` / ICU.
+#[cfg(target_os = "macos")]
+pub fn macos_cef_renderer_app_bundle_path(
+    root: &Path,
+    manifest: &MacosCefBundleManifest,
+) -> Option<PathBuf> {
+    if let Some(rel) = &manifest.explorer_renderer_bundle_relative {
+        let exec = abs_under(root, rel);
+        if let Some(app) = app_bundle_from_macos_executable(&exec) {
+            if app.join("Contents/Resources/icudtl.dat").is_file() {
+                return Some(app);
+            }
+        }
+    }
+    let default_app = root.join("Frameworks/Lertivaint Explorer Renderer.app");
+    if default_app.join("Contents/Resources/icudtl.dat").is_file() {
+        return Some(default_app);
+    }
+    None
+}
+
+/// CEF browser Mach-O (`.app/Contents/MacOS/...`), not the bash launcher.
+#[cfg(target_os = "macos")]
+pub fn resolve_macos_cef_renderer_executable() -> Option<PathBuf> {
+    let manifest = load_macos_cef_bundle_manifest()?;
+    if !manifest.staged {
+        return None;
+    }
+    let root = resolve_macos_cef_bundle_root()?;
+    if let Some(rel) = &manifest.explorer_renderer_bundle_relative {
+        let exec = abs_under(&root, rel);
+        if exec.is_file() {
+            return Some(exec);
+        }
+    }
+    let fallback = root.join(
+        "Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer",
+    );
+    if fallback.is_file() {
+        return Some(fallback);
+    }
+    None
+}
+
 /// Native shim expects `{root}/Resources/locales` (`lertiva_cef_osr_init2`).
 #[cfg(target_os = "macos")]
 fn staged_cef_init_root(stage_root: &Path) -> Option<String> {
@@ -209,6 +267,16 @@ mod tests {
             assert!(!d.manifest_present);
             assert!(!d.runtime_ready);
         }
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn renderer_app_bundle_parsed_from_exec_path() {
+        let exec = PathBuf::from(
+            "/stage/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer",
+        );
+        let app = super::app_bundle_from_macos_executable(&exec).expect("app bundle");
+        assert!(app.ends_with("Lertivaint Explorer Renderer.app"));
     }
 
     #[test]

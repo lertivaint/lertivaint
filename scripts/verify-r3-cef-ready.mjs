@@ -70,6 +70,14 @@ if (
 if (!macLoad.includes("dlopen") || !macLoad.includes("dlsym") || !macLoad.includes("LERTIVA_CEF_API_VERSION")) {
   errors.push("mac_load must dlopen framework and report API hash via dlsym");
 }
+const hostRs = readFileSync("crates/lertiva-bridge/src/host.rs", "utf8");
+if (!hostRs.includes("resolve_macos_cef_renderer_executable")) {
+  errors.push("RendererHost must spawn macOS CEF Renderer.app Mach-O directly");
+}
+const rendererEnv = readFileSync("crates/lertiva-bridge/src/renderer_env.rs", "utf8");
+if (!rendererEnv.includes("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+  errors.push("renderer_env must set LERTIVAINT_CEF_MAIN_BUNDLE_PATH for embedded CEF child");
+}
 const bundledLaunch = readFileSync("scripts/explorer-renderer-bundled-launch.sh", "utf8");
 if (!bundledLaunch.includes("cef-bundle-manifest.json")) {
   errors.push("explorer-renderer-bundled-launch must read subprocess path from cef-bundle-manifest.json");

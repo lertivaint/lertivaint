@@ -135,6 +135,12 @@ if (!mainJs.includes("void (async () =>") || !mainJs.includes("await bootstrapSh
 if (!mainJs.includes("const i18nReady = initI18n()") || !mainJs.includes("await i18nReady")) {
   errors.push("main.js must defer initI18n via i18nReady before bootstrapShellSession");
 }
+if (!mainJs.includes("initLocaleDependentUi") || !mainJs.includes("await initEngineGateBanner()")) {
+  errors.push("main.js must call initEngineGateBanner inside initLocaleDependentUi after i18nReady");
+}
+if (/void\s+initEngineGateBanner\s*\(/.test(mainJs)) {
+  errors.push("main.js must not void initEngineGateBanner (i18n race)");
+}
 if (!mainJs.includes('dataset.shellBootComplete = "1"')) {
   errors.push("main.js must set data-shell-boot-complete after bootstrapShellSession");
 }

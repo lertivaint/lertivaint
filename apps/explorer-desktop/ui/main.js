@@ -3034,11 +3034,22 @@ async function bootstrapShellSession() {
   }
 }
 
+/** Fluent yüklendikten sonra çalıştır — aksi halde `t(id)` ham anahtar döner (engine-gate banner). */
+async function initLocaleDependentUi() {
+  await initEngineGateBanner();
+  await initExtensionsV2Panel();
+  await initMobileV2Panel();
+  await initPwaSyncSettings();
+  await initDevToolsSettings();
+  await initFeaturePanelsHub();
+}
+
 /** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
 void (async () => {
   try {
     await i18nReady;
     await bootstrapShellSession();
+    await initLocaleDependentUi();
     document.documentElement.dataset.shellBootComplete = "1";
   } catch (err) {
     console.warn("shellBoot", err);
@@ -3573,8 +3584,6 @@ async function initFeaturePanelsHub() {
   window.__lertivaRefreshFeaturePanelsHub = refresh;
 }
 
-void initFeaturePanelsHub();
-
 async function initEngineGateBanner() {
   const banner = document.getElementById("engine-gate-banner");
   const textEl = document.getElementById("engine-gate-banner-text");
@@ -3597,9 +3606,6 @@ async function initEngineGateBanner() {
   }
 }
 
-void initEngineGateBanner();
-void initExtensionsV2Panel();
-
 async function initMobileV2Panel() {
   const gateEl = document.getElementById("mobile-gate-line");
   const listEl = document.getElementById("mobile-parity-list");
@@ -3619,8 +3625,6 @@ async function initMobileV2Panel() {
     listEl.appendChild(li);
   }
 }
-
-void initMobileV2Panel();
 
 async function initPwaSyncSettings() {
   const statusEl = document.getElementById("pwa-sync-status");
@@ -3729,8 +3733,6 @@ async function initPwaSyncSettings() {
   await refreshSyncMeta();
 }
 
-void initPwaSyncSettings();
-
 async function initDevToolsSettings() {
   const applyBtn = document.getElementById("devtools-apply");
   const healthBtn = document.getElementById("devtools-health");
@@ -3826,5 +3828,3 @@ async function initDevToolsSettings() {
 
   await refreshStatus();
 }
-
-void initDevToolsSettings();

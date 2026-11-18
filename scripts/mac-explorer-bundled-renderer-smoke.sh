@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v13-cef-disable-gpu-pump (main)"
+echo "smoke_contract: v14-cef-init-embedded-mt (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -71,6 +71,10 @@ eval "$(
 export LERTIVAINT_PRODUCTION_RENDERER=1
 export LERTIVAINT_PAINT_BACKEND=cef-embed
 export LERTIVAINT_MACOS_DESKTOP_BETA=1
+export LERTIVAINT_CEF_EMBEDDED_IN_APP=1
+export LERTIVAINT_CEF_USER_DATA="${LERTIVAINT_CEF_USER_DATA:-${TMPDIR:-/tmp}/lertivaint-cef-smoke-$$}"
+rm -rf "${LERTIVAINT_CEF_USER_DATA}"
+mkdir -p "${LERTIVAINT_CEF_USER_DATA}"
 export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
 export LERTIVAINT_OSR_SHM=1
 export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-60000}"
@@ -211,12 +215,15 @@ const timer = setTimeout(() => child.kill("SIGTERM"), secs * 1000);
 child.on("close", (code) => {
   clearTimeout(timer);
   process.stdout.write(out);
-  const ok = out.includes("navigation_committed");
-  if (!ok && err.trim()) {
+  const okNav = out.includes("navigation_committed");
+  const cefError =
+    /cef_initialize failed|cef-embed-error|bgra8_error/.test(out);
+  if (err.trim()) {
     process.stdout.write("--- renderer stderr ---\n");
     process.stdout.write(err);
     if (!err.endsWith("\n")) process.stdout.write("\n");
   }
+  const ok = okNav && !cefError;
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });
 NODE
@@ -228,8 +235,14 @@ if [[ -n "${SMOKE_OUT}" ]]; then
 fi
 
 if [[ "$RC" -eq 0 ]]; then
-  echo "OK: navigation_committed"
+  echo "OK: navigation_committed (cef-embed osr)"
   exit 0
+fi
+
+if printf '%s' "${SMOKE_OUT:-}" | grep -qE 'cef_initialize failed|cef-embed-error|bgra8_error'; then
+  echo "HATA: CEF init/OSR başarısız (navigation_committed yanıltıcı olabilir)"
+  echo "  cache: ${LERTIVAINT_CEF_USER_DATA:-~/Library/Application Support/lertivaint/cef}"
+  echo "  rm -rf \"\$HOME/Library/Application Support/lertivaint/cef\" && yeniden smoke"
 fi
 
 PAINT_BACKEND="$(printf '%s' "${SMOKE_OUT:-}" | node -e "

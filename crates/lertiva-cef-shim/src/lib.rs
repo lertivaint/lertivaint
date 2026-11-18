@@ -80,27 +80,7 @@ fn browser_init_argv() -> Vec<std::ffi::CString> {
 
 #[cfg(target_os = "macos")]
 fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CString> {
-    if let Ok(root) = std::env::var("LERTIVAINT_CEF_ROOT") {
-        let fw = format!("{root}/Frameworks/Chromium Embedded Framework.framework");
-        if std::path::Path::new(&fw).is_dir() {
-            if let Ok(c) = std::ffi::CString::new(format!("--framework-dir-path={fw}")) {
-                out.push(c);
-            }
-            let resources = format!("{fw}/Resources");
-            if std::path::Path::new(&resources).is_dir() {
-                if let Ok(c) = std::ffi::CString::new(format!("--resources-dir-path={resources}")) {
-                    out.push(c);
-                }
-            }
-        }
-    }
-    if let Ok(bundle) = std::env::var("LERTIVAINT_CEF_MAIN_BUNDLE_PATH") {
-        if !bundle.is_empty() {
-            if let Ok(c) = std::ffi::CString::new(format!("--main-bundle-path={bundle}")) {
-                out.push(c);
-            }
-        }
-    }
+    // Paths come from cef_settings_t in the shim; duplicating switches here breaks cef_initialize.
     let gpu_on = std::env::var("LERTIVAINT_CEF_ENABLE_GPU")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);

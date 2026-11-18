@@ -278,7 +278,12 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
 #else
     std::string resources = root + "/Resources";
 #endif
-    const std::string locales = resources + "/locales";
+    std::string locales = resources + "/locales";
+#if defined(__APPLE__)
+    if (!path_is_dir(locales.c_str())) {
+        locales = resources;
+    }
+#endif
     set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
     std::string cache_root;
@@ -422,11 +427,24 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     cef_settings_t settings{};
     settings.size = sizeof(settings);
     settings.no_sandbox = 1;
-    settings.multi_threaded_message_loop = 0;
     settings.windowless_rendering_enabled = 1;
 #if defined(__APPLE__)
-    settings.external_message_pump = 1;
+    bool embedded = false;
+    if (const char* emb = std::getenv("LERTIVAINT_CEF_EMBEDDED_IN_APP")) {
+        embedded = emb[0] != '\0' && emb[0] != '0';
+    } else if (std::getenv("LERTIVAINT_MACOS_CEF_STAGE_DIR") != nullptr) {
+        embedded = true;
+    }
+    if (embedded) {
+        settings.multi_threaded_message_loop = 1;
+        settings.external_message_pump = 0;
+    } else {
+        settings.multi_threaded_message_loop = 0;
+        settings.external_message_pump = 1;
+    }
     lertiva_cef_osr_mac_bootstrap();
+#else
+    settings.multi_threaded_message_loop = 0;
 #endif
     configure_settings_paths(&settings, cef_root);
 #if defined(__APPLE__)
@@ -451,10 +469,11 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     }
 
 #if defined(__APPLE__)
-    // external_message_pump: subprocess Mach rendezvous needs pump right after init.
-    for (int i = 0; i < 120; ++i) {
-        cef_do_message_loop_work();
-        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    if (settings.external_message_pump) {
+        for (int i = 0; i < 120; ++i) {
+            cef_do_message_loop_work();
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
     }
 #endif
 

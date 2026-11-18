@@ -63,10 +63,8 @@ done
 SHIM="${STAGE}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "$SHIM" ]]; then
   if ! otool -L "$SHIM" 2>/dev/null | grep -q "Chromium Embedded Framework"; then
-    echo "[cef-rpath] HATA: shim missing CEF dependency"
-    exit 1
-  fi
-  if otool -L "$SHIM" | awk -v re="${CEF_DEP_RE}" \
+    echo "[cef-rpath] ok shim runtime load (no link-time CEF dep)"
+  elif otool -L "$SHIM" | awk -v re="${CEF_DEP_RE}" \
     '$0 ~ re && ($1 ~ /@loader_path/ || $1 ~ /@executable_path/) { ok=1 } END { exit ok ? 0 : 1 }'; then
     echo "[cef-rpath] ok shim CEF dep (bundled layout)"
   else

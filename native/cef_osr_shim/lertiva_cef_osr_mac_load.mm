@@ -4,8 +4,20 @@
 #include <string>
 #include <sys/stat.h>
 
-#include "include/cef_api_hash.h"
 #include "include/wrapper/cef_library_loader.h"
+
+#if defined(__has_include)
+#if __has_include("include/cef_api_versions.h")
+#include "include/cef_api_versions.h"
+#elif __has_include("cef_api_versions.h")
+#include "cef_api_versions.h"
+#endif
+#endif
+#include "include/cef_api_hash.h"
+
+#ifndef CEF_API_VERSION
+#define CEF_API_VERSION 999999
+#endif
 
 static bool g_cef_library_loaded = false;
 

@@ -14,13 +14,23 @@ if [[ ! -f "${MAN}" ]]; then
 fi
 
 if command -v node >/dev/null 2>&1; then
+  if ! node -e "
+    const fs = require('fs');
+  const p = process.argv[1];
+    JSON.parse(fs.readFileSync(p, 'utf8'));
+  " "${MAN}" 2>/dev/null; then
+    echo "HATA: cef-bundle-manifest.json geçersiz JSON (shim var renderer yok → sondaki virgül)"
+    echo "  git pull origin main && bash scripts/mac-vitrin-publish-cef-auto.sh"
+    exit 4
+  fi
   node -e "
     const fs = require('fs');
     const p = process.argv[1];
     const m = JSON.parse(fs.readFileSync(p, 'utf8'));
     console.log('manifest JSON: ok');
     console.log('  staged=', m.staged, 'cef_framework_embedded=', m.cef_framework_embedded);
-    console.log('  bundle_root=', m.bundle_root);
+    console.log('  shim=', m.shim_dylib_relative ?? '(yok)');
+    console.log('  renderer=', m.explorer_renderer_relative ?? '(yok)');
   " "${MAN}"
 else
   grep -E '"staged"|"cef_framework_embedded"' "${MAN}" || true

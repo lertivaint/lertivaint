@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const must = [
+  "scripts/write-cef-bundle-manifest.mjs",
   "scripts/resolve-cef-macos-download.mjs",
   "scripts/verify-cef-capi-headers.mjs",
   "native/cef_osr_shim/lertiva_cef_capi.h",
@@ -18,6 +19,10 @@ const must = [
 const errors = [];
 for (const p of must) {
   if (!existsSync(p)) errors.push(`missing ${p}`);
+}
+const stage = readFileSync("scripts/stage-macos-cef-for-bundle.sh", "utf8");
+if (!stage.includes("write-cef-bundle-manifest.mjs")) {
+  errors.push("stage-macos-cef-for-bundle must use write-cef-bundle-manifest.mjs");
 }
 const dmg = readFileSync("scripts/package-macos-unsigned-dmg.sh", "utf8");
 if (!dmg.includes("Contents/Resources/macos-beta-cef-resources")) {

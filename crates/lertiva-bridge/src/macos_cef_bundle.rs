@@ -123,6 +123,19 @@ fn abs_under(root: &Path, relative: &str) -> PathBuf {
     root.join(relative.trim_start_matches('/'))
 }
 
+/// Native shim expects `{root}/Resources/locales` (`lertiva_cef_osr_init2`).
+#[cfg(target_os = "macos")]
+fn staged_cef_init_root(stage_root: &Path) -> Option<String> {
+    if stage_root.join("Resources").is_dir() {
+        return Some(stage_root.to_string_lossy().into_owned());
+    }
+    let fw_parent = stage_root.join("Frameworks");
+    if fw_parent.is_dir() {
+        return Some(fw_parent.to_string_lossy().into_owned());
+    }
+    None
+}
+
 /// UD3.2 — paketlenmiş CEF yollarını ortam değişkenlerine yazar (yalnızca boşsa).
 pub fn apply_macos_cef_bundle_env_if_unset() {
     #[cfg(not(target_os = "macos"))]
@@ -140,11 +153,8 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
         let root =
             resolve_macos_cef_bundle_root().unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
         if std::env::var("LERTIVAINT_CEF_ROOT").is_err() {
-            let fw = abs_under(&root, &manifest.cef_framework_relative);
-            if let Some(parent) = fw.parent() {
-                if parent.is_dir() {
-                    std::env::set_var("LERTIVAINT_CEF_ROOT", parent);
-                }
+            if let Some(cef_root) = staged_cef_init_root(&root) {
+                std::env::set_var("LERTIVAINT_CEF_ROOT", cef_root);
             }
         }
         if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {

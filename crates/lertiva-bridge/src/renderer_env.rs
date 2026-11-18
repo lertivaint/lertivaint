@@ -726,7 +726,16 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
     }
     apply_cef_sandbox_child_defaults(cmd);
     #[cfg(target_os = "macos")]
-    apply_macos_bundled_renderer_dyld(cmd);
+    {
+        apply_macos_bundled_renderer_dyld(cmd);
+        if std::env::var("LERTIVAINT_CEF_ROOT").is_err() {
+            if let Some(root) = super::macos_cef_bundle::resolve_macos_cef_bundle_root() {
+                if root.join("Resources").is_dir() {
+                    cmd.env("LERTIVAINT_CEF_ROOT", &root);
+                }
+            }
+        }
+    }
     for key in PASSTHROUGH {
         if let Ok(v) = std::env::var(key) {
             cmd.env(key, v);

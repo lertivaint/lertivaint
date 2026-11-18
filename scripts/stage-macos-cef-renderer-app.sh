@@ -33,6 +33,13 @@ cat >"${APP}/Contents/Info.plist" <<EOF
 EOF
 printf 'APPL????' >"${APP}/Contents/PkgInfo"
 
+FW_LINK="${APP}/Contents/Frameworks/Chromium Embedded Framework.framework"
+mkdir -p "${APP}/Contents/Frameworks"
+if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
+  ln -sf "../../../Chromium Embedded Framework.framework" "${FW_LINK}"
+  echo "[cef-renderer-app] Frameworks symlink → ${FW_LINK}"
+fi
+
 FW_RES="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"
 if [[ -d "${FW_RES}" && -f "${FW_RES}/icudtl.dat" ]]; then
   mkdir -p "${APP}/Contents/Resources"

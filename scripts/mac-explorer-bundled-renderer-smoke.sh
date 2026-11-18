@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v10-renderer-app-bundle (main)"
+echo "smoke_contract: v11-cef-framework-bundle (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -52,6 +52,14 @@ eval "$(
     console.log('export LERTIVAINT_RENDERER_BIN=' + JSON.stringify(renderer));
     const helper = join(m.subprocess_helper_relative);
     console.log('export LERTIVAINT_CEF_SUBPROCESS_PATH=' + JSON.stringify(helper));
+    const bundleExec = m.explorer_renderer_bundle_relative
+      ? join(m.explorer_renderer_bundle_relative)
+      : join('Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer');
+    console.log('export CEF_RENDERER_EXEC=' + JSON.stringify(bundleExec));
+    const bundleApp = bundleExec.includes('.app/Contents/MacOS/')
+      ? bundleExec.replace(/\\/Contents\\/MacOS\\/.*$/, '')
+      : join('Frameworks/Lertivaint Explorer Renderer.app');
+    console.log('export LERTIVAINT_CEF_MAIN_BUNDLE_PATH=' + JSON.stringify(bundleApp));
     console.log('export RENDERER_BIN=' + JSON.stringify(renderer));
   " "${RES}"
 )"
@@ -166,7 +174,11 @@ echo "OK: mock navigation_committed"
 echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
-export RENDERER_BIN="${LAUNCHER_BIN}"
+if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
+  export RENDERER_BIN="${CEF_RENDERER_EXEC}"
+else
+  export RENDERER_BIN="${LAUNCHER_BIN}"
+fi
 export NAV_LINE SMOKE_TIMEOUT_SEC
 SMOKE_OUT="$(
   node <<'NODE'

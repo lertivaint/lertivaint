@@ -45,6 +45,7 @@ remember_app() {
 }
 
 APPS_IN_APPLICATIONS=0
+APPLICATIONS_BAD=0
 VOLUME_SCAN_COUNT=0
 VOLUME_SCAN_MAX="${MAC_DIAGNOSE_VOLUME_MAX:-2}"
 
@@ -160,8 +161,22 @@ for dir in "/Applications" "${HOME}/Applications"; do
   collect_apps_from_dir "${dir}" '*Lertivaint*.app' 0
   collect_apps_from_dir "${dir}" 'Lertivaint Explorer.app' 0
 done
+APPLICATIONS_BAD=0
 if [[ "${APPS_IN_APPLICATIONS}" -eq 0 ]]; then
-  echo "    (yok — DMG mount veya pack/ yanıltıcı; .app'i Applications'a kopyalayın)"
+  echo "    (yok — bash scripts/mac-explorer-install-to-applications.sh)"
+else
+  APPS_PATH="/Applications/Lertivaint Explorer.app"
+  if [[ -d "${APPS_PATH}" ]]; then
+    AMETA="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${APPS_PATH}/Contents/Info.plist" 2>/dev/null || echo '?')"
+    AVER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${APPS_PATH}/Contents/Info.plist" 2>/dev/null || echo '?')"
+    if [[ "${AMETA}" == "${LEGACY_BUNDLE_ID}" ]] || [[ "${AVER}" != "${CARGO_VER}" ]]; then
+      echo ""
+      echo "HATA: /Applications yanlış sürüm (bundle=${AMETA} v${AVER}) — macOS bunu open -a ile açar."
+      echo "  bash scripts/mac-explorer-install-to-applications.sh"
+      echo "  (Eski hata: cp '/Volumes/Lertivaint Explorer/...' → 0.0.15; doğru: pack/ veya Explorer 18+ mount)"
+      APPLICATIONS_BAD=1
+    fi
+  fi
 fi
 echo ""
 echo "--- yerel pack/ veya target bundle"
@@ -237,4 +252,7 @@ echo "Trace (v0.0.27+): bash scripts/mac-explorer-launch-trace.sh"
 echo "Web Inspector'da (terminalde DEĞİL): invoke('shell_build_identity') veya v0.0.27+ shell_runtime_diag"
 if [[ -x "${ROOT}/scripts/mac-explorer-runtime-probe.sh" ]]; then
   echo "Derin probe: bash scripts/mac-explorer-runtime-probe.sh"
+fi
+if [[ "${APPLICATIONS_BAD:-0}" -eq 1 ]]; then
+  exit 4
 fi

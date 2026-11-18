@@ -82,3 +82,8 @@ echo "[publish-vitrin-macos] ok → ${DMG}"
 if [[ "${DMG}" != *"${VERSION}"* ]]; then
   echo "[publish-vitrin-macos] UYARI: dmg adında ${VERSION} yok — git pull yaptığınızdan emin olun."
 fi
+echo ""
+echo "[publish-vitrin-macos] Mac kurulum (Applications — pack/ kullanır, en güvenli):"
+echo "  bash scripts/mac-explorer-install-to-applications.sh"
+echo "  DİKKAT: cp ... '/Volumes/Lertivaint Explorer/...' çoğu zaman ESKİ 0.0.15 (xyz.lertivault.explorer.dev)."
+echo "  universal dmg yoksa: dist/Lertivaint_Explorer_${VERSION}_unsigned_x86_64.dmg yeterli — yine pack/ tercih edin."

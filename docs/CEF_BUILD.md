@@ -21,7 +21,7 @@ CI CEF binary içermez. İki backend:
 
 ```bash
 export LERTIVAINT_CEF_ROOT="$PWD/third_party/cef"
-export LERTIVAINT_CEF_PIN='131.3.5+g4c0a8c+chromium-131.0.6778.264'
+export LERTIVAINT_CEF_PIN='132.3.2+g4997b2f+chromium-132.0.6834.161'
 node scripts/verify-cef.mjs
 node scripts/build-cef-osr-shim.mjs
 ```

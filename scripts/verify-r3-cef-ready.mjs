@@ -5,6 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 
 const must = [
+  "scripts/resolve-cef-macos-download.mjs",
   "scripts/download-cef-macos.sh",
   "scripts/mac-r3-cef-pipeline.sh",
   "scripts/mac-r3-deps-check.sh",
@@ -27,6 +28,14 @@ if (!boot.includes("LERTIVAINT_SHELL_IFRAME_FALLBACK") || !boot.includes('"0"'))
 const pipeline = readFileSync("scripts/mac-r3-cef-pipeline.sh", "utf8");
 if (!pipeline.includes("verify-r3-cef-ready.mjs")) {
   errors.push("mac-r3-cef-pipeline must run verify-r3-cef-ready.mjs");
+}
+const download = readFileSync("scripts/download-cef-macos.sh", "utf8");
+if (!download.includes("resolve-cef-macos-download.mjs")) {
+  errors.push("download-cef-macos must resolve pin via Spotify index.json");
+}
+const pin132 = "132.3.2+g4997b2f+chromium-132.0.6834.161";
+if (!pipeline.includes(pin132)) {
+  errors.push("mac-r3-cef-pipeline default CEF pin must match CEF_BINARY_MATRIX");
 }
 const tauri = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "utf8");
 if (!tauri.includes("macos-beta-cef-resources")) {

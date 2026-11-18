@@ -26,7 +26,7 @@ if [[ -n "${LERTIVAINT_CEF_ROOT:-}" && "$LERTIVAINT_CEF_ROOT" == *".ssh"* ]]; th
   exit 1
 fi
 export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
-export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
+export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-132.3.2+g4997b2f+chromium-132.0.6834.161}"
 
 cef_headers_ready() {
   [[ -f "${LERTIVAINT_CEF_ROOT}/include/cef_capi.h" ]]

@@ -22,7 +22,7 @@ for (const p of required) {
 }
 
 const matrix = readFileSync("docs/CEF_BINARY_MATRIX.md", "utf8");
-if (!matrix.includes("macOS arm64") || !matrix.includes("131.3.5+g4c0a8c+chromium-131.0.6778.264")) {
+if (!matrix.includes("macOS arm64") || !matrix.includes("132.3.2+g4997b2f+chromium-132.0.6834.161")) {
   console.error("verify-macos-desktop-beta-dbeta2: CEF_BINARY_MATRIX macOS arm64 pin missing");
   process.exit(1);
 }

@@ -56,6 +56,8 @@ fi
 
 echo ""
 echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."
+echo "UYARI: 'git pull' yalnız kaynak kodu günceller — Explorer DMG için: ./scripts/mac-vitrin-publish-auto.sh"
+echo "       Kurulu .app eskiyse silin; gerekirse: rm -rf \"\$HOME/Library/Application Support/com.lertivaint.explorer\""
 if [[ "$(uname -s)" == "Darwin" ]] && ! bash "${ROOT}/scripts/playwright-smoke-available.sh" 2>/dev/null; then
   echo "Not: Playwright smoke bu Mac'te atlanır (Big Sur/altı) — preflight static contract; smoke Linux CI'da."
 fi

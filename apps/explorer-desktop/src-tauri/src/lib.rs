@@ -85,15 +85,42 @@ struct NavigateView {
     shell: ShellChromeView,
 }
 
+fn cef_bundle_staged() -> bool {
+    lertiva_bridge::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged)
+}
+
+/// İmzasız Mac vitrin: CEF yokken her zaman iframe (persist OSR meta renderer bekletmesin).
 fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
+    if !cef_bundle_staged() {
+        if let Ok(v) = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK") {
+            if v == "0" || v.eq_ignore_ascii_case("false") {
+                return false;
+            }
+        }
+        return true;
+    }
     if tab.render_meta.is_some() {
         return false;
     }
-    let cef_staged = lertiva_bridge::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged);
-    let default_on = !cef_staged;
     std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(default_on)
+        .unwrap_or(false)
+}
+
+fn clear_osr_cache_if_iframe_only(shell: &mut ShellState) {
+    if cef_bundle_staged() {
+        return;
+    }
+    let mut cleared = false;
+    for tab in &mut shell.tabs {
+        if matches!(tab.kind, TabKind::Web(_)) && tab.render_meta.is_some() {
+            tab.render_meta = None;
+            cleared = true;
+        }
+    }
+    if cleared {
+        shell.persist_if_enabled();
+    }
 }
 
 fn shell_chrome(shell: &ShellState) -> ShellChromeView {
@@ -441,6 +468,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
 #[tauri::command]
 fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
@@ -451,6 +479,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
 #[tauri::command]
 fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    clear_osr_cache_if_iframe_only(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
@@ -461,6 +490,7 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
 #[tauri::command]
 fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     sync_renderer(
@@ -542,17 +572,23 @@ struct ShellEngineStatusView {
 #[tauri::command]
 fn shell_engine_status() -> ShellEngineStatusView {
     let iframe_fallback_env_raw = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK").ok();
-    let iframe_fallback_active = iframe_fallback_env_raw
-        .as_deref()
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(true);
+    let iframe_fallback_active = if !cef_bundle_staged() {
+        iframe_fallback_env_raw
+            .as_deref()
+            .map(|v| !(v == "0" || v.eq_ignore_ascii_case("false")))
+            .unwrap_or(true)
+    } else {
+        iframe_fallback_env_raw
+            .as_deref()
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false)
+    };
     let content_mode = if iframe_fallback_active {
         "iframe_preview".into()
     } else {
         "osr_renderer".into()
     };
-    let cef_bundle_staged =
-        lertiva_bridge::load_macos_cef_bundle_manifest().map(|m| m.staged);
+    let cef_bundle_staged = Some(cef_bundle_staged());
     let smoke = macos_beta_sites();
     ShellEngineStatusView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
@@ -4586,6 +4622,12 @@ pub fn run() {
                 profiles: Mutex::new(profiles),
             }
         })
+        .setup(|app| {
+            if let Ok(mut shell) = app.state::<AppState>().shell.lock() {
+                clear_osr_cache_if_iframe_only(&mut shell);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             navigate,
             new_tab,
@@ -4798,5 +4840,18 @@ mod ui_locale_tests {
             super::shell_iframe_fallback(tab),
             "unsigned Mac vitrin must default to iframe (no renderer IPC hang)"
         );
+    }
+
+    #[test]
+    fn shell_iframe_fallback_ignores_stale_render_meta_without_cef() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let tab = shell.active_tab().expect("default tab");
+        if !super::cef_bundle_staged() {
+            assert!(
+                super::shell_iframe_fallback(tab),
+                "persisted OSR meta must not disable iframe when CEF is not staged"
+            );
+        }
     }
 }

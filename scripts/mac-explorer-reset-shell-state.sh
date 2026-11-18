@@ -54,7 +54,7 @@ done
 
 if [[ "${removed}" -eq 0 ]]; then
   echo "[reset-shell-state] silinecek shell-state dosyası bulunamadı"
-  echo "  Beklenen yol (0.0.23+): ${LERTIVAINT_SUPPORT}/profiles/default/shell-state.json"
+  echo "  Beklenen yol (0.0.24+): ${LERTIVAINT_SUPPORT}/profiles/default/shell-state.json"
   echo "  Uygulama hiç açılmadıysa dosya yoktur — önce DMG'den kurup Explorer'ı bir kez çalıştırın."
   echo "  Persist kapalıysa: LERTIVAINT_SHELL_PERSIST=off"
 else

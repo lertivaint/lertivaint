@@ -18,8 +18,15 @@ echo "kaynak Cargo: ${CARGO_VER}  wave: ${SRC_WAVE:-?}"
 declare -a SEEN=()
 already_seen() {
   local p="$1"
-  for s in "${SEEN[@]}"; do
-    [[ "${s}" == "${p}" ]] && return 0
+  local i n
+  n="${#SEEN[@]}"
+  [[ "${n}" -gt 0 ]] || return 1
+  i=0
+  while [[ "${i}" -lt "${n}" ]]; do
+    if [[ "${SEEN[i]}" == "${p}" ]]; then
+      return 0
+    fi
+    i=$((i + 1))
   done
   return 1
 }
@@ -63,6 +70,11 @@ scan_app() {
   fi
   if [[ "${bid}" != "${BUNDLE_ID}" ]]; then
     echo "    NOT: farklı bundle id (Lertivaint Explorer değil)"
+  fi
+  if xattr -l "${app}" 2>/dev/null | grep -q 'com.apple.quarantine'; then
+    echo "    Gatekeeper: quarantine AÇIK — uygulama açılmayabilir"
+    echo "      Düzelt: xattr -dr com.apple.quarantine \"${app}\""
+    echo "      veya: Sağ tık → Aç (ilk çalıştırma)"
   fi
 }
 

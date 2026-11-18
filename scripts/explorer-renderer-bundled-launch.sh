@@ -5,14 +5,6 @@ STAGE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="${STAGE_ROOT}/bin/explorer-renderer-bin"
 MAN="${STAGE_ROOT}/cef-bundle-manifest.json"
 
-# CEF macOS: main_bundle_path when stage lives under .app/Contents/Resources/…
-case "${STAGE_ROOT}" in
-  *.app/Contents/Resources/*)
-    APP_BUNDLE="${STAGE_ROOT%%/Contents/Resources/*}"
-    export LERTIVAINT_CEF_MAIN_BUNDLE_PATH="${APP_BUNDLE}"
-    ;;
-esac
-
 export LERTIVAINT_MACOS_CEF_STAGE_DIR="${STAGE_ROOT}"
 export LERTIVAINT_CEF_ROOT="${STAGE_ROOT}"
 export LERTIVAINT_CEF_SHIM_PATH="${STAGE_ROOT}/lib/liblertiva_cef_osr.dylib"

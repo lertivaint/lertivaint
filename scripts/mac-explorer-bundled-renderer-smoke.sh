@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v8-cef-load-library (main)"
+echo "smoke_contract: v9-cef-icu-resources (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -21,6 +21,10 @@ fi
 if [[ ! -f "${MAN}" ]]; then
   echo "HATA: ${MAN} yok"
   exit 1
+fi
+
+if ! bash "${ROOT}/scripts/mac-explorer-cef-icu-status.sh" "${RES}"; then
+  exit 5
 fi
 
 eval "$(

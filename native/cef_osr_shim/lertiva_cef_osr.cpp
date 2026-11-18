@@ -202,7 +202,7 @@ bool set_cef_string_utf8(const char* src, cef_string_t* out) {
         return false;
     }
     const size_t len = std::strlen(src);
-    return cef_string_from_utf8(src, len, out, 1) == 1;
+    return cef_string_from_utf8(src, len, out) == 1;
 }
 
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {

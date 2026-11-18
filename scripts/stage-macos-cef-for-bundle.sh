@@ -96,9 +96,11 @@ RENDERER_BIN="${RENDERER_BIN:-$ROOT/target/debug/explorer-renderer}"
 RENDERER_REL=""
 if [[ -x "$RENDERER_BIN" ]]; then
   mkdir -p "$OUT/bin"
-  cp "$RENDERER_BIN" "$OUT/bin/explorer-renderer"
-  chmod +x "$OUT/bin/explorer-renderer" 2>/dev/null || true
+  cp "$RENDERER_BIN" "$OUT/bin/explorer-renderer-bin"
+  cp "${ROOT}/scripts/explorer-renderer-bundled-launch.sh" "$OUT/bin/explorer-renderer"
+  chmod +x "$OUT/bin/explorer-renderer" "$OUT/bin/explorer-renderer-bin" 2>/dev/null || true
   RENDERER_REL="bin/explorer-renderer"
+  echo "[macos-cef-stage] renderer launcher → bin/explorer-renderer (bin → explorer-renderer-bin)"
 fi
 
 write_manifest true "$SHIM_REL" true "$RENDERER_REL"

@@ -37,6 +37,13 @@ pub fn apply_macos_metal_product_env_if_unset() {
         let beta = std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA")
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false);
+        let embedded = std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        // Gömülü Intel vitrin: önce CPU BGRA OSR (Metal R3 child'ta sorun çıkarabiliyor).
+        if embedded && std::env::consts::ARCH == "x86_64" {
+            return;
+        }
         if !product && !beta {
             return;
         }

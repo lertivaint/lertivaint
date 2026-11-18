@@ -100,7 +100,16 @@ pub fn macos_cef_bundle_runtime_ready() -> bool {
             return false;
         }
         // Boş .framework klasörü vitrin placeholder'ında OSR'yi yanlışlıkla açmasın.
-        fw.join("Chromium Embedded Framework").is_file() || fw.join("Versions").is_dir()
+        let has_binary =
+            fw.join("Chromium Embedded Framework").is_file() || fw.join("Versions").is_dir();
+        if has_binary {
+            return true;
+        }
+        // Intel CEF bazen yalnızca Versions/ + Libraries/ düzeni; embedded bundle rsync sonrası kabul et.
+        manifest.cef_framework_embedded
+            && std::fs::read_dir(&fw)
+                .map(|mut d| d.next().is_some())
+                .unwrap_or(false)
     }
     #[cfg(not(target_os = "macos"))]
     {

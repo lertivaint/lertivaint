@@ -14,7 +14,7 @@ export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
 
 (`main` sync + `verify-r3-cef-ready` + `mac-r3-cef-pipeline` — adım adım isterseniz yalnızca `./scripts/mac-r3-cef-pipeline.sh`.)
 
-İlk seferde CEF ~300–400 MB indirilir (`third_party/cef/`, git’e girmez). İndirme `scripts/resolve-cef-macos-download.mjs` ile Spotify **index.json** üzerinden çözülür (eski `131.3.5…` pin CDN'de yok — 404).
+İlk seferde CEF ~300–400 MB indirilir (`third_party/cef/`, git’e girmez). İndirme `scripts/resolve-cef-macos-download.mjs` ile Spotify **index.json** üzerinden çözülür (eski `131.3.5…` pin CDN'de yok — 404). **CEF ≥132:** C API başlıkları `include/capi/*_capi.h` altında; OSR shim `native/cef_osr_shim/lertiva_cef_capi.h` ile uyumludur (`verify-cef-capi-headers.mjs`).
 
 ## Gereksinimler
 

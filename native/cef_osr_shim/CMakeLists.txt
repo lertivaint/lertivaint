@@ -33,11 +33,11 @@ function(lertiva_link_cef target)
 endfunction()
 
 add_library(lertiva_cef_osr SHARED lertiva_cef_osr.cpp)
-target_include_directories(lertiva_cef_osr PRIVATE "${CEF_ROOT}")
+target_include_directories(lertiva_cef_osr PRIVATE "${CEF_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}")
 lertiva_link_cef(lertiva_cef_osr)
 
 add_executable(cef_subprocess_helper cef_subprocess_main.cpp)
-target_include_directories(cef_subprocess_helper PRIVATE "${CEF_ROOT}")
+target_include_directories(cef_subprocess_helper PRIVATE "${CEF_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}")
 lertiva_link_cef(cef_subprocess_helper)
 set_target_properties(cef_subprocess_helper PROPERTIES
   RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

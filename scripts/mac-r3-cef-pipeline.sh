@@ -29,7 +29,7 @@ export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-132.3.2+g4997b2f+chromium-132.0.6834.161}"
 
 cef_headers_ready() {
-  [[ -f "${LERTIVAINT_CEF_ROOT}/include/cef_capi.h" ]]
+  node scripts/verify-cef-capi-headers.mjs
 }
 
 if ! cef_headers_ready; then
@@ -38,7 +38,7 @@ if ! cef_headers_ready; then
   bash scripts/download-cef-macos.sh
 fi
 if ! cef_headers_ready; then
-  echo "[mac-r3] HATA: ${LERTIVAINT_CEF_ROOT}/include/cef_capi.h yok — indirme veya PIN kontrol"
+  echo "[mac-r3] HATA: CEF C API headers yok (include/cef_capi.h veya include/capi/) — indirme veya PIN kontrol"
   exit 1
 fi
 if ! node scripts/verify-cef.mjs; then

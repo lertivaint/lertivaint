@@ -55,4 +55,5 @@ rm -rf "$TMP"
 
 export LERTIVAINT_CEF_ROOT="$DEST"
 node scripts/verify-cef.mjs
+node scripts/verify-cef-capi-headers.mjs
 echo "[download-cef] OK → $DEST"

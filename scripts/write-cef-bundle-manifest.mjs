@@ -14,7 +14,7 @@ const rendererRel = process.env.LERTIVAINT_CEF_RENDERER_REL || "";
 const rendererBundleRel = process.env.LERTIVAINT_CEF_RENDERER_BUNDLE_REL || "";
 const subprocessRel =
   process.env.LERTIVAINT_CEF_SUBPROCESS_REL ||
-  "Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper";
+  "Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper";
 
 if (!outDir) {
   console.error("write-cef-bundle-manifest: LERTIVAINT_CEF_MANIFEST_OUT required");

@@ -19,7 +19,7 @@ write_manifest() {
   local shim_rel="${2:-}"
   local embedded="${3:-false}"
   local renderer_rel="${4:-}"
-  local subprocess_rel="${5:-Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper}"
+  local subprocess_rel="${5:-Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper}"
   local renderer_bundle_rel="${6:-}"
   LERTIVAINT_CEF_MANIFEST_OUT="$OUT" \
   LERTIVAINT_CEF_MANIFEST_ARCH="$MANIFEST_ARCH" \
@@ -103,8 +103,9 @@ HELPER="${LERTIVAINT_CEF_SUBPROCESS_PATH:-$ROOT/target/cef-shim/build/cef_subpro
 if [[ -x "$HELPER" ]]; then
   mkdir -p "$OUT/bin"
   cp "$HELPER" "$OUT/bin/cef_subprocess_helper"
+  export LERTIVAINT_CEF_RENDERER_APP_NAME="${LERTIVAINT_CEF_RENDERER_APP_NAME:-Lertivaint Explorer Renderer}"
   bash "${ROOT}/scripts/stage-macos-cef-helper-app.sh" "$OUT"
-  HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+  HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
   if [[ -x "$HELPER_APP" ]]; then
     export LERTIVAINT_CEF_SUBPROCESS_PATH="$HELPER_APP"
   fi
@@ -140,9 +141,9 @@ if [[ -x "$RENDERER_BIN" ]]; then
 fi
 
 SUBPROCESS_REL="bin/cef_subprocess_helper"
-HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
 if [[ -x "$HELPER_APP" ]]; then
-  SUBPROCESS_REL="Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+  SUBPROCESS_REL="Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
 fi
 RENDERER_BUNDLE_REL=""
 RENDERER_APP_EXE="$OUT/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"

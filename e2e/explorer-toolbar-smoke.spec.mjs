@@ -57,6 +57,7 @@ test("dialogs stay hidden until opened", async ({ page }) => {
   await expect(page.locator("#bookmark-folder-dialog")).toBeHidden();
   await expect(page.locator("#tab-group-dialog")).toBeHidden();
   await expect(page.locator("text=Klasör adı")).not.toBeVisible();
+  await expect(page.locator("#integrations-drawer-summary")).toBeHidden();
 });
 
 test("star and new tab wire shell actions", async ({ page }) => {

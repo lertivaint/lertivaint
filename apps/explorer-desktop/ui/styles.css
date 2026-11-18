@@ -23,6 +23,12 @@
   display: none !important;
 }
 
+/* WebKit/Tauri: kapalı <dialog> içeriği akışta görünmesin (premium.css yüklenmese bile) */
+dialog.chrome-lite-dialog:not([open]),
+dialog.chrome-lite-dialog[hidden] {
+  display: none !important;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

@@ -24,6 +24,32 @@ import {
   openShellSettingsPanel,
 } from "./shell-chrome.js";
 
+try {
+  if (localStorage.getItem("lertivaint_dev_panels") === "1") {
+    document.documentElement.dataset.explorerDevpanels = "1";
+  }
+} catch {
+  /* storage blocked */
+}
+
+function bindChromeLiteDialog(dialog) {
+  if (!dialog || dialog.dataset.bound === "1") return;
+  dialog.dataset.bound = "1";
+  const sealHidden = () => dialog.setAttribute("hidden", "");
+  dialog.addEventListener("close", sealHidden);
+  dialog.addEventListener("cancel", sealHidden);
+}
+
+function openChromeLiteDialog(dialog, input) {
+  if (!dialog) return false;
+  dialog.removeAttribute("hidden");
+  if (typeof dialog.showModal !== "function") return false;
+  dialog.showModal();
+  input?.focus();
+  input?.select();
+  return true;
+}
+
 await initI18n();
 
 const { invoke } = window.__TAURI__.core;
@@ -87,25 +113,26 @@ function initBookmarkFolderDialog() {
   const form = document.getElementById("bookmark-folder-form");
   const input = document.getElementById("bookmark-folder-input");
   if (!dialog || !form || !input) return;
+  bindChromeLiteDialog(dialog);
 
   window.__lertivaRegisterShellAction?.("createBookmarkFolder", () => {
     input.value = t("bookmark-folder-default");
-    if (typeof dialog.showModal === "function") {
-      dialog.showModal();
-      input.focus();
-      input.select();
-      return;
-    }
+    if (openChromeLiteDialog(dialog, input)) return;
     const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
     if (label?.trim()) shellActionCreateBookmarkFolder(label.trim());
   });
 
   form.addEventListener("submit", async (event) => {
     const value = event.submitter?.value ?? "";
-    if (value === "cancel") return;
+    if (value === "cancel") {
+      dialog.close();
+      dialog.setAttribute("hidden", "");
+      return;
+    }
     event.preventDefault();
     const label = input.value.trim();
     dialog.close();
+    dialog.setAttribute("hidden", "");
     if (!label) return;
     await shellActionCreateBookmarkFolder(label);
   });
@@ -127,25 +154,26 @@ function initTabGroupDialog() {
   const form = document.getElementById("tab-group-form");
   const input = document.getElementById("tab-group-input");
   if (!dialog || !form || !input) return;
+  bindChromeLiteDialog(dialog);
 
   window.__lertivaRegisterShellAction?.("tabGroupAdd", () => {
     input.value = t("tab-group-default");
-    if (typeof dialog.showModal === "function") {
-      dialog.showModal();
-      input.focus();
-      input.select();
-      return;
-    }
+    if (openChromeLiteDialog(dialog, input)) return;
     const label = window.prompt(t("tab-group-prompt"), t("tab-group-default"));
     if (label?.trim()) shellActionTabGroupCreate(label.trim());
   });
 
   form.addEventListener("submit", async (event) => {
     const value = event.submitter?.value ?? "";
-    if (value === "cancel") return;
+    if (value === "cancel") {
+      dialog.close();
+      dialog.setAttribute("hidden", "");
+      return;
+    }
     event.preventDefault();
     const label = input.value.trim();
     dialog.close();
+    dialog.setAttribute("hidden", "");
     if (!label) return;
     await shellActionTabGroupCreate(label);
   });

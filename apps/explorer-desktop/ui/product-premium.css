@@ -603,6 +603,10 @@ html[data-product-shell="premium-v2"] .integration-panel details {
   padding: 4px 8px;
 }
 
+html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #integrations-drawer {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] .integrations-drawer {
   margin-top: 4px;
 }
@@ -661,13 +665,18 @@ html[data-product-shell="premium-v2"] .engine-gate-banner-link {
 html[data-product-shell="premium-v2"] .viewport {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 0 10px 10px;
 }
 
 html[data-product-shell="premium-v2"] #content {
-  border-radius: 14px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
-  border: 1px solid rgb(148 163 184 / 0.15);
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);
   background: #f0f4f8;
 }
 

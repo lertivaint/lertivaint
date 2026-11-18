@@ -40,6 +40,8 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 namespace {
 
 constexpr int kRefCount = 1;
+constexpr int kOsrViewWidth = 1280;
+constexpr int kOsrViewHeight = 720;
 
 void CEF_CALLBACK dummy_add_ref(cef_base_ref_counted_t* self) {
     (void)self;
@@ -142,6 +144,44 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
     g_got_paint.store(true, std::memory_order_release);
 }
 
+int CEF_CALLBACK get_view_rect(struct _cef_render_handler_t* self,
+                               struct _cef_browser_t* browser,
+                               cef_rect_t* rect) {
+    (void)self;
+    (void)browser;
+    if (rect == nullptr) {
+        return 0;
+    }
+    rect->x = 0;
+    rect->y = 0;
+    rect->width = kOsrViewWidth;
+    rect->height = kOsrViewHeight;
+    return 1;
+}
+
+int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
+                                 struct _cef_browser_t* browser,
+                                 cef_screen_info_t* screen_info) {
+    (void)self;
+    (void)browser;
+    if (screen_info == nullptr) {
+        return 0;
+    }
+    if (screen_info->size == 0) {
+        screen_info->size = sizeof(cef_screen_info_t);
+    }
+    screen_info->device_scale_factor = 1.0f;
+    screen_info->depth = 24;
+    screen_info->depth_per_component = 8;
+    screen_info->is_monochrome = 0;
+    screen_info->rect.x = 0;
+    screen_info->rect.y = 0;
+    screen_info->rect.width = kOsrViewWidth;
+    screen_info->rect.height = kOsrViewHeight;
+    screen_info->available_rect = screen_info->rect;
+    return 1;
+}
+
 struct _cef_render_handler_t* CEF_CALLBACK get_render_handler(
     struct _cef_client_t* self) {
     (void)self;
@@ -152,6 +192,8 @@ struct _cef_render_handler_t* CEF_CALLBACK get_render_handler(
         handler.base.release = dummy_release;
         handler.base.has_one_ref = dummy_has_one_ref;
         handler.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        handler.get_view_rect = get_view_rect;
+        handler.get_screen_info = get_screen_info;
         handler.on_paint = on_paint;
     }
     return &handler;
@@ -171,9 +213,83 @@ void CEF_CALLBACK on_after_created(struct _cef_life_span_handler_t* self,
     g_browser = browser;
     g_browser_created.store(true, std::memory_order_release);
 #if defined(__APPLE__)
-    fprintf(stderr, "[lertiva_cef_osr] browser_created ok\n");
+    fprintf(stderr,
+            "[lertiva_cef_osr] browser_created ok view=%dx%d\n",
+            kOsrViewWidth,
+            kOsrViewHeight);
     fflush(stderr);
 #endif
+    if (browser != nullptr) {
+        cef_browser_host_t* host = browser->get_host(browser);
+        if (host != nullptr && host->was_resized != nullptr) {
+            host->was_resized(host);
+        }
+    }
+}
+
+void CEF_CALLBACK on_loading_state_change(struct _cef_load_handler_t* self,
+                                            struct _cef_browser_t* browser,
+                                            int is_loading,
+                                            int can_go_back,
+                                            int can_go_forward) {
+    (void)self;
+    (void)browser;
+    (void)can_go_back;
+    (void)can_go_forward;
+#if defined(__APPLE__)
+    fprintf(stderr,
+            "[lertiva_cef_osr] loading_state is_loading=%d\n",
+            is_loading);
+    fflush(stderr);
+#endif
+}
+
+void CEF_CALLBACK on_load_error(struct _cef_load_handler_t* self,
+                                struct _cef_browser_t* browser,
+                                struct _cef_frame_t* frame,
+                                cef_errorcode_t error_code,
+                                const cef_string_t* error_text,
+                                const cef_string_t* failed_url) {
+    (void)self;
+    (void)browser;
+    (void)frame;
+#if defined(__APPLE__)
+    cef_string_utf8_t url_utf8{};
+    cef_string_utf8_t err_utf8{};
+    const char* url = "?";
+    const char* err = "?";
+    if (failed_url != nullptr &&
+        cef_string_utf16_to_utf8(failed_url->str, failed_url->length, &url_utf8) == 1) {
+        url = url_utf8.str;
+    }
+    if (error_text != nullptr &&
+        cef_string_utf16_to_utf8(error_text->str, error_text->length, &err_utf8) == 1) {
+        err = err_utf8.str;
+    }
+    fprintf(stderr,
+            "[lertiva_cef_osr] load_error code=%d url=%s msg=%s\n",
+            static_cast<int>(error_code),
+            url,
+            err);
+    fflush(stderr);
+    cef_string_utf8_clear(&url_utf8);
+    cef_string_utf8_clear(&err_utf8);
+#endif
+}
+
+struct _cef_load_handler_t* CEF_CALLBACK get_load_handler(struct _cef_client_t* self) {
+    (void)self;
+    static cef_load_handler_t handler{};
+    if (handler.base.size == 0) {
+        handler.base.size = sizeof(cef_load_handler_t);
+        handler.base.add_ref = dummy_add_ref;
+        handler.base.release = dummy_release;
+        handler.base.has_one_ref = dummy_has_one_ref;
+        handler.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        handler.on_loading_state_change = on_loading_state_change;
+        handler.on_load_error = on_load_error;
+    }
+    return &handler;
 }
 
 struct _cef_life_span_handler_t* CEF_CALLBACK get_life_span_handler(
@@ -218,6 +334,7 @@ cef_client_t* client_instance() {
         g_client.get_render_handler = get_render_handler;
         g_client.get_display_handler = get_display_handler;
         g_client.get_life_span_handler = get_life_span_handler;
+        g_client.get_load_handler = get_load_handler;
     }
     return &g_client;
 }
@@ -658,10 +775,17 @@ static lertiva_cef_status_t navigate_impl(
         }
     } else {
         cef_window_info_t window_info{};
+        window_info.size = sizeof(cef_window_info_t);
+        window_info.bounds.x = 0;
+        window_info.bounds.y = 0;
+        window_info.bounds.width = kOsrViewWidth;
+        window_info.bounds.height = kOsrViewHeight;
         window_info.windowless_rendering_enabled = 1;
 
         cef_browser_settings_t browser_settings{};
         browser_settings.size = sizeof(browser_settings);
+        browser_settings.windowless_frame_rate = 30;
+        browser_settings.background_color = 0xFFFFFFFFu;
 
         cef_string_t cef_url{};
         if (!set_cef_string_utf8(url, &cef_url)) {

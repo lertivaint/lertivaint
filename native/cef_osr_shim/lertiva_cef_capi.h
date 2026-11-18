@@ -15,6 +15,7 @@
 #include "include/capi/cef_client_capi.h"
 #include "include/capi/cef_display_handler_capi.h"
 #include "include/capi/cef_frame_capi.h"
+#include "include/capi/cef_load_handler_capi.h"
 #include "include/capi/cef_render_handler_capi.h"
 #include "include/internal/cef_string.h"
 #include "include/internal/cef_types.h"

@@ -71,7 +71,7 @@ Kurulu yollar (`Resources/macos-beta-cef-resources/`):
 
 Child env: `LERTIVAINT_CEF_ROOT` → stage kökü, `LERTIVAINT_CEF_MAIN_BUNDLE_PATH` → Renderer `.app` (yalnızca browser süreci; helpers miras almamalı), `LERTIVAINT_RENDERER_BIN` → Renderer `.app` içindeki Mach-O (`cef_initialize` argv0). macOS’ta **DoMessageLoopWork** ile pump (`multi_threaded_message_loop` / `external_message_pump` kapalı; external pump `CefApp` ister). `framework_dir_path` → `Chromium Embedded Framework.framework` mutlak yolu; gömülü child’ta `DYLD_FRAMEWORK_PATH` kullanmayın. Shim değişince: `bash scripts/mac-vitrin-publish-cef-auto.sh`.
 
-Doğrulama: `bash scripts/mac-explorer-bundled-renderer-smoke.sh` → smoke **v22** + `OK: navigation_committed` (stderr: `on_paint deliver … on navigate thread`). OSR callback Rust’a yalnızca navigate thread’inden verilir (Big Sur render-thread crash önlemi). Ayrıntı: [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md).
+Doğrulama: `bash scripts/mac-explorer-bundled-renderer-smoke.sh` → smoke **v23** + `OK: navigation_committed` (stderr: `get_view_rect` 1280×720, `on_paint deliver … on navigate thread`). OSR için `CefRenderHandler::GetViewRect` zorunlu; yoksa Big Sur’da yükleme anında çökme. Rust paint callback’i yalnızca navigate thread’inden verilir. Ayrıntı: [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md).
 
 Kabukta `IPC codec error: Broken pipe` — renderer child CEF başlatmadan çıktı (GPU helper / ICU). Inspector: `await window.__TAURI__.core.invoke('shell_engine_status')` → `last_renderer_nav_error`. Geçici: `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`.
 

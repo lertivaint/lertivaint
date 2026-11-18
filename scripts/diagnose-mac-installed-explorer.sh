@@ -21,6 +21,9 @@ is_explorer_bundle() {
 }
 echo "=== diagnose-mac-installed-explorer ==="
 echo "kaynak Cargo: ${CARGO_VER}  wave: ${SRC_WAVE:-?}"
+echo "NOT: vitrin .app içinde ui/index.html yoksa normal — UI explorer-desktop ikilisine gömülü."
+echo "      Köprü: bash scripts/mac-explorer-quick-strings.sh"
+echo ""
 
 declare -a SEEN=()
 already_seen() {
@@ -41,13 +44,46 @@ remember_app() {
   SEEN+=("$1")
 }
 
+APPS_IN_APPLICATIONS=0
+VOLUME_SCAN_COUNT=0
+VOLUME_SCAN_MAX="${MAC_DIAGNOSE_VOLUME_MAX:-2}"
+
+probe_embedded_ui_markers() {
+  local bin="$1"
+  local s
+  s="$(strings "${bin}" 2>/dev/null || true)"
+  if [[ -n "${UI_QUERY}" ]] && grep -Fq "main.js?v=${UI_QUERY}" <<<"${s}"; then
+    echo "    gömülü UI: main.js?v=${UI_QUERY} (ok)"
+  elif grep -Fq "const i18nReady = initI18n()" <<<"${s}"; then
+    echo "    gömülü UI: i18nReady defer (0.0.26+ ok)"
+    if [[ -n "${UI_QUERY}" ]] && ! grep -Fq "main.js?v=${UI_QUERY}" <<<"${s}"; then
+      echo "    gömülü UI: main.js?v= yok — 0.0.27 publish / #828 gerekir (WebKit önbellek riski)"
+    fi
+  else
+    echo "    gömülü UI: eski kabuk (i18nReady yok) — yeniden publish"
+  fi
+  if [[ -n "${SRC_WAVE}" ]] && grep -Fq "${SRC_WAVE}" <<<"${s}"; then
+    echo "    wave strings: ${SRC_WAVE} (ok)"
+  elif grep -Fq "0.0.26-shell-boot-order" <<<"${s}"; then
+    echo "    wave strings: 0.0.26-shell-boot-order (ikili)"
+  fi
+}
+
 scan_app() {
+  local app="$1"
+  local from_volumes="${2:-0}"
   local app="$1"
   [[ -d "${app}" ]] || return 0
   if already_seen "${app}"; then
     return 0
   fi
   remember_app "${app}"
+  if [[ "${from_volumes}" == "1" ]]; then
+  VOLUME_SCAN_COUNT=$((VOLUME_SCAN_COUNT + 1))
+    if [[ "${VOLUME_SCAN_COUNT}" -gt "${VOLUME_SCAN_MAX}" ]]; then
+      return 0
+    fi
+  fi
   local plist="${app}/Contents/Info.plist"
   if [[ ! -f "${plist}" ]]; then
     echo "--- ${app} (Info.plist yok)"
@@ -66,15 +102,7 @@ scan_app() {
   fi
   local bin="${app}/Contents/MacOS/explorer-desktop"
   if [[ -x "${bin}" ]]; then
-    if strings "${bin}" 2>/dev/null | grep -q "main.js?v=${UI_QUERY:-MISSING}"; then
-      echo "    gömülü UI: main.js?v=${UI_QUERY:-?} (ok)"
-    else
-      echo "    gömülü UI: main.js cache işareti YOK — eski build veya 0.0.26 öncesi"
-      echo "      → bash scripts/mac-explorer-runtime-probe.sh"
-    fi
-    if strings "${bin}" 2>/dev/null | grep -q "${SRC_WAVE:-}"; then
-      echo "    wave strings: ${SRC_WAVE:-?} (ok)"
-    fi
+    probe_embedded_ui_markers "${bin}"
   fi
   if [[ -n "${ui_index}" && -f "${ui_index}" ]]; then
     local cache_buster
@@ -103,6 +131,7 @@ LERTIVAINT_APP_COUNT=0
 collect_apps_from_dir() {
   local dir="$1"
   local want_lertivaint_only="${2:-0}"
+  local from_volumes="${3:-0}"
   [[ -d "${dir}" ]] || return 0
   while IFS= read -r app; do
     [[ -n "${app}" ]] || continue
@@ -114,19 +143,28 @@ collect_apps_from_dir() {
       bid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Contents/Info.plist" 2>/dev/null || echo '?')"
     fi
     if is_explorer_bundle "${bid}" || [[ "${app}" == *Lertivaint* ]]; then
-      scan_app "${app}"
+      scan_app "${app}" "${from_volumes}"
       if is_explorer_bundle "${bid}"; then
         LERTIVAINT_APP_COUNT=$((LERTIVAINT_APP_COUNT + 1))
+        if [[ "${from_volumes}" != "1" ]] && [[ "${dir}" == "/Applications" || "${dir}" == "${HOME}/Applications" ]]; then
+          APPS_IN_APPLICATIONS=$((APPS_IN_APPLICATIONS + 1))
+        fi
       fi
     fi
   done < <(find "${dir}" -maxdepth 1 -type d -name '*.app' 2>/dev/null | sort)
 }
 
+echo "--- Applications (buradan çalıştırın)"
 # /Applications (isim wildcard yerine tüm .app — sonra bundle id ile süzülür)
 for dir in "/Applications" "${HOME}/Applications"; do
-  collect_apps_from_dir "${dir}" '*Lertivaint*.app'
-  collect_apps_from_dir "${dir}" 'Lertivaint Explorer.app'
+  collect_apps_from_dir "${dir}" '*Lertivaint*.app' 0
+  collect_apps_from_dir "${dir}" 'Lertivaint Explorer.app' 0
 done
+if [[ "${APPS_IN_APPLICATIONS}" -eq 0 ]]; then
+  echo "    (yok — DMG mount veya pack/ yanıltıcı; .app'i Applications'a kopyalayın)"
+fi
+echo ""
+echo "--- yerel pack/ veya target bundle"
 
 # Spotlight — bundle id (kurulum yolu farklı olsa da)
 if command -v mdfind >/dev/null 2>&1; then
@@ -147,14 +185,26 @@ LOCAL_SEARCH=(
   "${ROOT}/apps/explorer-desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos"
 )
 for dir in "${LOCAL_SEARCH[@]}"; do
-  collect_apps_from_dir "${dir}" '*'
+  collect_apps_from_dir "${dir}" '*' 0
 done
 
-# Açık DMG (/Volumes)
-for vol in /Volumes/*; do
-  [[ -d "${vol}" ]] || continue
-  collect_apps_from_dir "${vol}" '*Lertivaint*.app'
-done
+echo ""
+if [[ "${MAC_DIAGNOSE_SCAN_VOLUMES:-0}" == "1" ]]; then
+  echo "--- açık DMG (/Volumes) — MAC_DIAGNOSE_VOLUME_MAX=${VOLUME_SCAN_MAX}"
+  for vol in /Volumes/*; do
+    [[ -d "${vol}" ]] || continue
+    [[ "${vol}" == *Lertivaint* ]] || continue
+    collect_apps_from_dir "${vol}" '*Lertivaint*.app' 1
+  done
+else
+  VOL_N="$(find /Volumes -maxdepth 1 -type d -name 'Lertivaint Explorer*' 2>/dev/null | wc -l | tr -d ' ')"
+  if [[ "${VOL_N}" != "0" ]]; then
+    echo "UYARI: ${VOL_N} açık Lertivaint DMG — çoğu eski sürüm. Eşleşmek için:"
+    echo "  hdiutil detach '/Volumes/Lertivaint Explorer' ...  (hepsini kapatın)"
+    echo "  Son DMG → Applications → oradan açın"
+    echo "  Tüm mount'ları listelemek: MAC_DIAGNOSE_SCAN_VOLUMES=1 bash scripts/diagnose-mac-installed-explorer.sh"
+  fi
+fi
 
 if pgrep -fl -i 'lertivaint|explorer-desktop' 2>/dev/null | grep -v 'diagnose-mac' | head -3 | grep -q .; then
   echo ""
@@ -182,4 +232,9 @@ fi
 echo "Beklenen şerit (uygulama içi): Premium · v${CARGO_VER} · ${SRC_WAVE:-?}"
 echo "DMG: dist/Lertivaint_Explorer_${CARGO_VER}_unsigned_universal.dmg veya vitrin indirmesi"
 echo ""
-echo "Derin UI önbellek kontrolü: bash scripts/mac-explorer-runtime-probe.sh"
+echo "Hızlı gömülü UI: bash scripts/mac-explorer-quick-strings.sh"
+echo "Trace (v0.0.27+): bash scripts/mac-explorer-launch-trace.sh"
+echo "Web Inspector'da (terminalde DEĞİL): invoke('shell_build_identity') veya v0.0.27+ shell_runtime_diag"
+if [[ -x "${ROOT}/scripts/mac-explorer-runtime-probe.sh" ]]; then
+  echo "Derin probe: bash scripts/mac-explorer-runtime-probe.sh"
+fi

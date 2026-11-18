@@ -86,12 +86,14 @@ else
 fi
 
 echo ""
-echo "Canlı IPC (uygulama açıkken, Web Inspector konsolu):"
-echo "  await window.__TAURI__.core.invoke('shell_runtime_diag')"
+echo "── Web Inspector (Safari/Chrome Geliştirici Konsolu — zsh DEĞİL) ──"
+echo "  Sağ tık veya Geliştirici menüsü → Web Inspector → Konsol"
+echo "  v0.0.27+: await window.__TAURI__.core.invoke('shell_runtime_diag')"
+echo "  v0.0.26:  await window.__TAURI__.core.invoke('shell_build_identity')"
 echo ""
-echo "Terminal trace (Rust new_tab):"
-echo "  LERTIVAINT_EXPLORER_TRACE=1 open -a \"Lertivaint Explorer\""
-echo "  # veya ikiliyi doğrudan çalıştırıp + tıkla — stderr'de [explorer-trace] new_tab"
+echo "── Terminal trace (Rust new_tab, v0.0.27+ ikili) ──"
+echo "  bash scripts/mac-explorer-launch-trace.sh"
+echo "  (open -a ortam değişkenini iletmez; yorum satırlarını terminale yapıştırmayın)"
 
 rm -f "${STR_TMP}"
 

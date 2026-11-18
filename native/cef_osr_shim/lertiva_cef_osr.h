@@ -24,6 +24,9 @@ extern "C" {
 /// If this PID is a CEF subprocess, returns exit code >= 0; otherwise -1 (browser continues).
 int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv);
 
+/// macOS AppKit bootstrap before `cef_initialize` (custom NSApplication subclass).
+void lertiva_cef_osr_mac_bootstrap(void);
+
 /// Initialize CEF in this process (browser). Requires unpacked Standard distribution.
 lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root);
 

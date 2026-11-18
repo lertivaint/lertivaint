@@ -60,6 +60,15 @@ impl CefOsrLib {
         // SAFETY: loading developer-built shim next to libcef.
         let lib = unsafe { Library::new(path) }
             .map_err(|_| CefShimError::MissingShim(path_display.clone()))?;
+        #[cfg(target_os = "macos")]
+        {
+            // SAFETY: mac bootstrap before any CEF API in this process (idempotent).
+            if let Ok(bootstrap) = unsafe {
+                lib.get::<unsafe extern "C" fn()>(b"lertiva_cef_osr_mac_bootstrap")
+            } {
+                unsafe { bootstrap() };
+            }
+        }
         // SAFETY: symbols verified by native build.
         unsafe {
             Ok(Self {

@@ -84,6 +84,9 @@ classify() {
     echo "SONUÇ: navigation_committed OK"
     return 0
   fi
+  if grep -q 'OK: mock navigation_committed' "${log}"; then
+    : # mock başarısı CEF sonucu değil
+  fi
   if grep -q 'create_browser_sync failed\|create_browser failed\|create_browser queued=0' "${log}"; then
     echo "SONUÇ: browser oluşturulamadı (create_browser*)"
   elif grep -q 'browser_created timeout' "${log}"; then
@@ -92,8 +95,10 @@ classify() {
     echo "SONUÇ: OnPaint timeout (ağ/GPU veya mesaj döngüsü)"
   elif grep -q 'cef_initialize failed' "${log}"; then
     echo "SONUÇ: cef_initialize failed"
-  elif grep -q 'navigation_committed' "${log}"; then
+  elif grep -q 'navigation_committed' "${log}" && ! grep -q 'OK: mock navigation_committed' "${log}"; then
     echo "SONUÇ: navigation_committed var ama paint_backend hatalı"
+  elif grep -q 'on_paint deliver' "${log}" && ! grep -q 'OnPaint timeout' "${log}"; then
+    echo "SONUÇ: OSR frame alındı ama IPC navigation_committed yok (Rust/encode?)"
   elif grep -q 'explorer-renderer:' "${log}"; then
     echo "SONUÇ: Rust renderer hatası (IPC öncesi)"
   elif grep -q 'navigate url=' "${log}" && ! grep -q 'browser_created ok' "${log}"; then

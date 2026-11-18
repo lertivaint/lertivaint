@@ -58,6 +58,8 @@ void CEF_CALLBACK on_before_command_line_processing(
         append_asci_switch(command_line, "disable-gpu");
         append_asci_switch(command_line, "disable-gpu-compositing");
         append_asci_switch(command_line, "disable-gpu-sandbox");
+        append_asci_switch(command_line, "disable-gpu-process");
+        append_asci_switch(command_line, "enable-software-rasterizer");
     }
     append_asci_switch(command_line, "use-mock-keychain");
 }

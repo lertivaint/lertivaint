@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v21-cef-async-browser (main)"
+echo "smoke_contract: v22-cef-onpaint-main-thread (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -104,8 +104,8 @@ RENDERER_BIN="${REAL_BIN}"
 
 SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then
-  if ! strings "${SHIM}" 2>/dev/null | grep -q "create_browser async"; then
-    echo "HATA: stage shim eski (v21+ gerekli) — bash scripts/mac-vitrin-publish-cef-auto.sh"
+  if ! strings "${SHIM}" 2>/dev/null | grep -q "on_paint deliver"; then
+    echo "HATA: stage shim eski (v22+ gerekli) — bash scripts/mac-vitrin-publish-cef-auto.sh"
     echo "  (dal: cursor/mac-r3-cef-framework-dir-7ba5, checkout script)"
     exit 8
   fi

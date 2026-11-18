@@ -112,9 +112,8 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
         g_last_frame_w = width;
         g_last_frame_h = height;
     }
-    if (g_paint_cb) {
-        g_paint_cb(g_paint_user, static_cast<const uint8_t*>(buffer), width, height);
-    }
+    // Deliver g_paint_cb only on the navigate thread after the pump loop. Calling Rust
+    // from CEF's render IO thread crashed bundled Renderer on macOS Big Sur.
 #if defined(__linux__)
     if (g_accel_cb != nullptr) {
         const char* env = std::getenv("LERTIVAINT_CEF_ACCELERATED_SHIM");
@@ -719,6 +718,24 @@ static lertiva_cef_status_t navigate_impl(
         fflush(stderr);
 #endif
         return fail("OnPaint timeout");
+    }
+
+    if (g_paint_cb != nullptr && g_last_frame_w > 0 && g_last_frame_h > 0 &&
+        !g_last_bgra.empty()) {
+#if defined(__APPLE__)
+        fprintf(stderr,
+                "[lertiva_cef_osr] on_paint deliver %dx%d on navigate thread\n",
+                g_last_frame_w,
+                g_last_frame_h);
+        fflush(stderr);
+#endif
+        g_paint_cb(
+            g_paint_user,
+            g_last_bgra.data(),
+            g_last_frame_w,
+            g_last_frame_h);
+    } else if (g_paint_cb != nullptr) {
+        return fail("paint callback missing frame buffer");
     }
 
     return ok_status();

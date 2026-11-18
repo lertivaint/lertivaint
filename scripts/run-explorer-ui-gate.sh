@@ -7,8 +7,8 @@ cd "$ROOT"
 echo "[explorer-ui-gate] static contract"
 node scripts/verify-explorer-toolbar-contract.mjs
 
-if [[ "${SKIP_EXPLORER_PLAYWRIGHT:-}" == "1" ]]; then
-  echo "[explorer-ui-gate] SKIP_EXPLORER_PLAYWRIGHT=1 — Playwright atlandı"
+if ! bash "${ROOT}/scripts/playwright-smoke-available.sh"; then
+  echo "[explorer-ui-gate] Playwright atlandı"
   exit 0
 fi
 

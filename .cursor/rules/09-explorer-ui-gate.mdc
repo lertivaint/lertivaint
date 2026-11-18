@@ -23,6 +23,8 @@ Mac vitrin yayını öncesi:
 LERTIVAULT_SSH=... LERTIVAULT_PORT=... ./scripts/publish-vitrin-macos-unsigned.sh
 ```
 
+**macOS Big Sur (11) ve altı:** Playwright chromium desteklenmez — preflight yalnızca static contract çalıştırır; smoke Linux CI’da zorunlu.
+
 Yasak: overflow menüde gizli düğmeye `.click()`; `window.prompt` (yer imi klasörü / sekme grubu); `data-overflow-target` proxy.
 
 Zorunlu: `data-shell-action` + `shell-actions-registry.js` + erken `chrome-toolbar-boot.js`; kapalı `<dialog>` için CSS `.chrome-lite-dialog:not([open]) { display: none }`.

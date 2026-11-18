@@ -106,9 +106,13 @@ child.stdin.end();
 const timer = setTimeout(() => child.kill("SIGTERM"), secs * 1000);
 child.on("close", (code) => {
   clearTimeout(timer);
-  if (err.trim()) process.stderr.write(err);
   process.stdout.write(out);
   const ok = out.includes("navigation_committed");
+  if (!ok && err.trim()) {
+    process.stdout.write("--- renderer stderr ---\n");
+    process.stdout.write(err);
+    if (!err.endsWith("\n")) process.stdout.write("\n");
+  }
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });
 NODE

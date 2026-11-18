@@ -144,19 +144,18 @@ void CEF_CALLBACK on_paint(struct _cef_render_handler_t* self,
     g_got_paint.store(true, std::memory_order_release);
 }
 
-int CEF_CALLBACK get_view_rect(struct _cef_render_handler_t* self,
-                               struct _cef_browser_t* browser,
-                               cef_rect_t* rect) {
+void CEF_CALLBACK get_view_rect(struct _cef_render_handler_t* self,
+                                struct _cef_browser_t* browser,
+                                cef_rect_t* rect) {
     (void)self;
     (void)browser;
     if (rect == nullptr) {
-        return 0;
+        return;
     }
     rect->x = 0;
     rect->y = 0;
     rect->width = kOsrViewWidth;
     rect->height = kOsrViewHeight;
-    return 1;
 }
 
 int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
@@ -166,9 +165,6 @@ int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
     (void)browser;
     if (screen_info == nullptr) {
         return 0;
-    }
-    if (screen_info->size == 0) {
-        screen_info->size = sizeof(cef_screen_info_t);
     }
     screen_info->device_scale_factor = 1.0f;
     screen_info->depth = 24;
@@ -775,7 +771,6 @@ static lertiva_cef_status_t navigate_impl(
         }
     } else {
         cef_window_info_t window_info{};
-        window_info.size = sizeof(cef_window_info_t);
         window_info.bounds.x = 0;
         window_info.bounds.y = 0;
         window_info.bounds.width = kOsrViewWidth;

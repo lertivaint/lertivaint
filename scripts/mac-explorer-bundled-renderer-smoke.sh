@@ -249,6 +249,11 @@ if [[ "$RC" -eq 0 ]]; then
   exit 0
 fi
 
+if printf '%s' "${SMOKE_OUT:-}" | grep -q 'browser_created ok$'; then
+  echo "UYARI: eski liblertiva_cef_osr.dylib — shim build başarısız veya stage edilmedi"
+  echo "  Mac: node scripts/build-cef-osr-shim.mjs && bash scripts/mac-r3-cef-pipeline.sh"
+fi
+
 if printf '%s' "${SMOKE_OUT:-}" | grep -qE 'cef_initialize failed|cef-embed-error|bgra8_error'; then
   echo "HATA: CEF init/OSR başarısız (navigation_committed yanıltıcı olabilir)"
   echo "  cache: ${LERTIVAINT_CEF_USER_DATA:-~/Library/Application Support/lertivaint/cef}"

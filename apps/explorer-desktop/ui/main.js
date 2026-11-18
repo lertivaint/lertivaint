@@ -528,6 +528,20 @@ async function applyNavigateView(view) {
 
   integrationPanel.classList.add("hidden");
 
+  if (view.tab_kind === "web" && view.use_iframe) {
+    osrStage.classList.add("hidden");
+    osrCanvas.classList.add("hidden");
+    frame.classList.remove("hidden");
+    const src = resolveContentFrameSrc(view.location);
+    frame.onload = () => {
+      syncProductVersionLabels();
+    };
+    frame.src = src;
+    renderStatus.classList.add("hidden");
+    syncOsrLiveLoop(view);
+    return;
+  }
+
   const r = view.render;
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
     showNavError(t("nav-error-texture", { detail: r.paint_backend }));

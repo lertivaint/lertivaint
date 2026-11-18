@@ -20,6 +20,12 @@ pub struct RendererHostConfig {
 
 /// UD1.2 — bundle yanındaki `explorer-renderer`, sonra geliştirici `target/debug`.
 pub fn resolve_renderer_bin() -> PathBuf {
+    // Tauri must spawn the Renderer.app Mach-O (same as bundled-renderer-smoke CEF path).
+    // `LERTIVAINT_RENDERER_BIN` is often the bash launcher under `bin/explorer-renderer`.
+    #[cfg(target_os = "macos")]
+    if let Some(exec) = crate::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
+        return exec;
+    }
     if let Ok(p) = std::env::var("LERTIVAINT_RENDERER_BIN") {
         let path = PathBuf::from(&p);
         if path.is_file() {
@@ -27,10 +33,6 @@ pub fn resolve_renderer_bin() -> PathBuf {
         }
     }
     if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
-        #[cfg(target_os = "macos")]
-        if let Some(exec) = crate::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
-            return exec;
-        }
         if let Some(manifest) = crate::macos_cef_bundle::load_macos_cef_bundle_manifest() {
             if let Some(rel) = &manifest.explorer_renderer_relative {
                 let candidate = root.join(rel.trim_start_matches('/'));

@@ -73,7 +73,7 @@ Child env: `LERTIVAINT_CEF_ROOT` → stage kökü, `LERTIVAINT_CEF_MAIN_BUNDLE_P
 
 Doğrulama: `bash scripts/mac-explorer-bundled-renderer-smoke.sh` → smoke **v23** + `OK: navigation_committed` (stderr: `get_view_rect` 1280×720, `on_paint deliver … on navigate thread`). OSR için `CefRenderHandler::GetViewRect` zorunlu; yoksa Big Sur’da yükleme anında çökme. Rust paint callback’i yalnızca navigate thread’inden verilir. Ayrıntı: [MAC_R3_CEF_INTEL.md](MAC_R3_CEF_INTEL.md).
 
-Kabukta `IPC codec error: Broken pipe` — renderer child CEF başlatmadan çıktı (GPU helper / ICU). Inspector: `await window.__TAURI__.core.invoke('shell_engine_status')` → `last_renderer_nav_error`. Geçici: `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`.
+Kabukta `IPC codec error: Broken pipe` — genelde Tauri child, smoke’taki **Renderer.app Mach-O** yerine `bin/explorer-renderer` launcher ile spawn olduğunda veya üst süreçten `LERTIVAINT_OSR_GPU` / wgpu e2e bayrakları child’a sızdığında görülür. `shell_engine_status` → `renderer_bin` `.app/Contents/MacOS/Lertivaint Explorer Renderer` olmalı; smoke yeşilken kabuk kırmızıysa Explorer’ı tam kapatıp yeniden açın (R3 dmg kurulumu). Inspector: `last_renderer_nav_error`. Geçici: `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`.
 
 ## Texture zinciri (desktop)
 

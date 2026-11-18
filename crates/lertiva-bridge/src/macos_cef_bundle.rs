@@ -277,7 +277,9 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
             }
         }
         if std::env::var("LERTIVAINT_RENDERER_BIN").is_err() {
-            if let Some(rel) = &manifest.explorer_renderer_relative {
+            if let Some(exec) = resolve_macos_cef_renderer_executable() {
+                std::env::set_var("LERTIVAINT_RENDERER_BIN", exec.to_string_lossy().as_ref());
+            } else if let Some(rel) = &manifest.explorer_renderer_relative {
                 let renderer = abs_under(&root, rel);
                 if renderer.is_file() {
                     std::env::set_var(

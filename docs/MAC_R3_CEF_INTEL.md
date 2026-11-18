@@ -6,12 +6,13 @@
 
 ```bash
 cd ~/lertivaint
-./scripts/mac-sync-main-for-vitrin.sh
 export LERTIVAULT_SSH=root@37.230.105.99
 export LERTIVAULT_PORT=23422
 export LERTIVAULT_SSH_IDENTITY="$HOME/.ssh/id_ed25519"
-./scripts/mac-r3-cef-pipeline.sh
+./scripts/mac-vitrin-publish-cef-auto.sh
 ```
+
+(`main` sync + `verify-r3-cef-ready` + `mac-r3-cef-pipeline` — adım adım isterseniz yalnızca `./scripts/mac-r3-cef-pipeline.sh`.)
 
 İlk seferde CEF ~300–400 MB indirilir (`third_party/cef/`, git’e girmez).
 

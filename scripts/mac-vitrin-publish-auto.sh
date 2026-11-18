@@ -15,5 +15,5 @@ bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
 echo "[mac-vitrin-publish-auto] 2/3 preflight"
 bash "${ROOT}/scripts/explorer-publish-preflight.sh"
 
-echo "[mac-vitrin-publish-auto] 3/3 publish"
+echo "[mac-vitrin-publish-auto] 3/3 publish (kabuk + iframe NTP; gerçek web için CEF gerekir)"
 exec bash "${ROOT}/scripts/publish-vitrin-macos-unsigned.sh" "$@"

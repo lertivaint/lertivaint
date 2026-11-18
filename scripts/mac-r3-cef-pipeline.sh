@@ -4,6 +4,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+echo "[mac-r3] repo sözleşmesi"
+node scripts/verify-r3-cef-ready.mjs
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[mac-r3] macOS gerekli"
   exit 1

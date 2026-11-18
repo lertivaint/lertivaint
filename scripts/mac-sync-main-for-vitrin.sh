@@ -45,6 +45,7 @@ fi
 echo ""
 echo "Sonraki adım (tek komut, önerilen):"
 echo "  LERTIVAULT_SSH=... LERTIVAULT_PORT=... ./scripts/mac-vitrin-publish-auto.sh"
+echo "  Gerçek web (CEF R3): ./scripts/mac-vitrin-publish-cef-auto.sh"
 echo "veya adım adım:"
 echo "  ./scripts/explorer-publish-preflight.sh"
 echo "  ./scripts/publish-vitrin-macos-unsigned.sh"

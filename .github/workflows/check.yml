@@ -312,6 +312,18 @@ jobs:
           CI: "true"
         run: bash scripts/run-explorer-ui-gate.sh
 
+  explorer-r3-gate:
+    name: explorer r3 gate (cef pipeline contract)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: R3 static contract
+        run: bash scripts/run-explorer-r3-gate.sh
+
   renderer-profile-matrix:
     name: renderer-profile (${{ matrix.profile }})
     runs-on: ubuntu-latest

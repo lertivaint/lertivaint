@@ -8,6 +8,8 @@ const must = [
   "scripts/download-cef-macos.sh",
   "scripts/mac-r3-cef-pipeline.sh",
   "scripts/mac-r3-deps-check.sh",
+  "scripts/mac-vitrin-publish-cef-auto.sh",
+  "scripts/run-explorer-r3-gate.sh",
   "docs/MAC_R3_CEF_INTEL.md",
 ];
 const errors = [];
@@ -21,6 +23,18 @@ if (!dmg.includes("Contents/Resources/macos-beta-cef-resources")) {
 const boot = readFileSync("crates/lertiva-bridge/src/renderer_env.rs", "utf8");
 if (!boot.includes("LERTIVAINT_SHELL_IFRAME_FALLBACK") || !boot.includes('"0"')) {
   errors.push("bootstrap must disable iframe default when CEF staged");
+}
+const pipeline = readFileSync("scripts/mac-r3-cef-pipeline.sh", "utf8");
+if (!pipeline.includes("verify-r3-cef-ready.mjs")) {
+  errors.push("mac-r3-cef-pipeline must run verify-r3-cef-ready.mjs");
+}
+const tauri = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "utf8");
+if (!tauri.includes("macos-beta-cef-resources")) {
+  errors.push("tauri.conf.json must bundle macos-beta-cef-resources");
+}
+const cefAuto = readFileSync("scripts/mac-vitrin-publish-cef-auto.sh", "utf8");
+if (!cefAuto.includes("mac-r3-cef-pipeline.sh")) {
+  errors.push("mac-vitrin-publish-cef-auto must exec mac-r3-cef-pipeline.sh");
 }
 
 if (errors.length) {

@@ -10,7 +10,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
 fi
 
 BRANCH="${SHIP_BRANCH:-cursor/explorer-v027-cache-probe-7ba5}"
-EXPECTED_VER="0.0.27"
+EXPECTED_VER="0.0.28"
 
 echo "=== mac-vitrin-ship-027-now ==="
 
@@ -51,5 +51,5 @@ PLIST="/Applications/Lertivaint Explorer.app/Contents/Info.plist"
 FINAL="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${PLIST}" 2>/dev/null || echo '?')"
 echo ""
 echo "[ship-027] TAMAM — Applications v${FINAL}"
-echo "Şerit: Premium · v0.0.27 · 0.0.27-wk-cache-bust"
+echo "Şerit: Premium · v0.0.28 · 0.0.28-bigsur-no-tla"
 echo "+ ile 2. sekme; × görünmeli."

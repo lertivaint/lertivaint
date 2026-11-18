@@ -48,23 +48,23 @@
     );
   }
 
-  function scheduleFallback() {
+  function onReady() {
+    wireNewTab();
     window.setTimeout(() => {
       if (document.documentElement.dataset.shellBootComplete === "1") return;
       if (typeof window.__lertivaShellActions?.newTab === "function") return;
-      wireNewTab();
       const err = document.getElementById("nav-error");
       if (err && err.classList.contains("hidden")) {
         err.textContent =
-          "Kabuk JS geç yükleniyor — + ile acil sekme denenecek (6s). main.js?v= önbelleği temizleyin.";
+          "Kabuk JS yüklenmedi — + acil Rust new_tab + sayfa yenileme kullanır.";
         err.classList.remove("hidden");
       }
     }, WAIT_MS);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", scheduleFallback);
+    document.addEventListener("DOMContentLoaded", onReady);
   } else {
-    scheduleFallback();
+    onReady();
   }
 })();

@@ -63,9 +63,9 @@ impl CefOsrLib {
         #[cfg(target_os = "macos")]
         {
             // SAFETY: mac bootstrap before any CEF API in this process (idempotent).
-            if let Ok(bootstrap) = unsafe {
-                lib.get::<unsafe extern "C" fn()>(b"lertiva_cef_osr_mac_bootstrap")
-            } {
+            if let Ok(bootstrap) =
+                unsafe { lib.get::<unsafe extern "C" fn()>(b"lertiva_cef_osr_mac_bootstrap") }
+            {
                 unsafe { bootstrap() };
             }
         }

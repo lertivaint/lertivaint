@@ -450,6 +450,14 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
         return fail("cef_initialize failed");
     }
 
+#if defined(__APPLE__)
+    // external_message_pump: subprocess Mach rendezvous needs pump right after init.
+    for (int i = 0; i < 120; ++i) {
+        cef_do_message_loop_work();
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+    }
+#endif
+
     g_initialized.store(true);
     return ok_status();
 }

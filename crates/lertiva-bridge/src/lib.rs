@@ -608,7 +608,8 @@ pub use lertiva_integration_production::{
 };
 pub use macos_cef_bundle::{
     apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest,
-    macos_cef_bundle_runtime_ready, MacosCefBundleManifest,
+    macos_cef_bundle_runtime_ready, macos_cef_bundle_stage_diag, MacosCefBundleManifest,
+    MacosCefBundleStageDiag,
 };
 pub use object_store::{
     object_store_get, object_url, presign_enabled, resolve_object_get_url,

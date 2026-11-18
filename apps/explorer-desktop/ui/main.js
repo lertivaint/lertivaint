@@ -3005,12 +3005,18 @@ async function bootstrapShellSession() {
     omnibox.value = omniboxDisplayLocation(loc);
     updateOmniboxPageInfo(loc);
     syncShellNtpState(loc);
-    await applyNavigateView({
-      location: loc,
-      document_title: t("newtab-title"),
-      tab_kind: "web",
-      use_iframe: true,
-    });
+    let view;
+    try {
+      view = await invoke("shell_current_navigate_view");
+    } catch {
+      view = {
+        location: loc,
+        document_title: t("newtab-title"),
+        tab_kind: "web",
+        use_iframe: true,
+      };
+    }
+    await applyNavigateView(view);
     clearNavError();
   } catch (err) {
     console.warn("bootstrapShellSession", err);
@@ -3584,14 +3590,16 @@ async function initFeaturePanelsHub() {
   window.__lertivaRefreshFeaturePanelsHub = refresh;
 }
 
-async function initEngineGateBanner() {
+let engineGateCefPromoted = false;
+
+async function refreshEngineGateBanner() {
   const banner = document.getElementById("engine-gate-banner");
   const textEl = document.getElementById("engine-gate-banner-text");
   const frame = document.getElementById("content");
-  if (!banner || !textEl || !window.__TAURI__?.core) return;
+  if (!banner || !textEl || !window.__TAURI__?.core) return false;
   try {
     const eng = await invoke("shell_engine_status");
-    const cefReady = eng.cef_bundle_staged === true;
+    const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
     const vitrinIframe = eng.content_mode === "iframe_preview";
     const label = cefReady
       ? t("engine-gate-ready")
@@ -3601,6 +3609,15 @@ async function initEngineGateBanner() {
     frame?.contentWindow?.postMessage?.({ type: "lertivaint-engine", label }, "*");
     if (cefReady) {
       banner.classList.add("hidden");
+      if (!engineGateCefPromoted) {
+        engineGateCefPromoted = true;
+        try {
+          const view = await invoke("shell_promote_cef_osr");
+          await applyNavigateView(view);
+        } catch {
+          engineGateCefPromoted = false;
+        }
+      }
     } else if (vitrinIframe) {
       banner.classList.remove("hidden");
       textEl.textContent = t("engine-gate-vitrin-iframe");
@@ -3608,10 +3625,17 @@ async function initEngineGateBanner() {
       banner.classList.remove("hidden");
       textEl.textContent = t("engine-gate-banner-text");
     }
+    return cefReady;
   } catch {
     textEl.textContent = t("engine-gate-vitrin-iframe");
     banner.classList.remove("hidden");
+    return false;
   }
+}
+
+async function initEngineGateBanner() {
+  await refreshEngineGateBanner();
+  window.__lertivaRefreshEngineGate = refreshEngineGateBanner;
 }
 
 async function initMobileV2Panel() {

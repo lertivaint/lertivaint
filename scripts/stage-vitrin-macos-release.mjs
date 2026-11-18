@@ -18,11 +18,14 @@ import {
 
 function cefManifestStaged(filePath) {
   if (!existsSync(filePath)) return false;
+  const raw = readFileSync(filePath, "utf8");
   try {
-    const cef = JSON.parse(readFileSync(filePath, "utf8"));
+    const cef = JSON.parse(raw);
     return cef.staged === true || cef.cef_framework_embedded === true;
   } catch {
-    return false;
+    return (
+      /"staged"\s*:\s*true/.test(raw) || /"cef_framework_embedded"\s*:\s*true/.test(raw)
+    );
   }
 }
 

@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Kurulu .app içindeki explorer-renderer — tek satır Navigate IPC (OSR spawn ön kontrol).
 set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=scripts/lib/mac-run-with-timeout.sh
+. "${ROOT}/scripts/lib/mac-run-with-timeout.sh"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 RES="${APP}/Contents/Resources/macos-beta-cef-resources"
 MAN="${RES}/cef-bundle-manifest.json"
@@ -28,8 +31,7 @@ eval "$(
     const join = (rel) => res + '/' + String(rel || '').replace(/^\\//, '');
     const shim = m.shim_dylib_relative ? join(m.shim_dylib_relative) : '';
     const renderer = m.explorer_renderer_relative ? join(m.explorer_renderer_relative) : join('bin/explorer-renderer');
-    const fw = join(m.cef_framework_relative);
-    const cefRoot = require('path').dirname(fw);
+    const cefRoot = res;
     console.log('export LERTIVAINT_MACOS_CEF_STAGE_DIR=' + JSON.stringify(res));
     if (shim) console.log('export LERTIVAINT_CEF_SHIM_PATH=' + JSON.stringify(shim));
     console.log('export LERTIVAINT_CEF_ROOT=' + JSON.stringify(cefRoot));
@@ -75,7 +77,7 @@ echo "renderer: ${RENDERER_BIN}"
 echo "IPC navigate → (timeout 25s)"
 
 set +e
-OUT="$(printf '%s\n' "${NAV_LINE}" | timeout 25 "${RENDERER_BIN}" 2>&1)"
+OUT="$(printf '%s\n' "${NAV_LINE}" | mac_run_with_timeout 25 "${RENDERER_BIN}" 2>&1)"
 RC=$?
 set -e
 

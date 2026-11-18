@@ -87,7 +87,7 @@ struct NavigateView {
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
 pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-p3-tab-ipc";
-    /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
+/// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-p3-tab-ipc";
 
 fn explorer_trace(msg: &str) {

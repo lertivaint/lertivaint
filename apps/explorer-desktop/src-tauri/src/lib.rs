@@ -540,9 +540,17 @@ fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
             build_navigate_view(&shell)
         })();
         match outcome {
-            Ok(view) => {
-                let _ = app.emit("shell-navigate-rendered", view);
-            }
+            Ok(view) => match serde_json::to_value(&view) {
+                Ok(payload) => {
+                    let _ = app.emit("shell-navigate-rendered", payload);
+                }
+                Err(e) => {
+                    let _ = app.emit(
+                        "shell-navigate-render-error",
+                        format!("serialize navigate view: {e}"),
+                    );
+                }
+            },
             Err(err) => {
                 let _ = app.emit("shell-navigate-render-error", err);
             }

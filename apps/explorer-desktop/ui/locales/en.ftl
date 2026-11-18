@@ -137,6 +137,7 @@ nav-error-empty-url = Address is empty. Enter a URL or search in the omnibox.
 nav-error-tab-not-found = Tab not found.
 nav-error-last-tab = Cannot close the last tab.
 nav-error-timeout = Shell timed out ({ $detail }). Try again.
+nav-loading-pending = Loading CEF page…
 nav-error-renderer =
     Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
 nav-error-texture =

@@ -1805,16 +1805,25 @@ async function applyNavigateView(view) {
       frame.src = src;
     } else {
       frame.classList.add("hidden");
-      let navMsg = t("nav-error-renderer");
-      try {
-        const eng = await invoke("shell_engine_status");
-        if (eng.last_renderer_nav_error) {
-          navMsg = t("nav-error-texture", { detail: eng.last_renderer_nav_error });
+      const pending = document.documentElement.dataset.navPending === "1";
+      if (pending) {
+        clearNavError();
+        if (renderStatus) {
+          renderStatus.textContent = t("nav-loading-pending");
+          renderStatus.classList.remove("hidden");
         }
-      } catch {
-        /* shell_engine_status unavailable */
+      } else {
+        let navMsg = t("nav-error-renderer");
+        try {
+          const eng = await invoke("shell_engine_status");
+          if (eng.last_renderer_nav_error) {
+            navMsg = t("nav-error-texture", { detail: eng.last_renderer_nav_error });
+          }
+        } catch {
+          /* shell_engine_status unavailable */
+        }
+        showNavError(navMsg);
       }
-      showNavError(navMsg);
     }
   }
 
@@ -2819,21 +2828,56 @@ function withShellInvokeTimeout(promise, label) {
   ]);
 }
 
+function viewNeedsAsyncRenderer(view) {
+  return (
+    view?.tab_kind === "web" &&
+    !view.use_iframe &&
+    !view.render &&
+    !usesLocalStartPage(view.location)
+  );
+}
+
 function runNavigate(fn) {
   const task = navigateQueue.then(async () => {
     const root = document.documentElement;
     root.dataset.navPending = "1";
+    let holdPending = false;
     try {
       const view = await fn();
       await applyNavigateView(view);
+      holdPending = viewNeedsAsyncRenderer(view);
     } catch (err) {
       showNavError(String(err));
     } finally {
-      delete root.dataset.navPending;
+      if (!holdPending) {
+        delete root.dataset.navPending;
+      }
     }
   });
   navigateQueue = task.catch(() => {});
   return task;
+}
+
+function initShellRendererNavigateEvents() {
+  const listen = window.__TAURI__?.event?.listen;
+  if (!listen || initShellRendererNavigateEvents._done) return;
+  initShellRendererNavigateEvents._done = true;
+  void listen("shell-navigate-rendered", (ev) => {
+    void (async () => {
+      try {
+        await applyNavigateView(ev.payload);
+        clearNavError();
+      } catch (err) {
+        console.warn("shell-navigate-rendered", err);
+      } finally {
+        delete document.documentElement.dataset.navPending;
+      }
+    })();
+  });
+  void listen("shell-navigate-render-error", (ev) => {
+    delete document.documentElement.dataset.navPending;
+    showNavError(String(ev.payload ?? t("nav-error-renderer")));
+  });
 }
 
 async function navigate(raw) {
@@ -3077,6 +3121,7 @@ async function initLocaleDependentUi() {
 /** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
 void (async () => {
   try {
+    initShellRendererNavigateEvents();
     await i18nReady;
     await bootstrapShellSession();
     await initLocaleDependentUi();
@@ -3659,7 +3704,8 @@ async function refreshEngineGateBanner() {
     frame?.contentWindow?.postMessage?.({ type: "lertivaint-engine", label }, "*");
     if (cefReady) {
       banner.classList.add("hidden");
-      if (!engineGateCefPromoted) {
+      const loc = omnibox?.value || PRODUCT_NEWTAB_HOME;
+      if (!engineGateCefPromoted && !usesLocalStartPage(loc)) {
         engineGateCefPromoted = true;
         try {
           const view = await invoke("shell_promote_cef_osr");

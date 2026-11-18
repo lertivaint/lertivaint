@@ -2,7 +2,7 @@ use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::Serialize;
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 
@@ -98,9 +98,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-nav-osr-first";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-async-nav";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-nav-osr-first";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-async-nav";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -489,6 +489,67 @@ fn sync_renderer_after_shell_edit(
     Ok(())
 }
 
+/// CEF navigate IPC uzun sürebilir; kabuk önce URL’yi çizer, renderer arka planda biter.
+fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy) -> bool {
+    if !cef_bundle_staged() {
+        return false;
+    }
+    let Some(tab) = shell.active_tab() else {
+        return false;
+    };
+    let TabKind::Web(url) = &tab.kind else {
+        return false;
+    };
+    if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+        return false;
+    }
+    if policy == SyncRendererPolicy::PreferCachedRender && tab.render_meta.is_some() {
+        return false;
+    }
+    true
+}
+
+/// Kabuk durumu güncellendikten sonra görünüm + isteğe bağlı arka plan CEF navigate.
+fn build_shell_view_after_mutation(
+    state: &State<AppState>,
+    shell: &mut ShellState,
+    policy: SyncRendererPolicy,
+) -> Result<(NavigateView, bool), String> {
+    let defer = active_tab_wants_cef_navigate(shell, policy);
+    if defer {
+        let view = build_navigate_view(shell)?;
+        shell.persist_if_enabled();
+        return Ok((view, true));
+    }
+    sync_renderer_after_shell_edit(state, shell, policy)?;
+    shell.persist_if_enabled();
+    Ok((build_navigate_view(shell)?, false))
+}
+
+fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
+    std::thread::spawn(move || {
+        let state = app.state::<AppState>();
+        let outcome = (|| -> Result<NavigateView, String> {
+            let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+            if !active_tab_wants_cef_navigate(&shell, policy) {
+                return build_navigate_view(&shell);
+            }
+            let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+            sync_renderer(&mut shell, &mut host, policy);
+            shell.persist_if_enabled();
+            build_navigate_view(&shell)
+        })();
+        match outcome {
+            Ok(view) => {
+                let _ = app.emit("shell-navigate-rendered", view);
+            }
+            Err(err) => {
+                let _ = app.emit("shell-navigate-render-error", err);
+            }
+        }
+    });
+}
+
 fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
     if !cef_bundle_staged() {
         return;
@@ -552,28 +613,36 @@ fn shell_current_navigate_view(state: State<AppState>) -> Result<NavigateView, S
 
 /// P3 — CEF runtime hazır olunca aktif sekmeyi OSR renderer’a terfi ettir.
 #[tauri::command]
-fn shell_promote_cef_osr(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_promote_cef_osr(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     if !cef_bundle_staged() {
         return Err("cef runtime not ready".into());
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn new_tab(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
@@ -582,27 +651,47 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
         shell.tabs.len(),
         shell.active_tab_id
     ));
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+fn activate_tab(
+    app: AppHandle,
+    state: State<AppState>,
+    tab_id: u32,
+) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
-    build_navigate_view(&shell)
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::PreferCachedRender,
+    )?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::PreferCachedRender);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_reopen_closed_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.reopen_closed_tab().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
@@ -1397,12 +1486,16 @@ fn shell_omnibox_suggestions(
 }
 
 #[tauri::command]
-fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
+fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// UD1.4 — aktif web sekmesi için OSR paint tick.
@@ -1470,35 +1563,44 @@ fn osr_input(
 
 /// UD2.1 — geri (shell geçmişi).
 #[tauri::command]
-fn shell_go_back(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_go_back(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_back_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// UD2.1 — ileri (shell geçmişi).
 #[tauri::command]
-fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_go_forward(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_forward_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// S23 — ayarlı ana sayfaya git.
 #[tauri::command]
-fn shell_navigate_home(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_home_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
@@ -4852,10 +4954,7 @@ pub fn run() {
                 clear_ntp_osr_cache(&mut shell);
             }
             if cef_bundle_staged() {
-                if let (Ok(mut shell), Ok(mut host)) = (state.shell.lock(), state.renderer.lock()) {
-                    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-                    let _ = shell.persist_if_enabled();
-                }
+                explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
             }
             run_startup_tab_probe_if_traced(&*state);
             Ok(())
@@ -5112,6 +5211,15 @@ mod ui_locale_tests {
             return;
         }
         assert!(!super::shell_tab_probe_enabled());
+    }
+
+    #[test]
+    fn active_tab_wants_cef_navigate_skips_product_ntp() {
+        let shell = lertiva_shell::ShellState::new();
+        assert!(
+            !super::active_tab_wants_cef_navigate(&shell, super::SyncRendererPolicy::ForceNavigate),
+            "default tab is product NTP — must not block shell on CEF navigate"
+        );
     }
 
     #[test]

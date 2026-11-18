@@ -15,10 +15,11 @@ node scripts/verify-explorer-toolbar-contract.mjs
 
 if [[ "${SKIP_EXPLORER_PLAYWRIGHT:-}" != "1" ]] && command -v npx >/dev/null 2>&1; then
   echo "[explorer-preflight] Playwright smoke (SKIP_EXPLORER_PLAYWRIGHT=1 atla)"
-  if npx playwright --version >/dev/null 2>&1; then
+  if bash "${ROOT}/scripts/ensure-playwright-deps.sh"; then
+  npx playwright install chromium 2>/dev/null || true
   npx playwright test e2e/explorer-toolbar-smoke.spec.mjs --config playwright.config.mjs
   else
-    echo "[explorer-preflight] UYARI: playwright yok — yalnızca static contract"
+    echo "[explorer-preflight] UYARI: @playwright/test kurulamadı — yalnızca static contract"
   fi
 fi
 

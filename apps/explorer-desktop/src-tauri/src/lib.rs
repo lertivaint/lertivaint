@@ -101,8 +101,24 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
         .active_tab()
         .map(|t| t.display_location())
         .unwrap_or_default();
+    let mut tabs = shell.tab_summaries();
+    if tabs.is_empty() {
+        if let Some(tab) = shell.active_tab() {
+            tabs.push(TabSummary {
+                id: tab.id,
+                title: tab.title.clone(),
+                location: tab.display_location(),
+                is_active: true,
+                group_id: tab.group_id,
+                group_label: None,
+                group_color: None,
+                group_collapsed: None,
+                pinned: tab.pinned,
+            });
+        }
+    }
     ShellChromeView {
-        tabs: shell.tab_summaries(),
+        tabs,
         active_tab_id: shell.active_tab_id,
         can_go_back: shell.active_can_go_back(),
         can_go_forward: shell.active_can_go_forward(),

@@ -104,7 +104,7 @@ fi
 
 echo ""
 echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."
-echo "      Tab-limit / tek sekme hatası: ./scripts/mac-explorer-reset-shell-state.sh sonra yeniden publish."
+echo "      Tab-limit / tek sekme: ./scripts/mac-explorer-reset-shell-state.sh (persist: ~/Library/Application Support/lertivaint/profiles/default/shell-state.json)"
 echo "      Kurulumda şeritte: Premium · v${CARGO_VER} · ${SHELL_FIX_WAVE:-?} görünmeli."
 echo "UYARI: mac-vitrin-publish-auto her seferinde origin/main çeker — fix main'e merge olmadan publish işe yaramaz."
 if [[ "$(uname -s)" == "Darwin" ]] && ! bash "${ROOT}/scripts/playwright-smoke-available.sh" 2>/dev/null; then

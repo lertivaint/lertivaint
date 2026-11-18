@@ -2726,6 +2726,20 @@ async function applyNavigateView(view) {
 
 let navigateInFlight = null;
 
+const SHELL_INVOKE_TIMEOUT_MS = 12_000;
+
+function withShellInvokeTimeout(promise, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      window.setTimeout(
+        () => reject(new Error(`${label} zaman aşımı (${SHELL_INVOKE_TIMEOUT_MS}ms)`)),
+        SHELL_INVOKE_TIMEOUT_MS,
+      );
+    }),
+  ]);
+}
+
 async function runNavigate(fn) {
   if (navigateInFlight) {
     return navigateInFlight;
@@ -2777,7 +2791,12 @@ form.addEventListener("submit", (e) => {
 });
 
 async function shellActionNewTab() {
-  await runNavigate(() => invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }));
+  await runNavigate(() =>
+    withShellInvokeTimeout(
+      invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }),
+      "new_tab",
+    ),
+  );
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);

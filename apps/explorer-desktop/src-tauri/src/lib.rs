@@ -86,7 +86,7 @@ struct NavigateView {
 }
 
 fn cef_bundle_staged() -> bool {
-    lertiva_bridge::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged)
+    lertiva_bridge::macos_cef_bundle_runtime_ready()
 }
 
 /// İmzasız Mac vitrin: CEF yokken her zaman iframe (persist OSR meta renderer bekletmesin).
@@ -439,6 +439,9 @@ fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
 }
 
 fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
+    if !cef_bundle_staged() {
+        return;
+    }
     let Some(tab) = shell.active_tab() else {
         return;
     };

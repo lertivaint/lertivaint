@@ -7,25 +7,34 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
-FW_ID="@rpath/Chromium Embedded Framework.framework/Chromium Embedded Framework"
-RPATH="@loader_path/../Frameworks"
+DYLIB_FW="@loader_path/../Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework"
+BIN_FW="@executable_path/../Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework"
+DYLIB_RPATH="@loader_path/../Frameworks"
+BIN_RPATH="@executable_path/../Frameworks"
 
-fix_one() {
+fix_binary() {
   local f="$1"
+  local fw_id="$2"
+  local rpath="$3"
   if [[ ! -f "$f" ]]; then
     return 0
   fi
   if ! otool -L "$f" 2>/dev/null | grep -q "Chromium Embedded Framework"; then
     return 0
   fi
-  install_name_tool -add_rpath "$RPATH" "$f" 2>/dev/null || true
+  install_name_tool -add_rpath "$rpath" "$f" 2>/dev/null || true
   local old
   old="$(otool -L "$f" | awk '/Chromium Embedded Framework\.framework\/Chromium Embedded Framework/{print $1; exit}')"
-  if [[ -n "$old" && "$old" != "$FW_ID" ]]; then
-    install_name_tool -change "$old" "$FW_ID" "$f"
-    echo "[cef-rpath] $(basename "$f") → $FW_ID"
+  if [[ -n "$old" && "$old" != "$fw_id" ]]; then
+    install_name_tool -change "$old" "$fw_id" "$f"
+    echo "[cef-rpath] $(basename "$f") → $fw_id"
+  fi
+  local shim_id
+  shim_id="$(otool -D "$f" 2>/dev/null | tail -1 || true)"
+  if [[ "$(basename "$f")" == "liblertiva_cef_osr.dylib" && "$shim_id" != *"/liblertiva_cef_osr.dylib" ]]; then
+    install_name_tool -id "@rpath/liblertiva_cef_osr.dylib" "$f" 2>/dev/null || true
   fi
 }
 
-fix_one "${STAGE}/lib/liblertiva_cef_osr.dylib"
-fix_one "${STAGE}/bin/cef_subprocess_helper"
+fix_binary "${STAGE}/lib/liblertiva_cef_osr.dylib" "$DYLIB_FW" "$DYLIB_RPATH"
+fix_binary "${STAGE}/bin/cef_subprocess_helper" "$BIN_FW" "$BIN_RPATH"

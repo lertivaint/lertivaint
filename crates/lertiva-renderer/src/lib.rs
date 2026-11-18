@@ -311,16 +311,12 @@ where
 /// Entry used by the `explorer-renderer` binary.
 pub fn run_main() -> Result<(), BrowserError> {
     if let Err(e) = lertiva_core::macos_seatbelt::try_apply_macos_renderer_seatbelt() {
-        return Err(BrowserError::Codec {
-            message: format!("macos seatbelt: {e}"),
-        });
+        eprintln!("explorer-renderer: macos seatbelt skipped: {e}");
     }
     #[cfg(feature = "cef-embed")]
     {
         if let Err(e) = lertiva_cef_shim::cef_subprocess_early_exit_if_needed() {
-            return Err(BrowserError::Codec {
-                message: e.to_string(),
-            });
+            eprintln!("explorer-renderer: cef subprocess probe: {e}");
         }
     }
     let stdin = std::io::stdin();

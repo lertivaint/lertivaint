@@ -87,7 +87,13 @@ pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
     if !path.is_file() {
         return Ok(());
     }
-    let lib = ffi::CefOsrLib::load(&path)?;
+    let lib = match ffi::CefOsrLib::load(&path) {
+        Ok(lib) => lib,
+        Err(err) => {
+            eprintln!("explorer-renderer: cef shim load skipped: {err}");
+            return Ok(());
+        }
+    };
     let argv = process_argv();
     if let Some(code) = lib.try_execute_subprocess(&argv) {
         std::process::exit(code);

@@ -23,6 +23,11 @@ else
   pkill -x explorer-desktop 2>/dev/null || true
 fi
 
+CEF_RES="${PACK}/Contents/Resources/macos-beta-cef-resources"
+if [[ -d "${CEF_RES}" ]] && [[ -f "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" ]]; then
+  bash "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" "${CEF_RES}"
+fi
+
 TARGET="/Applications/Lertivaint Explorer.app"
 if [[ -x "${ROOT}/scripts/mac-explorer-install-to-applications.sh" ]]; then
   if ! bash "${ROOT}/scripts/mac-explorer-install-to-applications.sh"; then

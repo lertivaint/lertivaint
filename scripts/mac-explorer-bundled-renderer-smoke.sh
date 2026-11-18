@@ -58,10 +58,18 @@ if [[ -d "${FW_DIR}" ]]; then
   export DYLD_FRAMEWORK_PATH="${FW_DIR}${DYLD_FRAMEWORK_PATH:+:${DYLD_FRAMEWORK_PATH}}"
 fi
 
-if [[ ! -x "${RENDERER_BIN}" ]]; then
-  echo "HATA: explorer-renderer yok veya çalıştırılamıyor: ${RENDERER_BIN}"
+LAUNCHER_BIN="${RENDERER_BIN}"
+REAL_BIN="${RES}/bin/explorer-renderer-bin"
+if [[ ! -x "${LAUNCHER_BIN}" ]]; then
+  echo "HATA: explorer-renderer launcher yok: ${LAUNCHER_BIN}"
   exit 2
 fi
+if [[ ! -x "${REAL_BIN}" ]]; then
+  echo "HATA: explorer-renderer-bin yok — git pull + tam republish gerekli"
+  exit 2
+fi
+# IPC smoke: doğrudan Mach-O (CEF try_execute_subprocess bash argv karışmasın).
+RENDERER_BIN="${REAL_BIN}"
 
 SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then
@@ -80,7 +88,7 @@ NAV_LINE="$(
   " "${URL}"
 )"
 
-echo "renderer: ${RENDERER_BIN}"
+echo "renderer: ${RENDERER_BIN} (launcher: ${LAUNCHER_BIN})"
 echo "IPC navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
@@ -101,9 +109,13 @@ child.stdin.end();
 const timer = setTimeout(() => child.kill("SIGTERM"), secs * 1000);
 child.on("close", (code) => {
   clearTimeout(timer);
-  if (err.trim()) process.stderr.write(err);
   process.stdout.write(out);
   const ok = out.includes("navigation_committed");
+  if (!ok && err.trim()) {
+    process.stdout.write("--- renderer stderr ---\n");
+    process.stdout.write(err);
+    if (!err.endsWith("\n")) process.stdout.write("\n");
+  }
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });
 NODE

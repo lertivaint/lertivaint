@@ -35,11 +35,35 @@ test.beforeEach(async ({ page }) => {
             case "shell_create_bookmark_folder":
             case "shell_create_tab_group":
               return { ...shell, bookmark_bar: [{ kind: "url", title: "New Tab", url: shell.active_location }] };
-            case "new_tab":
-              return {
+            case "new_tab": {
+              const nextId = shell.tabs.length
+                ? Math.max(...shell.tabs.map((t) => t.id)) + 1
+                : 2;
+              const inactive = shell.tabs.map((t) => ({ ...t, is_active: false }));
+              const fresh = {
+                id: nextId,
+                title: "New Tab",
                 location: "https://newtab.lertivaint/",
-                shell,
+                is_active: true,
+                pinned: false,
+                group_id: null,
               };
+              const tabs = [...inactive, fresh];
+              const nextShell = {
+                ...shell,
+                tabs,
+                active_tab_id: nextId,
+                active_location: fresh.location,
+              };
+              window.__mockShell = nextShell;
+              return {
+                location: fresh.location,
+                document_title: "New Tab",
+                tab_kind: "web",
+                use_iframe: true,
+                shell: nextShell,
+              };
+            }
             default:
               if (cmd.startsWith("shell_") || cmd.startsWith("init_") || cmd.startsWith("sync_") || cmd.startsWith("publish_")) {
                 return shell;
@@ -85,6 +109,8 @@ test("star and new tab wire shell actions", async ({ page }) => {
   await expect
     .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
     .toContain("new_tab");
+  await expect(page.locator("#tabs .tab[data-tab-id]")).toHaveCount(2);
+  await expect(page.locator("#tabs .tab.active[data-tab-id]")).toHaveCount(1);
 });
 
 test("overflow new folder opens dialog only", async ({ page }) => {

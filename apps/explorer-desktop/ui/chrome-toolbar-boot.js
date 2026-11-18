@@ -15,6 +15,7 @@
     document.getElementById("new-tab")?.addEventListener(
       "click",
       (event) => {
+        event.preventDefault();
         event.stopPropagation();
         window.__lertivaRunShellAction?.("newTab");
       },

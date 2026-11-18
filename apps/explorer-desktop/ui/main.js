@@ -2714,13 +2714,23 @@ async function applyNavigateView(view) {
   }
 }
 
+let navigateInFlight = null;
+
 async function runNavigate(fn) {
-  try {
-    const view = await fn();
-    await applyNavigateView(view);
-  } catch (err) {
-    showNavError(String(err));
+  if (navigateInFlight) {
+    return navigateInFlight;
   }
+  navigateInFlight = (async () => {
+    try {
+      const view = await fn();
+      await applyNavigateView(view);
+    } catch (err) {
+      showNavError(String(err));
+    } finally {
+      navigateInFlight = null;
+    }
+  })();
+  return navigateInFlight;
 }
 
 async function navigate(raw) {
@@ -2761,7 +2771,6 @@ async function shellActionNewTab() {
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);
-newTab.addEventListener("click", () => shellActionNewTab());
 
 function semverTuple(v) {
   const clean = String(v ?? "")

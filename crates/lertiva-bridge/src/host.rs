@@ -6,7 +6,7 @@ use lertiva_core::ipc_codec::decode_json;
 use lertiva_core::process_model::{ProcessSupervisor, SiteKey};
 use lertiva_core::sandbox::{sandbox_enforcement_enabled, SitePerProcessStatus};
 use lertiva_core::{BrowserError, IpcEnvelope, IpcPayload, ProcessRole};
-use lertiva_net::parse_url;
+use lertiva_net::{parse_url, Url};
 use std::collections::HashMap;
 use std::io::BufReader;
 use std::path::PathBuf;
@@ -120,8 +120,23 @@ impl RendererHost {
     ) -> Result<NavigationResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        let _rid = self.supervisor.ensure_renderer_for_site(&site);
-        let child = self.ensure_child_for_site(&site)?;
+        match self.navigate_tab_once(tab_id, &url, &site) {
+            Err(e) if is_renderer_ipc_dead(&e) => {
+                self.evict_child_for_site(&site);
+                self.navigate_tab_once(tab_id, &url, &site)
+            }
+            other => other,
+        }
+    }
+
+    fn navigate_tab_once(
+        &mut self,
+        tab_id: u32,
+        url: &Url,
+        site: &SiteKey,
+    ) -> Result<NavigationResult, BridgeError> {
+        let _rid = self.supervisor.ensure_renderer_for_site(site);
+        let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -131,7 +146,7 @@ impl RendererHost {
             },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        let mut result = self.read_until_committed(&site, tab_id)?;
+        let mut result = self.read_until_committed(site, tab_id)?;
         if result.osr_full_fd_sent {
             if let Some(ref gw) = self.fd_gateway {
                 if let Some(path) = gw.take_path_for_tab(tab_id) {
@@ -227,15 +242,29 @@ impl RendererHost {
     ) -> Result<NavigationResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        let _rid = self.supervisor.ensure_renderer_for_site(&site);
-        let child = self.ensure_child_for_site(&site)?;
+        match self.paint_tick_tab_once(tab_id, &site) {
+            Err(e) if is_renderer_ipc_dead(&e) => {
+                self.evict_child_for_site(&site);
+                self.paint_tick_tab_once(tab_id, &site)
+            }
+            other => other,
+        }
+    }
+
+    fn paint_tick_tab_once(
+        &mut self,
+        tab_id: u32,
+        site: &SiteKey,
+    ) -> Result<NavigationResult, BridgeError> {
+        let _rid = self.supervisor.ensure_renderer_for_site(site);
+        let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
             payload: IpcPayload::PaintTick { tab_id },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        let mut result = self.read_until_committed(&site, tab_id)?;
+        let mut result = self.read_until_committed(site, tab_id)?;
         if result.osr_full_fd_sent {
             if let Some(ref gw) = self.fd_gateway {
                 if let Some(path) = gw.take_path_for_tab(tab_id) {
@@ -271,6 +300,19 @@ impl RendererHost {
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
+    }
+
+    fn evict_child_for_site(&mut self, site: &SiteKey) {
+        if let Some(mut child) = self.children.remove(site) {
+            let shutdown = IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Browser,
+                payload: IpcPayload::Shutdown,
+            };
+            let _ = write_frame(&mut child.stdin, &shutdown);
+            let _ = child.child.kill();
+            let _ = child.child.wait();
+        }
     }
 
     fn read_until_zoom_ack(
@@ -478,6 +520,18 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_accelerated_fd,
         zoom_factor,
     })
+}
+
+fn is_renderer_ipc_dead(err: &BridgeError) -> bool {
+    match err {
+        BridgeError::NoReply => true,
+        BridgeError::Core(BrowserError::Codec { message }) => {
+            message.contains("Broken pipe")
+                || message.contains("broken pipe")
+                || message.contains("Unexpected EOF")
+        }
+        _ => false,
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

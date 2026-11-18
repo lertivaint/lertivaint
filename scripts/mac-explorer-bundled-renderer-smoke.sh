@@ -246,7 +246,7 @@ fi
 
 if [[ "$RC" -eq 0 ]]; then
   if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
-    echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish (0.0.33-osr-fullres)"
+    echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish (0.0.33-osr-ipc-slim)"
   elif printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
     printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 || true
   fi

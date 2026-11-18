@@ -127,11 +127,26 @@ fn commit_tab_paint(
         if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
             None
         } else {
-            lertiva_core::osr_shm::write_bgra(tab_id, paint.frame_width, paint.frame_height, bgra)
-                .ok()
+            match lertiva_core::osr_shm::write_bgra(
+                tab_id,
+                paint.frame_width,
+                paint.frame_height,
+                bgra,
+            ) {
+                Ok(p) => Some(p),
+                Err(e) => {
+                    eprintln!("[explorer-renderer] osr shm write failed tab={tab_id}: {e}");
+                    None
+                }
+            }
         }
     } else {
         None
+    };
+    let osr_preview_bgra_base64 = if osr_full_shm_path.is_some() || osr_full_fd_sent {
+        String::new()
+    } else {
+        paint.osr.preview_bgra_base64.clone()
     };
     let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
         && (osr_full_fd_sent || osr_full_shm_path.is_some())
@@ -184,7 +199,7 @@ fn commit_tab_paint(
             osr_checksum_hex: paint.osr.checksum_hex.clone(),
             osr_preview_width: paint.osr.preview_width,
             osr_preview_height: paint.osr.preview_height,
-            osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
+            osr_preview_bgra_base64,
             osr_full_shm_path,
             osr_full_fd_sent,
             osr_dma_buf_hint,
@@ -446,6 +461,17 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert!(osr_full_shm_path.is_some());
+        let IpcPayload::NavigationCommitted {
+            osr_preview_bgra_base64,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(
+            osr_preview_bgra_base64.is_empty(),
+            "preview base64 must be omitted when shm carries full frame"
+        );
         assert!(osr_dma_buf_hint
             .as_deref()
             .is_some_and(|h| h.contains("dmabuf:abgr8888")));

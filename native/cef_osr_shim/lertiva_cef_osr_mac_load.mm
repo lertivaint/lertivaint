@@ -1,17 +1,16 @@
-// macOS: load Chromium Embedded Framework at runtime (required; do not link libcef).
+// macOS: load Chromium Embedded Framework at runtime (do not link libcef at build time).
 #import <Foundation/Foundation.h>
 
 #include <dlfcn.h>
 #include <string>
 #include <sys/stat.h>
 
-#include "include/wrapper/cef_library_loader.h"
-
 #ifndef LERTIVA_CEF_API_VERSION
 #define LERTIVA_CEF_API_VERSION 999999
 #endif
 
 static bool g_cef_library_loaded = false;
+static void* g_cef_framework_handle = nullptr;
 
 static bool path_is_reg_file(const std::string& path) {
     struct stat st {};
@@ -58,7 +57,9 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root) {
     if (fw_binary.empty()) {
         return 0;
     }
-    if (cef_load_library(fw_binary.c_str()) != 1) {
+    // Load via dlopen — wrapper loader is not linked into this dylib.
+    g_cef_framework_handle = dlopen(fw_binary.c_str(), RTLD_LAZY | RTLD_GLOBAL);
+    if (g_cef_framework_handle == nullptr) {
         return 0;
     }
     mac_report_api_hash_after_load();

@@ -9,8 +9,12 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-echo "[mac-vitrin-publish-auto] 1/3 main sync"
-bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+if [[ "${MAC_VITRIN_SKIP_MAIN_SYNC:-}" == "1" ]]; then
+  echo "[mac-vitrin-publish-auto] 1/3 main sync atlandı (MAC_VITRIN_SKIP_MAIN_SYNC=1, dal: $(git branch --show-current))"
+else
+  echo "[mac-vitrin-publish-auto] 1/3 main sync"
+  bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+fi
 
 echo "[mac-vitrin-publish-auto] 2/3 preflight"
 bash "${ROOT}/scripts/explorer-publish-preflight.sh"

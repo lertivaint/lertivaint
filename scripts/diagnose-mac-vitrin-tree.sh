@@ -45,6 +45,15 @@ if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; 
   exit 1
 fi
 
+TAB_CHROME="apps/explorer-desktop/ui/shell-chrome.js"
+if [[ -f "${TAB_CHROME}" ]] && ! grep -q 'tab-favicon' "${TAB_CHROME}" 2>/dev/null; then
+  echo ""
+  echo "UYARI: çoklu sekme / + düzeltmesi bu HEAD'de yok (shell-chrome.js tab-favicon yok)."
+  echo "       mac-vitrin-publish-auto önce main'e çeker — önce: git pull origin main"
+  echo "       beklenen: fix(explorer): Chrome-style tab strip (PR #811)"
+  exit 2
+fi
+
 SHELL_ACTIONS="apps/explorer-desktop/ui/shell-actions-registry.js"
 if [[ ! -f "${SHELL_ACTIONS}" ]]; then
   echo ""

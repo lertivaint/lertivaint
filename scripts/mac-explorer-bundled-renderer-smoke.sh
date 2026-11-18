@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v20-cef-subprocess-navigate (main)"
+echo "smoke_contract: v21-cef-async-browser (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -104,8 +104,8 @@ RENDERER_BIN="${REAL_BIN}"
 
 SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then
-  if ! strings "${SHIM}" 2>/dev/null | grep -q "navigate url="; then
-    echo "HATA: stage shim eski (v20+ gerekli) — bash scripts/mac-vitrin-publish-cef-auto.sh"
+  if ! strings "${SHIM}" 2>/dev/null | grep -q "create_browser async"; then
+    echo "HATA: stage shim eski (v21+ gerekli) — bash scripts/mac-vitrin-publish-cef-auto.sh"
     echo "  (dal: cursor/mac-r3-cef-framework-dir-7ba5, checkout script)"
     exit 8
   fi
@@ -235,7 +235,13 @@ NODE
 RC=$?
 set -e
 if [[ -n "${SMOKE_OUT}" ]]; then
-  echo "${SMOKE_OUT}" | tail -n 8
+  if [[ "${RC}" -eq 0 ]]; then
+    echo "${SMOKE_OUT}" | tail -n 8
+  else
+    echo "--- smoke tam çıktı (hata) ---"
+    echo "${SMOKE_OUT}"
+    echo "--- smoke sonu ---"
+  fi
 fi
 
 if [[ "$RC" -eq 0 ]]; then
@@ -263,6 +269,7 @@ if ! printf '%s' "${SMOKE_OUT:-}" | grep -q 'renderer stderr'; then
 fi
 echo "HATA: navigation_committed yok (rc=${RC})"
 echo "  LERTIVAINT_CEF_ROOT=${LERTIVAINT_CEF_ROOT}"
+echo "  teşhis: bash scripts/mac-explorer-cef-navigate-diagnose.sh \"${APP}\""
 echo "  yeniden stage: bash scripts/mac-r3-cef-pipeline.sh (fix-macos-bundled-cef-rpath)"
 echo "  Explorer Inspector: await window.__TAURI__.core.invoke('shell_engine_status')"
 exit 3

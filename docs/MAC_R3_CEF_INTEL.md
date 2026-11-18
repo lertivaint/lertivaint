@@ -95,7 +95,7 @@ Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'
 | `framework not found` | `ls third_party/cef/Release/` — Framework var mı? `download-cef-macos.sh` tekrar |
 | Shim build fail | `xcode-select --install`, CMake |
 | Hâlâ beyaz kutu | Eski dmg; `mac-r3-cef-pipeline` ile yeni dmg kur |
-| `Broken pipe` / `nav-error-renderer` | `mac-explorer-bundled-renderer-smoke.sh` kırmızı — tam `mac-vitrin-publish-cef-auto.sh`; `Helper (GPU).app` stage var mı? |
+| `Broken pipe` / `nav-error-renderer` | `bash scripts/mac-explorer-cef-navigate-diagnose.sh` → `summary.txt` (crash / `browser_created timeout` / CEF `debug.log`); sonra `mac-vitrin-publish-cef-auto.sh` |
 | `cef_initialize failed` / smoke `v14` | Fix dalı: `bash scripts/mac-checkout-cef-init-fix.sh` (yorumlu `git checkout … #` satırını yapıştırmayın); smoke `v16` beklenir. `mac-vitrin-publish-cef-auto` artık `main` dışında main sync yapmaz. |
 | `mach_port_rendezvous` / Helper CFBundle | Eski `Lertivaint Explorer Helper.app` — yeni isim: `Lertivaint Explorer Renderer Helper (GPU).app` |
 | Gatekeeper | İmzasız: Sağ tık → Aç |

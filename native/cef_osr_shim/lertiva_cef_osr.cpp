@@ -35,6 +35,7 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 #endif
 
 #include "lertiva_cef_capi.h"
+#include "include/capi/cef_life_span_handler_capi.h"
 
 namespace {
 
@@ -64,6 +65,7 @@ lertiva_on_paint_t g_paint_cb = nullptr;
 lertiva_on_accelerated_paint_t g_accel_cb = nullptr;
 void* g_paint_user = nullptr;
 std::atomic<bool> g_got_paint{false};
+std::atomic<bool> g_browser_created{false};
 cef_browser_t* g_browser = nullptr;
 char g_last_document_title[512]{};
 std::vector<uint8_t> g_last_bgra;
@@ -164,6 +166,32 @@ void CEF_CALLBACK on_title_change(struct _cef_display_handler_t* self,
     set_last_document_title(title);
 }
 
+void CEF_CALLBACK on_after_created(struct _cef_life_span_handler_t* self,
+                                   struct _cef_browser_t* browser) {
+    (void)self;
+    g_browser = browser;
+    g_browser_created.store(true, std::memory_order_release);
+#if defined(__APPLE__)
+    fprintf(stderr, "[lertiva_cef_osr] browser_created ok\n");
+    fflush(stderr);
+#endif
+}
+
+struct _cef_life_span_handler_t* CEF_CALLBACK get_life_span_handler(
+    struct _cef_client_t* self) {
+    (void)self;
+    static cef_life_span_handler_t handler{};
+    if (handler.base.size == 0) {
+        handler.base.size = sizeof(cef_life_span_handler_t);
+        handler.base.add_ref = dummy_add_ref;
+        handler.base.release = dummy_release;
+        handler.base.has_one_ref = dummy_has_one_ref;
+        handler.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
+        handler.on_after_created = on_after_created;
+    }
+    return &handler;
+}
+
 struct _cef_display_handler_t* CEF_CALLBACK get_display_handler(
     struct _cef_client_t* self) {
     (void)self;
@@ -190,6 +218,7 @@ cef_client_t* client_instance() {
         g_client.base.has_at_least_one_ref = dummy_has_at_least_one_ref;
         g_client.get_render_handler = get_render_handler;
         g_client.get_display_handler = get_display_handler;
+        g_client.get_life_span_handler = get_life_span_handler;
     }
     return &g_client;
 }
@@ -272,6 +301,39 @@ void mac_apply_main_bundle_from_argv(int argc, char** argv, cef_settings_t* sett
     }
 }
 #endif
+
+bool diagnose_mode_enabled() {
+    const char* e = std::getenv("LERTIVAINT_CEF_DIAGNOSE");
+    if (e == nullptr || e[0] == '\0') {
+        return false;
+    }
+    return e[0] == '1' || e[0] == 'y' || e[0] == 'Y' || e[0] == 't' || e[0] == 'T';
+}
+
+void apply_diagnose_log_settings(cef_settings_t* settings) {
+    if (settings == nullptr || !diagnose_mode_enabled()) {
+        return;
+    }
+    settings->log_severity = LOGSEVERITY_INFO;
+    std::string log_path;
+    if (const char* env_log = std::getenv("LERTIVAINT_CEF_LOG")) {
+        if (env_log[0] != '\0') {
+            log_path = env_log;
+        }
+    }
+    if (log_path.empty()) {
+        if (const char* tmp = std::getenv("TMPDIR")) {
+            log_path = std::string(tmp) + "/lertivaint-cef-chromium.log";
+        } else {
+            log_path = "/tmp/lertivaint-cef-chromium.log";
+        }
+    }
+    set_cef_string_utf8(log_path.c_str(), &settings->log_file);
+#if defined(__APPLE__)
+    fprintf(stderr, "[lertiva_cef_osr] diagnose log_file=%s\n", log_path.c_str());
+    fflush(stderr);
+#endif
+}
 
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string root(cef_root);
@@ -493,6 +555,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     settings.multi_threaded_message_loop = 0;
 #endif
     configure_settings_paths(&settings, cef_root);
+    apply_diagnose_log_settings(&settings);
 #if defined(__APPLE__)
     mac_apply_main_bundle_from_argv(argc, argv, &settings);
 #endif
@@ -544,33 +607,19 @@ extern "C" void lertiva_cef_osr_do_message_loop_work(void) {
     }
 }
 
-#if defined(__APPLE__)
-static cef_browser_t* create_browser_sync_with_pump(
-    cef_window_info_t* window_info,
-    cef_client_t* client,
-    cef_string_t* url,
-    const cef_browser_settings_t* browser_settings) {
-    std::atomic<bool> pumping{true};
-    std::thread pump_thread([&]() {
-        while (pumping.load(std::memory_order_acquire)) {
-            cef_do_message_loop_work();
-            std::this_thread::sleep_for(std::chrono::milliseconds(5));
-        }
-    });
-    cef_browser_t* browser = cef_browser_host_create_browser_sync(
-        window_info,
-        client,
-        url,
-        browser_settings,
-        nullptr,
-        nullptr);
-    pumping.store(false, std::memory_order_release);
-    if (pump_thread.joinable()) {
-        pump_thread.join();
+static bool wait_for_browser_created(int timeout_ms) {
+    if (timeout_ms <= 0) {
+        timeout_ms = 30000;
     }
-    return browser;
+    const auto deadline = std::chrono::steady_clock::now() +
+                          std::chrono::milliseconds(timeout_ms);
+    while (!g_browser_created.load(std::memory_order_acquire) &&
+           std::chrono::steady_clock::now() < deadline) {
+        cef_do_message_loop_work();
+        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+    }
+    return g_browser_created.load(std::memory_order_acquire);
 }
-#endif
 
 static lertiva_cef_status_t navigate_impl(
     const char* url,
@@ -620,29 +669,39 @@ static lertiva_cef_status_t navigate_impl(
             return fail("url encode failed");
         }
 
+        g_browser_created.store(false, std::memory_order_release);
 #if defined(__APPLE__)
-        g_browser = create_browser_sync_with_pump(
-            &window_info,
-            client_instance(),
-            &cef_url,
-            &browser_settings);
-#else
-        g_browser = cef_browser_host_create_browser_sync(
+        fprintf(stderr, "[lertiva_cef_osr] create_browser async…\n");
+        fflush(stderr);
+#endif
+        const int queued = cef_browser_host_create_browser(
             &window_info,
             client_instance(),
             &cef_url,
             &browser_settings,
             nullptr,
             nullptr);
-#endif
         cef_string_clear(&cef_url);
-
-        if (g_browser == nullptr) {
 #if defined(__APPLE__)
-            fprintf(stderr, "[lertiva_cef_osr] create_browser_sync failed\n");
+        fprintf(stderr, "[lertiva_cef_osr] create_browser queued=%d\n", queued);
+        fflush(stderr);
+#endif
+        if (queued != 1) {
+            return fail("create_browser failed");
+        }
+        const int browser_wait_ms =
+            timeout_ms > 45000 ? 45000 : timeout_ms;
+        if (!wait_for_browser_created(browser_wait_ms)) {
+#if defined(__APPLE__)
+            fprintf(stderr,
+                    "[lertiva_cef_osr] browser_created timeout (%d ms)\n",
+                    browser_wait_ms);
             fflush(stderr);
 #endif
-            return fail("create_browser_sync failed");
+            return fail("browser_created timeout");
+        }
+        if (g_browser == nullptr) {
+            return fail("create_browser failed");
         }
     }
 

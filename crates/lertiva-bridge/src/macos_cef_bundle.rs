@@ -1,6 +1,6 @@
 //! UD3.2 — staged CEF Framework + arm64 subprocess helper (Tauri Resources).
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 #[cfg(target_os = "macos")]
 use std::path::Path;
 use std::path::PathBuf;
@@ -57,6 +57,30 @@ pub fn load_macos_cef_bundle_manifest() -> Option<MacosCefBundleManifest> {
     let root = resolve_macos_cef_bundle_root()?;
     let raw = std::fs::read_to_string(root.join(manifest_file_name())).ok()?;
     serde_json::from_str(&raw).ok()
+}
+
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub struct MacosCefBundleStageDiag {
+    pub manifest_present: bool,
+    pub manifest_staged: bool,
+    pub framework_embedded: bool,
+    pub runtime_ready: bool,
+}
+
+/// Manifest + Framework varlığı — vitrin banner ve ayarlar paneli.
+pub fn macos_cef_bundle_stage_diag() -> MacosCefBundleStageDiag {
+    let manifest = load_macos_cef_bundle_manifest();
+    let (manifest_present, manifest_staged, framework_embedded) = match manifest {
+        Some(m) => (true, m.staged, m.cef_framework_embedded),
+        None => (false, false, false),
+    };
+    MacosCefBundleStageDiag {
+        manifest_present,
+        manifest_staged,
+        framework_embedded,
+        runtime_ready: macos_cef_bundle_runtime_ready(),
+    }
 }
 
 /// Kabuk iframe modu: `staged` ve bundle içinde gerçekten Framework var mı.
@@ -151,6 +175,15 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn stage_diag_without_manifest_is_not_ready() {
+        let d = macos_cef_bundle_stage_diag();
+        if load_macos_cef_bundle_manifest().is_none() {
+            assert!(!d.manifest_present);
+            assert!(!d.runtime_ready);
+        }
+    }
 
     #[test]
     fn ud32_manifest_contract_fields() {

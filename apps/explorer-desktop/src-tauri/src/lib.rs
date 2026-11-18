@@ -86,9 +86,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.31-p2-vitrin-https";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.32-p3-cef-stage";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.31-p2-vitrin-https";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.32-p3-cef-stage";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -487,6 +487,24 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
 }
 
 #[tauri::command]
+fn shell_current_navigate_view(state: State<AppState>) -> Result<NavigateView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    build_navigate_view(&shell)
+}
+
+/// P3 — CEF runtime hazır olunca aktif sekmeyi OSR renderer’a terfi ettir.
+#[tauri::command]
+fn shell_promote_cef_osr(state: State<AppState>) -> Result<NavigateView, String> {
+    if !cef_bundle_staged() {
+        return Err("cef runtime not ready".into());
+    }
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    shell.persist_if_enabled();
+    build_navigate_view(&shell)
+}
+
+#[tauri::command]
 fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
@@ -629,7 +647,12 @@ struct ShellEngineStatusView {
     iframe_fallback_active: bool,
     iframe_fallback_env_raw: Option<String>,
     content_mode: String,
+    /// Geriye uyumluluk — `cef_runtime_ready` ile aynı.
     cef_bundle_staged: Option<bool>,
+    cef_runtime_ready: bool,
+    cef_manifest_present: bool,
+    cef_manifest_staged: bool,
+    cef_framework_embedded: bool,
     sandbox_roadmap_phase: String,
     smoke_urls: Vec<String>,
 }
@@ -654,14 +677,19 @@ fn shell_engine_status() -> ShellEngineStatusView {
     } else {
         "osr_renderer".into()
     };
-    let cef_bundle_staged = Some(cef_bundle_staged());
+    let cef_runtime_ready = cef_bundle_staged();
+    let stage = lertiva_bridge::macos_cef_bundle_stage_diag();
     let smoke = macos_beta_sites();
     ShellEngineStatusView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         iframe_fallback_active,
         iframe_fallback_env_raw,
         content_mode,
-        cef_bundle_staged,
+        cef_bundle_staged: Some(cef_runtime_ready),
+        cef_runtime_ready,
+        cef_manifest_present: stage.manifest_present,
+        cef_manifest_staged: stage.manifest_staged,
+        cef_framework_embedded: stage.framework_embedded,
         sandbox_roadmap_phase: "C4 — process sandbox and site isolation on the roadmap; macOS CEF bundle stages via stage-macos-cef-for-bundle.sh (Faz 3.1).".into(),
         smoke_urls: smoke.urls,
     }
@@ -4686,8 +4714,15 @@ pub fn run() {
             }
         })
         .setup(|app| {
-            if let Ok(mut shell) = app.state::<AppState>().shell.lock() {
+            let state = app.state::<AppState>();
+            if let Ok(mut shell) = state.shell.lock() {
                 clear_osr_cache_if_iframe_only(&mut shell);
+            }
+            if cef_bundle_staged() {
+                if let (Ok(mut shell), Ok(mut host)) = (state.shell.lock(), state.renderer.lock()) {
+                    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+                    let _ = shell.persist_if_enabled();
+                }
             }
             Ok(())
         })
@@ -4703,6 +4738,8 @@ pub fn run() {
             shell_build_identity,
             shell_runtime_diag,
             shell_engine_status,
+            shell_current_navigate_view,
+            shell_promote_cef_osr,
             feature_panels_status,
             vitrin_origin,
             macos_osr_r3_status,

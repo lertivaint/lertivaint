@@ -18,6 +18,9 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-explorer-p2-vitrin-nav.mjs")) {
     execSync("node scripts/verify-explorer-p2-vitrin-nav.mjs", { stdio: "inherit" });
   }
+  if (existsSync("scripts/verify-explorer-p3-cef-stage.mjs")) {
+    execSync("node scripts/verify-explorer-p3-cef-stage.mjs", { stdio: "inherit" });
+  }
   execSync("node scripts/verify-split-manifest.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-filter-repo-plan.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-split-push-remote-plan.mjs", { stdio: "inherit" });

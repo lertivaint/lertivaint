@@ -1509,9 +1509,10 @@ export async function refreshSettingsPanel() {
           ? t("shell-settings-engine-status-osr", { version: eng.app_version })
           : t("shell-settings-engine-status-iframe", { version: eng.app_version }),
       );
-      if (eng.cef_bundle_staged === true) {
+      const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
+      if (cefReady) {
         lines.push(t("shell-settings-engine-cef-staged"));
-      } else if (eng.cef_bundle_staged === false) {
+      } else {
         lines.push(t("shell-settings-engine-cef-placeholder"));
       }
       lines.push(t("shell-settings-engine-sandbox", { phase: eng.sandbox_roadmap_phase }));

@@ -1198,6 +1198,46 @@ impl ShellState {
         self.active_tab().and_then(|t| t.render_meta.clone())
     }
 
+    /// P3 — Bozuk persist: yinelenen id, sekme bütçesi aşımı, geçersiz active_tab_id.
+    pub fn repair_tab_strip_after_load(&mut self) {
+        if self.tabs.is_empty() {
+            return;
+        }
+        let mut by_id: HashMap<u32, Tab> = HashMap::new();
+        for tab in std::mem::take(&mut self.tabs) {
+            by_id.insert(tab.id, tab);
+        }
+        let mut tabs: Vec<Tab> = by_id.into_values().collect();
+        tabs.sort_by_key(|t| t.id);
+        if tabs.len() > MAX_TABS_DEFAULT {
+            let active = self.active_tab_id;
+            let mut trimmed = Vec::with_capacity(MAX_TABS_DEFAULT);
+            if let Some(pos) = tabs.iter().position(|t| t.id == active) {
+                trimmed.push(tabs.remove(pos));
+            }
+            for tab in tabs {
+                if trimmed.len() >= MAX_TABS_DEFAULT {
+                    break;
+                }
+                trimmed.push(tab);
+            }
+            tabs = trimmed;
+        }
+        if tabs.is_empty() {
+            return;
+        }
+        if !tabs.iter().any(|t| t.id == self.active_tab_id) {
+            self.active_tab_id = tabs[0].id;
+        }
+        self.next_id = tabs
+            .iter()
+            .map(|t| t.id)
+            .max()
+            .unwrap_or(0)
+            .saturating_add(1);
+        self.tabs = tabs;
+    }
+
     pub fn refresh_active(&mut self) -> Result<String, ShellError> {
         let active_id = self.active_tab_id;
         let tab = self
@@ -1254,7 +1294,11 @@ impl ShellState {
             Self::with_integrations(hub)
         };
         state.profile_id = profile_id;
+        state.repair_tab_strip_after_load();
         state.apply_startup_policy();
+        if persist_enabled() {
+            state.persist_if_enabled();
+        }
         state
     }
 
@@ -2058,6 +2102,25 @@ mod tests {
         let restored = snapshot.into_state(IntegrationHub::new());
         assert_eq!(restored.closed_tabs_status().count, 0);
         assert_eq!(restored.tabs.len(), 2);
+    }
+
+    #[test]
+    fn p3_repair_tab_strip_dedupes_ids_and_caps_count() {
+        let hub = IntegrationHub::new();
+        let mut shell = ShellState::with_integrations(hub);
+        while shell.tabs.len() < MAX_TABS_DEFAULT {
+            shell
+                .new_tab(&format!("https://example-{}/", shell.tabs.len()))
+                .expect("new tab");
+        }
+        let duplicate = shell.tabs[0].clone();
+        shell.tabs.push(duplicate);
+        assert_eq!(shell.tabs.len(), MAX_TABS_DEFAULT + 1);
+        shell.repair_tab_strip_after_load();
+        assert_eq!(shell.tabs.len(), MAX_TABS_DEFAULT);
+        let ids: HashMap<u32, ()> = shell.tabs.iter().map(|t| (t.id, ())).collect();
+        assert_eq!(ids.len(), shell.tabs.len());
+        assert!(shell.tabs.iter().any(|t| t.id == shell.active_tab_id));
     }
 
     #[test]

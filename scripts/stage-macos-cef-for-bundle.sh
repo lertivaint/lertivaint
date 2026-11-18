@@ -19,12 +19,14 @@ write_manifest() {
   local shim_rel="${2:-}"
   local embedded="${3:-false}"
   local renderer_rel="${4:-}"
+  local subprocess_rel="${5:-Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper}"
   LERTIVAINT_CEF_MANIFEST_OUT="$OUT" \
   LERTIVAINT_CEF_MANIFEST_ARCH="$MANIFEST_ARCH" \
   LERTIVAINT_CEF_MANIFEST_STAGED="$staged" \
   LERTIVAINT_CEF_MANIFEST_EMBEDDED="$embedded" \
   LERTIVAINT_CEF_SHIM_REL="$shim_rel" \
   LERTIVAINT_CEF_RENDERER_REL="$renderer_rel" \
+  LERTIVAINT_CEF_SUBPROCESS_REL="$subprocess_rel" \
     node "${ROOT}/scripts/write-cef-bundle-manifest.mjs"
 }
 
@@ -32,14 +34,14 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[macos-cef-stage] skip (not macOS) — output contract only: $OUT"
   mkdir -p "$OUT/Frameworks" "$OUT/bin"
   printf '%s\n' "# CEF stage placeholder (run on macOS with third_party/cef)" >"$OUT/README.txt"
-  write_manifest false "" false ""
+  write_manifest false "" false "" "bin/cef_subprocess_helper"
   exit 0
 fi
 
 if ! LERTIVAINT_CEF_OPTIONAL=1 node scripts/verify-cef.mjs 2>/dev/null; then
   echo "[macos-cef-stage] CEF missing under $CEF_ROOT (documented skip)"
   mkdir -p "$OUT/Frameworks" "$OUT/bin"
-  write_manifest false "" false ""
+  write_manifest false "" false "" "bin/cef_subprocess_helper"
   exit 0
 fi
 
@@ -56,7 +58,7 @@ done
 if [[ -z "$FW" ]]; then
   echo "[macos-cef-stage] framework not found under $CEF_ROOT (placeholder — vitrin/imzasız build)"
   mkdir -p "$OUT/Frameworks" "$OUT/bin"
-  write_manifest false "" false ""
+  write_manifest false "" false "" "bin/cef_subprocess_helper"
   exit 0
 fi
 
@@ -108,7 +110,12 @@ if [[ -x "$RENDERER_BIN" ]]; then
   echo "[macos-cef-stage] renderer launcher → bin/explorer-renderer (bin → explorer-renderer-bin)"
 fi
 
-write_manifest true "$SHIM_REL" true "$RENDERER_REL"
+SUBPROCESS_REL="bin/cef_subprocess_helper"
+HELPER_APP="$OUT/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+if [[ -x "$HELPER_APP" ]]; then
+  SUBPROCESS_REL="Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+fi
+write_manifest true "$SHIM_REL" true "$RENDERER_REL" "$SUBPROCESS_REL"
 if [[ -f "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" ]]; then
   bash "${ROOT}/scripts/fix-macos-bundled-cef-rpath.sh" "$OUT"
 fi

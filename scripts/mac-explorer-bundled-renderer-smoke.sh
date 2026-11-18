@@ -77,6 +77,13 @@ SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then
   echo "shim deps:"
   otool -L "${SHIM}" | head -5 || true
+  if otool -L "${SHIM}" 2>/dev/null | grep -q "Chromium Embedded Framework"; then
+    echo "UYARI: shim link-time CEF — v8 runtime-load build yok; mac-vitrin-publish-cef-auto tamamlanmalı"
+  fi
+fi
+HELPER_APP="${RES}/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+if [[ ! -x "${HELPER_APP}" ]]; then
+  echo "UYARI: Helper.app eksik — stage-macos-cef-helper-app.sh çalışmamış olabilir"
 fi
 
 NAV_LINE="$(

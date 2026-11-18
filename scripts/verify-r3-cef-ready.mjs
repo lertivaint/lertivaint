@@ -57,6 +57,21 @@ const cefAuto = readFileSync("scripts/mac-vitrin-publish-cef-auto.sh", "utf8");
 if (!cefAuto.includes("mac-r3-cef-pipeline.sh")) {
   errors.push("mac-vitrin-publish-cef-auto must exec mac-r3-cef-pipeline.sh");
 }
+const macLoad = readFileSync("native/cef_osr_shim/lertiva_cef_osr_mac_load.mm", "utf8");
+if (macLoad.includes("cef_api_hash(CEF_API_VERSION")) {
+  errors.push("mac_load must not call cef_api_hash(CEF_API_VERSION) — use dlsym + LERTIVA_CEF_API_VERSION");
+}
+if (!macLoad.includes("dlsym") || !macLoad.includes("LERTIVA_CEF_API_VERSION")) {
+  errors.push("mac_load must report API hash via dlsym after cef_load_library");
+}
+const bundledLaunch = readFileSync("scripts/explorer-renderer-bundled-launch.sh", "utf8");
+if (!bundledLaunch.includes("cef-bundle-manifest.json")) {
+  errors.push("explorer-renderer-bundled-launch must read subprocess path from cef-bundle-manifest.json");
+}
+const bundledIpc = readFileSync("scripts/mac-explorer-renderer-bundled-ipc.sh", "utf8");
+if (!bundledIpc.includes("cef-bundle-manifest.json")) {
+  errors.push("mac-explorer-renderer-bundled-ipc must read subprocess path from manifest");
+}
 
 if (errors.length) {
   console.error("verify-r3-cef-ready: FAIL");

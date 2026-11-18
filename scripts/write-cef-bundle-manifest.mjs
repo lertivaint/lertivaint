@@ -11,6 +11,9 @@ const embedded = process.env.LERTIVAINT_CEF_MANIFEST_EMBEDDED === "true";
 const arch = process.env.LERTIVAINT_CEF_MANIFEST_ARCH || "unknown";
 const shimRel = process.env.LERTIVAINT_CEF_SHIM_REL || "";
 const rendererRel = process.env.LERTIVAINT_CEF_RENDERER_REL || "";
+const subprocessRel =
+  process.env.LERTIVAINT_CEF_SUBPROCESS_REL ||
+  "Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper";
 
 if (!outDir) {
   console.error("write-cef-bundle-manifest: LERTIVAINT_CEF_MANIFEST_OUT required");
@@ -25,7 +28,7 @@ const manifest = {
   cef_framework_embedded: embedded,
   bundle_root: outDir,
   cef_framework_relative: "Frameworks/Chromium Embedded Framework.framework",
-  subprocess_helper_relative: "bin/cef_subprocess_helper",
+  subprocess_helper_relative: subprocessRel,
 };
 if (shimRel) manifest.shim_dylib_relative = shimRel;
 if (rendererRel) manifest.explorer_renderer_relative = rendererRel;

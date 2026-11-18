@@ -37,7 +37,7 @@
     "macCefBundleStaged": false,
     "realCompetitorWave": "R1-R2",
     "vitrinHome": {
-      "generatedAt": "2026-11-18T11:22:14.638Z",
+      "generatedAt": "2026-11-18T11:34:11.216Z",
       "badge": "Premium · v0.0.27",
       "tr": "Canlı vitrin · Explorer v0.0.27 — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
       "en": "Live vitrin · Explorer v0.0.27 — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",

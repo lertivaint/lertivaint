@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Publish sonrası TEK adım: önbellek + pack → Applications + persist sıfır + aç.
+# Tırnak şart: yol "Lertivaint Explorer.app" boşluk içerir.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[apply-local-build] yalnızca macOS"
+  exit 1
+fi
+
+PACK="${ROOT}/pack/Lertivaint Explorer.app"
+if [[ ! -d "${PACK}" ]]; then
+  echo "[apply-local-build] HATA: ${PACK} yok — önce publish çalıştırın."
+  exit 3
+fi
+
+if [[ -x "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh"
+else
+  osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
+  pkill -x explorer-desktop 2>/dev/null || true
+fi
+
+if [[ -x "${ROOT}/scripts/mac-explorer-install-to-applications.sh" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-install-to-applications.sh"
+else
+  TARGET="/Applications/Lertivaint Explorer.app"
+  rm -rf "${TARGET}"
+  ditto "${PACK}" "${TARGET}"
+  xattr -dr com.apple.quarantine "${TARGET}" 2>/dev/null || true
+fi
+
+if [[ -x "${ROOT}/scripts/mac-explorer-reset-shell-state.sh" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-reset-shell-state.sh"
+fi
+
+VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "/Applications/Lertivaint Explorer.app/Contents/Info.plist")"
+BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "/Applications/Lertivaint Explorer.app/Contents/Info.plist")"
+echo ""
+echo "[apply-local-build] kurulu: ${BID} v${VER}"
+echo "[apply-local-build] açılıyor…"
+open -a "Lertivaint Explorer"
+echo "Beklenen şerit: Premium · v${VER} · (wave ribbon)"
+echo "Sekmelerde × ve + ile 2. sekme — olmazsa Web Inspector Konsol (zsh değil)."

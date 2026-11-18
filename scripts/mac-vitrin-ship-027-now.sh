@@ -31,7 +31,7 @@ if [[ "${VER}" != "${EXPECTED_VER}" ]]; then
   exit 2
 fi
 if ! grep -q 'main\.js?v=0\.0\.27-wk-cache-bust' apps/explorer-desktop/ui/index.html; then
-  echo "[ship-027] HATA: index.html main.js?v=0.0.27-wk-cache-bust yok"
+  echo "[ship-027] HATA: index.html main.js?v=0.0.28-bigsur-no-tla yok"
   exit 2
 fi
 

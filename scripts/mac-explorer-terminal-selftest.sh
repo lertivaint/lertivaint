@@ -11,7 +11,7 @@ fi
 CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
 WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
 UI_V="$(grep 'SHELL_UI_MAIN_CACHE_QUERY:' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
-[[ -n "${UI_V}" ]] || UI_V="0.0.33-p3-tab-ipc"
+[[ -n "${UI_V}" ]] || UI_V="0.0.33-ntp-cef-skip"
 
 APP="/Applications/Lertivaint Explorer.app"
 PACK="${ROOT}/pack/Lertivaint Explorer.app"

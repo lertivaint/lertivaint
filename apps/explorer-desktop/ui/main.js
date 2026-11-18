@@ -582,7 +582,10 @@ async function applyNavigateView(view) {
 
   integrationPanel.classList.add("hidden");
 
-  if (view.tab_kind === "web" && view.use_iframe) {
+  if (
+    view.tab_kind === "web" &&
+    (view.use_iframe || usesLocalStartPage(view.location))
+  ) {
     await applyIframeWebView(view);
     renderStatus.classList.add("hidden");
     syncOsrLiveLoop(view);

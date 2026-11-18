@@ -32,9 +32,34 @@ if [[ -z "${BIN}" ]]; then
 fi
 
 CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+WANT_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed 's/.*"\(.*\)".*/\1/' | head -1 || true)"
 echo "=== mac-explorer-launch-trace ==="
 echo "ikili: ${BIN}"
 echo "sürüm (kaynak ağacı): ${CARGO_VER}"
+if [[ -n "${WANT_WAVE}" ]]; then
+  echo "dalga (kaynak ağacı): ${WANT_WAVE}"
+fi
+if strings "${BIN}" 2>/dev/null | grep -q "sync_renderer skip ntp"; then
+  echo "ikili doğrulama: NTP CEF atlama gömülü (explorer-desktop)"
+else
+  echo ""
+  echo "HATA: Kurulu /Applications ikilisi NTP düzeltmesini İÇERMİYOR."
+  echo "  git pull tek başına yetmez — yeniden derleyip Applications'a kurun:"
+  echo "  bash scripts/mac-vitrin-publish-cef-auto.sh"
+  echo "  (veya: bash scripts/mac-explorer-apply-from-dmg.sh dist/…dmg)"
+  echo ""
+fi
+RENDERER_BIN=""
+for r in \
+  "$(dirname "${BIN}")/../../Resources/macos-beta-cef-resources/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer" \
+  "${ROOT}/pack/Lertivaint Explorer.app/Contents/Resources/macos-beta-cef-resources/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"; do
+  [[ -x "${r}" ]] && RENDERER_BIN="${r}" && break
+done
+if [[ -n "${RENDERER_BIN}" ]] && strings "${RENDERER_BIN}" 2>/dev/null | grep -q "shell-ntp:cef-skipped"; then
+  echo "ikili doğrulama: NTP CEF atlama gömülü (renderer)"
+elif [[ -n "${RENDERER_BIN}" ]]; then
+  echo "UYARI: Renderer Mach-O eski — mac-vitrin-publish-cef-auto gerekir"
+fi
 echo ""
 if [[ "${CARGO_VER}" == "0.0.26" ]]; then
   echo "NOT: LERTIVAINT_EXPLORER_TRACE yalnızca v0.0.27+ ikilide vardır (#828 / main merge sonrası)."

@@ -98,9 +98,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-ntp-cef-skip";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-ntp-cef-skip";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -140,6 +140,23 @@ fn clear_osr_cache_if_iframe_only(shell: &mut ShellState) {
     let mut cleared = false;
     for tab in &mut shell.tabs {
         if matches!(tab.kind, TabKind::Web(_)) && tab.render_meta.is_some() {
+            tab.render_meta = None;
+            cleared = true;
+        }
+    }
+    if cleared {
+        shell.persist_if_enabled();
+    }
+}
+
+/// Ürün NTP URL’si CEF’e gitmez; önceki oturumdan kalan OSR meta UI’yı bozar.
+fn clear_ntp_osr_cache(shell: &mut ShellState) {
+    let mut cleared = false;
+    for tab in &mut shell.tabs {
+        let TabKind::Web(url) = &tab.kind else {
+            continue;
+        };
+        if lertiva_shell::is_product_newtab_url(&url.to_string()) && tab.render_meta.is_some() {
             tab.render_meta = None;
             cleared = true;
         }
@@ -341,6 +358,9 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(());
+    }
     let zoom = tab.zoom_factor;
     push_renderer_zoom(shell, host, tab_id, &url, zoom);
     let nav = host
@@ -1393,6 +1413,9 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(None);
+    }
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let nav = host
         .paint_tick_tab(tab_id, &url)
@@ -4822,6 +4845,7 @@ pub fn run() {
             let state = app.state::<AppState>();
             if let Ok(mut shell) = state.shell.lock() {
                 clear_osr_cache_if_iframe_only(&mut shell);
+                clear_ntp_osr_cache(&mut shell);
             }
             if cef_bundle_staged() {
                 if let (Ok(mut shell), Ok(mut host)) = (state.shell.lock(), state.renderer.lock()) {

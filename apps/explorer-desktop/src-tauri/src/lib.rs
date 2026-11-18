@@ -646,6 +646,39 @@ fn shell_tab_probe_enabled() -> bool {
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
+/// launch-trace: Terminal'de `[explorer-tab-probe]` (Web Inspector gerekmez).
+fn run_startup_tab_probe_if_traced(state: &AppState) {
+    if !shell_tab_probe_enabled() {
+        return;
+    }
+    let trace = std::env::var("LERTIVAINT_EXPLORER_TRACE")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+    if !trace {
+        return;
+    }
+    let Ok(mut shell) = state.shell.lock() else {
+        return;
+    };
+    let before = shell.tabs.len();
+    let url = lertiva_shell::PRODUCT_NEWTAB_HOME.to_string();
+    if shell.new_tab(&url).is_err() {
+        eprintln!("[explorer-tab-probe] startup new_tab failed (tabs={before})");
+        return;
+    }
+    let after = shell.tabs.len();
+    let _ = sync_renderer_after_shell_edit(state, &mut shell, SyncRendererPolicy::ForceNavigate);
+    let _ = shell.persist_if_enabled();
+    eprintln!(
+        "[explorer-tab-probe] startup tabs={after} (was {before}) active={}",
+        shell.active_tab_id
+    );
+    explorer_trace(&format!(
+        "tab_probe_startup tabs={after} active={}",
+        shell.active_tab_id
+    ));
+}
+
 /// Mac terminal / geliştirici — kabuk IPC tab sayısı (UI önbelleği ayrı ölçülür).
 #[tauri::command]
 fn shell_runtime_diag(state: State<AppState>) -> Result<ShellRuntimeDiagView, String> {
@@ -4756,6 +4789,7 @@ pub fn run() {
                     let _ = shell.persist_if_enabled();
                 }
             }
+            run_startup_tab_probe_if_traced(state);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![

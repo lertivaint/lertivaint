@@ -166,6 +166,10 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
         }
         if manifest.cef_framework_embedded {
             std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+            // Unsigned / ad-hoc .app beta: seatbelt init often blocks bundled dylib + CEF load.
+            if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
+                std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
+            }
         }
         if std::env::var("LERTIVAINT_RENDERER_BIN").is_err() {
             if let Some(rel) = &manifest.explorer_renderer_relative {

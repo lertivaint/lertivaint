@@ -8,14 +8,22 @@ let tabsStripDnDBound = false;
 
 function isProductNewtabLocation(location) {
   const lower = String(location ?? "").toLowerCase();
-  return lower.includes("newtab.lertivaint") || lower === "about:newtab";
+  return (
+    lower.includes("newtab.lertivaint") ||
+    lower === "about:newtab" ||
+    lower.includes("start.html")
+  );
 }
 
-function tabStripTitle(tab) {
+function tabStripTitle(tab, tabList = []) {
   if (tab.pinned) {
     return (tab.title || tab.location).slice(0, 1).toUpperCase();
   }
   if (isProductNewtabLocation(tab.location)) {
+    const ntpTabs = tabList.filter((row) => isProductNewtabLocation(row.location));
+    if (ntpTabs.length > 1) {
+      return `${t("newtab-title")} · ${tab.id}`;
+    }
     return t("newtab-title");
   }
   if (tab.group_label && tab.group_collapsed && tab.is_active) {
@@ -806,7 +814,7 @@ export function renderShellChrome(shell) {
 
     const label = document.createElement("span");
     label.className = "tab-label";
-    const displayTitle = tabStripTitle(tab);
+    const displayTitle = tabStripTitle(tab, tabList);
     label.textContent = displayTitle;
     label.title = displayTitle;
 

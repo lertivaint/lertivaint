@@ -4,6 +4,13 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=mac-r3-env.sh
+source "${ROOT}/scripts/mac-r3-env.sh" 2>/dev/null || {
+  echo "[mac-r3] cmake PATH — CMake.app yok veya PATH'te değil"
+  bash "${ROOT}/scripts/mac-cmake-status.sh" || true
+  exit 1
+}
+
 echo "[mac-r3] repo sözleşmesi"
 node scripts/verify-r3-cef-ready.mjs
 

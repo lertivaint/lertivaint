@@ -281,6 +281,20 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     const std::string locales = resources + "/locales";
     set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
+    std::string cache_root;
+    if (const char* user_data = std::getenv("LERTIVAINT_CEF_USER_DATA")) {
+        if (user_data[0] != '\0') {
+            cache_root = user_data;
+        }
+    }
+    if (cache_root.empty()) {
+        if (const char* home = std::getenv("HOME")) {
+            cache_root = std::string(home) + "/Library/Application Support/lertivaint/cef";
+        } else {
+            cache_root = root + "/.cef-user-data";
+        }
+    }
+    set_cef_string_utf8(cache_root.c_str(), &settings->root_cache_path);
 #if defined(__APPLE__)
     const char* fw_bundle_rels[] = {
         "/Frameworks/Chromium Embedded Framework.framework",
@@ -417,6 +431,11 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
             return fail("cef_execute_process child exit in browser init");
         }
     }
+
+#if defined(__APPLE__)
+    // Settings already captured main_bundle_path; helpers must not inherit Renderer.app.
+    unsetenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH");
+#endif
 
     if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {
         return fail("cef_initialize failed");

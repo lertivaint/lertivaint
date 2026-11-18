@@ -177,11 +177,8 @@ echo "OK: mock navigation_committed"
 echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
-if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
-  export RENDERER_BIN="${CEF_RENDERER_EXEC}"
-else
-  export RENDERER_BIN="${LAUNCHER_BIN}"
-fi
+# CEF browser = explorer-renderer-bin (Mach-O); Renderer.app yalnızca Explorer spawn / main_bundle ICU.
+export RENDERER_BIN="${REAL_BIN}"
 export NAV_LINE SMOKE_TIMEOUT_SEC
 SMOKE_OUT="$(
   node <<'NODE'

@@ -130,7 +130,9 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root) {
         return 0;
     }
     const std::string root(cef_root);
-    mac_preload_host_bundle_from_env();
+    if (std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH") != nullptr) {
+        mac_preload_host_bundle_from_env();
+    }
     const std::string fw_bundle = mac_pick_framework_bundle_path(root);
     if (fw_bundle.empty()) {
         return 0;

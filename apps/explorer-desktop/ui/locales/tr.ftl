@@ -130,6 +130,13 @@ download-copy-path = Dosya yolunu kopyala
 download-copy-path-unavailable = Pano bu bağlamda kullanılamıyor
 nav-error-label = Navigasyon hatası
 nav-error-generic = Sayfa yüklenemedi. Adresi kontrol edip yeniden deneyin.
+nav-error-tab-limit =
+    Sekme sınırına ulaşıldı (en fazla { $max }). Bir sekme kapatın veya Ayarlar’dan oturumu sıfırlayın.
+nav-error-insecure = Güvensiz adres engellendi. HTTPS kullanın.
+nav-error-empty-url = Adres boş. Omnibox’a URL veya arama girin.
+nav-error-tab-not-found = Sekme bulunamadı.
+nav-error-last-tab = Son sekme kapatılamaz.
+nav-error-timeout = Kabuk yanıt vermedi ({ $detail }). Tekrar deneyin.
 nav-error-renderer =
     Sayfa henüz işlenemedi. explorer-renderer başlatın veya önizleme için LERTIVAINT_SHELL_IFRAME_FALLBACK=1 kullanın.
 nav-error-texture =

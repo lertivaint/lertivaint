@@ -34,9 +34,34 @@
     );
   }
 
+  function wireShortcuts() {
+    document.addEventListener(
+      "keydown",
+      (event) => {
+        const mod = event.ctrlKey || event.metaKey;
+        if (!mod || event.key.toLowerCase() !== "t") return;
+        event.preventDefault();
+        if (window.__lertivaShellActions?.newTab) {
+          window.__lertivaRunShellAction?.("newTab");
+          return;
+        }
+        const invoke = window.__TAURI__?.core?.invoke;
+        if (typeof invoke !== "function") return;
+        invoke("new_tab", { url: "https://newtab.lertivaint/" }).catch((err) => {
+          console.warn("[chrome-toolbar] new_tab", err);
+        });
+      },
+      true,
+    );
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", wireToolbar);
+    document.addEventListener("DOMContentLoaded", () => {
+      wireToolbar();
+      wireShortcuts();
+    });
   } else {
     wireToolbar();
+    wireShortcuts();
   }
 })();

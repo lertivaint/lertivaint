@@ -2905,8 +2905,13 @@ async function bootstrapShellSession() {
     omnibox.value = omniboxDisplayLocation(loc);
     updateOmniboxPageInfo(loc);
     syncShellNtpState(loc);
-    const view = await invoke("navigate", { url: loc });
-    await applyNavigateView(view);
+    await applyNavigateView({
+      location: loc,
+      document_title: t("newtab-title"),
+      tab_kind: "web",
+      use_iframe: true,
+      shell,
+    });
     clearNavError();
   } catch (err) {
     console.warn("bootstrapShellSession", err);

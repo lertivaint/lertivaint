@@ -418,6 +418,10 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     let TabKind::Web(url) = &tab.kind else {
         return;
     };
+    // CEF yokken OSR renderer subprocess navigation_committed vermez — iframe modunda atlama.
+    if shell_iframe_fallback(tab) {
+        return;
+    }
     let tab_id = tab.id;
     let url = url.to_string();
     let zoom = tab.zoom_factor;
@@ -4784,5 +4788,15 @@ mod ui_locale_tests {
     fn locale_en_variants() {
         assert_eq!(normalize_ui_locale("en-US"), "en");
         assert_eq!(normalize_ui_locale("en_GB"), "en");
+    }
+
+    #[test]
+    fn shell_iframe_fallback_without_cef_staged() {
+        let shell = lertiva_shell::ShellState::new();
+        let tab = shell.active_tab().expect("default tab");
+        assert!(
+            super::shell_iframe_fallback(tab),
+            "unsigned Mac vitrin must default to iframe (no renderer IPC hang)"
+        );
     }
 }

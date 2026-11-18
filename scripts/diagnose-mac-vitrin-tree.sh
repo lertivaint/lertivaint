@@ -54,9 +54,14 @@ fi
 if [[ -z "${SHELL_FIX_WAVE}" ]] && [[ "${CARGO_VER}" == "0.0.17" ]]; then
   echo ""
   echo "HATA: Bu ağaç v0.0.17 ve çoklu sekme düzeltmesi (#814) YOK — publish aynı kabuğu üretir."
-  echo "      git pull origin main; Cargo.toml 0.0.18 ve shell_fix_wave 0.0.18-multi-tab görene kadar bekleyin."
+  echo "      git pull origin main; Cargo.toml ≥0.0.19 ve shell_fix_wave 0.0.19-iframe-fastpath önerilir."
   echo "      Şu anki HEAD muhtemelen 3cb4566b (#813) — + çalışmaz."
   exit 4
+fi
+
+if [[ "${CARGO_VER}" == "0.0.18" ]] && [[ "${SHELL_FIX_WAVE}" == "0.0.18-multi-tab" ]]; then
+  echo ""
+  echo "UYARI: v0.0.18-multi-tab — + boş sayfa için 0.0.19-iframe-fastpath gerekli (git pull + yeniden publish)."
 fi
 
 if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; then

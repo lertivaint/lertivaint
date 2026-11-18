@@ -86,7 +86,7 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.18-multi-tab";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.19-iframe-fastpath";
 
 fn cef_bundle_staged() -> bool {
     lertiva_bridge::macos_cef_bundle_runtime_ready()
@@ -372,34 +372,25 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
     match &tab.kind {
-        TabKind::Web(_) => Ok(NavigateView {
-            location: tab.display_location(),
-            document_title: shell
-                .active_document_title()
-                .unwrap_or_else(|| tab.title.clone()),
-            tab_kind: "web".into(),
-            lertiva_product: None,
-            use_iframe: shell_iframe_fallback(tab),
-            preview_json: None,
-            render: tab.render_meta.as_ref().map(|m| RenderView {
-                paint_backend: m.paint_backend.clone(),
-                cef_api_hash: m.cef_api_hash,
-                renderer_id: m.renderer_id,
-                frame_width: m.frame_width,
-                frame_height: m.frame_height,
-                osr_pixel_format: m.osr_pixel_format.clone(),
-                osr_byte_len: m.osr_byte_len,
-                osr_checksum_hex: m.osr_checksum_hex.clone(),
-                osr_preview_width: m.osr_preview_width,
-                osr_preview_height: m.osr_preview_height,
-                osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
-                osr_full_shm_path: m.osr_full_shm_path.clone(),
-                osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
-                osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
-                osr_accelerated_fd: m.osr_accelerated_fd,
-            }),
-            shell: shell_chrome(shell),
-        }),
+        TabKind::Web(_) => {
+            let use_iframe = shell_iframe_fallback(tab);
+            Ok(NavigateView {
+                location: tab.display_location(),
+                document_title: shell
+                    .active_document_title()
+                    .unwrap_or_else(|| tab.title.clone()),
+                tab_kind: "web".into(),
+                lertiva_product: None,
+                use_iframe,
+                preview_json: None,
+                render: if use_iframe {
+                    None
+                } else {
+                    tab.render_meta.as_ref().map(render_view_from_meta)
+                },
+                shell: shell_chrome(shell),
+            })
+        }
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
             document_title: tab.title.clone(),
@@ -4869,6 +4860,16 @@ mod ui_locale_tests {
     }
 
     #[test]
+    fn navigate_view_omits_render_when_iframe_mode() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let view = super::build_navigate_view(&shell).expect("navigate view");
+        if super::shell_iframe_fallback(shell.active_tab().unwrap()) {
+            assert!(view.use_iframe);
+            assert!(view.render.is_none(), "iframe mode must not ship OSR payload to UI");
+        }
+    }
+
     fn shell_iframe_fallback_ignores_stale_render_meta_without_cef() {
         let mut shell = lertiva_shell::ShellState::new();
         shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());

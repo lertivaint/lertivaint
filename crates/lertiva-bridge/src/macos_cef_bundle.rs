@@ -59,6 +59,27 @@ pub fn load_macos_cef_bundle_manifest() -> Option<MacosCefBundleManifest> {
     serde_json::from_str(&raw).ok()
 }
 
+/// Kabuk iframe modu: `staged` ve bundle içinde gerçekten Framework var mı.
+pub fn macos_cef_bundle_runtime_ready() -> bool {
+    let Some(manifest) = load_macos_cef_bundle_manifest() else {
+        return false;
+    };
+    if !manifest.staged {
+        return false;
+    }
+    let root =
+        resolve_macos_cef_bundle_root().unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
+    #[cfg(target_os = "macos")]
+    {
+        abs_under(&root, &manifest.cef_framework_relative).exists()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = root;
+        manifest.staged
+    }
+}
+
 #[cfg(target_os = "macos")]
 fn abs_under(root: &Path, relative: &str) -> PathBuf {
     root.join(relative.trim_start_matches('/'))

@@ -17,6 +17,12 @@ echo "pwd: $ROOT"
 echo "Cargo.toml version:     ${CARGO_VER}"
 echo "manifest vitrinProduct: ${MANIFEST_VER}"
 
+SHELL_FIX_WAVE=""
+if [[ -f apps/explorer-desktop/src-tauri/src/lib.rs ]]; then
+  SHELL_FIX_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+fi
+echo "shell_fix_wave (kaynak): ${SHELL_FIX_WAVE:-yok}"
+
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/null; then
   echo "branch: $(git branch --show-current 2>/dev/null || echo '?')"
   echo "HEAD:   $(git log -1 --oneline 2>/dev/null || echo '?')"
@@ -30,11 +36,27 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
     echo "behind origin/main: ${BEHIND}  ahead: ${AHEAD}"
     ORIGIN_CARGO="$(git show origin/main:apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
     echo "origin/main Cargo version: ${ORIGIN_CARGO}"
+    if [[ "${ORIGIN_CARGO}" == "0.0.17" ]] && git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+      echo ""
+      echo "NOT: origin/main hâlâ v0.0.17 (#813). #814 merge bekleniyor (auto-merge CI)."
+      echo "     Şimdilik test DMG:"
+      echo "       git fetch origin cursor/explorer-persist-osr-iframe-7ba5"
+      echo "       git checkout cursor/explorer-persist-osr-iframe-7ba5"
+      echo "       MAC_VITRIN_SKIP_MAIN_SYNC=1 ./scripts/mac-vitrin-publish-auto.sh"
+    fi
   else
     echo "origin/main yok — remote doğru mu? (örn. git@github.com:lertivaint/lertivaint.git)"
   fi
 else
   echo "git worktree değil"
+fi
+
+if [[ -z "${SHELL_FIX_WAVE}" ]] && [[ "${CARGO_VER}" == "0.0.17" ]]; then
+  echo ""
+  echo "HATA: Bu ağaç v0.0.17 ve çoklu sekme düzeltmesi (#814) YOK — publish aynı kabuğu üretir."
+  echo "      git pull origin main; Cargo.toml 0.0.18 ve shell_fix_wave 0.0.18-multi-tab görene kadar bekleyin."
+  echo "      Şu anki HEAD muhtemelen 3cb4566b (#813) — + çalışmaz."
+  exit 4
 fi
 
 if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; then
@@ -56,6 +78,8 @@ fi
 
 echo ""
 echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."
+echo "      Kurulumda şeritte: Premium · v${CARGO_VER} · ${SHELL_FIX_WAVE:-?} görünmeli."
+echo "UYARI: mac-vitrin-publish-auto her seferinde origin/main çeker — fix main'e merge olmadan publish işe yaramaz."
 if [[ "$(uname -s)" == "Darwin" ]] && ! bash "${ROOT}/scripts/playwright-smoke-available.sh" 2>/dev/null; then
   echo "Not: Playwright smoke bu Mac'te atlanır (Big Sur/altı) — preflight static contract; smoke Linux CI'da."
 fi

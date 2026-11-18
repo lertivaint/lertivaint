@@ -2726,6 +2726,20 @@ async function applyNavigateView(view) {
 
 let navigateInFlight = null;
 
+const SHELL_INVOKE_TIMEOUT_MS = 12_000;
+
+function withShellInvokeTimeout(promise, label) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      window.setTimeout(
+        () => reject(new Error(`${label} zaman aşımı (${SHELL_INVOKE_TIMEOUT_MS}ms)`)),
+        SHELL_INVOKE_TIMEOUT_MS,
+      );
+    }),
+  ]);
+}
+
 async function runNavigate(fn) {
   if (navigateInFlight) {
     return navigateInFlight;
@@ -2777,7 +2791,12 @@ form.addEventListener("submit", (e) => {
 });
 
 async function shellActionNewTab() {
-  await runNavigate(() => invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }));
+  await runNavigate(() =>
+    withShellInvokeTimeout(
+      invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }),
+      "new_tab",
+    ),
+  );
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);
@@ -2849,10 +2868,18 @@ async function syncProductVersionLabels() {
   try {
     const cfg = await invoke("updater_config");
     const v = cfg.app_version;
+    let wave = "";
+    try {
+      const id = await invoke("shell_build_identity");
+      wave = id?.shell_fix_wave ? ` · ${id.shell_fix_wave}` : "";
+      document.documentElement.dataset.shellFixWave = id?.shell_fix_wave ?? "";
+    } catch {
+      /* pre-0.0.18 builds */
+    }
     const ribbon = document.querySelector(".product-ribbon");
-    if (ribbon) ribbon.textContent = `Premium · v${v}`;
+    if (ribbon) ribbon.textContent = `Premium · v${v}${wave}`;
     const ver = document.querySelector(".explorer-version");
-    if (ver) ver.textContent = `v${v}`;
+    if (ver) ver.textContent = `v${v}${wave}`;
     const startBadge = document.getElementById("start-version-badge");
     if (startBadge) startBadge.textContent = `Premium shell · v${v}`;
     try {

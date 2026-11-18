@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.26-shell-boot-order" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.26-shell-boot-order" />
+    <link rel="stylesheet" href="styles.css?v=0.0.27-wk-cache-bust" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.27-wk-cache-bust" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -1085,9 +1085,32 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.26-shell-boot-order"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.26-shell-boot-order"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.26-shell-boot-order"></script>
-    <script type="module" src="main.js"></script>
+    <script src="shell-actions-registry.js?v=0.0.27-wk-cache-bust"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.27-wk-cache-bust"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.27-wk-cache-bust"></script>
+    <script type="module" src="main.js?v=0.0.27-wk-cache-bust"></script>
+    <script>
+      (function () {
+        const WAVE = "0.0.27-wk-cache-bust";
+        const maxMs = 12000;
+        const t0 = Date.now();
+        function tick() {
+          const root = document.documentElement;
+          if (root.dataset.shellBootComplete === "1") return;
+          if (Date.now() - t0 > maxMs) {
+            const err = document.getElementById("nav-error");
+            if (err) {
+              err.textContent =
+                "Kabuk JS yüklenmedi (main.js) — eski WebKit önbelleği olabilir. Uygulamayı kapatıp tekrar açın veya 0.0.27+ DMG kurun.";
+              err.classList.remove("hidden");
+            }
+            root.dataset.shellBootFailed = WAVE;
+            return;
+          }
+          window.setTimeout(tick, 500);
+        }
+        tick();
+      })();
+    </script>
   </body>
 </html>

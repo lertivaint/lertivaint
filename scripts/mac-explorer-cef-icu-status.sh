@@ -16,6 +16,7 @@ paths=(
   "${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources/icudtl.dat"
   "${STAGE}/Resources/icudtl.dat"
   "${STAGE}/Frameworks/Lertivaint Explorer Helper.app/Contents/Resources/icudtl.dat"
+  "${STAGE}/Frameworks/Lertivaint Explorer Renderer.app/Contents/Resources/icudtl.dat"
 )
 
 ok=0

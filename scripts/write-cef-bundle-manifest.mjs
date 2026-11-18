@@ -11,6 +11,7 @@ const embedded = process.env.LERTIVAINT_CEF_MANIFEST_EMBEDDED === "true";
 const arch = process.env.LERTIVAINT_CEF_MANIFEST_ARCH || "unknown";
 const shimRel = process.env.LERTIVAINT_CEF_SHIM_REL || "";
 const rendererRel = process.env.LERTIVAINT_CEF_RENDERER_REL || "";
+const rendererBundleRel = process.env.LERTIVAINT_CEF_RENDERER_BUNDLE_REL || "";
 const subprocessRel =
   process.env.LERTIVAINT_CEF_SUBPROCESS_REL ||
   "Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper";
@@ -32,6 +33,7 @@ const manifest = {
 };
 if (shimRel) manifest.shim_dylib_relative = shimRel;
 if (rendererRel) manifest.explorer_renderer_relative = rendererRel;
+if (rendererBundleRel) manifest.explorer_renderer_bundle_relative = rendererBundleRel;
 
 const file = path.join(outDir, "cef-bundle-manifest.json");
 writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);

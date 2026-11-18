@@ -85,6 +85,20 @@ const helperStage = readFileSync("scripts/stage-macos-cef-helper-app.sh", "utf8"
 if (!helperStage.includes("icudtl.dat")) {
   errors.push("stage-macos-cef-helper-app must copy Resources into Helper.app");
 }
+const rendererAppStage = readFileSync("scripts/stage-macos-cef-renderer-app.sh", "utf8");
+if (!rendererAppStage.includes("icudtl.dat")) {
+  errors.push("stage-macos-cef-renderer-app must copy Resources into Renderer.app");
+}
+const stageBundle = readFileSync("scripts/stage-macos-cef-for-bundle.sh", "utf8");
+if (!stageBundle.includes("stage-macos-cef-renderer-app.sh")) {
+  errors.push("stage-macos-cef-for-bundle must stage Renderer.app");
+}
+if (!bundledLaunch.includes("Lertivaint Explorer Renderer.app")) {
+  errors.push("explorer-renderer-bundled-launch must exec Renderer.app binary");
+}
+if (!macLoad.includes("NSBundle") || !macLoad.includes("bundleWithPath")) {
+  errors.push("mac_load must register CEF.framework via NSBundle before dlopen");
+}
 
 if (errors.length) {
   console.error("verify-r3-cef-ready: FAIL");

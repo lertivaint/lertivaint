@@ -22,6 +22,9 @@ pub struct MacosCefBundleManifest {
     /// UD4.1 — bundle içi explorer-renderer
     #[serde(default)]
     pub explorer_renderer_relative: Option<String>,
+    /// CEF ICU — browser .app Mach-O (NSBundle main).
+    #[serde(default)]
+    pub explorer_renderer_bundle_relative: Option<String>,
 }
 
 const MANIFEST_NAME: &str = "cef-bundle-manifest.json";

@@ -59,6 +59,11 @@ for bin in "${STAGE}/bin/explorer-renderer-bin" "${STAGE}/bin/explorer-renderer"
     install_name_tool -add_rpath "${BIN_RPATH}" "$bin" 2>/dev/null || true
   fi
 done
+RENDERER_APP="${STAGE}/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"
+if [[ -f "${RENDERER_APP}" ]]; then
+  install_name_tool -add_rpath "@executable_path/../../../../Frameworks" "${RENDERER_APP}" 2>/dev/null || true
+  install_name_tool -add_rpath "${BIN_RPATH}" "${RENDERER_APP}" 2>/dev/null || true
+fi
 
 SHIM="${STAGE}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "$SHIM" ]]; then

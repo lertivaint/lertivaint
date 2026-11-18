@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v9-cef-icu-resources (main)"
+echo "smoke_contract: v10-renderer-app-bundle (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -25,6 +25,16 @@ fi
 
 if ! bash "${ROOT}/scripts/mac-explorer-cef-icu-status.sh" "${RES}"; then
   exit 5
+fi
+
+RENDERER_APP="${RES}/Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer"
+if [[ ! -x "${RENDERER_APP}" ]]; then
+  echo "HATA: Renderer.app yok — git pull + mac-vitrin-publish-cef-auto"
+  exit 6
+fi
+if [[ ! -f "${RES}/Frameworks/Lertivaint Explorer Renderer.app/Contents/Resources/icudtl.dat" ]]; then
+  echo "HATA: Renderer.app Resources/icudtl.dat yok"
+  exit 6
 fi
 
 eval "$(

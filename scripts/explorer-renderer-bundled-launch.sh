@@ -1,13 +1,31 @@
 #!/usr/bin/env bash
 # Gömülü .app stage — explorer-renderer env (Tauri child DYLD/env strip önlemi).
+# CEF ICU: exec Frameworks/Lertivaint Explorer Renderer.app/Contents/MacOS/Lertivaint Explorer Renderer
 set -euo pipefail
 STAGE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-BIN="${STAGE_ROOT}/bin/explorer-renderer-bin"
 MAN="${STAGE_ROOT}/cef-bundle-manifest.json"
+RENDERER_APP_NAME="${LERTIVAINT_CEF_RENDERER_APP_NAME:-Lertivaint Explorer Renderer}"
+BIN="${STAGE_ROOT}/Frameworks/${RENDERER_APP_NAME}.app/Contents/MacOS/${RENDERER_APP_NAME}"
+FALLBACK_BIN="${STAGE_ROOT}/bin/explorer-renderer-bin"
 
 export LERTIVAINT_MACOS_CEF_STAGE_DIR="${STAGE_ROOT}"
 export LERTIVAINT_CEF_ROOT="${STAGE_ROOT}"
 export LERTIVAINT_CEF_SHIM_PATH="${STAGE_ROOT}/lib/liblertiva_cef_osr.dylib"
+if [[ -f "${MAN}" ]]; then
+  BUNDLE_EXEC="$(node -e "
+    const fs = require('fs');
+    const m = JSON.parse(fs.readFileSync(process.argv[1], 'utf8'));
+    const rel = m.explorer_renderer_bundle_relative;
+    if (!rel) process.exit(0);
+    console.log(process.argv[2] + '/' + String(rel).replace(/^\\//, ''));
+  " "${MAN}" "${STAGE_ROOT}")"
+  if [[ -n "${BUNDLE_EXEC:-}" && -x "${BUNDLE_EXEC}" ]]; then
+    BIN="${BUNDLE_EXEC}"
+  fi
+fi
+if [[ ! -x "${BIN}" ]]; then
+  BIN="${FALLBACK_BIN}"
+fi
 export LERTIVAINT_RENDERER_BIN="${BIN}"
 export LERTIVAINT_PRODUCTION_RENDERER=1
 export LERTIVAINT_PAINT_BACKEND=cef-embed
@@ -40,7 +58,7 @@ fi
 export LERTIVAINT_CEF_SUBPROCESS_PATH="${SUBPROCESS}"
 
 if [[ ! -x "${BIN}" ]]; then
-  echo "explorer-renderer-bundled-launch: missing ${BIN}" >&2
+  echo "explorer-renderer-bundled-launch: missing renderer binary (app or ${FALLBACK_BIN})" >&2
   exit 127
 fi
 

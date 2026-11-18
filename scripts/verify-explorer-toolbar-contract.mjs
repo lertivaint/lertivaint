@@ -15,9 +15,13 @@ function mustExist(path) {
 mustExist(`${UI}/shell-actions-registry.js`);
 mustExist(`${UI}/chrome-toolbar-boot.js`);
 mustExist(`${UI}/chrome-overflow-boot.js`);
+mustExist(`${UI}/explorer-tab-emergency-boot.js`);
 
 const html = readFileSync(`${UI}/index.html`, "utf8");
-const mainIdx = html.indexOf('type="module" src="main.js"');
+const mainModuleMatch = html.match(
+  /type="module"\s+src="main\.js\?v=([^"]+)"/,
+);
+const mainIdx = mainModuleMatch ? html.indexOf(mainModuleMatch[0]) : -1;
 const bootScripts = [
   "shell-actions-registry.js",
   "chrome-toolbar-boot.js",
@@ -122,8 +126,33 @@ if (!mainJs.includes('getElementById("new-tab")?.addEventListener')) {
 if (/^\s*await initI18n\(\)/m.test(mainJs)) {
   errors.push("main.js must not top-level await initI18n before shell handlers (use i18nReady)");
 }
+if (/^await /m.test(mainJs)) {
+  errors.push("main.js must not use top-level await (Safari 14 / Big Sur WKWebView)");
+}
+if (!mainJs.includes("void (async () =>") || !mainJs.includes("await bootstrapShellSession()")) {
+  errors.push("main.js must bootstrap via async IIFE (Big Sur no top-level await)");
+}
 if (!mainJs.includes("const i18nReady = initI18n()") || !mainJs.includes("await i18nReady")) {
   errors.push("main.js must defer initI18n via i18nReady before bootstrapShellSession");
+}
+if (!mainJs.includes("initLocaleDependentUi") || !mainJs.includes("await initEngineGateBanner()")) {
+  errors.push("main.js must call initEngineGateBanner inside initLocaleDependentUi after i18nReady");
+}
+if (/void\s+initEngineGateBanner\s*\(/.test(mainJs)) {
+  errors.push("main.js must not void initEngineGateBanner (i18n race)");
+}
+if (!mainJs.includes('dataset.shellBootComplete = "1"')) {
+  errors.push("main.js must set data-shell-boot-complete after bootstrapShellSession");
+}
+if (!mainModuleMatch) {
+  errors.push('index.html must load main.js with ?v= cache buster (type="module" src="main.js?v=…")');
+}
+const libRs = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+const uiQuery = libRs.match(/SHELL_UI_MAIN_CACHE_QUERY: &str = "([^"]+)"/)?.[1];
+if (uiQuery && mainModuleMatch && mainModuleMatch[1] !== uiQuery) {
+  errors.push(
+    `index.html main.js?v=${mainModuleMatch[1]} != SHELL_UI_MAIN_CACHE_QUERY ${uiQuery}`,
+  );
 }
 if (!mainJs.includes("ensureNavigateShell") || !mainJs.includes('invoke("shell_snapshot")')) {
   errors.push("main.js must fall back to shell_snapshot when navigate omits shell");

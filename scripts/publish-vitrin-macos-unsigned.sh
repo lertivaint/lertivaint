@@ -82,3 +82,14 @@ echo "[publish-vitrin-macos] ok → ${DMG}"
 if [[ "${DMG}" != *"${VERSION}"* ]]; then
   echo "[publish-vitrin-macos] UYARI: dmg adında ${VERSION} yok — git pull yaptığınızdan emin olun."
 fi
+
+if [[ "${SKIP_LOCAL_INSTALL:-}" != "1" ]] && [[ -x "${ROOT}/scripts/mac-explorer-apply-local-build.sh" ]]; then
+  echo ""
+  echo "[publish-vitrin-macos] yerel kurulum (pack/ → Applications, tırnaklı yol):"
+  if ! bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh"; then
+    echo "[publish-vitrin-macos] UYARI: yerel kurulum başarısız — elle:"
+    echo "  bash scripts/mac-explorer-apply-local-build.sh"
+    echo "  YANLIŞ: cp -R pack/Lertivaint Explorer.app ...  (boşluksuz — iki dosya sanır)"
+    echo "  DOĞRU: bash scripts/mac-explorer-apply-local-build.sh"
+  fi
+fi

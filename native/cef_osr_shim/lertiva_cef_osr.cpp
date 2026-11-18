@@ -309,6 +309,11 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     (void)mkdir(cache_root.c_str(), 0755);
 #endif
     set_cef_string_utf8(cache_root.c_str(), &settings->root_cache_path);
+    const std::string profile_cache = cache_root + "/Default";
+#if !defined(_WIN32)
+    (void)mkdir(profile_cache.c_str(), 0755);
+#endif
+    set_cef_string_utf8(profile_cache.c_str(), &settings->cache_path);
 #if defined(__APPLE__)
     // CefSettings.framework_dir_path: parent dir of Chromium Embedded Framework.framework.
     const char* fw_name = "Chromium Embedded Framework.framework";
@@ -344,6 +349,43 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     }
 #endif
 }
+
+#if defined(__APPLE__)
+static void mac_log_utf8_setting(const char* label, const cef_string_t* value) {
+    if (label == nullptr || value == nullptr || value->length == 0) {
+        fprintf(stderr, "[lertiva_cef_osr] %s=(empty)\n", label ? label : "setting");
+        return;
+    }
+    cef_string_utf8_t utf8{};
+    if (cef_string_utf16_to_utf8(value->str, value->length, &utf8) == 1 && utf8.str != nullptr) {
+        fprintf(stderr, "[lertiva_cef_osr] %s=%s\n", label, utf8.str);
+        cef_string_utf8_clear(&utf8);
+    } else {
+        fprintf(stderr, "[lertiva_cef_osr] %s=(encode failed)\n", label);
+    }
+}
+
+static void mac_log_init_settings(const cef_settings_t* settings, int argc, char** argv) {
+    if (settings == nullptr) {
+        return;
+    }
+    fprintf(stderr, "[lertiva_cef_osr] cef_initialize settings dump:\n");
+    if (argc > 0 && argv != nullptr && argv[0] != nullptr) {
+        fprintf(stderr, "[lertiva_cef_osr] argv0=%s\n", argv[0]);
+    }
+    mac_log_utf8_setting("framework_dir_path", &settings->framework_dir_path);
+    mac_log_utf8_setting("main_bundle_path", &settings->main_bundle_path);
+    mac_log_utf8_setting("browser_subprocess_path", &settings->browser_subprocess_path);
+    mac_log_utf8_setting("resources_dir_path", &settings->resources_dir_path);
+    mac_log_utf8_setting("locales_dir_path", &settings->locales_dir_path);
+    mac_log_utf8_setting("root_cache_path", &settings->root_cache_path);
+    mac_log_utf8_setting("cache_path", &settings->cache_path);
+    fprintf(stderr,
+            "[lertiva_cef_osr] multi_threaded_message_loop=%d external_message_pump=%d\n",
+            settings->multi_threaded_message_loop,
+            settings->external_message_pump);
+}
+#endif
 
 bool browser_should_skip_execute_process(const char* subprocess_path, int argc, char** argv) {
     if (const char* e = std::getenv("LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE")) {
@@ -425,19 +467,9 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     settings.no_sandbox = 1;
     settings.windowless_rendering_enabled = 1;
 #if defined(__APPLE__)
-    bool embedded = false;
-    if (const char* emb = std::getenv("LERTIVAINT_CEF_EMBEDDED_IN_APP")) {
-        embedded = emb[0] != '\0' && emb[0] != '0';
-    } else if (std::getenv("LERTIVAINT_MACOS_CEF_STAGE_DIR") != nullptr) {
-        embedded = true;
-    }
-    if (embedded) {
-        settings.multi_threaded_message_loop = 1;
-        settings.external_message_pump = 0;
-    } else {
-        settings.multi_threaded_message_loop = 0;
-        settings.external_message_pump = 1;
-    }
+    // CEF 132: multi_threaded_message_loop is only valid on Windows/Linux.
+    settings.multi_threaded_message_loop = 0;
+    settings.external_message_pump = 1;
     lertiva_cef_osr_mac_bootstrap();
 #else
     settings.multi_threaded_message_loop = 0;
@@ -460,12 +492,14 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     unsetenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH");
 #endif
 
+#if defined(__APPLE__)
+    mac_log_init_settings(&settings, argc, argv);
+#endif
     if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {
 #if defined(__APPLE__)
         fprintf(stderr,
                 "[lertiva_cef_osr] cef_initialize failed "
-                "(check framework_dir contains %s)\n",
-                "Chromium Embedded Framework.framework");
+                "(see settings dump above; ~/Library/Logs may have CEF debug.log)\n");
 #endif
         return fail("cef_initialize failed");
     }

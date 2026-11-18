@@ -65,8 +65,25 @@ fn process_argv() -> Vec<std::ffi::CString> {
         .collect()
 }
 
+#[cfg(target_os = "macos")]
+fn macos_embedded_cef_bundle() -> bool {
+    std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+        .map(|v| !v.is_empty() && v != "0")
+        .unwrap_or_else(|_| std::env::var("LERTIVAINT_MACOS_CEF_STAGE_DIR").is_ok())
+}
+
 /// Browser `cef_initialize` must not inherit subprocess-style argv (`--type=`).
 fn browser_init_argv() -> Vec<std::ffi::CString> {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(exec) = std::env::var("LERTIVAINT_RENDERER_BIN") {
+            if exec.contains(".app/Contents/MacOS/") {
+                if let Ok(c) = std::ffi::CString::new(exec) {
+                    return browser_init_argv_mac(vec![c]);
+                }
+            }
+        }
+    }
     let first: Vec<std::ffi::CString> = process_argv().into_iter().next().into_iter().collect();
     #[cfg(target_os = "macos")]
     {
@@ -81,6 +98,9 @@ fn browser_init_argv() -> Vec<std::ffi::CString> {
 #[cfg(target_os = "macos")]
 fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CString> {
     // Paths come from cef_settings_t in the shim; duplicating switches here breaks cef_initialize.
+    if macos_embedded_cef_bundle() {
+        return out;
+    }
     let gpu_on = std::env::var("LERTIVAINT_CEF_ENABLE_GPU")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);

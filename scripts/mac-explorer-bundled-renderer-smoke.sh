@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v15-cef-framework-dir-parent (main)"
+echo "smoke_contract: v16-cef-macos-external-pump (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -187,6 +187,7 @@ set +e
 # CEF browser: Renderer.app Mach-O (bundle ID + mach rendezvous); bin yalnızca mock IPC.
 if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
   export RENDERER_BIN="${CEF_RENDERER_EXEC}"
+  export LERTIVAINT_RENDERER_BIN="${CEF_RENDERER_EXEC}"
 else
   export RENDERER_BIN="${REAL_BIN}"
 fi

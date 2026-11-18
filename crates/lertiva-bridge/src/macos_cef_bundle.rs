@@ -75,15 +75,15 @@ pub fn resolve_macos_cef_subprocess_helper(
     root: &Path,
     manifest: &MacosCefBundleManifest,
 ) -> Option<PathBuf> {
-    let primary = abs_under(root, &manifest.subprocess_helper_relative);
-    if primary.is_file() {
-        return Some(primary);
-    }
     for rel in MACOS_CEF_SUBPROCESS_FALLBACKS {
         let candidate = abs_under(root, rel);
         if candidate.is_file() {
             return Some(candidate);
         }
+    }
+    let primary = abs_under(root, &manifest.subprocess_helper_relative);
+    if primary.is_file() {
+        return Some(primary);
     }
     None
 }

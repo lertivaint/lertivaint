@@ -732,8 +732,16 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
         return;
     };
     cmd.env("LERTIVAINT_MACOS_CEF_STAGE_DIR", &root);
+    if std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP").is_err() {
+        cmd.env("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+    }
     if std::env::var("LERTIVAINT_CEF_ROOT").is_err() && root.join("Resources").is_dir() {
         cmd.env("LERTIVAINT_CEF_ROOT", &root);
+    }
+    if let Some(exec) = super::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
+        if std::env::var("LERTIVAINT_RENDERER_BIN").is_err() {
+            cmd.env("LERTIVAINT_RENDERER_BIN", exec);
+        }
     }
     if let Some(app) = super::macos_cef_bundle::macos_cef_renderer_app_bundle_path(&root, &manifest)
     {

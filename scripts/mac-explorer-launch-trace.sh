@@ -44,6 +44,11 @@ fi
 echo "Uygulama bu Terminal'den açılıyor — + ile yeni sekme deneyin."
 echo "Çıkış: Cmd+Q (bu pencerede [explorer-trace] satırları görünür, v0.0.27+)."
 echo ""
+echo "── Web Inspector (v0.0.33+ tab probe, UI bypass)"
+echo "  await window.__TAURI__.core.invoke('shell_runtime_diag')"
+echo "  await window.__TAURI__.core.invoke('shell_tab_probe_new')  // tab_count+1"
+echo ""
 
 export LERTIVAINT_EXPLORER_TRACE=1
+export LERTIVAINT_SHELL_TAB_PROBE=1
 exec "${BIN}"

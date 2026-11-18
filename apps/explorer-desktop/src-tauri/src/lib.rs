@@ -86,9 +86,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.32-p3-cef-stage";
-/// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.32-p3-cef-stage";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-p3-tab-ipc";
+    /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-p3-tab-ipc";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -620,16 +620,15 @@ struct ShellRuntimeDiagView {
     tab_count: usize,
     active_tab_id: u32,
     trace_env: bool,
+    tab_probe_env: bool,
 }
 
-/// Mac terminal / geliştirici — kabuk IPC tab sayısı (UI önbelleği ayrı ölçülür).
-#[tauri::command]
-fn shell_runtime_diag(state: State<AppState>) -> Result<ShellRuntimeDiagView, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
     let trace_env = std::env::var("LERTIVAINT_EXPLORER_TRACE")
         .ok()
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
-    Ok(ShellRuntimeDiagView {
+    let tab_probe_env = shell_tab_probe_enabled();
+    ShellRuntimeDiagView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         ui_main_cache_query: SHELL_UI_MAIN_CACHE_QUERY.to_string(),
@@ -637,7 +636,40 @@ fn shell_runtime_diag(state: State<AppState>) -> Result<ShellRuntimeDiagView, St
         tab_count: shell.tabs.len(),
         active_tab_id: shell.active_tab_id,
         trace_env,
-    })
+        tab_probe_env,
+    }
+}
+
+fn shell_tab_probe_enabled() -> bool {
+    std::env::var("LERTIVAINT_SHELL_TAB_PROBE")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+/// Mac terminal / geliştirici — kabuk IPC tab sayısı (UI önbelleği ayrı ölçülür).
+#[tauri::command]
+fn shell_runtime_diag(state: State<AppState>) -> Result<ShellRuntimeDiagView, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell_runtime_diag_view(&shell))
+}
+
+/// P3.2 — launch-trace ortamında Web Inspector ile Rust `new_tab` doğrulaması (UI’siz).
+#[tauri::command]
+fn shell_tab_probe_new(state: State<AppState>) -> Result<ShellRuntimeDiagView, String> {
+    if !shell_tab_probe_enabled() {
+        return Err("LERTIVAINT_SHELL_TAB_PROBE=1 gerekli (mac-explorer-launch-trace.sh)".into());
+    }
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let url = lertiva_shell::PRODUCT_NEWTAB_HOME.to_string();
+    shell.new_tab(&url).map_err(|e| e.to_string())?;
+    explorer_trace(&format!(
+        "tab_probe_new url={url} tabs={} active={}",
+        shell.tabs.len(),
+        shell.active_tab_id
+    ));
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    shell.persist_if_enabled();
+    Ok(shell_runtime_diag_view(&shell))
 }
 
 #[derive(Serialize)]
@@ -4737,6 +4769,7 @@ pub fn run() {
             macos_beta_sites,
             shell_build_identity,
             shell_runtime_diag,
+            shell_tab_probe_new,
             shell_engine_status,
             shell_current_navigate_view,
             shell_promote_cef_osr,
@@ -4958,6 +4991,15 @@ mod ui_locale_tests {
         }
     }
 
+    #[test]
+    fn shell_tab_probe_env_default_off() {
+        if std::env::var("LERTIVAINT_SHELL_TAB_PROBE").is_ok() {
+            return;
+        }
+        assert!(!super::shell_tab_probe_enabled());
+    }
+
+    #[test]
     fn shell_iframe_fallback_ignores_stale_render_meta_without_cef() {
         let mut shell = lertiva_shell::ShellState::new();
         shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());

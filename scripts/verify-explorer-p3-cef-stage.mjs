@@ -10,8 +10,8 @@ if (!lib.includes("cef_runtime_ready") || !lib.includes("shell_promote_cef_osr")
   console.error("verify-explorer-p3-cef-stage: Rust P3 IPC missing");
   process.exit(1);
 }
-if (!lib.includes("0.0.32-p3-cef-stage")) {
-  console.error("verify-explorer-p3-cef-stage: shell fix wave must be 0.0.32-p3-cef-stage");
+if (!lib.includes("cef_runtime_ready") || !lib.includes("macos_cef_bundle_stage_diag")) {
+  console.error("verify-explorer-p3-cef-stage: CEF stage IPC regressed");
   process.exit(1);
 }
 if (!bridge.includes("macos_cef_bundle_stage_diag")) {

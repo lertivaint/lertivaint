@@ -28,9 +28,22 @@ fi
 export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-131.3.5+g4c0a8c+chromium-131.0.6778.264}"
 
-if ! LERTIVAINT_CEF_OPTIONAL=1 node scripts/verify-cef.mjs 2>/dev/null; then
-  echo "[mac-r3] CEF yok — indiriliyor (birkaç yüz MB, sabır)..."
+cef_headers_ready() {
+  [[ -f "${LERTIVAINT_CEF_ROOT}/include/cef_capi.h" ]]
+}
+
+if ! cef_headers_ready; then
+  echo "[mac-r3] CEF headers yok (placeholder README değil, gerçek binary gerekir)"
+  echo "[mac-r3] indiriliyor (birkaç yüz MB, sabır)…"
   bash scripts/download-cef-macos.sh
+fi
+if ! cef_headers_ready; then
+  echo "[mac-r3] HATA: ${LERTIVAINT_CEF_ROOT}/include/cef_capi.h yok — indirme veya PIN kontrol"
+  exit 1
+fi
+if ! node scripts/verify-cef.mjs; then
+  echo "[mac-r3] HATA: verify-cef başarısız"
+  exit 1
 fi
 
 echo "[mac-r3] OSR shim"

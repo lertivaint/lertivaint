@@ -7,9 +7,11 @@ import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
 const root = process.env.LERTIVAINT_CEF_ROOT ?? path.resolve("third_party/cef");
-if (!existsSync(root)) {
-  console.error(`[cef-osr-shim] missing CEF root: ${root}`);
-  console.error("[cef-osr-shim] See docs/CEF_BUILD.md");
+const capi = path.join(root, "include/cef_capi.h");
+if (!existsSync(capi)) {
+  console.error(`[cef-osr-shim] missing ${capi}`);
+  console.error("[cef-osr-shim] Run: bash scripts/download-cef-macos.sh");
+  console.error("[cef-osr-shim] Or: bash scripts/mac-r3-cef-pipeline.sh");
   process.exit(1);
 }
 

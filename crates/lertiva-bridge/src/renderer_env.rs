@@ -659,12 +659,13 @@ fn apply_macos_bundled_renderer_dyld(cmd: &mut Command) {
     };
     let lib = root.join("lib");
     let frameworks = root.join("Frameworks");
+    let frameworks_present = frameworks.is_dir();
     let mut parts = Vec::new();
     if lib.is_dir() {
         parts.push(lib);
     }
-    if frameworks.is_dir() {
-        parts.push(frameworks);
+    if frameworks_present {
+        parts.push(frameworks.clone());
     }
     if parts.is_empty() {
         return;
@@ -678,7 +679,7 @@ fn apply_macos_bundled_renderer_dyld(cmd: &mut Command) {
         .map(|existing| format!("{prefix}:{existing}"))
         .unwrap_or(prefix);
     cmd.env("DYLD_LIBRARY_PATH", dyld);
-    if frameworks.is_dir() {
+    if frameworks_present {
         cmd.env("DYLD_FRAMEWORK_PATH", &frameworks);
     }
 }

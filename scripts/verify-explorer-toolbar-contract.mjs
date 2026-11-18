@@ -58,13 +58,32 @@ for (const action of requiredMenuActions) {
 if (!html.includes('id="bookmark-folder-dialog"')) {
   errors.push("bookmark-folder-dialog missing (no window.prompt on macOS)");
 }
+if (!/id="bookmark-folder-dialog"[^>]*\shidden/.test(html)) {
+  errors.push('bookmark-folder-dialog must have hidden attribute by default');
+}
 if (!html.includes('id="tab-group-dialog"')) {
   errors.push("tab-group-dialog missing (no window.prompt for tab groups on macOS)");
+}
+if (!/id="tab-group-dialog"[^>]*\shidden/.test(html)) {
+  errors.push('tab-group-dialog must have hidden attribute by default');
+}
+const mainIdxDialog = html.indexOf('id="bookmark-folder-dialog"');
+const mainClose = html.lastIndexOf("</main>");
+if (mainClose >= 0 && mainIdxDialog >= 0 && mainIdxDialog < mainClose) {
+  errors.push("chrome-lite-dialog elements must be after </main> (out of page flow)");
+}
+
+const baseCss = readFileSync(`${UI}/styles.css`, "utf8");
+if (!baseCss.includes("dialog.chrome-lite-dialog[hidden]")) {
+  errors.push("styles.css must hide dialog.chrome-lite-dialog[hidden] (WebKit fallback)");
 }
 
 const css = readFileSync(`${UI}/product-premium.css`, "utf8");
 if (!css.includes(".chrome-lite-dialog:not([open])")) {
   errors.push("chrome-lite-dialog must hide when closed (WebKit shows inline otherwise)");
+}
+if (!css.includes("data-explorer-devpanels")) {
+  errors.push("premium shell must hide integrations-drawer unless data-explorer-devpanels=1");
 }
 
 const toolbarBoot = readFileSync(`${UI}/chrome-toolbar-boot.js`, "utf8");

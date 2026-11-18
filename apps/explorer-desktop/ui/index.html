@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.14-toolbar9" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.14-toolbar9" />
+    <link rel="stylesheet" href="styles.css?v=0.0.16-ntp1" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.16-ntp1" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -940,56 +940,6 @@
         data-i18n="update-vitrin-cta"
       >İndir</a>
     </div>
-    <dialog id="bookmark-folder-dialog" class="chrome-lite-dialog">
-      <form id="bookmark-folder-form" method="dialog" class="chrome-lite-dialog-form">
-        <h2 class="chrome-lite-dialog-title" data-i18n="bookmark-folder-prompt">Klasör adı</h2>
-        <input
-          id="bookmark-folder-input"
-          class="chrome-lite-dialog-input"
-          type="text"
-          name="folder"
-          autocomplete="off"
-          data-i18n="bookmark-folder-default"
-          data-i18n-attr="placeholder"
-          placeholder="Yeni klasör"
-        />
-        <div class="chrome-lite-dialog-actions">
-          <button type="submit" value="cancel" class="chrome-action" data-i18n="dialog-cancel">
-            İptal
-          </button>
-          <button
-            type="submit"
-            value="ok"
-            id="bookmark-folder-confirm"
-            class="chrome-action"
-            data-i18n="dialog-ok"
-          >
-            Tamam
-          </button>
-        </div>
-      </form>
-    </dialog>
-    <dialog id="tab-group-dialog" class="chrome-lite-dialog">
-      <form id="tab-group-form" method="dialog" class="chrome-lite-dialog-form">
-        <h2 class="chrome-lite-dialog-title" data-i18n="tab-group-prompt">Sekme grubu adı</h2>
-        <input
-          id="tab-group-input"
-          class="chrome-lite-dialog-input"
-          type="text"
-          name="group"
-          autocomplete="off"
-          data-i18n="tab-group-default"
-          data-i18n-attr="placeholder"
-          placeholder="Grup"
-        />
-        <div class="chrome-lite-dialog-actions">
-          <button type="submit" value="cancel" class="chrome-action" data-i18n="dialog-cancel">
-            İptal
-          </button>
-          <button type="submit" value="ok" class="chrome-action" data-i18n="dialog-ok">Tamam</button>
-        </div>
-      </form>
-    </dialog>
     <div
       id="nav-error"
       class="nav-error hidden"
@@ -1073,9 +1023,59 @@
         src="start.html"
       ></iframe>
     </main>
-    <script src="shell-actions-registry.js?v=0.0.14-toolbar9"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.14-toolbar9"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.14-toolbar9"></script>
+    <dialog id="bookmark-folder-dialog" class="chrome-lite-dialog" hidden>
+      <form id="bookmark-folder-form" method="dialog" class="chrome-lite-dialog-form">
+        <h2 class="chrome-lite-dialog-title" data-i18n="bookmark-folder-prompt">Klasör adı</h2>
+        <input
+          id="bookmark-folder-input"
+          class="chrome-lite-dialog-input"
+          type="text"
+          name="folder"
+          autocomplete="off"
+          data-i18n="bookmark-folder-default"
+          data-i18n-attr="placeholder"
+          placeholder="Yeni klasör"
+        />
+        <div class="chrome-lite-dialog-actions">
+          <button type="submit" value="cancel" class="chrome-action" data-i18n="dialog-cancel">
+            İptal
+          </button>
+          <button
+            type="submit"
+            value="ok"
+            id="bookmark-folder-confirm"
+            class="chrome-action"
+            data-i18n="dialog-ok"
+          >
+            Tamam
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="tab-group-dialog" class="chrome-lite-dialog" hidden>
+      <form id="tab-group-form" method="dialog" class="chrome-lite-dialog-form">
+        <h2 class="chrome-lite-dialog-title" data-i18n="tab-group-prompt">Sekme grubu adı</h2>
+        <input
+          id="tab-group-input"
+          class="chrome-lite-dialog-input"
+          type="text"
+          name="group"
+          autocomplete="off"
+          data-i18n="tab-group-default"
+          data-i18n-attr="placeholder"
+          placeholder="Grup"
+        />
+        <div class="chrome-lite-dialog-actions">
+          <button type="submit" value="cancel" class="chrome-action" data-i18n="dialog-cancel">
+            İptal
+          </button>
+          <button type="submit" value="ok" class="chrome-action" data-i18n="dialog-ok">Tamam</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="shell-actions-registry.js?v=0.0.16-ntp1"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.16-ntp1"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.16-ntp1"></script>
     <script type="module" src="main.js"></script>
   </body>
 </html>

@@ -39,9 +39,20 @@ if grep -qE '^await ' apps/explorer-desktop/ui/main.js; then
 fi
 echo "[ship-027] dal ok: v${VER} main.js?v=${MAIN_CACHE}"
 
+if command -v node >/dev/null 2>&1; then
+  node "${ROOT}/scripts/render-vitrin-home.mjs"
+fi
+
 export MAC_VITRIN_SKIP_MAIN_SYNC=1
 if ! bash "${ROOT}/scripts/mac-vitrin-publish-auto.sh"; then
-  echo "[ship-027] UYARI: publish çıkış ≠0 (dmg oluşmuş olabilir) — yine de kurulum deneniyor"
+  echo "[ship-027] HATA: publish başarısız — vitrinProductVersion / preflight (yukarıdaki log)"
+  exit 3
+fi
+
+PACK_VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${ROOT}/pack/Lertivaint Explorer.app/Contents/Info.plist" 2>/dev/null || echo '?')"
+if [[ "${PACK_VER}" != "${VER}" ]]; then
+  echo "[ship-027] HATA: pack v${PACK_VER} ≠ kaynak v${VER} — yeniden publish gerekli"
+  exit 4
 fi
 
 echo ""
@@ -49,7 +60,10 @@ echo "[ship-027] yerel kurulum (zorunlu)"
 bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh"
 
 echo ""
-bash "${ROOT}/scripts/mac-explorer-terminal-selftest.sh" || true
+if ! bash "${ROOT}/scripts/mac-explorer-terminal-selftest.sh"; then
+  echo "[ship-027] HATA: selftest — apply-local-build veya publish tekrar"
+  exit 5
+fi
 
 PLIST="/Applications/Lertivaint Explorer.app/Contents/Info.plist"
 FINAL="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${PLIST}" 2>/dev/null || echo '?')"

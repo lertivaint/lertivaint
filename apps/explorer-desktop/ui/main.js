@@ -228,7 +228,9 @@ async function applyIframeWebView(view) {
   frame.classList.remove("hidden");
   frame.removeAttribute("sandbox");
   const onFrameReady = () => {
-    syncProductVersionLabels();
+    void syncProductVersionLabels();
+    void postNtpIframeMeta();
+    void refreshEngineGateBanner();
   };
   frame.onload = onFrameReady;
   if (usesLocalStartPage(view.location)) {
@@ -3591,6 +3593,26 @@ async function initFeaturePanelsHub() {
 }
 
 let engineGateCefPromoted = false;
+let lastEngineGateLabel = "";
+
+async function postNtpIframeMeta() {
+  if (!frame || frame.classList.contains("hidden")) return;
+  try {
+    const win = frame.contentWindow;
+    if (!win) return;
+    const cfg = await invoke("updater_config");
+    const id = await invoke("shell_build_identity");
+    win.postMessage(
+      { type: "lertivaint-version", version: cfg.app_version, wave: id?.shell_fix_wave ?? "" },
+      "*",
+    );
+    if (lastEngineGateLabel) {
+      win.postMessage({ type: "lertivaint-engine", label: lastEngineGateLabel }, "*");
+    }
+  } catch {
+    /* iframe not ready */
+  }
+}
 
 async function refreshEngineGateBanner() {
   const banner = document.getElementById("engine-gate-banner");
@@ -3606,6 +3628,8 @@ async function refreshEngineGateBanner() {
       : vitrinIframe
         ? t("engine-gate-vitrin-iframe-short")
         : t("engine-gate-placeholder");
+    lastEngineGateLabel = label;
+    await postNtpIframeMeta();
     frame?.contentWindow?.postMessage?.({ type: "lertivaint-engine", label }, "*");
     if (cefReady) {
       banner.classList.add("hidden");

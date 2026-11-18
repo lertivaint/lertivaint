@@ -378,7 +378,10 @@
       window.addEventListener("message", (ev) => {
         if (ev.data?.type === "lertivaint-version" && ev.data.version) {
           const el = document.getElementById("start-version-badge");
-          if (el) el.textContent = `Premium · v${ev.data.version}`;
+          if (el) {
+            const w = ev.data.wave ? ` · ${ev.data.wave}` : "";
+            el.textContent = `Premium · v${ev.data.version}${w}`;
+          }
         }
         if (ev.data?.type === "lertivaint-engine" && ev.data.label) {
           const el = document.getElementById("start-engine-badge");

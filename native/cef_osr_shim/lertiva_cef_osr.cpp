@@ -2,6 +2,7 @@
 
 #if defined(__APPLE__)
 extern "C" void lertiva_cef_osr_mac_bootstrap(void);
+extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 #endif
 
 #include <atomic>
@@ -215,6 +216,15 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string locales = resources + "/locales";
     set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
+#if defined(__APPLE__)
+    const std::string fw_dir = root + "/Frameworks";
+    set_cef_string_utf8(fw_dir.c_str(), &settings->framework_dir_path);
+    if (const char* bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+        if (bundle[0] != '\0') {
+            set_cef_string_utf8(bundle, &settings->main_bundle_path);
+        }
+    }
+#endif
 }
 
 bool browser_should_skip_execute_process(const char* subprocess_path, int argc, char** argv) {
@@ -250,6 +260,16 @@ void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) 
 } // namespace
 
 extern "C" int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv) {
+#if defined(__APPLE__)
+    const char* cef_root = std::getenv("LERTIVAINT_CEF_ROOT");
+    if (cef_root == nullptr || cef_root[0] == '\0') {
+        return -1;
+    }
+    if (lertiva_cef_osr_mac_load_cef_library(cef_root) != 1) {
+        return -1;
+    }
+    lertiva_cef_osr_mac_bootstrap();
+#endif
     cef_main_args_t main_args{};
     main_args.argc = argc;
     main_args.argv = argv;
@@ -271,6 +291,12 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     if (g_initialized.load()) {
         return ok_status();
     }
+
+#if defined(__APPLE__)
+    if (lertiva_cef_osr_mac_load_cef_library(cef_root) != 1) {
+        return fail("cef_load_library failed (set LERTIVAINT_CEF_ROOT)");
+    }
+#endif
 
     cef_main_args_t main_args{};
     main_args.argc = argc;

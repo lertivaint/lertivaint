@@ -1,9 +1,16 @@
 // CEF browser subprocess entry (spawned via CefSettings.browser_subprocess_path).
+#include <cstdlib>
+
 #include "lertiva_cef_capi.h"
 #include "lertiva_cef_osr.h"
 
 int main(int argc, char* argv[]) {
 #if defined(__APPLE__)
+    const char* cef_root = std::getenv("LERTIVAINT_CEF_ROOT");
+    if (cef_root == nullptr || cef_root[0] == '\0' ||
+        lertiva_cef_osr_mac_load_cef_library(cef_root) != 1) {
+        return 1;
+    }
     lertiva_cef_osr_mac_bootstrap();
 #endif
     cef_main_args_t main_args{};

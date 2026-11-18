@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v7-crapp-nsapplication (main)"
+echo "smoke_contract: v8-cef-load-library (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 

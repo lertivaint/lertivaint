@@ -89,6 +89,7 @@ pub fn resolve_macos_cef_subprocess_helper(
 }
 
 #[cfg(not(target_os = "macos"))]
+#[allow(dead_code)] // non-mac stub for shared call sites; only used on macOS builds
 pub fn resolve_macos_cef_subprocess_helper(
     _root: &std::path::Path,
     _manifest: &MacosCefBundleManifest,

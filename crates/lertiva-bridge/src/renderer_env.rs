@@ -655,30 +655,14 @@ fn apply_macos_bundled_renderer_dyld(cmd: &mut Command) {
         return;
     };
     let lib = root.join("lib");
-    let frameworks = root.join("Frameworks");
-    let frameworks_present = frameworks.is_dir();
-    let mut parts = Vec::new();
-    if lib.is_dir() {
-        parts.push(lib);
-    }
-    if frameworks_present {
-        parts.push(frameworks.clone());
-    }
-    if parts.is_empty() {
+    if !lib.is_dir() {
         return;
     }
-    let prefix = parts
-        .iter()
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect::<Vec<_>>()
-        .join(":");
+    let prefix = lib.to_string_lossy().into_owned();
     let dyld = std::env::var("DYLD_LIBRARY_PATH")
         .map(|existing| format!("{prefix}:{existing}"))
         .unwrap_or(prefix);
     cmd.env("DYLD_LIBRARY_PATH", dyld);
-    if frameworks_present {
-        cmd.env("DYLD_FRAMEWORK_PATH", &frameworks);
-    }
 }
 
 fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {

@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v14-cef-init-embedded-mt (main)"
+echo "smoke_contract: v15-cef-framework-dir-parent (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -87,9 +87,7 @@ FW_DIR="${RES}/Frameworks"
 if [[ -d "${LIB}" ]]; then
   export DYLD_LIBRARY_PATH="${LIB}${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}"
 fi
-if [[ -d "${FW_DIR}" ]]; then
-  export DYLD_FRAMEWORK_PATH="${FW_DIR}${DYLD_FRAMEWORK_PATH:+:${DYLD_FRAMEWORK_PATH}}"
-fi
+# CEF loads the framework via cef_load_library; DYLD_FRAMEWORK_PATH breaks init on Big Sur.
 
 LAUNCHER_BIN="${RENDERER_BIN}"
 REAL_BIN="${RES}/bin/explorer-renderer-bin"

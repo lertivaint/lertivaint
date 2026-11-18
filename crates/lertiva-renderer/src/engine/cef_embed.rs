@@ -28,8 +28,8 @@ impl CefEmbedEngine {
         if SHIM_INIT.load(Ordering::Acquire) {
             return Ok(());
         }
-        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
-            .unwrap_or_else(|_| "third_party/cef".to_string());
+        let cef_root =
+            std::env::var("LERTIVAINT_CEF_ROOT").unwrap_or_else(|_| "third_party/cef".to_string());
         init(cef_root.as_str())?;
         SHIM_INIT.store(true, Ordering::Release);
         Ok(())

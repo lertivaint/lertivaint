@@ -13,10 +13,7 @@ fn record_renderer_nav_err(msg: String) {
 }
 
 fn last_renderer_nav_err() -> Option<String> {
-    LAST_RENDERER_NAV_ERR
-        .lock()
-        .ok()
-        .and_then(|g| g.clone())
+    LAST_RENDERER_NAV_ERR.lock().ok().and_then(|g| g.clone())
 }
 
 struct AppState {

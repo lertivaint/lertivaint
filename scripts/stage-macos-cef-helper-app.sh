@@ -36,7 +36,8 @@ printf 'APPL????' >"${APP}/Contents/PkgInfo"
 FW_LINK="${APP}/Contents/Frameworks/Chromium Embedded Framework.framework"
 mkdir -p "${APP}/Contents/Frameworks"
 if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
-  ln -sf "../../../Chromium Embedded Framework.framework" "${FW_LINK}"
+  CEF_FW_ABS="$(cd "${STAGE}/Frameworks" && pwd)/Chromium Embedded Framework.framework"
+  ln -sf "${CEF_FW_ABS}" "${FW_LINK}"
   echo "[cef-helper-app] Frameworks symlink → ${FW_LINK}"
 fi
 

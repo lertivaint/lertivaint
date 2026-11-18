@@ -120,6 +120,9 @@ NAV_LINE="$(
 )"
 
 echo "renderer: ${RENDERER_BIN} (launcher: ${LAUNCHER_BIN})"
+if [[ -n "${CEF_RENDERER_EXEC:-}" ]]; then
+  echo "cef_renderer_exec: ${CEF_RENDERER_EXEC}"
+fi
 
 # 1) Mock IPC — binary + stdio (CEF’ten bağımsız)
 MOCK_NAV_LINE="$(

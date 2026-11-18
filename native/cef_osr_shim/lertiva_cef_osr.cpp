@@ -282,8 +282,33 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
 #if defined(__APPLE__)
-    const std::string fw_dir = root + "/Frameworks";
-    set_cef_string_utf8(fw_dir.c_str(), &settings->framework_dir_path);
+    const char* fw_bundle_rels[] = {
+        "/Frameworks/Chromium Embedded Framework.framework",
+        "/Chromium Embedded Framework.framework",
+    };
+    std::string fw_bundle;
+    if (const char* main_bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+        if (main_bundle[0] != '\0') {
+            const std::string embedded = std::string(main_bundle) +
+                                       "/Contents/Frameworks/Chromium Embedded Framework.framework";
+            if (path_is_dir(embedded.c_str())) {
+                fw_bundle = embedded;
+            }
+        }
+    }
+    if (fw_bundle.empty()) {
+        for (const char* rel : fw_bundle_rels) {
+            const std::string candidate = root + rel;
+            if (path_is_dir(candidate.c_str())) {
+                fw_bundle = candidate;
+                break;
+            }
+        }
+    }
+    if (fw_bundle.empty()) {
+        fw_bundle = root + "/Frameworks/Chromium Embedded Framework.framework";
+    }
+    set_cef_string_utf8(fw_bundle.c_str(), &settings->framework_dir_path);
     // Renderer child: never point main_bundle_path at Explorer.app (no icudtl.dat there).
     if (const char* bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (bundle[0] != '\0') {

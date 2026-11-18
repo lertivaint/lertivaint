@@ -636,20 +636,14 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
     cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
 }
 
+#[cfg(target_os = "macos")]
 fn macos_embedded_cef_bundle_child() -> bool {
-    #[cfg(target_os = "macos")]
-    {
-        super::macos_cef_bundle::load_macos_cef_bundle_manifest()
-            .map(|m| m.staged && m.cef_framework_embedded)
+    super::macos_cef_bundle::load_macos_cef_bundle_manifest()
+        .map(|m| m.staged && m.cef_framework_embedded)
+        .unwrap_or(false)
+        || std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
             .unwrap_or(false)
-            || std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
-                .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-                .unwrap_or(false)
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        false
-    }
 }
 
 #[cfg(target_os = "macos")]

@@ -1,4 +1,5 @@
 #include "lertiva_cef_osr.h"
+#include "lertiva_cef_osr_app.h"
 
 #if defined(__APPLE__)
 extern "C" void lertiva_cef_osr_mac_bootstrap(void);
@@ -7,6 +8,7 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 
 #include <atomic>
 #include <chrono>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -425,6 +427,9 @@ void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) 
 
 extern "C" int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv) {
 #if defined(__APPLE__)
+    if (argc > 0 && argv != nullptr && argv[0] != nullptr) {
+        lertiva_cef_osr_mac_ensure_cef_root_env(argv[0]);
+    }
     const char* cef_root = std::getenv("LERTIVAINT_CEF_ROOT");
     if (cef_root == nullptr || cef_root[0] == '\0') {
         return -1;
@@ -437,7 +442,7 @@ extern "C" int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv) {
     cef_main_args_t main_args{};
     main_args.argc = argc;
     main_args.argv = argv;
-    return cef_execute_process(&main_args, nullptr, nullptr);
+    return cef_execute_process(&main_args, lertiva_cef_osr_app(), nullptr);
 }
 
 extern "C" lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root) {
@@ -449,11 +454,20 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     const char* subprocess_path,
     int argc,
     char** argv) {
-    if (cef_root == nullptr || cef_root[0] == '\0') {
-        return fail("missing cef_root");
-    }
     if (g_initialized.load()) {
         return ok_status();
+    }
+
+#if defined(__APPLE__)
+    if (argc > 0 && argv != nullptr && argv[0] != nullptr) {
+        lertiva_cef_osr_mac_ensure_cef_root_env(argv[0]);
+    }
+#endif
+    if (cef_root == nullptr || cef_root[0] == '\0') {
+        cef_root = std::getenv("LERTIVAINT_CEF_ROOT");
+    }
+    if (cef_root == nullptr || cef_root[0] == '\0') {
+        return fail("missing cef_root");
     }
 
 #if defined(__APPLE__)
@@ -485,7 +499,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     set_subprocess_path(&settings, subprocess_path);
 
     if (!browser_should_skip_execute_process(subprocess_path, argc, argv)) {
-        const int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
+        const int exit_code = cef_execute_process(&main_args, lertiva_cef_osr_app(), nullptr);
         if (exit_code >= 0) {
             return fail("cef_execute_process child exit in browser init");
         }
@@ -499,7 +513,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
 #if defined(__APPLE__)
     mac_log_init_settings(&settings, argc, argv);
 #endif
-    if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {
+    if (cef_initialize(&main_args, &settings, lertiva_cef_osr_app(), nullptr) != 1) {
 #if defined(__APPLE__)
         fprintf(stderr,
                 "[lertiva_cef_osr] cef_initialize failed "
@@ -530,6 +544,34 @@ extern "C" void lertiva_cef_osr_do_message_loop_work(void) {
     }
 }
 
+#if defined(__APPLE__)
+static cef_browser_t* create_browser_sync_with_pump(
+    cef_window_info_t* window_info,
+    cef_client_t* client,
+    cef_string_t* url,
+    const cef_browser_settings_t* browser_settings) {
+    std::atomic<bool> pumping{true};
+    std::thread pump_thread([&]() {
+        while (pumping.load(std::memory_order_acquire)) {
+            cef_do_message_loop_work();
+            std::this_thread::sleep_for(std::chrono::milliseconds(5));
+        }
+    });
+    cef_browser_t* browser = cef_browser_host_create_browser_sync(
+        window_info,
+        client,
+        url,
+        browser_settings,
+        nullptr,
+        nullptr);
+    pumping.store(false, std::memory_order_release);
+    if (pump_thread.joinable()) {
+        pump_thread.join();
+    }
+    return browser;
+}
+#endif
+
 static lertiva_cef_status_t navigate_impl(
     const char* url,
     lertiva_on_paint_t on_paint,
@@ -552,6 +594,11 @@ static lertiva_cef_status_t navigate_impl(
     g_got_paint.store(false, std::memory_order_release);
     clear_last_document_title();
 
+#if defined(__APPLE__)
+    fprintf(stderr, "[lertiva_cef_osr] navigate url=%s timeout_ms=%d\n", url, timeout_ms);
+    fflush(stderr);
+#endif
+
     if (g_browser != nullptr) {
         auto* frame = g_browser->get_main_frame(g_browser);
         if (frame != nullptr) {
@@ -573,6 +620,13 @@ static lertiva_cef_status_t navigate_impl(
             return fail("url encode failed");
         }
 
+#if defined(__APPLE__)
+        g_browser = create_browser_sync_with_pump(
+            &window_info,
+            client_instance(),
+            &cef_url,
+            &browser_settings);
+#else
         g_browser = cef_browser_host_create_browser_sync(
             &window_info,
             client_instance(),
@@ -580,9 +634,14 @@ static lertiva_cef_status_t navigate_impl(
             &browser_settings,
             nullptr,
             nullptr);
+#endif
         cef_string_clear(&cef_url);
 
         if (g_browser == nullptr) {
+#if defined(__APPLE__)
+            fprintf(stderr, "[lertiva_cef_osr] create_browser_sync failed\n");
+            fflush(stderr);
+#endif
             return fail("create_browser_sync failed");
         }
     }
@@ -596,6 +655,10 @@ static lertiva_cef_status_t navigate_impl(
     }
 
     if (!g_got_paint.load(std::memory_order_acquire)) {
+#if defined(__APPLE__)
+        fprintf(stderr, "[lertiva_cef_osr] OnPaint timeout (%d ms)\n", timeout_ms);
+        fflush(stderr);
+#endif
         return fail("OnPaint timeout");
     }
 

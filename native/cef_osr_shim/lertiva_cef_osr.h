@@ -30,6 +30,9 @@ void lertiva_cef_osr_mac_bootstrap(void);
 /// macOS runtime load of Chromium Embedded Framework + `cef_api_hash`.
 int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 
+/// When `LERTIVAINT_CEF_ROOT` is unset, derive stage root from bundle/bin layout.
+void lertiva_cef_osr_mac_ensure_cef_root_env(const char* argv0);
+
 /// Initialize CEF in this process (browser). Requires unpacked Standard distribution.
 lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root);
 

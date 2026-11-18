@@ -61,14 +61,12 @@ if (!cefAuto.includes("mac-r3-cef-pipeline.sh")) {
   errors.push("mac-vitrin-publish-cef-auto must exec mac-r3-cef-pipeline.sh");
 }
 const macLoad = readFileSync("native/cef_osr_shim/lertiva_cef_osr_mac_load.mm", "utf8");
-if (
-  macLoad.includes("cef_library_loader.h") ||
-  /\bcef_load_library\s*\(/.test(macLoad)
-) {
-  errors.push("mac_load must dlopen CEF framework directly (no cef_load_library / wrapper header)");
+const cmakeShim = readFileSync("native/cef_osr_shim/CMakeLists.txt", "utf8");
+if (!macLoad.includes("cef_load_library") || !cmakeShim.includes("libcef_dll_wrapper.a")) {
+  errors.push("macOS shim must link libcef_dll_wrapper.a and call cef_load_library");
 }
-if (!macLoad.includes("dlopen") || !macLoad.includes("dlsym") || !macLoad.includes("LERTIVA_CEF_API_VERSION")) {
-  errors.push("mac_load must dlopen framework and report API hash via dlsym");
+if (!macLoad.includes("dlsym") || !macLoad.includes("LERTIVA_CEF_API_VERSION")) {
+  errors.push("mac_load must report API hash via dlsym after CEF load");
 }
 const hostRs = readFileSync("crates/lertiva-bridge/src/host.rs", "utf8");
 if (!hostRs.includes("resolve_macos_cef_renderer_executable")) {

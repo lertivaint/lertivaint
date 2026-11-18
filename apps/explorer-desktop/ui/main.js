@@ -531,7 +531,8 @@ function syncOsrLiveLoop(view) {
   if (
     view.tab_kind !== "web" ||
     !view.render ||
-    view.render.paint_backend?.startsWith("cef-embed-error:")
+    view.render.paint_backend?.startsWith("cef-embed-error:") ||
+    document.documentElement.dataset.navPending === "1"
   ) {
     return;
   }
@@ -2846,7 +2847,15 @@ async function pollNavigateViewUntilRender() {
   throw new Error(t("nav-error-timeout", { detail: "CEF renderer" }));
 }
 
-async function kickOsrPaintBurst() {
+async function kickOsrPaintBurst(view) {
+  const r = view?.render;
+  if (
+    !r ||
+    r.paint_backend?.startsWith("cef-embed-error:") ||
+    (!r.osr_full_shm_path && !r.osr_preview_bgra_base64)
+  ) {
+    return;
+  }
   for (let i = 0; i < 16; i++) {
     try {
       const render = await invoke("osr_paint_tick");
@@ -2903,7 +2912,7 @@ function runNavigate(fn, { hintUrl } = {}) {
         try {
           const finalView = await pollNavigateViewUntilRender();
           await applyNavigateView(finalView);
-          await kickOsrPaintBurst();
+          await kickOsrPaintBurst(finalView);
           clearNavError();
         } catch (pollErr) {
           showNavError(String(pollErr));

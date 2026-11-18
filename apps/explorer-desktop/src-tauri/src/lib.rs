@@ -5,6 +5,7 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State};
 
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
+static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 
 fn record_renderer_nav_err(msg: String) {
     if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
@@ -98,9 +99,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-shell-unlock";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-paint-tick-guard";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-shell-unlock";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-paint-tick-guard";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -597,7 +598,26 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
 }
 
 fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
+    {
+        let mut busy = DEFERRED_RENDERER_SYNC_BUSY
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if *busy {
+            explorer_trace("deferred renderer sync: skipped (busy)");
+            return;
+        }
+        *busy = true;
+    }
     std::thread::spawn(move || {
+        struct ClearDeferredBusy;
+        impl Drop for ClearDeferredBusy {
+            fn drop(&mut self) {
+                if let Ok(mut busy) = DEFERRED_RENDERER_SYNC_BUSY.lock() {
+                    *busy = false;
+                }
+            }
+        }
+        let _clear = ClearDeferredBusy;
         let state = app.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<NavigateView, String> {
@@ -1588,10 +1608,15 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     if lertiva_shell::is_product_newtab_url(&url) {
         return Ok(None);
     }
+    if tab.render_meta.is_none() {
+        return Ok(None);
+    }
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    let nav = host
-        .paint_tick_tab(tab_id, &url)
-        .map_err(|e| e.to_string())?;
+    let nav = match host.paint_tick_tab(tab_id, &url) {
+        Ok(nav) => nav,
+        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => return Ok(None),
+        Err(e) => return Err(e.to_string()),
+    };
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
         .set_active_render_meta(meta.clone())

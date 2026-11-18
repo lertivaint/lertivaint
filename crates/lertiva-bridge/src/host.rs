@@ -246,6 +246,7 @@ impl RendererHost {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
         match self.paint_tick_tab_once(tab_id, &site) {
+            Err(BridgeError::PaintTickSkipped) => Err(BridgeError::PaintTickSkipped),
             Err(e) if is_renderer_ipc_dead(&e) => {
                 self.log_child_exit_if_trace(&site, "paint_tick");
                 self.evict_child_for_site(&site);
@@ -261,7 +262,11 @@ impl RendererHost {
         site: &SiteKey,
     ) -> Result<NavigationResult, BridgeError> {
         let _rid = self.supervisor.ensure_renderer_for_site(site);
-        let child = self.ensure_child_for_site(site)?;
+        // Paint tick must not spawn a fresh renderer — Navigate registers tab state first.
+        if !self.children.contains_key(site) {
+            return Err(BridgeError::PaintTickSkipped);
+        }
+        let child = self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -569,6 +574,8 @@ pub enum BridgeError {
     SpawnFailed,
     #[error("renderer exited without navigation_committed")]
     NoReply,
+    #[error("paint tick skipped (no live renderer session)")]
+    PaintTickSkipped,
 }
 
 fn spawn_renderer(
@@ -819,6 +826,15 @@ mod tests {
     fn ud1_renderer_bin_resolves_without_panic() {
         let path = resolve_renderer_bin();
         assert!(!path.as_os_str().is_empty());
+    }
+
+    #[test]
+    fn paint_tick_skipped_without_live_child() {
+        let mut host = RendererHost::with_defaults();
+        let err = host
+            .paint_tick_tab(1, "https://example.com/")
+            .unwrap_err();
+        assert!(matches!(err, BridgeError::PaintTickSkipped));
     }
 
     #[test]

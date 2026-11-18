@@ -99,7 +99,7 @@ Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'
 | Smoke `browser_created` sonra hemen `rc=1`, `on_paint` yok | OSR **GetViewRect** eksikliği (smoke **v23**); `git pull` + yeniden `mac-vitrin-publish-cef-auto.sh` — stderr’de `loading_state` / `load_error` satırları da görünür |
 | `cef_initialize failed` / smoke `v14` | Fix dalı: `bash scripts/mac-checkout-cef-init-fix.sh` (yorumlu `git checkout … #` satırını yapıştırmayın); smoke `v16` beklenir. `mac-vitrin-publish-cef-auto` artık `main` dışında main sync yapmaz. |
 | `mach_port_rendezvous` / `parent died?` | CEF Helper’lar browser MachPortRendezvous arar; stderr’de `bootstrap_look_up …cef.renderer.MachPortRendezvousServer` → `0.0.33-cef-mach-pump` (sürekli `DoMessageLoopWork` + `--in-process-gpu`), `LERTIVAINT_EXPLORER_TRACE=1` ile bundle id logları. Eski Helper adı: `Lertivaint Explorer Helper.app` |
-| Omnibox Google ama NTP / kum saati / tepki yok | Şerit `0.0.33-osr-fastpaint`: CEF navigate arka planda; üretimde VK/GPU dev staging atlanır (canvas SHM). Yeniden `mac-vitrin-publish-cef-auto.sh` |
+| Omnibox Google ama NTP / kum saati / tepki yok | Şerit `0.0.33-paint-tick-guard`: arka plan navigate + paint_tick yalnızca canlı renderer oturumu / `render_meta` ile. `unknown tab_id` / `cef_initialize failed` döngüsü → pull + republish |
 | Gatekeeper | İmzasız: Sağ tık → Aç |
 
 Plan: [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) dalga **R3**.

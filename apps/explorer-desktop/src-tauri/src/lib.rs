@@ -86,7 +86,7 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.19-iframe-fastpath";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.20-wk-ntp-tabs";
 
 fn cef_bundle_staged() -> bool {
     lertiva_bridge::macos_cef_bundle_runtime_ready()
@@ -432,6 +432,19 @@ fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
     }
 }
 
+fn sync_renderer_after_shell_edit(
+    state: &AppState,
+    shell: &mut ShellState,
+    policy: SyncRendererPolicy,
+) -> Result<(), String> {
+    if !cef_bundle_staged() {
+        return Ok(());
+    }
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    sync_renderer(shell, &mut host, policy);
+    Ok(())
+}
+
 fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
     if !cef_bundle_staged() {
         return;
@@ -467,8 +480,7 @@ fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String>
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -478,8 +490,7 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -489,12 +500,11 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(
+    sync_renderer_after_shell_edit(
+        &state,
         &mut shell,
-        &mut host,
         SyncRendererPolicy::PreferCachedRender,
-    );
+    )?;
     build_navigate_view(&shell)
 }
 
@@ -502,8 +512,7 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
 fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.reopen_closed_tab().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -512,12 +521,11 @@ fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, Strin
 fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(
+    sync_renderer_after_shell_edit(
+        &state,
         &mut shell,
-        &mut host,
         SyncRendererPolicy::PreferCachedRender,
-    );
+    )?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -1195,8 +1203,7 @@ fn shell_omnibox_suggestions(
 fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }

@@ -18,7 +18,9 @@
         event.preventDefault();
         event.stopPropagation();
         if (window.__lertivaShellActions?.newTab) {
-          window.__lertivaRunShellAction?.("newTab");
+          Promise.resolve(window.__lertivaRunShellAction?.("newTab")).catch((err) => {
+            console.warn("[chrome-toolbar] newTab", err);
+          });
           return;
         }
         const invoke = window.__TAURI__?.core?.invoke;
@@ -42,7 +44,9 @@
         if (!mod || event.key.toLowerCase() !== "t") return;
         event.preventDefault();
         if (window.__lertivaShellActions?.newTab) {
-          window.__lertivaRunShellAction?.("newTab");
+          Promise.resolve(window.__lertivaRunShellAction?.("newTab")).catch((err) => {
+            console.warn("[chrome-toolbar] newTab", err);
+          });
           return;
         }
         const invoke = window.__TAURI__?.core?.invoke;

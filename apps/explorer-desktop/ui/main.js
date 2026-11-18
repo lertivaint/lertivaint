@@ -2826,8 +2826,20 @@ async function pollNavigateViewUntilRender() {
   const deadline = Date.now() + RENDERER_POLL_MAX_MS;
   while (Date.now() < deadline) {
     const view = await invoke("shell_current_navigate_view");
-    if (view?.use_iframe || view?.render?.osr_full_shm_path || view?.render?.osr_preview_bgra_base64) {
+    if (view?.use_iframe || view?.render) {
       return view;
+    }
+    try {
+      const eng = await invoke("shell_engine_status");
+      if (eng.last_renderer_nav_error) {
+        throw new Error(
+          t("nav-error-texture", { detail: eng.last_renderer_nav_error }),
+        );
+      }
+    } catch (engErr) {
+      if (String(engErr).includes("nav-error-texture")) {
+        throw engErr;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, RENDERER_POLL_INTERVAL_MS));
   }
@@ -2869,11 +2881,20 @@ function viewNeedsAsyncRenderer(view) {
   );
 }
 
-function runNavigate(fn) {
+function runNavigate(fn, { hintUrl } = {}) {
   const task = navigateQueue.then(async () => {
     const root = document.documentElement;
     root.dataset.navPending = "1";
     let holdPending = false;
+    const hinted = String(hintUrl ?? "").trim();
+    if (hinted && !usesLocalStartPage(hinted)) {
+      frame.classList.add("hidden");
+      if (renderStatus) {
+        clearNavError();
+        renderStatus.textContent = t("nav-loading-pending");
+        renderStatus.classList.remove("hidden");
+      }
+    }
     try {
       const view = await fn();
       await applyNavigateView(view);
@@ -2926,7 +2947,7 @@ function initShellRendererNavigateEvents() {
 }
 
 async function navigate(raw) {
-  await runNavigate(() => invoke("navigate", { url: raw }));
+  await runNavigate(() => invoke("navigate", { url: raw }), { hintUrl: raw });
 }
 
 window.__lertivaShellNavigateUrl = (url) => navigate(url);

@@ -98,9 +98,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-fastpaint";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-shell-unlock";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-fastpaint";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-shell-unlock";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -526,19 +526,86 @@ fn build_shell_view_after_mutation(
     Ok((build_navigate_view(shell)?, false))
 }
 
+struct RendererSyncPlan {
+    tab_id: u32,
+    url: String,
+    zoom: f32,
+    push_zoom: bool,
+}
+
+/// Uzun `navigate_tab` sırasında shell Mutex tutulmaz — aksi halde tüm Tauri invoke’ları (poll) kilitlenir.
+fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<(), String> {
+    if !cef_bundle_staged() {
+        return Ok(());
+    }
+    let plan = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        if !active_tab_wants_cef_navigate(&shell, policy) {
+            return Ok(());
+        }
+        let Some(tab) = shell.active_tab() else {
+            return Ok(());
+        };
+        let TabKind::Web(url) = &tab.kind else {
+            return Ok(());
+        };
+        if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+            return Ok(());
+        }
+        if policy == SyncRendererPolicy::PreferCachedRender
+            && shell.active_render_meta_cached().is_some()
+        {
+            return Ok(());
+        }
+        RendererSyncPlan {
+            tab_id: tab.id,
+            url: url.to_string(),
+            zoom: tab.zoom_factor,
+            push_zoom: tab.render_meta.is_some(),
+        }
+    };
+    if plan.push_zoom {
+        let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+        let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);
+    }
+    let nav_result = {
+        let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+        host.navigate_tab(plan.tab_id, &plan.url)
+    };
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    match nav_result {
+        Ok(nav) => {
+            if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
+                *guard = None;
+            }
+            let meta = TabRenderMeta::from_navigation(&nav);
+            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
+        }
+        Err(e) => {
+            let msg = e.to_string();
+            record_renderer_nav_err(msg.clone());
+            explorer_trace(&format!(
+                "navigate_tab tab={} url={} err={msg}",
+                plan.tab_id, plan.url
+            ));
+            eprintln!("[explorer-renderer] navigate_tab failed: {msg}");
+        }
+    }
+    shell.persist_if_enabled();
+    Ok(())
+}
+
 fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
     std::thread::spawn(move || {
         let state = app.state::<AppState>();
+        explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<NavigateView, String> {
-            let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-            if !active_tab_wants_cef_navigate(&shell, policy) {
-                return build_navigate_view(&shell);
-            }
-            let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-            sync_renderer(&mut shell, &mut host, policy);
-            shell.persist_if_enabled();
+            renderer_sync_detached(state, policy)?;
+            let shell = state.shell.lock().map_err(|e| e.to_string())?;
             build_navigate_view(&shell)
         })();
+        explorer_trace("deferred renderer sync: end");
         match outcome {
             Ok(view) => match serde_json::to_value(&view) {
                 Ok(payload) => {

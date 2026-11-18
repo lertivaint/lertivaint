@@ -862,7 +862,8 @@ html[data-product-shell="premium-v2"] .feature-panels-pill.ready {
 }
 
 html[data-product-shell="premium-v2"][data-nav-pending="1"] #content {
-  opacity: 0.55;
+  visibility: hidden;
+  opacity: 0;
   pointer-events: none;
 }
 

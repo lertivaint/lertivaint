@@ -9,8 +9,18 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-echo "[mac-vitrin-publish-auto] 1/3 main sync"
-bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+if [[ "${MAC_VITRIN_SKIP_MAIN_SYNC:-}" == "1" ]]; then
+  echo "[mac-vitrin-publish-auto] 1/3 main sync ATLANDI (MAC_VITRIN_SKIP_MAIN_SYNC=1)"
+  echo "[mac-vitrin-publish-auto] HEAD (bu dal derlenir):"
+  git log -1 --oneline
+  if ! "${ROOT}/scripts/diagnose-mac-vitrin-tree.sh"; then
+    echo "[mac-vitrin-publish-auto] HATA: diagnose — 0.0.18 + shell_fix_wave gerekli (PR #814 dalı)"
+    exit 1
+  fi
+else
+  echo "[mac-vitrin-publish-auto] 1/3 main sync"
+  bash "${ROOT}/scripts/mac-sync-main-for-vitrin.sh"
+fi
 
 echo "[mac-vitrin-publish-auto] 2/3 preflight"
 bash "${ROOT}/scripts/explorer-publish-preflight.sh"

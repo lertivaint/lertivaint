@@ -36,6 +36,14 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
     echo "behind origin/main: ${BEHIND}  ahead: ${AHEAD}"
     ORIGIN_CARGO="$(git show origin/main:apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
     echo "origin/main Cargo version: ${ORIGIN_CARGO}"
+    if [[ "${ORIGIN_CARGO}" == "0.0.17" ]] && git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+      echo ""
+      echo "NOT: origin/main hâlâ v0.0.17 (#813). #814 merge bekleniyor (auto-merge CI)."
+      echo "     Şimdilik test DMG:"
+      echo "       git fetch origin cursor/explorer-persist-osr-iframe-7ba5"
+      echo "       git checkout cursor/explorer-persist-osr-iframe-7ba5"
+      echo "       MAC_VITRIN_SKIP_MAIN_SYNC=1 ./scripts/mac-vitrin-publish-auto.sh"
+    fi
   else
     echo "origin/main yok — remote doğru mu? (örn. git@github.com:lertivaint/lertivaint.git)"
   fi

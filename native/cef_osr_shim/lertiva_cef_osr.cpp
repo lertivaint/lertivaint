@@ -205,6 +205,10 @@ bool set_cef_string_utf8(const char* src, cef_string_t* out) {
     return cef_string_from_utf8(src, len, out) == 1;
 }
 
+#if defined(__APPLE__)
+extern "C" void lertiva_cef_osr_mac_bootstrap(void);
+#endif
+
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string root(cef_root);
     std::string resources = root + "/Resources";
@@ -286,6 +290,10 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
             return fail("cef_execute_process child exit in browser init");
         }
     }
+
+#if defined(__APPLE__)
+    lertiva_cef_osr_mac_bootstrap();
+#endif
 
     if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {
         return fail("cef_initialize failed");

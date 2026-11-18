@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v5-browser-skip-exec-init2 (main)"
+echo "smoke_contract: v6-macos-nsapp-bootstrap (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -145,7 +145,8 @@ echo "OK: mock navigation_committed"
 echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
-export RENDERER_BIN NAV_LINE SMOKE_TIMEOUT_SEC
+export RENDERER_BIN="${LAUNCHER_BIN}"
+export NAV_LINE SMOKE_TIMEOUT_SEC
 SMOKE_OUT="$(
   node <<'NODE'
 const { spawn } = require("child_process");

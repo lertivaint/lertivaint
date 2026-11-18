@@ -71,6 +71,19 @@ fn wants_cef_embed_backend() -> bool {
         .unwrap_or(false)
 }
 
+/// True when this executable is `cef_subprocess_helper` (not `explorer-renderer`).
+fn running_as_subprocess_helper(argv: &[std::ffi::CString]) -> bool {
+    let helper = subprocess_helper_path_from_env();
+    let Some(argv0) = argv.first() else {
+        return false;
+    };
+    let argv0 = std::path::PathBuf::from(argv0.to_string_lossy().as_ref());
+    if let (Ok(a), Ok(h)) = (argv0.canonicalize(), helper.canonicalize()) {
+        return a == h;
+    }
+    helper.file_name() == argv0.file_name()
+}
+
 fn lib() -> Result<&'static ffi::CefOsrLib, CefShimError> {
     match LIB.get_or_init(|| ffi::CefOsrLib::load(&shim_path_from_env())) {
         Ok(lib) => Ok(lib),
@@ -78,7 +91,9 @@ fn lib() -> Result<&'static ffi::CefOsrLib, CefShimError> {
     }
 }
 
-/// Call at process start when `LERTIVAINT_PAINT_BACKEND=cef-embed`; exits if CEF child role.
+/// Call at browser start when `LERTIVAINT_PAINT_BACKEND=cef-embed`.
+/// Only `cef_subprocess_helper` may exit; `explorer-renderer` must reach IPC even when
+/// `cef_execute_process` mis-returns a subprocess code on bundled Big Sur layouts.
 pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
     if !wants_cef_embed_backend() {
         return Ok(());
@@ -95,8 +110,16 @@ pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
         }
     };
     let argv = process_argv();
+    if running_as_subprocess_helper(&argv) {
+        if let Some(code) = lib.try_execute_subprocess(&argv) {
+            std::process::exit(code);
+        }
+        return Ok(());
+    }
     if let Some(code) = lib.try_execute_subprocess(&argv) {
-        std::process::exit(code);
+        eprintln!(
+            "explorer-renderer: cef_execute_process returned {code} in browser role — continuing IPC"
+        );
     }
     Ok(())
 }

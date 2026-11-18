@@ -54,6 +54,12 @@ fix_binary() {
 fix_binary "${STAGE}/lib/liblertiva_cef_osr.dylib" "$DYLIB_FW" "$DYLIB_RPATH"
 fix_binary "${STAGE}/bin/cef_subprocess_helper" "$BIN_FW" "$BIN_RPATH"
 
+for bin in "${STAGE}/bin/explorer-renderer-bin" "${STAGE}/bin/explorer-renderer"; do
+  if [[ -f "$bin" ]]; then
+    install_name_tool -add_rpath "${BIN_RPATH}" "$bin" 2>/dev/null || true
+  fi
+done
+
 SHIM="${STAGE}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "$SHIM" ]]; then
   if ! otool -L "$SHIM" 2>/dev/null | grep -q "Chromium Embedded Framework"; then

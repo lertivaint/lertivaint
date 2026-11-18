@@ -38,6 +38,10 @@ endfunction()
 
 add_library(lertiva_cef_osr SHARED lertiva_cef_osr.cpp)
 target_include_directories(lertiva_cef_osr PRIVATE "${CEF_ROOT}" "${CMAKE_CURRENT_SOURCE_DIR}")
+if(APPLE)
+  target_sources(lertiva_cef_osr PRIVATE lertiva_cef_osr_mac.mm)
+  target_link_libraries(lertiva_cef_osr PRIVATE "-framework" "Cocoa")
+endif()
 lertiva_link_cef(lertiva_cef_osr)
 
 add_executable(cef_subprocess_helper cef_subprocess_main.cpp)

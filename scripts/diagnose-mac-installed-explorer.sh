@@ -12,6 +12,12 @@ fi
 CARGO_VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
 SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
 BUNDLE_ID="com.lertivaint.explorer"
+# Eski vitrin .app (0.0.24 öncesi el paketi)
+LEGACY_BUNDLE_ID="xyz.lertivault.explorer.dev"
+
+is_explorer_bundle() {
+  [[ "$1" == "${BUNDLE_ID}" || "$1" == "${LEGACY_BUNDLE_ID}" ]]
+}
 echo "=== diagnose-mac-installed-explorer ==="
 echo "kaynak Cargo: ${CARGO_VER}  wave: ${SRC_WAVE:-?}"
 
@@ -65,11 +71,14 @@ scan_app() {
   else
     echo "    ui/index.html: pakette bulunamadı"
   fi
-  if [[ "${bid}" == "${BUNDLE_ID}" && "${ver}" != "${CARGO_VER}" ]]; then
+  if is_explorer_bundle "${bid}" && [[ "${ver}" != "${CARGO_VER}" ]]; then
     echo "    UYARI: kurulu ${ver} ≠ kaynak ${CARGO_VER} — DMG yeniden kur"
   fi
-  if [[ "${bid}" != "${BUNDLE_ID}" ]]; then
+  if ! is_explorer_bundle "${bid}"; then
     echo "    NOT: farklı bundle id (Lertivaint Explorer değil)"
+  fi
+  if [[ "${bid}" == "${LEGACY_BUNDLE_ID}" ]]; then
+    echo "    NOT: eski vitrin bundle id — git pull + yeniden publish (com.lertivaint.explorer)"
   fi
   if xattr -l "${app}" 2>/dev/null | grep -q 'com.apple.quarantine'; then
     echo "    Gatekeeper: quarantine AÇIK — uygulama açılmayabilir"
@@ -93,9 +102,9 @@ collect_apps_from_dir() {
     if [[ -f "${app}/Contents/Info.plist" ]]; then
       bid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Contents/Info.plist" 2>/dev/null || echo '?')"
     fi
-    if [[ "${bid}" == "${BUNDLE_ID}" ]] || [[ "${app}" == *Lertivaint* ]]; then
+    if is_explorer_bundle "${bid}" || [[ "${app}" == *Lertivaint* ]]; then
       scan_app "${app}"
-      if [[ "${bid}" == "${BUNDLE_ID}" ]]; then
+      if is_explorer_bundle "${bid}"; then
         LERTIVAINT_APP_COUNT=$((LERTIVAINT_APP_COUNT + 1))
       fi
     fi
@@ -116,7 +125,7 @@ if command -v mdfind >/dev/null 2>&1; then
     scan_app "${app}"
     LERTIVAINT_APP_COUNT=$((LERTIVAINT_APP_COUNT + 1))
   fi
-  done < <(mdfind "kMDItemCFBundleIdentifier == '${BUNDLE_ID}'" 2>/dev/null | sort -u)
+  done < <(mdfind "kMDItemCFBundleIdentifier == '${BUNDLE_ID}' || kMDItemCFBundleIdentifier == '${LEGACY_BUNDLE_ID}'" 2>/dev/null | sort -u)
 fi
 
 # Yerel build / paketleme (DMG kurmadan `target/.../bundle` çalıştırılıyorsa)

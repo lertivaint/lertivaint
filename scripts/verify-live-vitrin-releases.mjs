@@ -6,13 +6,32 @@
  * Hızlı kontrol: node scripts/verify-live-vitrin-releases.mjs --quick
  */
 import { createHash } from "node:crypto";
+import { readFileSync, existsSync } from "node:fs";
+import { join } from "node:path";
 
 const ORIGIN = process.env.LERTIVAULT_ORIGIN ?? "https://lertivault.xyz";
 const quick =
   process.argv.includes("--quick") ||
   process.argv.includes("-q") ||
   process.env.VERIFY_VITRIN_QUICK === "1";
+const requireRepoVersion =
+  process.argv.includes("--require-repo-version") ||
+  process.env.VERIFY_VITRIN_REQUIRE_REPO === "1";
 const timeoutMs = Number(process.env.VERIFY_VITRIN_TIMEOUT_MS ?? 300_000);
+
+function repoVitrinProductVersion() {
+  const cargo = "apps/explorer-desktop/src-tauri/Cargo.toml";
+  if (existsSync(cargo)) {
+    const m = readFileSync(cargo, "utf8").match(/^version = "(.*)"/m);
+    if (m) return m[1];
+  }
+  const manifestPath = join("deploy", "lertivault-xyz", "releases", "manifest.json");
+  if (existsSync(manifestPath)) {
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+    return manifest.product?.vitrinProductVersion ?? manifest.product?.version ?? null;
+  }
+  return null;
+}
 
 function log(step) {
   console.error(`[verify-live-vitrin] ${step}`);
@@ -123,6 +142,20 @@ try {
   console.log(
     `verify-live-vitrin: ok (linux ${linuxRel.filename}, ${linuxSize}; ${macNote}; vitrin ${vitrinVer})${quick ? " [quick]" : ""}`,
   );
+
+  const repoVer = repoVitrinProductVersion();
+  if (repoVer && vitrinVer !== "?" && vitrinVer !== repoVer) {
+    const msg = `canlı vitrin ${vitrinVer} ≠ repo ${repoVer} — rsync veya Mac publish gerekir`;
+    if (requireRepoVersion) {
+      console.error(`verify-live-vitrin: FAIL ${msg}`);
+      console.error("  ./scripts/deploy-lertivault-xyz.sh  (vitrin metni)");
+      console.error("  ./scripts/mac-vitrin-publish-auto.sh  (yeni .dmg)");
+      process.exit(1);
+    }
+    console.error(`verify-live-vitrin: UYARI ${msg}`);
+  } else if (requireRepoVersion && repoVer) {
+    console.log(`verify-live-vitrin: repo parity ok (${repoVer})`);
+  }
 } catch (err) {
   console.error(`verify-live-vitrin: ${err.message}`);
   if (!quick && String(err.message).includes("timeout")) {

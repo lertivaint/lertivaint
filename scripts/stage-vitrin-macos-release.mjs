@@ -16,6 +16,16 @@ import {
   upsertRelease,
 } from "./stage-vitrin-release-manifest.mjs";
 
+function cefManifestStaged(filePath) {
+  if (!existsSync(filePath)) return false;
+  try {
+    const cef = JSON.parse(readFileSync(filePath, "utf8"));
+    return cef.staged === true || cef.cef_framework_embedded === true;
+  } catch {
+    return false;
+  }
+}
+
 const src = process.argv[2];
 if (!src || !existsSync(src)) {
   console.error("Usage: node scripts/stage-vitrin-macos-release.mjs <dmg-or-binary>");
@@ -65,13 +75,15 @@ manifest.product.macDmgStatus = isDmg ? "unsigned-vitrin" : "unsigned-binary-vit
 manifest.product.vitrinProductVersion = version;
 manifest.product.vitrinPremiumWave = `premium-v${version}`;
 const cefManifestPath = path.join(process.cwd(), "dist/macos-beta-cef-resources/cef-bundle-manifest.json");
-if (existsSync(cefManifestPath)) {
-  try {
-    const cef = JSON.parse(readFileSync(cefManifestPath, "utf8"));
-    manifest.product.macCefBundleStaged = cef.staged === true;
-  } catch {
-    /* ignore */
-  }
+const packManifestPath = path.join(
+  process.cwd(),
+  "pack/Lertivaint Explorer.app/Contents/Resources/macos-beta-cef-resources/cef-bundle-manifest.json",
+);
+manifest.product.macCefBundleStaged =
+  cefManifestStaged(cefManifestPath) || cefManifestStaged(packManifestPath);
+if (manifest.product.macCefBundleStaged) {
+  manifest.product.realCompetitorWave = "R3-live";
+  manifest.product.macDmgStatus = isDmg ? "unsigned-r3-cef" : manifest.product.macDmgStatus;
 }
 saveManifest(manifestPath, manifest);
 rewriteSha256Sums(dir);

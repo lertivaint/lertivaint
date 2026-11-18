@@ -74,6 +74,13 @@ Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'
 
 `ship-027` derleme hatası sonrası kurulum: `bash scripts/mac-explorer-apply-from-dmg.sh` (önceki R3 dmg).
 
+**R3 pipeline sonrası sıra (Mac):**
+
+1. `bash scripts/mac-explorer-apply-local-build.sh` (R3 artık bunu otomatik de çağırır)
+2. `bash scripts/mac-explorer-verify-cef-installed.sh`
+3. Explorer aç → **omnibox** `https://example.com` (NTP ortası vitrin araması değil)
+4. `bash scripts/mac-explorer-launch-trace.sh` — `+` → `[explorer-trace] new_tab`
+
 ## Başarı işaretleri
 
 - Build log: `[macos-cef-stage] staged →` (placeholder değil)

@@ -20,11 +20,30 @@ if [[ -z "$DMG" || ! -f "$DMG" ]]; then
 fi
 DMG="$(cd "$(dirname "$DMG")" && pwd)/$(basename "$DMG")"
 
-MOUNT="$(hdiutil attach -nobrowse -readonly "$DMG" | awk '/\/Volumes\// {print $3; exit}')"
+# Volume adında boşluk var (Lertivaint Explorer) — awk $3 yalnızca /Volumes/Lertivaint verir.
+MOUNT=""
+ATTACH_PLIST="$(mktemp -t lertivaint-dmg.XXXXXX)"
+if hdiutil attach -nobrowse -readonly -plist "$DMG" -o "$ATTACH_PLIST" 2>/dev/null; then
+  ENTITY_COUNT="$(/usr/libexec/PlistBuddy -c 'Print :system-entities' "$ATTACH_PLIST" 2>/dev/null | grep -c 'Dict' || echo 0)"
+  for ((i = 0; i < ENTITY_COUNT; i++)); do
+  MP="$(/usr/libexec/PlistBuddy -c "Print :system-entities:${i}:mount-point" "$ATTACH_PLIST" 2>/dev/null || true)"
+    if [[ -n "$MP" && -d "$MP" ]]; then
+      MOUNT="$MP"
+      break
+    fi
+  done
+  rm -f "$ATTACH_PLIST"
+fi
+if [[ -z "$MOUNT" ]]; then
+  MOUNT="$(hdiutil attach -nobrowse -readonly "$DMG" 2>&1 | sed -n 's/.*[[:space:]]\(\/Volumes\/.*\)$/\1/p' | head -1)"
+fi
 if [[ -z "$MOUNT" || ! -d "$MOUNT" ]]; then
   echo "[apply-from-dmg] HATA: dmg mount edilemedi: $DMG"
+  echo "  ls -lh \"$(dirname "$DMG")\"/$(basename "$DMG")"
+  echo "  hdiutil verify \"$(basename "$DMG")\"   # bu dizinde"
   exit 3
 fi
+echo "[apply-from-dmg] mount: $MOUNT"
 cleanup() {
   hdiutil detach "$MOUNT" -quiet 2>/dev/null || true
 }

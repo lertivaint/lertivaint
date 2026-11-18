@@ -23,10 +23,15 @@ else
   pkill -x explorer-desktop 2>/dev/null || true
 fi
 
+TARGET="/Applications/Lertivaint Explorer.app"
 if [[ -x "${ROOT}/scripts/mac-explorer-install-to-applications.sh" ]]; then
-  bash "${ROOT}/scripts/mac-explorer-install-to-applications.sh"
+  if ! bash "${ROOT}/scripts/mac-explorer-install-to-applications.sh"; then
+    echo "[apply-local-build] install script başarısız — ditto yedek"
+    rm -rf "${TARGET}"
+    ditto "${PACK}" "${TARGET}"
+    xattr -dr com.apple.quarantine "${TARGET}" 2>/dev/null || true
+  fi
 else
-  TARGET="/Applications/Lertivaint Explorer.app"
   rm -rf "${TARGET}"
   ditto "${PACK}" "${TARGET}"
   xattr -dr com.apple.quarantine "${TARGET}" 2>/dev/null || true

@@ -15,13 +15,18 @@ BUNDLE_ID="com.lertivaint.explorer"
 LEGACY_BUNDLE_ID="xyz.lertivault.explorer.dev"
 PACK_APP="${ROOT}/pack/Lertivaint Explorer.app"
 
+plist_trim() {
+  /usr/libexec/PlistBuddy -c "$2" "$1" 2>/dev/null | tr -d '\r\n'
+}
+
 app_meta() {
   local app="$1"
   local plist="${app}/Contents/Info.plist"
   [[ -f "${plist}" ]] || return 1
-  /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${plist}" 2>/dev/null
-  printf '\t'
-  /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${plist}" 2>/dev/null
+  local bid ver
+  bid="$(plist_trim "${plist}" 'Print :CFBundleIdentifier')"
+  ver="$(plist_trim "${plist}" 'Print :CFBundleShortVersionString')"
+  printf '%s\t%s' "${bid}" "${ver}"
 }
 
 pick_source_app() {

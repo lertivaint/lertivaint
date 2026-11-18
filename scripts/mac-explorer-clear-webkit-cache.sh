@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Big Sur WKWebView — eski main.js önbelleği (main.js?v= yokken yaygın).
 set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[clear-webkit-cache] yalnızca macOS"

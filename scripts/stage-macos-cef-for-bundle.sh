@@ -66,9 +66,35 @@ mkdir -p "$OUT/Frameworks"
 rm -rf "$OUT/Frameworks/Chromium Embedded Framework.framework"
 cp -R "$FW" "$OUT/Frameworks/"
 
-if [[ -d "$CEF_ROOT/Resources" ]]; then
+sync_cef_resources() {
+  local src="$1"
+  if [[ ! -d "$src" ]] || [[ ! -f "$src/icudtl.dat" ]]; then
+    return 1
+  fi
   mkdir -p "$OUT/Resources"
-  cp -R "$CEF_ROOT/Resources/." "$OUT/Resources/"
+  cp -R "$src/." "$OUT/Resources/"
+  return 0
+}
+
+FW_RES="$OUT/Frameworks/Chromium Embedded Framework.framework/Resources"
+if ! sync_cef_resources "$FW_RES"; then
+  for candidate in \
+    "$CEF_ROOT/Resources" \
+    "$CEF_ROOT/Chromium Embedded Framework.framework/Resources" \
+    "$CEF_ROOT/Release/Chromium Embedded Framework.framework/Resources"; do
+    if sync_cef_resources "$candidate"; then
+      break
+    fi
+  done
+fi
+
+if [[ ! -f "$OUT/Resources/icudtl.dat" && -f "$FW_RES/icudtl.dat" ]]; then
+  mkdir -p "$OUT/Resources"
+  cp -R "$FW_RES/." "$OUT/Resources/"
+fi
+if [[ ! -f "$OUT/Frameworks/Chromium Embedded Framework.framework/Resources/icudtl.dat" ]]; then
+  echo "[macos-cef-stage] HATA: icudtl.dat yok — CEF stage bozuk"
+  exit 1
 fi
 
 HELPER="${LERTIVAINT_CEF_SUBPROCESS_PATH:-$ROOT/target/cef-shim/build/cef_subprocess_helper}"

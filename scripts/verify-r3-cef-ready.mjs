@@ -24,6 +24,9 @@ const stage = readFileSync("scripts/stage-macos-cef-for-bundle.sh", "utf8");
 if (!stage.includes("write-cef-bundle-manifest.mjs")) {
   errors.push("stage-macos-cef-for-bundle must use write-cef-bundle-manifest.mjs");
 }
+if (!stage.includes("icudtl.dat")) {
+  errors.push("stage-macos-cef-for-bundle must verify icudtl.dat");
+}
 const dmg = readFileSync("scripts/package-macos-unsigned-dmg.sh", "utf8");
 if (!dmg.includes("Contents/Resources/macos-beta-cef-resources")) {
   errors.push("package-macos-unsigned-dmg must embed CEF resources");
@@ -71,9 +74,16 @@ const bundledLaunch = readFileSync("scripts/explorer-renderer-bundled-launch.sh"
 if (!bundledLaunch.includes("cef-bundle-manifest.json")) {
   errors.push("explorer-renderer-bundled-launch must read subprocess path from cef-bundle-manifest.json");
 }
+if (bundledLaunch.includes("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
+  errors.push("bundled renderer launcher must not set LERTIVAINT_CEF_MAIN_BUNDLE_PATH to Explorer.app");
+}
 const bundledIpc = readFileSync("scripts/mac-explorer-renderer-bundled-ipc.sh", "utf8");
 if (!bundledIpc.includes("cef-bundle-manifest.json")) {
   errors.push("mac-explorer-renderer-bundled-ipc must read subprocess path from manifest");
+}
+const helperStage = readFileSync("scripts/stage-macos-cef-helper-app.sh", "utf8");
+if (!helperStage.includes("icudtl.dat")) {
+  errors.push("stage-macos-cef-helper-app must copy Resources into Helper.app");
 }
 
 if (errors.length) {

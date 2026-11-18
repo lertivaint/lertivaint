@@ -13,6 +13,10 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 #include <thread>
 #include <vector>
 
+#if defined(__APPLE__)
+#include <sys/stat.h>
+#endif
+
 #if defined(__linux__)
 #include <fcntl.h>
 #include <sys/mman.h>
@@ -210,18 +214,61 @@ bool set_cef_string_utf8(const char* src, cef_string_t* out) {
     return cef_string_from_utf8(src, len, out) == 1;
 }
 
+#if defined(__APPLE__)
+bool path_is_reg_file(const char* path) {
+    struct stat st {};
+    if (path == nullptr || stat(path, &st) != 0) {
+        return false;
+    }
+    return S_ISREG(st.st_mode);
+}
+
+bool path_is_dir(const char* path) {
+    struct stat st {};
+    if (path == nullptr || stat(path, &st) != 0) {
+        return false;
+    }
+    return S_ISDIR(st.st_mode);
+}
+
+std::string mac_cef_resources_dir(const std::string& root) {
+    const char* rels[] = {
+        "/Frameworks/Chromium Embedded Framework.framework/Resources",
+        "/Resources",
+    };
+    for (const char* rel : rels) {
+        const std::string dir = root + rel;
+        if (!path_is_dir(dir.c_str())) {
+            continue;
+        }
+        if (path_is_reg_file((dir + "/icudtl.dat").c_str())) {
+            return dir;
+        }
+    }
+    return root + "/Resources";
+}
+#endif
+
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string root(cef_root);
+#if defined(__APPLE__)
+    const std::string resources = mac_cef_resources_dir(root);
+#else
     std::string resources = root + "/Resources";
-    std::string locales = resources + "/locales";
+#endif
+    const std::string locales = resources + "/locales";
     set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
 #if defined(__APPLE__)
     const std::string fw_dir = root + "/Frameworks";
     set_cef_string_utf8(fw_dir.c_str(), &settings->framework_dir_path);
+    // Renderer child: never point main_bundle_path at Explorer.app (no icudtl.dat there).
     if (const char* bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (bundle[0] != '\0') {
-            set_cef_string_utf8(bundle, &settings->main_bundle_path);
+            const std::string icu = std::string(bundle) + "/Contents/Resources/icudtl.dat";
+            if (path_is_reg_file(icu.c_str())) {
+                set_cef_string_utf8(bundle, &settings->main_bundle_path);
+            }
         }
     }
 #endif

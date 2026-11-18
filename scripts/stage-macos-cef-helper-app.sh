@@ -33,5 +33,12 @@ cat >"${APP}/Contents/Info.plist" <<EOF
 EOF
 printf 'APPL????' >"${APP}/Contents/PkgInfo"
 
+FW_RES="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"
+if [[ -d "${FW_RES}" && -f "${FW_RES}/icudtl.dat" ]]; then
+  mkdir -p "${APP}/Contents/Resources"
+  cp -R "${FW_RES}/." "${APP}/Contents/Resources/"
+  echo "[cef-helper-app] Resources (icudtl.dat) → ${APP}/Contents/Resources"
+fi
+
 echo "[cef-helper-app] ok → ${APP}/Contents/MacOS/${HELPER_NAME}"
 echo "export LERTIVAINT_CEF_SUBPROCESS_PATH=${MACOS}/${HELPER_NAME}"

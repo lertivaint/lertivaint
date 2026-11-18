@@ -32,9 +32,29 @@ if [[ -z "${BIN}" ]]; then
 fi
 
 CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+WANT_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed 's/.*"\(.*\)".*/\1/' | head -1 || true)"
 echo "=== mac-explorer-launch-trace ==="
 echo "ikili: ${BIN}"
 echo "sürüm (kaynak ağacı): ${CARGO_VER}"
+if [[ -n "${WANT_WAVE}" ]]; then
+  echo "dalga (kaynak ağacı): ${WANT_WAVE}"
+fi
+if [[ -n "${WANT_WAVE}" ]] && strings "${BIN}" 2>/dev/null | grep -Fq "${WANT_WAVE}"; then
+  echo "ikili doğrulama: kabuk dalgası ${WANT_WAVE} (explorer-desktop)"
+else
+  echo ""
+  echo "HATA: Kurulu /Applications ikilisi kaynak dalgasıyla uyuşmuyor (${WANT_WAVE:-?})."
+  echo "  git pull tek başına yetmez — yeniden derleyip Applications'a kurun:"
+  echo "  bash scripts/mac-vitrin-publish-cef-auto.sh"
+  echo ""
+fi
+APP_DIR="$(dirname "$(dirname "${BIN}")")"
+if [[ -n "${WANT_WAVE}" ]] && [[ -f "${APP_DIR}/Resources/_up_/ui/main.js" || -f "${APP_DIR}/Resources/ui/main.js" ]]; then
+  UI_MAIN="$(find "${APP_DIR}/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
+  if [[ -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MAIN}" 2>/dev/null; then
+    echo "UI doğrulama: main.js dalgası ${WANT_WAVE}"
+  fi
+fi
 echo ""
 if [[ "${CARGO_VER}" == "0.0.26" ]]; then
   echo "NOT: LERTIVAINT_EXPLORER_TRACE yalnızca v0.0.27+ ikilide vardır (#828 / main merge sonrası)."

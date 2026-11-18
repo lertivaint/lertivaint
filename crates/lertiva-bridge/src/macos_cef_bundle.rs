@@ -75,20 +75,21 @@ pub fn resolve_macos_cef_subprocess_helper(
     root: &Path,
     manifest: &MacosCefBundleManifest,
 ) -> Option<PathBuf> {
-    let primary = abs_under(root, &manifest.subprocess_helper_relative);
-    if primary.is_file() {
-        return Some(primary);
-    }
     for rel in MACOS_CEF_SUBPROCESS_FALLBACKS {
         let candidate = abs_under(root, rel);
         if candidate.is_file() {
             return Some(candidate);
         }
     }
+    let primary = abs_under(root, &manifest.subprocess_helper_relative);
+    if primary.is_file() {
+        return Some(primary);
+    }
     None
 }
 
 #[cfg(not(target_os = "macos"))]
+#[allow(dead_code)] // non-mac stub for shared call sites; only used on macOS builds
 pub fn resolve_macos_cef_subprocess_helper(
     _root: &std::path::Path,
     _manifest: &MacosCefBundleManifest,
@@ -276,7 +277,9 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
             }
         }
         if std::env::var("LERTIVAINT_RENDERER_BIN").is_err() {
-            if let Some(rel) = &manifest.explorer_renderer_relative {
+            if let Some(exec) = resolve_macos_cef_renderer_executable() {
+                std::env::set_var("LERTIVAINT_RENDERER_BIN", exec.to_string_lossy().as_ref());
+            } else if let Some(rel) = &manifest.explorer_renderer_relative {
                 let renderer = abs_under(&root, rel);
                 if renderer.is_file() {
                     std::env::set_var(

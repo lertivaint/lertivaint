@@ -241,6 +241,8 @@ fn percent_encode_query(q: &str) -> String {
     out
 }
 
+pub use lertiva_net::is_product_newtab_url;
+
 /// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
 pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
     settings.validate()?;

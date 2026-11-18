@@ -36,9 +36,13 @@ printf 'APPL????' >"${APP}/Contents/PkgInfo"
 FW_LINK="${APP}/Contents/Frameworks/Chromium Embedded Framework.framework"
 mkdir -p "${APP}/Contents/Frameworks"
 if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
-  CEF_FW_ABS="$(cd "${STAGE}/Frameworks" && pwd)/Chromium Embedded Framework.framework"
-  ln -sf "${CEF_FW_ABS}" "${FW_LINK}"
-  echo "[cef-renderer-app] Frameworks symlink → ${FW_LINK}"
+  # Relative only — absolute dist/ paths break after copy to /Applications.
+  rm -f "${FW_LINK}"
+  (
+    cd "${APP}/Contents/Frameworks"
+    ln -sf "../../../Chromium Embedded Framework.framework" "Chromium Embedded Framework.framework"
+  )
+  echo "[cef-renderer-app] Frameworks symlink (relative) → ${FW_LINK}"
 fi
 
 FW_RES="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"

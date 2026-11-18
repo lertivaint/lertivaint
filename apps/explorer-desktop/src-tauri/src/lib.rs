@@ -13,10 +13,7 @@ fn record_renderer_nav_err(msg: String) {
 }
 
 fn last_renderer_nav_err() -> Option<String> {
-    LAST_RENDERER_NAV_ERR
-        .lock()
-        .ok()
-        .and_then(|g| g.clone())
+    LAST_RENDERER_NAV_ERR.lock().ok().and_then(|g| g.clone())
 }
 
 struct AppState {
@@ -101,9 +98,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-nav-osr-first";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-nav-osr-first";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -143,6 +140,23 @@ fn clear_osr_cache_if_iframe_only(shell: &mut ShellState) {
     let mut cleared = false;
     for tab in &mut shell.tabs {
         if matches!(tab.kind, TabKind::Web(_)) && tab.render_meta.is_some() {
+            tab.render_meta = None;
+            cleared = true;
+        }
+    }
+    if cleared {
+        shell.persist_if_enabled();
+    }
+}
+
+/// Ürün NTP URL’si CEF’e gitmez; önceki oturumdan kalan OSR meta UI’yı bozar.
+fn clear_ntp_osr_cache(shell: &mut ShellState) {
+    let mut cleared = false;
+    for tab in &mut shell.tabs {
+        let TabKind::Web(url) = &tab.kind else {
+            continue;
+        };
+        if lertiva_shell::is_product_newtab_url(&url.to_string()) && tab.render_meta.is_some() {
             tab.render_meta = None;
             cleared = true;
         }
@@ -344,6 +358,9 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(());
+    }
     let zoom = tab.zoom_factor;
     push_renderer_zoom(shell, host, tab_id, &url, zoom);
     let nav = host
@@ -398,8 +415,9 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
     match &tab.kind {
-        TabKind::Web(_) => {
-            let use_iframe = shell_iframe_fallback(tab);
+        TabKind::Web(url) => {
+            let is_ntp = lertiva_shell::is_product_newtab_url(&url.to_string());
+            let use_iframe = shell_iframe_fallback(tab) || is_ntp;
             Ok(NavigateView {
                 location: tab.display_location(),
                 document_title: shell
@@ -487,8 +505,22 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     }
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
+            if t.render_meta.is_some() {
+                t.render_meta = None;
+                shell.persist_if_enabled();
+            }
+        }
+        explorer_trace(&format!("sync_renderer skip ntp tab={tab_id}"));
+        return;
+    }
     let zoom = tab.zoom_factor;
-    push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    // İlk OSR commit: smoke ile aynı sıra (yalnızca Navigate). SetZoomLevel önce giderse
+    // CEF init + pump yarışı kabukta 90s blok; NTP iframe takılı kalır.
+    if tab.render_meta.is_some() {
+        push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    }
     if policy == SyncRendererPolicy::PreferCachedRender
         && shell.active_render_meta_cached().is_some()
     {
@@ -1385,6 +1417,9 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(None);
+    }
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let nav = host
         .paint_tick_tab(tab_id, &url)
@@ -4814,6 +4849,7 @@ pub fn run() {
             let state = app.state::<AppState>();
             if let Ok(mut shell) = state.shell.lock() {
                 clear_osr_cache_if_iframe_only(&mut shell);
+                clear_ntp_osr_cache(&mut shell);
             }
             if cef_bundle_staged() {
                 if let (Ok(mut shell), Ok(mut host)) = (state.shell.lock(), state.renderer.lock()) {
@@ -5041,6 +5077,19 @@ mod ui_locale_tests {
             super::shell_iframe_fallback(tab),
             "unsigned Mac vitrin must default to iframe (no renderer IPC hang)"
         );
+    }
+
+    #[test]
+    fn navigate_view_uses_iframe_for_product_newtab() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let view = super::build_navigate_view(&shell).expect("navigate view");
+        assert!(lertiva_shell::is_product_newtab_url(&view.location));
+        assert!(
+            view.use_iframe,
+            "product newtab must use local start.html, not CEF OSR"
+        );
+        assert!(view.render.is_none());
     }
 
     #[test]

@@ -6,7 +6,7 @@ use lertiva_core::ipc_codec::decode_json;
 use lertiva_core::process_model::{ProcessSupervisor, SiteKey};
 use lertiva_core::sandbox::{sandbox_enforcement_enabled, SitePerProcessStatus};
 use lertiva_core::{BrowserError, IpcEnvelope, IpcPayload, ProcessRole};
-use lertiva_net::parse_url;
+use lertiva_net::{parse_url, Url};
 use std::collections::HashMap;
 use std::io::BufReader;
 use std::path::PathBuf;
@@ -20,6 +20,12 @@ pub struct RendererHostConfig {
 
 /// UD1.2 — bundle yanındaki `explorer-renderer`, sonra geliştirici `target/debug`.
 pub fn resolve_renderer_bin() -> PathBuf {
+    // Tauri must spawn the Renderer.app Mach-O (same as bundled-renderer-smoke CEF path).
+    // `LERTIVAINT_RENDERER_BIN` is often the bash launcher under `bin/explorer-renderer`.
+    #[cfg(target_os = "macos")]
+    if let Some(exec) = crate::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
+        return exec;
+    }
     if let Ok(p) = std::env::var("LERTIVAINT_RENDERER_BIN") {
         let path = PathBuf::from(&p);
         if path.is_file() {
@@ -27,10 +33,6 @@ pub fn resolve_renderer_bin() -> PathBuf {
         }
     }
     if let Some(root) = crate::macos_cef_bundle::resolve_macos_cef_bundle_root() {
-        #[cfg(target_os = "macos")]
-        if let Some(exec) = crate::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
-            return exec;
-        }
         if let Some(manifest) = crate::macos_cef_bundle::load_macos_cef_bundle_manifest() {
             if let Some(rel) = &manifest.explorer_renderer_relative {
                 let candidate = root.join(rel.trim_start_matches('/'));
@@ -111,6 +113,8 @@ impl RendererHost {
     }
 
     /// Navigate via out-of-process renderer; blocks until `navigation_committed` or error.
+    /// IPC death recovery: one full navigate retry after evicting the site child (not a raw
+    /// `write_frame` retry — that would desync the NDJSON protocol).
     pub fn navigate_tab(
         &mut self,
         tab_id: u32,
@@ -118,8 +122,24 @@ impl RendererHost {
     ) -> Result<NavigationResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        let _rid = self.supervisor.ensure_renderer_for_site(&site);
-        let child = self.ensure_child_for_site(&site)?;
+        match self.navigate_tab_once(tab_id, &url, &site) {
+            Err(e) if is_renderer_ipc_dead(&e) => {
+                self.log_child_exit_if_trace(&site, "navigate");
+                self.evict_child_for_site(&site);
+                self.navigate_tab_once(tab_id, &url, &site)
+            }
+            other => other,
+        }
+    }
+
+    fn navigate_tab_once(
+        &mut self,
+        tab_id: u32,
+        url: &Url,
+        site: &SiteKey,
+    ) -> Result<NavigationResult, BridgeError> {
+        let _rid = self.supervisor.ensure_renderer_for_site(site);
+        let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -129,7 +149,7 @@ impl RendererHost {
             },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        let mut result = self.read_until_committed(&site, tab_id)?;
+        let mut result = self.read_until_committed(site, tab_id)?;
         if result.osr_full_fd_sent {
             if let Some(ref gw) = self.fd_gateway {
                 if let Some(path) = gw.take_path_for_tab(tab_id) {
@@ -225,15 +245,30 @@ impl RendererHost {
     ) -> Result<NavigationResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        let _rid = self.supervisor.ensure_renderer_for_site(&site);
-        let child = self.ensure_child_for_site(&site)?;
+        match self.paint_tick_tab_once(tab_id, &site) {
+            Err(e) if is_renderer_ipc_dead(&e) => {
+                self.log_child_exit_if_trace(&site, "paint_tick");
+                self.evict_child_for_site(&site);
+                self.paint_tick_tab_once(tab_id, &site)
+            }
+            other => other,
+        }
+    }
+
+    fn paint_tick_tab_once(
+        &mut self,
+        tab_id: u32,
+        site: &SiteKey,
+    ) -> Result<NavigationResult, BridgeError> {
+        let _rid = self.supervisor.ensure_renderer_for_site(site);
+        let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
             payload: IpcPayload::PaintTick { tab_id },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        let mut result = self.read_until_committed(&site, tab_id)?;
+        let mut result = self.read_until_committed(site, tab_id)?;
         if result.osr_full_fd_sent {
             if let Some(ref gw) = self.fd_gateway {
                 if let Some(path) = gw.take_path_for_tab(tab_id) {
@@ -269,6 +304,34 @@ impl RendererHost {
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
+    }
+
+    fn evict_child_for_site(&mut self, site: &SiteKey) {
+        if let Some(mut child) = self.children.remove(site) {
+            let shutdown = IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Browser,
+                payload: IpcPayload::Shutdown,
+            };
+            let _ = write_frame(&mut child.stdin, &shutdown);
+            let _ = child.child.kill();
+            let _ = child.child.wait();
+        }
+    }
+
+    fn log_child_exit_if_trace(&mut self, site: &SiteKey, op: &str) {
+        if !renderer_host_trace_enabled() {
+            return;
+        }
+        if let Some(child) = self.children.get_mut(site) {
+            if let Ok(Some(status)) = child.child.try_wait() {
+                eprintln!(
+                    "[lertiva-bridge] renderer ipc dead during {op} site={site:?} status={status}"
+                );
+            } else {
+                eprintln!("[lertiva-bridge] renderer ipc dead during {op} site={site:?}");
+            }
+        }
     }
 
     fn read_until_zoom_ack(
@@ -476,6 +539,24 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_accelerated_fd,
         zoom_factor,
     })
+}
+
+fn renderer_host_trace_enabled() -> bool {
+    std::env::var("LERTIVAINT_EXPLORER_TRACE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+fn is_renderer_ipc_dead(err: &BridgeError) -> bool {
+    match err {
+        BridgeError::NoReply => true,
+        BridgeError::Core(BrowserError::Codec { message }) => {
+            message.contains("Broken pipe")
+                || message.contains("broken pipe")
+                || message.contains("Unexpected EOF")
+        }
+        _ => false,
+    }
 }
 
 #[derive(Debug, thiserror::Error)]

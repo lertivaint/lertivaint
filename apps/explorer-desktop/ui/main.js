@@ -1796,7 +1796,16 @@ async function applyNavigateView(view) {
       frame.src = src;
     } else {
       frame.classList.add("hidden");
-      showNavError(t("nav-error-renderer"));
+      let navMsg = t("nav-error-renderer");
+      try {
+        const eng = await invoke("shell_engine_status");
+        if (eng.last_renderer_nav_error) {
+          navMsg = t("nav-error-texture", { detail: eng.last_renderer_nav_error });
+        }
+      } catch {
+        /* shell_engine_status unavailable */
+      }
+      showNavError(navMsg);
     }
   }
 

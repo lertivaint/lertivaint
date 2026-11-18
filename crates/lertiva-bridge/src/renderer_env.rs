@@ -14,6 +14,8 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_CEF_ROOT",
     "LERTIVAINT_CEF_SHIM_PATH",
     "LERTIVAINT_CEF_SUBPROCESS_PATH",
+    "LERTIVAINT_CEF_MAIN_BUNDLE_PATH",
+    "LERTIVAINT_MACOS_CEF_STAGE_DIR",
     "LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE",
     "DYLD_LIBRARY_PATH",
     "DYLD_FRAMEWORK_PATH",
@@ -708,6 +710,25 @@ fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
 }
 
 fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
+    #[cfg(target_os = "macos")]
+    if macos_embedded_cef_bundle_child() {
+        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+            cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "0");
+        }
+        apply_macos_seatbelt_renderer_default(cmd);
+        if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
+            if let (Some(root), Some(manifest)) = (
+                super::macos_cef_bundle::resolve_macos_cef_bundle_root(),
+                super::macos_cef_bundle::load_macos_cef_bundle_manifest(),
+            ) {
+                let helper = root.join(manifest.subprocess_helper_relative.trim_start_matches('/'));
+                if helper.is_file() {
+                    cmd.env("LERTIVAINT_CEF_SUBPROCESS_PATH", helper);
+                }
+            }
+        }
+        return;
+    }
     if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
         cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "1");
     }
@@ -720,6 +741,47 @@ fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
+    if !macos_embedded_cef_bundle_child() {
+        return;
+    }
+    let Some(root) = super::macos_cef_bundle::resolve_macos_cef_bundle_root() else {
+        return;
+    };
+    let Some(manifest) = super::macos_cef_bundle::load_macos_cef_bundle_manifest() else {
+        return;
+    };
+    cmd.env("LERTIVAINT_MACOS_CEF_STAGE_DIR", &root);
+    if std::env::var("LERTIVAINT_CEF_ROOT").is_err() && root.join("Resources").is_dir() {
+        cmd.env("LERTIVAINT_CEF_ROOT", &root);
+    }
+    if let Some(app) = super::macos_cef_bundle::macos_cef_renderer_app_bundle_path(&root, &manifest)
+    {
+        if std::env::var("LERTIVAINT_CEF_MAIN_BUNDLE_PATH").is_err() {
+            cmd.env("LERTIVAINT_CEF_MAIN_BUNDLE_PATH", &app);
+        }
+    }
+    if let Some(rel) = &manifest.shim_dylib_relative {
+        let shim = root.join(rel.trim_start_matches('/'));
+        if shim.is_file() && std::env::var("LERTIVAINT_CEF_SHIM_PATH").is_err() {
+            cmd.env("LERTIVAINT_CEF_SHIM_PATH", shim);
+        }
+    }
+    if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
+        cmd.env("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
+    }
+    for (key, value) in [
+        ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "0"),
+        ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "0"),
+        ("LERTIVAINT_OSR_GPU", "0"),
+    ] {
+        if std::env::var(key).is_err() {
+            cmd.env(key, value);
+        }
+    }
+}
+
 /// Apply production paint + OSR defaults to an explorer-renderer child.
 pub fn apply_production_renderer_env(cmd: &mut Command) {
     if !production_renderer_enabled() {
@@ -728,6 +790,7 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
     apply_cef_sandbox_child_defaults(cmd);
     #[cfg(target_os = "macos")]
     {
+        apply_macos_embedded_cef_renderer_env(cmd);
         apply_macos_bundled_renderer_dyld(cmd);
         if std::env::var("LERTIVAINT_CEF_ROOT").is_err() {
             if let Some(root) = super::macos_cef_bundle::resolve_macos_cef_bundle_root() {
@@ -750,7 +813,13 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_OSR_SHM").is_err() {
         cmd.env("LERTIVAINT_OSR_SHM", "1");
     }
-    apply_production_renderer_profile(cmd);
+    #[cfg(target_os = "macos")]
+    let skip_heavy_profile = macos_embedded_cef_bundle_child();
+    #[cfg(not(target_os = "macos"))]
+    let skip_heavy_profile = false;
+    if !skip_heavy_profile {
+        apply_production_renderer_profile(cmd);
+    }
     lertiva_core::devtools::apply_remote_debugging_env(cmd);
 }
 

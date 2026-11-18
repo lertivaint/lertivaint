@@ -19,19 +19,13 @@ write_manifest() {
   local shim_rel="${2:-}"
   local embedded="${3:-false}"
   local renderer_rel="${4:-}"
-  cat >"$OUT/cef-bundle-manifest.json" <<EOF
-{
-  "schema": "lertivaint/macos-cef-bundle/1",
-  "arch": "$MANIFEST_ARCH",
-  "staged": $staged,
-  "cef_framework_embedded": $embedded,
-  "bundle_root": "$OUT",
-  "cef_framework_relative": "Frameworks/Chromium Embedded Framework.framework",
-  "subprocess_helper_relative": "bin/cef_subprocess_helper"${shim_rel:+,
-  "shim_dylib_relative": "$shim_rel"}${renderer_rel:+,
-  "explorer_renderer_relative": "$renderer_rel"}
-}
-EOF
+  LERTIVAINT_CEF_MANIFEST_OUT="$OUT" \
+  LERTIVAINT_CEF_MANIFEST_ARCH="$MANIFEST_ARCH" \
+  LERTIVAINT_CEF_MANIFEST_STAGED="$staged" \
+  LERTIVAINT_CEF_MANIFEST_EMBEDDED="$embedded" \
+  LERTIVAINT_CEF_SHIM_REL="$shim_rel" \
+  LERTIVAINT_CEF_RENDERER_REL="$renderer_rel" \
+    node "${ROOT}/scripts/write-cef-bundle-manifest.mjs"
 }
 
 if [[ "$(uname -s)" != "Darwin" ]]; then

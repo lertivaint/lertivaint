@@ -62,6 +62,40 @@ pub fn load_macos_cef_bundle_manifest() -> Option<MacosCefBundleManifest> {
     serde_json::from_str(&raw).ok()
 }
 
+#[cfg(target_os = "macos")]
+const MACOS_CEF_SUBPROCESS_FALLBACKS: &[&str] = &[
+    "Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper",
+    "Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper",
+    "bin/cef_subprocess_helper",
+];
+
+/// Chromium expects `<Renderer>.app` + matching `Helper (GPU).app` siblings under `Frameworks/`.
+#[cfg(target_os = "macos")]
+pub fn resolve_macos_cef_subprocess_helper(
+    root: &Path,
+    manifest: &MacosCefBundleManifest,
+) -> Option<PathBuf> {
+    let primary = abs_under(root, &manifest.subprocess_helper_relative);
+    if primary.is_file() {
+        return Some(primary);
+    }
+    for rel in MACOS_CEF_SUBPROCESS_FALLBACKS {
+        let candidate = abs_under(root, rel);
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn resolve_macos_cef_subprocess_helper(
+    _root: &std::path::Path,
+    _manifest: &MacosCefBundleManifest,
+) -> Option<PathBuf> {
+    None
+}
+
 #[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub struct MacosCefBundleStageDiag {
@@ -219,8 +253,7 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
             }
         }
         if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
-            let helper = abs_under(&root, &manifest.subprocess_helper_relative);
-            if helper.is_file() {
+            if let Some(helper) = resolve_macos_cef_subprocess_helper(&root, &manifest) {
                 std::env::set_var(
                     "LERTIVAINT_CEF_SUBPROCESS_PATH",
                     helper.to_string_lossy().as_ref(),

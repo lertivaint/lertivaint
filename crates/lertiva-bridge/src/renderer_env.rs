@@ -715,8 +715,9 @@ fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
                 super::macos_cef_bundle::resolve_macos_cef_bundle_root(),
                 super::macos_cef_bundle::load_macos_cef_bundle_manifest(),
             ) {
-                let helper = root.join(manifest.subprocess_helper_relative.trim_start_matches('/'));
-                if helper.is_file() {
+                if let Some(helper) =
+                    super::macos_cef_bundle::resolve_macos_cef_subprocess_helper(&root, &manifest)
+                {
                     cmd.env("LERTIVAINT_CEF_SUBPROCESS_PATH", helper);
                 }
             }

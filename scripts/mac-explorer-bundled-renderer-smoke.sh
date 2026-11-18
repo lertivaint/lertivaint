@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v11-cef-framework-bundle (main)"
+echo "smoke_contract: v12-cef-renderer-named-helpers (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -103,7 +103,7 @@ if [[ -f "${SHIM}" ]]; then
     echo "UYARI: shim link-time CEF — v8 runtime-load build yok; mac-vitrin-publish-cef-auto tamamlanmalı"
   fi
 fi
-HELPER_APP="${RES}/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+HELPER_APP="${RES}/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
 if [[ ! -x "${HELPER_APP}" ]]; then
   echo "UYARI: Helper.app eksik — stage-macos-cef-helper-app.sh çalışmamış olabilir"
 fi
@@ -177,8 +177,12 @@ echo "OK: mock navigation_committed"
 echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
-# CEF browser = explorer-renderer-bin (Mach-O); Renderer.app yalnızca Explorer spawn / main_bundle ICU.
-export RENDERER_BIN="${REAL_BIN}"
+# CEF browser: Renderer.app Mach-O (bundle ID + mach rendezvous); bin yalnızca mock IPC.
+if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
+  export RENDERER_BIN="${CEF_RENDERER_EXEC}"
+else
+  export RENDERER_BIN="${REAL_BIN}"
+fi
 export NAV_LINE SMOKE_TIMEOUT_SEC
 SMOKE_OUT="$(
   node <<'NODE'

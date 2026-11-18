@@ -13,7 +13,7 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 #include <thread>
 #include <vector>
 
-#if defined(__APPLE__)
+#if defined(__APPLE__) || !defined(_WIN32)
 #include <sys/stat.h>
 #endif
 
@@ -294,6 +294,15 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
             cache_root = root + "/.cef-user-data";
         }
     }
+#if !defined(_WIN32)
+    for (std::size_t i = 0; i < cache_root.size(); ++i) {
+        if (cache_root[i] == '/' && i > 0) {
+            const std::string partial = cache_root.substr(0, i);
+            (void)mkdir(partial.c_str(), 0755);
+        }
+    }
+    (void)mkdir(cache_root.c_str(), 0755);
+#endif
     set_cef_string_utf8(cache_root.c_str(), &settings->root_cache_path);
 #if defined(__APPLE__)
     const char* fw_bundle_rels[] = {

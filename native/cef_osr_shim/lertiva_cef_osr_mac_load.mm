@@ -34,23 +34,6 @@ static std::string mac_realpath_dir(const std::string& path) {
     return path;
 }
 
-static void mac_preload_bundle_path(const char* bundle_path) {
-    if (bundle_path == nullptr || bundle_path[0] == '\0') {
-        return;
-    }
-    @autoreleasepool {
-        NSString* path = [NSString stringWithUTF8String:bundle_path];
-        NSBundle* bundle = [NSBundle bundleWithPath:path];
-        if (bundle != nil) {
-            (void)[bundle load];
-        }
-    }
-}
-
-static void mac_preload_host_bundle_from_env(void) {
-    mac_preload_bundle_path(std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH"));
-}
-
 static std::string mac_embedded_framework_bundle(const std::string& root) {
     if (const char* main_bundle = std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH")) {
         if (main_bundle[0] != '\0') {
@@ -130,9 +113,6 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root) {
         return 0;
     }
     const std::string root(cef_root);
-    if (std::getenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH") != nullptr) {
-        mac_preload_host_bundle_from_env();
-    }
     const std::string fw_bundle = mac_pick_framework_bundle_path(root);
     if (fw_bundle.empty()) {
         return 0;

@@ -46,7 +46,7 @@ export LERTIVAINT_OSR_GPU=0
 export DYLD_FRAMEWORK_PATH="${STAGE_ROOT}/Frameworks${DYLD_FRAMEWORK_PATH:+:${DYLD_FRAMEWORK_PATH}}"
 export DYLD_LIBRARY_PATH="${STAGE_ROOT}/lib${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}"
 
-SUBPROCESS="${STAGE_ROOT}/Frameworks/Lertivaint Explorer Helper.app/Contents/MacOS/Lertivaint Explorer Helper"
+SUBPROCESS="${STAGE_ROOT}/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
 if [[ -f "${MAN}" ]]; then
   SUBPROCESS="$(node -e "
     const fs = require('fs');

@@ -15,13 +15,15 @@ fi
 paths=(
   "${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources/icudtl.dat"
   "${STAGE}/Resources/icudtl.dat"
-  "${STAGE}/Frameworks/Lertivaint Explorer Helper.app/Contents/Resources/icudtl.dat"
+  "${STAGE}/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/Resources/icudtl.dat"
+  "${STAGE}/Frameworks/Lertivaint Explorer Renderer Helper (GPU).app/Contents/Resources/icudtl.dat"
   "${STAGE}/Frameworks/Lertivaint Explorer Renderer.app/Contents/Resources/icudtl.dat"
 )
 
 for app in \
   "Lertivaint Explorer Renderer.app" \
-  "Lertivaint Explorer Helper.app"; do
+  "Lertivaint Explorer Renderer Helper.app" \
+  "Lertivaint Explorer Renderer Helper (GPU).app"; do
   fw="${STAGE}/Frameworks/${app}/Contents/Frameworks/Chromium Embedded Framework.framework"
   if [[ -L "${fw}" || -d "${fw}" ]]; then
     echo "OK: ${fw}"

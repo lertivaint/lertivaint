@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Stage CEF subprocess as macOS Helper.app (CEF redistrib layout).
+# Stage CEF subprocess macOS Helper.app bundles (Chromium naming: "<Browser> Helper (GPU).app").
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 STAGE="${1:?stage root (e.g. dist/macos-beta-cef-resources)}"
-HELPER_NAME="${LERTIVAINT_CEF_HELPER_NAME:-Lertivaint Explorer Helper}"
+RENDERER_APP_NAME="${LERTIVAINT_CEF_RENDERER_APP_NAME:-Lertivaint Explorer Renderer}"
 HELPER_BIN="${STAGE}/bin/cef_subprocess_helper"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -14,39 +14,53 @@ if [[ ! -x "${HELPER_BIN}" ]]; then
   exit 0
 fi
 
-APP="${STAGE}/Frameworks/${HELPER_NAME}.app"
-MACOS="${APP}/Contents/MacOS"
-mkdir -p "${MACOS}"
-install -m 0755 "${HELPER_BIN}" "${MACOS}/${HELPER_NAME}"
+rm -rf "${STAGE}/Frameworks/Lertivaint Explorer Helper.app" 2>/dev/null || true
 
-cat >"${APP}/Contents/Info.plist" <<EOF
+stage_one_helper() {
+  local suffix="$1"
+  local bundle_id="$2"
+  local helper_name="${RENDERER_APP_NAME} Helper${suffix}"
+  local app="${STAGE}/Frameworks/${helper_name}.app"
+  local macos="${app}/Contents/MacOS"
+  mkdir -p "${macos}"
+  install -m 0755 "${HELPER_BIN}" "${macos}/${helper_name}"
+
+  cat >"${app}/Contents/Info.plist" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>CFBundleExecutable</key><string>${HELPER_NAME}</string>
-  <key>CFBundleIdentifier</key><string>com.lertivaint.explorer.cef.helper</string>
+  <key>CFBundleExecutable</key><string>${helper_name}</string>
+  <key>CFBundleIdentifier</key><string>${bundle_id}</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleSignature</key><string>????</string>
   <key>CFBundleVersion</key><string>1.0</string>
   <key>LSUIElement</key><true/>
 </dict></plist>
 EOF
-printf 'APPL????' >"${APP}/Contents/PkgInfo"
+  printf 'APPL????' >"${app}/Contents/PkgInfo"
 
-FW_LINK="${APP}/Contents/Frameworks/Chromium Embedded Framework.framework"
-mkdir -p "${APP}/Contents/Frameworks"
-if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
-  CEF_FW_ABS="$(cd "${STAGE}/Frameworks" && pwd)/Chromium Embedded Framework.framework"
-  ln -sf "${CEF_FW_ABS}" "${FW_LINK}"
-  echo "[cef-helper-app] Frameworks symlink → ${FW_LINK}"
-fi
+  local fw_link="${app}/Contents/Frameworks/Chromium Embedded Framework.framework"
+  mkdir -p "${app}/Contents/Frameworks"
+  if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
+    local cef_fw_abs
+    cef_fw_abs="$(cd "${STAGE}/Frameworks" && pwd)/Chromium Embedded Framework.framework"
+    ln -sf "${cef_fw_abs}" "${fw_link}"
+  fi
 
-FW_RES="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"
-if [[ -d "${FW_RES}" && -f "${FW_RES}/icudtl.dat" ]]; then
-  mkdir -p "${APP}/Contents/Resources"
-  cp -R "${FW_RES}/." "${APP}/Contents/Resources/"
-  echo "[cef-helper-app] Resources (icudtl.dat) → ${APP}/Contents/Resources"
-fi
+  local fw_res="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"
+  if [[ -d "${fw_res}" && -f "${fw_res}/icudtl.dat" ]]; then
+    mkdir -p "${app}/Contents/Resources"
+    cp -R "${fw_res}/." "${app}/Contents/Resources/"
+  fi
 
-echo "[cef-helper-app] ok → ${APP}/Contents/MacOS/${HELPER_NAME}"
-echo "export LERTIVAINT_CEF_SUBPROCESS_PATH=${MACOS}/${HELPER_NAME}"
+  echo "[cef-helper-app] ok → ${macos}/${helper_name}"
+}
+
+# CEF macOS looks up siblings of the browser .app by this naming pattern.
+stage_one_helper "" "com.lertivaint.explorer.cef.helper"
+stage_one_helper " (GPU)" "com.lertivaint.explorer.cef.helper.gpu"
+stage_one_helper " (Renderer)" "com.lertivaint.explorer.cef.helper.renderer"
+stage_one_helper " (Plugin)" "com.lertivaint.explorer.cef.helper.plugin"
+
+PRIMARY="${STAGE}/Frameworks/${RENDERER_APP_NAME} Helper.app/Contents/MacOS/${RENDERER_APP_NAME} Helper"
+echo "export LERTIVAINT_CEF_SUBPROCESS_PATH=${PRIMARY}"

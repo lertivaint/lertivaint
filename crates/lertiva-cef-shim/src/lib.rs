@@ -101,6 +101,16 @@ fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CStri
             }
         }
     }
+    let gpu_on = std::env::var("LERTIVAINT_CEF_ENABLE_GPU")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false);
+    if !gpu_on {
+        for switch in ["--disable-gpu", "--disable-gpu-compositing"] {
+            if let Ok(c) = std::ffi::CString::new(switch) {
+                out.push(c);
+            }
+        }
+    }
     out
 }
 

@@ -2,14 +2,18 @@
 # Kurulu .app içindeki explorer-renderer — tek satır Navigate IPC (OSR spawn ön kontrol).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-APP="${1:-/Applications/Lertivaint Explorer.app}"
+DEFAULT_APP="/Applications/Lertivaint Explorer.app"
+APP="${1:-$DEFAULT_APP}"
+if [[ "${APP}" != *".app"* ]] || [[ "${APP}" == \#* ]]; then
+  APP="${DEFAULT_APP}"
+fi
 RES="${APP}/Contents/Resources/macos-beta-cef-resources"
 MAN="${RES}/cef-bundle-manifest.json"
 URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v12-cef-renderer-named-helpers (main)"
+echo "smoke_contract: v13-cef-disable-gpu-pump (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -72,6 +76,7 @@ export LERTIVAINT_OSR_SHM=1
 export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-60000}"
 export LERTIVAINT_SANDBOX_ENFORCE=0
 export LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE=1
+export LERTIVAINT_CEF_ENABLE_GPU="${LERTIVAINT_CEF_ENABLE_GPU:-0}"
 
 LIB="${RES}/lib"
 FW_DIR="${RES}/Frameworks"

@@ -766,6 +766,9 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
         cmd.env("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
     }
+    if std::env::var("LERTIVAINT_CEF_ENABLE_GPU").is_err() {
+        cmd.env("LERTIVAINT_CEF_ENABLE_GPU", "0");
+    }
     for (key, value) in [
         ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "0"),
         ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "0"),

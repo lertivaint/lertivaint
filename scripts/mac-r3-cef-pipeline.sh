@@ -96,7 +96,7 @@ if [[ "${MAC_R3_SKIP_LOCAL_INSTALL:-}" != "1" ]] &&
   fi
   if [[ -x "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" ]]; then
     echo "[mac-r3] bundled renderer live IPC (CEF)"
-    bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" || {
+    bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" "/Applications/Lertivaint Explorer.app" || {
       echo "[mac-r3] HATA: bundled-renderer-smoke başarısız — Explorer OSR açmayacak"
       exit 1
     }

@@ -8,8 +8,8 @@ Her faz: dal `cursor/explorer-p{N}-*-7ba5` → PR → CI → auto-merge → `mai
 | P1 | `0.0.30-p1-shell-polish` | NTP skin, newtab URL modeli, omnibox | **main** (#832) |
 | P2 | `0.0.31-p2-vitrin-https` | Vitrin WebKit iframe HTTPS (example.com vb.) | **main** (#836) |
 | P3.1 | `0.0.32-p3-cef-stage` | CEF manifest diag, startup OSR sync, `cefReady` banner | **main** (#837) |
-| P3.2 | `0.0.33-p3-tab-ipc` | `shell_tab_probe_new`, launch-trace, vitrin ship sıkı | PR açılıyor |
-| P3.3 | (plan) | `mac-r3-cef-pipeline` + OSR vitrin | sırada |
+| P3.2 | `0.0.33-p3-tab-ipc` | Tab probe, launch-trace, vitrin 0.0.33 ship | **tamam** (Mac doğrulandı) |
+| P3.3 | (R3) | `mac-r3-cef-pipeline` + OSR, CEF hazır banner | **sırada** |
 
 Mac kurulum ( **git pull kullanmayın** — merge çakışması yapar):
 

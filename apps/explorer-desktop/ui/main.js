@@ -3058,6 +3058,10 @@ void (async () => {
     await i18nReady;
     await bootstrapShellSession();
     await initLocaleDependentUi();
+    window.setTimeout(() => {
+      void postNtpIframeMeta();
+      void refreshEngineGateBanner();
+    }, 200);
     document.documentElement.dataset.shellBootComplete = "1";
   } catch (err) {
     console.warn("shellBoot", err);

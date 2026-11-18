@@ -25,19 +25,26 @@ const MOCK_SHELL = {
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
     window.__toolbarSmokeLog = [];
+    window.__mockShell = structuredClone(shell);
+    const currentShell = () => window.__mockShell ?? shell;
     window.__TAURI__ = {
       core: {
         invoke: async (cmd, args = {}) => {
           window.__toolbarSmokeLog.push(cmd);
+          const base = currentShell();
           switch (cmd) {
             case "shell_snapshot":
+              return structuredClone(base);
             case "shell_add_bookmark":
             case "shell_create_bookmark_folder":
             case "shell_create_tab_group":
-              return { ...shell, bookmark_bar: [{ kind: "url", title: "New Tab", url: shell.active_location }] };
+              return {
+                ...base,
+                bookmark_bar: [{ kind: "url", title: "New Tab", url: base.active_location }],
+              };
             case "navigate": {
-              const url = args?.url ?? shell.active_location;
-              const nextShell = { ...shell, active_location: url };
+              const url = args?.url ?? base.active_location;
+              const nextShell = { ...base, active_location: url };
               window.__mockShell = nextShell;
               return {
                 location: url,
@@ -48,10 +55,8 @@ test.beforeEach(async ({ page }) => {
               };
             }
             case "new_tab": {
-              const nextId = shell.tabs.length
-                ? Math.max(...shell.tabs.map((t) => t.id)) + 1
-                : 2;
-              const inactive = shell.tabs.map((t) => ({ ...t, is_active: false }));
+              const nextId = base.tabs.length ? Math.max(...base.tabs.map((t) => t.id)) + 1 : 2;
+              const inactive = base.tabs.map((t) => ({ ...t, is_active: false }));
               const fresh = {
                 id: nextId,
                 title: "New Tab",
@@ -62,7 +67,7 @@ test.beforeEach(async ({ page }) => {
               };
               const tabs = [...inactive, fresh];
               const nextShell = {
-                ...shell,
+                ...base,
                 tabs,
                 active_tab_id: nextId,
                 active_location: fresh.location,
@@ -78,9 +83,9 @@ test.beforeEach(async ({ page }) => {
             }
             default:
               if (cmd.startsWith("shell_") || cmd.startsWith("init_") || cmd.startsWith("sync_") || cmd.startsWith("publish_")) {
-                return shell;
+                return structuredClone(base);
               }
-              return shell;
+              return structuredClone(base);
           }
         },
       },
@@ -123,6 +128,35 @@ test("star and new tab wire shell actions", async ({ page }) => {
     .toContain("new_tab");
   await expect(page.locator("#tabs .tab[data-tab-id]")).toHaveCount(2);
   await expect(page.locator("#tabs .tab.active[data-tab-id]")).toHaveCount(1);
+});
+
+test("new tab queues rapid + clicks into three tabs", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-shell-ntp", "1");
+  await page.locator("#new-tab").click();
+  await page.locator("#new-tab").click();
+  await expect(page.locator("#tabs .tab[data-tab-id]")).toHaveCount(3);
+});
+
+test("new tab updates strip when navigate response omits shell", async ({ page }) => {
+  await page.addInitScript(() => {
+    const inner = window.__TAURI__?.core?.invoke;
+    if (typeof inner !== "function") return;
+    window.__TAURI__.core.invoke = async (cmd, args) => {
+      const res = await inner(cmd, args);
+      if (cmd === "new_tab" && res && typeof res === "object" && res.shell) {
+        const { shell: _drop, ...rest } = res;
+        return rest;
+      }
+      return res;
+    };
+  });
+  await page.goto("/");
+  await page.locator("#new-tab").click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("shell_snapshot");
+  await expect(page.locator("#tabs .tab[data-tab-id]")).toHaveCount(2);
 });
 
 test("overflow new folder opens dialog only", async ({ page }) => {

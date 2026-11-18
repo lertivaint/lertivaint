@@ -67,7 +67,8 @@ void set_last_document_title(const cef_string_t* title) {
         return;
     }
     cef_string_utf8_t utf8{};
-    if (cef_string_utf8_copy(title, &utf8) != 1) {
+    if (title->str == nullptr ||
+        cef_string_utf16_to_utf8(title->str, title->length, &utf8) != 1) {
         clear_last_document_title();
         return;
     }
@@ -196,12 +197,20 @@ lertiva_cef_status_t ok_status() {
     return st;
 }
 
+bool set_cef_string_utf8(const char* src, cef_string_t* out) {
+    if (src == nullptr || out == nullptr) {
+        return false;
+    }
+    const size_t len = std::strlen(src);
+    return cef_string_from_utf8(src, len, out, 1) == 1;
+}
+
 void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     std::string root(cef_root);
     std::string resources = root + "/Resources";
     std::string locales = resources + "/locales";
-    cef_string_utf8_set(resources.c_str(), resources.length(), &settings->resources_dir_path, 1);
-    cef_string_utf8_set(locales.c_str(), locales.length(), &settings->locales_dir_path, 1);
+    set_cef_string_utf8(resources.c_str(), &settings->resources_dir_path);
+    set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
 }
 
 void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) {
@@ -210,7 +219,7 @@ void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) 
         path = std::getenv("LERTIVAINT_CEF_SUBPROCESS_PATH");
     }
     if (path != nullptr && path[0] != '\0') {
-        cef_string_utf8_set(path, std::strlen(path), &settings->browser_subprocess_path, 1);
+        set_cef_string_utf8(path, &settings->browser_subprocess_path);
     }
 }
 
@@ -283,7 +292,7 @@ static lertiva_cef_status_t navigate_impl(
         return fail("missing url or callback");
     }
     if (timeout_ms <= 0) {
-        timeout_ms = 15_000;
+        timeout_ms = 15000;
     }
 
     g_paint_cb = on_paint;
@@ -293,23 +302,25 @@ static lertiva_cef_status_t navigate_impl(
     clear_last_document_title();
 
     if (g_browser != nullptr) {
-        auto* host = g_browser->get_host(g_browser);
-        if (host != nullptr) {
+        auto* frame = g_browser->get_main_frame(g_browser);
+        if (frame != nullptr) {
             cef_string_t cef_url{};
-            cef_string_utf8_set(url, std::strlen(url), &cef_url, 1);
-            host->load_url(host, &cef_url);
+            if (set_cef_string_utf8(url, &cef_url)) {
+                frame->load_url(frame, &cef_url);
+            }
             cef_string_clear(&cef_url);
         }
     } else {
         cef_window_info_t window_info{};
-        window_info.size = sizeof(window_info);
         window_info.windowless_rendering_enabled = 1;
 
         cef_browser_settings_t browser_settings{};
         browser_settings.size = sizeof(browser_settings);
 
         cef_string_t cef_url{};
-        cef_string_utf8_set(url, std::strlen(url), &cef_url, 1);
+        if (!set_cef_string_utf8(url, &cef_url)) {
+            return fail("url encode failed");
+        }
 
         g_browser = cef_browser_host_create_browser_sync(
             &window_info,

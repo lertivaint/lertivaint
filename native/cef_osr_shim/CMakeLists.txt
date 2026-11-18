@@ -16,8 +16,12 @@ function(lertiva_link_cef target)
     if(NOT EXISTS "${cef_fw_dir}/Chromium Embedded Framework.framework")
       set(cef_fw_dir "${CEF_ROOT}")
     endif()
+    set(cef_framework "${cef_fw_dir}/Chromium Embedded Framework.framework")
+    if(NOT EXISTS "${cef_framework}")
+      message(FATAL_ERROR "CEF framework missing: ${cef_framework}")
+    endif()
     target_link_options(${target} PRIVATE "-F${cef_fw_dir}")
-    target_link_libraries(${target} PRIVATE "-framework" "Chromium Embedded Framework")
+    target_link_libraries(${target} PRIVATE "${cef_framework}")
     set_target_properties(${target} PROPERTIES
       BUILD_RPATH "${cef_fw_dir}"
       INSTALL_RPATH "${cef_fw_dir}"

@@ -23,7 +23,7 @@
 #endif
 #endif
 
-#include "include/cef_capi.h"
+#include "lertiva_cef_capi.h"
 
 namespace {
 

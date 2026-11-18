@@ -6,6 +6,8 @@ import { existsSync, readFileSync } from "node:fs";
 
 const must = [
   "scripts/resolve-cef-macos-download.mjs",
+  "scripts/verify-cef-capi-headers.mjs",
+  "native/cef_osr_shim/lertiva_cef_capi.h",
   "scripts/download-cef-macos.sh",
   "scripts/mac-r3-cef-pipeline.sh",
   "scripts/mac-r3-deps-check.sh",

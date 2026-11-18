@@ -35,7 +35,18 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
     echo "origin/main: $(git log -1 --oneline origin/main 2>/dev/null)"
     echo "behind origin/main: ${BEHIND}  ahead: ${AHEAD}"
     ORIGIN_CARGO="$(git show origin/main:apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | grep '^version' | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+  ORIGIN_WAVE="$(git show origin/main:apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*EXPLORER_SHELL_FIX_WAVE.*= "\([^"]*\)".*/\1/p' | head -1)"
     echo "origin/main Cargo version: ${ORIGIN_CARGO}"
+  if [[ -n "${ORIGIN_WAVE}" ]]; then
+    echo "origin/main shell_fix_wave: ${ORIGIN_WAVE}"
+  fi
+  if [[ "${BEHIND}" != "?" ]] && [[ "${BEHIND}" != "0" ]] && [[ "${ORIGIN_CARGO}" != "${CARGO_VER}" ]]; then
+    echo ""
+    echo "HATA: origin/main kabuk v${ORIGIN_CARGO} — sen hâlâ v${CARGO_VER} derliyorsun (${BEHIND} commit geride)."
+    echo "      mac-vitrin-publish-auto önce main sync yapar; sync sonrası hâlâ v${CARGO_VER} görüyorsan: git pull origin main"
+    echo "      Beklenen şerit: Premium · v${ORIGIN_CARGO} · ${ORIGIN_WAVE:-?}"
+    exit 5
+  fi
     if [[ "${ORIGIN_CARGO}" == "0.0.17" ]] && git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
       echo ""
       echo "NOT: origin/main hâlâ v0.0.17 (#813). #814 merge bekleniyor (auto-merge CI)."
@@ -59,9 +70,19 @@ if [[ -z "${SHELL_FIX_WAVE}" ]] && [[ "${CARGO_VER}" == "0.0.17" ]]; then
   exit 4
 fi
 
+if [[ "${SHELL_FIX_WAVE}" == "0.0.19-iframe-fastpath" ]]; then
+  echo ""
+  echo "HATA: v0.0.19-iframe-fastpath — Big Sur vitrin'de NTP/sekme kırık (#817 / v0.0.20-wk-ntp-tabs gerekli)."
+  echo "      git pull origin main   (veya MAC_VITRIN_SKIP_MAIN_SYNC=1 ile cursor/explorer-wk-ntp-tabs-7ba5)"
+  if [[ "${ALLOW_VITRIN_OLD_SHELL:-}" != "1" ]]; then
+    exit 6
+  fi
+  echo "      ALLOW_VITRIN_OLD_SHELL=1 — eski kabuk yine de yayınlanacak (önerilmez)."
+fi
+
 if [[ "${CARGO_VER}" == "0.0.18" ]] && [[ "${SHELL_FIX_WAVE}" == "0.0.18-multi-tab" ]]; then
   echo ""
-  echo "UYARI: v0.0.18-multi-tab — + boş sayfa için 0.0.19-iframe-fastpath gerekli (git pull + yeniden publish)."
+  echo "UYARI: v0.0.18-multi-tab — git pull origin main → v0.0.20-wk-ntp-tabs."
 fi
 
 if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; then

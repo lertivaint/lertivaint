@@ -44,9 +44,16 @@ fi
 echo "Uygulama bu Terminal'den açılıyor — + ile yeni sekme deneyin."
 echo "Çıkış: Cmd+Q (bu pencerede [explorer-trace] satırları görünür, v0.0.27+)."
 echo ""
-echo "── Web Inspector (SAFARI menü → Geliştirici → Web Inspector → Konsol; zsh DEĞİL)"
+echo "Otomatik (bu terminal, ~1 sn içinde):"
+echo "  [explorer-tab-probe] startup tabs=2 (was 1) active=2"
+echo "  görmüyorsanız yeniden ship veya eski ikili çalışıyor."
+echo ""
+echo "━━━ UYARI: 'await window.__TAURI__...' satırları ZSH'e YAPIŞTIRMAYIN ━━━"
+echo "  (zsh: unknown file attribute: h — JavaScript yalnızca Web Inspector'da çalışır)"
+echo ""
+echo "İsteğe bağlı Web Inspector → Kabuk sayfası Konsol:"
 echo "  await window.__TAURI__.core.invoke('shell_runtime_diag')"
-echo "  await window.__TAURI__.core.invoke('shell_tab_probe_new')"
+echo "  Menü: Geliştirici → Web Inspector (macOS'ta önce Safari Geliştirici menüsünü açın)"
 echo ""
 
 export LERTIVAINT_EXPLORER_TRACE=1

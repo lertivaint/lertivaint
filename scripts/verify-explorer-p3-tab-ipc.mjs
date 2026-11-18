@@ -11,6 +11,10 @@ if (!shellLib.includes("PRODUCT_NEWTAB_HOME")) {
   console.error("verify-explorer-p3-tab-ipc: lertiva_shell must export PRODUCT_NEWTAB_HOME");
   process.exit(1);
 }
+if (!lib.includes("run_startup_tab_probe_if_traced") || !lib.includes("explorer-tab-probe")) {
+  console.error("verify-explorer-p3-tab-ipc: startup tab probe trace missing");
+  process.exit(1);
+}
 if (!lib.includes("shell_tab_probe_new") || !lib.includes("LERTIVAINT_SHELL_TAB_PROBE")) {
   console.error("verify-explorer-p3-tab-ipc: shell_tab_probe_new missing");
   process.exit(1);

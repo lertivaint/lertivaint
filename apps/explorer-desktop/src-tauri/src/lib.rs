@@ -500,11 +500,7 @@ fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, Str
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(
-        &state,
-        &mut shell,
-        SyncRendererPolicy::PreferCachedRender,
-    )?;
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
     build_navigate_view(&shell)
 }
 
@@ -521,11 +517,7 @@ fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, Strin
 fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(
-        &state,
-        &mut shell,
-        SyncRendererPolicy::PreferCachedRender,
-    )?;
+    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
     shell.persist_if_enabled();
     build_navigate_view(&shell)
 }
@@ -4873,7 +4865,10 @@ mod ui_locale_tests {
         let view = super::build_navigate_view(&shell).expect("navigate view");
         if super::shell_iframe_fallback(shell.active_tab().unwrap()) {
             assert!(view.use_iframe);
-            assert!(view.render.is_none(), "iframe mode must not ship OSR payload to UI");
+            assert!(
+                view.render.is_none(),
+                "iframe mode must not ship OSR payload to UI"
+            );
         }
     }
 

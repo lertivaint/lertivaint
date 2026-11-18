@@ -6,6 +6,8 @@ use std::ffi::{c_char, c_int, c_void, CStr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
+#[cfg(target_os = "macos")]
+use std::{thread, time::Duration};
 
 pub use ffi::LertivaCefStatus;
 
@@ -18,6 +20,10 @@ type ShimPaintInvokeResult = Result<ffi::LertivaCefStatus, CefShimError>;
 
 static INIT: AtomicBool = AtomicBool::new(false);
 static LIB: OnceLock<Result<ffi::CefOsrLib, CefShimError>> = OnceLock::new();
+#[cfg(target_os = "macos")]
+static MAC_PUMP_STARTED: AtomicBool = AtomicBool::new(false);
+#[cfg(target_os = "macos")]
+static MAC_PUMP_RUNNING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Debug, thiserror::Error)]
 pub enum CefShimError {
@@ -102,13 +108,42 @@ fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CStri
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
     if !gpu_on {
-        for switch in ["--disable-gpu", "--disable-gpu-compositing"] {
+        for switch in [
+            "--disable-gpu",
+            "--disable-gpu-compositing",
+            // Fewer GPU subprocesses → less MachPortRendezvous churn on Big Sur bundles.
+            "--in-process-gpu",
+        ] {
             if let Ok(c) = std::ffi::CString::new(switch) {
                 out.push(c);
             }
         }
     }
     out
+}
+
+#[cfg(target_os = "macos")]
+fn start_macos_embedded_message_pump() {
+    if !macos_embedded_cef_bundle() {
+        return;
+    }
+    if MAC_PUMP_STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    MAC_PUMP_RUNNING.store(true, Ordering::SeqCst);
+    thread::Builder::new()
+        .name("cef-mac-pump".into())
+        .spawn(|| {
+            while MAC_PUMP_RUNNING.load(Ordering::SeqCst) {
+                if INIT.load(Ordering::Acquire) {
+                    if let Ok(l) = lib() {
+                        l.do_message_loop_work();
+                    }
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+        })
+        .ok();
 }
 
 fn wants_cef_embed_backend() -> bool {
@@ -182,6 +217,8 @@ pub fn init(cef_root: &str) -> Result<(), CefShimError> {
         return Err(CefShimError::ShimFailed(msg));
     }
     INIT.store(true, Ordering::Release);
+    #[cfg(target_os = "macos")]
+    start_macos_embedded_message_pump();
     Ok(())
 }
 

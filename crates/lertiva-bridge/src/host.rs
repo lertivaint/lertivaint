@@ -113,6 +113,8 @@ impl RendererHost {
     }
 
     /// Navigate via out-of-process renderer; blocks until `navigation_committed` or error.
+    /// IPC death recovery: one full navigate retry after evicting the site child (not a raw
+    /// `write_frame` retry — that would desync the NDJSON protocol).
     pub fn navigate_tab(
         &mut self,
         tab_id: u32,
@@ -122,6 +124,7 @@ impl RendererHost {
         let site = SiteKey::from_host(&url.host);
         match self.navigate_tab_once(tab_id, &url, &site) {
             Err(e) if is_renderer_ipc_dead(&e) => {
+                self.log_child_exit_if_trace(&site, "navigate");
                 self.evict_child_for_site(&site);
                 self.navigate_tab_once(tab_id, &url, &site)
             }
@@ -244,6 +247,7 @@ impl RendererHost {
         let site = SiteKey::from_host(&url.host);
         match self.paint_tick_tab_once(tab_id, &site) {
             Err(e) if is_renderer_ipc_dead(&e) => {
+                self.log_child_exit_if_trace(&site, "paint_tick");
                 self.evict_child_for_site(&site);
                 self.paint_tick_tab_once(tab_id, &site)
             }
@@ -312,6 +316,21 @@ impl RendererHost {
             let _ = write_frame(&mut child.stdin, &shutdown);
             let _ = child.child.kill();
             let _ = child.child.wait();
+        }
+    }
+
+    fn log_child_exit_if_trace(&mut self, site: &SiteKey, op: &str) {
+        if !renderer_host_trace_enabled() {
+            return;
+        }
+        if let Some(child) = self.children.get_mut(site) {
+            if let Ok(Some(status)) = child.child.try_wait() {
+                eprintln!(
+                    "[lertiva-bridge] renderer ipc dead during {op} site={site:?} status={status}"
+                );
+            } else {
+                eprintln!("[lertiva-bridge] renderer ipc dead during {op} site={site:?}");
+            }
         }
     }
 
@@ -520,6 +539,12 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_accelerated_fd,
         zoom_factor,
     })
+}
+
+fn renderer_host_trace_enabled() -> bool {
+    std::env::var("LERTIVAINT_EXPLORER_TRACE")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
 }
 
 fn is_renderer_ipc_dead(err: &BridgeError) -> bool {

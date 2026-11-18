@@ -3,6 +3,7 @@
 
 #if defined(__APPLE__)
 extern "C" void lertiva_cef_osr_mac_bootstrap(void);
+extern "C" void lertiva_cef_osr_mac_log_browser_bundle(void);
 extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 #endif
 
@@ -681,6 +682,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     }
 
 #if defined(__APPLE__)
+    lertiva_cef_osr_mac_log_browser_bundle();
     // Settings already captured main_bundle_path; helpers must not inherit Renderer.app.
     unsetenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH");
 #endif

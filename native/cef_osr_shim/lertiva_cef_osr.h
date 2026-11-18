@@ -27,6 +27,9 @@ int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv);
 /// macOS AppKit bootstrap before `cef_initialize` (custom NSApplication subclass).
 void lertiva_cef_osr_mac_bootstrap(void);
 
+/// Log main bundle vs renderer bundle (MachPortRendezvous diagnostics).
+void lertiva_cef_osr_mac_log_browser_bundle(void);
+
 /// macOS runtime load of Chromium Embedded Framework + `cef_api_hash`.
 int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 

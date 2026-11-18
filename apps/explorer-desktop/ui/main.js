@@ -642,7 +642,11 @@ async function applyNavigateView(view) {
     paintedOsr = await paintOsrFromRender(r);
   }
 
-  if (paintedOsr && r?.osr_full_shm_path) {
+  if (
+    paintedOsr &&
+    r?.osr_full_shm_path &&
+    document.documentElement.dataset.explorerDevpanels === "1"
+  ) {
     try {
       try {
         const metalProduct = await invoke("stage_osr_macos_metal_product", {
@@ -2815,6 +2819,34 @@ async function applyNavigateView(view) {
 let navigateQueue = Promise.resolve();
 
 const SHELL_INVOKE_TIMEOUT_MS = 12_000;
+const RENDERER_POLL_INTERVAL_MS = 500;
+const RENDERER_POLL_MAX_MS = 95_000;
+
+async function pollNavigateViewUntilRender() {
+  const deadline = Date.now() + RENDERER_POLL_MAX_MS;
+  while (Date.now() < deadline) {
+    const view = await invoke("shell_current_navigate_view");
+    if (view?.use_iframe || view?.render?.osr_full_shm_path || view?.render?.osr_preview_bgra_base64) {
+      return view;
+    }
+    await new Promise((resolve) => setTimeout(resolve, RENDERER_POLL_INTERVAL_MS));
+  }
+  throw new Error(t("nav-error-timeout", { detail: "CEF renderer" }));
+}
+
+async function kickOsrPaintBurst() {
+  for (let i = 0; i < 16; i++) {
+    try {
+      const render = await invoke("osr_paint_tick");
+      if (render && (await paintOsrFromRender(render))) {
+        return;
+      }
+    } catch (err) {
+      console.warn("kickOsrPaintBurst", err);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 320));
+  }
+}
 
 function withShellInvokeTimeout(promise, label) {
   return Promise.race([
@@ -2846,6 +2878,19 @@ function runNavigate(fn) {
       const view = await fn();
       await applyNavigateView(view);
       holdPending = viewNeedsAsyncRenderer(view);
+      if (holdPending) {
+        try {
+          const finalView = await pollNavigateViewUntilRender();
+          await applyNavigateView(finalView);
+          await kickOsrPaintBurst();
+          clearNavError();
+        } catch (pollErr) {
+          showNavError(String(pollErr));
+        } finally {
+          delete root.dataset.navPending;
+          holdPending = false;
+        }
+      }
     } catch (err) {
       showNavError(String(err));
     } finally {

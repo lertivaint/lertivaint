@@ -42,9 +42,11 @@ EOF
   local fw_link="${app}/Contents/Frameworks/Chromium Embedded Framework.framework"
   mkdir -p "${app}/Contents/Frameworks"
   if [[ -d "${STAGE}/Frameworks/Chromium Embedded Framework.framework" ]]; then
-    local cef_fw_abs
-    cef_fw_abs="$(cd "${STAGE}/Frameworks" && pwd)/Chromium Embedded Framework.framework"
-    ln -sf "${cef_fw_abs}" "${fw_link}"
+    rm -f "${fw_link}"
+    (
+      cd "${app}/Contents/Frameworks"
+      ln -sf "../../../Chromium Embedded Framework.framework" "Chromium Embedded Framework.framework"
+    )
   fi
 
   local fw_res="${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources"

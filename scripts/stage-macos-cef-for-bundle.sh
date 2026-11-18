@@ -68,6 +68,13 @@ mkdir -p "$OUT/Frameworks"
 rm -rf "$OUT/Frameworks/Chromium Embedded Framework.framework"
 cp -R "$FW" "$OUT/Frameworks/"
 
+# Broken layout from old absolute symlinks (dist/ → Applications breaks cef_load_library).
+BAD_NESTED="${OUT}/Frameworks/Chromium Embedded Framework.framework/Chromium Embedded Framework.framework"
+if [[ -L "${BAD_NESTED}" || -e "${BAD_NESTED}" ]] && [[ ! -d "${BAD_NESTED}/Versions" ]]; then
+  rm -rf "${BAD_NESTED}"
+  echo "[macos-cef-stage] removed bogus nested Chromium Embedded Framework.framework entry"
+fi
+
 sync_cef_resources() {
   local src="$1"
   if [[ ! -d "$src" ]] || [[ ! -f "$src/icudtl.dat" ]]; then

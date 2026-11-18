@@ -5,6 +5,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 DEST="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
+case "${DEST}" in
+  *".app/"*|*"macos-beta-cef-resources"*|*/Applications/*)
+    echo "[download-cef] HATA: hedef .app/stage olamaz: ${DEST}"
+    echo "  Kurulum testi için: unset LERTIVAINT_CEF_ROOT"
+    echo "  Geliştirici kökü: ${ROOT}/third_party/cef"
+    exit 1
+    ;;
+esac
 ARCH="$(uname -m)"
 case "$ARCH" in
   arm64) PLATFORM=macosarm64 ;;

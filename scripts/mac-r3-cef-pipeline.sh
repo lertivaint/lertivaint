@@ -25,6 +25,14 @@ if [[ -n "${LERTIVAINT_CEF_ROOT:-}" && "$LERTIVAINT_CEF_ROOT" == *".ssh"* ]]; th
   echo "[mac-r3] HATA: LERTIVAINT_CEF_ROOT SSH yolu gibi görünüyor — unset edin."
   exit 1
 fi
+if [[ -n "${LERTIVAINT_CEF_ROOT:-}" ]]; then
+  case "${LERTIVAINT_CEF_ROOT}" in
+    *".app/"*|*"macos-beta-cef-resources"*|*/Applications/*)
+      echo "[mac-r3] UYARI: LERTIVAINT_CEF_ROOT kurulu stage/.app — yok sayılıyor (shell export kalıntısı)"
+      unset LERTIVAINT_CEF_ROOT
+      ;;
+  esac
+fi
 export LERTIVAINT_CEF_ROOT="${LERTIVAINT_CEF_ROOT:-$ROOT/third_party/cef}"
 export LERTIVAINT_CEF_PIN="${LERTIVAINT_CEF_PIN:-132.3.2+g4997b2f+chromium-132.0.6834.161}"
 

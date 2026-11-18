@@ -4,6 +4,10 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# El testinden kalan export (.app/Contents/.../macos-beta-cef-resources) pipeline'ı bozar.
+unset LERTIVAINT_CEF_ROOT LERTIVAINT_CEF_SHIM_PATH LERTIVAINT_CEF_SUBPROCESS_PATH
+unset LERTIVAINT_MACOS_CEF_STAGE_DIR DYLD_FRAMEWORK_PATH DYLD_LIBRARY_PATH
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[mac-vitrin-publish-cef-auto] HATA: yalnızca macOS"
   exit 1

@@ -371,6 +371,9 @@ feature-panels-pending = Pending
 integrations-drawer-summary = Integrations (developer)
 engine-gate-banner-text =
     CEF engine is not bundled in this build yet. Start page and shell are ready; real sites open after R3 (CEF bundle) on Mac.
+engine-gate-vitrin-iframe =
+    Vitrin mode: sites load in a WebKit iframe (e.g. example.com). Full compatibility needs the CEF bundle (phase P3).
+engine-gate-vitrin-iframe-short = WebKit preview
 engine-gate-docs = Engine guide
 engine-gate-placeholder = CEF pending
 engine-gate-ready = CEF ready

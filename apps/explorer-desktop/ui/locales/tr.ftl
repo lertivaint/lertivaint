@@ -379,6 +379,9 @@ feature-panels-pending = Bekliyor
 integrations-drawer-summary = Entegrasyonlar (geliştirici)
 engine-gate-banner-text =
     Gerçek web sayfaları için CEF motoru henüz bu build’de yok. Yeni sekme ve kabuk hazır; Mac’te R3 (CEF bundle) sonrası siteler açılır.
+engine-gate-vitrin-iframe =
+    Vitrin modu: siteler WebKit iframe ile açılır (ör. example.com, DuckDuckGo). Tam uyumluluk için CEF paketi (P3) geliyor.
+engine-gate-vitrin-iframe-short = WebKit önizleme
 engine-gate-docs = Motor rehberi
 engine-gate-placeholder = CEF bekleniyor
 engine-gate-ready = CEF hazır

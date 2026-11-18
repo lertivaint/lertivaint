@@ -197,8 +197,8 @@ function usesLocalStartPage(location) {
   const lower = location.toLowerCase();
   return (
     lower.includes("newtab.lertivaint") ||
-    lower.includes("lertivault.xyz") ||
-    lower.includes("example.com")
+    lower === "about:newtab" ||
+    lower.includes("start.html")
   );
 }
 
@@ -3592,16 +3592,24 @@ async function initEngineGateBanner() {
   try {
     const eng = await invoke("shell_engine_status");
     const cefReady = eng.cef_bundle_staged === true;
+    const vitrinIframe = eng.content_mode === "iframe_preview";
     const label = cefReady
       ? t("engine-gate-ready")
-      : t("engine-gate-placeholder");
+      : vitrinIframe
+        ? t("engine-gate-vitrin-iframe-short")
+        : t("engine-gate-placeholder");
     frame?.contentWindow?.postMessage?.({ type: "lertivaint-engine", label }, "*");
-    if (!cefReady) {
+    if (cefReady) {
+      banner.classList.add("hidden");
+    } else if (vitrinIframe) {
+      banner.classList.remove("hidden");
+      textEl.textContent = t("engine-gate-vitrin-iframe");
+    } else {
       banner.classList.remove("hidden");
       textEl.textContent = t("engine-gate-banner-text");
     }
   } catch {
-    textEl.textContent = t("engine-gate-banner-text");
+    textEl.textContent = t("engine-gate-vitrin-iframe");
     banner.classList.remove("hidden");
   }
 }

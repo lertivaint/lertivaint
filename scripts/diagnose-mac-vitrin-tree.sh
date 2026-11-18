@@ -56,3 +56,6 @@ fi
 
 echo ""
 echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."
+if [[ "$(uname -s)" == "Darwin" ]] && ! bash "${ROOT}/scripts/playwright-smoke-available.sh" 2>/dev/null; then
+  echo "Not: Playwright smoke bu Mac'te atlanır (Big Sur/altı) — preflight static contract; smoke Linux CI'da."
+fi

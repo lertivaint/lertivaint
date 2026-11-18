@@ -98,9 +98,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-cef-mach-pump";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-nav-osr-first";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-cef-mach-pump";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-nav-osr-first";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -516,7 +516,11 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
         return;
     }
     let zoom = tab.zoom_factor;
-    push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    // İlk OSR commit: smoke ile aynı sıra (yalnızca Navigate). SetZoomLevel önce giderse
+    // CEF init + pump yarışı kabukta 90s blok; NTP iframe takılı kalır.
+    if tab.render_meta.is_some() {
+        push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    }
     if policy == SyncRendererPolicy::PreferCachedRender
         && shell.active_render_meta_cached().is_some()
     {

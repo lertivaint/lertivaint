@@ -20,6 +20,20 @@ type ShimPaintInvokeResult = Result<ffi::LertivaCefStatus, CefShimError>;
 
 static INIT: AtomicBool = AtomicBool::new(false);
 static LIB: OnceLock<Result<ffi::CefOsrLib, CefShimError>> = OnceLock::new();
+/// CEF on macOS is not re-entrant across threads (navigate thread vs background pump).
+static CEF_LOOP_GUARD: OnceLock<Mutex<()>> = OnceLock::new();
+
+fn cef_loop_guard() -> &'static Mutex<()> {
+    CEF_LOOP_GUARD.get_or_init(|| Mutex::new(()))
+}
+
+fn with_cef_message_loop<R>(f: impl FnOnce() -> R) -> R {
+    let guard = cef_loop_guard()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let _hold = guard;
+    f()
+}
 #[cfg(target_os = "macos")]
 static MAC_PUMP_STARTED: AtomicBool = AtomicBool::new(false);
 #[cfg(target_os = "macos")]
@@ -136,9 +150,11 @@ fn start_macos_embedded_message_pump() {
         .spawn(|| {
             while MAC_PUMP_RUNNING.load(Ordering::SeqCst) {
                 if INIT.load(Ordering::Acquire) {
-                    if let Ok(l) = lib() {
-                        l.do_message_loop_work();
-                    }
+                    let _ = with_cef_message_loop(|| {
+                        if let Ok(l) = lib() {
+                            l.do_message_loop_work();
+                        }
+                    });
                 }
                 thread::sleep(Duration::from_millis(10));
             }
@@ -211,7 +227,7 @@ pub fn init(cef_root: &str) -> Result<(), CefShimError> {
     let argv = browser_init_argv();
     let sub = subprocess_helper_path_from_env();
     let sub = sub.to_str().filter(|s| !s.is_empty());
-    let status = l.init2(cef_root, sub, &argv);
+    let status = with_cef_message_loop(|| l.init2(cef_root, sub, &argv));
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));
@@ -262,11 +278,13 @@ where
     let l = lib()?;
     let user = &capture as *const _ as *mut std::ffi::c_void;
     let use_accel = cef_accelerated_shim_enabled();
-    let status = invoke(
-        Some(paint_trampoline),
-        use_accel.then_some(accel_trampoline),
-        user,
-    )?;
+    let status = with_cef_message_loop(|| {
+        invoke(
+            Some(paint_trampoline),
+            use_accel.then_some(accel_trampoline),
+            user,
+        )
+    })?;
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));
@@ -386,9 +404,11 @@ pub fn do_message_loop_work() {
     if !INIT.load(Ordering::Acquire) {
         return;
     }
-    if let Ok(l) = lib() {
-        l.do_message_loop_work();
-    }
+    with_cef_message_loop(|| {
+        if let Ok(l) = lib() {
+            l.do_message_loop_work();
+        }
+    });
 }
 
 pub fn shutdown() {

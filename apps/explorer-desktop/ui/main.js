@@ -2821,11 +2821,15 @@ function withShellInvokeTimeout(promise, label) {
 
 function runNavigate(fn) {
   const task = navigateQueue.then(async () => {
+    const root = document.documentElement;
+    root.dataset.navPending = "1";
     try {
       const view = await fn();
       await applyNavigateView(view);
     } catch (err) {
       showNavError(String(err));
+    } finally {
+      delete root.dataset.navPending;
     }
   });
   navigateQueue = task.catch(() => {});

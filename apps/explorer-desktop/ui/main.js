@@ -3036,6 +3036,7 @@ async function bootstrapShellSession() {
 
 await i18nReady;
 await bootstrapShellSession();
+document.documentElement.dataset.shellBootComplete = "1";
 
 initFindBar({
   onFind: async (query, forward) => {

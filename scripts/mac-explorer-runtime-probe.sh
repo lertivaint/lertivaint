@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# Kurulu / yerel Explorer ikilisinde gömülü UI işaretlerini terminalden doğrula (WebKit önbellek vs gerçek build).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "[runtime-probe] yalnızca macOS"
+  exit 1
+fi
+
+CARGO_VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+UI_QUERY="$(grep 'SHELL_UI_MAIN_CACHE_QUERY:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+BUNDLE_ID="com.lertivaint.explorer"
+
+find_binary() {
+  local candidates=()
+  while IFS= read -r app; do
+    [[ -n "${app}" && -d "${app}" ]] || continue
+    local bin="${app}/Contents/MacOS/explorer-desktop"
+    [[ -x "${bin}" ]] && candidates+=("${bin}")
+  done < <(
+    {
+      mdfind "kMDItemCFBundleIdentifier == '${BUNDLE_ID}'" 2>/dev/null || true
+      find /Applications "${HOME}/Applications" "${ROOT}/pack" "${ROOT}/dist" \
+        -maxdepth 4 -path '*/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop' 2>/dev/null || true
+      find "${ROOT}/target" -path '*/release/explorer-desktop' -type f 2>/dev/null | head -3
+    } | sort -u
+  )
+  if [[ "${#candidates[@]}" -eq 0 ]]; then
+    echo ""
+    return 1
+  fi
+  printf '%s\n' "${candidates[0]}"
+}
+
+BIN="$(find_binary || true)"
+echo "=== mac-explorer-runtime-probe ==="
+echo "kaynak: v${CARGO_VER}  wave=${SRC_WAVE:-?}  ui_query=${UI_QUERY:-?}"
+
+if [[ -z "${BIN}" ]]; then
+  echo "HATA: explorer-desktop ikilisi yok — önce DMG kur veya: cargo build --release -p explorer-desktop"
+  exit 3
+fi
+echo "ikili: ${BIN}"
+
+STR_TMP="$(mktemp)"
+strings "${BIN}" >"${STR_TMP}" || true
+
+check_marker() {
+  local label="$1"
+  local needle="$2"
+  if grep -Fq "${needle}" "${STR_TMP}"; then
+    echo "  OK  ${label}: ${needle}"
+    return 0
+  fi
+  echo "  EKSIK  ${label}: ${needle}"
+  return 1
+}
+
+FAIL=0
+check_marker "wave" "${SRC_WAVE:-missing}" || FAIL=1
+check_marker "main.js cache" "main.js?v=${UI_QUERY:-missing}" || FAIL=1
+check_marker "boot flag (JS)" "shellBootComplete" || FAIL=1
+check_marker "i18n defer" "const i18nReady = initI18n()" || FAIL=1
+
+if grep -Fq 'await initI18n()' "${STR_TMP}" && ! grep -Fq 'const i18nReady = initI18n()' "${STR_TMP}"; then
+  echo "  UYARI: gömülü main.js hâlâ üst düzey await initI18n kullanıyor olabilir"
+  FAIL=1
+fi
+
+VER_IN_BIN="$(grep -o "Premium · v[0-9.]*" "${STR_TMP}" 2>/dev/null | head -1 || true)"
+echo "strings örnek: ${VER_IN_BIN:-'(ribbon yok)'}"
+
+PERSIST="${HOME}/Library/Application Support/lertivaint/profiles/default/shell-state.json"
+if [[ -f "${PERSIST}" ]]; then
+  echo "persist: var — jq .tabs 2>/dev/null:"
+  if command -v jq >/dev/null 2>&1; then
+    jq '.tabs | length, .active_tab_id // .activeTabId // empty' "${PERSIST}" 2>/dev/null | sed 's/^/    /' || true
+  else
+    echo "    (jq yok — brew install jq)"
+  fi
+else
+  echo "persist: yok"
+fi
+
+echo ""
+echo "Canlı IPC (uygulama açıkken, Web Inspector konsolu):"
+echo "  await window.__TAURI__.core.invoke('shell_runtime_diag')"
+echo ""
+echo "Terminal trace (Rust new_tab):"
+echo "  LERTIVAINT_EXPLORER_TRACE=1 open -a \"Lertivaint Explorer\""
+echo "  # veya ikiliyi doğrudan çalıştırıp + tıkla — stderr'de [explorer-trace] new_tab"
+
+rm -f "${STR_TMP}"
+
+if [[ "${FAIL}" -ne 0 ]]; then
+  echo ""
+  echo "SONUÇ: Eski gömülü UI — git pull, yeniden publish (v${CARGO_VER}), Applications'a kur."
+  exit 2
+fi
+echo ""
+echo "SONUÇ: ikili beklenen UI işaretlerini içeriyor. Hâlâ tek sekme ise WebKit eski main.js önbelleği — 0.0.27+ ve tam çıkış/yeniden aç."
+exit 0

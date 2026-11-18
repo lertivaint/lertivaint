@@ -11,6 +11,7 @@ fi
 
 CARGO_VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
 SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+UI_QUERY="$(grep 'SHELL_UI_MAIN_CACHE_QUERY:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
 BUNDLE_ID="com.lertivaint.explorer"
 # Eski vitrin .app (0.0.24 öncesi el paketi)
 LEGACY_BUNDLE_ID="xyz.lertivault.explorer.dev"
@@ -63,13 +64,23 @@ scan_app() {
   if [[ ! -f "${ui_index}" ]]; then
     ui_index="$(find "${res}" -path '*/ui/index.html' -print 2>/dev/null | head -1)"
   fi
+  local bin="${app}/Contents/MacOS/explorer-desktop"
+  if [[ -x "${bin}" ]]; then
+    if strings "${bin}" 2>/dev/null | grep -q "main.js?v=${UI_QUERY:-MISSING}"; then
+      echo "    gömülü UI: main.js?v=${UI_QUERY:-?} (ok)"
+    else
+      echo "    gömülü UI: main.js cache işareti YOK — eski build veya 0.0.26 öncesi"
+      echo "      → bash scripts/mac-explorer-runtime-probe.sh"
+    fi
+    if strings "${bin}" 2>/dev/null | grep -q "${SRC_WAVE:-}"; then
+      echo "    wave strings: ${SRC_WAVE:-?} (ok)"
+    fi
+  fi
   if [[ -n "${ui_index}" && -f "${ui_index}" ]]; then
     local cache_buster
     cache_buster="$(grep -o 'styles.css?v=[^"]*' "${ui_index}" 2>/dev/null | head -1 || true)"
     echo "    ui: ${ui_index}"
     echo "    css cache: ${cache_buster:-bilinmiyor}"
-  else
-    echo "    ui/index.html: pakette bulunamadı"
   fi
   if is_explorer_bundle "${bid}" && [[ "${ver}" != "${CARGO_VER}" ]]; then
     echo "    UYARI: kurulu ${ver} ≠ kaynak ${CARGO_VER} — DMG yeniden kur"
@@ -170,3 +181,5 @@ fi
 
 echo "Beklenen şerit (uygulama içi): Premium · v${CARGO_VER} · ${SRC_WAVE:-?}"
 echo "DMG: dist/Lertivaint_Explorer_${CARGO_VER}_unsigned_universal.dmg veya vitrin indirmesi"
+echo ""
+echo "Derin UI önbellek kontrolü: bash scripts/mac-explorer-runtime-probe.sh"

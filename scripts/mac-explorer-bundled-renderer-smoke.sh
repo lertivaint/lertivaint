@@ -62,6 +62,11 @@ if [[ ! -x "${RENDERER_BIN}" ]]; then
   echo "HATA: explorer-renderer yok veya çalıştırılamıyor: ${RENDERER_BIN}"
   exit 2
 fi
+REAL_BIN="${RES}/bin/explorer-renderer-bin"
+if [[ ! -x "${REAL_BIN}" ]]; then
+  echo "HATA: explorer-renderer-bin yok — git pull + tam republish gerekli"
+  exit 2
+fi
 
 SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then

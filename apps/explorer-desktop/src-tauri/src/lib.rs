@@ -601,7 +601,7 @@ fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
         let state = app.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<NavigateView, String> {
-            renderer_sync_detached(state, policy)?;
+            renderer_sync_detached(&state, policy)?;
             let shell = state.shell.lock().map_err(|e| e.to_string())?;
             build_navigate_view(&shell)
         })();

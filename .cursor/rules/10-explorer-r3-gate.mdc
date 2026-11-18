@@ -28,4 +28,4 @@ Mac’te gerçek web yayını (iframe değil CEF):
 
 Kabuk-only (iframe NTP) yayını ayrı: `./scripts/mac-vitrin-publish-auto.sh`.
 
-Sözleşme: `verify-r3-cef-ready.mjs` — pipeline dosyaları, tauri `macos-beta-cef-resources`, dmg rsync, bootstrap’ta `LERTIVAINT_SHELL_IFRAME_FALLBACK=0` varsayılanı.
+Sözleşme: `verify-r3-cef-ready.mjs` — pipeline dosyaları, tauri yalnız `cef-bundle-manifest.json`, dmg rsync (tam CEF), bootstrap’ta `LERTIVAINT_SHELL_IFRAME_FALLBACK=0` varsayılanı.

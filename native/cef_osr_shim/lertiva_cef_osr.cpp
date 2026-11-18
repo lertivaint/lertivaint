@@ -213,6 +213,26 @@ void configure_settings_paths(cef_settings_t* settings, const char* cef_root) {
     set_cef_string_utf8(locales.c_str(), &settings->locales_dir_path);
 }
 
+bool browser_should_skip_execute_process(const char* subprocess_path, int argc, char** argv) {
+    if (const char* e = std::getenv("LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE")) {
+        if (e[0] == '1' || e[0] == 'y' || e[0] == 'Y' || e[0] == 't' || e[0] == 'T') {
+            return true;
+        }
+    }
+    if (subprocess_path == nullptr || subprocess_path[0] == '\0') {
+        return false;
+    }
+    if (argc < 1 || argv == nullptr || argv[0] == nullptr) {
+        return true;
+    }
+    std::string helper(subprocess_path);
+    std::string self(argv[0]);
+    if (helper != self) {
+        return true;
+    }
+    return false;
+}
+
 void set_subprocess_path(cef_settings_t* settings, const char* subprocess_path) {
     const char* path = subprocess_path;
     if (path == nullptr || path[0] == '\0') {
@@ -260,9 +280,11 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     configure_settings_paths(&settings, cef_root);
     set_subprocess_path(&settings, subprocess_path);
 
-    const int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
-    if (exit_code >= 0) {
-        return fail("cef_execute_process child exit in browser init");
+    if (!browser_should_skip_execute_process(subprocess_path, argc, argv)) {
+        const int exit_code = cef_execute_process(&main_args, nullptr, nullptr);
+        if (exit_code >= 0) {
+            return fail("cef_execute_process child exit in browser init");
+        }
     }
 
     if (cef_initialize(&main_args, &settings, nullptr, nullptr) != 1) {

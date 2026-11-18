@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v4-skip-browser-exec (main 9dbe074c+)"
+echo "smoke_contract: v5-browser-skip-exec-init2 (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -49,6 +49,7 @@ export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
 export LERTIVAINT_OSR_SHM=1
 export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-60000}"
 export LERTIVAINT_SANDBOX_ENFORCE=0
+export LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE=1
 
 LIB="${RES}/lib"
 FW_DIR="${RES}/Frameworks"
@@ -197,6 +198,9 @@ if [[ -n "${PAINT_BACKEND}" ]]; then
   echo "paint_backend: ${PAINT_BACKEND}"
 fi
 
+if ! printf '%s' "${SMOKE_OUT:-}" | grep -q 'renderer stderr'; then
+  echo "(CEF stderr yok — süreç IPC dönmeden çıktı; shim yeniden build gerekir: node scripts/build-cef-osr-shim.mjs)"
+fi
 echo "HATA: navigation_committed yok (rc=${RC})"
 echo "  LERTIVAINT_CEF_ROOT=${LERTIVAINT_CEF_ROOT}"
 echo "  yeniden stage: bash scripts/mac-r3-cef-pipeline.sh (fix-macos-bundled-cef-rpath)"

@@ -65,6 +65,15 @@ fn process_argv() -> Vec<std::ffi::CString> {
         .collect()
 }
 
+/// Browser `cef_initialize` must not inherit subprocess-style argv (`--type=`).
+fn browser_init_argv() -> Vec<std::ffi::CString> {
+    process_argv()
+        .into_iter()
+        .next()
+        .into_iter()
+        .collect()
+}
+
 fn wants_cef_embed_backend() -> bool {
     std::env::var("LERTIVAINT_PAINT_BACKEND")
         .map(|v| v.eq_ignore_ascii_case("cef-embed"))
@@ -127,7 +136,7 @@ pub fn init(cef_root: &str) -> Result<(), CefShimError> {
         return Ok(());
     }
     let l = lib()?;
-    let argv = process_argv();
+    let argv = browser_init_argv();
     let sub = subprocess_helper_path_from_env();
     let sub = sub.to_str().filter(|s| !s.is_empty());
     let status = l.init2(cef_root, sub, &argv);

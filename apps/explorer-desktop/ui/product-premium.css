@@ -607,6 +607,14 @@ html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #integr
   display: none !important;
 }
 
+html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #render-status {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"][data-shell-ntp="1"] .viewport {
+  padding-top: 4px;
+}
+
 html[data-product-shell="premium-v2"] .integrations-drawer {
   margin-top: 4px;
 }
@@ -671,9 +679,11 @@ html[data-product-shell="premium-v2"] .viewport {
 }
 
 html[data-product-shell="premium-v2"] #content {
-  flex: 1;
+  flex: 1 1 auto;
+  display: block;
   min-height: 0;
   width: 100%;
+  height: 100%;
   border: none;
   border-radius: 12px;
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.35);

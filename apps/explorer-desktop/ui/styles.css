@@ -1016,9 +1016,12 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
 }
 
 #content {
-  flex: 1;
+  flex: 1 1 auto;
+  display: block;
   border: none;
   width: 100%;
+  height: 100%;
+  min-height: 0;
   background: #fff;
 }
 

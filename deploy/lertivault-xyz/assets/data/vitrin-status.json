@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-18T07:16:12.555Z",
-  "badge": "Premium · v0.0.16",
-  "tr": "Canlı vitrin · Explorer v0.0.16 — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
-  "en": "Live vitrin · Explorer v0.0.16 — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
+  "generatedAt": "2026-11-18T07:19:02.863Z",
+  "badge": "Premium · v0.0.17",
+  "tr": "Canlı vitrin · Explorer v0.0.17 — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
+  "en": "Live vitrin · Explorer v0.0.17 — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
   "macCefBundleStaged": false,
   "macDmgFilename": null,
   "linuxFilename": "explorer-desktop-linux-0.0.1-dev",
@@ -10,7 +10,7 @@
     "r3": "docs/MAC_R3_CEF_INTEL.md",
     "devUpdates": "docs/VITRIN_DEV_UPDATES.md"
   },
-  "vitrinProductVersion": "0.0.16",
+  "vitrinProductVersion": "0.0.17",
   "updater": "/releases/updater-dev.json",
   "manifest": "/releases/manifest.json"
 }

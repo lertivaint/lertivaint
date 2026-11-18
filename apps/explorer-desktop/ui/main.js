@@ -198,6 +198,15 @@ function resolveContentFrameSrc(location) {
   return location;
 }
 
+function syncShellNtpState(location) {
+  const root = document.documentElement;
+  if (usesLocalStartPage(location)) {
+    root.dataset.shellNtp = "1";
+  } else {
+    delete root.dataset.shellNtp;
+  }
+}
+
 function omniboxDisplayLocation(location) {
   if (usesLocalStartPage(location)) {
     return "";
@@ -496,6 +505,7 @@ async function applyNavigateView(view) {
   }
   omnibox.value = omniboxDisplayLocation(view.location);
   updateOmniboxPageInfo(view.location);
+  syncShellNtpState(view.location);
   applyDocumentTitle(view);
 
   if (view.tab_kind === "lertiva") {
@@ -2734,9 +2744,12 @@ initOmniboxSuggestions({
 });
 
 omnibox?.addEventListener("input", () => {
-  updateOmniboxPageInfo(omnibox.value || PRODUCT_NEWTAB_HOME);
+  const loc = omnibox.value || PRODUCT_NEWTAB_HOME;
+  updateOmniboxPageInfo(loc);
+  syncShellNtpState(loc);
 });
 updateOmniboxPageInfo(PRODUCT_NEWTAB_HOME);
+syncShellNtpState(PRODUCT_NEWTAB_HOME);
 
 form.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -3282,11 +3295,13 @@ document.addEventListener("keydown", (ev) => {
 try {
   const shell = await invoke("shell_snapshot");
   renderShellChrome(shell);
-  if (shell.active_location) {
-    omnibox.value = shell.active_location;
-  }
+  const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
+  omnibox.value = omniboxDisplayLocation(loc);
+  updateOmniboxPageInfo(loc);
+  syncShellNtpState(loc);
 } catch (err) {
   console.warn("shell_snapshot", err);
+  syncShellNtpState(PRODUCT_NEWTAB_HOME);
 }
 
 async function registerPwaServiceWorkerStub() {

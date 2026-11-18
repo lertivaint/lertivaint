@@ -86,6 +86,13 @@ if [[ "${MAC_R3_SKIP_LOCAL_INSTALL:-}" != "1" ]] &&
   if [[ -x "${ROOT}/scripts/mac-explorer-verify-cef-installed.sh" ]]; then
     bash "${ROOT}/scripts/mac-explorer-verify-cef-installed.sh" || true
   fi
+  if [[ -x "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" ]]; then
+    echo "[mac-r3] bundled renderer live IPC (CEF)"
+    bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" || {
+      echo "[mac-r3] HATA: bundled-renderer-smoke başarısız — Explorer OSR açmayacak"
+      exit 1
+    }
+  fi
 fi
 
 if [[ -n "${LERTIVAULT_SSH:-}" ]]; then

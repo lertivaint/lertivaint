@@ -85,7 +85,7 @@ echo "IPC navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
 export RENDERER_BIN NAV_LINE SMOKE_TIMEOUT_SEC
-SMOKE_RC="$(
+SMOKE_OUT="$(
   node <<'NODE'
 const { spawn } = require("child_process");
 const bin = process.env.RENDERER_BIN;
@@ -110,10 +110,22 @@ NODE
 )"
 RC=$?
 set -e
+if [[ -n "${SMOKE_OUT}" ]]; then
+  echo "${SMOKE_OUT}" | tail -n 8
+fi
 
 if [[ "$RC" -eq 0 ]]; then
   echo "OK: navigation_committed"
   exit 0
+fi
+
+PAINT_BACKEND="$(printf '%s' "${SMOKE_OUT:-}" | node -e "
+let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
+  const m=s.match(/\"paint_backend\"\\s*:\\s*\"([^\"]+)\"/);
+  if(m) console.log(m[1]);
+});" 2>/dev/null || true)"
+if [[ -n "${PAINT_BACKEND}" ]]; then
+  echo "paint_backend: ${PAINT_BACKEND}"
 fi
 
 echo "HATA: navigation_committed yok (rc=${RC})"

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Gömülü .app stage — explorer-renderer env (Tauri child DYLD/env strip önlemi).
+set -euo pipefail
+STAGE_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BIN="${STAGE_ROOT}/bin/explorer-renderer-bin"
+
+export LERTIVAINT_MACOS_CEF_STAGE_DIR="${STAGE_ROOT}"
+export LERTIVAINT_CEF_ROOT="${STAGE_ROOT}"
+export LERTIVAINT_CEF_SHIM_PATH="${STAGE_ROOT}/lib/liblertiva_cef_osr.dylib"
+export LERTIVAINT_CEF_SUBPROCESS_PATH="${STAGE_ROOT}/bin/cef_subprocess_helper"
+export LERTIVAINT_RENDERER_BIN="${BIN}"
+export LERTIVAINT_PRODUCTION_RENDERER=1
+export LERTIVAINT_PAINT_BACKEND=cef-embed
+export LERTIVAINT_MACOS_DESKTOP_BETA=1
+export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
+export LERTIVAINT_SANDBOX_ENFORCE=0
+export LERTIVAINT_OSR_SHM=1
+export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-90000}"
+# Intel Big Sur embedded: CPU BGRA önizleme (Metal R3 child'ta gerekmez).
+export LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE=0
+export LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE=0
+export LERTIVAINT_OSR_GPU=0
+
+cd "${STAGE_ROOT}"
+exec "${BIN}" "$@"

@@ -6,6 +6,8 @@
 
 int main(int argc, char* argv[]) {
 #if defined(__APPLE__)
+    // Browser-only: Renderer.app bundle for ICU. Helpers must not dlopen the Renderer .app.
+    unsetenv("LERTIVAINT_CEF_MAIN_BUNDLE_PATH");
     const char* cef_root = std::getenv("LERTIVAINT_CEF_ROOT");
     if (cef_root == nullptr || cef_root[0] == '\0' ||
         lertiva_cef_osr_mac_load_cef_library(cef_root) != 1) {

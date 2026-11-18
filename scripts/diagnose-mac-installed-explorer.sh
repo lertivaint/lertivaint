@@ -11,12 +11,29 @@ fi
 
 CARGO_VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
 SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+BUNDLE_ID="com.lertivaint.explorer"
 echo "=== diagnose-mac-installed-explorer ==="
 echo "kaynak Cargo: ${CARGO_VER}  wave: ${SRC_WAVE:-?}"
+
+declare -a SEEN=()
+already_seen() {
+  local p="$1"
+  for s in "${SEEN[@]}"; do
+    [[ "${s}" == "${p}" ]] && return 0
+  done
+  return 1
+}
+remember_app() {
+  SEEN+=("$1")
+}
 
 scan_app() {
   local app="$1"
   [[ -d "${app}" ]] || return 0
+  if already_seen "${app}"; then
+    return 0
+  fi
+  remember_app "${app}"
   local plist="${app}/Contents/Info.plist"
   if [[ ! -f "${plist}" ]]; then
     echo "--- ${app} (Info.plist yok)"
@@ -41,24 +58,94 @@ scan_app() {
   else
     echo "    ui/index.html: pakette bulunamadı"
   fi
-  if [[ "${ver}" != "${CARGO_VER}" ]]; then
+  if [[ "${bid}" == "${BUNDLE_ID}" && "${ver}" != "${CARGO_VER}" ]]; then
     echo "    UYARI: kurulu ${ver} ≠ kaynak ${CARGO_VER} — DMG yeniden kur"
+  fi
+  if [[ "${bid}" != "${BUNDLE_ID}" ]]; then
+    echo "    NOT: farklı bundle id (Lertivaint Explorer değil)"
   fi
 }
 
-for dir in "/Applications" "${HOME}/Applications"; do
-  [[ -d "${dir}" ]] || continue
+LERTIVAINT_APP_COUNT=0
+
+collect_apps_from_dir() {
+  local dir="$1"
+  local want_lertivaint_only="${2:-0}"
+  [[ -d "${dir}" ]] || return 0
   while IFS= read -r app; do
-    scan_app "${app}"
-  done < <(find "${dir}" -maxdepth 1 \( -iname 'Lertivaint*.app' -o -iname '*Explorer*.app' \) 2>/dev/null | sort)
+    [[ -n "${app}" ]] || continue
+    if [[ "${want_lertivaint_only}" == "1" ]] && [[ "${app}" != *Lertivaint* ]]; then
+      continue
+    fi
+    local bid="?"
+    if [[ -f "${app}/Contents/Info.plist" ]]; then
+      bid="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "${app}/Contents/Info.plist" 2>/dev/null || echo '?')"
+    fi
+    if [[ "${bid}" == "${BUNDLE_ID}" ]] || [[ "${app}" == *Lertivaint* ]]; then
+      scan_app "${app}"
+      if [[ "${bid}" == "${BUNDLE_ID}" ]]; then
+        LERTIVAINT_APP_COUNT=$((LERTIVAINT_APP_COUNT + 1))
+      fi
+    fi
+  done < <(find "${dir}" -maxdepth 1 -type d -name '*.app' 2>/dev/null | sort)
+}
+
+# /Applications (isim wildcard yerine tüm .app — sonra bundle id ile süzülür)
+for dir in "/Applications" "${HOME}/Applications"; do
+  collect_apps_from_dir "${dir}" '*Lertivaint*.app'
+  collect_apps_from_dir "${dir}" 'Lertivaint Explorer.app'
 done
+
+# Spotlight — bundle id (kurulum yolu farklı olsa da)
+if command -v mdfind >/dev/null 2>&1; then
+  while IFS= read -r app; do
+    [[ -n "${app}" ]] || continue
+  if [[ "${app}" == *.app ]]; then
+    scan_app "${app}"
+    LERTIVAINT_APP_COUNT=$((LERTIVAINT_APP_COUNT + 1))
+  fi
+  done < <(mdfind "kMDItemCFBundleIdentifier == '${BUNDLE_ID}'" 2>/dev/null | sort -u)
+fi
+
+# Yerel build / paketleme (DMG kurmadan `target/.../bundle` çalıştırılıyorsa)
+LOCAL_SEARCH=(
+  "${ROOT}/pack"
+  "${ROOT}/dist/bundle/macos"
+  "${ROOT}/apps/explorer-desktop/src-tauri/target/release/bundle/macos"
+  "${ROOT}/apps/explorer-desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos"
+)
+for dir in "${LOCAL_SEARCH[@]}"; do
+  collect_apps_from_dir "${dir}" '*'
+done
+
+# Açık DMG (/Volumes)
+for vol in /Volumes/*; do
+  [[ -d "${vol}" ]] || continue
+  collect_apps_from_dir "${vol}" '*Lertivaint*.app'
+done
+
+if pgrep -fl -i 'lertivaint|explorer-desktop' 2>/dev/null | grep -v 'diagnose-mac' | head -3 | grep -q .; then
+  echo ""
+  echo "çalışan süreç (örnek):"
+  pgrep -fl -i 'lertivaint' 2>/dev/null | head -5 | sed 's/^/  /' || true
+fi
 
 PERSIST="${HOME}/Library/Application Support/lertivaint/profiles/default/shell-state.json"
 if [[ -f "${PERSIST}" ]]; then
+  echo ""
   echo "persist: var ($(wc -c <"${PERSIST}" | tr -d ' ') bayt) — ${PERSIST}"
 else
-  echo "persist: yok (temiz ilk açılış)"
+  echo ""
+  echo "persist: yok (henüz açılmadı veya reset sonrası)"
 fi
+
 echo ""
+if [[ "${LERTIVAINT_APP_COUNT}" -eq 0 ]] && [[ "${#SEEN[@]}" -eq 0 ]]; then
+  echo "HATA: Lertivaint Explorer .app bulunamadı (Applications, mdfind, dist, /Volumes)."
+  echo "      DMG'yi aç → Lertivaint Explorer.app'i Applications'a sürükle → oradan çalıştır."
+  echo "      DMG mount üzerinden çalıştırmak vitrin testinde yanıltıcı olabilir."
+  exit 3
+fi
+
 echo "Beklenen şerit (uygulama içi): Premium · v${CARGO_VER} · ${SRC_WAVE:-?}"
 echo "DMG: dist/Lertivaint_Explorer_${CARGO_VER}_unsigned_universal.dmg veya vitrin indirmesi"

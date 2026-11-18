@@ -6,7 +6,23 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import path from "node:path";
 
-const root = process.env.LERTIVAINT_CEF_ROOT ?? path.resolve("third_party/cef");
+function resolveCefRoot() {
+  const fallback = path.resolve("third_party/cef");
+  const env = process.env.LERTIVAINT_CEF_ROOT;
+  if (!env) {
+    return fallback;
+  }
+  if (
+    env.includes(".app/") ||
+    env.includes("macos-beta-cef-resources") ||
+    env.includes("/Applications/")
+  ) {
+    console.warn(`[cef-osr-shim] ignore LERTIVAINT_CEF_ROOT=${env} → ${fallback}`);
+    return fallback;
+  }
+  return env;
+}
+const root = resolveCefRoot();
 try {
   execSync("node scripts/verify-cef-capi-headers.mjs", {
     stdio: "inherit",

@@ -1,8 +1,23 @@
-use lertiva_bridge::{RendererHost, RendererHostConfig};
+use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::Serialize;
 use std::sync::Mutex;
 use tauri::{Manager, State};
+
+static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
+
+fn record_renderer_nav_err(msg: String) {
+    if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
+        *guard = Some(msg);
+    }
+}
+
+fn last_renderer_nav_err() -> Option<String> {
+    LAST_RENDERER_NAV_ERR
+        .lock()
+        .ok()
+        .and_then(|g| g.clone())
+}
 
 struct AppState {
     shell: Mutex<ShellState>,
@@ -479,10 +494,21 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     {
         return;
     }
-    if let Ok(nav) = host.navigate_tab(tab_id, &url) {
-        let meta = TabRenderMeta::from_navigation(&nav);
-        let _ = shell.set_active_render_meta(meta);
-        let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+    match host.navigate_tab(tab_id, &url) {
+        Ok(nav) => {
+            if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
+                *guard = None;
+            }
+            let meta = TabRenderMeta::from_navigation(&nav);
+            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+        }
+        Err(e) => {
+            let msg = e.to_string();
+            record_renderer_nav_err(msg.clone());
+            explorer_trace(&format!("navigate_tab tab={tab_id} url={url} err={msg}"));
+            eprintln!("[explorer-renderer] navigate_tab failed: {msg}");
+        }
     }
 }
 
@@ -718,6 +744,9 @@ struct ShellEngineStatusView {
     cef_manifest_present: bool,
     cef_manifest_staged: bool,
     cef_framework_embedded: bool,
+    renderer_bin: String,
+    last_renderer_nav_error: Option<String>,
+    macos_seatbelt_renderer: bool,
     sandbox_roadmap_phase: String,
     smoke_urls: Vec<String>,
 }
@@ -755,6 +784,9 @@ fn shell_engine_status() -> ShellEngineStatusView {
         cef_manifest_present: stage.manifest_present,
         cef_manifest_staged: stage.manifest_staged,
         cef_framework_embedded: stage.framework_embedded,
+        renderer_bin: resolve_renderer_bin().display().to_string(),
+        last_renderer_nav_error: last_renderer_nav_err(),
+        macos_seatbelt_renderer: lertiva_core::macos_seatbelt::macos_seatbelt_renderer_requested(),
         sandbox_roadmap_phase: "C4 — process sandbox and site isolation on the roadmap; macOS CEF bundle stages via stage-macos-cef-for-bundle.sh (Faz 3.1).".into(),
         smoke_urls: smoke.urls,
     }

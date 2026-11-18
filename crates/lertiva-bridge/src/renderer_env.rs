@@ -14,6 +14,8 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_CEF_ROOT",
     "LERTIVAINT_CEF_SHIM_PATH",
     "LERTIVAINT_CEF_SUBPROCESS_PATH",
+    "DYLD_LIBRARY_PATH",
+    "DYLD_FRAMEWORK_PATH",
     "LD_LIBRARY_PATH",
     "LERTIVAINT_OSR_PREVIEW_WIDTH",
     "LERTIVAINT_OSR_PREVIEW_HEIGHT",
@@ -631,12 +633,71 @@ fn apply_production_renderer_profile(cmd: &mut Command) {
     cmd.env("LERTIVAINT_PRODUCTION_RENDERER_PROFILE_APPLIED", &profile);
 }
 
+fn macos_embedded_cef_bundle_child() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        super::macos_cef_bundle::load_macos_cef_bundle_manifest()
+            .map(|m| m.staged && m.cef_framework_embedded)
+            .unwrap_or(false)
+            || std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+                .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+                .unwrap_or(false)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        false
+    }
+}
+
+#[cfg(target_os = "macos")]
+fn apply_macos_bundled_renderer_dyld(cmd: &mut Command) {
+    if !macos_embedded_cef_bundle_child() {
+        return;
+    }
+    let Some(root) = super::macos_cef_bundle::resolve_macos_cef_bundle_root() else {
+        return;
+    };
+    let lib = root.join("lib");
+    let frameworks = root.join("Frameworks");
+    let mut parts = Vec::new();
+    if lib.is_dir() {
+        parts.push(lib);
+    }
+    if frameworks.is_dir() {
+        parts.push(frameworks);
+    }
+    if parts.is_empty() {
+        return;
+    }
+    let prefix = parts
+        .iter()
+        .map(|p| p.to_string_lossy().into_owned())
+        .collect::<Vec<_>>()
+        .join(":");
+    let dyld = std::env::var("DYLD_LIBRARY_PATH")
+        .map(|existing| format!("{prefix}:{existing}"))
+        .unwrap_or(prefix);
+    cmd.env("DYLD_LIBRARY_PATH", dyld);
+    if frameworks.is_dir() {
+        cmd.env("DYLD_FRAMEWORK_PATH", &frameworks);
+    }
+}
+
 fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
     #[cfg(target_os = "macos")]
     {
-        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
-            cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
+        if let Ok(v) = std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER") {
+            cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", v);
+            return;
         }
+        let beta = std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let enable = !(macos_embedded_cef_bundle_child() || beta);
+        cmd.env(
+            "LERTIVAINT_MACOS_SEATBELT_RENDERER",
+            if enable { "1" } else { "0" },
+        );
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -663,6 +724,8 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
         return;
     }
     apply_cef_sandbox_child_defaults(cmd);
+    #[cfg(target_os = "macos")]
+    apply_macos_bundled_renderer_dyld(cmd);
     for key in PASSTHROUGH {
         if let Ok(v) = std::env::var(key) {
             cmd.env(key, v);
@@ -785,6 +848,26 @@ mod tests {
         );
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
         std::env::remove_var("LERTIVAINT_DEPLOY_ENV");
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn embedded_macos_beta_disables_seatbelt_on_child() {
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
+        std::env::set_var("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
+        std::env::remove_var("LERTIVAINT_MACOS_SEATBELT_RENDERER");
+        let mut cmd = Command::new("echo");
+        apply_macos_seatbelt_renderer_default(&mut cmd);
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_MACOS_SEATBELT_RENDERER")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("0")
+        );
+        std::env::remove_var("LERTIVAINT_MACOS_DESKTOP_BETA");
     }
 
     #[test]

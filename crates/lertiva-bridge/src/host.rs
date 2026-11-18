@@ -502,7 +502,13 @@ fn spawn_renderer(
     }
     crate::renderer_env::apply_production_renderer_env(&mut cmd);
     crate::renderer_env::apply_sandbox_renderer_env(&mut cmd);
-    let mut child = cmd.spawn().map_err(|_| BridgeError::SpawnFailed)?;
+    let mut child = cmd.spawn().map_err(|e| {
+        eprintln!(
+            "[explorer-renderer] spawn failed path={} err={e}",
+            config.renderer_bin.display()
+        );
+        BridgeError::SpawnFailed
+    })?;
     let stdin = child.stdin.take().ok_or(BridgeError::SpawnFailed)?;
     let stdout = child.stdout.take().ok_or(BridgeError::SpawnFailed)?;
     Ok(RendererChild {

@@ -22,6 +22,8 @@ const PASSTHROUGH: &[&str] = &[
     "LD_LIBRARY_PATH",
     "LERTIVAINT_OSR_PREVIEW_WIDTH",
     "LERTIVAINT_OSR_PREVIEW_HEIGHT",
+    "LERTIVAINT_OSR_SHM",
+    "LERTIVAINT_OSR_SHM_DIR",
     "LERTIVAINT_OSR_FD",
     "LERTIVAINT_OSR_DMABUF",
     "LERTIVAINT_OSR_DMABUF_ZERO_COPY",
@@ -439,6 +441,7 @@ pub fn bootstrap_desktop_engine_environment() {
     super::macos_cef_bundle::apply_macos_cef_bundle_env_if_unset();
     if super::macos_cef_bundle::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged) {
         lertiva_core::osr_macos::apply_macos_metal_product_env_if_unset();
+        lertiva_core::osr_shm::apply_product_osr_shm_env_if_unset();
         if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
             std::env::set_var("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
         }
@@ -771,6 +774,10 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     }
     if std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS").is_err() {
         cmd.env("LERTIVAINT_CEF_OSR_TIMEOUT_MS", "90000");
+    }
+    cmd.env("LERTIVAINT_OSR_SHM", "1");
+    if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {
+        cmd.env("LERTIVAINT_OSR_SHM_DIR", dir);
     }
 }
 

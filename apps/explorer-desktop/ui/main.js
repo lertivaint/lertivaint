@@ -399,9 +399,9 @@ function showLertivaIntegration(view) {
   }
 }
 
-function layoutOsrStage(render) {
-  const maxW = 960;
-  const maxH = 540;
+function layoutOsrStage(render, { fullRes = false } = {}) {
+  const maxW = fullRes ? 1280 : 960;
+  const maxH = fullRes ? 720 : 540;
   const fw = render.frame_width || 1;
   const fh = render.frame_height || 1;
   const scale = Math.min(1, maxW / fw, maxH / fh);
@@ -409,11 +409,13 @@ function layoutOsrStage(render) {
   const stageH = Math.max(1, Math.round(fh * scale));
   osrStage.style.width = `${stageW}px`;
   osrStage.style.height = `${stageH}px`;
+  const pw = fullRes ? fw : render.osr_preview_width;
+  const ph = fullRes ? fh : render.osr_preview_height;
   osrCaption.textContent = t("osr-caption-frame", {
     fw,
     fh,
-    pw: render.osr_preview_width,
-    ph: render.osr_preview_height,
+    pw,
+    ph,
     fmt: render.osr_pixel_format,
   });
 }
@@ -442,12 +444,38 @@ function paintBgraPreview(canvas, base64, width, height) {
 let osrLiveTimer = null;
 const OSR_LIVE_INTERVAL_MS = 750;
 
-function applyRenderPreview(r) {
-  if (!r || r.paint_backend?.startsWith("cef-embed-error:")) return;
+async function paintOsrFromRender(r) {
+  if (!r || r.paint_backend?.startsWith("cef-embed-error:")) {
+    return false;
+  }
+  if (r.osr_full_shm_path) {
+    try {
+      const frame = await invoke("read_osr_shm", { path: r.osr_full_shm_path });
+      const raw = Uint8Array.from(frame.bgra);
+      const staged = {
+        ...r,
+        frame_width: frame.width,
+        frame_height: frame.height,
+      };
+      layoutOsrStage(staged, { fullRes: true });
+      osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
+      osrCanvas.classList.add("osr-canvas--full");
+      osrCanvas.classList.remove("osr-canvas--preview");
+      blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
+      osrStage.classList.remove("hidden");
+      osrCanvas.classList.remove("hidden");
+      frame.classList.add("hidden");
+      return true;
+    } catch (err) {
+      console.warn("read_osr_shm failed", err);
+    }
+  }
   if (!r.osr_preview_bgra_base64 || r.osr_preview_width <= 0 || r.osr_preview_height <= 0) {
-    return;
+    return false;
   }
   layoutOsrStage(r);
+  osrCanvas.classList.add("osr-canvas--preview");
+  osrCanvas.classList.remove("osr-canvas--full");
   paintBgraPreview(
     osrCanvas,
     r.osr_preview_bgra_base64,
@@ -457,6 +485,13 @@ function applyRenderPreview(r) {
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");
+  return true;
+}
+
+async function applyRenderPreview(r) {
+  if (!(await paintOsrFromRender(r))) {
+    return;
+  }
   if (renderStatus && !renderStatus.classList.contains("hidden")) {
     renderStatus.textContent = t("render-status-line", {
       backend: r.paint_backend,
@@ -503,7 +538,7 @@ function syncOsrLiveLoop(view) {
   osrLiveTimer = setInterval(async () => {
     try {
       const render = await invoke("osr_paint_tick");
-      if (render) applyRenderPreview(render);
+      if (render) await applyRenderPreview(render);
     } catch (err) {
       console.warn("osr_paint_tick", err);
     }
@@ -603,22 +638,12 @@ async function applyNavigateView(view) {
   }
   let paintedOsr = false;
 
-  if (r?.osr_full_shm_path) {
+  if (r) {
+    paintedOsr = await paintOsrFromRender(r);
+  }
+
+  if (paintedOsr && r?.osr_full_shm_path) {
     try {
-      const frame = await invoke("read_osr_shm", { path: r.osr_full_shm_path });
-      const raw = Uint8Array.from(frame.bgra);
-      const staged = {
-        ...r,
-        frame_width: frame.width,
-        frame_height: frame.height,
-      };
-      layoutOsrStage(staged);
-      osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
-      blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
-      osrStage.classList.remove("hidden");
-      osrCanvas.classList.remove("hidden");
-      frame.classList.add("hidden");
-      paintedOsr = true;
       try {
         const metalProduct = await invoke("stage_osr_macos_metal_product", {
           path: r.osr_full_shm_path,
@@ -1764,30 +1789,11 @@ async function applyNavigateView(view) {
         }
       }
     } catch (err) {
-      console.warn("read_osr_shm failed", err);
+      console.warn("osr_gpu_stage failed", err);
     }
   }
 
-  const hasOsr =
-    !paintedOsr &&
-    r &&
-    r.osr_preview_bgra_base64 &&
-    r.osr_preview_width > 0 &&
-    r.osr_preview_height > 0;
-
-  if (hasOsr) {
-    layoutOsrStage(r);
-    paintBgraPreview(
-      osrCanvas,
-      r.osr_preview_bgra_base64,
-      r.osr_preview_width,
-      r.osr_preview_height
-    );
-    osrStage.classList.remove("hidden");
-    osrCanvas.classList.remove("hidden");
-    frame.classList.add("hidden");
-    paintedOsr = true;
-  } else if (!paintedOsr) {
+  if (!paintedOsr) {
     osrStage.classList.add("hidden");
     osrCanvas.classList.add("hidden");
     if (view.use_iframe) {

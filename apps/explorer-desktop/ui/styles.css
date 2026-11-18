@@ -1048,8 +1048,15 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   width: 100%;
   height: 100%;
   flex: 1;
-  image-rendering: pixelated;
   background: #0f1117;
+}
+
+.osr-canvas--full {
+  image-rendering: auto;
+}
+
+.osr-canvas--preview {
+  image-rendering: pixelated;
 }
 
 .osr-caption {

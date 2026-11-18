@@ -70,6 +70,30 @@ pub fn enabled() -> bool {
         .unwrap_or(false)
 }
 
+/// macOS vitrin: renderer ve shell aynı dizini kullanmalı (`validate_shm_path`).
+#[cfg(target_os = "macos")]
+pub fn macos_product_shm_dir() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .map(|home| PathBuf::from(home).join("Library/Application Support/lertivaint/osr-shm"))
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn macos_product_shm_dir() -> Option<PathBuf> {
+    None
+}
+
+/// Tam çözünürlük OSR dosyası — masaüstü + renderer alt süreci.
+pub fn apply_product_osr_shm_env_if_unset() {
+    if std::env::var("LERTIVAINT_OSR_SHM").is_err() {
+        std::env::set_var("LERTIVAINT_OSR_SHM", "1");
+    }
+    if std::env::var("LERTIVAINT_OSR_SHM_DIR").is_err() {
+        if let Some(dir) = macos_product_shm_dir() {
+            std::env::set_var("LERTIVAINT_OSR_SHM_DIR", dir);
+        }
+    }
+}
+
 fn default_shm_dir() -> PathBuf {
     #[cfg(target_os = "linux")]
     {
@@ -77,7 +101,7 @@ fn default_shm_dir() -> PathBuf {
     }
     #[cfg(not(target_os = "linux"))]
     {
-        std::env::temp_dir().join("lertivaint-osr-shm")
+        macos_product_shm_dir().unwrap_or_else(|| std::env::temp_dir().join("lertivaint-osr-shm"))
     }
 }
 
@@ -140,6 +164,25 @@ mod tests {
     use super::*;
     use crate::test_util::ENV_LOCK;
     use std::env;
+
+    #[test]
+    fn product_shm_dir_under_application_support() {
+        if macos_product_shm_dir().is_none() {
+            return;
+        }
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let home = env::temp_dir().join(format!("lertivaint-home-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&home);
+        env::set_var("HOME", home.display().to_string());
+        env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        apply_product_osr_shm_env_if_unset();
+        let dir = env::var("LERTIVAINT_OSR_SHM_DIR").expect("shm dir");
+        assert!(dir.contains("lertivaint/osr-shm"));
+        env::remove_var("HOME");
+        env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        env::remove_var("LERTIVAINT_OSR_SHM");
+        let _ = std::fs::remove_dir_all(home);
+    }
 
     #[test]
     fn roundtrip_under_tmp() {

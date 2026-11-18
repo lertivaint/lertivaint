@@ -1066,9 +1066,8 @@ impl ShellState {
     /// S37 — kuyruk ve devam eden indirmeleri raftan kaldır (aktif HTTP’yi iptal etmez).
     pub fn clear_pending_downloads(&mut self) -> usize {
         let before = self.downloads.len();
-        self.downloads.retain(|d| {
-            d.state != DownloadState::Queued && d.state != DownloadState::InProgress
-        });
+        self.downloads
+            .retain(|d| d.state != DownloadState::Queued && d.state != DownloadState::InProgress);
         before - self.downloads.len()
     }
 
@@ -2625,8 +2624,8 @@ mod tests {
     #[test]
     fn s205_chrome_p50_program_wave_complete() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_PROGRAM_WAVE_ID"));
         assert!(chrome.contains("programOk"));
         assert!(root.join("docs/SHELL_CHROME_P50.md").is_file());
@@ -2658,8 +2657,8 @@ mod tests {
     #[test]
     fn s202_chrome_p49_program_wave_panel_snapshot() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("programWaveId"));
         assert!(root.join("docs/SHELL_CHROME_P49.md").is_file());
     }
@@ -2690,8 +2689,8 @@ mod tests {
     #[test]
     fn s199_chrome_p48_program_wave_manifest_html() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("chromeShellWavesProgramWave"));
         assert!(chrome.contains("programWaveId"));
         assert!(root.join("docs/SHELL_CHROME_P48.md").is_file());
@@ -2723,8 +2722,8 @@ mod tests {
     #[test]
     fn s196_chrome_p47_parity_wave_manifest_html() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("chromeShellWavesParityWave"));
         assert!(chrome.contains("parityWaveId"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -2759,8 +2758,8 @@ mod tests {
     #[test]
     fn s193_chrome_p46_shell_waves_parity() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_PARITY_WAVE_ID"));
         assert!(chrome.contains("chromeShellWavesManifestHtmlParity"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -2794,8 +2793,8 @@ mod tests {
     #[test]
     fn s190_chrome_p45_snapshot_wave_manifest_html() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("chromeShellWavesSnapshotWave"));
         assert!(chrome.contains("snapshotWaveId"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -2829,8 +2828,8 @@ mod tests {
     #[test]
     fn s187_chrome_p44_shell_waves_snapshot() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_SNAPSHOT_WAVE_ID"));
         assert!(chrome.contains("publishChromeShellWavesSnapshotForTour"));
         assert!(chrome.contains("publish_chrome_shell_waves_snapshot"));
@@ -2865,8 +2864,8 @@ mod tests {
     #[test]
     fn s184_chrome_p43_shell_waves_manifest_id() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_MANIFEST_ID"));
         assert!(chrome.contains("chromeShellWavesManifest"));
         assert!(chrome.contains("manifestId"));
@@ -2901,8 +2900,8 @@ mod tests {
     #[test]
     fn s181_chrome_p42_wave_markers_sync_html() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("chromeSidePanelWaveMarkersSync"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -2937,8 +2936,8 @@ mod tests {
     #[test]
     fn s178_chrome_p41_shell_waves_tour_wave_id() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_TOUR_WAVE_ID"));
         assert!(chrome.contains("chromeShellWavesTourWave"));
         assert!(chrome.contains("tourWaveId"));
@@ -2973,8 +2972,8 @@ mod tests {
     #[test]
     fn s175_chrome_p40_shell_waves_manifest() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SHELL_WAVES_MANIFEST"));
         assert!(chrome.contains("publishChromeShellWavesForTour"));
         assert!(chrome.contains("publish_chrome_shell_waves"));
@@ -3009,8 +3008,8 @@ mod tests {
     #[test]
     fn s172_chrome_p39_wave_markers_a11y_sync() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_WAVE_MARKERS_SYNC"));
         assert!(chrome.contains("sync_side_panel_wave_markers"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3045,8 +3044,8 @@ mod tests {
     #[test]
     fn s169_chrome_p38_side_panel_wave_markers() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelWaveMarkers"));
         assert!(chrome.contains("sync_side_panel_wave_markers"));
         assert!(chrome.contains("chromeSidePanelInertWave"));
@@ -3075,7 +3074,8 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P37 S167"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("history-panel-close"));
         assert!(html.contains("aria-keyshortcuts=\"Escape\""));
     }
@@ -3083,8 +3083,8 @@ mod tests {
     #[test]
     fn s166_chrome_p37_side_panel_close_keyshortcuts() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_CLOSE_KEYSHORTCUT"));
         assert!(chrome.contains("syncChromeSidePanelCloseKeyShortcuts"));
         assert!(chrome.contains("sync_side_panel_close_keyshortcuts"));
@@ -3123,8 +3123,8 @@ mod tests {
     #[test]
     fn s163_chrome_p36_side_panel_a11y_wave_manifest() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_A11Y_WAVE_ID"));
         assert!(chrome.contains("side-panel-a11y-p32-p35"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS"));
@@ -3152,15 +3152,16 @@ mod tests {
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P35 S161"));
         assert!(spec.contains("aria-keyshortcuts"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("aria-keyshortcuts=\"Control+H\""));
     }
 
     #[test]
     fn s160_chrome_p35_side_panel_toggle_keyshortcuts() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_KEYSHORTCUTS"));
         assert!(chrome.contains("syncChromeSidePanelToggleKeyShortcuts"));
         assert!(chrome.contains("sync_side_panel_keyshortcuts"));
@@ -3190,15 +3191,16 @@ mod tests {
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P34 S158"));
         assert!(spec.contains("aria-haspopup"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("aria-haspopup=\"dialog\""));
     }
 
     #[test]
     fn s157_chrome_p34_side_panel_toggle_haspopup() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE_HASPOPUP"));
         assert!(chrome.contains("syncChromeSidePanelToggleHasPopup"));
         assert!(chrome.contains("sync_side_panel_haspopup"));
@@ -3237,12 +3239,13 @@ mod tests {
     #[test]
     fn s154_chrome_p33_side_panel_announcer() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_ANNOUNCER_ID"));
         assert!(chrome.contains("syncChromeSidePanelAnnouncer"));
         assert!(chrome.contains("sync_side_panel_announcer"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("chrome-side-panel-announcer"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P33 S154"));
@@ -3270,15 +3273,16 @@ mod tests {
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P32 S152"));
         assert!(spec.contains("data-chrome-a11y-theme"));
-        let css = fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
+        let css =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
         assert!(css.contains("side-panel-focus-v1"));
     }
 
     #[test]
     fn s151_chrome_p32_side_panel_a11y_theme() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_A11Y_THEME_SIDE_PANEL"));
         assert!(chrome.contains("syncChromeSidePanelA11yTheme"));
         assert!(chrome.contains("sync_side_panel_a11y_theme"));
@@ -3317,8 +3321,8 @@ mod tests {
     #[test]
     fn s148_chrome_p31_option_a_inert_wave_manifest() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_WAVE_ID"));
         assert!(chrome.contains("option-a-p19-p30"));
         assert!(chrome.contains("#chrome-panels"));
@@ -3355,11 +3359,14 @@ mod tests {
     #[test]
     fn s145_chrome_p30_inert_hidden_side_panels() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelInert"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE"));
-        let body = chrome.split("export function syncChromeSidePanelInert").nth(1).unwrap_or("");
+        let body = chrome
+            .split("export function syncChromeSidePanelInert")
+            .nth(1)
+            .unwrap_or("");
         assert!(body.contains("isOpen"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P30 S145"));
@@ -3396,10 +3403,11 @@ mod tests {
     #[test]
     fn s142_chrome_p29_inert_chrome_panels() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#chrome-panels"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("id=\"chrome-panels\""));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P29 S142"));
@@ -3436,11 +3444,12 @@ mod tests {
     #[test]
     fn s139_chrome_p28_inert_nav_form() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#nav-form-chrome"));
         assert!(chrome.contains("#nav-form-actions"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("id=\"nav-form-chrome\""));
         assert!(html.contains("id=\"history-panel-toggle\""));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3478,8 +3487,8 @@ mod tests {
     #[test]
     fn s136_chrome_p27_inert_omnibox_tab_strip() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains(".tab-strip"));
         assert!(chrome.contains("#omnibox"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3517,8 +3526,8 @@ mod tests {
     #[test]
     fn s133_chrome_p26_inert_download_shelf() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#download-shelf"));
         assert!(chrome.contains("#download-shelf-toolbar"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
@@ -3557,8 +3566,8 @@ mod tests {
     #[test]
     fn s130_chrome_p25_inert_bookmark_bar() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#bookmark-bar"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3579,8 +3588,8 @@ mod tests {
     #[test]
     fn s127_chrome_p24_inert_find_bar() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#find-bar"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3619,8 +3628,8 @@ mod tests {
     #[test]
     fn s124_chrome_p23_side_panel_open_flag() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelOpenFlag"));
         assert!(chrome.contains("chromeSidePanelOpen"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3658,8 +3667,8 @@ mod tests {
     #[test]
     fn s121_chrome_p22_inert_status_regions() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("#nav-error"));
         assert!(chrome.contains("#render-status"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
@@ -3699,9 +3708,12 @@ mod tests {
     #[test]
     fn s118_chrome_p21_tab_trap_site_perms() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
-        let chrome_trap = chrome.split("handleChromeSidePanelTabTrap").nth(1).unwrap_or("");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
+        let chrome_trap = chrome
+            .split("handleChromeSidePanelTabTrap")
+            .nth(1)
+            .unwrap_or("");
         assert!(chrome_trap.contains("aria-modal"));
         assert!(chrome_trap.contains("dialog"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3741,8 +3753,8 @@ mod tests {
     #[test]
     fn s115_chrome_p20_side_panel_tab_trap() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("handleChromeSidePanelTabTrap"));
         assert!(chrome.contains("side_panel_tab_trap"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3781,8 +3793,8 @@ mod tests {
     #[test]
     fn s112_chrome_p19_side_panel_inert() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelInert"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_INERT_TARGETS"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3821,11 +3833,12 @@ mod tests {
     #[test]
     fn s109_chrome_p18_side_panel_describedby() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelDescribedBy"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_DESC"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("history-panel-desc"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P18 S109"));
@@ -3863,11 +3876,12 @@ mod tests {
     #[test]
     fn s106_chrome_p17_side_panel_labelledby() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelLabelledBy"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_TITLE"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("history-panel-title"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P17 S106"));
@@ -3906,8 +3920,8 @@ mod tests {
     #[test]
     fn s103_chrome_p16_side_panel_dialog_role() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelDialogRole"));
         assert!(chrome.contains("aria-modal"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3946,8 +3960,8 @@ mod tests {
     #[test]
     fn s100_chrome_p15_side_panel_a11y_init() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("initChromeSidePanelA11y"));
         assert!(chrome.contains("initChromeSidePanelA11y();"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -3986,8 +4000,8 @@ mod tests {
     #[test]
     fn s97_chrome_p14_side_panel_a11y_sync() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelA11y"));
         assert!(chrome.contains("syncChromeSidePanelToggleExpanded"));
         assert!(chrome.contains("syncChromeSidePanelA11y(id)"));
@@ -4027,10 +4041,11 @@ mod tests {
     #[test]
     fn s94_chrome_p13_side_panel_aria_hidden() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelAriaHidden"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("history-panel"));
         assert!(html.contains("aria-hidden=\"true\""));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4058,7 +4073,8 @@ mod tests {
     #[test]
     fn s92_chrome_p12_side_panel_aria_tour_extend() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains(r#"aria-controls="site-permissions-panel""#));
         assert!(html.contains(r#"aria-controls="shell-settings-panel""#));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4071,11 +4087,12 @@ mod tests {
     #[test]
     fn s91_chrome_p12_side_panel_aria_expanded() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("syncChromeSidePanelToggleExpanded"));
         assert!(chrome.contains("aria-expanded"));
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains(r#"aria-controls="history-panel""#));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P12 S91"));
@@ -4102,8 +4119,8 @@ mod tests {
     #[test]
     fn s89_chrome_p11_side_panel_focus_tour_extend() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("site-permissions-toggle"));
         assert!(chrome.contains("shell-settings-toggle"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4115,8 +4132,8 @@ mod tests {
     #[test]
     fn s88_chrome_p11_side_panel_close_focus_toggle() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("focusChromeSidePanelToggle"));
         assert!(chrome.contains("CHROME_SIDE_PANEL_TOGGLE"));
         assert!(chrome.contains("history-panel-toggle"));
@@ -4129,8 +4146,8 @@ mod tests {
     #[test]
     fn s87_chrome_p11_side_panel_open_focus_close() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("focusChromeSidePanelClose"));
         assert!(chrome.contains("chrome-side-panel-close"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4158,8 +4175,8 @@ mod tests {
     #[test]
     fn s85_chrome_p10_settings_ctrl_enter_save() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("__lertivaShellSaveSettings"));
         assert!(chrome.contains("shell-settings-panel"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4169,7 +4186,8 @@ mod tests {
     #[test]
     fn s84_chrome_p10_side_panel_close_buttons() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         for id in [
             "history-panel-close",
             "site-permissions-panel-close",
@@ -4177,8 +4195,8 @@ mod tests {
         ] {
             assert!(html.contains(id), "missing {id}");
         }
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("panelId}-close"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P10 S84"));
@@ -4187,8 +4205,8 @@ mod tests {
     #[test]
     fn s83_chrome_p10_side_panel_escape_dismiss() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("dismissOpenChromeSidePanel"));
         assert!(chrome.contains("chrome-side-panel:not(.hidden)"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4198,8 +4216,8 @@ mod tests {
     #[test]
     fn s82_chrome_p10_settings_escape_dismiss() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let chrome =
-            fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).expect("chrome");
+        let chrome = fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js"))
+            .expect("chrome");
         assert!(chrome.contains("dismissOpenChromeSidePanel"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P10 S82"));
@@ -4226,10 +4244,12 @@ mod tests {
     #[test]
     fn s80_chrome_p9_settings_save_status() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-save-status"));
         assert!(html.contains("aria-live=\"polite\""));
-        let main_js = fs::read_to_string(root.join("apps/explorer-desktop/ui/main.js")).expect("main");
+        let main_js =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/main.js")).expect("main");
         assert!(main_js.contains("shell-settings-saved-status"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P9 S80"));
@@ -4238,7 +4258,8 @@ mod tests {
     #[test]
     fn s79_chrome_p9_settings_sticky_save() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         let profile = html.find("shell-settings-profile-group").expect("profile");
         let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
         let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
@@ -4251,7 +4272,8 @@ mod tests {
     #[test]
     fn s78_chrome_p9_settings_section_order() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         let order = [
             "shell-settings-appearance-group",
             "shell-settings-shortcuts-group",
@@ -4272,7 +4294,8 @@ mod tests {
     #[test]
     fn s77_chrome_p9_settings_scroll_body() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-body"));
         assert!(html.contains("shell-settings-panel"));
         let body_start = html.find("shell-settings-body").expect("body");
@@ -4283,7 +4306,8 @@ mod tests {
         assert!(actions > body_close);
         let appearance = html.find("shell-settings-appearance-group").expect("app");
         assert!(appearance > body_start && appearance < body_close);
-        let css = fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
+        let css =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
         assert!(css.contains("overflow-y: auto"));
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P9 S77"));
@@ -4292,7 +4316,8 @@ mod tests {
     #[test]
     fn s76_chrome_p9_settings_actions_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-actions-group"));
         let group_start = html.find("shell-settings-actions-group").expect("group");
         let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
@@ -4323,7 +4348,8 @@ mod tests {
     #[test]
     fn s74_chrome_p8_settings_appearance_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-appearance-group"));
         let group_start = html.find("shell-settings-appearance-group").expect("group");
         let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
@@ -4336,7 +4362,8 @@ mod tests {
     #[test]
     fn s73_chrome_p8_settings_profile_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-profile-group"));
         let group_start = html.find("shell-settings-profile-group").expect("group");
         let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
@@ -4351,11 +4378,15 @@ mod tests {
     #[test]
     fn s72_chrome_p8_settings_downloads_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-downloads-group"));
         let group_start = html.find("shell-settings-downloads-group").expect("group");
         let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
-        for needle in ["settings-download-dir", "settings-download-failed-enter-retries"] {
+        for needle in [
+            "settings-download-dir",
+            "settings-download-failed-enter-retries",
+        ] {
             let pos = html.find(needle).expect(needle);
             assert!(pos > group_start && pos < group_end);
         }
@@ -4366,10 +4397,14 @@ mod tests {
     #[test]
     fn s71_chrome_p8_home_shortcut_in_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         let group_start = html.find("shell-settings-shortcuts-group").expect("group");
         let home_pos = html.find("settings-home-keyboard-shortcut").expect("home");
-        let group_end = html[group_start..].find("</fieldset>").expect("fieldset end") + group_start;
+        let group_end = html[group_start..]
+            .find("</fieldset>")
+            .expect("fieldset end")
+            + group_start;
         assert!(home_pos > group_start && home_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S71"));
@@ -4378,7 +4413,8 @@ mod tests {
     #[test]
     fn s70_chrome_p8_settings_shortcuts_group() {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
-        let html = fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
+        let html =
+            fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-shortcuts-group"));
         assert!(root.join("docs/SHELL_CHROME_P8.md").is_file());
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

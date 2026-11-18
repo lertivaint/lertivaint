@@ -67,8 +67,8 @@ pub fn macos_cef_bundle_runtime_ready() -> bool {
     if !manifest.staged {
         return false;
     }
-    let root = resolve_macos_cef_bundle_root()
-        .unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
+    let root =
+        resolve_macos_cef_bundle_root().unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
     #[cfg(target_os = "macos")]
     {
         abs_under(&root, &manifest.cef_framework_relative).exists()
@@ -147,7 +147,6 @@ pub fn apply_macos_cef_bundle_env_if_unset() {
 mod tests {
     use super::*;
 
-    #[test]
     #[test]
     fn ud32_manifest_contract_fields() {
         let sample = r#"{

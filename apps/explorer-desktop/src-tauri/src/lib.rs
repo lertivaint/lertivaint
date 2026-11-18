@@ -85,6 +85,9 @@ struct NavigateView {
     shell: ShellChromeView,
 }
 
+/// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.18-multi-tab";
+
 fn cef_bundle_staged() -> bool {
     lertiva_bridge::macos_cef_bundle_runtime_ready()
 }
@@ -561,6 +564,27 @@ fn macos_beta_sites() -> MacosBetaSitesView {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellBuildIdentityView {
+    app_version: String,
+    shell_fix_wave: String,
+    cef_runtime_ready: bool,
+    iframe_fallback_default: bool,
+}
+
+/// Kabuk sürümü + düzeltme dalgası (vitrin publish sonrası doğrulama).
+#[tauri::command]
+fn shell_build_identity() -> ShellBuildIdentityView {
+    let cef_runtime_ready = cef_bundle_staged();
+    ShellBuildIdentityView {
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cef_runtime_ready,
+        iframe_fallback_default: !cef_runtime_ready,
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellEngineStatusView {
     app_version: String,
     iframe_fallback_active: bool,
@@ -654,9 +678,7 @@ fn feature_panels_status() -> FeaturePanelsStatusView {
         },
         FeaturePanelRow {
             id: "pwa_sync".into(),
-            ready: sync.production_ready
-                || sync.pwa_acknowledged
-                || sync.reading_list_ready,
+            ready: sync.production_ready || sync.pwa_acknowledged || sync.reading_list_ready,
             detail: if sync.cloud_sync_enabled {
                 "cloud_on".into()
             } else {
@@ -4640,6 +4662,7 @@ pub fn run() {
             osr_paint_tick,
             osr_input,
             macos_beta_sites,
+            shell_build_identity,
             shell_engine_status,
             feature_panels_status,
             vitrin_origin,

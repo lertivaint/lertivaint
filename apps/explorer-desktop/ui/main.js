@@ -2868,10 +2868,18 @@ async function syncProductVersionLabels() {
   try {
     const cfg = await invoke("updater_config");
     const v = cfg.app_version;
+    let wave = "";
+    try {
+      const id = await invoke("shell_build_identity");
+      wave = id?.shell_fix_wave ? ` · ${id.shell_fix_wave}` : "";
+      document.documentElement.dataset.shellFixWave = id?.shell_fix_wave ?? "";
+    } catch {
+      /* pre-0.0.18 builds */
+    }
     const ribbon = document.querySelector(".product-ribbon");
-    if (ribbon) ribbon.textContent = `Premium · v${v}`;
+    if (ribbon) ribbon.textContent = `Premium · v${v}${wave}`;
     const ver = document.querySelector(".explorer-version");
-    if (ver) ver.textContent = `v${v}`;
+    if (ver) ver.textContent = `v${v}${wave}`;
     const startBadge = document.getElementById("start-version-badge");
     if (startBadge) startBadge.textContent = `Premium shell · v${v}`;
     try {

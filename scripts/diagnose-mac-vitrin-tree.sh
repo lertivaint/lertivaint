@@ -17,6 +17,12 @@ echo "pwd: $ROOT"
 echo "Cargo.toml version:     ${CARGO_VER}"
 echo "manifest vitrinProduct: ${MANIFEST_VER}"
 
+SHELL_FIX_WAVE=""
+if [[ -f apps/explorer-desktop/src-tauri/src/lib.rs ]]; then
+  SHELL_FIX_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+fi
+echo "shell_fix_wave (kaynak): ${SHELL_FIX_WAVE:-yok}"
+
 if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/null; then
   echo "branch: $(git branch --show-current 2>/dev/null || echo '?')"
   echo "HEAD:   $(git log -1 --oneline 2>/dev/null || echo '?')"
@@ -35,6 +41,14 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
   fi
 else
   echo "git worktree değil"
+fi
+
+if [[ -z "${SHELL_FIX_WAVE}" ]] && [[ "${CARGO_VER}" == "0.0.17" ]]; then
+  echo ""
+  echo "HATA: Bu ağaç v0.0.17 ve çoklu sekme düzeltmesi (#814) YOK — publish aynı kabuğu üretir."
+  echo "      git pull origin main; Cargo.toml 0.0.18 ve shell_fix_wave 0.0.18-multi-tab görene kadar bekleyin."
+  echo "      Şu anki HEAD muhtemelen 3cb4566b (#813) — + çalışmaz."
+  exit 4
 fi
 
 if [[ "${CARGO_VER}" != "${MANIFEST_VER}" ]] && [[ "${MANIFEST_VER}" != "?" ]]; then
@@ -56,8 +70,8 @@ fi
 
 echo ""
 echo "OK: kabuk sürümü vitrin ile uyumlu; bookmark/shell-action dosyaları mevcut; publish çalıştırılabilir."
-echo "UYARI: 'git pull' yalnız kaynak kodu günceller — Explorer DMG için: ./scripts/mac-vitrin-publish-auto.sh"
-echo "       Kurulu .app eskiyse silin; gerekirse: rm -rf \"\$HOME/Library/Application Support/com.lertivaint.explorer\""
+echo "      Kurulumda şeritte: Premium · v${CARGO_VER} · ${SHELL_FIX_WAVE:-?} görünmeli."
+echo "UYARI: mac-vitrin-publish-auto her seferinde origin/main çeker — fix main'e merge olmadan publish işe yaramaz."
 if [[ "$(uname -s)" == "Darwin" ]] && ! bash "${ROOT}/scripts/playwright-smoke-available.sh" 2>/dev/null; then
   echo "Not: Playwright smoke bu Mac'te atlanır (Big Sur/altı) — preflight static contract; smoke Linux CI'da."
 fi

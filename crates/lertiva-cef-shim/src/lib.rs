@@ -98,6 +98,12 @@ pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
     if !wants_cef_embed_backend() {
         return Ok(());
     }
+    let argv = process_argv();
+    if !running_as_subprocess_helper(&argv) {
+        // Browser (`explorer-renderer-bin`): subprocess helper is a separate Mach-O.
+        // Skipping early `cef_execute_process` avoids CEF abort before stdio IPC on bundled macOS.
+        return Ok(());
+    }
     let path = shim_path_from_env();
     if !path.is_file() {
         return Ok(());
@@ -105,21 +111,12 @@ pub fn cef_subprocess_early_exit_if_needed() -> Result<(), CefShimError> {
     let lib = match ffi::CefOsrLib::load(&path) {
         Ok(lib) => lib,
         Err(err) => {
-            eprintln!("explorer-renderer: cef shim load skipped: {err}");
+            eprintln!("cef subprocess helper: cef shim load skipped: {err}");
             return Ok(());
         }
     };
-    let argv = process_argv();
-    if running_as_subprocess_helper(&argv) {
-        if let Some(code) = lib.try_execute_subprocess(&argv) {
-            std::process::exit(code);
-        }
-        return Ok(());
-    }
     if let Some(code) = lib.try_execute_subprocess(&argv) {
-        eprintln!(
-            "explorer-renderer: cef_execute_process returned {code} in browser role — continuing IPC"
-        );
+        std::process::exit(code);
     }
     Ok(())
 }

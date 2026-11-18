@@ -9,7 +9,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v3-bin-ipc (main 6c7dd0f8+)"
+echo "smoke_contract: v4-skip-browser-exec (main 9dbe074c+)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -90,7 +90,58 @@ NAV_LINE="$(
 )"
 
 echo "renderer: ${RENDERER_BIN} (launcher: ${LAUNCHER_BIN})"
-echo "IPC navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
+
+# 1) Mock IPC — binary + stdio (CEF’ten bağımsız)
+MOCK_NAV_LINE="$(
+  node -e "
+    const url = process.argv[1];
+    console.log(JSON.stringify({
+      version: 1,
+      from: 'browser',
+      payload: { type: 'navigate', tab_id: 1, url },
+    }));
+  " "${URL}"
+)"
+echo "IPC mock navigate →"
+set +e
+export RENDERER_BIN MOCK_NAV_LINE
+MOCK_OUT="$(
+  env LERTIVAINT_PAINT_BACKEND=mock node <<'NODE'
+const { spawn } = require("child_process");
+const bin = process.env.RENDERER_BIN;
+const nav = process.env.MOCK_NAV_LINE;
+const cwd = process.env.LERTIVAINT_CEF_ROOT || process.env.LERTIVAINT_MACOS_CEF_STAGE_DIR;
+const child = spawn(bin, [], {
+  env: process.env,
+  cwd: cwd || undefined,
+  stdio: ["pipe", "pipe", "pipe"],
+});
+let out = "";
+let err = "";
+child.stdout.on("data", (c) => { out += c; });
+child.stderr.on("data", (c) => { err += c; });
+child.stdin.write(`${nav}\n`);
+child.stdin.end();
+child.on("close", (code) => {
+  process.stdout.write(out);
+  if (!out.includes("navigation_committed") && err.trim()) {
+    process.stdout.write("--- mock stderr ---\n");
+    process.stdout.write(err);
+  }
+  process.exit(out.includes("navigation_committed") ? 0 : code ?? 1);
+});
+NODE
+)"
+MOCK_RC=$?
+set -e
+if [[ "$MOCK_RC" -ne 0 ]]; then
+  echo "${MOCK_OUT}" | tail -n 12
+  echo "HATA: mock IPC navigation_committed yok (rc=${MOCK_RC}) — explorer-renderer-bin bozuk"
+  exit 4
+fi
+echo "OK: mock navigation_committed"
+
+echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
 
 set +e
 export RENDERER_BIN NAV_LINE SMOKE_TIMEOUT_SEC
@@ -100,7 +151,12 @@ const { spawn } = require("child_process");
 const bin = process.env.RENDERER_BIN;
 const nav = process.env.NAV_LINE;
 const secs = parseInt(process.env.SMOKE_TIMEOUT_SEC || "90", 10);
-const child = spawn(bin, [], { env: process.env, stdio: ["pipe", "pipe", "pipe"] });
+const cwd = process.env.LERTIVAINT_CEF_ROOT || process.env.LERTIVAINT_MACOS_CEF_STAGE_DIR;
+const child = spawn(bin, [], {
+  env: process.env,
+  cwd: cwd || undefined,
+  stdio: ["pipe", "pipe", "pipe"],
+});
 let out = "";
 let err = "";
 child.stdout.on("data", (c) => { out += c; });

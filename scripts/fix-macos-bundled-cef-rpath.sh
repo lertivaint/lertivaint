@@ -28,6 +28,8 @@ fix_binary() {
   if [[ -n "$old" && "$old" != "$fw_id" ]]; then
     install_name_tool -change "$old" "$fw_id" "$f"
     echo "[cef-rpath] $(basename "$f") → $fw_id"
+  elif [[ -n "$old" && "$old" == "$fw_id" ]]; then
+    echo "[cef-rpath] $(basename "$f") ok ($fw_id)"
   fi
   local shim_id
   shim_id="$(otool -D "$f" 2>/dev/null | tail -1 || true)"
@@ -38,3 +40,11 @@ fix_binary() {
 
 fix_binary "${STAGE}/lib/liblertiva_cef_osr.dylib" "$DYLIB_FW" "$DYLIB_RPATH"
 fix_binary "${STAGE}/bin/cef_subprocess_helper" "$BIN_FW" "$BIN_RPATH"
+
+SHIM="${STAGE}/lib/liblertiva_cef_osr.dylib"
+if [[ -f "$SHIM" ]]; then
+  if ! otool -L "$SHIM" | grep -q "@loader_path/../Frameworks/Chromium"; then
+    echo "[cef-rpath] HATA: shim CEF dep hâlâ @loader_path değil — install_name_tool başarısız?"
+    exit 1
+  fi
+fi

@@ -52,7 +52,8 @@ function openChromeLiteDialog(dialog, input) {
   return true;
 }
 
-await initI18n();
+/** Kabuk (+ / IPC) initI18n bitmeden bağlanmalı; NTP statik iframe ile erken dolu görünebilir. */
+const i18nReady = initI18n();
 
 function tauriInvoke(command, args) {
   const fn = window.__TAURI__?.core?.invoke;
@@ -2862,6 +2863,7 @@ async function shellActionNewTab() {
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);
+document.documentElement.dataset.shellActionsReady = "1";
 document.getElementById("new-tab")?.addEventListener(
   "click",
   (event) => {
@@ -3032,6 +3034,7 @@ async function bootstrapShellSession() {
   }
 }
 
+await i18nReady;
 await bootstrapShellSession();
 
 initFindBar({

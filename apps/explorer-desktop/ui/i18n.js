@@ -68,10 +68,19 @@ export async function initI18n() {
   try {
     if (window.__TAURI__?.core) {
       const { invoke } = window.__TAURI__.core;
-      locale = await invoke("ui_locale");
+      const UI_LOCALE_TIMEOUT_MS = 2000;
+      locale = await Promise.race([
+        invoke("ui_locale"),
+        new Promise((_, reject) => {
+          window.setTimeout(
+            () => reject(new Error("ui_locale timeout")),
+            UI_LOCALE_TIMEOUT_MS,
+          );
+        }),
+      ]);
     }
   } catch {
-    /* static file preview without Tauri */
+    /* static preview / IPC yavaş — varsayılan tr */
   }
 
   const stored = localStorage.getItem("lertivaint.locale");

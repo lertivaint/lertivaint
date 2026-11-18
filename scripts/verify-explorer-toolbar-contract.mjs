@@ -119,6 +119,12 @@ if (/shellActionTabGroupAdd[\s\S]{0,200}window\.prompt/.test(mainJs)) {
 if (!mainJs.includes('getElementById("new-tab")?.addEventListener')) {
   errors.push("main.js must wire #new-tab to shellActionNewTab");
 }
+if (/^\s*await initI18n\(\)/m.test(mainJs)) {
+  errors.push("main.js must not top-level await initI18n before shell handlers (use i18nReady)");
+}
+if (!mainJs.includes("const i18nReady = initI18n()") || !mainJs.includes("await i18nReady")) {
+  errors.push("main.js must defer initI18n via i18nReady before bootstrapShellSession");
+}
 if (!mainJs.includes("ensureNavigateShell") || !mainJs.includes('invoke("shell_snapshot")')) {
   errors.push("main.js must fall back to shell_snapshot when navigate omits shell");
 }

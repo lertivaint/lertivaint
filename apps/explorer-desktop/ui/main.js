@@ -208,6 +208,42 @@ function resolveContentFrameSrc(location) {
   return location;
 }
 
+let ntpStartHtmlCache = null;
+
+async function loadNtpStartHtml() {
+  if (ntpStartHtmlCache) return ntpStartHtmlCache;
+  const startUrl = new URL("start.html", window.location.href).href;
+  const res = await fetch(startUrl, { cache: "no-store" });
+  if (!res.ok) {
+    throw new Error(`start.html ${res.status}`);
+  }
+  ntpStartHtmlCache = await res.text();
+  return ntpStartHtmlCache;
+}
+
+async function applyIframeWebView(view) {
+  osrStage.classList.add("hidden");
+  osrCanvas.classList.add("hidden");
+  frame.classList.remove("hidden");
+  frame.removeAttribute("sandbox");
+  const onFrameReady = () => {
+    syncProductVersionLabels();
+  };
+  frame.onload = onFrameReady;
+  if (usesLocalStartPage(view.location)) {
+    try {
+      const html = await loadNtpStartHtml();
+      frame.src = "about:blank";
+      frame.srcdoc = html;
+      return;
+    } catch (err) {
+      console.warn("loadNtpStartHtml", err);
+    }
+  }
+  frame.removeAttribute("srcdoc");
+  frame.src = resolveContentFrameSrc(view.location);
+}
+
 function syncShellNtpState(location) {
   const root = document.documentElement;
   if (usesLocalStartPage(location)) {
@@ -529,14 +565,7 @@ async function applyNavigateView(view) {
   integrationPanel.classList.add("hidden");
 
   if (view.tab_kind === "web" && view.use_iframe) {
-    osrStage.classList.add("hidden");
-    osrCanvas.classList.add("hidden");
-    frame.classList.remove("hidden");
-    const src = resolveContentFrameSrc(view.location);
-    frame.onload = () => {
-      syncProductVersionLabels();
-    };
-    frame.src = src;
+    await applyIframeWebView(view);
     renderStatus.classList.add("hidden");
     syncOsrLiveLoop(view);
     return;
@@ -2811,6 +2840,10 @@ async function shellActionNewTab() {
       "new_tab",
     ),
   );
+  const count = document.documentElement.dataset.shellTabCount;
+  if (count) {
+    showChromeToast(t("newtab-title") + ` (${count})`);
+  }
 }
 
 window.__lertivaRegisterShellAction?.("newTab", shellActionNewTab);

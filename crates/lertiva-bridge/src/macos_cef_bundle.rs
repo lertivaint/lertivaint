@@ -71,7 +71,12 @@ pub fn macos_cef_bundle_runtime_ready() -> bool {
         resolve_macos_cef_bundle_root().unwrap_or_else(|| PathBuf::from(&manifest.bundle_root));
     #[cfg(target_os = "macos")]
     {
-        abs_under(&root, &manifest.cef_framework_relative).exists()
+        let fw = abs_under(&root, &manifest.cef_framework_relative);
+        if !fw.is_dir() {
+            return false;
+        }
+        // Boş .framework klasörü vitrin placeholder'ında OSR'yi yanlışlıkla açmasın.
+        fw.join("Chromium Embedded Framework").is_file() || fw.join("Versions").is_dir()
     }
     #[cfg(not(target_os = "macos"))]
     {

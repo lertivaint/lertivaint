@@ -3034,8 +3034,17 @@ async function bootstrapShellSession() {
   }
 }
 
-await i18nReady;
-await bootstrapShellSession();
+/** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
+void (async () => {
+  try {
+    await i18nReady;
+    await bootstrapShellSession();
+    document.documentElement.dataset.shellBootComplete = "1";
+  } catch (err) {
+    console.warn("shellBoot", err);
+    showNavError(String(err));
+  }
+})();
 
 initFindBar({
   onFind: async (query, forward) => {

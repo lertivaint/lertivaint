@@ -12,7 +12,8 @@ echo "[cef-production-smoke] bridge production profile"
 cargo test -p lertiva-bridge production_profile_osr_e2e -q
 
 echo "[cef-production-smoke] renderer fixture navigations"
-cargo test -p lertiva-renderer b3_production_smoke -q
+# B3 URLs: mock backend (shim path may be set for later native steps; avoid dlopen init in unit test).
+LERTIVAINT_PAINT_BACKEND=mock cargo test -p lertiva-renderer b3_production_smoke -q
 
 echo "[cef-production-smoke] explorer-renderer binary"
 cargo build -p explorer-renderer -q

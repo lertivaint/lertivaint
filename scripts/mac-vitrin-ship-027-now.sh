@@ -36,11 +36,16 @@ if ! grep -q 'main\.js?v=0\.0\.27-wk-cache-bust' apps/explorer-desktop/ui/index.
 fi
 
 export MAC_VITRIN_SKIP_MAIN_SYNC=1
-bash "${ROOT}/scripts/mac-vitrin-publish-auto.sh"
+if ! bash "${ROOT}/scripts/mac-vitrin-publish-auto.sh"; then
+  echo "[ship-027] UYARI: publish çıkış ≠0 (dmg oluşmuş olabilir) — yine de kurulum deneniyor"
+fi
 
 echo ""
-echo "[ship-027] publish bitti — yerel kurulum zorunlu adım"
+echo "[ship-027] yerel kurulum (zorunlu)"
 bash "${ROOT}/scripts/mac-explorer-apply-local-build.sh"
+
+echo ""
+bash "${ROOT}/scripts/mac-explorer-terminal-selftest.sh" || true
 
 PLIST="/Applications/Lertivaint Explorer.app/Contents/Info.plist"
 FINAL="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${PLIST}" 2>/dev/null || echo '?')"

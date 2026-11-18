@@ -91,5 +91,5 @@ if [[ "${SKIP_LOCAL_INSTALL:-}" != "1" ]] && [[ -x "${ROOT}/scripts/mac-explorer
     echo "  bash scripts/mac-explorer-apply-local-build.sh"
     echo "  YANLIŞ: cp -R pack/Lertivaint Explorer.app ...  (boşluksuz — iki dosya sanır)"
     echo "  DOĞRU: bash scripts/mac-explorer-apply-local-build.sh"
-  }
+  fi
 fi

@@ -1,0 +1,48 @@
+name: mac-osr-parity-matrix
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/explorer-desktop/**"
+      - "scripts/mac-explorer-osr-parity-matrix.sh"
+      - "scripts/mac-explorer-app-gui-osr-smoke.sh"
+      - "scripts/mac-explorer-bundled-renderer-smoke.sh"
+
+concurrency:
+  group: mac-osr-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  parity-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: OSR P100 contract
+        run: bash scripts/run-explorer-osr-parity-contract.sh
+
+  matrix-smoke:
+    name: macOS matrix smoke
+    needs: parity-contract
+    runs-on: macos-latest
+    timeout-minutes: 25
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Matrix smoke (skip without installed .app)
+        run: |
+          APP="/Applications/Lertivaint Explorer.app"
+          if [[ ! -x "${APP}/Contents/MacOS/explorer-desktop" ]]; then
+            echo "SKIP: Lertivaint Explorer.app yok — yerel publish sonrası workflow_dispatch ile çalıştırın"
+            exit 0
+          fi
+          export LERTIVAINT_SKIP_GUI_SMOKE=0
+          bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

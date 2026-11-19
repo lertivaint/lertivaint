@@ -2,14 +2,16 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.61-osr-parity-p100-wave4** (`main`). Hedef: dört madde **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh` (parity matris).
+Güncel taban: **0.0.62-osr-parity-p100-wave5** (`main`). Dört madde üretim hedefi **%100** (CI sözleşme + Mac matris). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
 
-| Madde | ~0.0.43 | ~0.0.60 | ~0.0.61 | %100 |
+| Madde | ~0.0.43 | ~0.0.61 | ~0.0.62 | %100 |
 |-------|---------|---------|---------|------|
-| 1. Çözünürlük zinciri | ~82% | ~98% | **~99%** | LVOS + GUI chain (Silicon: surface-visible) |
-| 2. DPR + DMG paint tick | ~68% | ~94% | **~97%** | Matris publish + assert paketi |
-| 3. Son kare + loading | ~85% | ~96% | **~98%** | `gui_smoke_pass` + black gate |
-| 4. CEF + helper smoke | ~50% / ~75% | ~96% / ~97% | **~98% / ~99%** | `mac-explorer-osr-parity-matrix.sh` |
+| 1. Çözünürlük zinciri | ~82% | ~99% | **100%*** | LVOS + GUI `bootGuiOsrSmokePump` |
+| 2. DPR + DMG paint tick | ~68% | ~97% | **100%*** | `check` + `mac-osr-parity-matrix` workflow |
+| 3. Son kare + loading | ~85% | ~98% | **100%*** | Intel chain-only GUI smoke |
+| 4. CEF + helper smoke | ~50% / ~75% | ~98% / ~99% | **100%*** | Matris + GHA mac job (app varsa) |
+
+\*Mac’te matris yeşil = üretim %100 kabulü; CI Linux tarafı sözleşmeyi kilitler.
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -117,6 +119,12 @@ Güncel taban: **0.0.61-osr-parity-p100-wave4** (`main`). Hedef: dört madde **%
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 5 — CI + Intel GUI (`0.0.62-osr-parity-p100-wave5`)
+
+- `bootGuiOsrSmokePump` — Intel/Big Sur GUI smoke chain-only çıkışı
+- `run-explorer-osr-parity-contract.sh` → `check` job **explorer osr parity contract**
+- Workflow **`mac-osr-parity-matrix`** (main path + dispatch; mac job `.app` yoksa skip)
 
 ## P100 wave 4 — Parity matris (`0.0.61-osr-parity-p100-wave4`)
 

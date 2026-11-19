@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v41-osr-parity-p100-wave4",
-  "smoke v41 parity p100 wave4",
+  "v42-osr-parity-p100-wave5",
+  "smoke v42 parity p100 wave5",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,8 +65,24 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.61-osr-parity-p100-wave4",
+  "0.0.62-osr-parity-p100-wave5",
   "shell wave",
+);
+mustInclude("apps/explorer-desktop/ui/main.js", "bootGuiOsrSmokePump", "gui smoke boot pump");
+mustInclude(
+  "scripts/run-explorer-osr-parity-contract.sh",
+  "verify-explorer-osr-resolution-chain.mjs",
+  "parity contract runner",
+);
+mustInclude(
+  ".github/workflows/check.yml",
+  "explorer-osr-parity-contract",
+  "check parity job",
+);
+mustInclude(
+  ".github/workflows/mac-osr-parity-matrix.yml",
+  "mac-osr-parity-matrix",
+  "mac parity workflow",
 );
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",

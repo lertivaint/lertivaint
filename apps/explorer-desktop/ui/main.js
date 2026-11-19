@@ -4416,6 +4416,7 @@ async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }), { hintUrl: raw });
 }
 
+window.__lertivaApplyNavigateView = (view) => applyNavigateView(view);
 window.__lertivaShellNavigateUrl = (url) => navigate(url);
 
 window.addEventListener("message", (ev) => {

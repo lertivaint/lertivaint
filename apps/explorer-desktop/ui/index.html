@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.64-shell-main-active-gate" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.64-shell-main-active-gate" />
+    <link rel="stylesheet" href="styles.css?v=0.0.65-omnibox-early-boot" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.65-omnibox-early-boot" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -119,7 +119,7 @@
               type="search"
               inputmode="url"
               autocomplete="off"
-              value="https://newtab.lertivaint/"
+              value=""
               spellcheck="false"
               aria-autocomplete="list"
               aria-controls="omnibox-suggestions"
@@ -1107,14 +1107,15 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.64-shell-main-active-gate"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.64-shell-main-active-gate"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.64-shell-main-active-gate"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.64-shell-main-active-gate"></script>
-    <script type="module" src="main.js?v=0.0.64-shell-main-active-gate"></script>
+    <script src="shell-actions-registry.js?v=0.0.65-omnibox-early-boot"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.65-omnibox-early-boot"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.65-omnibox-early-boot"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.65-omnibox-early-boot"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.65-omnibox-early-boot"></script>
+    <script type="module" src="main.js?v=0.0.65-omnibox-early-boot"></script>
     <script>
       (function () {
-        const WAVE = "0.0.64-shell-main-active-gate";
+        const WAVE = "0.0.65-omnibox-early-boot";
         const maxMs = 45000;
         const t0 = Date.now();
         function tick() {

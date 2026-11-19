@@ -6226,7 +6226,7 @@ pub fn run() {
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
             }
-            run_gui_osr_smoke_boot(app.handle(), state);
+            run_gui_osr_smoke_boot(app.handle(), &state);
             run_startup_tab_probe_if_traced(&*state);
             Ok(())
         })

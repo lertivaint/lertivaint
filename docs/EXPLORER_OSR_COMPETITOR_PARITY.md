@@ -2,14 +2,14 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.58-osr-parity-p100-wave1** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-cef-auto.sh`.
+Güncel taban: **0.0.59-osr-parity-p100-wave2** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
 
-| Madde | ~0.0.43 | ~0.0.57 | ~0.0.58 | Hedef %100 |
+| Madde | ~0.0.43 | ~0.0.58 | ~0.0.59 | Hedef %100 |
 |-------|---------|---------|---------|------------|
-| 1. Çözünürlük zinciri | ~82% | ~90% | **~94%** | view-aligned compositor layout + `chain-ok` HUD |
-| 2. DPR + DMG paint tick | ~68% | ~85% / ~72% kanıt | **~90% / ~85% kanıt** | smoke assert paint_tick + çözünürlük |
-| 3. Son kare + loading | ~85% | ~89% | **~93%** | compositor ghost fallback + hold |
-| 4. CEF + helper smoke | ~50% / ~75% | ~82% / ~88% | **~90% / ~92%** | `mac-explorer-app-osr-e2e-smoke.sh` (Intel matris) |
+| 1. Çözünürlük zinciri | ~82% | ~94% | **~96%** | `chain-1:1` IPC + Tauri `surface-visible` |
+| 2. DPR + DMG paint tick | ~68% | ~90% / ~85% kanıt | **~92% / ~88% kanıt** | `ASSERT_CHAIN_MATCH` + publish+smoke |
+| 3. Son kare + loading | ~85% | ~93% | **~95%** | `black_frame_gate` + loading tutma |
+| 4. CEF + helper smoke | ~50% / ~75% | ~90% / ~92% | **~93% / ~95%** | Intel: require helpers; e2e matris |
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -117,6 +117,13 @@ Güncel taban: **0.0.58-osr-parity-p100-wave1** (`main`). Hedef: dört maddeyi *
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 2 — Surface + chain kapıları (`0.0.59-osr-parity-p100-wave2`)
+
+- `shell_osr_resolution_chain_probe` → HUD **`chain-1:1`**, `black_frame_gate` loading.
+- `confirmCompositorSurfaceVisible` + `surface_present_ready` attach → HUD **`surface-visible`**.
+- Smoke: `LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH`; e2e Intel helper zorunlu.
+- Deploy: `bash scripts/mac-vitrin-publish-and-osr-smoke.sh`
 
 ## P100 wave 1 — Parity kapıları (`0.0.58-osr-parity-p100-wave1`)
 

@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.58-osr-parity-p100-wave1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.59-osr-parity-p100-wave2";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.58-osr-parity-p100-wave1";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.59-osr-parity-p100-wave2";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1659,6 +1659,22 @@ struct OsrCompositorAttachProbe {
     attach_summary: Option<String>,
     compositor_bypass_canvas: bool,
     memfd_ok: bool,
+    surface_present_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrResolutionChainProbe {
+    shm_width: u32,
+    shm_height: u32,
+    frame_width: u32,
+    frame_height: u32,
+    view_width: u32,
+    view_height: u32,
+    device_scale: f32,
+    chain_one_to_one: bool,
+    blank_ratio: f64,
+    black_frame_gate: bool,
 }
 
 /// Teşhis: SHM memfd compositor attach yolu (Faz 13 — vitrin doğrulama).
@@ -1672,6 +1688,7 @@ fn shell_osr_compositor_attach_probe(path: String) -> OsrCompositorAttachProbe {
             attach_summary: None,
             compositor_bypass_canvas: false,
             memfd_ok: false,
+            surface_present_ready: false,
         };
     };
     let paint_path =
@@ -1682,13 +1699,52 @@ fn shell_osr_compositor_attach_probe(path: String) -> OsrCompositorAttachProbe {
     let attach_summary = hw.or(window).or(live);
     let compositor_bypass_canvas =
         matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
+    let surface_present_ready = attach_summary.is_some()
+        && matches!(
+            paint_path.as_str(),
+            "tauri-hw-present" | "tauri-window-present" | "tauri-live-surface"
+        );
     OsrCompositorAttachProbe {
         compositor_gate,
-        paint_path: Some(paint_path),
+        paint_path: Some(paint_path.clone()),
         attach_summary,
         compositor_bypass_canvas,
         memfd_ok: true,
+        surface_present_ready,
     }
+}
+
+/// Üretim: CEF view ↔ SHM ↔ hedef px zinciri (smoke + HUD teşhis).
+#[tauri::command]
+fn shell_osr_resolution_chain_probe(
+    path: String,
+    frame_width: u32,
+    frame_height: u32,
+    view_width: u32,
+    view_height: u32,
+    device_scale: f32,
+) -> Result<OsrResolutionChainProbe, String> {
+    let (shm_width, shm_height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    let blank_ratio = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
+    let scale = device_scale.max(1.0).min(3.0);
+    let target_w = (view_width as f32 * scale).round() as u32;
+    let target_h = (view_height as f32 * scale).round() as u32;
+    let frame_matches_shm =
+        frame_width > 0 && frame_height > 0 && shm_width == frame_width && shm_height == frame_height;
+    let frame_covers_view = frame_width >= target_w.saturating_sub(8) && frame_height >= target_h.saturating_sub(8);
+    Ok(OsrResolutionChainProbe {
+        shm_width,
+        shm_height,
+        frame_width,
+        frame_height,
+        view_width,
+        view_height,
+        device_scale: scale,
+        chain_one_to_one: frame_matches_shm && frame_covers_view && blank_ratio <= 0.92,
+        blank_ratio,
+        black_frame_gate: blank_ratio > 0.92,
+    })
 }
 
 /// Compositor canlı tick: SHM memfd → wgpu, BGRA mmap yok (Faz 10).
@@ -5988,6 +6044,7 @@ pub fn run() {
             shell_osr_compositor_gate,
             shell_osr_compositor_attach_probe,
             shell_osr_shm_blank_check,
+            shell_osr_resolution_chain_probe,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

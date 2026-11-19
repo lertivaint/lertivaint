@@ -32,6 +32,11 @@ mustInclude(
   "prime attach summary",
 );
 mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "surface_present_ready",
+  "surface present ready probe",
+);
+mustInclude(
   "apps/explorer-desktop/ui/main.js",
   "restoreCompositorPaintFromRender",
   "persist compositor paint path",

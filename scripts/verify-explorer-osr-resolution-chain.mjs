@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v38-osr-parity-p100-wave1",
-  "smoke v38 parity p100 wave1",
+  "v39-osr-parity-p100-wave2",
+  "smoke v39 parity p100 wave2",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,8 +65,25 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.58-osr-parity-p100-wave1",
+  "0.0.59-osr-parity-p100-wave2",
   "shell wave",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "shell_osr_resolution_chain_probe",
+  "resolution chain IPC",
+);
+mustInclude("apps/explorer-desktop/ui/main.js", "confirmCompositorSurfaceVisible", "surface visible");
+mustInclude("apps/explorer-desktop/ui/main.js", "maybeResolutionChainProbe", "chain probe UI");
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH",
+  "chain match smoke",
+);
+mustInclude(
+  "scripts/mac-vitrin-publish-and-osr-smoke.sh",
+  "mac-vitrin-publish-and-osr-smoke",
+  "publish and osr smoke",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "layoutCompositorViewportChain", "viewport-aligned compositor");
 mustInclude("apps/explorer-desktop/ui/main.js", "compositorVisibleFallbackIfNeeded", "compositor visible fallback");

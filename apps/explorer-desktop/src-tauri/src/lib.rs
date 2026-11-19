@@ -1993,12 +1993,8 @@ fn shell_osr_device_scale(app: AppHandle) -> Result<f32, String> {
         .webview_windows()
         .values()
         .find_map(|window| {
-            let s = window.scale_factor();
-            if s.is_finite() && s > 0.0 {
-                Some(s as f32)
-            } else {
-                None
-            }
+            let s = window.scale_factor().ok()?;
+            (s.is_finite() && s > 0.0).then(|| s as f32)
         })
         .unwrap_or(1.0);
     Ok(scale.clamp(1.0, 3.0))

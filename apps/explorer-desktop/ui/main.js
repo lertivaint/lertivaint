@@ -567,9 +567,16 @@ let lastOsrPaintPath = "cpu-putImageData";
 let osrBlitBitmap = null;
 let macosOsrR3Gate = null;
 let osrMetalPrimeGeneration = 0;
+let lastCompositorPrimeMs = 0;
+let lastCompositorAttachLabel = "";
 
 const OSR_COMPOSITOR_SKIP_PAINT_PATHS = new Set([
   "tauri-live-surface",
+  "tauri-window-present",
+  "tauri-hw-present",
+]);
+
+const OSR_COMPOSITOR_PRESENT_PAINT_PATHS = new Set([
   "tauri-window-present",
   "tauri-hw-present",
 ]);
@@ -585,9 +592,15 @@ function syncOsrCompositorChrome() {
   if (osrCompositorSkipCanvas()) {
     osrStage.dataset.osrCompositor = lastOsrPaintPath;
     osrCanvas.classList.add("osr-canvas--compositor-live");
+    if (OSR_COMPOSITOR_PRESENT_PAINT_PATHS.has(lastOsrPaintPath)) {
+      osrCanvas.classList.add("osr-canvas--compositor-present");
+    } else {
+      osrCanvas.classList.remove("osr-canvas--compositor-present");
+    }
   } else {
     delete osrStage.dataset.osrCompositor;
     osrCanvas.classList.remove("osr-canvas--compositor-live");
+    osrCanvas.classList.remove("osr-canvas--compositor-present");
   }
 }
 
@@ -667,6 +680,7 @@ function updateOsrChainHud({
     `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
     `paint ${paintPath}`,
+    lastCompositorAttachLabel ? `attach ${lastCompositorAttachLabel.slice(0, 36)}` : "",
     snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
     snapshot.shm ? "shm ✓" : "shm —",
     snapshot.backend ? snapshot.backend.slice(0, 40) : "",
@@ -1022,6 +1036,13 @@ async function primeMacosMetalOsrFromShm(path, render) {
     if (prime?.paint_path) {
       lastOsrPaintPath = prime.paint_path;
     }
+    if (prime?.hw_present_hook) {
+      lastCompositorAttachLabel = prime.hw_present_hook;
+    } else if (prime?.window_present_attach_label) {
+      lastCompositorAttachLabel = prime.window_present_attach_label;
+    } else if (prime?.live_surface_attach_label) {
+      lastCompositorAttachLabel = prime.live_surface_attach_label;
+    }
     if (prime?.texture_stage) {
       if (render) {
         render.osr_macos_metal_product = {
@@ -1037,12 +1058,49 @@ async function primeMacosMetalOsrFromShm(path, render) {
       });
       syncOsrCompositorChrome();
     }
+    lastCompositorPrimeMs = performance.now();
+    return prime;
   } catch (err) {
     const msg = String(err);
     if (!msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
       console.warn("primeMacosMetalOsrFromShm", err);
     }
   }
+  return null;
+}
+
+async function paintCompositorPresentTick(r) {
+  if (!osrCompositorSkipCanvas()) {
+    return false;
+  }
+  const path = r?.osr_full_shm_path;
+  if (!path) {
+    return false;
+  }
+  const now = performance.now();
+  const needsPrime = now - lastCompositorPrimeMs >= 32;
+  if (needsPrime) {
+    await primeMacosMetalOsrFromShm(path, r);
+  }
+  const fw = r.frame_width || osrCanvas.width || 1;
+  const fh = r.frame_height || osrCanvas.height || 1;
+  layoutOsrStage(r, { fullRes: true, displayWidth: fw, displayHeight: fh });
+  if (osrCanvas.width > 0 && osrCanvas.height > 0) {
+    layoutOsrCompositorWithoutBlit(fw, fh);
+  } else if (needsPrime) {
+    return false;
+  }
+  syncOsrCompositorChrome();
+  osrStage.classList.remove("hidden");
+  osrCanvas.classList.remove("hidden");
+  frame.classList.add("hidden");
+  clearNavError();
+  if (renderStatus) {
+    renderStatus.classList.add("hidden");
+  }
+  setOsrLoading(false);
+  focusOsrSurface();
+  return osrCompositorSkipCanvas();
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
@@ -1219,6 +1277,11 @@ function paintOsrPreviewFromRender(r) {
 async function paintOsrFromRender(r) {
   if (!r || !renderMetaReadyForDisplay(r)) {
     return false;
+  }
+  if (r.osr_full_shm_path && osrCompositorSkipCanvas()) {
+    if (await paintCompositorPresentTick(r)) {
+      return true;
+    }
   }
   const tryActiveShm = osrMustUseFullShmDisplay(r) || r.osr_frame_ready;
   if (r.osr_full_shm_path) {

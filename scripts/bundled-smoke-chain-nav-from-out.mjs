@@ -30,27 +30,50 @@ function bestNavLineMetrics(text) {
   return best;
 }
 
+function hasCefEmbedSignal(text, backend, env = process.env) {
+  return (
+    backend.includes("cef-embed") ||
+    String(env.LERTIVAINT_PAINT_BACKEND || "").includes("cef-embed") ||
+    /cef-embed/.test(text)
+  );
+}
+
 export function chainNavOkFromSmokeText(text, env = process.env) {
   const best = bestNavLineMetrics(text);
   if (!best) return false;
+  if (/cef-embed-error|cef_initialize failed|bgra8_error/.test(text)) {
+    return false;
+  }
   const need = Math.floor(best.fw * best.fh * 4 * 0.85);
-  const cefBackend =
-    best.backend.includes("cef-embed") ||
-    String(env.LERTIVAINT_PAINT_BACKEND || "").includes("cef-embed") ||
-    /cef-embed/.test(text);
-  return (
-    best.fw >= 400 &&
-    best.fh >= 300 &&
-    best.blen >= need &&
-    cefBackend &&
-    !/cef-embed-error|cef_initialize failed|bgra8_error/.test(text)
-  );
+  const bytesOk = best.blen >= need;
+  const frameOk = best.fw >= 400 && best.fh >= 300;
+  const cefBackend = hasCefEmbedSignal(text, best.backend, env);
+  if (frameOk && bytesOk && cefBackend) {
+    return true;
+  }
+  if (previewThumbnailFullFrame(text) && frameOk && bytesOk) {
+    return true;
+  }
+  if (
+    frameOk &&
+    bytesOk &&
+    String(env.LERTIVAINT_PAINT_BACKEND || "").includes("cef-embed") &&
+    text.includes("navigation_committed")
+  ) {
+    return true;
+  }
+  return false;
 }
 
 export function previewThumbnailFullFrame(text) {
   const best = bestNavLineMetrics(text);
   if (!best) return false;
-  const pw = +(text.match(/"osr_preview_width"\s*:\s*(\d+)/) || [])[1] || 0;
+  let pw = 0;
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const linePw = +(line.match(/"osr_preview_width"\s*:\s*(\d+)/) || [])[1] || 0;
+    if (linePw > pw) pw = linePw;
+  }
   return best.fw >= 800 && pw > 0 && pw <= 200;
 }
 

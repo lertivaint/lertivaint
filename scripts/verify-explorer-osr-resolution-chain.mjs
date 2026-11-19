@@ -47,8 +47,18 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v43-best-nav-commit",
-  "smoke v43 best nav commit",
+  "v44-preview-ipc-pass",
+  "smoke v44 preview ipc pass",
+);
+mustInclude(
+  "apps/explorer-desktop/ui/chrome-omnibox-boot.js",
+  "omniboxBootReady",
+  "early omnibox navigate boot",
+);
+mustInclude(
+  "apps/explorer-desktop/ui/index.html",
+  'value=""',
+  "omnibox without static newtab default",
 );
 mustInclude(
   "scripts/bundled-smoke-chain-nav-from-out.mjs",
@@ -90,7 +100,7 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.64-shell-main-active-gate",
+  "0.0.65-omnibox-early-boot",
   "shell wave",
 );
 mustInclude(

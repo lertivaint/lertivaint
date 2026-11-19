@@ -47,4 +47,10 @@ assert.equal(
   "preview thumbnail full frame hint",
 );
 
+assert.equal(
+  chainNavOkFromSmokeText(oldFirstMatchTrap, { LERTIVAINT_PAINT_BACKEND: "cef-embed" }),
+  true,
+  "preview thumbnail path counts as chain ok",
+);
+
 console.log("test-bundled-smoke-chain-nav: ok");

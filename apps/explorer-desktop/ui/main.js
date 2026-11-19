@@ -420,6 +420,28 @@ function layoutOsrStage(render, { fullRes = false } = {}) {
   });
 }
 
+function isBgraFrameMostlyBlank(raw, width, height) {
+  const pixels = width * height;
+  if (!pixels || raw.length < pixels * 4) {
+    return true;
+  }
+  const step = pixels > 40_000 ? 16 : 1;
+  let blank = 0;
+  let sampled = 0;
+  for (let i = 0; i < pixels; i += step) {
+    const s = i * 4;
+    const b = raw[s];
+    const g = raw[s + 1];
+    const r = raw[s + 2];
+    const a = raw[s + 3];
+    sampled += 1;
+    if (a < 8 || (r < 12 && g < 12 && b < 12)) {
+      blank += 1;
+    }
+  }
+  return blank / sampled > 0.92;
+}
+
 function blitBgraToCanvas(canvas, raw, width, height) {
   canvas.width = width;
   canvas.height = height;
@@ -452,6 +474,9 @@ async function paintOsrFromRender(r) {
     try {
       const frame = await invoke("read_osr_shm", { path: r.osr_full_shm_path });
       const raw = Uint8Array.from(frame.bgra);
+      if (isBgraFrameMostlyBlank(raw, frame.width, frame.height)) {
+        return false;
+      }
       const staged = {
         ...r,
         frame_width: frame.width,
@@ -2860,7 +2885,8 @@ async function kickOsrPaintBurst(view) {
   ) {
     return;
   }
-  for (let i = 0; i < 16; i++) {
+  const bursts = 48;
+  for (let i = 0; i < bursts; i++) {
     try {
       const render = await invoke("osr_paint_tick");
       if (render && (await paintOsrFromRender(render))) {
@@ -2869,7 +2895,7 @@ async function kickOsrPaintBurst(view) {
     } catch (err) {
       console.warn("kickOsrPaintBurst", err);
     }
-    await new Promise((resolve) => setTimeout(resolve, 320));
+    await new Promise((resolve) => setTimeout(resolve, i < 8 ? 200 : 400));
   }
 }
 

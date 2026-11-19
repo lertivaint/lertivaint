@@ -277,7 +277,10 @@ impl RendererHost {
                 return Err(BridgeError::PaintTickSkipped);
             }
         }
-        let child = self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)?;
+        let child = self
+            .children
+            .get_mut(site)
+            .ok_or(BridgeError::SpawnFailed)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -842,9 +845,7 @@ mod tests {
     #[test]
     fn paint_tick_skipped_without_live_child() {
         let mut host = RendererHost::with_defaults();
-        let err = host
-            .paint_tick_tab(1, "https://example.com/")
-            .unwrap_err();
+        let err = host.paint_tick_tab(1, "https://example.com/").unwrap_err();
         assert!(matches!(err, BridgeError::PaintTickSkipped));
     }
 

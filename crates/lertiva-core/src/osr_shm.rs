@@ -137,6 +137,34 @@ pub fn read_bgra(path: &str) -> std::io::Result<(u32, u32, Vec<u8>)> {
     unpack_lvos(&data)
 }
 
+/// Share of pixels that look empty (nearly transparent or RGB near zero).
+pub fn blank_pixel_ratio(bgra: &[u8]) -> f64 {
+    if bgra.len() < 4 {
+        return 1.0;
+    }
+    let pixels = bgra.len() / 4;
+    if pixels == 0 {
+        return 1.0;
+    }
+    let step = if pixels > 40_000 { 16 } else { 1 };
+    let mut blank = 0u64;
+    let mut sampled = 0u64;
+    let mut i = 0;
+    while i < pixels {
+        let s = i * 4;
+        let b = bgra[s];
+        let g = bgra[s + 1];
+        let r = bgra[s + 2];
+        let a = bgra[s + 3];
+        sampled += 1;
+        if a < 8 || (r < 12 && g < 12 && b < 12) {
+            blank += 1;
+        }
+        i += step;
+    }
+    blank as f64 / sampled as f64
+}
+
 pub fn validate_shm_path(path: &Path) -> std::io::Result<()> {
     let name = path
         .file_name()
@@ -182,6 +210,14 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
         env::remove_var("LERTIVAINT_OSR_SHM");
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn blank_ratio_detects_black_frame() {
+        let bgra = vec![0u8; 4 * 16 * 16];
+        assert!(blank_pixel_ratio(&bgra) > 0.99);
+        let white = vec![255u8; 4 * 4];
+        assert!(blank_pixel_ratio(&white) < 0.01);
     }
 
     #[test]

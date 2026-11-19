@@ -99,9 +99,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-omnibox-neutral";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-live-osr-pump";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-omnibox-neutral";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-live-osr-pump";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -351,11 +351,7 @@ fn push_renderer_zoom(
 }
 
 fn clear_active_tab_render_meta(shell: &mut ShellState) {
-    if let Some(tab) = shell
-        .tabs
-        .iter_mut()
-        .find(|t| t.id == shell.active_tab_id)
-    {
+    if let Some(tab) = shell.tabs.iter_mut().find(|t| t.id == shell.active_tab_id) {
         tab.render_meta = None;
     }
 }
@@ -601,6 +597,25 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
                 *guard = None;
             }
             let meta = TabRenderMeta::from_navigation(&nav);
+            if let Some(ref path) = nav.osr_full_shm_path {
+                if let Ok((w, h, bgra)) = lertiva_core::osr_shm::read_bgra(path) {
+                    let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
+                    explorer_trace(&format!(
+                        "deferred navigate ok tab={} url={} shm={}x{} blank={:.2} path={path}",
+                        plan.tab_id, plan.url, w, h, blank
+                    ));
+                } else {
+                    explorer_trace(&format!(
+                        "deferred navigate ok tab={} url={} shm_read_fail path={path}",
+                        plan.tab_id, plan.url
+                    ));
+                }
+            } else {
+                explorer_trace(&format!(
+                    "deferred navigate ok tab={} url={} backend={} (no shm path)",
+                    plan.tab_id, plan.url, nav.paint_backend
+                ));
+            }
             let _ = shell.set_active_render_meta(meta);
             let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
         }
@@ -1746,6 +1761,61 @@ fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
         height,
         bgra,
     })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrShmProbeView {
+    path: String,
+    width: u32,
+    height: u32,
+    byte_len: usize,
+    blank_ratio: f64,
+    readable: bool,
+    error: Option<String>,
+}
+
+/// Terminal / Inspector: LVOS shm dosyası okunuyor mu, kare neredeyse tamamen siyah mı?
+#[tauri::command]
+fn shell_osr_shm_probe(path: String) -> Result<OsrShmProbeView, String> {
+    match lertiva_core::osr_shm::read_bgra(&path) {
+        Ok((width, height, bgra)) => Ok(OsrShmProbeView {
+            path,
+            width,
+            height,
+            byte_len: bgra.len(),
+            blank_ratio: lertiva_core::osr_shm::blank_pixel_ratio(&bgra),
+            readable: true,
+            error: None,
+        }),
+        Err(e) => Ok(OsrShmProbeView {
+            path,
+            width: 0,
+            height: 0,
+            byte_len: 0,
+            blank_ratio: 1.0,
+            readable: false,
+            error: Some(e.to_string()),
+        }),
+    }
+}
+
+/// Aktif sekmenin `osr_full_shm_path` değeri için probe (canlı siyah ekran teşhisi).
+#[tauri::command]
+fn shell_active_osr_shm_probe(state: State<AppState>) -> Result<Option<OsrShmProbeView>, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let Some(tab) = shell.active_tab() else {
+        return Ok(None);
+    };
+    let Some(path) = tab
+        .render_meta
+        .as_ref()
+        .and_then(|m| m.osr_full_shm_path.clone())
+    else {
+        return Ok(None);
+    };
+    drop(shell);
+    shell_osr_shm_probe(path).map(Some)
 }
 
 #[tauri::command]
@@ -5185,6 +5255,8 @@ pub fn run() {
             reading_list_import,
             auth_stub_status,
             read_osr_shm,
+            shell_osr_shm_probe,
+            shell_active_osr_shm_probe,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,

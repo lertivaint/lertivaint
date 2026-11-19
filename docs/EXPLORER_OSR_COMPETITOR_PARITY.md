@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.49-osr-live-surface-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.50-osr-compositor-skip-canvas** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -59,6 +59,13 @@ Güncel taban: **0.0.49-osr-live-surface-prime** (`main`). Her faz: dal `cursor/
 - Vitrin env (aarch64): `LERTIVAINT_TAURI_WGPU_SURFACE_LIVE` + `LERTIVAINT_OSR_DMABUF`.
 - `upload_bgra`: live surface etiketi; prime IPC memfd yolu ile `tauri-live-surface` paint yolu.
 - HUD: `paint tauri-live-surface` (canvas fallback devam).
+
+## Faz 7 — Compositor canvas skip (`0.0.50-osr-compositor-skip-canvas`)
+
+**Hedef:** Live surface prime sonrası CPU bitmap blit atlama (~%95 madde 1–2).
+
+- `paint tauri-live-surface` → SHM layout + prime, **blit yok** (son kare / ghost opacity 0.06).
+- `data-osr-compositor=live-surface` + ince border; input canvas’ta kalır.
 
 ## Merge + deploy (Mac)
 

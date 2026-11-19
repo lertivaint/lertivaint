@@ -4599,6 +4599,10 @@ initShellChrome({
   },
 });
 
+/** WKWebView: bootstrap (CEF snapshot) 45sn aşabilir; index.html watchdog yanlış alarm vermesin. */
+document.documentElement.dataset.shellBootComplete = "1";
+clearNavError();
+
 async function bootstrapShellSession() {
   try {
     const snap = await invoke("shell_snapshot");
@@ -4686,13 +4690,22 @@ async function bootGuiOsrSmokePump() {
 }
 
 /** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
+async function bootstrapShellSessionWithTimeout(ms) {
+  return Promise.race([
+    bootstrapShellSession(),
+    new Promise((_, reject) => {
+      window.setTimeout(() => reject(new Error(`shell bootstrap timeout ${ms}ms`)), ms);
+    }),
+  ]);
+}
+
 void (async () => {
   try {
     initShellRendererNavigateEvents();
     await i18nReady;
     watchOsrDprChanges();
     void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
-    await bootstrapShellSession();
+    await bootstrapShellSessionWithTimeout(25000);
     document.documentElement.dataset.shellBootComplete = "1";
     clearNavError();
     void bootGuiOsrSmokePump();

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.65-omnibox-early-boot" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.65-omnibox-early-boot" />
+    <link rel="stylesheet" href="styles.css?v=0.0.66-shell-boot-early" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.66-shell-boot-early" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -1107,15 +1107,15 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.65-omnibox-early-boot"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.65-omnibox-early-boot"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.65-omnibox-early-boot"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.65-omnibox-early-boot"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.65-omnibox-early-boot"></script>
-    <script type="module" src="main.js?v=0.0.65-omnibox-early-boot"></script>
+    <script src="shell-actions-registry.js?v=0.0.66-shell-boot-early"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.66-shell-boot-early"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.66-shell-boot-early"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.66-shell-boot-early"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.66-shell-boot-early"></script>
+    <script type="module" src="main.js?v=0.0.66-shell-boot-early"></script>
     <script>
       (function () {
-        const WAVE = "0.0.65-omnibox-early-boot";
+        const WAVE = "0.0.66-shell-boot-early";
         const maxMs = 45000;
         const t0 = Date.now();
         function tick() {
@@ -1124,8 +1124,13 @@
           if (Date.now() - t0 > maxMs) {
             const err = document.getElementById("nav-error");
             if (err) {
-              err.textContent =
-                "Kabuk JS yüklenmedi (main.js) — Applications’a yeniden ship edin (./scripts/mac-vitrin-publish-and-osr-smoke.sh); git pull tek başına yetmez.";
+              const moduleLoaded = root.dataset.shellMainModuleActive === "1";
+              const omniboxBoot = root.dataset.omniboxBootReady === "1";
+              err.textContent = moduleLoaded
+                ? "Kabuk bootstrap yavaş (CEF/shell_snapshot) — birkaç sn bekleyin veya yeniden başlatın; gerekirse ./scripts/mac-vitrin-publish-and-osr-smoke.sh ile Applications’a ship edin."
+                : omniboxBoot
+                  ? "main.js modülü yüklenemedi (import) — Web Inspector konsolu; ./scripts/mac-vitrin-publish-and-osr-smoke.sh ile Applications’a ship edin."
+                  : "Kabuk JS yüklenmedi (main.js) — Applications’a yeniden ship edin (./scripts/mac-vitrin-publish-and-osr-smoke.sh); git pull tek başına yetmez.";
               err.classList.remove("hidden");
             }
             root.dataset.shellBootFailed = WAVE;

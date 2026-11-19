@@ -47,13 +47,23 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v46-paint-tick-assert-meta-order",
-  "smoke v46 paint tick assert meta order",
+  "v47-smoke-assert-log-field",
+  "smoke v47 assert log field",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "bundled_smoke_load_ipc_meta",
-  "smoke meta before assert env",
+  "bundled_smoke_shm_path",
+  "smoke shm path from log",
+);
+mustInclude(
+  "scripts/bundled-smoke-chain-nav-from-out.mjs",
+  'mode === "field"',
+  "smoke field CLI",
+);
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "bootstrapShellSessionWithTimeout",
+  "shell bootstrap timeout",
 );
 mustInclude(
   "apps/explorer-desktop/ui/chrome-omnibox-boot.js",
@@ -105,7 +115,7 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.65-omnibox-early-boot",
+  "0.0.66-shell-boot-early",
   "shell wave",
 );
 mustInclude(

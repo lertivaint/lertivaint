@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v38-osr-parity-p100-wave1 (main)"
+echo "smoke_contract: v39-osr-parity-p100-wave2 (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -442,6 +442,27 @@ if [[ "$RC" -eq 0 ]]; then
       exit 9
     fi
     echo "OK: osr resolution assert frame_width=${FRAME_W} (LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH:-0}" == "1" ]]; then
+    CHAIN_OK="$(
+      printf '%s' "${SMOKE_OUT:-}" | node -e "
+        let s='';
+        process.stdin.on('data',(d)=>s+=d);
+        process.stdin.on('end',()=>{
+          const fw=+(s.match(/\"frame_width\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          const fh=+(s.match(/\"frame_height\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          const blen=+(s.match(/\"osr_byte_len\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          const need=fw*fh*4;
+          const ok=fw>=400 && fh>=300 && need>0 && blen>=Math.floor(need*0.85);
+          process.stdout.write(ok?'1':'0');
+        });
+      " 2>/dev/null
+    )"
+    if [[ "${CHAIN_OK:-0}" != "1" ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1 — frame/byte_len SHM zinciri uyuşmuyor"
+      exit 9
+    fi
+    echo "OK: chain match assert (LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1)"
   fi
   if PREVIEW_BLOCKY="$(
     printf '%s' "${SMOKE_OUT:-}" | node -e "

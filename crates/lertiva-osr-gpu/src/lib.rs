@@ -2,7 +2,8 @@
 
 mod macos_product;
 pub use macos_product::{
-    osr_paint_path_from_metal_stage, stage_macos_metal_product_from_bgra, MacosMetalProductStage,
+    osr_paint_path_from_metal_stage, osr_paint_path_from_texture_stage,
+    stage_macos_metal_product_from_bgra, MacosMetalProductStage,
 };
 mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
@@ -12969,7 +12970,8 @@ async fn upload_bgra_async(
             .then(|| "tauri_wgpu_external_texture_spike_ok".into()),
         tauri_swapchain_present: None,
         tauri_surface_swapchain: None,
-        tauri_live_surface: None,
+        tauri_live_surface: tauri_wgpu_surface_live_enabled()
+            .then(|| "tauri_wgpu_surface_live_spike_ok".into()),
         tauri_window_present: None,
         tauri_hw_present: None,
         vulkan_present_queue: None,

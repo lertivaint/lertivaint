@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v28-osr-tauri-external-prime",
-  "smoke v28 tauri external",
+  "v29-osr-live-surface-prime",
+  "smoke v29 live surface",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,8 +65,18 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.48-osr-tauri-external-prime",
+  "0.0.49-osr-live-surface-prime",
   "shell wave",
+);
+mustInclude(
+  "crates/lertiva-osr-gpu/src/macos_product.rs",
+  "osr_paint_path_from_texture_stage",
+  "live surface paint path",
+);
+mustInclude(
+  "crates/lertiva-core/src/osr_macos.rs",
+  "LERTIVAINT_TAURI_WGPU_SURFACE_LIVE",
+  "aarch64 live surface env",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "createImageBitmap", "full-frame bitmap blit");
 mustInclude("apps/explorer-desktop/ui/main.js", "primeMacosMetalOsrFromShm", "metal texture prime");

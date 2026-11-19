@@ -28,6 +28,13 @@ mustInclude("crates/lertiva-core/src/lib.rs", "view_width_dip", "navigate viewpo
 mustInclude("native/cef_osr_shim/lertiva_cef_osr.h", "lertiva_cef_osr_set_view", "CEF resize export");
 mustInclude("crates/lertiva-core/src/osr_shm.rs", "display_read_max", "no extra SHM downscale");
 mustInclude("apps/explorer-desktop/ui/main.js", "fitOsrCanvasCssSize", "canvas DIP 1:1 mapping");
+mustInclude("apps/explorer-desktop/ui/main.js", "shell_osr_device_scale", "tauri window scale_factor");
+mustInclude("apps/explorer-desktop/ui/main.js", "watchOsrDprChanges", "DPR change listener");
+mustInclude(
+  "crates/lertiva-bridge/src/host.rs",
+  "effective_osr_device_scale",
+  "IPC default DPR",
+);
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
   "smoke_contract",
@@ -36,7 +43,7 @@ mustInclude(
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks 160px fallback");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.40-osr-display-1to1",
+  "0.0.41-osr-dpr-sync",
   "shell wave",
 );
 

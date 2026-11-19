@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.40-osr-display-1to1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.41-osr-dpr-sync";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.40-osr-display-1to1";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.41-osr-dpr-sync";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1984,6 +1984,24 @@ fn shell_set_osr_viewport(
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     host.set_osr_viewport(width_dip, height_dip, device_scale);
     Ok(())
+}
+
+/// Tauri pencere `scale_factor` — WKWebView `devicePixelRatio` ile hizalamak için.
+#[tauri::command]
+fn shell_osr_device_scale(app: AppHandle) -> Result<f32, String> {
+    let scale = app
+        .webview_windows()
+        .values()
+        .find_map(|window| {
+            let s = window.scale_factor();
+            if s.is_finite() && s > 0.0 {
+                Some(s as f32)
+            } else {
+                None
+            }
+        })
+        .unwrap_or(1.0);
+    Ok(scale.clamp(1.0, 3.0))
 }
 
 /// UD1.4 — aktif web sekmesi için OSR paint tick.
@@ -5722,6 +5740,7 @@ pub fn run() {
             close_tab,
             refresh_tab,
             shell_set_osr_viewport,
+            shell_osr_device_scale,
             osr_paint_tick,
             osr_input,
             macos_beta_sites,

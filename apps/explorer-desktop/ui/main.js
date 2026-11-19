@@ -4690,16 +4690,23 @@ void (async () => {
     watchOsrDprChanges();
     void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
     await bootstrapShellSession();
-    void bootGuiOsrSmokePump();
-    await initLocaleDependentUi();
-    window.setTimeout(() => {
-      void postNtpIframeMeta();
-      void refreshEngineGateBanner();
-    }, 200);
     document.documentElement.dataset.shellBootComplete = "1";
+    clearNavError();
+    void bootGuiOsrSmokePump();
+    try {
+      await initLocaleDependentUi();
+      window.setTimeout(() => {
+        void postNtpIframeMeta();
+        void refreshEngineGateBanner();
+      }, 200);
+    } catch (localeErr) {
+      console.warn("initLocaleDependentUi", localeErr);
+    }
   } catch (err) {
     console.warn("shellBoot", err);
     showNavError(String(err));
+    document.documentElement.dataset.shellBootComplete = "1";
+    document.documentElement.dataset.shellBootDegraded = "1";
   }
 })();
 

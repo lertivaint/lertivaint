@@ -1031,6 +1031,11 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   display: none;
 }
 
+.viewport #osr-stage:not(.hidden) {
+  position: relative;
+  z-index: 3;
+}
+
 .osr-stage {
   margin: auto;
   display: flex;
@@ -1049,6 +1054,12 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   height: 100%;
   flex: 1;
   background: #0f1117;
+  pointer-events: auto;
+  cursor: default;
+}
+
+#content.hidden {
+  pointer-events: none !important;
 }
 
 .osr-canvas--full {

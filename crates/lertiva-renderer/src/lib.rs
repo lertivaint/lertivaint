@@ -52,7 +52,7 @@ fn handle_osr_input(
         Some(k) => format!("{kind}:{k}"),
         None => format!("{kind}@{x_permille},{y_permille}"),
     };
-    let accepted = dispatch_osr_input(backend, kind, x_permille, y_permille, key);
+    let (accepted, echo) = dispatch_osr_input(backend, kind, x_permille, y_permille, key, echo);
     Ok(IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
@@ -70,7 +70,8 @@ fn dispatch_osr_input(
     x_permille: u16,
     y_permille: u16,
     key: Option<&str>,
-) -> bool {
+    mut echo: String,
+) -> (bool, String) {
     #[cfg(feature = "cef-embed")]
     if backend.contains("cef-embed") {
         return match lertiva_cef_shim::send_osr_input(
@@ -79,15 +80,18 @@ fn dispatch_osr_input(
             i32::from(y_permille),
             key,
         ) {
-            Ok(()) => true,
+            Ok(()) => (true, echo),
             Err(e) => {
-                eprintln!("[lertiva-renderer] osr input shim failed: {e}");
-                false
+                let detail = format!("shim_reject:{e}");
+                eprintln!("[lertiva-renderer] osr input {detail}");
+                echo.push('|');
+                echo.push_str(&detail);
+                (false, echo)
             }
         };
     }
     engine::message_loop_tick(backend);
-    true
+    (true, echo)
 }
 
 fn commit_tab_paint(
@@ -579,6 +583,8 @@ mod tests {
 
     #[test]
     fn ud15_osr_input_returns_ack() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -603,6 +609,7 @@ mod tests {
         assert_eq!(*tab_id, 5);
         assert!(accepted);
         assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
     }
 
     #[test]

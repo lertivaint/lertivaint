@@ -1049,7 +1049,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_send_input(
     if (host->invalidate != nullptr) {
         host->invalidate(host, PET_VIEW);
     }
-    pump_after_input(24);
+    pump_after_input(48);
     return ok_status();
 }
 

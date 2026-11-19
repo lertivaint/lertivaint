@@ -386,6 +386,9 @@ engine-gate-vitrin-iframe-short = WebKit önizleme
 engine-gate-docs = Motor rehberi
 engine-gate-placeholder = CEF bekleniyor
 engine-gate-ready = CEF hazır
+
+osr-input-rejected =
+    OSR tıklama CEF’e iletilmedi: { $reason }. Terminal: bash scripts/mac-explorer-osr-input-diagnose.sh
 extensions-panel-summary = Uzantılar (kurumsal)
 extensions-sideload-warning =
     Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.

@@ -378,6 +378,9 @@ engine-gate-vitrin-iframe-short = WebKit preview
 engine-gate-docs = Engine guide
 engine-gate-placeholder = CEF pending
 engine-gate-ready = CEF ready
+
+osr-input-rejected =
+    OSR click was not forwarded to CEF: { $reason }. Terminal: bash scripts/mac-explorer-osr-input-diagnose.sh
 extensions-panel-summary = Extensions (enterprise)
 extensions-sideload-warning =
     Enterprise sideload only with IT approval. WebExtension store is disabled.

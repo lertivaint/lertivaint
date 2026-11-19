@@ -406,6 +406,12 @@ pub fn send_osr_input(
     y_permille: i32,
     key: Option<&str>,
 ) -> Result<(), CefShimError> {
+    if !INIT.load(Ordering::Acquire) {
+        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
+            .or_else(|_| std::env::var("LERTIVAINT_MACOS_CEF_STAGE_DIR"))
+            .unwrap_or_else(|_| "third_party/cef".to_string());
+        init(cef_root.as_str())?;
+    }
     let l = lib()?;
     let status = with_cef_message_loop(|| {
         l.send_input(kind, x_permille, y_permille, key.filter(|k| !k.is_empty()))
@@ -413,6 +419,7 @@ pub fn send_osr_input(
     if status.ok == 0 {
         return Err(CefShimError::ShimFailed(cstr_lossy(&status.message)));
     }
+    do_message_loop_work();
     Ok(())
 }
 

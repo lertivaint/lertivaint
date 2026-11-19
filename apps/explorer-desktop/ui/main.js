@@ -755,8 +755,17 @@ function installOsrInputHandlers() {
     try {
       const ack = await invoke("osr_input", payload);
       if (ack?.accepted) {
+        frame?.classList?.add("hidden");
         const render = await invoke("osr_paint_tick");
         if (render) await applyRenderPreview(render);
+      } else {
+        const reason = ack?.reject_reason || ack?.echo || "input_rejected";
+        console.warn("[explorer-osr] osr_input rejected", reason, ack);
+        if (typeof showChromeToast === "function") {
+          showChromeToast(
+            t("osr-input-rejected", { reason: String(reason).slice(0, 120) }),
+          );
+        }
       }
     } catch (err) {
       console.warn("osr_input", err);

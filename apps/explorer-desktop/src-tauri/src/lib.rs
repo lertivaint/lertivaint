@@ -52,6 +52,8 @@ struct RenderView {
 struct OsrInputAckView {
     accepted: bool,
     echo: Option<String>,
+    /// `shim_reject:` veya bridge hatası özeti (terminal `explorer-osr-last-input.json`).
+    reject_reason: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -106,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-cef-engine-gate";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-input-diag";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-cef-engine-gate";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-input-diag";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -637,6 +639,83 @@ fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
         std::path::PathBuf::from(home)
             .join("Library/Application Support/lertivaint/explorer-osr-last-nav.json")
     })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrInputDiag {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    tab_id: u32,
+    url: String,
+    kind: String,
+    x_permille: u16,
+    y_permille: u16,
+    accepted: bool,
+    echo: Option<String>,
+    reject_reason: Option<String>,
+    cef_runtime_ready: bool,
+}
+
+fn explorer_osr_input_diag_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-last-input.json")
+    })
+}
+
+fn persist_explorer_osr_input_diag(
+    tab_id: u32,
+    url: &str,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    accepted: bool,
+    echo: Option<&str>,
+    reject_reason: Option<&str>,
+) {
+    let Some(path) = explorer_osr_input_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let diag = ExplorerOsrInputDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id,
+        url: url.to_string(),
+        kind: kind.to_string(),
+        x_permille,
+        y_permille,
+        accepted,
+        echo: echo.map(str::to_string),
+        reject_reason: reject_reason.map(str::to_string),
+        cef_runtime_ready: cef_bundle_staged(),
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!(
+        "[explorer-osr-diag] input tab={tab_id} kind={kind} accepted={accepted} {:?}",
+        reject_reason
+    );
+}
+
+fn reject_reason_from_input_ack(accepted: bool, echo: Option<&str>) -> Option<String> {
+    if accepted {
+        return None;
+    }
+    echo.and_then(|s| {
+        s.split('|')
+            .find(|part| part.starts_with("shim_reject:"))
+            .map(|s| s.to_string())
+    })
+    .or_else(|| Some("input_rejected".into()))
 }
 
 fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
@@ -1958,10 +2037,42 @@ fn osr_input(
             y_permille.unwrap_or(0),
             key.as_deref(),
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| {
+            let msg = e.to_string();
+            persist_explorer_osr_input_diag(
+                tab_id,
+                &url,
+                &kind,
+                x_permille.unwrap_or(0),
+                y_permille.unwrap_or(0),
+                false,
+                None,
+                Some(&msg),
+            );
+            msg
+        })?;
+    let reject_reason = reject_reason_from_input_ack(ack.accepted, ack.echo.as_deref());
+    persist_explorer_osr_input_diag(
+        tab_id,
+        &url,
+        &kind,
+        x_permille.unwrap_or(0),
+        y_permille.unwrap_or(0),
+        ack.accepted,
+        ack.echo.as_deref(),
+        reject_reason.as_deref(),
+    );
+    if ack.accepted {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+        if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
+            let meta = TabRenderMeta::from_navigation(&nav);
+            let _ = shell.set_active_render_meta(meta);
+        }
+    }
     Ok(OsrInputAckView {
         accepted: ack.accepted,
         echo: ack.echo,
+        reject_reason,
     })
 }
 

@@ -23,6 +23,10 @@ echo "--- 2) son canlı navigate diag ---"
 bash "${ROOT}/scripts/mac-explorer-read-osr-nav-diag.sh" || true
 echo ""
 
+echo "--- 2b) OSR tıklama / input diag (bir kez canvas’a tıkladıktan sonra anlamlı) ---"
+bash "${ROOT}/scripts/mac-explorer-osr-input-diagnose.sh" "${APP}" || true
+echo ""
+
 echo "--- 3) renderer crash (son 48s) ---"
 CRASH_DIR="${HOME}/Library/Logs/DiagnosticReports"
 if [[ -d "${CRASH_DIR}" ]]; then

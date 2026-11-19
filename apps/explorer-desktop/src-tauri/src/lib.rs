@@ -101,9 +101,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-preview-always";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-live-paint";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-preview-always";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-live-paint";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1774,14 +1774,124 @@ fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<Navigat
 
 #[tauri::command]
 fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
+    read_osr_shm_internal(path, None, None)
+}
+
+/// Downscaled BGRA for live canvas (avoids multi‑MB full-frame IPC).
+#[tauri::command]
+fn read_osr_shm_display(
+    path: String,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<OsrShmFrame, String> {
+    let max_w = max_width.unwrap_or(960).clamp(64, 1920);
+    let max_h = max_height.unwrap_or(540).clamp(64, 1080);
+    read_osr_shm_internal(path, Some(max_w), Some(max_h))
+}
+
+fn read_osr_shm_internal(
+    path: String,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<OsrShmFrame, String> {
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    let (out_w, out_h, bgra) = match (max_width, max_height) {
+        (Some(mw), Some(mh)) => lertiva_core::osr_shm::downscale_bgra_fit(&bgra, width, height, mw, mh)
+            .map(|(w, h, v)| (w, h, v))
+            .ok_or_else(|| "osr downscale failed".to_string())?,
+        _ => (width, height, bgra),
+    };
     use base64::Engine;
     let bgra_base64 = base64::engine::general_purpose::STANDARD.encode(bgra);
     Ok(OsrShmFrame {
-        width,
-        height,
+        width: out_w,
+        height: out_h,
         bgra_base64,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrLiveShellReport {
+    shell_fix_wave: String,
+    last_renderer_nav_error: Option<String>,
+    active_tab_id: u32,
+    paint_backend: Option<String>,
+    osr_preview_len: usize,
+    osr_preview_blank_ratio: Option<f64>,
+    ui_would_reject_preview: bool,
+    osr_full_shm_path: Option<String>,
+    shm_blank_ratio: Option<f64>,
+    frame_width: u32,
+    frame_height: u32,
+}
+
+/// Terminal teşhis: kabukta aktif sekme OSR meta + shm (Explorer açıkken `strings` ile wave doğrulanır).
+#[tauri::command]
+fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let last_renderer_nav_error = LAST_RENDERER_NAV_ERR
+        .lock()
+        .ok()
+        .and_then(|g| g.clone());
+    let Some(tab) = shell.active_tab() else {
+        return Ok(OsrLiveShellReport {
+            shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+            last_renderer_nav_error,
+            active_tab_id: 0,
+            paint_backend: None,
+            osr_preview_len: 0,
+            osr_preview_blank_ratio: None,
+            ui_would_reject_preview: false,
+            osr_full_shm_path: None,
+            shm_blank_ratio: None,
+            frame_width: 0,
+            frame_height: 0,
+        });
+    };
+    let Some(meta) = tab.render_meta.as_ref() else {
+        return Ok(OsrLiveShellReport {
+            shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+            last_renderer_nav_error,
+            active_tab_id: tab.id,
+            paint_backend: None,
+            osr_preview_len: 0,
+            osr_preview_blank_ratio: None,
+            ui_would_reject_preview: false,
+            osr_full_shm_path: None,
+            shm_blank_ratio: None,
+            frame_width: 0,
+            frame_height: 0,
+        });
+    };
+    let (preview_blank, ui_reject) = if meta.osr_preview_bgra_base64.is_empty() {
+        (None, true)
+    } else {
+        use base64::Engine;
+        let raw = base64::engine::general_purpose::STANDARD
+            .decode(&meta.osr_preview_bgra_base64)
+            .unwrap_or_default();
+        let ratio = lertiva_core::osr_shm::blank_pixel_ratio(&raw);
+        (Some(ratio), ratio > 0.92)
+    };
+    let shm_blank = meta
+        .osr_full_shm_path
+        .as_ref()
+        .and_then(|p| lertiva_core::osr_shm::read_bgra(p).ok())
+        .map(|(_, _, bgra)| lertiva_core::osr_shm::blank_pixel_ratio(&bgra));
+    Ok(OsrLiveShellReport {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        last_renderer_nav_error,
+        active_tab_id: tab.id,
+        paint_backend: Some(meta.paint_backend.clone()),
+        osr_preview_len: meta.osr_preview_bgra_base64.len(),
+        osr_preview_blank_ratio: preview_blank,
+        ui_would_reject_preview: ui_reject,
+        osr_full_shm_path: meta.osr_full_shm_path.clone(),
+        shm_blank_ratio: shm_blank,
+        frame_width: meta.frame_width,
+        frame_height: meta.frame_height,
     })
 }
 
@@ -5277,8 +5387,10 @@ pub fn run() {
             reading_list_import,
             auth_stub_status,
             read_osr_shm,
+            read_osr_shm_display,
             shell_osr_shm_probe,
             shell_active_osr_shm_probe,
+            shell_osr_live_report,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,

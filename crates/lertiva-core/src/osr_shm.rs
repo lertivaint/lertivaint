@@ -137,6 +137,54 @@ pub fn read_bgra(path: &str) -> std::io::Result<(u32, u32, Vec<u8>)> {
     unpack_lvos(&data)
 }
 
+/// Nearest-neighbor downscale (OSR display / IPC budget).
+pub fn downscale_bgra_nearest(
+    src: &[u8],
+    src_w: u32,
+    src_h: u32,
+    dst_w: u32,
+    dst_h: u32,
+) -> Option<Vec<u8>> {
+    let expected = usize::try_from(src_w)
+        .ok()?
+        .saturating_mul(usize::try_from(src_h).ok()?)
+        .saturating_mul(4);
+    if src.len() != expected || dst_w == 0 || dst_h == 0 {
+        return None;
+    }
+    let mut out = Vec::with_capacity((dst_w * dst_h * 4) as usize);
+    for y in 0..dst_h {
+        let sy = y * src_h / dst_h;
+        for x in 0..dst_w {
+            let sx = x * src_w / dst_w;
+            let i = (sy * src_w + sx) as usize * 4;
+            out.extend_from_slice(&src[i..i + 4]);
+        }
+    }
+    Some(out)
+}
+
+/// Fit inside `max_w`×`max_h` preserving aspect (for Tauri IPC).
+pub fn downscale_bgra_fit(
+    bgra: &[u8],
+    width: u32,
+    height: u32,
+    max_w: u32,
+    max_h: u32,
+) -> Option<(u32, u32, Vec<u8>)> {
+    if width == 0 || height == 0 {
+        return None;
+    }
+    if width <= max_w && height <= max_h {
+        return Some((width, height, bgra.to_vec()));
+    }
+    let scale = (f64::from(max_w) / f64::from(width)).min(f64::from(max_h) / f64::from(height));
+    let dw = (f64::from(width) * scale).round().max(1.0) as u32;
+    let dh = (f64::from(height) * scale).round().max(1.0) as u32;
+    let scaled = downscale_bgra_nearest(bgra, width, height, dw, dh)?;
+    Some((dw, dh, scaled))
+}
+
 /// Share of pixels that look empty (nearly transparent or RGB near zero).
 pub fn blank_pixel_ratio(bgra: &[u8]) -> f64 {
     if bgra.len() < 4 {
@@ -210,6 +258,15 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
         env::remove_var("LERTIVAINT_OSR_SHM");
         let _ = std::fs::remove_dir_all(home);
+    }
+
+    #[test]
+    fn downscale_fit_reduces_dimensions() {
+        let bgra = vec![255u8; 4 * 8 * 8];
+        let (w, h, out) =
+            downscale_bgra_fit(&bgra, 8, 8, 4, 4).expect("downscale");
+        assert_eq!((w, h), (4, 4));
+        assert_eq!(out.len(), 4 * 4 * 4);
     }
 
     #[test]

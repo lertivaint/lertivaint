@@ -79,6 +79,7 @@ run_one() {
   return "${RC}"
 }
 
+echo "İpucu: tam siyah ekran raporu → bash scripts/mac-explorer-black-viewport-report.sh"
 echo "=== mac-explorer-live-osr-probe ==="
 echo "app: ${APP}"
 

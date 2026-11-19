@@ -459,8 +459,11 @@ function blitBgraToCanvas(canvas, raw, width, height) {
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
+  if (!base64) {
+    return false;
+  }
   const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-  if (isBgraFrameMostlyBlank(raw, width, height)) {
+  if (raw.length < width * height * 4) {
     return false;
   }
   blitBgraToCanvas(canvas, raw, width, height);
@@ -471,7 +474,11 @@ async function readOsrShmWithRetry(path, attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
-      return await invoke("read_osr_shm", { path });
+      return await invoke("read_osr_shm_display", {
+        path,
+        maxWidth: 960,
+        maxHeight: 540,
+      });
     } catch (err) {
       lastErr = err;
       await new Promise((resolve) => setTimeout(resolve, 80 + i * 60));
@@ -596,8 +603,12 @@ function syncOsrLiveLoop(view) {
     osrLiveTimer = null;
   }
   const navPending = document.documentElement.dataset.navPending === "1";
+  const backend = view?.render?.paint_backend ?? "";
   const hasPaintTarget = Boolean(
-    view?.render?.osr_full_shm_path || view?.render?.osr_preview_bgra_base64,
+    view?.render?.osr_full_shm_path ||
+      view?.render?.osr_preview_bgra_base64 ||
+      (view?.render?.frame_width > 0 &&
+        (backend.includes("cef-embed") || backend.includes("cef"))),
   );
   if (
     view.tab_kind !== "web" ||
@@ -1874,30 +1885,38 @@ async function applyNavigateView(view) {
   }
 
   if (!paintedOsr) {
-    osrStage.classList.add("hidden");
-    osrCanvas.classList.add("hidden");
+    const pending = document.documentElement.dataset.navPending === "1";
+    const awaitingOsrPaint =
+      renderMetaReadyForDisplay(view?.render) || Boolean(view?.render?.osr_full_shm_path);
     if (view.use_iframe) {
+      osrStage.classList.add("hidden");
+      osrCanvas.classList.add("hidden");
       frame.classList.remove("hidden");
       const src = resolveContentFrameSrc(view.location);
       frame.onload = () => {
         syncProductVersionLabels();
       };
       frame.src = src;
-    } else {
+    } else if (pending || awaitingOsrPaint) {
       frame.classList.add("hidden");
-      const pending = document.documentElement.dataset.navPending === "1";
-      const awaitingOsrPaint =
-        renderMetaReadyForDisplay(view?.render) || Boolean(view?.render?.osr_full_shm_path);
-      if (pending || awaitingOsrPaint) {
-        clearNavError();
-        if (renderStatus) {
-          renderStatus.textContent = t("nav-loading-pending");
-          renderStatus.classList.remove("hidden");
-        }
-        if (awaitingOsrPaint && view?.render) {
-          void kickOsrPaintBurst(view);
-        }
-      } else {
+      if (view?.render) {
+        layoutOsrStage(view.render);
+      }
+      osrStage.classList.remove("hidden");
+      osrCanvas.classList.remove("hidden");
+      clearNavError();
+      if (renderStatus) {
+        renderStatus.textContent = t("nav-loading-pending");
+        renderStatus.classList.remove("hidden");
+      }
+      if (awaitingOsrPaint && view?.render) {
+        void kickOsrPaintBurst(view);
+      }
+    } else {
+      osrStage.classList.add("hidden");
+      osrCanvas.classList.add("hidden");
+      frame.classList.add("hidden");
+      {
         let navMsg = t("nav-error-renderer");
         try {
           const eng = await invoke("shell_engine_status");

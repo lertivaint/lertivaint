@@ -100,6 +100,7 @@ Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'
 | `cef_initialize failed` / smoke `v14` | Fix dalı: `bash scripts/mac-checkout-cef-init-fix.sh` (yorumlu `git checkout … #` satırını yapıştırmayın); smoke `v16` beklenir. `mac-vitrin-publish-cef-auto` artık `main` dışında main sync yapmaz. |
 | `mach_port_rendezvous` / `parent died?` | CEF GPU/utility helper’lar `bootstrap_look_up …MachPortRendezvousServer` arar (Chromium paylaşımlı bellek ana süreçte kayıtlı değilse). Smoke’ta da görülebilir; `navigation_committed` + `osr_full_shm_path` yine gelir. Mitigation: `LERTIVAINT_CEF_ENABLE_GPU=0` iken `--disable-gpu` + `--in-process-gpu` (`lertiva-cef-shim`), `0.0.33-live-osr-pump` ile mesaj döngüsü pump. Teşhis: `bash scripts/mac-explorer-live-osr-probe.sh`, canlı: `shell_active_osr_shm_probe` (blank_ratio>0.92 → ilk kare siyah, paint_tick beklenir). |
 | Omnibox Google ama NTP / kum saati / tepki yok | Şerit `0.0.33-paint-tick-guard`: arka plan navigate + paint_tick yalnızca canlı renderer oturumu / `render_meta` ile. `unknown tab_id` / `cef_initialize failed` döngüsü → pull + republish |
+| Smoke/probe OK, canlıda siyah (preview yok) | `read_osr_shm` 1280×720 ≈ 3.6 MB JSON byte dizisi IPC’yi bozar → **`0.0.33-osr-shm-base64`** (`bgra_base64` tek string). Inspector’da `read_osr_shm` çağrısı artık `bgra_base64` döner. |
 | Gatekeeper | İmzasız: Sağ tık → Aç |
 
 Plan: [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) dalga **R3**.

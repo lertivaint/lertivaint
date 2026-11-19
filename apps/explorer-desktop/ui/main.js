@@ -489,21 +489,25 @@ async function paintOsrFromRender(r) {
   }
   if (r.osr_full_shm_path) {
     try {
-      const frame = await readOsrShmWithRetry(r.osr_full_shm_path);
-      const raw = Uint8Array.from(frame.bgra);
-      if (isBgraFrameMostlyBlank(raw, frame.width, frame.height)) {
+      const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path);
+      const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
+      if (!b64) {
+        throw new Error("read_osr_shm: missing bgra_base64");
+      }
+      const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      if (isBgraFrameMostlyBlank(raw, shmFrame.width, shmFrame.height)) {
         return false;
       }
       const staged = {
         ...r,
-        frame_width: frame.width,
-        frame_height: frame.height,
+        frame_width: shmFrame.width,
+        frame_height: shmFrame.height,
       };
       layoutOsrStage(staged, { fullRes: true });
       osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
       osrCanvas.classList.add("osr-canvas--full");
       osrCanvas.classList.remove("osr-canvas--preview");
-      blitBgraToCanvas(osrCanvas, raw, frame.width, frame.height);
+      blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");
       frame.classList.add("hidden");

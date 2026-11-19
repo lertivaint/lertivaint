@@ -55,7 +55,8 @@ struct OsrInputAckView {
 struct OsrShmFrame {
     width: u32,
     height: u32,
-    bgra: Vec<u8>,
+    /// Base64-encoded raw BGRA (avoid multi‑MB JSON byte arrays over IPC).
+    bgra_base64: String,
 }
 
 #[derive(Serialize)]
@@ -99,9 +100,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-pump-hold";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-shm-base64";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-pump-hold";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-shm-base64";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1752,10 +1753,12 @@ fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<Navigat
 fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    use base64::Engine;
+    let bgra_base64 = base64::engine::general_purpose::STANDARD.encode(bgra);
     Ok(OsrShmFrame {
         width,
         height,
-        bgra,
+        bgra_base64,
     })
 }
 

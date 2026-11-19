@@ -563,6 +563,10 @@ let osrWheelPaintGateMs = 0;
 let osrPaintAfterInputTimer = null;
 let lastOsrPaintTickDurationMs = null;
 let lastOsrChainHud = null;
+let lastOsrPaintPath = "cpu-putImageData";
+let osrBlitBitmap = null;
+let macosOsrR3Gate = null;
+let osrMetalPrimeGeneration = 0;
 
 function stopNavPendingPaintPump() {
   if (navPaintPump != null) {
@@ -589,7 +593,12 @@ async function invokeOsrPaintTick() {
   return result;
 }
 
-function updateOsrChainHud({ render = null, oneToOne = null, shmPath = null } = {}) {
+function updateOsrChainHud({
+  render = null,
+  oneToOne = null,
+  shmPath = null,
+  paintPath = null,
+} = {}) {
   const hud = document.getElementById("osr-chain-hud");
   if (!hud || document.documentElement.dataset.explorerDevpanels !== "1") {
     hud?.classList.add("hidden");
@@ -620,11 +629,14 @@ function updateOsrChainHud({ render = null, oneToOne = null, shmPath = null } = 
     tickMs: lastOsrPaintTickDurationMs,
     shm: shmPath ?? meta?.osr_full_shm_path ?? null,
     backend: meta?.paint_backend ?? "",
+    paintPath: paintPath ?? lastOsrPaintPath,
   };
+  const paintPath = snapshot.paintPath ?? lastOsrPaintPath;
   const line = [
     `view ${snapshot.viewDip} @${snapshot.dpr} → ${snapshot.targetPx}`,
     `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
+    `paint ${paintPath}`,
     snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
     snapshot.shm ? "shm ✓" : "shm —",
     snapshot.backend ? snapshot.backend.slice(0, 40) : "",
@@ -900,23 +912,100 @@ function fitOsrCanvasCssSize(canvas, pixelWidth, pixelHeight) {
   return oneToOne;
 }
 
-function blitBgraToCanvas(canvas, raw, width, height) {
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext("2d");
-  const oneToOne = fitOsrCanvasCssSize(canvas, width, height);
-  updateOsrChainHud({ oneToOne });
-  ctx.imageSmoothingEnabled = !oneToOne;
-  const imageData = ctx.createImageData(width, height);
-  const pixels = width * height;
+function copyBgraToRgbaImageData(raw, imageData) {
+  const dest = imageData.data;
+  const pixels = Math.min(raw.length / 4, dest.length / 4);
   for (let i = 0; i < pixels; i++) {
     const s = i * 4;
-    imageData.data[s] = raw[s + 2];
-    imageData.data[s + 1] = raw[s + 1];
-    imageData.data[s + 2] = raw[s];
-    imageData.data[s + 3] = raw[s + 3];
+    dest[s] = raw[s + 2];
+    dest[s + 1] = raw[s + 1];
+    dest[s + 2] = raw[s];
+    dest[s + 3] = raw[s + 3];
   }
+}
+
+function blitBgraToCanvasSync(canvas, raw, width, height) {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const oneToOne = fitOsrCanvasCssSize(canvas, width, height);
+  lastOsrPaintPath = "cpu-putImageData";
+  updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
+  ctx.imageSmoothingEnabled = !oneToOne;
+  const imageData = ctx.createImageData(width, height);
+  copyBgraToRgbaImageData(raw, imageData);
   ctx.putImageData(imageData, 0, 0);
+}
+
+async function blitBgraToCanvas(canvas, raw, width, height) {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const oneToOne = fitOsrCanvasCssSize(canvas, width, height);
+  ctx.imageSmoothingEnabled = !oneToOne;
+  const imageData = ctx.createImageData(width, height);
+  copyBgraToRgbaImageData(raw, imageData);
+  if (typeof createImageBitmap === "function" && width * height >= 40_000) {
+    try {
+      osrBlitBitmap?.close?.();
+      osrBlitBitmap = await createImageBitmap(imageData);
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(osrBlitBitmap, 0, 0);
+      lastOsrPaintPath = "cpu-bitmap";
+      updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
+      return;
+    } catch (err) {
+      console.warn("createImageBitmap blit", err);
+    }
+  }
+  lastOsrPaintPath = "cpu-putImageData";
+  updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
+  ctx.putImageData(imageData, 0, 0);
+}
+
+async function ensureMacosOsrR3Gate() {
+  if (macosOsrR3Gate != null) {
+    return macosOsrR3Gate;
+  }
+  try {
+    macosOsrR3Gate = await invoke("macos_osr_r3_status");
+  } catch {
+    macosOsrR3Gate = { applicable: false, r3_production_ready: false };
+  }
+  return macosOsrR3Gate;
+}
+
+async function primeMacosMetalOsrFromShm(path, render) {
+  if (!path) {
+    return;
+  }
+  const gate = await ensureMacosOsrR3Gate();
+  if (!gate?.r3_production_ready) {
+    return;
+  }
+  const gen = (osrMetalPrimeGeneration += 1);
+  try {
+    const metalProduct = await invoke("stage_osr_macos_metal_product", { path });
+    if (gen !== osrMetalPrimeGeneration) {
+      return;
+    }
+    if (
+      metalProduct?.product_path === "metal_external_texture" &&
+      metalProduct.texture_stage
+    ) {
+      lastOsrPaintPath = "metal-texture";
+      if (render) {
+        render.osr_macos_metal_product = metalProduct;
+        render.osr_gpu_texture = metalProduct.texture_stage;
+      }
+      updateOsrChainHud({ render, paintPath: lastOsrPaintPath });
+    }
+  } catch (err) {
+    const msg = String(err);
+    if (!msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
+      console.warn("primeMacosMetalOsrFromShm", err);
+    }
+  }
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
@@ -927,7 +1016,7 @@ function paintBgraPreview(canvas, base64, width, height) {
   if (raw.length < width * height * 4) {
     return false;
   }
-  blitBgraToCanvas(canvas, raw, width, height);
+  blitBgraToCanvasSync(canvas, raw, width, height);
   return true;
 }
 
@@ -1001,7 +1090,7 @@ function osrPreviewTooBlockyForFrame(r) {
   return pw < fw * 0.45 || ph < fh * 0.45;
 }
 
-function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
+async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
   if (!b64) {
     return false;
@@ -1018,7 +1107,9 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   }
   osrCanvas.classList.add("osr-canvas--full");
   osrCanvas.classList.remove("osr-canvas--preview");
-  blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
+  await blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
+  const shmPath = r.osr_full_shm_path ?? shmFrame.path ?? null;
+  void primeMacosMetalOsrFromShm(shmPath, staged);
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");
@@ -1091,7 +1182,7 @@ async function paintOsrFromRender(r) {
   if (r.osr_full_shm_path) {
     try {
       const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path, r);
-      if (paintShmFrameOntoCanvas(r, shmFrame)) {
+      if (await paintShmFrameOntoCanvas(r, shmFrame)) {
         return true;
       }
     } catch (err) {
@@ -1101,7 +1192,7 @@ async function paintOsrFromRender(r) {
   if (tryActiveShm) {
     try {
       const shmFrame = await fetchActiveOsrDisplayWithRetry(r);
-      if (shmFrame && paintShmFrameOntoCanvas(r, shmFrame)) {
+      if (shmFrame && (await paintShmFrameOntoCanvas(r, shmFrame))) {
         return true;
       }
     } catch (err) {
@@ -4035,6 +4126,7 @@ async function syncProductVersionLabels() {
 }
 
 syncProductVersionLabels();
+void ensureMacosOsrR3Gate();
 
 installOsrInputHandlers();
 

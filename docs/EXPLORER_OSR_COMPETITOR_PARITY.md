@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.46-osr-chain-hud** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.47-osr-metal-bitmap-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -36,12 +36,13 @@ Güncel taban: **0.0.46-osr-chain-hud** (`main`). Her faz: dal `cursor/explorer-
 - Dev panel (`lertivaint_dev_panels=1`): `#osr-chain-hud` — view DIP, DPR, hedef px, frame/canvas, `1:1`, tick ms, SHM.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1` ile kurulu `.app` için `osr_full_shm_path` zorunlu (exit 8).
 
-## Faz 4 — Metal / GPU texture (`0.0.47+`, uzun)
+## Faz 4 — Metal / GPU texture (`0.0.47-osr-metal-bitmap-prime`)
 
-**Hedef:** CPU `putImageData` yerine texture; madde 1–2 ~95%+.
+**Hedef:** CPU blit’i hızlandır + Metal R3 texture priming (madde 1–2 ~90%+).
 
-- Tauri OSR texture / wgpu yolu (mevcut ROADMAP Faz 4+ ile hizalı).
-- Bu faz ayrı PR yığını; önce Faz 1–3 günlük sürücü.
+- Tam kare SHM: `createImageBitmap` + `drawImage` (`desynchronized` canvas); küçük önizleme sync `putImageData`.
+- macOS R3 hazırken her tam kare sonrası `stage_osr_macos_metal_product` (arka plan, dev HUD’da `paint metal-texture`).
+- Sonraki dilimler: Tauri external texture ile doğrudan compositor (ROADMAP E3).
 
 ## Merge + deploy (Mac)
 

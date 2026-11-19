@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.48-osr-tauri-external-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.49-osr-live-surface-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -51,6 +51,14 @@ Güncel taban: **0.0.48-osr-tauri-external-prime** (`main`). Her faz: dal `curso
 - `upload_bgra`: `LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE=1` iken `tauri_external_texture` alanı.
 - Kabuk: `shell_osr_external_texture_prime` → HUD `paint tauri-external` (R3 hazır vitrin).
 - Canvas blit hâlâ görüntü; pencere attach sonraki dilim (E3).
+
+## Faz 6 — Live surface prime (`0.0.49-osr-live-surface-prime`)
+
+**Hedef:** dma-buf memfd → live surface stage + attach etiketi (Apple Silicon vitrin).
+
+- Vitrin env (aarch64): `LERTIVAINT_TAURI_WGPU_SURFACE_LIVE` + `LERTIVAINT_OSR_DMABUF`.
+- `upload_bgra`: live surface etiketi; prime IPC memfd yolu ile `tauri-live-surface` paint yolu.
+- HUD: `paint tauri-live-surface` (canvas fallback devam).
 
 ## Merge + deploy (Mac)
 

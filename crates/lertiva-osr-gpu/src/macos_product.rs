@@ -14,15 +14,24 @@ pub struct MacosMetalProductStage {
 }
 
 /// Metal R3 hazırsa BGRA → wgpu + Tauri external texture etiketi.
+/// Kabuk HUD: wgpu stage alanlarına göre paint yolu.
+pub fn osr_paint_path_from_texture_stage(texture: &GpuTextureStage) -> &'static str {
+    if texture.tauri_live_surface.is_some() {
+        return "tauri-live-surface";
+    }
+    if texture.tauri_external_texture.is_some() {
+        return "tauri-external";
+    }
+    if texture.status.contains("wgpu_texture") || texture.backend == "metal" {
+        return "metal-texture";
+    }
+    "cpu-canvas"
+}
+
 /// Kabuk HUD: SHM → Metal/wgpu stage sonrası paint yolu etiketi.
 pub fn osr_paint_path_from_metal_stage(stage: &MacosMetalProductStage) -> &'static str {
-    if stage
-        .texture_stage
-        .as_ref()
-        .and_then(|t| t.tauri_external_texture.as_ref())
-        .is_some()
-    {
-        return "tauri-external";
+    if let Some(tex) = stage.texture_stage.as_ref() {
+        return osr_paint_path_from_texture_stage(tex);
     }
     if stage.product_path == "metal_external_texture" {
         return "metal-texture";

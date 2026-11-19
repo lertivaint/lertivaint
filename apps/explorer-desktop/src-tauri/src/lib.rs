@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.48-osr-tauri-external-prime";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.49-osr-live-surface-prime";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.48-osr-tauri-external-prime";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.49-osr-live-surface-prime";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1485,26 +1485,53 @@ struct OsrExternalTexturePrime {
     product_path: String,
     paint_path: String,
     tauri_external_texture: Option<String>,
+    tauri_live_surface: Option<String>,
+    live_surface_attach_label: Option<String>,
     texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
 }
 
-/// Üretim: SHM → Metal/wgpu stage + kabuk paint yolu etiketi (Faz 5).
+/// Üretim: SHM → Metal/wgpu stage + kabuk paint yolu etiketi (Faz 5–6).
 #[tauri::command]
 fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePrime, String> {
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
     let metal = lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)?;
-    let paint_path = lertiva_osr_gpu::osr_paint_path_from_metal_stage(&metal).to_string();
-    let tauri_external_texture = metal
-        .texture_stage
+    let mut texture_stage = metal.texture_stage.clone();
+    let mut product_path = metal.product_path.clone();
+    if lertiva_osr_gpu::tauri_wgpu_surface_live_enabled()
+        && lertiva_core::osr_dmabuf::enabled()
+        && lertiva_osr_gpu::enabled()
+        && lertiva_osr_gpu::external_memfd_enabled()
+    {
+        if let Ok(export) = lertiva_core::osr_dmabuf::export_from_shm_path(&path) {
+            if let Ok(live) = lertiva_osr_gpu::upload_from_memfd_export(&export) {
+                texture_stage = Some(live);
+                product_path = "tauri_live_surface".into();
+            }
+        }
+    }
+    let paint_path = texture_stage
+        .as_ref()
+        .map(lertiva_osr_gpu::osr_paint_path_from_texture_stage)
+        .map(str::to_string)
+        .unwrap_or_else(|| lertiva_osr_gpu::osr_paint_path_from_metal_stage(&metal).to_string());
+    let tauri_external_texture = texture_stage
         .as_ref()
         .and_then(|s| s.tauri_external_texture.clone());
+    let tauri_live_surface = texture_stage
+        .as_ref()
+        .and_then(|s| s.tauri_live_surface.clone());
+    let live_surface_attach_label = texture_stage
+        .as_ref()
+        .and_then(lertiva_osr_gpu::tauri_live_surface_attach_label);
     Ok(OsrExternalTexturePrime {
         gate: metal.gate,
-        product_path: metal.product_path,
+        product_path,
         paint_path,
         tauri_external_texture,
-        texture_stage: metal.texture_stage,
+        tauri_live_surface,
+        live_surface_attach_label,
+        texture_stage,
     })
 }
 

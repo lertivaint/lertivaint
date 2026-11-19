@@ -739,7 +739,7 @@ html[data-product-shell="premium-v2"] #content.hidden {
 }
 
 html[data-product-shell="premium-v2"][data-osr-loading="1"] #osr-canvas {
-  opacity: 0.92;
+  opacity: 1;
 }
 
 html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-canvas,

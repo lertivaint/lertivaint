@@ -40,11 +40,17 @@ mustInclude(
   "smoke_contract",
   "Mac CEF helper smoke entry",
 );
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  'type: "paint_tick"',
+  "bundled smoke paint_tick IPC",
+);
 mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF blocks 160px IPC stretch");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
+mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.42-osr-shm-live-only",
+  "0.0.43-osr-competitor-parity",
   "shell wave",
 );
 

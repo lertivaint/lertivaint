@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.57-osr-compositor-attach-wire";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.58-osr-parity-p100-wave1";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.57-osr-compositor-attach-wire";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.58-osr-parity-p100-wave1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1498,6 +1498,26 @@ struct OsrCompositorGate {
     window_present: bool,
     hw_present: bool,
     production_capable: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrShmBlankCheck {
+    blank_ratio: f64,
+    width: u32,
+    height: u32,
+}
+
+/// Üretim: SHM siyah kare kapısı (compositor fallback).
+#[tauri::command]
+fn shell_osr_shm_blank_check(path: String) -> Result<OsrShmBlankCheck, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    Ok(OsrShmBlankCheck {
+        blank_ratio: lertiva_core::osr_shm::blank_pixel_ratio(&bgra),
+        width,
+        height,
+    })
 }
 
 /// Vitrinte compositor (window/HW/live) yüzey attach önkoşulları.
@@ -5967,6 +5987,7 @@ pub fn run() {
             shell_osr_compositor_present_tick,
             shell_osr_compositor_gate,
             shell_osr_compositor_attach_probe,
+            shell_osr_shm_blank_check,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

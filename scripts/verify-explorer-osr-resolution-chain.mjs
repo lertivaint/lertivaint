@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v37-osr-compositor-attach-wire",
-  "smoke v37 compositor attach wire",
+  "v38-osr-parity-p100-wave1",
+  "smoke v38 parity p100 wave1",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,8 +65,25 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.57-osr-compositor-attach-wire",
+  "0.0.58-osr-parity-p100-wave1",
   "shell wave",
+);
+mustInclude("apps/explorer-desktop/ui/main.js", "layoutCompositorViewportChain", "viewport-aligned compositor");
+mustInclude("apps/explorer-desktop/ui/main.js", "compositorVisibleFallbackIfNeeded", "compositor visible fallback");
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "shell_osr_shm_blank_check",
+  "shm blank check IPC",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ASSERT_PAINT_TICK",
+  "paint tick smoke assert",
+);
+mustInclude(
+  "scripts/mac-explorer-app-osr-e2e-smoke.sh",
+  "mac-explorer-app-osr-e2e-smoke",
+  "app osr e2e smoke",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");
 mustInclude("apps/explorer-desktop/ui/main.js", "paintCompositorPresentTick", "compositor present tick");

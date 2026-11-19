@@ -574,6 +574,8 @@ let lastCompositorFrameWxH = "";
 let macosOsrCompositorGate = null;
 let lastCompositorAttachProbe = null;
 let lastCompositorAttachProbeMs = 0;
+let compositorSessionStartedMs = 0;
+let lastOsrChainOneToOne = false;
 
 const OSR_COMPOSITOR_SKIP_PAINT_PATHS = new Set([
   "tauri-live-surface",
@@ -596,7 +598,10 @@ function resetOsrCompositorSession() {
   lastCompositorFrameWxH = "";
   lastCompositorAttachProbe = null;
   lastCompositorAttachProbeMs = 0;
+  compositorSessionStartedMs = 0;
   delete osrStage?.dataset.osrCompositorAttachWired;
+  delete osrStage?.dataset.osrCompositorFallback;
+  osrCanvas?.classList.remove("osr-canvas--compositor-fallback");
 }
 
 async function ensureMacosOsrCompositorGate() {
@@ -716,7 +721,61 @@ function layoutOsrCompositorWithoutBlit(width, height) {
     lastCompositorFrameWxH = key;
   }
   const oneToOne = fitOsrCanvasCssSize(osrCanvas, width, height);
+  lastOsrChainOneToOne = oneToOne;
   updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
+}
+
+function layoutCompositorViewportChain(r, fw, fh) {
+  const viewPx = osrDisplayMaxPixels();
+  const pixelW = fw > 0 ? fw : viewPx.w;
+  const pixelH = fh > 0 ? fh : viewPx.h;
+  const attachWired = osrStage?.dataset?.osrCompositorAttachWired === "1";
+  const layoutW = attachWired ? viewPx.w : pixelW;
+  const layoutH = attachWired ? viewPx.h : pixelH;
+  layoutOsrStage(r, {
+    fullRes: true,
+    displayWidth: layoutW,
+    displayHeight: layoutH,
+  });
+  if (osrCanvas.width > 0 || layoutW > 0) {
+    layoutOsrCompositorWithoutBlit(layoutW, layoutH);
+  }
+  return lastOsrChainOneToOne;
+}
+
+async function compositorVisibleFallbackIfNeeded(r) {
+  const path = r?.osr_full_shm_path;
+  if (!path || !osrCompositorSession || osrStage?.dataset.osrCompositorAttachWired === "1") {
+    return false;
+  }
+  if (osrStage.dataset.osrCompositorFallback === "1") {
+    return true;
+  }
+  const waited = performance.now() - compositorSessionStartedMs;
+  if (waited < 480) {
+    return false;
+  }
+  try {
+    const blank = await invoke("shell_osr_shm_blank_check", { path });
+    if (blank?.blank_ratio != null && blank.blank_ratio > 0.92) {
+      return false;
+    }
+    const shmFrame = await readOsrShmWithRetry(path, r, 4);
+    const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
+    if (!b64) {
+      return false;
+    }
+    const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    osrCanvas.classList.remove("osr-canvas--bypass-present");
+    osrCanvas.classList.add("osr-canvas--compositor-fallback");
+    blitBgraToCanvasSync(osrCanvas, raw, shmFrame.width, shmFrame.height);
+    osrStage.dataset.osrCompositorFallback = "1";
+    syncOsrCompositorChrome();
+    return true;
+  } catch (err) {
+    console.warn("compositorVisibleFallbackIfNeeded", err);
+  }
+  return false;
 }
 
 function stopNavPendingPaintPump() {
@@ -787,6 +846,7 @@ function updateOsrChainHud({
     `view ${snapshot.viewDip} @${snapshot.dpr} → ${snapshot.targetPx}`,
     `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
+    lastOsrChainOneToOne && (osrCompositorSession || snapshot.oneToOne) ? "chain-ok" : "",
     `paint ${paintPath}`,
     osrCompositorSession ? "compositor-only" : "",
     macosOsrCompositorGate?.production_capable ? "surface-capable" : "",
@@ -1233,12 +1293,10 @@ async function paintCompositorPresentTick(r) {
   }
   const fw = r.frame_width || osrCanvas.width || 1;
   const fh = r.frame_height || osrCanvas.height || 1;
-  layoutOsrStage(r, { fullRes: true, displayWidth: fw, displayHeight: fh });
-  if (osrCanvas.width > 0 && osrCanvas.height > 0) {
-    layoutOsrCompositorWithoutBlit(fw, fh);
-  } else if (needsPrime) {
+  if (!layoutCompositorViewportChain(r, fw, fh) && needsPrime && osrCanvas.width <= 0) {
     return false;
   }
+  await compositorVisibleFallbackIfNeeded(r);
   syncOsrCompositorChrome();
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
@@ -1254,6 +1312,9 @@ async function paintCompositorPresentTick(r) {
     return false;
   }
   osrCompositorSession = true;
+  if (!compositorSessionStartedMs) {
+    compositorSessionStartedMs = performance.now();
+  }
   if (osrStage) {
     osrStage.dataset.osrCompositorLiveOnly = "1";
   }
@@ -1472,7 +1533,9 @@ async function paintOsrFromRender(r) {
   }
   if (osrPreviewTooBlockyForFrame(r)) {
     setOsrLoading(true);
-    const holdLastFrame = osrCanvas.width > 0 && !osrCanvas.classList.contains("hidden");
+    const holdLastFrame =
+      (osrCanvas.width > 0 && !osrCanvas.classList.contains("hidden")) ||
+      osrStage?.dataset?.osrCompositorFallback === "1";
     if (holdLastFrame) {
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");

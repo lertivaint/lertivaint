@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v37-osr-compositor-attach-wire (main)"
+echo "smoke_contract: v38-osr-parity-p100-wave1 (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -418,6 +418,30 @@ if [[ "$RC" -eq 0 ]]; then
       exit 9
     fi
     echo "OK: compositor capable env (LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_PAINT_TICK:-0}" == "1" ]]; then
+    if [[ "${SMOKE_PAINT_TICK:-}" != "ok" ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_PAINT_TICK=1 ama paint_tick != ok"
+      exit 9
+    fi
+    echo "OK: paint_tick assert (LERTIVAINT_SMOKE_ASSERT_PAINT_TICK=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]]; then
+  FRAME_W="$(
+    printf '%s' "${SMOKE_OUT:-}" | node -e "
+      let s='';
+      process.stdin.on('data',(d)=>s+=d);
+      process.stdin.on('end',()=>{
+        const m=s.match(/\"frame_width\"\\s*:\\s*(\\d+)/);
+        console.log(m?m[1]:'0');
+      });
+    " 2>/dev/null
+  )"
+    if [[ "${FRAME_W:-0}" -lt 400 ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION=1 ama frame_width=${FRAME_W:-0}"
+      exit 9
+    fi
+    echo "OK: osr resolution assert frame_width=${FRAME_W} (LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION=1)"
   fi
   if PREVIEW_BLOCKY="$(
     printf '%s' "${SMOKE_OUT:-}" | node -e "

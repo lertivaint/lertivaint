@@ -234,8 +234,15 @@ fn shell_open_external_url(url: String) -> Result<(), String> {
     if trimmed.is_empty() {
         return Err("empty url".into());
     }
-    let parsed = lertiva_net::parse_url(trimmed).map_err(|e| e.to_string())?;
-    if parsed.scheme != "http" && parsed.scheme != "https" {
+    let scheme_ok = trimmed
+        .as_bytes()
+        .get(..8)
+        .map(|pfx| {
+            pfx.eq_ignore_ascii_case(b"https://")
+                || trimmed.as_bytes().get(..7) == Some(b"http://")
+        })
+        .unwrap_or(false);
+    if !scheme_ok {
         return Err("only http(s) urls".into());
     }
     #[cfg(target_os = "macos")]

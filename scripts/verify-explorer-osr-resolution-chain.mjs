@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v44-preview-ipc-pass",
-  "smoke v44 preview ipc pass",
+  "v45-bundled-ipc-file-pass",
+  "smoke v45 bundled ipc file pass",
 );
 mustInclude(
   "apps/explorer-desktop/ui/chrome-omnibox-boot.js",

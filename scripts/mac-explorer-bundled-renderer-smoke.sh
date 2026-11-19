@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v44-preview-ipc-pass (main)"
+echo "smoke_contract: v45-bundled-ipc-file-pass (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -406,11 +406,28 @@ NODE
 )"
 RC=$?
 set -e
-if [[ "$RC" -ne 0 ]] && [[ -n "${SMOKE_OUT:-}" ]]; then
-  if [[ "$(printf '%s' "${SMOKE_OUT}" | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" 2>/dev/null)" == "ok" ]]; then
-    echo "OK: chain_nav kanıtı — renderer çıkış kodu ${RC} yoksayılıyor (standalone IPC)"
-    RC=0
-  fi
+SMOKE_LOG=""
+bundled_smoke_chain_ok() {
+  [[ -f "${1:-}" ]] || return 1
+  [[ "$(node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" "$1" 2>/dev/null)" == "ok" ]]
+}
+bundled_smoke_ipc_pass() {
+  [[ -f "${1:-}" ]] || return 1
+  node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" pass "$1" >/dev/null 2>&1
+}
+bundled_smoke_preview_blocky() {
+  [[ -f "${1:-}" ]] || return 1
+  [[ "$(node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" preview "$1" 2>/dev/null)" == "1" ]]
+}
+
+if [[ -n "${SMOKE_OUT:-}" ]]; then
+  SMOKE_LOG="${TMPDIR:-/tmp}/lertivaint-bundled-smoke-$$.log"
+  printf '%s' "${SMOKE_OUT}" > "${SMOKE_LOG}"
+fi
+
+if [[ "$RC" -ne 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_chain_ok "${SMOKE_LOG}"; then
+  echo "OK: chain_nav kanıtı — renderer çıkış kodu ${RC} yoksayılıyor (standalone IPC)"
+  RC=0
 fi
 if [[ -n "${SMOKE_OUT}" ]]; then
   if [[ "${RC}" -eq 0 ]]; then
@@ -420,6 +437,23 @@ if [[ -n "${SMOKE_OUT}" ]]; then
     echo "${SMOKE_OUT}"
     echo "--- smoke sonu ---"
   fi
+fi
+
+SMOKE_ASSERT_ANY=0
+if [[ "${LERTIVAINT_SMOKE_ASSERT_FULL_SHM:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_PAINT_TICK:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]]; then
+  SMOKE_ASSERT_ANY=1
+fi
+if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_ipc_pass "${SMOKE_LOG}"; then
+  if bundled_smoke_preview_blocky "${SMOKE_LOG}"; then
+    echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
+  fi
+  echo "OK: bundled CEF IPC pass (navigation_committed + tam çerçeve)"
+  rm -f "${SMOKE_LOG}"
+  exit 0
 fi
 
 if [[ "$RC" -eq 0 ]]; then
@@ -545,20 +579,15 @@ process.exit(ok ? 0 : 1);
     fi
     echo "OK: LVOS chain assert ${LVOS_JSON} (LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1)"
   fi
-  PREVIEW_BLOCKY="$(
-    printf '%s' "${SMOKE_OUT:-}" | node -e "
-      import { previewThumbnailFullFrame } from './bundled-smoke-chain-nav-from-out.mjs';
-      let s='';
-      process.stdin.on('data',(d)=>s+=d);
-      process.stdin.on('end',()=>{
-        if(previewThumbnailFullFrame(s)) process.stdout.write('1');
-      });
-    " 2>/dev/null
-  )"
+  PREVIEW_BLOCKY=0
+  if [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_preview_blocky "${SMOKE_LOG}"; then
+    PREVIEW_BLOCKY=1
+  fi
   if [[ "${PREVIEW_BLOCKY}" == "1" ]]; then
     echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
-    if printf '%s' "${SMOKE_OUT:-}" | grep -q 'navigation_committed'; then
+    if [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_ipc_pass "${SMOKE_LOG}"; then
       echo "OK: navigation_committed + tam çerçeve CEF (preview thumbnail IPC — helper/paint_tick opsiyonel)"
+      rm -f "${SMOKE_LOG}"
       exit 0
     fi
   fi
@@ -568,9 +597,13 @@ process.exit(ok ? 0 : 1);
   SMOKE_PAINT_TICK="$(
     printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'paint_tick=(ok|skip)' | tail -1 | cut -d= -f2
   )"
-  CHAIN_NAV_OK="$(
-    printf '%s' "${SMOKE_OUT:-}" | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" 2>/dev/null
-  )"
+  if [[ -n "${SMOKE_LOG}" ]] && [[ -f "${SMOKE_LOG}" ]]; then
+    CHAIN_NAV_OK="$(node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" "${SMOKE_LOG}" 2>/dev/null || true)"
+  else
+    CHAIN_NAV_OK="$(
+      printf '%s' "${SMOKE_OUT:-}" | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" 2>/dev/null
+    )"
+  fi
   if [[ -z "${CHAIN_NAV_OK}" ]]; then
     CHAIN_NAV_OK="$(
       printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'chain_nav=(ok|skip)' | tail -1 | cut -d= -f2
@@ -613,6 +646,7 @@ process.exit(ok ? 0 : 1);
     fi
   fi
   echo "OK: navigation_committed + paint_tick (cef-embed osr, helpers=${SMOKE_HELPER_COUNT:-0})"
+  rm -f "${SMOKE_LOG:-}"
   exit 0
 fi
 

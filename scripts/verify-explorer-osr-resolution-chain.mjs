@@ -60,6 +60,21 @@ mustInclude(
   "LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS",
   "smoke live Explorer helper pool",
 );
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_BUNDLED_SMOKE_CHAIN_NAV_OK",
+  "bundled smoke chain_nav paint fallback",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "chain_nav=",
+  "bundled smoke chain_nav meta",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "|| LIVE_HELPER_COUNT=0",
+  "macOS pgrep no-match guard",
+);
 mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF blocks 160px IPC stretch");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");

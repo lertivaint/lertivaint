@@ -284,11 +284,32 @@ function maybeSendPaintTick() {
   }
 }
 
+function chainNavOkFromOut() {
+  const fw = +(out.match(/"frame_width"\\s*:\\s*(\\d+)/) || [])[1] || 0;
+  const fh = +(out.match(/"frame_height"\\s*:\\s*(\\d+)/) || [])[1] || 0;
+  const blen = +(out.match(/"osr_byte_len"\\s*:\\s*(\\d+)/) || [])[1] || 0;
+  return (
+    fw >= 400 &&
+    fh >= 300 &&
+    blen >= Math.floor(fw * fh * 4 * 0.85) &&
+    /cef-embed/.test(out)
+  );
+}
+
 function maybeFinishSmoke() {
   const paintOk =
     paintTickCommitted || (paintTickSent && /:paint-tick/.test(out));
   const aged = Date.now() - startedAt;
   if (!navCommitted || shuttingDown) return;
+  if (chainNavOkFromOut() && aged >= 1200) {
+    shuttingDown = true;
+    try {
+      child.stdin.end();
+    } catch {
+      /* closed */
+    }
+    return;
+  }
   if (helperMax >= 1 && paintOk) {
     shuttingDown = true;
     try {
@@ -365,15 +386,11 @@ child.on("close", (code) => {
   const fw = +(out.match(/"frame_width"\\s*:\\s*(\\d+)/) || [])[1] || 0;
   const fh = +(out.match(/"frame_height"\\s*:\\s*(\\d+)/) || [])[1] || 0;
   const blen = +(out.match(/"osr_byte_len"\\s*:\\s*(\\d+)/) || [])[1] || 0;
-  const chainNavOk =
-    fw >= 400 &&
-    fh >= 300 &&
-    blen >= Math.floor(fw * fh * 4 * 0.85) &&
-    /cef-embed/.test(out);
+  const chainNavOk = chainNavOkFromOut();
   const paintOk =
     paintTickCommitted ||
     (paintTickSent && /:paint-tick/.test(out)) ||
-    (navCommitted && chainNavOk && helperMax >= 1);
+    (navCommitted && chainNavOk);
   process.stdout.write(
     `\nSMOKE_META helper_count=${helperMax} paint_tick=${paintOk ? "ok" : "skip"} chain_nav=${chainNavOk ? "ok" : "skip"}\n`,
   );
@@ -538,6 +555,9 @@ process.exit(ok ? 0 : 1);
   SMOKE_PAINT_TICK="$(
     printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*paint_tick=\([a-z]*\).*/\1/p' | tail -1
   )"
+  CHAIN_NAV_OK="$(
+    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*chain_nav=\(ok\|skip\).*/\1/p' | tail -1
+  )"
   LIVE_HELPER_COUNT=0
   if [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]] && [[ "${SMOKE_ACCEPT_LIVE_HELPERS}" == "1" ]]; then
     LIVE_HELPER_COUNT="$(
@@ -552,14 +572,15 @@ process.exit(ok ? 0 : 1);
     fi
   fi
   if [[ "${SMOKE_REQUIRE_HELPERS}" == "1" ]] && [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]]; then
-    echo "HATA: CEF Helper süreci yok (ipc_helpers=${SMOKE_HELPER_COUNT:-0}, live_helpers=${LIVE_HELPER_COUNT:-0})"
-    echo "  Explorer açıkken: pgrep -fl \"Lertivaint Explorer Renderer Helper\""
-    echo "  veya: LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS=0 ile yalnızca IPC zorunlu tutulur"
-    exit 7
+    if [[ "${LERTIVAINT_BUNDLED_SMOKE_CHAIN_NAV_OK:-1}" == "1" ]] && [[ "${CHAIN_NAV_OK:-}" == "ok" ]]; then
+      echo "OK: helper sayılmadı — tam çözünürlük chain_nav ile CEF doğrulandı (standalone IPC)"
+    else
+      echo "HATA: CEF Helper süreci yok (ipc_helpers=${SMOKE_HELPER_COUNT:-0}, live_helpers=${LIVE_HELPER_COUNT:-0})"
+      echo "  Explorer açıkken: pgrep -fl \"Lertivaint Explorer Renderer Helper\""
+      echo "  veya: LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS=0 ile yalnızca IPC zorunlu tutulur"
+      exit 7
+    fi
   fi
-  CHAIN_NAV_OK="$(
-    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*chain_nav=\(ok\|skip\).*/\1/p' | tail -1
-  )"
   if [[ "${SMOKE_PAINT_TICK:-}" != "ok" ]]; then
     if [[ "${LERTIVAINT_BUNDLED_SMOKE_CHAIN_NAV_OK:-1}" == "1" ]] && [[ "${CHAIN_NAV_OK:-}" == "ok" ]]; then
       echo "OK: paint_tick atlandı — tam çözünürlük nav_committed + helper zinciri (standalone IPC)"

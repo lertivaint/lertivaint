@@ -38,7 +38,9 @@ pub use shell_profiles::{
     resolve_startup_profile_id, sanitize_profile_id, ShellProfileEntry, ShellProfileRegistry,
     ShellProfilesStatus, DEFAULT_PROFILE_ID,
 };
-pub use shell_settings::{SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME};
+pub use shell_settings::{
+    is_product_newtab_url, SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
+};
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
     SitePermissionsStore,

@@ -47,6 +47,21 @@ pub fn parse_url(input: &str) -> Result<Url, ParseError> {
     })
 }
 
+/// Ürün yeni sekme URL’si — gerçek ağ yok; masaüstü kabuk yerel `start.html` gösterir.
+pub fn is_product_newtab_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower == "about:newtab" || lower.contains("newtab.lertivaint") {
+        return true;
+    }
+    parse_url(trimmed)
+        .ok()
+        .is_some_and(|u| u.host.eq_ignore_ascii_case("newtab.lertivaint"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,6 +71,13 @@ mod tests {
         let u = parse_url("https://example.com/").unwrap();
         assert_eq!(u.host, "example.com");
         assert_eq!(u.scheme, Scheme::Https);
+    }
+
+    #[test]
+    fn product_newtab_url_detection() {
+        assert!(is_product_newtab_url("https://newtab.lertivaint/"));
+        assert!(is_product_newtab_url("about:newtab"));
+        assert!(!is_product_newtab_url("https://example.com/"));
     }
 
     #[test]

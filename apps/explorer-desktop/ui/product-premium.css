@@ -860,3 +860,14 @@ html[data-product-shell="premium-v2"] .feature-panels-pill.ready {
   background: rgb(34 197 94 / 0.12);
   color: #bbf7d0;
 }
+
+html[data-product-shell="premium-v2"][data-nav-pending="1"] #content {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-canvas,
+html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-stage {
+  opacity: 0.85;
+}

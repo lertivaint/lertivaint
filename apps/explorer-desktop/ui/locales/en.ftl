@@ -2,7 +2,7 @@
 chrome-navigation-label = Browser toolbar
 skip-to-content = Skip to content
 omnibox-label = Address or search
-omnibox-placeholder = Search Google or type a URL
+omnibox-placeholder = Search the web or type a URL
 toolbar-nav-cluster = Navigation buttons
 chrome-overflow-menu-toggle = Browser menu
 chrome-overflow-menu-label = Browser menu
@@ -137,6 +137,7 @@ nav-error-empty-url = Address is empty. Enter a URL or search in the omnibox.
 nav-error-tab-not-found = Tab not found.
 nav-error-last-tab = Cannot close the last tab.
 nav-error-timeout = Shell timed out ({ $detail }). Try again.
+nav-loading-pending = Loading CEF page…
 nav-error-renderer =
     Page could not be rendered yet. Start explorer-renderer or set LERTIVAINT_SHELL_IFRAME_FALLBACK=1 for iframe preview.
 nav-error-texture =
@@ -377,6 +378,9 @@ engine-gate-vitrin-iframe-short = WebKit preview
 engine-gate-docs = Engine guide
 engine-gate-placeholder = CEF pending
 engine-gate-ready = CEF ready
+
+osr-input-rejected =
+    OSR click was not forwarded to CEF: { $reason }. Terminal: bash scripts/mac-explorer-osr-input-diagnose.sh
 extensions-panel-summary = Extensions (enterprise)
 extensions-sideload-warning =
     Enterprise sideload only with IT approval. WebExtension store is disabled.

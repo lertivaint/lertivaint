@@ -1,6 +1,7 @@
 // macOS: load Chromium Embedded Framework at runtime (do not link libcef at build time).
 #import <Foundation/Foundation.h>
 
+#include <cstdio>
 #include <dlfcn.h>
 #include <limits.h>
 #include <stdlib.h>
@@ -68,6 +69,42 @@ static std::string mac_pick_framework_bundle_path(const std::string& root) {
         return embedded;
     }
     return mac_stage_framework_bundle(root);
+}
+
+static std::string mac_derive_stage_root_from_executable(const char* argv0) {
+    if (argv0 == nullptr || argv0[0] == '\0') {
+        return {};
+    }
+    const std::string path(argv0);
+    const std::string app_marker = ".app/Contents/MacOS/";
+    const auto app_pos = path.rfind(app_marker);
+    if (app_pos != std::string::npos) {
+        const std::string bundle_path = path.substr(0, app_pos + 4U);
+        const auto fw_pos = bundle_path.rfind("/Frameworks/");
+        if (fw_pos != std::string::npos) {
+            return path.substr(0, fw_pos);
+        }
+    }
+    const std::string bin_marker = "/bin/";
+    const auto bin_pos = path.rfind(bin_marker);
+    if (bin_pos != std::string::npos) {
+        return path.substr(0, bin_pos);
+    }
+    return {};
+}
+
+extern "C" void lertiva_cef_osr_mac_ensure_cef_root_env(const char* argv0) {
+    const char* existing = std::getenv("LERTIVAINT_CEF_ROOT");
+    if (existing != nullptr && existing[0] != '\0') {
+        return;
+    }
+    const std::string derived = mac_derive_stage_root_from_executable(argv0);
+    if (derived.empty()) {
+        return;
+    }
+    ::setenv("LERTIVAINT_CEF_ROOT", derived.c_str(), 1);
+    fprintf(stderr, "[lertiva_cef_osr] derived LERTIVAINT_CEF_ROOT=%s\n", derived.c_str());
+    fflush(stderr);
 }
 
 #if !defined(LERTIVA_CEF_HAVE_WRAPPER)

@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v14-cef-init-embedded-mt (main)"
+echo "smoke_contract: v23-osr-get-view-rect (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -87,9 +87,7 @@ FW_DIR="${RES}/Frameworks"
 if [[ -d "${LIB}" ]]; then
   export DYLD_LIBRARY_PATH="${LIB}${DYLD_LIBRARY_PATH:+:${DYLD_LIBRARY_PATH}}"
 fi
-if [[ -d "${FW_DIR}" ]]; then
-  export DYLD_FRAMEWORK_PATH="${FW_DIR}${DYLD_FRAMEWORK_PATH:+:${DYLD_FRAMEWORK_PATH}}"
-fi
+# CEF loads the framework via cef_load_library; DYLD_FRAMEWORK_PATH breaks init on Big Sur.
 
 LAUNCHER_BIN="${RENDERER_BIN}"
 REAL_BIN="${RES}/bin/explorer-renderer-bin"
@@ -106,6 +104,11 @@ RENDERER_BIN="${REAL_BIN}"
 
 SHIM="${RES}/lib/liblertiva_cef_osr.dylib"
 if [[ -f "${SHIM}" ]]; then
+  if ! strings "${SHIM}" 2>/dev/null | grep -q "on_paint deliver"; then
+    echo "HATA: stage shim eski (v22+ gerekli) — bash scripts/mac-vitrin-publish-cef-auto.sh"
+    echo "  (dal: cursor/mac-r3-cef-framework-dir-7ba5, checkout script)"
+    exit 8
+  fi
   echo "shim deps:"
   otool -L "${SHIM}" | head -5 || true
   if otool -L "${SHIM}" 2>/dev/null | grep -q "Chromium Embedded Framework"; then
@@ -189,6 +192,7 @@ set +e
 # CEF browser: Renderer.app Mach-O (bundle ID + mach rendezvous); bin yalnızca mock IPC.
 if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
   export RENDERER_BIN="${CEF_RENDERER_EXEC}"
+  export LERTIVAINT_RENDERER_BIN="${CEF_RENDERER_EXEC}"
 else
   export RENDERER_BIN="${REAL_BIN}"
 fi
@@ -231,12 +235,28 @@ NODE
 RC=$?
 set -e
 if [[ -n "${SMOKE_OUT}" ]]; then
-  echo "${SMOKE_OUT}" | tail -n 8
+  if [[ "${RC}" -eq 0 ]]; then
+    echo "${SMOKE_OUT}" | tail -n 8
+  else
+    echo "--- smoke tam çıktı (hata) ---"
+    echo "${SMOKE_OUT}"
+    echo "--- smoke sonu ---"
+  fi
 fi
 
 if [[ "$RC" -eq 0 ]]; then
+  if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
+    echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish (0.0.33-osr-ipc-slim)"
+  elif printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
+    printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 || true
+  fi
   echo "OK: navigation_committed (cef-embed osr)"
   exit 0
+fi
+
+if printf '%s' "${SMOKE_OUT:-}" | grep -q 'browser_created ok$'; then
+  echo "UYARI: eski liblertiva_cef_osr.dylib — shim build başarısız veya stage edilmedi"
+  echo "  Mac: node scripts/build-cef-osr-shim.mjs && bash scripts/mac-r3-cef-pipeline.sh"
 fi
 
 if printf '%s' "${SMOKE_OUT:-}" | grep -qE 'cef_initialize failed|cef-embed-error|bgra8_error'; then
@@ -259,6 +279,7 @@ if ! printf '%s' "${SMOKE_OUT:-}" | grep -q 'renderer stderr'; then
 fi
 echo "HATA: navigation_committed yok (rc=${RC})"
 echo "  LERTIVAINT_CEF_ROOT=${LERTIVAINT_CEF_ROOT}"
+echo "  teşhis: bash scripts/mac-explorer-cef-navigate-diagnose.sh \"${APP}\""
 echo "  yeniden stage: bash scripts/mac-r3-cef-pipeline.sh (fix-macos-bundled-cef-rpath)"
 echo "  Explorer Inspector: await window.__TAURI__.core.invoke('shell_engine_status')"
 exit 3

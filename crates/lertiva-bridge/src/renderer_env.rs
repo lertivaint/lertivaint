@@ -22,6 +22,8 @@ const PASSTHROUGH: &[&str] = &[
     "LD_LIBRARY_PATH",
     "LERTIVAINT_OSR_PREVIEW_WIDTH",
     "LERTIVAINT_OSR_PREVIEW_HEIGHT",
+    "LERTIVAINT_OSR_SHM",
+    "LERTIVAINT_OSR_SHM_DIR",
     "LERTIVAINT_OSR_FD",
     "LERTIVAINT_OSR_DMABUF",
     "LERTIVAINT_OSR_DMABUF_ZERO_COPY",
@@ -439,6 +441,7 @@ pub fn bootstrap_desktop_engine_environment() {
     super::macos_cef_bundle::apply_macos_cef_bundle_env_if_unset();
     if super::macos_cef_bundle::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged) {
         lertiva_core::osr_macos::apply_macos_metal_product_env_if_unset();
+        lertiva_core::osr_shm::apply_product_osr_shm_env_if_unset();
         if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
             std::env::set_var("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
         }
@@ -459,7 +462,7 @@ pub fn bootstrap_desktop_engine_environment() {
         return;
     }
     let profile = effective_production_renderer_profile();
-    if profile == "osr-e2e" {
+    if profile == "osr-e2e" && !super::macos_cef_bundle::macos_cef_bundle_runtime_ready() {
         for (key, value) in DESKTOP_OSR_E2E_PRESETS {
             if std::env::var(key).is_err() {
                 std::env::set_var(key, *value);
@@ -655,30 +658,14 @@ fn apply_macos_bundled_renderer_dyld(cmd: &mut Command) {
         return;
     };
     let lib = root.join("lib");
-    let frameworks = root.join("Frameworks");
-    let frameworks_present = frameworks.is_dir();
-    let mut parts = Vec::new();
-    if lib.is_dir() {
-        parts.push(lib);
-    }
-    if frameworks_present {
-        parts.push(frameworks.clone());
-    }
-    if parts.is_empty() {
+    if !lib.is_dir() {
         return;
     }
-    let prefix = parts
-        .iter()
-        .map(|p| p.to_string_lossy().into_owned())
-        .collect::<Vec<_>>()
-        .join(":");
+    let prefix = lib.to_string_lossy().into_owned();
     let dyld = std::env::var("DYLD_LIBRARY_PATH")
         .map(|existing| format!("{prefix}:{existing}"))
         .unwrap_or(prefix);
     cmd.env("DYLD_LIBRARY_PATH", dyld);
-    if frameworks_present {
-        cmd.env("DYLD_FRAMEWORK_PATH", &frameworks);
-    }
 }
 
 fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
@@ -748,8 +735,14 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
         return;
     };
     cmd.env("LERTIVAINT_MACOS_CEF_STAGE_DIR", &root);
+    if std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP").is_err() {
+        cmd.env("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+    }
     if std::env::var("LERTIVAINT_CEF_ROOT").is_err() && root.join("Resources").is_dir() {
         cmd.env("LERTIVAINT_CEF_ROOT", &root);
+    }
+    if let Some(exec) = super::macos_cef_bundle::resolve_macos_cef_renderer_executable() {
+        cmd.env("LERTIVAINT_RENDERER_BIN", exec);
     }
     if let Some(app) = super::macos_cef_bundle::macos_cef_renderer_app_bundle_path(&root, &manifest)
     {
@@ -766,18 +759,28 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
         cmd.env("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
     }
-    if std::env::var("LERTIVAINT_CEF_ENABLE_GPU").is_err() {
-        cmd.env("LERTIVAINT_CEF_ENABLE_GPU", "0");
-    }
+    cmd.env("LERTIVAINT_CEF_ENABLE_GPU", "0");
     for (key, value) in [
         ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "0"),
         ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "0"),
         ("LERTIVAINT_OSR_GPU", "0"),
+        ("LERTIVAINT_OSR_DMABUF", "0"),
+        ("LERTIVAINT_OSR_FD", "0"),
+        ("LERTIVAINT_CEF_SCM_WGPU_E2E", "0"),
+        ("LERTIVAINT_CEF_FD_PRIME_SCM", "0"),
+        ("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "0"),
     ] {
-        if std::env::var(key).is_err() {
-            cmd.env(key, value);
-        }
+        cmd.env(key, value);
     }
+    if std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS").is_err() {
+        cmd.env("LERTIVAINT_CEF_OSR_TIMEOUT_MS", "90000");
+    }
+    cmd.env("LERTIVAINT_OSR_SHM", "1");
+    if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {
+        cmd.env("LERTIVAINT_OSR_SHM_DIR", dir);
+    }
+    cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "0");
+    cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
 }
 
 /// Apply production paint + OSR defaults to an explorer-renderer child.
@@ -819,6 +822,10 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
         apply_production_renderer_profile(cmd);
     }
     lertiva_core::devtools::apply_remote_debugging_env(cmd);
+    #[cfg(target_os = "macos")]
+    if macos_embedded_cef_bundle_child() {
+        apply_macos_embedded_cef_renderer_env(cmd);
+    }
 }
 
 /// Non-production renderer children still get site isolation flags when enforcement is on.
@@ -894,6 +901,38 @@ mod tests {
         );
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER_PROFILE");
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
+    fn embedded_macos_child_env_overrides_parent_osr_e2e_leaks() {
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
+        std::env::set_var("LERTIVAINT_PRODUCTION_RENDERER", "1");
+        std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+        std::env::set_var("LERTIVAINT_OSR_GPU", "1");
+        std::env::set_var("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "1");
+        let mut cmd = Command::new("echo");
+        apply_production_renderer_env(&mut cmd);
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_OSR_GPU")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("0")
+        );
+        assert_eq!(
+            cmd.get_envs()
+                .find(|(k, _)| *k == "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE")
+                .and_then(|(_, v)| v)
+                .and_then(|v| v.to_str()),
+            Some("0")
+        );
+        std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
+        std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
+        std::env::remove_var("LERTIVAINT_OSR_GPU");
+        std::env::remove_var("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE");
     }
 
     #[test]

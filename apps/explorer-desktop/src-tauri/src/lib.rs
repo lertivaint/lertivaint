@@ -2,9 +2,11 @@ use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::Serialize;
 use std::sync::Mutex;
-use tauri::{Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
+static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
+static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
 
 fn record_renderer_nav_err(msg: String) {
     if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
@@ -13,10 +15,7 @@ fn record_renderer_nav_err(msg: String) {
 }
 
 fn last_renderer_nav_err() -> Option<String> {
-    LAST_RENDERER_NAV_ERR
-        .lock()
-        .ok()
-        .and_then(|g| g.clone())
+    LAST_RENDERER_NAV_ERR.lock().ok().and_then(|g| g.clone())
 }
 
 struct AppState {
@@ -38,8 +37,11 @@ struct RenderView {
     osr_checksum_hex: String,
     osr_preview_width: u32,
     osr_preview_height: u32,
+    /// Omitted over Tauri IPC (≈100KB); UI reads LVOS via `read_osr_shm_display`.
     osr_preview_bgra_base64: String,
     osr_full_shm_path: Option<String>,
+    /// True when renderer committed a paintable frame (preview/shm on disk).
+    osr_frame_ready: bool,
     osr_dma_buf_hint: Option<String>,
     osr_cef_accelerated_stub: bool,
     osr_accelerated_fd: Option<i32>,
@@ -50,6 +52,8 @@ struct RenderView {
 struct OsrInputAckView {
     accepted: bool,
     echo: Option<String>,
+    /// `shim_reject:` veya bridge hatası özeti (terminal `explorer-osr-last-input.json`).
+    reject_reason: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -57,7 +61,8 @@ struct OsrInputAckView {
 struct OsrShmFrame {
     width: u32,
     height: u32,
-    bgra: Vec<u8>,
+    /// Base64-encoded raw BGRA (avoid multi‑MB JSON byte arrays over IPC).
+    bgra_base64: String,
 }
 
 #[derive(Serialize)]
@@ -95,15 +100,17 @@ struct NavigateView {
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
+    /// P3 — kabuk CEF stage algıladı mı (vitrin iframe DMG’de false).
+    cef_runtime_ready: bool,
     preview_json: Option<String>,
     render: Option<RenderView>,
     shell: ShellChromeView,
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-input-diag";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-p3-tab-ipc";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-input-diag";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -143,6 +150,23 @@ fn clear_osr_cache_if_iframe_only(shell: &mut ShellState) {
     let mut cleared = false;
     for tab in &mut shell.tabs {
         if matches!(tab.kind, TabKind::Web(_)) && tab.render_meta.is_some() {
+            tab.render_meta = None;
+            cleared = true;
+        }
+    }
+    if cleared {
+        shell.persist_if_enabled();
+    }
+}
+
+/// Ürün NTP URL’si CEF’e gitmez; önceki oturumdan kalan OSR meta UI’yı bozar.
+fn clear_ntp_osr_cache(shell: &mut ShellState) {
+    let mut cleared = false;
+    for tab in &mut shell.tabs {
+        let TabKind::Web(url) = &tab.kind else {
+            continue;
+        };
+        if lertiva_shell::is_product_newtab_url(&url.to_string()) && tab.render_meta.is_some() {
             tab.render_meta = None;
             cleared = true;
         }
@@ -201,6 +225,47 @@ fn shell_profiles_for_view(
     view.shell_profiles = registry.status();
     view.shell_profiles.active_profile_id = shell.profile_id.clone();
     view
+}
+
+/// Vitrin banner / motor rehberi — Tauri WebView’da `<a target=_blank>` güvenilmez.
+#[tauri::command]
+fn shell_open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return Err("empty url".into());
+    }
+    let parsed = lertiva_net::parse_url(trimmed).map_err(|e| e.to_string())?;
+    if parsed.scheme != "http" && parsed.scheme != "https" {
+        return Err("only http(s) urls".into());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("open: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("xdg-open: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", trimmed])
+            .spawn()
+            .map_err(|e| format!("start: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        Err("open url: unsupported platform".into())
+    }
 }
 
 fn open_path_in_os_shell(path: &std::path::Path) -> Result<(), String> {
@@ -335,6 +400,12 @@ fn push_renderer_zoom(
     let _ = host.set_zoom_tab(tab_id, url, zoom);
 }
 
+fn clear_active_tab_render_meta(shell: &mut ShellState) {
+    if let Some(tab) = shell.tabs.iter_mut().find(|t| t.id == shell.active_tab_id) {
+        tab.render_meta = None;
+    }
+}
+
 fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Result<(), String> {
     let tab = shell
         .active_tab()
@@ -344,11 +415,23 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(());
+    }
+    if tab.render_meta.is_none() {
+        return Ok(());
+    }
     let zoom = tab.zoom_factor;
     push_renderer_zoom(shell, host, tab_id, &url, zoom);
-    let nav = host
-        .paint_tick_tab(tab_id, &url)
-        .map_err(|e| e.to_string())?;
+    let nav = match host.paint_tick_tab(tab_id, &url) {
+        Ok(nav) => nav,
+        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => return Ok(()),
+        Err(e) => return Err(e.to_string()),
+    };
+    if nav.paint_backend.starts_with("paint-tick:skipped") {
+        clear_active_tab_render_meta(shell);
+        return Ok(());
+    }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
         .set_active_render_meta(meta)
@@ -398,8 +481,10 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
     match &tab.kind {
-        TabKind::Web(_) => {
-            let use_iframe = shell_iframe_fallback(tab);
+        TabKind::Web(url) => {
+            let is_ntp = lertiva_shell::is_product_newtab_url(&url.to_string());
+            let use_iframe = shell_iframe_fallback(tab) || is_ntp;
+            let cef_runtime_ready = cef_bundle_staged();
             Ok(NavigateView {
                 location: tab.display_location(),
                 document_title: shell
@@ -408,6 +493,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 tab_kind: "web".into(),
                 lertiva_product: None,
                 use_iframe,
+                cef_runtime_ready,
                 preview_json: None,
                 render: if use_iframe {
                     None
@@ -423,6 +509,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
+            cef_runtime_ready: cef_bundle_staged(),
             preview_json: Some(preview_json.clone()),
             render: None,
             shell: shell_chrome(shell),
@@ -439,6 +526,10 @@ enum SyncRendererPolicy {
 }
 
 fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
+    let osr_frame_ready = m.osr_byte_len > 0
+        && !m.paint_backend.starts_with("paint-tick:skipped")
+        && !m.paint_backend.starts_with("cef-embed-error:")
+        && (!m.osr_preview_bgra_base64.is_empty() || m.osr_full_shm_path.is_some());
     RenderView {
         paint_backend: m.paint_backend.clone(),
         cef_api_hash: m.cef_api_hash,
@@ -450,8 +541,14 @@ fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
         osr_checksum_hex: m.osr_checksum_hex.clone(),
         osr_preview_width: m.osr_preview_width,
         osr_preview_height: m.osr_preview_height,
-        osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
+        // LVOS yoksa (shm yazılamadı) önizlemeyi WebView’a gönder — ~25KB, tam kare değil.
+        osr_preview_bgra_base64: if m.osr_full_shm_path.is_some() {
+            String::new()
+        } else {
+            m.osr_preview_bgra_base64.clone()
+        },
         osr_full_shm_path: m.osr_full_shm_path.clone(),
+        osr_frame_ready,
         osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
         osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
         osr_accelerated_fd: m.osr_accelerated_fd,
@@ -471,6 +568,457 @@ fn sync_renderer_after_shell_edit(
     Ok(())
 }
 
+/// CEF navigate IPC uzun sürebilir; kabuk önce URL’yi çizer, renderer arka planda biter.
+fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy) -> bool {
+    if !cef_bundle_staged() {
+        return false;
+    }
+    let Some(tab) = shell.active_tab() else {
+        return false;
+    };
+    let TabKind::Web(url) = &tab.kind else {
+        return false;
+    };
+    if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+        return false;
+    }
+    if policy == SyncRendererPolicy::PreferCachedRender && tab.render_meta.is_some() {
+        return false;
+    }
+    true
+}
+
+/// Kabuk durumu güncellendikten sonra görünüm + isteğe bağlı arka plan CEF navigate.
+fn build_shell_view_after_mutation(
+    state: &State<AppState>,
+    shell: &mut ShellState,
+    policy: SyncRendererPolicy,
+) -> Result<(NavigateView, bool), String> {
+    let defer = active_tab_wants_cef_navigate(shell, policy);
+    if defer {
+        // Eski OSR meta yanıtı siyah canvas gösterir — CEF bitene kadar render=null.
+        clear_active_tab_render_meta(shell);
+        let view = build_navigate_view(shell)?;
+        shell.persist_if_enabled();
+        return Ok((view, true));
+    }
+    sync_renderer_after_shell_edit(state, shell, policy)?;
+    shell.persist_if_enabled();
+    Ok((build_navigate_view(shell)?, false))
+}
+
+struct RendererSyncPlan {
+    tab_id: u32,
+    url: String,
+    zoom: f32,
+    push_zoom: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrNavDiag {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    tab_id: u32,
+    url: String,
+    ok: bool,
+    err: Option<String>,
+    paint_backend: Option<String>,
+    osr_full_shm_path: Option<String>,
+    frame_width: u32,
+    frame_height: u32,
+    osr_byte_len: u64,
+    shm_readable: bool,
+    shm_blank_ratio: Option<f64>,
+    ui_would_reject_shm: Option<bool>,
+    shm_read_error: Option<String>,
+}
+
+fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-last-nav.json")
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrInputDiag {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    tab_id: u32,
+    url: String,
+    kind: String,
+    x_permille: u16,
+    y_permille: u16,
+    accepted: bool,
+    echo: Option<String>,
+    reject_reason: Option<String>,
+    cef_runtime_ready: bool,
+}
+
+fn explorer_osr_input_diag_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-last-input.json")
+    })
+}
+
+fn persist_explorer_osr_input_diag(
+    tab_id: u32,
+    url: &str,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    accepted: bool,
+    echo: Option<&str>,
+    reject_reason: Option<&str>,
+) {
+    let Some(path) = explorer_osr_input_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let diag = ExplorerOsrInputDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id,
+        url: url.to_string(),
+        kind: kind.to_string(),
+        x_permille,
+        y_permille,
+        accepted,
+        echo: echo.map(str::to_string),
+        reject_reason: reject_reason.map(str::to_string),
+        cef_runtime_ready: cef_bundle_staged(),
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!(
+        "[explorer-osr-diag] input tab={tab_id} kind={kind} accepted={accepted} {:?}",
+        reject_reason
+    );
+}
+
+fn reject_reason_from_input_ack(accepted: bool, echo: Option<&str>) -> Option<String> {
+    if accepted {
+        return None;
+    }
+    echo.and_then(|s| {
+        s.split('|')
+            .find(|part| part.starts_with("shim_reject:"))
+            .map(|s| s.to_string())
+    })
+    .or_else(|| Some("input_rejected".into()))
+}
+
+fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
+    let Some(path) = explorer_osr_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let diag = ExplorerOsrNavDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id: plan.tab_id,
+        url: plan.url.clone(),
+        ok: false,
+        err: Some("deferred-navigate-in-progress".into()),
+        paint_backend: None,
+        osr_full_shm_path: None,
+        frame_width: 0,
+        frame_height: 0,
+        osr_byte_len: 0,
+        shm_readable: false,
+        shm_blank_ratio: None,
+        ui_would_reject_shm: None,
+        shm_read_error: None,
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!(
+        "[explorer-osr-diag] pending tab={} url={}",
+        plan.tab_id, plan.url
+    );
+}
+
+fn persist_explorer_osr_nav_diag(
+    plan: &RendererSyncPlan,
+    nav_result: &Result<&lertiva_bridge::NavigationResult, String>,
+) {
+    let Some(path) = explorer_osr_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let (
+        ok,
+        err,
+        paint_backend,
+        osr_full_shm_path,
+        frame_width,
+        frame_height,
+        osr_byte_len,
+        shm_readable,
+        shm_blank_ratio,
+        ui_would_reject_shm,
+        shm_read_error,
+    ) = match nav_result {
+        Ok(nav) => {
+            let mut shm_readable = false;
+            let mut shm_blank_ratio = None;
+            let mut ui_would_reject_shm = None;
+            let mut shm_read_error = None;
+            if let Some(ref shm_path) = nav.osr_full_shm_path {
+                match lertiva_core::osr_shm::read_bgra(shm_path) {
+                    Ok((w, h, bgra)) => {
+                        shm_readable = true;
+                        let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
+                        shm_blank_ratio = Some(blank);
+                        ui_would_reject_shm = Some(blank > 0.92);
+                        explorer_trace(&format!(
+                            "osr diag tab={} {}x{} blank={blank:.3}",
+                            plan.tab_id, w, h
+                        ));
+                    }
+                    Err(e) => {
+                        shm_read_error = Some(e.to_string());
+                    }
+                }
+            }
+            (
+                true,
+                None,
+                Some(nav.paint_backend.clone()),
+                nav.osr_full_shm_path.clone(),
+                nav.frame_width,
+                nav.frame_height,
+                nav.osr_byte_len,
+                shm_readable,
+                shm_blank_ratio,
+                ui_would_reject_shm,
+                shm_read_error,
+            )
+        }
+        Err(msg) => (
+            false,
+            Some(msg.clone()),
+            None,
+            None,
+            0,
+            0,
+            0,
+            false,
+            None,
+            None,
+            None,
+        ),
+    };
+    let diag = ExplorerOsrNavDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id: plan.tab_id,
+        url: plan.url.clone(),
+        ok,
+        err: err.clone(),
+        paint_backend,
+        osr_full_shm_path: osr_full_shm_path.clone(),
+        frame_width,
+        frame_height,
+        osr_byte_len,
+        shm_readable,
+        shm_blank_ratio,
+        ui_would_reject_shm,
+        shm_read_error,
+    };
+    eprintln!(
+        "[explorer-osr-diag] {} tab={} url={} shm={:?} blank={:?} readable={shm_readable} err={:?}",
+        if ok { "ok" } else { "err" },
+        plan.tab_id,
+        plan.url,
+        osr_full_shm_path,
+        shm_blank_ratio,
+        err
+    );
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+}
+
+/// Uzun `navigate_tab` sırasında shell Mutex tutulmaz — aksi halde tüm Tauri invoke’ları (poll) kilitlenir.
+fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<(), String> {
+    if !cef_bundle_staged() {
+        return Ok(());
+    }
+    let plan = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        if !active_tab_wants_cef_navigate(&shell, policy) {
+            return Ok(());
+        }
+        let Some(tab) = shell.active_tab() else {
+            return Ok(());
+        };
+        let TabKind::Web(url) = &tab.kind else {
+            return Ok(());
+        };
+        if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+            return Ok(());
+        }
+        if policy == SyncRendererPolicy::PreferCachedRender
+            && shell.active_render_meta_cached().is_some()
+        {
+            return Ok(());
+        }
+        RendererSyncPlan {
+            tab_id: tab.id,
+            url: url.to_string(),
+            zoom: tab.zoom_factor,
+            push_zoom: tab.render_meta.is_some(),
+        }
+    };
+    persist_explorer_osr_nav_pending(&plan);
+    if plan.push_zoom {
+        let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+        let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);
+    }
+    let nav_result = {
+        let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+        host.navigate_tab(plan.tab_id, &plan.url)
+    };
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
+    match &nav_result {
+        Ok(nav) => {
+            persist_explorer_osr_nav_diag(&plan, &diag_nav);
+            if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
+                *guard = None;
+            }
+            let meta = TabRenderMeta::from_navigation(nav);
+            if let Some(ref path) = nav.osr_full_shm_path {
+                if let Ok((w, h, bgra)) = lertiva_core::osr_shm::read_bgra(path) {
+                    let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
+                    explorer_trace(&format!(
+                        "deferred navigate ok tab={} url={} shm={}x{} blank={:.2} path={path}",
+                        plan.tab_id, plan.url, w, h, blank
+                    ));
+                } else {
+                    explorer_trace(&format!(
+                        "deferred navigate ok tab={} url={} shm_read_fail path={path}",
+                        plan.tab_id, plan.url
+                    ));
+                }
+            } else {
+                explorer_trace(&format!(
+                    "deferred navigate ok tab={} url={} backend={} (no shm path)",
+                    plan.tab_id, plan.url, nav.paint_backend
+                ));
+            }
+            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
+        }
+        Err(e) => {
+            let msg = e.to_string();
+            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()));
+            record_renderer_nav_err(msg.clone());
+            explorer_trace(&format!(
+                "navigate_tab tab={} url={} err={msg}",
+                plan.tab_id, plan.url
+            ));
+            eprintln!("[explorer-renderer] navigate_tab failed: {msg}");
+            shell.persist_if_enabled();
+            return Err(msg);
+        }
+    }
+    shell.persist_if_enabled();
+    Ok(())
+}
+
+fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
+    spawn_renderer_sync_async_inner(app, policy);
+}
+
+fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
+    {
+        let mut busy = DEFERRED_RENDERER_SYNC_BUSY
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        if *busy {
+            if let Ok(mut pending) = DEFERRED_RENDERER_SYNC_PENDING.lock() {
+                *pending = true;
+            }
+            explorer_trace("deferred renderer sync: queued (busy)");
+            return;
+        }
+        *busy = true;
+    }
+    let app_thread = app.clone();
+    std::thread::spawn(move || {
+        struct ClearDeferredBusy;
+        impl Drop for ClearDeferredBusy {
+            fn drop(&mut self) {
+                if let Ok(mut busy) = DEFERRED_RENDERER_SYNC_BUSY.lock() {
+                    *busy = false;
+                }
+            }
+        }
+        let _clear = ClearDeferredBusy;
+        let state = app_thread.state::<AppState>();
+        explorer_trace("deferred renderer sync: start");
+        let outcome = (|| -> Result<NavigateView, String> {
+            renderer_sync_detached(&state, policy)?;
+            let shell = state.shell.lock().map_err(|e| e.to_string())?;
+            build_navigate_view(&shell)
+        })();
+        explorer_trace("deferred renderer sync: end");
+        match outcome {
+            Ok(view) => match serde_json::to_value(&view) {
+                Ok(payload) => {
+                    let _ = app_thread.emit("shell-navigate-rendered", payload);
+                }
+                Err(e) => {
+                    let _ = app_thread.emit(
+                        "shell-navigate-render-error",
+                        format!("serialize navigate view: {e}"),
+                    );
+                }
+            },
+            Err(err) => {
+                let _ = app_thread.emit("shell-navigate-render-error", err);
+            }
+        }
+        let rerun = DEFERRED_RENDERER_SYNC_PENDING
+            .lock()
+            .map(|mut pending| {
+                let again = *pending;
+                *pending = false;
+                again
+            })
+            .unwrap_or(false);
+        if rerun {
+            explorer_trace("deferred renderer sync: draining queued");
+            spawn_renderer_sync_async_inner(app_thread, SyncRendererPolicy::ForceNavigate);
+        }
+    });
+}
+
 fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRendererPolicy) {
     if !cef_bundle_staged() {
         return;
@@ -487,8 +1035,22 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     }
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
+            if t.render_meta.is_some() {
+                t.render_meta = None;
+                shell.persist_if_enabled();
+            }
+        }
+        explorer_trace(&format!("sync_renderer skip ntp tab={tab_id}"));
+        return;
+    }
     let zoom = tab.zoom_factor;
-    push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    // İlk OSR commit: smoke ile aynı sıra (yalnızca Navigate). SetZoomLevel önce giderse
+    // CEF init + pump yarışı kabukta 90s blok; NTP iframe takılı kalır.
+    if tab.render_meta.is_some() {
+        push_renderer_zoom(shell, host, tab_id, &url, zoom);
+    }
     if policy == SyncRendererPolicy::PreferCachedRender
         && shell.active_render_meta_cached().is_some()
     {
@@ -520,28 +1082,36 @@ fn shell_current_navigate_view(state: State<AppState>) -> Result<NavigateView, S
 
 /// P3 — CEF runtime hazır olunca aktif sekmeyi OSR renderer’a terfi ettir.
 #[tauri::command]
-fn shell_promote_cef_osr(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_promote_cef_osr(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     if !cef_bundle_staged() {
         return Err("cef runtime not ready".into());
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn navigate(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn new_tab(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
@@ -550,27 +1120,47 @@ fn new_tab(state: State<AppState>, url: String) -> Result<NavigateView, String> 
         shell.tabs.len(),
         shell.active_tab_id
     ));
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn activate_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+fn activate_tab(
+    app: AppHandle,
+    state: State<AppState>,
+    tab_id: u32,
+) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
-    build_navigate_view(&shell)
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::PreferCachedRender,
+    )?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::PreferCachedRender);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
-fn shell_reopen_closed_tab(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_reopen_closed_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.reopen_closed_tab().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
@@ -1365,12 +1955,16 @@ fn shell_omnibox_suggestions(
 }
 
 #[tauri::command]
-fn refresh_tab(state: State<AppState>) -> Result<NavigateView, String> {
+fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// UD1.4 — aktif web sekmesi için OSR paint tick.
@@ -1385,10 +1979,27 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    if lertiva_shell::is_product_newtab_url(&url) {
+        return Ok(None);
+    }
+    if tab.render_meta.is_none() {
+        return Ok(None);
+    }
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    let nav = host
-        .paint_tick_tab(tab_id, &url)
-        .map_err(|e| e.to_string())?;
+    let nav = match host.paint_tick_tab(tab_id, &url) {
+        Ok(nav) => nav,
+        Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
+            return Ok(None);
+        }
+        Err(e) => {
+            clear_active_tab_render_meta(&mut shell);
+            shell.persist_if_enabled();
+            return Err(e.to_string());
+        }
+    };
+    if nav.paint_backend.starts_with("paint-tick:skipped") {
+        return Ok(None);
+    }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
         .set_active_render_meta(meta.clone())
@@ -1426,55 +2037,300 @@ fn osr_input(
             y_permille.unwrap_or(0),
             key.as_deref(),
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| {
+            let msg = e.to_string();
+            persist_explorer_osr_input_diag(
+                tab_id,
+                &url,
+                &kind,
+                x_permille.unwrap_or(0),
+                y_permille.unwrap_or(0),
+                false,
+                None,
+                Some(&msg),
+            );
+            msg
+        })?;
+    let reject_reason = reject_reason_from_input_ack(ack.accepted, ack.echo.as_deref());
+    persist_explorer_osr_input_diag(
+        tab_id,
+        &url,
+        &kind,
+        x_permille.unwrap_or(0),
+        y_permille.unwrap_or(0),
+        ack.accepted,
+        ack.echo.as_deref(),
+        reject_reason.as_deref(),
+    );
+    if ack.accepted {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+        if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
+            let meta = TabRenderMeta::from_navigation(&nav);
+            let _ = shell.set_active_render_meta(meta);
+        }
+    }
     Ok(OsrInputAckView {
         accepted: ack.accepted,
         echo: ack.echo,
+        reject_reason,
     })
 }
 
 /// UD2.1 — geri (shell geçmişi).
 #[tauri::command]
-fn shell_go_back(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_go_back(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_back_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// UD2.1 — ileri (shell geçmişi).
 #[tauri::command]
-fn shell_go_forward(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_go_forward(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_forward_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 /// S23 — ayarlı ana sayfaya git.
 #[tauri::command]
-fn shell_navigate_home(state: State<AppState>) -> Result<NavigateView, String> {
+fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_home_active().map_err(|e| e.to_string())?;
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) =
+        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    }
+    Ok(view)
 }
 
 #[tauri::command]
 fn read_osr_shm(path: String) -> Result<OsrShmFrame, String> {
+    read_osr_shm_internal(path, None, None)
+}
+
+/// Downscaled BGRA for live canvas (avoids multi‑MB full-frame IPC).
+#[tauri::command]
+fn read_osr_shm_display(
+    path: String,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<OsrShmFrame, String> {
+    let max_w = max_width.unwrap_or(960).clamp(64, 1920);
+    let max_h = max_height.unwrap_or(540).clamp(64, 1080);
+    read_osr_shm_internal(path, Some(max_w), Some(max_h))
+}
+
+fn read_osr_shm_internal(
+    path: String,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<OsrShmFrame, String> {
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    let (out_w, out_h, bgra) = match (max_width, max_height) {
+        (Some(mw), Some(mh)) => {
+            lertiva_core::osr_shm::downscale_bgra_fit(&bgra, width, height, mw, mh)
+                .map(|(w, h, v)| (w, h, v))
+                .ok_or_else(|| "osr downscale failed".to_string())?
+        }
+        _ => (width, height, bgra),
+    };
+    use base64::Engine;
+    let bgra_base64 = base64::engine::general_purpose::STANDARD.encode(bgra);
     Ok(OsrShmFrame {
-        width,
-        height,
-        bgra,
+        width: out_w,
+        height: out_h,
+        bgra_base64,
     })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrLiveShellReport {
+    shell_fix_wave: String,
+    last_renderer_nav_error: Option<String>,
+    active_tab_id: u32,
+    paint_backend: Option<String>,
+    osr_preview_len: usize,
+    osr_preview_blank_ratio: Option<f64>,
+    ui_would_reject_preview: bool,
+    ui_would_reject_shm: Option<bool>,
+    osr_full_shm_path: Option<String>,
+    shm_blank_ratio: Option<f64>,
+    frame_width: u32,
+    frame_height: u32,
+    osr_byte_len: u64,
+    osr_frame_ready: bool,
+}
+
+/// Terminal teşhis: kabukta aktif sekme OSR meta + shm (Explorer açıkken `strings` ile wave doğrulanır).
+#[tauri::command]
+fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let last_renderer_nav_error = LAST_RENDERER_NAV_ERR.lock().ok().and_then(|g| g.clone());
+    let Some(tab) = shell.active_tab() else {
+        return Ok(OsrLiveShellReport {
+            shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+            last_renderer_nav_error,
+            active_tab_id: 0,
+            paint_backend: None,
+            osr_preview_len: 0,
+            osr_preview_blank_ratio: None,
+            ui_would_reject_preview: false,
+            ui_would_reject_shm: None,
+            osr_full_shm_path: None,
+            shm_blank_ratio: None,
+            frame_width: 0,
+            frame_height: 0,
+            osr_byte_len: 0,
+            osr_frame_ready: false,
+        });
+    };
+    let Some(meta) = tab.render_meta.as_ref() else {
+        return Ok(OsrLiveShellReport {
+            shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+            last_renderer_nav_error,
+            active_tab_id: tab.id,
+            paint_backend: None,
+            osr_preview_len: 0,
+            osr_preview_blank_ratio: None,
+            ui_would_reject_preview: false,
+            ui_would_reject_shm: None,
+            osr_full_shm_path: None,
+            shm_blank_ratio: None,
+            frame_width: 0,
+            frame_height: 0,
+            osr_byte_len: 0,
+            osr_frame_ready: false,
+        });
+    };
+    let (preview_blank, ui_reject) = if meta.osr_preview_bgra_base64.is_empty() {
+        (None, true)
+    } else {
+        use base64::Engine;
+        let raw = base64::engine::general_purpose::STANDARD
+            .decode(&meta.osr_preview_bgra_base64)
+            .unwrap_or_default();
+        let ratio = lertiva_core::osr_shm::blank_pixel_ratio(&raw);
+        (Some(ratio), ratio > 0.92)
+    };
+    let shm_blank = meta
+        .osr_full_shm_path
+        .as_ref()
+        .and_then(|p| lertiva_core::osr_shm::read_bgra(p).ok())
+        .map(|(_, _, bgra)| lertiva_core::osr_shm::blank_pixel_ratio(&bgra));
+    let osr_frame_ready = meta.osr_byte_len > 0
+        && !meta.paint_backend.starts_with("paint-tick:skipped")
+        && !meta.paint_backend.starts_with("cef-embed-error:")
+        && (!meta.osr_preview_bgra_base64.is_empty() || meta.osr_full_shm_path.is_some());
+    Ok(OsrLiveShellReport {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        last_renderer_nav_error,
+        active_tab_id: tab.id,
+        paint_backend: Some(meta.paint_backend.clone()),
+        osr_preview_len: meta.osr_preview_bgra_base64.len(),
+        osr_preview_blank_ratio: preview_blank,
+        ui_would_reject_preview: ui_reject,
+        ui_would_reject_shm: shm_blank.map(|r| r > 0.92),
+        osr_full_shm_path: meta.osr_full_shm_path.clone(),
+        shm_blank_ratio: shm_blank,
+        frame_width: meta.frame_width,
+        frame_height: meta.frame_height,
+        osr_byte_len: meta.osr_byte_len,
+        osr_frame_ready,
+    })
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrShmProbeView {
+    path: String,
+    width: u32,
+    height: u32,
+    byte_len: usize,
+    blank_ratio: f64,
+    readable: bool,
+    error: Option<String>,
+}
+
+/// Terminal / Inspector: LVOS shm dosyası okunuyor mu, kare neredeyse tamamen siyah mı?
+#[tauri::command]
+fn shell_osr_shm_probe(path: String) -> Result<OsrShmProbeView, String> {
+    match lertiva_core::osr_shm::read_bgra(&path) {
+        Ok((width, height, bgra)) => Ok(OsrShmProbeView {
+            path,
+            width,
+            height,
+            byte_len: bgra.len(),
+            blank_ratio: lertiva_core::osr_shm::blank_pixel_ratio(&bgra),
+            readable: true,
+            error: None,
+        }),
+        Err(e) => Ok(OsrShmProbeView {
+            path,
+            width: 0,
+            height: 0,
+            byte_len: 0,
+            blank_ratio: 1.0,
+            readable: false,
+            error: Some(e.to_string()),
+        }),
+    }
+}
+
+/// Aktif sekmenin LVOS dosyasından downscale BGRA (Tauri → WebView; önizleme IPC’si yok).
+#[tauri::command]
+fn shell_fetch_active_osr_display(
+    state: State<AppState>,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<Option<OsrShmFrame>, String> {
+    let path = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let tab = shell
+            .active_tab()
+            .ok_or_else(|| "no active tab".to_string())?;
+        tab.render_meta
+            .as_ref()
+            .and_then(|m| m.osr_full_shm_path.clone())
+    };
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    read_osr_shm_display(path, max_width, max_height).map(Some)
+}
+
+/// Aktif sekmenin `osr_full_shm_path` değeri için probe (canlı siyah ekran teşhisi).
+#[tauri::command]
+fn shell_active_osr_shm_probe(state: State<AppState>) -> Result<Option<OsrShmProbeView>, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let Some(tab) = shell.active_tab() else {
+        return Ok(None);
+    };
+    let Some(path) = tab
+        .render_meta
+        .as_ref()
+        .and_then(|m| m.osr_full_shm_path.clone())
+    else {
+        return Ok(None);
+    };
+    drop(shell);
+    shell_osr_shm_probe(path).map(Some)
 }
 
 #[tauri::command]
@@ -4814,12 +5670,10 @@ pub fn run() {
             let state = app.state::<AppState>();
             if let Ok(mut shell) = state.shell.lock() {
                 clear_osr_cache_if_iframe_only(&mut shell);
+                clear_ntp_osr_cache(&mut shell);
             }
             if cef_bundle_staged() {
-                if let (Ok(mut shell), Ok(mut host)) = (state.shell.lock(), state.renderer.lock()) {
-                    sync_renderer(&mut shell, &mut host, SyncRendererPolicy::ForceNavigate);
-                    let _ = shell.persist_if_enabled();
-                }
+                explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
             }
             run_startup_tab_probe_if_traced(&*state);
             Ok(())
@@ -4837,6 +5691,7 @@ pub fn run() {
             shell_runtime_diag,
             shell_tab_probe_new,
             shell_engine_status,
+            shell_open_external_url,
             shell_current_navigate_view,
             shell_promote_cef_osr,
             feature_panels_status,
@@ -4916,6 +5771,11 @@ pub fn run() {
             reading_list_import,
             auth_stub_status,
             read_osr_shm,
+            read_osr_shm_display,
+            shell_osr_shm_probe,
+            shell_active_osr_shm_probe,
+            shell_fetch_active_osr_display,
+            shell_osr_live_report,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,
             stage_osr_gpu_from_memfd,
@@ -5044,6 +5904,19 @@ mod ui_locale_tests {
     }
 
     #[test]
+    fn navigate_view_uses_iframe_for_product_newtab() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let view = super::build_navigate_view(&shell).expect("navigate view");
+        assert!(lertiva_shell::is_product_newtab_url(&view.location));
+        assert!(
+            view.use_iframe,
+            "product newtab must use local start.html, not CEF OSR"
+        );
+        assert!(view.render.is_none());
+    }
+
+    #[test]
     fn navigate_view_omits_render_when_iframe_mode() {
         let mut shell = lertiva_shell::ShellState::new();
         shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
@@ -5063,6 +5936,15 @@ mod ui_locale_tests {
             return;
         }
         assert!(!super::shell_tab_probe_enabled());
+    }
+
+    #[test]
+    fn active_tab_wants_cef_navigate_skips_product_ntp() {
+        let shell = lertiva_shell::ShellState::new();
+        assert!(
+            !super::active_tab_wants_cef_navigate(&shell, super::SyncRendererPolicy::ForceNavigate),
+            "default tab is product NTP — must not block shell on CEF navigate"
+        );
     }
 
     #[test]

@@ -47,21 +47,51 @@ fn handle_osr_input(
     y_permille: u16,
     key: Option<&str>,
 ) -> Result<IpcEnvelope, BrowserError> {
-    let _ = global_engine().name();
-    engine::message_loop_tick(global_engine().name());
+    let backend = global_engine().name();
     let echo = match key {
         Some(k) => format!("{kind}:{k}"),
         None => format!("{kind}@{x_permille},{y_permille}"),
     };
+    let (accepted, echo) = dispatch_osr_input(backend, kind, x_permille, y_permille, key, echo);
     Ok(IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
         payload: IpcPayload::InputAck {
             tab_id,
-            accepted: true,
+            accepted,
             echo: Some(echo),
         },
     })
+}
+
+fn dispatch_osr_input(
+    backend: &str,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+    mut echo: String,
+) -> (bool, String) {
+    #[cfg(feature = "cef-embed")]
+    if backend.contains("cef-embed") {
+        return match lertiva_cef_shim::send_osr_input(
+            kind,
+            i32::from(x_permille),
+            i32::from(y_permille),
+            key,
+        ) {
+            Ok(()) => (true, echo),
+            Err(e) => {
+                let detail = format!("shim_reject:{e}");
+                eprintln!("[lertiva-renderer] osr input {detail}");
+                echo.push('|');
+                echo.push_str(&detail);
+                (false, echo)
+            }
+        };
+    }
+    engine::message_loop_tick(backend);
+    (true, echo)
 }
 
 fn commit_tab_paint(
@@ -127,12 +157,24 @@ fn commit_tab_paint(
         if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
             None
         } else {
-            lertiva_core::osr_shm::write_bgra(tab_id, paint.frame_width, paint.frame_height, bgra)
-                .ok()
+            match lertiva_core::osr_shm::write_bgra(
+                tab_id,
+                paint.frame_width,
+                paint.frame_height,
+                bgra,
+            ) {
+                Ok(p) => Some(p),
+                Err(e) => {
+                    eprintln!("[explorer-renderer] osr shm write failed tab={tab_id}: {e}");
+                    None
+                }
+            }
         }
     } else {
         None
     };
+    // Always ship downscaled preview over IPC — full frame uses shm/fd; UI must not wait on multi‑MB read.
+    let osr_preview_bgra_base64 = paint.osr.preview_bgra_base64.clone();
     let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
         && (osr_full_fd_sent || osr_full_shm_path.is_some())
     {
@@ -184,7 +226,7 @@ fn commit_tab_paint(
             osr_checksum_hex: paint.osr.checksum_hex.clone(),
             osr_preview_width: paint.osr.preview_width,
             osr_preview_height: paint.osr.preview_height,
-            osr_preview_bgra_base64: paint.osr.preview_bgra_base64.clone(),
+            osr_preview_bgra_base64,
             osr_full_shm_path,
             osr_full_fd_sent,
             osr_dma_buf_hint,
@@ -193,6 +235,37 @@ fn commit_tab_paint(
             zoom_factor: committed_zoom,
         },
     }])
+}
+
+const PAINT_TICK_SKIP_BACKEND: &str = "paint-tick:skipped-unknown-tab";
+
+fn paint_tick_skipped_envelope(tab_id: u32) -> IpcEnvelope {
+    IpcEnvelope {
+        version: IpcEnvelope::PROTOCOL_VERSION,
+        from: ProcessRole::Renderer,
+        payload: IpcPayload::NavigationCommitted {
+            tab_id,
+            url: String::new(),
+            title: String::new(),
+            renderer_id: 0,
+            paint_backend: PAINT_TICK_SKIP_BACKEND.into(),
+            cef_api_hash: None,
+            frame_width: 0,
+            frame_height: 0,
+            osr_pixel_format: "bgra8".into(),
+            osr_byte_len: 0,
+            osr_checksum_hex: "skipped".into(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_full_fd_sent: false,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+        },
+    }
 }
 
 /// Handle one inbound envelope; returns outbound replies (0..n).
@@ -210,7 +283,13 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             out.extend(commit_tab_paint(*tab_id, url, false)?);
         }
         IpcPayload::PaintTick { tab_id } => {
-            let url = tab_url(*tab_id)?;
+            let url = match tab_url(*tab_id) {
+                Ok(u) => u,
+                Err(_) => {
+                    out.push(paint_tick_skipped_envelope(*tab_id));
+                    return Ok(out);
+                }
+            };
             out.extend(commit_tab_paint(*tab_id, &url, true)?);
         }
         IpcPayload::OsrInput {
@@ -364,6 +443,33 @@ mod tests {
     }
 
     #[test]
+    fn product_newtab_skips_cef_paint() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "cef-embed");
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 3,
+                url: "https://newtab.lertivaint/".into(),
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        let IpcPayload::NavigationCommitted {
+            paint_backend,
+            frame_width,
+            osr_preview_width,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert_eq!(paint_backend, "shell-ntp:cef-skipped");
+        assert_eq!(*frame_width, 0);
+        assert_eq!(*osr_preview_width, 0);
+    }
+
+    #[test]
     fn navigate_returns_committed() {
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
@@ -419,6 +525,17 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert!(osr_full_shm_path.is_some());
+        let IpcPayload::NavigationCommitted {
+            osr_preview_bgra_base64,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(
+            !osr_preview_bgra_base64.is_empty(),
+            "preview base64 must accompany shm full frame"
+        );
         assert!(osr_dma_buf_hint
             .as_deref()
             .is_some_and(|h| h.contains("dmabuf:abgr8888")));
@@ -466,6 +583,8 @@ mod tests {
 
     #[test]
     fn ud15_osr_input_returns_ack() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -490,6 +609,7 @@ mod tests {
         assert_eq!(*tab_id, 5);
         assert!(accepted);
         assert!(echo.as_deref().is_some_and(|s| s.contains("pointer_down")));
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
     }
 
     #[test]
@@ -524,6 +644,21 @@ mod tests {
             "backend={paint_backend}"
         );
         std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
+    }
+
+    #[test]
+    fn paint_tick_unknown_tab_returns_skip_not_error() {
+        let tick = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick { tab_id: 77 },
+        };
+        let replies = handle_envelope(&tick).unwrap();
+        assert_eq!(replies.len(), 1);
+        let IpcPayload::NavigationCommitted { paint_backend, .. } = &replies[0].payload else {
+            panic!("expected navigation_committed");
+        };
+        assert!(paint_backend.contains("skipped"));
     }
 
     #[test]

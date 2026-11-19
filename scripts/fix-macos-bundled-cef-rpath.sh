@@ -54,6 +54,11 @@ fix_binary() {
 fix_binary "${STAGE}/lib/liblertiva_cef_osr.dylib" "$DYLIB_FW" "$DYLIB_RPATH"
 fix_binary "${STAGE}/bin/cef_subprocess_helper" "$BIN_FW" "$BIN_RPATH"
 
+while IFS= read -r helper_exe; do
+  fix_binary "${helper_exe}" "$BIN_FW" "$BIN_RPATH"
+  install_name_tool -add_rpath "@executable_path/../../../../Frameworks" "${helper_exe}" 2>/dev/null || true
+done < <(find "${STAGE}/Frameworks" -path '*.app/Contents/MacOS/*' -type f 2>/dev/null || true)
+
 for bin in "${STAGE}/bin/explorer-renderer-bin" "${STAGE}/bin/explorer-renderer"; do
   if [[ -f "$bin" ]]; then
     install_name_tool -add_rpath "${BIN_RPATH}" "$bin" 2>/dev/null || true

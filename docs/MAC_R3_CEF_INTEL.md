@@ -95,8 +95,13 @@ Tauri derlemesi yalnızca `cef-bundle-manifest.json` gömer (tüm CEF framework'
 | `framework not found` | `ls third_party/cef/Release/` — Framework var mı? `download-cef-macos.sh` tekrar |
 | Shim build fail | `xcode-select --install`, CMake |
 | Hâlâ beyaz kutu | Eski dmg; `mac-r3-cef-pipeline` ile yeni dmg kur |
-| `Broken pipe` / `nav-error-renderer` | `mac-explorer-bundled-renderer-smoke.sh` kırmızı — tam `mac-vitrin-publish-cef-auto.sh`; `Helper (GPU).app` stage var mı? |
-| `mach_port_rendezvous` / Helper CFBundle | Eski `Lertivaint Explorer Helper.app` — yeni isim: `Lertivaint Explorer Renderer Helper (GPU).app` |
+| `Broken pipe` / `nav-error-renderer` | `bash scripts/mac-explorer-cef-navigate-diagnose.sh` → `summary.txt` (crash / `browser_created timeout` / CEF `debug.log`); sonra `mac-vitrin-publish-cef-auto.sh` |
+| Smoke `browser_created` sonra hemen `rc=1`, `on_paint` yok | OSR **GetViewRect** eksikliği (smoke **v23**); `git pull` + yeniden `mac-vitrin-publish-cef-auto.sh` — stderr’de `loading_state` / `load_error` satırları da görünür |
+| `cef_initialize failed` / smoke `v14` | Fix dalı: `bash scripts/mac-checkout-cef-init-fix.sh` (yorumlu `git checkout … #` satırını yapıştırmayın); smoke `v16` beklenir. `mac-vitrin-publish-cef-auto` artık `main` dışında main sync yapmaz. |
+| `mach_port_rendezvous` / `parent died?` | CEF GPU/utility helper’lar `bootstrap_look_up …MachPortRendezvousServer` arar (Chromium paylaşımlı bellek ana süreçte kayıtlı değilse). Smoke’ta da görülebilir; `navigation_committed` + `osr_full_shm_path` yine gelir. Mitigation: `LERTIVAINT_CEF_ENABLE_GPU=0` iken `--disable-gpu` + `--in-process-gpu` (`lertiva-cef-shim`), `0.0.33-live-osr-pump` ile mesaj döngüsü pump. Teşhis: `bash scripts/mac-explorer-live-osr-probe.sh`, canlı: `shell_active_osr_shm_probe` (blank_ratio>0.92 → ilk kare siyah, paint_tick beklenir). |
+| Omnibox Google ama NTP / kum saati / tepki yok | Şerit `0.0.33-paint-tick-guard`: arka plan navigate + paint_tick yalnızca canlı renderer oturumu / `render_meta` ile. `unknown tab_id` / `cef_initialize failed` döngüsü → pull + republish |
+| Vitrin banner / Google’da NTP kalıyor | **`mac-vitrin-publish-auto.sh` DMG’si CEF gömmez** — `cef_runtime_ready=false`, WebKit iframe. Gerçek motor: **`bash scripts/mac-vitrin-publish-cef-auto.sh`**. UI `0.0.33-cef-engine-gate`: CEF yokken harici URL’de ara sayfa + `shell_open_external_url` (Motor rehberi). |
+| Smoke/probe OK, canlıda siyah | **`0.0.33-osr-input-live`+**: OSR + **`lertiva_cef_osr_send_input`**. `explorer-osr-last-nav.json`. **`bash scripts/mac-explorer-full-terminal-diagnose.sh`**. |
 | Gatekeeper | İmzasız: Sağ tık → Aç |
 
 Plan: [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) dalga **R3**.

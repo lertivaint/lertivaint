@@ -39,6 +39,8 @@ type ShutdownFn = unsafe extern "C" fn();
 type LastDocumentTitleFn = unsafe extern "C" fn() -> *const c_char;
 type RepaintCachedFn =
     unsafe extern "C" fn(OnPaintFn, OnAcceleratedPaintFn, *mut c_void) -> LertivaCefStatus;
+type SendInputFn =
+    unsafe extern "C" fn(*const c_char, c_int, c_int, *const c_char) -> LertivaCefStatus;
 
 pub struct CefOsrLib {
     _lib: Library,
@@ -52,6 +54,7 @@ pub struct CefOsrLib {
     shutdown: ShutdownFn,
     last_document_title: Option<LastDocumentTitleFn>,
     repaint_cached: Option<RepaintCachedFn>,
+    send_input: Option<SendInputFn>,
 }
 
 impl CefOsrLib {
@@ -102,6 +105,10 @@ impl CefOsrLib {
                     .map(|s| *s),
                 repaint_cached: lib
                     .get::<RepaintCachedFn>(b"lertiva_cef_osr_repaint_cached")
+                    .ok()
+                    .map(|s| *s),
+                send_input: lib
+                    .get::<SendInputFn>(b"lertiva_cef_osr_send_input")
                     .ok()
                     .map(|s| *s),
                 _lib: lib,
@@ -223,6 +230,29 @@ impl CefOsrLib {
         let accel = on_accelerated.unwrap_or(accel_noop as OnAcceleratedPaintFn);
         // SAFETY: C ABI.
         Ok(unsafe { repaint(on_paint, accel, user) })
+    }
+
+    /// Forward OSR pointer/keyboard events into CEF.
+    pub fn send_input(
+        &self,
+        kind: &str,
+        x_permille: c_int,
+        y_permille: c_int,
+        key_utf8: Option<&str>,
+    ) -> Result<LertivaCefStatus, CefShimError> {
+        let Some(send) = self.send_input else {
+            return Err(CefShimError::MissingShim(
+                "lertiva_cef_osr_send_input".into(),
+            ));
+        };
+        let c_kind = CString::new(kind).expect("kind");
+        let c_key = key_utf8.map(|k| CString::new(k).expect("key"));
+        let key_ptr = c_key
+            .as_ref()
+            .map(|s| s.as_ptr())
+            .unwrap_or(std::ptr::null());
+        // SAFETY: C ABI.
+        Ok(unsafe { send(c_kind.as_ptr(), x_permille, y_permille, key_ptr) })
     }
 }
 

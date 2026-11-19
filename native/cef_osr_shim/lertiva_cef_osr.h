@@ -27,8 +27,14 @@ int lertiva_cef_osr_try_execute_subprocess(int argc, char** argv);
 /// macOS AppKit bootstrap before `cef_initialize` (custom NSApplication subclass).
 void lertiva_cef_osr_mac_bootstrap(void);
 
+/// Log main bundle vs renderer bundle (MachPortRendezvous diagnostics).
+void lertiva_cef_osr_mac_log_browser_bundle(void);
+
 /// macOS runtime load of Chromium Embedded Framework + `cef_api_hash`.
 int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
+
+/// When `LERTIVAINT_CEF_ROOT` is unset, derive stage root from bundle/bin layout.
+void lertiva_cef_osr_mac_ensure_cef_root_env(const char* argv0);
 
 /// Initialize CEF in this process (browser). Requires unpacked Standard distribution.
 lertiva_cef_status_t lertiva_cef_osr_init(const char* cef_root);
@@ -67,6 +73,13 @@ lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
     lertiva_on_paint_t on_paint,
     lertiva_on_accelerated_paint_t on_accelerated,
     void* user);
+
+/// OSR input: `kind` = pointer_down|pointer_up|pointer_move|wheel|key_down; coords 0..1000.
+lertiva_cef_status_t lertiva_cef_osr_send_input(
+    const char* kind,
+    int x_permille,
+    int y_permille,
+    const char* key_utf8);
 
 #ifdef __cplusplus
 }

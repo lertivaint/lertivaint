@@ -32,9 +32,37 @@ if [[ -z "${BIN}" ]]; then
 fi
 
 CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
+WANT_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed 's/.*"\(.*\)".*/\1/' | head -1 || true)"
 echo "=== mac-explorer-launch-trace ==="
 echo "ikili: ${BIN}"
 echo "sürüm (kaynak ağacı): ${CARGO_VER}"
+if [[ -n "${WANT_WAVE}" ]]; then
+  echo "dalga (kaynak ağacı): ${WANT_WAVE}"
+fi
+APP_DIR="$(dirname "$(dirname "${BIN}")")"
+UI_MAIN=""
+if [[ -n "${WANT_WAVE}" ]]; then
+  UI_MAIN="$(find "${APP_DIR}/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
+fi
+BIN_WAVE_OK=0
+UI_WAVE_OK=0
+if [[ -n "${WANT_WAVE}" ]] && strings "${BIN}" 2>/dev/null | grep -Fq "${WANT_WAVE}"; then
+  BIN_WAVE_OK=1
+  echo "ikili doğrulama: kabuk dalgası ${WANT_WAVE} (explorer-desktop)"
+fi
+if [[ -n "${WANT_WAVE}" && -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MAIN}" 2>/dev/null; then
+  UI_WAVE_OK=1
+  echo "UI doğrulama: main.js dalgası ${WANT_WAVE}"
+fi
+if [[ -n "${WANT_WAVE}" && "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 0 ]]; then
+  echo ""
+  echo "HATA: Kurulu /Applications dalgası kaynak ağacıyla uyuşmuyor (${WANT_WAVE})."
+  echo "  git pull tek başına yetmez — yeniden derleyip Applications'a kurun:"
+  echo "  bash scripts/mac-vitrin-publish-cef-auto.sh"
+  echo ""
+elif [[ "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 1 ]]; then
+  echo "NOT: ikili strings dalgası yok; UI main.js eşleşiyor — release strip olabilir, ship genelde doğru."
+fi
 echo ""
 if [[ "${CARGO_VER}" == "0.0.26" ]]; then
   echo "NOT: LERTIVAINT_EXPLORER_TRACE yalnızca v0.0.27+ ikilide vardır (#828 / main merge sonrası)."
@@ -51,7 +79,13 @@ echo ""
 echo "━━━ UYARI: 'await window.__TAURI__...' satırları ZSH'e YAPIŞTIRMAYIN ━━━"
 echo "  (zsh: unknown file attribute: h — JavaScript yalnızca Web Inspector'da çalışır)"
 echo ""
-echo "HTTPS test: üst OMNIBOX (Google'da arayın veya URL girin) — NTP ortası Git vitrin aramasıdır."
+echo "HTTPS test: önce omnibox → https://example.com ; sonra google.com"
+echo "Terminal'de (v0.0.33-live-osr-pump): [explorer-trace] deferred navigate ok … blank=… satırları"
+echo "Smoke ile aynı mach_port_rendezvous stderr burada da görünebilir — ölümcül değil; shim osr-shm yazar."
+echo ""
+echo "Omnibox sonrası siyah ekran:"
+echo "  Web Inspector → await window.__TAURI__.core.invoke('shell_active_osr_shm_probe')"
+echo "  Kapatıp: bash scripts/mac-explorer-live-osr-probe.sh"
 echo "İsteğe bağlı Web Inspector → Kabuk sayfası Konsol:"
 echo "  await window.__TAURI__.core.invoke('shell_engine_status')"
 echo "  Menü: Geliştirici → Web Inspector (macOS'ta önce Safari Geliştirici menüsünü açın)"

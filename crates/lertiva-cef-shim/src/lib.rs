@@ -6,6 +6,8 @@ use std::ffi::{c_char, c_int, c_void, CStr};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
+#[cfg(target_os = "macos")]
+use std::{thread, time::Duration};
 
 pub use ffi::LertivaCefStatus;
 
@@ -18,6 +20,24 @@ type ShimPaintInvokeResult = Result<ffi::LertivaCefStatus, CefShimError>;
 
 static INIT: AtomicBool = AtomicBool::new(false);
 static LIB: OnceLock<Result<ffi::CefOsrLib, CefShimError>> = OnceLock::new();
+/// CEF on macOS is not re-entrant across threads (navigate thread vs background pump).
+static CEF_LOOP_GUARD: OnceLock<Mutex<()>> = OnceLock::new();
+
+fn cef_loop_guard() -> &'static Mutex<()> {
+    CEF_LOOP_GUARD.get_or_init(|| Mutex::new(()))
+}
+
+fn with_cef_message_loop<R>(f: impl FnOnce() -> R) -> R {
+    let guard = cef_loop_guard()
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner());
+    let _hold = guard;
+    f()
+}
+#[cfg(target_os = "macos")]
+static MAC_PUMP_STARTED: AtomicBool = AtomicBool::new(false);
+#[cfg(target_os = "macos")]
+static MAC_PUMP_RUNNING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Debug, thiserror::Error)]
 pub enum CefShimError {
@@ -65,8 +85,25 @@ fn process_argv() -> Vec<std::ffi::CString> {
         .collect()
 }
 
+#[cfg(target_os = "macos")]
+fn macos_embedded_cef_bundle() -> bool {
+    std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+        .map(|v| !v.is_empty() && v != "0")
+        .unwrap_or_else(|_| std::env::var("LERTIVAINT_MACOS_CEF_STAGE_DIR").is_ok())
+}
+
 /// Browser `cef_initialize` must not inherit subprocess-style argv (`--type=`).
 fn browser_init_argv() -> Vec<std::ffi::CString> {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(exec) = std::env::var("LERTIVAINT_RENDERER_BIN") {
+            if exec.contains(".app/Contents/MacOS/") {
+                if let Ok(c) = std::ffi::CString::new(exec) {
+                    return browser_init_argv_mac(vec![c]);
+                }
+            }
+        }
+    }
     let first: Vec<std::ffi::CString> = process_argv().into_iter().next().into_iter().collect();
     #[cfg(target_os = "macos")]
     {
@@ -80,18 +117,49 @@ fn browser_init_argv() -> Vec<std::ffi::CString> {
 
 #[cfg(target_os = "macos")]
 fn browser_init_argv_mac(mut out: Vec<std::ffi::CString>) -> Vec<std::ffi::CString> {
-    // Paths come from cef_settings_t in the shim; duplicating switches here breaks cef_initialize.
+    // Path switches belong in cef_settings_t; GPU off keeps Big Sur helpers stable after init.
     let gpu_on = std::env::var("LERTIVAINT_CEF_ENABLE_GPU")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false);
     if !gpu_on {
-        for switch in ["--disable-gpu", "--disable-gpu-compositing"] {
+        for switch in [
+            "--disable-gpu",
+            "--disable-gpu-compositing",
+            // Fewer GPU subprocesses → less MachPortRendezvous churn on Big Sur bundles.
+            "--in-process-gpu",
+        ] {
             if let Ok(c) = std::ffi::CString::new(switch) {
                 out.push(c);
             }
         }
     }
     out
+}
+
+#[cfg(target_os = "macos")]
+fn start_macos_embedded_message_pump() {
+    if !macos_embedded_cef_bundle() {
+        return;
+    }
+    if MAC_PUMP_STARTED.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    MAC_PUMP_RUNNING.store(true, Ordering::SeqCst);
+    thread::Builder::new()
+        .name("cef-mac-pump".into())
+        .spawn(|| {
+            while MAC_PUMP_RUNNING.load(Ordering::SeqCst) {
+                if INIT.load(Ordering::Acquire) {
+                    let _ = with_cef_message_loop(|| {
+                        if let Ok(l) = lib() {
+                            l.do_message_loop_work();
+                        }
+                    });
+                }
+                thread::sleep(Duration::from_millis(10));
+            }
+        })
+        .ok();
 }
 
 fn wants_cef_embed_backend() -> bool {
@@ -159,12 +227,14 @@ pub fn init(cef_root: &str) -> Result<(), CefShimError> {
     let argv = browser_init_argv();
     let sub = subprocess_helper_path_from_env();
     let sub = sub.to_str().filter(|s| !s.is_empty());
-    let status = l.init2(cef_root, sub, &argv);
+    let status = with_cef_message_loop(|| l.init2(cef_root, sub, &argv));
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));
     }
     INIT.store(true, Ordering::Release);
+    #[cfg(target_os = "macos")]
+    start_macos_embedded_message_pump();
     Ok(())
 }
 
@@ -208,11 +278,13 @@ where
     let l = lib()?;
     let user = &capture as *const _ as *mut std::ffi::c_void;
     let use_accel = cef_accelerated_shim_enabled();
-    let status = invoke(
-        Some(paint_trampoline),
-        use_accel.then_some(accel_trampoline),
-        user,
-    )?;
+    let status = with_cef_message_loop(|| {
+        invoke(
+            Some(paint_trampoline),
+            use_accel.then_some(accel_trampoline),
+            user,
+        )
+    })?;
     if status.ok == 0 {
         let msg = cstr_lossy(&status.message);
         return Err(CefShimError::ShimFailed(msg));
@@ -327,14 +399,40 @@ unsafe extern "C" fn accel_trampoline(
     }
 }
 
+/// UD1.5 — ilet OSR girdisini canlı CEF tarayıcısına (shim ≥ `send_input`).
+pub fn send_osr_input(
+    kind: &str,
+    x_permille: i32,
+    y_permille: i32,
+    key: Option<&str>,
+) -> Result<(), CefShimError> {
+    if !INIT.load(Ordering::Acquire) {
+        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
+            .or_else(|_| std::env::var("LERTIVAINT_MACOS_CEF_STAGE_DIR"))
+            .unwrap_or_else(|_| "third_party/cef".to_string());
+        init(cef_root.as_str())?;
+    }
+    let l = lib()?;
+    let status = with_cef_message_loop(|| {
+        l.send_input(kind, x_permille, y_permille, key.filter(|k| !k.is_empty()))
+    })?;
+    if status.ok == 0 {
+        return Err(CefShimError::ShimFailed(cstr_lossy(&status.message)));
+    }
+    do_message_loop_work();
+    Ok(())
+}
+
 /// Pump CEF when `cef-embed` is active (no-op if shim not initialized).
 pub fn do_message_loop_work() {
     if !INIT.load(Ordering::Acquire) {
         return;
     }
-    if let Ok(l) = lib() {
-        l.do_message_loop_work();
-    }
+    with_cef_message_loop(|| {
+        if let Ok(l) = lib() {
+            l.do_message_loop_work();
+        }
+    });
 }
 
 pub fn shutdown() {

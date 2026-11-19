@@ -12,6 +12,26 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
+FW_TOP="${STAGE}/Frameworks/Chromium Embedded Framework.framework"
+NESTED_FW="${FW_TOP}/Chromium Embedded Framework.framework"
+if [[ -L "${NESTED_FW}" || -e "${NESTED_FW}" ]] && [[ ! -f "${FW_TOP}/Chromium Embedded Framework" ]]; then
+  echo "HATA: bozuk CEF framework düzeni (iç içe .framework): ${NESTED_FW}"
+  readlink "${NESTED_FW}" 2>/dev/null || true
+  echo "  git pull + bash scripts/mac-vitrin-publish-cef-auto.sh (relative symlink stage)"
+  exit 7
+fi
+
+while IFS= read -r -d '' link; do
+  target="$(readlink "${link}" 2>/dev/null || true)"
+  if [[ -n "${target}" && "${target}" == /* ]]; then
+    echo "HATA: mutlak CEF symlink (dist/ yoluna bağlı — /Applications kırılır):"
+    echo "  ${link}"
+    echo "  → ${target}"
+    echo "  yeniden stage: bash scripts/mac-vitrin-publish-cef-auto.sh"
+    exit 7
+  fi
+done < <(find "${STAGE}/Frameworks" -maxdepth 5 -name "Chromium Embedded Framework.framework" -type l -print0 2>/dev/null)
+
 paths=(
   "${STAGE}/Frameworks/Chromium Embedded Framework.framework/Resources/icudtl.dat"
   "${STAGE}/Resources/icudtl.dat"

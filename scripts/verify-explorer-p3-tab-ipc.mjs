@@ -19,8 +19,14 @@ if (!lib.includes("shell_tab_probe_new") || !lib.includes("LERTIVAINT_SHELL_TAB_
   console.error("verify-explorer-p3-tab-ipc: shell_tab_probe_new missing");
   process.exit(1);
 }
-if (!lib.includes("0.0.33-p3-tab-ipc")) {
-  console.error("verify-explorer-p3-tab-ipc: wave must be 0.0.33-p3-tab-ipc");
+const waveMatch = lib.match(/EXPLORER_SHELL_FIX_WAVE: &str = "([^"]+)"/);
+const wave = waveMatch?.[1];
+if (!wave || !lib.includes("0.0.33-")) {
+  console.error("verify-explorer-p3-tab-ipc: EXPLORER_SHELL_FIX_WAVE missing or invalid");
+  process.exit(1);
+}
+if (!lib.includes("sync_renderer skip ntp") || !lib.includes("clear_ntp_osr_cache")) {
+  console.error("verify-explorer-p3-tab-ipc: NTP CEF skip hooks missing");
   process.exit(1);
 }
 if (!lib.includes("tab_probe_env")) {

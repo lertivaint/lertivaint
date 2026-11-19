@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# OSR tıklama / klavye — terminal kök neden (shim sembolü, son input diag, IPC smoke).
+# Kullanım: Explorer açık → Google’da bir kez tıkla → bash scripts/mac-explorer-osr-input-diagnose.sh [APP]
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${1:-/Applications/Lertivaint Explorer.app}"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "skip: macOS only"
+  exit 0
+fi
+
+echo "=== mac-explorer-osr-input-diagnose ==="
+echo "app: ${APP}"
+echo "repo wave: $(grep -m1 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" | sed 's/.*"\([^"]*\)".*/\1/')"
+echo ""
+
+SUPPORT="${HOME}/Library/Application Support/lertivaint"
+INPUT_JSON="${SUPPORT}/explorer-osr-last-input.json"
+NAV_JSON="${SUPPORT}/explorer-osr-last-nav.json"
+
+echo "--- 1) son osr_input (UI tıklaması sonrası) ---"
+if [[ -f "${INPUT_JSON}" ]]; then
+  cat "${INPUT_JSON}"
+else
+  echo "YOK: ${INPUT_JSON}"
+  echo "  → Explorer’da OSR görüntüsüne bir kez tıklayın; dosya oluşmazsa UI dalgası eski (main.js?v=0.0.33-osr-input-diag+)."
+fi
+echo ""
+
+echo "--- 2) son navigate / paint ---"
+if [[ -f "${NAV_JSON}" ]]; then
+  grep -E '"ok"|paint_backend|osr_full_shm_path|shell_fix_wave|err"' "${NAV_JSON}" || cat "${NAV_JSON}"
+else
+  echo "YOK: ${NAV_JSON}"
+fi
+echo ""
+
+STAGE=""
+if [[ -d "${APP}/Contents/Resources/macos-beta-cef-resources" ]]; then
+  STAGE="${APP}/Contents/Resources/macos-beta-cef-resources"
+elif [[ -d "${APP}/../Resources/macos-beta-cef-resources" ]]; then
+  STAGE="$(cd "${APP}/.." && pwd)/Resources/macos-beta-cef-resources"
+fi
+
+echo "--- 3) shim: lertiva_cef_osr_send_input sembolü ---"
+SHIM=""
+if [[ -n "${STAGE}" ]]; then
+  for candidate in \
+    "${STAGE}/lib/liblertiva_cef_osr.dylib" \
+    "${STAGE}/bin/liblertiva_cef_osr.dylib" \
+    "${STAGE}/Frameworks/liblertiva_cef_osr.dylib"; do
+    if [[ -f "${candidate}" ]]; then
+      SHIM="${candidate}"
+      break
+    fi
+  done
+fi
+if [[ -z "${SHIM}" ]]; then
+  echo "HATA: liblertiva_cef_osr.dylib bulunamadı — CEF stage yok veya eski paket."
+  echo "  → bash scripts/mac-vitrin-publish-cef-auto.sh"
+else
+  echo "shim: ${SHIM}"
+  if nm -gU "${SHIM}" 2>/dev/null | grep -q 'lertiva_cef_osr_send_input'; then
+    echo "OK: lertiva_cef_osr_send_input export mevcut"
+  else
+    echo "HATA: send_input YOK — shim OSR boyar ama tıklama stub kalır."
+    echo "  → node scripts/build-cef-osr-shim.mjs && bash scripts/mac-r3-cef-pipeline.sh"
+  fi
+  strings "${APP}/Contents/MacOS/explorer-desktop" 2>/dev/null | grep -m1 '0.0.33-' || true
+fi
+echo ""
+
+echo "--- 4) kurulu dalga (strings) ---"
+if [[ -f "${APP}/Contents/MacOS/explorer-desktop" ]]; then
+  strings "${APP}/Contents/MacOS/explorer-desktop" | grep -E '0\.0\.33-(osr-input|cef-engine|osr-shm)' | head -5 || echo "wave string bulunamadı"
+fi
+echo ""
+
+echo "--- 5) IPC: navigate + pointer_down (CEF subprocess) ---"
+if [[ -x "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" ]] && [[ -n "${STAGE}" ]]; then
+  export LERTIVAINT_MACOS_CEF_STAGE_DIR="${STAGE}"
+  export LERTIVAINT_CEF_SHIM_PATH="${SHIM}"
+  URL="${SMOKE_URL:-https://www.google.com/}"
+  LAUNCHER="${STAGE}/bin/explorer-renderer"
+  REAL_BIN="${STAGE}/bin/explorer-renderer-bin"
+  RENDERER_BIN="${REAL_BIN}"
+  if [[ -x "${LAUNCHER}" ]]; then
+  RENDERER_BIN="${LAUNCHER}"
+  fi
+  NAV_LINE="$(node -e "console.log(JSON.stringify({version:1,from:'browser',payload:{type:'navigate',tab_id:1,url:process.argv[1]}}))" "${URL}")"
+  INPUT_LINE='{"version":1,"from":"browser","payload":{"type":"osr_input","tab_id":1,"kind":"pointer_down","x_permille":500,"y_permille":350,"key":null}}'
+  set +e
+  IPC_OUT="$(
+    export RENDERER_BIN NAV_LINE INPUT_LINE
+    env LERTIVAINT_PAINT_BACKEND=cef-embed LERTIVAINT_OSR_SHM=1 LERTIVAINT_PRODUCTION_RENDERER=1 node <<'NODE'
+const { spawn } = require("child_process");
+const bin = process.env.RENDERER_BIN;
+const cwd = process.env.LERTIVAINT_MACOS_CEF_STAGE_DIR;
+const child = spawn(bin, [], {
+  env: process.env,
+  cwd,
+  stdio: ["pipe", "pipe", "pipe"],
+});
+let out = "";
+let err = "";
+child.stdout.on("data", (c) => { out += c; });
+child.stderr.on("data", (c) => { err += c; });
+child.stdin.write(process.env.NAV_LINE + "\n");
+child.stdin.write(process.env.INPUT_LINE + "\n");
+child.stdin.end();
+const timer = setTimeout(() => child.kill("SIGTERM"), 120000);
+child.on("close", () => {
+  clearTimeout(timer);
+  process.stdout.write(out);
+  if (err.trim()) {
+    process.stdout.write("--- stderr ---\n");
+    process.stdout.write(err);
+  }
+  const ack = /"accepted"\s*:\s*true/.test(out) && /input_ack|InputAck|"type"\s*:\s*"input_ack"/.test(out);
+  process.exit(ack ? 0 : 2);
+});
+NODE
+  )"
+  IPC_RC=$?
+  set -e
+  if [[ "${IPC_RC}" -eq 0 ]]; then
+    echo "OK: navigation + osr_input → input_ack accepted:true"
+    echo "${IPC_OUT}" | tail -n 6
+  else
+    echo "HATA: input_ack accepted:false veya yanıt yok (rc=${IPC_RC})"
+    echo "${IPC_OUT}" | tail -n 40
+  fi
+else
+  echo "atlandı (stage veya smoke script yok)"
+fi
+echo ""
+
+echo "--- özet (kök neden) ---"
+if [[ -f "${INPUT_JSON}" ]]; then
+  if grep -q '"accepted": false' "${INPUT_JSON}" 2>/dev/null; then
+    echo "• Son tıklama reddedildi — reject_reason alanına bakın (çoğunlukla shim_reject: veya MissingShim send_input)."
+  elif grep -q '"accepted": true' "${INPUT_JSON}" 2>/dev/null; then
+    echo "• IPC kabul ediyor; sayfa tepki vermiyorsa CEF koordinat/zoom veya eski canvas katmanı (z-index fix dalgası) deneyin."
+  fi
+fi
+if [[ -n "${SHIM}" ]] && ! nm -gU "${SHIM}" 2>/dev/null | grep -q 'lertiva_cef_osr_send_input'; then
+  echo "• Kesin: gömülü shim tıklama API’si içermiyor — yeniden CEF pipeline şart."
+fi

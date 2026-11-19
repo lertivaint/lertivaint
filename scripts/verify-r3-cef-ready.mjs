@@ -13,6 +13,7 @@ const must = [
   "scripts/mac-r3-cef-pipeline.sh",
   "scripts/mac-r3-deps-check.sh",
   "scripts/mac-vitrin-publish-cef-auto.sh",
+  "scripts/mac-explorer-cef-navigate-diagnose.sh",
   "scripts/run-explorer-r3-gate.sh",
   "docs/MAC_R3_CEF_INTEL.md",
 ];

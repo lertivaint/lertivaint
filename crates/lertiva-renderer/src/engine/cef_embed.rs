@@ -28,8 +28,8 @@ impl CefEmbedEngine {
         if SHIM_INIT.load(Ordering::Acquire) {
             return Ok(());
         }
-        let cef_root = std::env::var("LERTIVAINT_CEF_ROOT")
-            .unwrap_or_else(|_| "third_party/cef".to_string());
+        let cef_root =
+            std::env::var("LERTIVAINT_CEF_ROOT").unwrap_or_else(|_| "third_party/cef".to_string());
         init(cef_root.as_str())?;
         SHIM_INIT.store(true, Ordering::Release);
         Ok(())
@@ -52,9 +52,17 @@ impl CefEmbedEngine {
                 frame_width: width,
                 frame_height: height,
                 osr: super::cef_osr::ingest_on_paint_bgra(&url_str, width, height, &bgra),
-                osr_full_bgra: (lertiva_core::osr_shm::enabled()
-                    || lertiva_core::osr_fd::enabled())
-                .then(|| bgra.clone()),
+                osr_full_bgra: ({
+                    #[cfg(target_os = "macos")]
+                    let store = lertiva_core::osr_shm::enabled()
+                        || lertiva_core::osr_fd::enabled()
+                        || std::env::var("LERTIVAINT_PRODUCTION_RENDERER")
+                            .ok()
+                            .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+                    #[cfg(not(target_os = "macos"))]
+                    let store = lertiva_core::osr_shm::enabled() || lertiva_core::osr_fd::enabled();
+                    store.then(|| bgra.clone())
+                }),
                 osr_shim_accelerated_fd: accel_fd,
             },
             Err(e) => {

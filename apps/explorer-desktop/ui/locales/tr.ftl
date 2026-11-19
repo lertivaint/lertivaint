@@ -2,7 +2,7 @@
 chrome-navigation-label = Tarayıcı araç çubuğu
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
-omnibox-placeholder = Google'da arayın veya URL girin
+omnibox-placeholder = İnternette arayın veya adres yazın
 toolbar-nav-cluster = Gezinti düğmeleri
 chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü
@@ -137,6 +137,7 @@ nav-error-empty-url = Adres boş. Omnibox’a URL veya arama girin.
 nav-error-tab-not-found = Sekme bulunamadı.
 nav-error-last-tab = Son sekme kapatılamaz.
 nav-error-timeout = Kabuk yanıt vermedi ({ $detail }). Tekrar deneyin.
+nav-loading-pending = CEF sayfası yükleniyor…
 nav-error-renderer =
     Sayfa henüz işlenemedi. explorer-renderer başlatın veya önizleme için LERTIVAINT_SHELL_IFRAME_FALLBACK=1 kullanın.
 nav-error-texture =
@@ -385,6 +386,9 @@ engine-gate-vitrin-iframe-short = WebKit önizleme
 engine-gate-docs = Motor rehberi
 engine-gate-placeholder = CEF bekleniyor
 engine-gate-ready = CEF hazır
+
+osr-input-rejected =
+    OSR tıklama CEF’e iletilmedi: { $reason }. Terminal: bash scripts/mac-explorer-osr-input-diagnose.sh
 extensions-panel-summary = Uzantılar (kurumsal)
 extensions-sideload-warning =
     Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.

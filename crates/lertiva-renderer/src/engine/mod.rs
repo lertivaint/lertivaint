@@ -13,7 +13,7 @@ mod cef_embed;
 #[cfg(feature = "cef-ffi")]
 mod cef_osr;
 
-use lertiva_net::Url;
+use lertiva_net::{is_product_newtab_url, Url};
 use std::sync::OnceLock;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -106,10 +106,36 @@ fn resolve_engine() -> Box<dyn PaintEngine> {
     Box::new(mock::MockEngine::default())
 }
 
+fn shell_ntp_skip_outcome() -> NavigateOutcome {
+    NavigateOutcome {
+        title: "New Tab".into(),
+        paint_backend: "shell-ntp:cef-skipped".into(),
+        cef_api_hash: None,
+        frame_width: 0,
+        frame_height: 0,
+        osr: osr::OsrFrameMeta {
+            pixel_format: "none".into(),
+            byte_len: 0,
+            checksum_hex: String::new(),
+            preview_width: 0,
+            preview_height: 0,
+            preview_bgra_base64: String::new(),
+        },
+        osr_full_bgra: None,
+        osr_shim_accelerated_fd: None,
+    }
+}
+
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {
+    if is_product_newtab_url(&url.to_string()) {
+        return shell_ntp_skip_outcome();
+    }
     global_engine().navigate(url)
 }
 
 pub fn paint_tick_with_global(url: &Url) -> NavigateOutcome {
+    if is_product_newtab_url(&url.to_string()) {
+        return shell_ntp_skip_outcome();
+    }
     global_engine().paint_tick(url)
 }

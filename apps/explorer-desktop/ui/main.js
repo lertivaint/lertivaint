@@ -812,6 +812,19 @@ async function maybeResolutionChainProbe(r) {
     if (document.documentElement.dataset.explorerDevpanels === "1") {
       updateOsrChainHud({ render: r, oneToOne: lastOsrChainOneToOne });
     }
+    try {
+      const smokeOn = await invoke("shell_osr_gui_smoke_enabled");
+      if (smokeOn && chain?.chain_one_to_one) {
+        const surfaceVisible = osrStage?.dataset?.osrSurfaceVisible === "1";
+        await invoke("shell_osr_gui_smoke_hud_record", {
+          chainOneToOne: true,
+          surfaceVisible,
+        });
+        await invoke("shell_osr_gui_smoke_maybe_exit");
+      }
+    } catch (smokeErr) {
+      console.warn("shell_osr_gui_smoke_hud_record", smokeErr);
+    }
   } catch (err) {
     console.warn("shell_osr_resolution_chain_probe", err);
   }

@@ -3,7 +3,7 @@
 mod macos_product;
 pub use macos_product::{
     osr_paint_path_from_metal_stage, osr_paint_path_from_texture_stage,
-    stage_macos_metal_product_from_bgra, MacosMetalProductStage,
+    osr_product_path_from_paint_path, stage_macos_metal_product_from_bgra, MacosMetalProductStage,
 };
 mod vulkan_acquire_next_image;
 mod vulkan_dispatch;

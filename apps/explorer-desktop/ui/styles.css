@@ -1108,6 +1108,14 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   box-shadow: inset 0 0 0 1px rgb(124 131 255 / 0.45);
 }
 
+.osr-stage.osr-stage--surface-attached[data-osr-compositor="tauri-window-present"] {
+  box-shadow: inset 0 0 0 1px rgb(56 189 248 / 0.35);
+}
+
+.osr-stage.osr-stage--surface-attached[data-osr-compositor="tauri-hw-present"] {
+  box-shadow: inset 0 0 0 1px rgb(52 211 153 / 0.4);
+}
+
 .osr-caption {
   font-size: 0.75rem;
   color: var(--muted);

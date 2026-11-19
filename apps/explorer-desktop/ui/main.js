@@ -594,13 +594,21 @@ function syncOsrCompositorChrome() {
     osrCanvas.classList.add("osr-canvas--compositor-live");
     if (OSR_COMPOSITOR_PRESENT_PAINT_PATHS.has(lastOsrPaintPath)) {
       osrCanvas.classList.add("osr-canvas--compositor-present");
+      osrStage.classList.add("osr-stage--surface-attached");
+      if (lastCompositorAttachLabel) {
+        osrStage.dataset.osrSurfaceAttach = lastCompositorAttachLabel.slice(0, 64);
+      }
     } else {
       osrCanvas.classList.remove("osr-canvas--compositor-present");
+      osrStage.classList.remove("osr-stage--surface-attached");
+      delete osrStage.dataset.osrSurfaceAttach;
     }
   } else {
     delete osrStage.dataset.osrCompositor;
     osrCanvas.classList.remove("osr-canvas--compositor-live");
     osrCanvas.classList.remove("osr-canvas--compositor-present");
+    osrStage.classList.remove("osr-stage--surface-attached");
+    delete osrStage.dataset.osrSurfaceAttach;
   }
 }
 
@@ -1019,7 +1027,7 @@ async function ensureMacosOsrR3Gate() {
   return macosOsrR3Gate;
 }
 
-async function primeMacosMetalOsrFromShm(path, render) {
+async function primeMacosMetalOsrFromShm(path, render, { memfdOnly = false } = {}) {
   if (!path) {
     return;
   }
@@ -1029,7 +1037,10 @@ async function primeMacosMetalOsrFromShm(path, render) {
   }
   const gen = (osrMetalPrimeGeneration += 1);
   try {
-    const prime = await invoke("shell_osr_external_texture_prime", { path });
+    const cmd = memfdOnly
+      ? "shell_osr_compositor_present_tick"
+      : "shell_osr_external_texture_prime";
+    const prime = await invoke(cmd, { path });
     if (gen !== osrMetalPrimeGeneration) {
       return;
     }
@@ -1062,6 +1073,9 @@ async function primeMacosMetalOsrFromShm(path, render) {
     return prime;
   } catch (err) {
     const msg = String(err);
+    if (memfdOnly && !msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
+      return primeMacosMetalOsrFromShm(path, render, { memfdOnly: false });
+    }
     if (!msg.includes("LERTIVAINT_OSR_GPU") && !msg.includes("not macOS")) {
       console.warn("primeMacosMetalOsrFromShm", err);
     }
@@ -1080,7 +1094,7 @@ async function paintCompositorPresentTick(r) {
   const now = performance.now();
   const needsPrime = now - lastCompositorPrimeMs >= 32;
   if (needsPrime) {
-    await primeMacosMetalOsrFromShm(path, r);
+    await primeMacosMetalOsrFromShm(path, r, { memfdOnly: true });
   }
   const fw = r.frame_width || osrCanvas.width || 1;
   const fh = r.frame_height || osrCanvas.height || 1;

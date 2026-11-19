@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.50-osr-compositor-skip-canvas** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.51-osr-window-hw-present** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -66,6 +66,13 @@ Güncel taban: **0.0.50-osr-compositor-skip-canvas** (`main`). Her faz: dal `cur
 
 - `paint tauri-live-surface` → SHM layout + prime, **blit yok** (son kare / ghost opacity 0.06).
 - `data-osr-compositor=live-surface` + ince border; input canvas’ta kalır.
+
+## Faz 8 — Window / HW present (`0.0.51-osr-window-hw-present`)
+
+**Hedef:** Swapchain + HW present etiketleri; canvas skip genişletmesi.
+
+- aarch64 vitrin: `TAURI_WGPU_WINDOW_PRESENT` + `TAURI_WGPU_HW_PRESENT` + memfd.
+- Paint: `tauri-hw-present` > `tauri-window-present` > … (compositor skip + HUD attach etiketleri).
 
 ## Merge + deploy (Mac)
 

@@ -16,6 +16,12 @@ pub struct MacosMetalProductStage {
 /// Metal R3 hazırsa BGRA → wgpu + Tauri external texture etiketi.
 /// Kabuk HUD: wgpu stage alanlarına göre paint yolu.
 pub fn osr_paint_path_from_texture_stage(texture: &GpuTextureStage) -> &'static str {
+    if texture.tauri_hw_present.is_some() {
+        return "tauri-hw-present";
+    }
+    if texture.tauri_window_present.is_some() {
+        return "tauri-window-present";
+    }
     if texture.tauri_live_surface.is_some() {
         return "tauri-live-surface";
     }

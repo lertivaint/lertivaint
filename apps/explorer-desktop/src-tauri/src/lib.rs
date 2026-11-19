@@ -104,9 +104,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-tauri-shm";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-live-paint";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-tauri-shm";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-live-paint";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -561,6 +561,141 @@ struct RendererSyncPlan {
     push_zoom: bool,
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrNavDiag {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    tab_id: u32,
+    url: String,
+    ok: bool,
+    err: Option<String>,
+    paint_backend: Option<String>,
+    osr_full_shm_path: Option<String>,
+    frame_width: u32,
+    frame_height: u32,
+    osr_byte_len: u64,
+    shm_readable: bool,
+    shm_blank_ratio: Option<f64>,
+    ui_would_reject_shm: Option<bool>,
+    shm_read_error: Option<String>,
+}
+
+fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-last-nav.json")
+    })
+}
+
+fn persist_explorer_osr_nav_diag(
+    plan: &RendererSyncPlan,
+    nav_result: &Result<&lertiva_bridge::NavigationResult, String>,
+) {
+    let Some(path) = explorer_osr_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let (
+        ok,
+        err,
+        paint_backend,
+        osr_full_shm_path,
+        frame_width,
+        frame_height,
+        osr_byte_len,
+        shm_readable,
+        shm_blank_ratio,
+        ui_would_reject_shm,
+        shm_read_error,
+    ) = match nav_result {
+        Ok(nav) => {
+            let mut shm_readable = false;
+            let mut shm_blank_ratio = None;
+            let mut ui_would_reject_shm = None;
+            let mut shm_read_error = None;
+            if let Some(ref shm_path) = nav.osr_full_shm_path {
+                match lertiva_core::osr_shm::read_bgra(shm_path) {
+                    Ok((w, h, bgra)) => {
+                        shm_readable = true;
+                        let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
+                        shm_blank_ratio = Some(blank);
+                        ui_would_reject_shm = Some(blank > 0.92);
+                        explorer_trace(&format!(
+                            "osr diag tab={} {}x{} blank={blank:.3}",
+                            plan.tab_id, w, h
+                        ));
+                    }
+                    Err(e) => {
+                        shm_read_error = Some(e.to_string());
+                    }
+                }
+            }
+            (
+                true,
+                None,
+                Some(nav.paint_backend.clone()),
+                nav.osr_full_shm_path.clone(),
+                nav.frame_width,
+                nav.frame_height,
+                nav.osr_byte_len,
+                shm_readable,
+                shm_blank_ratio,
+                ui_would_reject_shm,
+                shm_read_error,
+            )
+        }
+        Err(msg) => (
+            false,
+            Some(msg.clone()),
+            None,
+            None,
+            0,
+            0,
+            0,
+            false,
+            None,
+            None,
+            None,
+        ),
+    };
+    let diag = ExplorerOsrNavDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id: plan.tab_id,
+        url: plan.url.clone(),
+        ok,
+        err: err.clone(),
+        paint_backend,
+        osr_full_shm_path: osr_full_shm_path.clone(),
+        frame_width,
+        frame_height,
+        osr_byte_len,
+        shm_readable,
+        shm_blank_ratio,
+        ui_would_reject_shm,
+        shm_read_error,
+    };
+    eprintln!(
+        "[explorer-osr-diag] {} tab={} url={} shm={:?} blank={:?} readable={shm_readable} err={:?}",
+        if ok { "ok" } else { "err" },
+        plan.tab_id,
+        plan.url,
+        osr_full_shm_path,
+        shm_blank_ratio,
+        err
+    );
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+}
+
 /// Uzun `navigate_tab` sırasında shell Mutex tutulmaz — aksi halde tüm Tauri invoke’ları (poll) kilitlenir.
 fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<(), String> {
     if !cef_bundle_staged() {
@@ -601,12 +736,14 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         host.navigate_tab(plan.tab_id, &plan.url)
     };
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    match nav_result {
+    let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
+    match &nav_result {
         Ok(nav) => {
+            persist_explorer_osr_nav_diag(&plan, &diag_nav);
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
-            let meta = TabRenderMeta::from_navigation(&nav);
+            let meta = TabRenderMeta::from_navigation(nav);
             if let Some(ref path) = nav.osr_full_shm_path {
                 if let Ok((w, h, bgra)) = lertiva_core::osr_shm::read_bgra(path) {
                     let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
@@ -631,6 +768,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         }
         Err(e) => {
             let msg = e.to_string();
+            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()));
             record_renderer_nav_err(msg.clone());
             explorer_trace(&format!(
                 "navigate_tab tab={} url={} err={msg}",
@@ -1805,9 +1943,11 @@ fn read_osr_shm_internal(
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
     let (out_w, out_h, bgra) = match (max_width, max_height) {
-        (Some(mw), Some(mh)) => lertiva_core::osr_shm::downscale_bgra_fit(&bgra, width, height, mw, mh)
-            .map(|(w, h, v)| (w, h, v))
-            .ok_or_else(|| "osr downscale failed".to_string())?,
+        (Some(mw), Some(mh)) => {
+            lertiva_core::osr_shm::downscale_bgra_fit(&bgra, width, height, mw, mh)
+                .map(|(w, h, v)| (w, h, v))
+                .ok_or_else(|| "osr downscale failed".to_string())?
+        }
         _ => (width, height, bgra),
     };
     use base64::Engine;
@@ -1829,6 +1969,7 @@ struct OsrLiveShellReport {
     osr_preview_len: usize,
     osr_preview_blank_ratio: Option<f64>,
     ui_would_reject_preview: bool,
+    ui_would_reject_shm: Option<bool>,
     osr_full_shm_path: Option<String>,
     shm_blank_ratio: Option<f64>,
     frame_width: u32,
@@ -1841,10 +1982,7 @@ struct OsrLiveShellReport {
 #[tauri::command]
 fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let last_renderer_nav_error = LAST_RENDERER_NAV_ERR
-        .lock()
-        .ok()
-        .and_then(|g| g.clone());
+    let last_renderer_nav_error = LAST_RENDERER_NAV_ERR.lock().ok().and_then(|g| g.clone());
     let Some(tab) = shell.active_tab() else {
         return Ok(OsrLiveShellReport {
             shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -1854,6 +1992,7 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
             osr_preview_len: 0,
             osr_preview_blank_ratio: None,
             ui_would_reject_preview: false,
+            ui_would_reject_shm: None,
             osr_full_shm_path: None,
             shm_blank_ratio: None,
             frame_width: 0,
@@ -1871,6 +2010,7 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
             osr_preview_len: 0,
             osr_preview_blank_ratio: None,
             ui_would_reject_preview: false,
+            ui_would_reject_shm: None,
             osr_full_shm_path: None,
             shm_blank_ratio: None,
             frame_width: 0,
@@ -1906,6 +2046,7 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
         osr_preview_len: meta.osr_preview_bgra_base64.len(),
         osr_preview_blank_ratio: preview_blank,
         ui_would_reject_preview: ui_reject,
+        ui_would_reject_shm: shm_blank.map(|r| r > 0.92),
         osr_full_shm_path: meta.osr_full_shm_path.clone(),
         shm_blank_ratio: shm_blank,
         frame_width: meta.frame_width,

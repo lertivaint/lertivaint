@@ -509,9 +509,6 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     return false;
   }
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-  if (isBgraFrameMostlyBlank(raw, shmFrame.width, shmFrame.height)) {
-    return false;
-  }
   const staged = {
     ...r,
     frame_width: r.frame_width || shmFrame.width,

@@ -60,7 +60,10 @@ pub fn apply_macos_metal_product_env_if_unset() {
         if std::env::consts::ARCH == "aarch64" {
             for (key, value) in [
                 ("LERTIVAINT_TAURI_WGPU_SURFACE_LIVE", "1"),
+                ("LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT", "1"),
+                ("LERTIVAINT_TAURI_WGPU_HW_PRESENT", "1"),
                 ("LERTIVAINT_OSR_DMABUF", "1"),
+                ("LERTIVAINT_OSR_GPU_MEMFD", "1"),
             ] {
                 if std::env::var(key).is_err() {
                     std::env::set_var(key, value);

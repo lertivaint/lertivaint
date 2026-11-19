@@ -12972,8 +12972,10 @@ async fn upload_bgra_async(
         tauri_surface_swapchain: None,
         tauri_live_surface: tauri_wgpu_surface_live_enabled()
             .then(|| "tauri_wgpu_surface_live_spike_ok".into()),
-        tauri_window_present: None,
-        tauri_hw_present: None,
+        tauri_window_present: tauri_wgpu_window_present_enabled()
+            .then(|| "TauriWindow_present_pending".into()),
+        tauri_hw_present: tauri_wgpu_hw_present_enabled()
+            .then(|| "TauriWindow_hw_present_pending".into()),
         vulkan_present_queue: None,
         vk_queue_present_khr: None,
         vk_loader_present_khr: None,

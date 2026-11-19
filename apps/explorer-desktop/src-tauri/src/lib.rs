@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.50-osr-compositor-skip-canvas";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.51-osr-window-hw-present";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.50-osr-compositor-skip-canvas";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.51-osr-window-hw-present";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1487,6 +1487,8 @@ struct OsrExternalTexturePrime {
     tauri_external_texture: Option<String>,
     tauri_live_surface: Option<String>,
     live_surface_attach_label: Option<String>,
+    window_present_attach_label: Option<String>,
+    hw_present_hook: Option<String>,
     texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
 }
 
@@ -1524,6 +1526,12 @@ fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePr
     let live_surface_attach_label = texture_stage
         .as_ref()
         .and_then(lertiva_osr_gpu::tauri_live_surface_attach_label);
+    let window_present_attach_label = texture_stage
+        .as_ref()
+        .and_then(lertiva_osr_gpu::tauri_window_present_attach_label);
+    let hw_present_hook = texture_stage
+        .as_ref()
+        .and_then(lertiva_osr_gpu::tauri_hw_present_hook_label);
     Ok(OsrExternalTexturePrime {
         gate: metal.gate,
         product_path,
@@ -1531,6 +1539,8 @@ fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePr
         tauri_external_texture,
         tauri_live_surface,
         live_surface_attach_label,
+        window_present_attach_label,
+        hw_present_hook,
         texture_stage,
     })
 }

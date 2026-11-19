@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.59-osr-parity-p100-wave2";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.60-osr-parity-p100-wave3";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.59-osr-parity-p100-wave2";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.60-osr-parity-p100-wave3";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -647,6 +647,52 @@ fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
     })
 }
 
+fn explorer_osr_smoke_result_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-smoke-result.json")
+    })
+}
+
+fn gui_osr_smoke_enabled() -> bool {
+    std::env::var("LERTIVAINT_EXPLORER_OSR_GUI_SMOKE")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrSmokeResult {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    ok: bool,
+    chain_one_to_one: bool,
+    hud_chain_ready: bool,
+    surface_visible: bool,
+    frame_width: u32,
+    frame_height: u32,
+    shm_width: u32,
+    shm_height: u32,
+    shm_blank_ratio: Option<f64>,
+    reason: Option<String>,
+}
+
+fn persist_explorer_osr_smoke_result(result: &ExplorerOsrSmokeResult) {
+    let Some(path) = explorer_osr_smoke_result_path() else {
+        return;
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(result) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!(
+        "[explorer-gui-osr-smoke] ok={} chain_1_1={} hud={} surface={}",
+        result.ok, result.chain_one_to_one, result.hud_chain_ready, result.surface_visible
+    );
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrInputDiag {
@@ -784,16 +830,22 @@ fn persist_explorer_osr_nav_diag(
         shm_blank_ratio,
         ui_would_reject_shm,
         shm_read_error,
+        shm_width,
+        shm_height,
     ) = match nav_result {
         Ok(nav) => {
             let mut shm_readable = false;
             let mut shm_blank_ratio = None;
             let mut ui_would_reject_shm = None;
             let mut shm_read_error = None;
+            let mut shm_width = 0_u32;
+            let mut shm_height = 0_u32;
             if let Some(ref shm_path) = nav.osr_full_shm_path {
                 match lertiva_core::osr_shm::read_bgra(shm_path) {
                     Ok((w, h, bgra)) => {
                         shm_readable = true;
+                        shm_width = w;
+                        shm_height = h;
                         let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
                         shm_blank_ratio = Some(blank);
                         ui_would_reject_shm = Some(blank > 0.92);
@@ -819,6 +871,8 @@ fn persist_explorer_osr_nav_diag(
                 shm_blank_ratio,
                 ui_would_reject_shm,
                 shm_read_error,
+                shm_width,
+                shm_height,
             )
         }
         Err(msg) => (
@@ -833,6 +887,8 @@ fn persist_explorer_osr_nav_diag(
             None,
             None,
             None,
+            0,
+            0,
         ),
     };
     let diag = ExplorerOsrNavDiag {
@@ -866,6 +922,39 @@ fn persist_explorer_osr_nav_diag(
     }
     if let Ok(json) = serde_json::to_string_pretty(&diag) {
         let _ = std::fs::write(&path, json);
+    }
+    if gui_osr_smoke_enabled() && ok {
+        let blank_ok = shm_blank_ratio.map(|b| b <= 0.92).unwrap_or(false);
+        let chain_one_to_one = shm_readable
+            && frame_width > 0
+            && frame_height > 0
+            && shm_width == frame_width
+            && shm_height == frame_height
+            && frame_width >= 400
+            && frame_height >= 300
+            && blank_ok;
+        let ts_unix_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0);
+        persist_explorer_osr_smoke_result(&ExplorerOsrSmokeResult {
+            ts_unix_ms,
+            shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+            ok: chain_one_to_one,
+            chain_one_to_one,
+            hud_chain_ready: chain_one_to_one,
+            surface_visible: false,
+            frame_width,
+            frame_height,
+            shm_width,
+            shm_height,
+            shm_blank_ratio,
+            reason: if chain_one_to_one {
+                None
+            } else {
+                Some("nav_chain_incomplete".into())
+            },
+        });
     }
 }
 
@@ -1278,6 +1367,34 @@ fn shell_tab_probe_enabled() -> bool {
 }
 
 /// launch-trace: Terminal'de `[explorer-tab-probe]` (Web Inspector gerekmez).
+/// Terminal/GUI smoke: gerçek .app içinde example.com OSR navigasyonu.
+fn run_gui_osr_smoke_boot(app: &AppHandle, state: &AppState) {
+    if !gui_osr_smoke_enabled() {
+        return;
+    }
+    let url = "https://example.com".to_string();
+    let Ok(mut shell) = state.shell.lock() else {
+        return;
+    };
+    clear_osr_cache_if_iframe_only(&mut shell);
+    if shell.navigate_active(&url).is_err() {
+        eprintln!("[explorer-gui-osr-smoke] boot navigate_active failed");
+        return;
+    }
+  let defer = match build_shell_view_after_mutation(state, &mut shell, SyncRendererPolicy::ForceNavigate) {
+        Ok((_, d)) => d,
+        Err(e) => {
+            eprintln!("[explorer-gui-osr-smoke] build_shell_view: {e}");
+            return;
+        }
+    };
+    if defer {
+        drop(shell);
+        spawn_renderer_sync_async(app.clone(), SyncRendererPolicy::ForceNavigate);
+    }
+    eprintln!("[explorer-gui-osr-smoke] boot navigate {url}");
+}
+
 fn run_startup_tab_probe_if_traced(state: &AppState) {
     if !shell_tab_probe_enabled() {
         return;
@@ -1712,6 +1829,57 @@ fn shell_osr_compositor_attach_probe(path: String) -> OsrCompositorAttachProbe {
         memfd_ok: true,
         surface_present_ready,
     }
+}
+
+#[tauri::command]
+fn shell_osr_gui_smoke_enabled() -> bool {
+    gui_osr_smoke_enabled()
+}
+
+#[tauri::command]
+fn shell_osr_gui_smoke_hud_record(chain_one_to_one: bool, surface_visible: bool) -> Result<(), String> {
+    if !gui_osr_smoke_enabled() {
+        return Ok(());
+    }
+    let Some(path) = explorer_osr_smoke_result_path() else {
+        return Ok(());
+    };
+    let mut result = if path.exists() {
+        std::fs::read_to_string(&path)
+            .ok()
+            .and_then(|s| serde_json::from_str::<ExplorerOsrSmokeResult>(&s).ok())
+    } else {
+        None
+    };
+    let Some(mut r) = result.take() else {
+        return Ok(());
+    };
+    r.hud_chain_ready = chain_one_to_one;
+    r.surface_visible = surface_visible;
+    r.chain_one_to_one = chain_one_to_one && r.shm_width == r.frame_width && r.shm_width > 0;
+    r.ok = r.chain_one_to_one && r.hud_chain_ready;
+    persist_explorer_osr_smoke_result(&r);
+    Ok(())
+}
+
+#[tauri::command]
+fn shell_osr_gui_smoke_maybe_exit(app: AppHandle) -> Result<(), String> {
+    if !gui_osr_smoke_enabled() {
+        return Ok(());
+    }
+    let Some(path) = explorer_osr_smoke_result_path() else {
+        return Ok(());
+    };
+    let Ok(body) = std::fs::read_to_string(&path) else {
+        return Ok(());
+    };
+    let Ok(result) = serde_json::from_str::<ExplorerOsrSmokeResult>(&body) else {
+        return Ok(());
+    };
+    if result.ok && result.hud_chain_ready {
+        app.exit(0);
+    }
+    Ok(())
 }
 
 /// Üretim: CEF view ↔ SHM ↔ hedef px zinciri (smoke + HUD teşhis).
@@ -6014,6 +6182,7 @@ pub fn run() {
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
             }
+            run_gui_osr_smoke_boot(app.handle(), &*state);
             run_startup_tab_probe_if_traced(&*state);
             Ok(())
         })
@@ -6045,6 +6214,9 @@ pub fn run() {
             shell_osr_compositor_attach_probe,
             shell_osr_shm_blank_check,
             shell_osr_resolution_chain_probe,
+            shell_osr_gui_smoke_enabled,
+            shell_osr_gui_smoke_hud_record,
+            shell_osr_gui_smoke_maybe_exit,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

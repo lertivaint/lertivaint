@@ -13,7 +13,7 @@ fi
 ARCH="$(uname -m)"
 OSV="$(sw_vers -productVersion 2>/dev/null || echo unknown)"
 echo "=== mac-explorer-app-osr-e2e-smoke ==="
-echo "smoke_contract: v39-osr-parity-p100-wave2 (main)"
+echo "smoke_contract: v40-osr-parity-p100-wave3 (main)"
 echo "app: ${APP}"
 echo "matrix: arch=${ARCH} macos=${OSV}"
 
@@ -23,6 +23,7 @@ export LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE="${LERTIVAINT_SMOKE_ASSERT_COM
 export LERTIVAINT_SMOKE_ASSERT_PAINT_TICK="${LERTIVAINT_SMOKE_ASSERT_PAINT_TICK:-1}"
 export LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION="${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-1}"
 export LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH="${LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH:-1}"
+export LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN="${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-1}"
 export LERTIVAINT_SMOKE_REQUIRE_HELPERS="${LERTIVAINT_SMOKE_REQUIRE_HELPERS:-1}"
 
 if [[ "${ARCH}" == "x86_64" ]]; then
@@ -32,3 +33,6 @@ fi
 
 bash "${ROOT}/scripts/mac-explorer-runtime-probe.sh" || true
 bash "${ROOT}/scripts/mac-explorer-shell-renderer-parity.sh" "${APP}" "${URL}"
+if [[ "${LERTIVAINT_SKIP_GUI_SMOKE:-0}" != "1" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-app-gui-osr-smoke.sh" "${APP}"
+fi

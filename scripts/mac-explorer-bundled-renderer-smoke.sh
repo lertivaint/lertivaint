@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v39-osr-parity-p100-wave2 (main)"
+echo "smoke_contract: v40-osr-parity-p100-wave3 (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -463,6 +463,48 @@ if [[ "$RC" -eq 0 ]]; then
       exit 9
     fi
     echo "OK: chain match assert (LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]]; then
+    FRAME_W="${FRAME_W:-$(
+      printf '%s' "${SMOKE_OUT:-}" | node -e "
+        let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
+          const m=s.match(/\"frame_width\"\\s*:\\s*(\\d+)/);console.log(m?m[1]:'0');
+        });" 2>/dev/null
+    )}"
+    FRAME_H="$(
+      printf '%s' "${SMOKE_OUT:-}" | node -e "
+        let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
+          const m=s.match(/\"frame_height\"\\s*:\\s*(\\d+)/);console.log(m?m[1]:'0');
+        });" 2>/dev/null
+    )"
+    SHM_PATH="$(
+      printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 | sed 's/.*"osr_full_shm_path":"//;s/"$//' || true
+    )"
+    if [[ -z "${SHM_PATH}" || ! -f "${SHM_PATH}" ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1 ama LVOS dosyası yok"
+      exit 9
+    fi
+    LVOS_RC=0
+    LVOS_JSON="$(
+      node -e "
+const fs = require('fs');
+const p = process.argv[1];
+const fw = +(process.argv[2] || 0);
+const fh = +(process.argv[3] || 0);
+const data = fs.readFileSync(p);
+const magic = data.slice(0, 4).toString('ascii');
+const w = data.readUInt32LE(5);
+const h = data.readUInt32LE(9);
+const ok = magic === 'LVOS' && w === fw && h === fh && fw >= 400;
+console.log(JSON.stringify({ magic, w, h, frame_w: fw, frame_h: fh, ok }));
+process.exit(ok ? 0 : 1);
+" "${SHM_PATH}" "${FRAME_W:-0}" "${FRAME_H:-0}" 2>/dev/null
+    )" || LVOS_RC=$?
+    if [[ "${LVOS_RC}" -ne 0 ]]; then
+      echo "HATA: LVOS SHM boyutu frame ile uyuşmuyor: ${LVOS_JSON:-?}"
+      exit 9
+    fi
+    echo "OK: LVOS chain assert ${LVOS_JSON} (LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1)"
   fi
   if PREVIEW_BLOCKY="$(
     printf '%s' "${SMOKE_OUT:-}" | node -e "

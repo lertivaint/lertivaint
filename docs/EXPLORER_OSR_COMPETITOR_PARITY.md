@@ -2,14 +2,14 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.59-osr-parity-p100-wave2** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
+Güncel taban: **0.0.60-osr-parity-p100-wave3** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
 
-| Madde | ~0.0.43 | ~0.0.58 | ~0.0.59 | Hedef %100 |
+| Madde | ~0.0.43 | ~0.0.59 | ~0.0.60 | Hedef %100 |
 |-------|---------|---------|---------|------------|
-| 1. Çözünürlük zinciri | ~82% | ~94% | **~96%** | `chain-1:1` IPC + Tauri `surface-visible` |
-| 2. DPR + DMG paint tick | ~68% | ~90% / ~85% kanıt | **~92% / ~88% kanıt** | `ASSERT_CHAIN_MATCH` + publish+smoke |
-| 3. Son kare + loading | ~85% | ~93% | **~95%** | `black_frame_gate` + loading tutma |
-| 4. CEF + helper smoke | ~50% / ~75% | ~90% / ~92% | **~93% / ~95%** | Intel: require helpers; e2e matris |
+| 1. Çözünürlük zinciri | ~82% | ~96% | **~98%** | LVOS↔frame assert + HUD GUI smoke |
+| 2. DPR + DMG paint tick | ~68% | ~92% / ~88% kanıt | **~94% / ~92% kanıt** | `ASSERT_LVOS_CHAIN` publish paketi |
+| 3. Son kare + loading | ~85% | ~95% | **~96%** | GUI smoke `explorer-osr-smoke-result.json` |
+| 4. CEF + helper smoke | ~50% / ~75% | ~93% / ~95% | **~96% / ~97%** | `mac-explorer-app-gui-osr-smoke.sh` |
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -117,6 +117,13 @@ Güncel taban: **0.0.59-osr-parity-p100-wave2** (`main`). Hedef: dört maddeyi *
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 3 — GUI + LVOS kapıları (`0.0.60-osr-parity-p100-wave3`)
+
+- `LERTIVAINT_EXPLORER_OSR_GUI_SMOKE=1` → boot `example.com`, `explorer-osr-smoke-result.json`
+- HUD: `shell_osr_gui_smoke_hud_record` + otomatik çıkış
+- Smoke: `LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN` (LVOS w/h = frame)
+- `mac-explorer-app-gui-osr-smoke.sh` e2e paketine eklendi (`LERTIVAINT_SKIP_GUI_SMOKE=1` ile atlanır)
 
 ## P100 wave 2 — Surface + chain kapıları (`0.0.59-osr-parity-p100-wave2`)
 

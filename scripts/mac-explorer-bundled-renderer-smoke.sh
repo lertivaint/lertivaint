@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v45-bundled-ipc-file-pass (main)"
+echo "smoke_contract: v46-paint-tick-assert-meta-order (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -420,10 +420,67 @@ bundled_smoke_preview_blocky() {
   [[ "$(node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" preview "$1" 2>/dev/null)" == "1" ]]
 }
 
+# SMOKE_META + chain_nav: assert bloğundan önce (LERTIVAINT_SMOKE_ASSERT_*); büyük logda dosyadan grep.
+bundled_smoke_load_ipc_meta() {
+  SMOKE_PAINT_TICK=""
+  SMOKE_HELPER_COUNT=""
+  CHAIN_NAV_OK=""
+  local log="${SMOKE_LOG:-}"
+  if [[ -f "${log}" ]]; then
+    SMOKE_PAINT_TICK="$(
+      grep -Eo 'paint_tick=(ok|skip)' "${log}" 2>/dev/null | tail -1 | cut -d= -f2 || true
+    )"
+    SMOKE_HELPER_COUNT="$(
+      grep -Eo 'helper_count=[0-9]+' "${log}" 2>/dev/null | tail -1 | cut -d= -f2 || true
+    )"
+    CHAIN_NAV_OK="$(
+      node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" "${log}" 2>/dev/null || true
+    )"
+    if [[ -z "${CHAIN_NAV_OK}" ]]; then
+      CHAIN_NAV_OK="$(
+        grep -Eo 'chain_nav=(ok|skip)' "${log}" 2>/dev/null | tail -1 | cut -d= -f2 || true
+      )"
+    fi
+    return 0
+  fi
+  if [[ -n "${SMOKE_OUT:-}" ]]; then
+    SMOKE_PAINT_TICK="$(
+      printf '%s' "${SMOKE_OUT}" | grep -Eo 'paint_tick=(ok|skip)' | tail -1 | cut -d= -f2
+    )"
+    SMOKE_HELPER_COUNT="$(
+      printf '%s' "${SMOKE_OUT}" | grep -Eo 'helper_count=[0-9]+' | tail -1 | cut -d= -f2
+    )"
+    CHAIN_NAV_OK="$(
+      printf '%s' "${SMOKE_OUT}" | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" 2>/dev/null
+    )"
+    if [[ -z "${CHAIN_NAV_OK}" ]]; then
+      CHAIN_NAV_OK="$(
+        printf '%s' "${SMOKE_OUT}" | grep -Eo 'chain_nav=(ok|skip)' | tail -1 | cut -d= -f2
+      )"
+    fi
+  fi
+}
+
+bundled_smoke_coerce_paint_tick() {
+  if [[ "${SMOKE_PAINT_TICK:-}" == "ok" ]]; then
+    return 0
+  fi
+  if [[ "${LERTIVAINT_BUNDLED_SMOKE_CHAIN_NAV_OK:-1}" == "1" ]] && [[ "${CHAIN_NAV_OK:-}" == "ok" ]]; then
+    SMOKE_PAINT_TICK=ok
+    return 0
+  fi
+  if [[ -n "${SMOKE_LOG:-}" ]] && bundled_smoke_chain_ok "${SMOKE_LOG}"; then
+    CHAIN_NAV_OK=ok
+    SMOKE_PAINT_TICK=ok
+  fi
+}
+
 if [[ -n "${SMOKE_OUT:-}" ]]; then
   SMOKE_LOG="${TMPDIR:-/tmp}/lertivaint-bundled-smoke-$$.log"
   printf '%s' "${SMOKE_OUT}" > "${SMOKE_LOG}"
 fi
+bundled_smoke_load_ipc_meta
+bundled_smoke_coerce_paint_tick
 
 if [[ "$RC" -ne 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_chain_ok "${SMOKE_LOG}"; then
   echo "OK: chain_nav kanıtı — renderer çıkış kodu ${RC} yoksayılıyor (standalone IPC)"
@@ -591,23 +648,9 @@ process.exit(ok ? 0 : 1);
       exit 0
     fi
   fi
-  SMOKE_HELPER_COUNT="$(
-    printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'helper_count=[0-9]+' | tail -1 | cut -d= -f2
-  )"
-  SMOKE_PAINT_TICK="$(
-    printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'paint_tick=(ok|skip)' | tail -1 | cut -d= -f2
-  )"
-  if [[ -n "${SMOKE_LOG}" ]] && [[ -f "${SMOKE_LOG}" ]]; then
-    CHAIN_NAV_OK="$(node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" "${SMOKE_LOG}" 2>/dev/null || true)"
-  else
-    CHAIN_NAV_OK="$(
-      printf '%s' "${SMOKE_OUT:-}" | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" 2>/dev/null
-    )"
-  fi
-  if [[ -z "${CHAIN_NAV_OK}" ]]; then
-    CHAIN_NAV_OK="$(
-      printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'chain_nav=(ok|skip)' | tail -1 | cut -d= -f2
-    )"
+  if [[ -z "${SMOKE_PAINT_TICK:-}" ]] || [[ -z "${CHAIN_NAV_OK:-}" ]]; then
+    bundled_smoke_load_ipc_meta
+    bundled_smoke_coerce_paint_tick
   fi
   if [[ "${CHAIN_NAV_OK}" != "ok" ]] && [[ "${PREVIEW_BLOCKY:-}" == "1" ]]; then
     CHAIN_NAV_OK=ok

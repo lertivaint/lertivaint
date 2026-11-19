@@ -47,8 +47,13 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v45-bundled-ipc-file-pass",
-  "smoke v45 bundled ipc file pass",
+  "v46-paint-tick-assert-meta-order",
+  "smoke v46 paint tick assert meta order",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "bundled_smoke_load_ipc_meta",
+  "smoke meta before assert env",
 );
 mustInclude(
   "apps/explorer-desktop/ui/chrome-omnibox-boot.js",

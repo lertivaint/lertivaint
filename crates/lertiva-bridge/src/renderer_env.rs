@@ -787,6 +787,10 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if std::env::var("LERTIVAINT_OSR_DEVICE_SCALE").is_err() {
         cmd.env("LERTIVAINT_OSR_DEVICE_SCALE", "2");
     }
+    if std::env::var("LERTIVAINT_OSR_SHM_MAX_BYTES").is_err() {
+        let budget = lertiva_core::osr_shm::product_shm_byte_budget().max(16 * 1024 * 1024);
+        cmd.env("LERTIVAINT_OSR_SHM_MAX_BYTES", budget.to_string());
+    }
     cmd.env("LERTIVAINT_OSR_SHM", "1");
     if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {
         cmd.env("LERTIVAINT_OSR_SHM_DIR", dir);

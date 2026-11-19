@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.37-p3-shell-parity";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.38-osr-resolution-chain";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.37-p3-shell-parity";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.38-osr-resolution-chain";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

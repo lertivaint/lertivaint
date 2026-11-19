@@ -956,7 +956,7 @@ mod tests {
         let _ = std::fs::create_dir_all(&tmp);
         env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.to_string_lossy().to_string());
         let bgra = vec![1u8, 2, 3, 255, 4, 5, 6, 255];
-        let path = osr_shm::write_bgra(7, 2, 1, &bgra).expect("write");
+        let (path, _, _) = osr_shm::write_bgra(7, 2, 1, &bgra).expect("write");
         let export = export_from_shm_path(&path).expect("export");
         assert_eq!(export.import_status, "memfd_prime_ready");
         assert_eq!((export.width, export.height), (2, 1));

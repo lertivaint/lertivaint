@@ -76,7 +76,7 @@ mod linux {
         stream.read_exact(&mut bytes)?;
         let (w, h, bgra) = osr_shm::unpack_lvos(&bytes)?;
         debug_assert_eq!((w, h), (width, height));
-        let path = osr_shm::write_bgra(tab_id, w, h, &bgra)?;
+        let (path, _, _) = osr_shm::write_bgra(tab_id, w, h, &bgra)?;
         Ok((tab_id, path))
     }
 }

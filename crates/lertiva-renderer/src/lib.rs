@@ -144,6 +144,8 @@ fn commit_tab_paint(
         }
         lertiva_core::osr_dmabuf::close_fd(accel_fd);
     }
+    let mut frame_width = paint.frame_width;
+    let mut frame_height = paint.frame_height;
     let osr_full_shm_path = if let Some(ref bgra) = paint.osr_full_bgra {
         if lertiva_core::osr_fd::enabled() && !osr_full_fd_sent {
             osr_full_fd_sent = lertiva_core::osr_fd::send_frame(
@@ -163,7 +165,11 @@ fn commit_tab_paint(
                 paint.frame_height,
                 bgra,
             ) {
-                Ok(p) => Some(p),
+                Ok((p, w, h)) => {
+                    frame_width = w;
+                    frame_height = h;
+                    Some(p)
+                }
                 Err(e) => {
                     eprintln!("[explorer-renderer] osr shm write failed tab={tab_id}: {e}");
                     None
@@ -179,8 +185,8 @@ fn commit_tab_paint(
         && (osr_full_fd_sent || osr_full_shm_path.is_some())
     {
         Some(lertiva_core::osr_dmabuf::handle_hint(
-            paint.frame_width,
-            paint.frame_height,
+            frame_width,
+            frame_height,
         ))
     } else {
         None
@@ -219,8 +225,8 @@ fn commit_tab_paint(
             renderer_id,
             paint_backend: paint.paint_backend,
             cef_api_hash: paint.cef_api_hash,
-            frame_width: paint.frame_width,
-            frame_height: paint.frame_height,
+            frame_width,
+            frame_height,
             osr_pixel_format,
             osr_byte_len: paint.osr.byte_len,
             osr_checksum_hex: paint.osr.checksum_hex.clone(),

@@ -483,43 +483,7 @@ async function readOsrShmWithRetry(path, attempts = 5) {
 let osrLiveTimer = null;
 const OSR_LIVE_INTERVAL_MS = 750;
 
-async function paintOsrFromRender(r) {
-  if (!r || !renderMetaReadyForDisplay(r)) {
-    return false;
-  }
-  if (r.osr_full_shm_path) {
-    try {
-      const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path);
-      const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
-      if (!b64) {
-        throw new Error("read_osr_shm: missing bgra_base64");
-      }
-      const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-      if (isBgraFrameMostlyBlank(raw, shmFrame.width, shmFrame.height)) {
-        return false;
-      }
-      const staged = {
-        ...r,
-        frame_width: shmFrame.width,
-        frame_height: shmFrame.height,
-      };
-      layoutOsrStage(staged, { fullRes: true });
-      osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
-      osrCanvas.classList.add("osr-canvas--full");
-      osrCanvas.classList.remove("osr-canvas--preview");
-      blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
-      osrStage.classList.remove("hidden");
-      osrCanvas.classList.remove("hidden");
-      frame.classList.add("hidden");
-      clearNavError();
-      if (renderStatus) {
-        renderStatus.classList.add("hidden");
-      }
-      return true;
-    } catch (err) {
-      console.warn("read_osr_shm failed", err);
-    }
-  }
+function paintOsrPreviewFromRender(r) {
   if (!r.osr_preview_bgra_base64 || r.osr_preview_width <= 0 || r.osr_preview_height <= 0) {
     return false;
   }
@@ -542,6 +506,51 @@ async function paintOsrFromRender(r) {
   clearNavError();
   if (renderStatus) {
     renderStatus.classList.add("hidden");
+  }
+  return true;
+}
+
+async function paintOsrFromRender(r) {
+  if (!r || !renderMetaReadyForDisplay(r)) {
+    return false;
+  }
+  let painted = paintOsrPreviewFromRender(r);
+  if (r.osr_full_shm_path) {
+    try {
+      const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path);
+      const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
+      if (!b64) {
+        throw new Error("read_osr_shm: missing bgra_base64");
+      }
+      const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      if (isBgraFrameMostlyBlank(raw, shmFrame.width, shmFrame.height)) {
+        return painted;
+      }
+      const staged = {
+        ...r,
+        frame_width: shmFrame.width,
+        frame_height: shmFrame.height,
+      };
+      layoutOsrStage(staged, { fullRes: true });
+      osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
+      osrCanvas.classList.add("osr-canvas--full");
+      osrCanvas.classList.remove("osr-canvas--preview");
+      blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
+      osrStage.classList.remove("hidden");
+      osrCanvas.classList.remove("hidden");
+      frame.classList.add("hidden");
+      clearNavError();
+      if (renderStatus) {
+        renderStatus.classList.add("hidden");
+      }
+      return true;
+    } catch (err) {
+      console.warn("read_osr_shm failed", err);
+      return painted;
+    }
+  }
+  if (!painted) {
+    return false;
   }
   return true;
 }
@@ -2979,7 +2988,16 @@ function renderMetaReadyForDisplay(render) {
   ) {
     return false;
   }
-  return Boolean(render.osr_full_shm_path || render.osr_preview_bgra_base64);
+  if (render.osr_full_shm_path || render.osr_preview_bgra_base64) {
+    return true;
+  }
+  const backend = render.paint_backend ?? "";
+  return (
+    render.frame_width > 0 &&
+    render.frame_height > 0 &&
+    render.osr_byte_len > 0 &&
+    (backend.includes("cef-embed") || backend.includes("cef"))
+  );
 }
 
 function runNavigate(fn, { hintUrl } = {}) {

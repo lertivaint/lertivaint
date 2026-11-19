@@ -143,11 +143,8 @@ fn commit_tab_paint(
     } else {
         None
     };
-    let osr_preview_bgra_base64 = if osr_full_shm_path.is_some() || osr_full_fd_sent {
-        String::new()
-    } else {
-        paint.osr.preview_bgra_base64.clone()
-    };
+    // Always ship downscaled preview over IPC — full frame uses shm/fd; UI must not wait on multi‑MB read.
+    let osr_preview_bgra_base64 = paint.osr.preview_bgra_base64.clone();
     let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
         && (osr_full_fd_sent || osr_full_shm_path.is_some())
     {
@@ -506,8 +503,8 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert!(
-            osr_preview_bgra_base64.is_empty(),
-            "preview base64 must be omitted when shm carries full frame"
+            !osr_preview_bgra_base64.is_empty(),
+            "preview base64 must accompany shm full frame"
         );
         assert!(osr_dma_buf_hint
             .as_deref()

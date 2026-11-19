@@ -6,6 +6,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
+static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
 
 fn record_renderer_nav_err(msg: String) {
     if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
@@ -100,9 +101,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-shm-base64";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-preview-always";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-shm-base64";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-preview-always";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -628,6 +629,8 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
                 plan.tab_id, plan.url
             ));
             eprintln!("[explorer-renderer] navigate_tab failed: {msg}");
+            shell.persist_if_enabled();
+            return Err(msg);
         }
     }
     shell.persist_if_enabled();
@@ -635,16 +638,24 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
 }
 
 fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
+    spawn_renderer_sync_async_inner(app, policy);
+}
+
+fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
     {
         let mut busy = DEFERRED_RENDERER_SYNC_BUSY
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         if *busy {
-            explorer_trace("deferred renderer sync: skipped (busy)");
+            if let Ok(mut pending) = DEFERRED_RENDERER_SYNC_PENDING.lock() {
+                *pending = true;
+            }
+            explorer_trace("deferred renderer sync: queued (busy)");
             return;
         }
         *busy = true;
     }
+    let app_thread = app.clone();
     std::thread::spawn(move || {
         struct ClearDeferredBusy;
         impl Drop for ClearDeferredBusy {
@@ -655,7 +666,7 @@ fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
             }
         }
         let _clear = ClearDeferredBusy;
-        let state = app.state::<AppState>();
+        let state = app_thread.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<NavigateView, String> {
             renderer_sync_detached(&state, policy)?;
@@ -666,18 +677,30 @@ fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
         match outcome {
             Ok(view) => match serde_json::to_value(&view) {
                 Ok(payload) => {
-                    let _ = app.emit("shell-navigate-rendered", payload);
+                    let _ = app_thread.emit("shell-navigate-rendered", payload);
                 }
                 Err(e) => {
-                    let _ = app.emit(
+                    let _ = app_thread.emit(
                         "shell-navigate-render-error",
                         format!("serialize navigate view: {e}"),
                     );
                 }
             },
             Err(err) => {
-                let _ = app.emit("shell-navigate-render-error", err);
+                let _ = app_thread.emit("shell-navigate-render-error", err);
             }
+        }
+        let rerun = DEFERRED_RENDERER_SYNC_PENDING
+            .lock()
+            .map(|mut pending| {
+                let again = *pending;
+                *pending = false;
+                again
+            })
+            .unwrap_or(false);
+        if rerun {
+            explorer_trace("deferred renderer sync: draining queued");
+            spawn_renderer_sync_async_inner(app_thread, SyncRendererPolicy::ForceNavigate);
         }
     });
 }

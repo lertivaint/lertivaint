@@ -14,6 +14,22 @@ pub struct MacosMetalProductStage {
 }
 
 /// Metal R3 hazırsa BGRA → wgpu + Tauri external texture etiketi.
+/// Kabuk HUD: SHM → Metal/wgpu stage sonrası paint yolu etiketi.
+pub fn osr_paint_path_from_metal_stage(stage: &MacosMetalProductStage) -> &'static str {
+    if stage
+        .texture_stage
+        .as_ref()
+        .and_then(|t| t.tauri_external_texture.as_ref())
+        .is_some()
+    {
+        return "tauri-external";
+    }
+    if stage.product_path == "metal_external_texture" {
+        return "metal-texture";
+    }
+    "cpu-canvas"
+}
+
 pub fn stage_macos_metal_product_from_bgra(
     width: u32,
     height: u32,
@@ -55,5 +71,15 @@ mod tests {
         if cfg!(not(target_os = "macos")) {
             assert_eq!(out.product_path, "not_macos");
         }
+    }
+
+    #[test]
+    fn paint_path_metal_without_tauri() {
+        let stage = MacosMetalProductStage {
+            gate: evaluate_macos_osr_r3_gate(),
+            texture_stage: None,
+            product_path: "metal_external_texture".into(),
+        };
+        assert_eq!(osr_paint_path_from_metal_stage(&stage), "metal-texture");
     }
 }

@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.47-osr-metal-bitmap-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.48-osr-tauri-external-prime** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -43,6 +43,14 @@ Güncel taban: **0.0.47-osr-metal-bitmap-prime** (`main`). Her faz: dal `cursor/
 - Tam kare SHM: `createImageBitmap` + `drawImage` (`desynchronized` canvas); küçük önizleme sync `putImageData`.
 - macOS R3 hazırken her tam kare sonrası `stage_osr_macos_metal_product` (arka plan, dev HUD’da `paint metal-texture`).
 - Sonraki dilimler: Tauri external texture ile doğrudan compositor (ROADMAP E3).
+
+## Faz 5 — Tauri external texture prime (`0.0.48-osr-tauri-external-prime`)
+
+**Hedef:** Metal upload sonrası `tauri_wgpu_external_texture` etiketi + tek IPC prime.
+
+- `upload_bgra`: `LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE=1` iken `tauri_external_texture` alanı.
+- Kabuk: `shell_osr_external_texture_prime` → HUD `paint tauri-external` (R3 hazır vitrin).
+- Canvas blit hâlâ görüntü; pencere attach sonraki dilim (E3).
 
 ## Merge + deploy (Mac)
 

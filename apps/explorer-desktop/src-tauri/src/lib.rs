@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.47-osr-metal-bitmap-prime";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.48-osr-tauri-external-prime";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.47-osr-metal-bitmap-prime";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.48-osr-tauri-external-prime";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1476,6 +1476,36 @@ fn stage_osr_macos_metal_product(
     let (width, height, bgra) =
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
     lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrExternalTexturePrime {
+    gate: lertiva_core::osr_macos::MacosOsrR3Gate,
+    product_path: String,
+    paint_path: String,
+    tauri_external_texture: Option<String>,
+    texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
+}
+
+/// Üretim: SHM → Metal/wgpu stage + kabuk paint yolu etiketi (Faz 5).
+#[tauri::command]
+fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePrime, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    let metal = lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)?;
+    let paint_path = lertiva_osr_gpu::osr_paint_path_from_metal_stage(&metal).to_string();
+    let tauri_external_texture = metal
+        .texture_stage
+        .as_ref()
+        .and_then(|s| s.tauri_external_texture.clone());
+    Ok(OsrExternalTexturePrime {
+        gate: metal.gate,
+        product_path: metal.product_path,
+        paint_path,
+        tauri_external_texture,
+        texture_stage: metal.texture_stage,
+    })
 }
 
 #[tauri::command]
@@ -5751,6 +5781,7 @@ pub fn run() {
             vitrin_origin,
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
+            shell_osr_external_texture_prime,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

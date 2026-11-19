@@ -1,7 +1,9 @@
 //! Upload OSR BGRA into a wgpu texture (CPU path; DMA-BUF import later).
 
 mod macos_product;
-pub use macos_product::{stage_macos_metal_product_from_bgra, MacosMetalProductStage};
+pub use macos_product::{
+    osr_paint_path_from_metal_stage, stage_macos_metal_product_from_bgra, MacosMetalProductStage,
+};
 mod vulkan_acquire_next_image;
 mod vulkan_dispatch;
 mod vulkan_dlsym;
@@ -12963,7 +12965,8 @@ async fn upload_bgra_async(
         vulkan_real_memory_bind: None,
         wgpu_validated_prime_import: None,
         cef_scm_wgpu_e2e_bind: None,
-        tauri_external_texture: None,
+        tauri_external_texture: tauri_wgpu_external_texture_enabled()
+            .then(|| "tauri_wgpu_external_texture_spike_ok".into()),
         tauri_swapchain_present: None,
         tauri_surface_swapchain: None,
         tauri_live_surface: None,

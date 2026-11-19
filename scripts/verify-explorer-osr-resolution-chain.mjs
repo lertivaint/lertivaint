@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v29-osr-live-surface-prime",
-  "smoke v29 live surface",
+  "v30-osr-compositor-skip-canvas",
+  "smoke v30 compositor skip",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,9 +65,12 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.49-osr-live-surface-prime",
+  "0.0.50-osr-compositor-skip-canvas",
   "shell wave",
 );
+mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorLiveActive", "compositor live gate");
+mustInclude("apps/explorer-desktop/ui/main.js", "layoutOsrCompositorWithoutBlit", "skip canvas blit");
+mustInclude("apps/explorer-desktop/ui/styles.css", "osr-canvas--compositor-live", "compositor canvas chrome");
 mustInclude(
   "crates/lertiva-osr-gpu/src/macos_product.rs",
   "osr_paint_path_from_texture_stage",

@@ -1096,6 +1096,14 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   image-rendering: auto;
 }
 
+.osr-canvas.osr-canvas--compositor-live {
+  opacity: 0.06;
+}
+
+.osr-stage[data-osr-compositor="live-surface"] {
+  box-shadow: inset 0 0 0 1px rgb(124 131 255 / 0.45);
+}
+
 .osr-caption {
   font-size: 0.75rem;
   color: var(--muted);

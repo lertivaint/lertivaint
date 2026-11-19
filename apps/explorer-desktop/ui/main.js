@@ -568,6 +568,30 @@ let osrBlitBitmap = null;
 let macosOsrR3Gate = null;
 let osrMetalPrimeGeneration = 0;
 
+function osrCompositorLiveActive() {
+  return lastOsrPaintPath === "tauri-live-surface";
+}
+
+function syncOsrCompositorChrome() {
+  if (!osrStage) {
+    return;
+  }
+  if (osrCompositorLiveActive()) {
+    osrStage.dataset.osrCompositor = "live-surface";
+    osrCanvas.classList.add("osr-canvas--compositor-live");
+  } else {
+    delete osrStage.dataset.osrCompositor;
+    osrCanvas.classList.remove("osr-canvas--compositor-live");
+  }
+}
+
+function layoutOsrCompositorWithoutBlit(width, height) {
+  osrCanvas.width = width;
+  osrCanvas.height = height;
+  const oneToOne = fitOsrCanvasCssSize(osrCanvas, width, height);
+  updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
+}
+
 function stopNavPendingPaintPump() {
   if (navPaintPump != null) {
     clearInterval(navPaintPump);
@@ -1005,6 +1029,7 @@ async function primeMacosMetalOsrFromShm(path, render) {
         render,
         paintPath: lastOsrPaintPath,
       });
+      syncOsrCompositorChrome();
     }
   } catch (err) {
     const msg = String(err);
@@ -1113,9 +1138,14 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   }
   osrCanvas.classList.add("osr-canvas--full");
   osrCanvas.classList.remove("osr-canvas--preview");
-  await blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
   const shmPath = r.osr_full_shm_path ?? shmFrame.path ?? null;
-  void primeMacosMetalOsrFromShm(shmPath, staged);
+  await primeMacosMetalOsrFromShm(shmPath, staged);
+  if (osrCompositorLiveActive() && osrCanvas.width > 0 && osrCanvas.height > 0) {
+    layoutOsrCompositorWithoutBlit(shmFrame.width, shmFrame.height);
+  } else {
+    await blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
+  }
+  syncOsrCompositorChrome();
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");

@@ -98,15 +98,17 @@ struct NavigateView {
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
+    /// P3 — kabuk CEF stage algıladı mı (vitrin iframe DMG’de false).
+    cef_runtime_ready: bool,
     preview_json: Option<String>,
     render: Option<RenderView>,
     shell: ShellChromeView,
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-input-live";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-cef-engine-gate";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-input-live";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-cef-engine-gate";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -221,6 +223,47 @@ fn shell_profiles_for_view(
     view.shell_profiles = registry.status();
     view.shell_profiles.active_profile_id = shell.profile_id.clone();
     view
+}
+
+/// Vitrin banner / motor rehberi — Tauri WebView’da `<a target=_blank>` güvenilmez.
+#[tauri::command]
+fn shell_open_external_url(url: String) -> Result<(), String> {
+    let trimmed = url.trim();
+    if trimmed.is_empty() {
+        return Err("empty url".into());
+    }
+    let parsed = lertiva_net::parse_url(trimmed).map_err(|e| e.to_string())?;
+    if parsed.scheme != "http" && parsed.scheme != "https" {
+        return Err("only http(s) urls".into());
+    }
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("open: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "linux")]
+    {
+        std::process::Command::new("xdg-open")
+            .arg(trimmed)
+            .spawn()
+            .map_err(|e| format!("xdg-open: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(target_os = "windows")]
+    {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "", trimmed])
+            .spawn()
+            .map_err(|e| format!("start: {e}"))?;
+        return Ok(());
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        Err("open url: unsupported platform".into())
+    }
 }
 
 fn open_path_in_os_shell(path: &std::path::Path) -> Result<(), String> {
@@ -439,6 +482,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         TabKind::Web(url) => {
             let is_ntp = lertiva_shell::is_product_newtab_url(&url.to_string());
             let use_iframe = shell_iframe_fallback(tab) || is_ntp;
+            let cef_runtime_ready = cef_bundle_staged();
             Ok(NavigateView {
                 location: tab.display_location(),
                 document_title: shell
@@ -447,6 +491,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 tab_kind: "web".into(),
                 lertiva_product: None,
                 use_iframe,
+                cef_runtime_ready,
                 preview_json: None,
                 render: if use_iframe {
                     None
@@ -462,6 +507,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
+            cef_runtime_ready: cef_bundle_staged(),
             preview_json: Some(preview_json.clone()),
             render: None,
             shell: shell_chrome(shell),
@@ -5534,6 +5580,7 @@ pub fn run() {
             shell_runtime_diag,
             shell_tab_probe_new,
             shell_engine_status,
+            shell_open_external_url,
             shell_current_navigate_view,
             shell_promote_cef_osr,
             feature_panels_status,

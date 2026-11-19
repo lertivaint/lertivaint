@@ -211,6 +211,70 @@ function resolveContentFrameSrc(location) {
 
 let ntpStartHtmlCache = null;
 
+const ENGINE_GUIDE_URL = "https://lertivault.xyz/?lang=tr#engine";
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function openExternalUrl(url) {
+  const target = String(url || "").trim();
+  if (!target) return;
+  if (window.__TAURI__?.core) {
+    try {
+      await invoke("shell_open_external_url", { url: target });
+      return;
+    } catch (err) {
+      console.warn("shell_open_external_url", err);
+    }
+  }
+  window.open(target, "_blank", "noopener,noreferrer");
+}
+
+function applyEngineRequiredInterstitial(location) {
+  osrStage.classList.add("hidden");
+  osrCanvas.classList.add("hidden");
+  frame.classList.remove("hidden");
+  frame.removeAttribute("sandbox");
+  const loc = escapeHtml(location || "");
+  frame.src = "about:blank";
+  frame.onload = null;
+  frame.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:2rem 1.5rem;background:#130a1c;color:#f5eef8;line-height:1.55;max-width:42rem}
+h1{font-size:1.2rem;margin:0 0 .75rem;font-weight:600}
+p{margin:.5rem 0 .9rem;opacity:.92}
+code, .url{word-break:break-all;font-size:.92rem}
+a.btn{display:inline-block;margin:.35rem .5rem 0 0;padding:.55rem 1rem;border-radius:999px;background:#6d4bd8;color:#fff;text-decoration:none;font-weight:600;border:0;cursor:pointer}
+a.sec{background:transparent;border:1px solid rgba(255,255,255,.35);color:#f5eef8}
+</style></head><body>
+<h1>CEF motoru bu kurulumda yok</h1>
+<p>Adres çubuğunda <span class="url">${loc}</span> görünüyor; ancak bu DMG yalnızca <strong>WebKit vitrin</strong> modundadır. Google gibi siteler iframe içinde açılamaz — gerçek sayfa için pakete gömülü <strong>CEF (P3)</strong> gerekir.</p>
+<p>Mac’te: <code>bash scripts/mac-vitrin-publish-cef-auto.sh</code> ile üretilen CEF’li build’i kurun veya vitrin sayfasından güncel CEF paketini indirin.</p>
+<a class="btn" href="#" id="open-engine-guide">Motor rehberi</a>
+<a class="btn sec" href="#" id="open-vitrin-download">İndirme sayfası</a>
+</body></html>`;
+  frame.onload = () => {
+    try {
+      const doc = frame.contentDocument;
+      doc?.getElementById("open-engine-guide")?.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        void openExternalUrl(ENGINE_GUIDE_URL);
+      });
+      doc?.getElementById("open-vitrin-download")?.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        void openExternalUrl("https://lertivault.xyz/?lang=tr#download");
+      });
+    } catch {
+      /* cross-origin should not happen for srcdoc */
+    }
+    void refreshEngineGateBanner();
+  };
+}
+
 async function loadNtpStartHtml() {
   if (ntpStartHtmlCache) return ntpStartHtmlCache;
   const startUrl = new URL("start.html", window.location.href).href;
@@ -804,6 +868,17 @@ async function applyNavigateView(view) {
     view.tab_kind === "web" &&
     (view.use_iframe || usesLocalStartPage(view.location))
   ) {
+    if (
+      view.use_iframe &&
+      !usesLocalStartPage(view.location) &&
+      view.cef_runtime_ready === false
+    ) {
+      applyEngineRequiredInterstitial(view.location);
+      renderStatus.classList.add("hidden");
+      syncOsrLiveLoop(view);
+      void refreshEngineGateBanner();
+      return;
+    }
     await applyIframeWebView(view);
     renderStatus.classList.add("hidden");
     syncOsrLiveLoop(view);
@@ -4024,6 +4099,7 @@ async function initFeaturePanelsHub() {
 }
 
 let engineGateCefPromoted = false;
+let lastCefRuntimeReady = false;
 let lastEngineGateLabel = "";
 
 async function postNtpIframeMeta() {
@@ -4053,6 +4129,7 @@ async function refreshEngineGateBanner() {
   try {
     const eng = await invoke("shell_engine_status");
     const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
+    lastCefRuntimeReady = cefReady;
     const vitrinIframe = eng.content_mode === "iframe_preview";
     const label = cefReady
       ? t("engine-gate-ready")
@@ -4090,6 +4167,11 @@ async function refreshEngineGateBanner() {
 }
 
 async function initEngineGateBanner() {
+  const link = document.getElementById("engine-gate-banner-link");
+  link?.addEventListener("click", (ev) => {
+    ev.preventDefault();
+    void openExternalUrl(link.getAttribute("href") || ENGINE_GUIDE_URL);
+  });
   await refreshEngineGateBanner();
   window.__lertivaRefreshEngineGate = refreshEngineGateBanner;
 }

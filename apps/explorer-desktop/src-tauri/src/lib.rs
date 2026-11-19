@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.35-p1-mac-driver";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.36-p2-osr-retina";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.35-p1-mac-driver";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.36-p2-osr-retina";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -2136,8 +2136,8 @@ fn read_osr_shm_display(
     max_width: Option<u32>,
     max_height: Option<u32>,
 ) -> Result<OsrShmFrame, String> {
-    let max_w = max_width.unwrap_or(960).clamp(64, 1920);
-    let max_h = max_height.unwrap_or(540).clamp(64, 1080);
+    let max_w = max_width.unwrap_or(960).clamp(64, 2560);
+    let max_h = max_height.unwrap_or(540).clamp(64, 1600);
     read_osr_shm_internal(path, Some(max_w), Some(max_h))
 }
 

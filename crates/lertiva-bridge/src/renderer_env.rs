@@ -24,6 +24,7 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_OSR_PREVIEW_HEIGHT",
     "LERTIVAINT_OSR_VIEW_WIDTH",
     "LERTIVAINT_OSR_VIEW_HEIGHT",
+    "LERTIVAINT_OSR_DEVICE_SCALE",
     "LERTIVAINT_OSR_SHM",
     "LERTIVAINT_OSR_SHM_DIR",
     "LERTIVAINT_OSR_FD",
@@ -782,6 +783,9 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     }
     if std::env::var("LERTIVAINT_OSR_VIEW_HEIGHT").is_err() {
         cmd.env("LERTIVAINT_OSR_VIEW_HEIGHT", "864");
+    }
+    if std::env::var("LERTIVAINT_OSR_DEVICE_SCALE").is_err() {
+        cmd.env("LERTIVAINT_OSR_DEVICE_SCALE", "2");
     }
     cmd.env("LERTIVAINT_OSR_SHM", "1");
     if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {

@@ -65,9 +65,15 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.62-osr-parity-p100-wave5",
+  "0.0.63-shell-boot-early-complete",
   "shell wave",
 );
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  'dataset.shellBootComplete = "1"',
+  "shell boot complete after bootstrap",
+);
+mustInclude("apps/explorer-desktop/ui/index.html", "45000", "shell boot watchdog");
 mustInclude("apps/explorer-desktop/ui/main.js", "bootGuiOsrSmokePump", "gui smoke boot pump");
 mustInclude(
   "scripts/run-explorer-osr-parity-contract.sh",

@@ -3,7 +3,7 @@
  */
 (function () {
   const HOME = "https://newtab.lertivaint/";
-  const WAIT_MS = 6000;
+  const WAIT_MS = 16000;
 
   function invoke(cmd, args) {
     const fn = window.__TAURI__?.core?.invoke;

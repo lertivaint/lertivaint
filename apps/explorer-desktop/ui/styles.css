@@ -1104,6 +1104,26 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   text-align: center;
 }
 
+.osr-chain-hud {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  margin: 0;
+  padding: 6px 10px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.65rem;
+  line-height: 1.35;
+  color: #e2e8f0;
+  background: rgb(9 11 16 / 0.88);
+  border: 1px solid rgb(124 131 255 / 0.35);
+  border-radius: 8px;
+  pointer-events: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .render-status {
   font-size: 0.8rem;
   color: var(--muted);

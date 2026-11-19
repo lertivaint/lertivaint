@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v25-osr-paint-tick-live-helpers (main)"
+echo "smoke_contract: v26-osr-chain-hud (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -376,6 +376,17 @@ if [[ "$RC" -eq 0 ]]; then
     echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish"
   elif printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
     printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 || true
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_FULL_SHM:-0}" == "1" ]]; then
+    if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1 ama osr_full_shm_path null"
+      exit 8
+    fi
+    if ! printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1 ama osr_full_shm_path yok"
+      exit 8
+    fi
+    echo "OK: osr_full_shm_path assert (LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1)"
   fi
   if PREVIEW_BLOCKY="$(
     printf '%s' "${SMOKE_OUT:-}" | node -e "

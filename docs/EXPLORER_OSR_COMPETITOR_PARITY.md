@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.44** smoke v25 (`main`, #895). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.46-osr-chain-hud** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -33,8 +33,8 @@ Güncel taban: **0.0.44** smoke v25 (`main`, #895). Her faz: dal `cursor/explore
 
 **Hedef:** Madde 1 teşhisi; 1:1 CSS sapması ayıklanır (~95% netlik).
 
-- Dev panel / diagnose: `frame`, SHM boyutu, `device_scale`, `oneToOne`, son tick ms.
-- Opsiyonel: smoke’ta `osr_full_shm_path` assert (kurulu .app).
+- Dev panel (`lertivaint_dev_panels=1`): `#osr-chain-hud` — view DIP, DPR, hedef px, frame/canvas, `1:1`, tick ms, SHM.
+- Smoke: `LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1` ile kurulu `.app` için `osr_full_shm_path` zorunlu (exit 8).
 
 ## Faz 4 — Metal / GPU texture (`0.0.47+`, uzun)
 

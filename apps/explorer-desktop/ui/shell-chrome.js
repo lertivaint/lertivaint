@@ -16,6 +16,20 @@ function isProductNewtabLocation(location) {
 }
 
 function tabStripTitle(tab, tabList = []) {
+  const navLoading =
+    tab.is_active && document.documentElement.dataset.shellNavLoading === "1";
+  if (navLoading && !isProductNewtabLocation(tab.location)) {
+    const named = String(tab.title ?? "").trim();
+    if (named && named !== tab.location) {
+      return `${named}…`;
+    }
+    try {
+      const host = new URL(tab.location).hostname;
+      return host ? `${host}…` : t("nav-loading-pending");
+    } catch {
+      return t("nav-loading-pending");
+    }
+  }
   if (tab.pinned) {
     return (tab.title || tab.location).slice(0, 1).toUpperCase();
   }
@@ -800,7 +814,8 @@ export function renderShellChrome(shell) {
       tab.group_id != null && tab.group_color
         ? ` grouped group-${tab.group_color}`
         : "";
-    btn.className = `tab${tab.is_active ? " active" : ""}${tab.pinned ? " pinned" : ""}${groupClass}`;
+    const loading = tab.is_active && document.documentElement.dataset.shellNavLoading === "1";
+    btn.className = `tab${tab.is_active ? " active" : ""}${tab.pinned ? " pinned" : ""}${loading ? " tab-loading" : ""}${groupClass}`;
     btn.dataset.tabId = String(tab.id);
     btn.draggable = true;
     btn.setAttribute("role", "tab");

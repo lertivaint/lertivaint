@@ -237,6 +237,16 @@ pub fn downscale_bgra_nearest(
     Some(out)
 }
 
+/// SHM → canvas read limits: keep native frame pixels when already within cap (no extra resample).
+pub fn display_read_max(frame_w: u32, frame_h: u32, cap_w: u32, cap_h: u32) -> (u32, u32) {
+    let cap_w = cap_w.clamp(64, 2560);
+    let cap_h = cap_h.clamp(64, 1600);
+    if frame_w > 0 && frame_h > 0 && frame_w <= cap_w && frame_h <= cap_h {
+        return (frame_w, frame_h);
+    }
+    (cap_w, cap_h)
+}
+
 /// Fit inside `max_w`×`max_h` preserving aspect (for Tauri IPC).
 pub fn downscale_bgra_fit(
     bgra: &[u8],
@@ -350,6 +360,12 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_VIEW_WIDTH");
         env::remove_var("LERTIVAINT_OSR_VIEW_HEIGHT");
         env::remove_var("LERTIVAINT_OSR_DEVICE_SCALE");
+    }
+
+    #[test]
+    fn display_read_max_keeps_frame_when_within_cap() {
+        assert_eq!(display_read_max(1200, 800, 2560, 1600), (1200, 800));
+        assert_eq!(display_read_max(3000, 800, 2560, 1600), (2560, 1600));
     }
 
     #[test]

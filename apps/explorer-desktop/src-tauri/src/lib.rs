@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.39-osr-live-viewport";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.40-osr-display-1to1";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.39-osr-live-viewport";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.40-osr-display-1to1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -2148,9 +2148,17 @@ fn read_osr_shm_display(
     path: String,
     max_width: Option<u32>,
     max_height: Option<u32>,
+    frame_width: Option<u32>,
+    frame_height: Option<u32>,
 ) -> Result<OsrShmFrame, String> {
-    let max_w = max_width.unwrap_or(960).clamp(64, 2560);
-    let max_h = max_height.unwrap_or(540).clamp(64, 1600);
+    let cap_w = max_width.unwrap_or(2560).clamp(64, 2560);
+    let cap_h = max_height.unwrap_or(1600).clamp(64, 1600);
+    let (max_w, max_h) = lertiva_core::osr_shm::display_read_max(
+        frame_width.unwrap_or(0),
+        frame_height.unwrap_or(0),
+        cap_w,
+        cap_h,
+    );
     read_osr_shm_internal(path, Some(max_w), Some(max_h))
 }
 
@@ -2319,19 +2327,29 @@ fn shell_fetch_active_osr_display(
     max_width: Option<u32>,
     max_height: Option<u32>,
 ) -> Result<Option<OsrShmFrame>, String> {
-    let path = {
+    let (path, frame_width, frame_height) = {
         let shell = state.shell.lock().map_err(|e| e.to_string())?;
         let tab = shell
             .active_tab()
             .ok_or_else(|| "no active tab".to_string())?;
-        tab.render_meta
-            .as_ref()
-            .and_then(|m| m.osr_full_shm_path.clone())
+        let meta = tab.render_meta.as_ref();
+        (
+            meta.and_then(|m| m.osr_full_shm_path.clone()),
+            meta.map(|m| m.frame_width).unwrap_or(0),
+            meta.map(|m| m.frame_height).unwrap_or(0),
+        )
     };
     let Some(path) = path else {
         return Ok(None);
     };
-    read_osr_shm_display(path, max_width, max_height).map(Some)
+    read_osr_shm_display(
+        path,
+        max_width,
+        max_height,
+        Some(frame_width),
+        Some(frame_height),
+    )
+    .map(Some)
 }
 
 /// Aktif sekmenin `osr_full_shm_path` değeri için probe (canlı siyah ekran teşhisi).

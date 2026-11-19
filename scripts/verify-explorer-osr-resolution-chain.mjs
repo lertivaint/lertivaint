@@ -26,10 +26,17 @@ mustInclude("apps/explorer-desktop/ui/main.js", "syncOsrViewportToShell", "live 
 mustInclude("apps/explorer-desktop/ui/main.js", "shell_set_osr_viewport", "tauri viewport command");
 mustInclude("crates/lertiva-core/src/lib.rs", "view_width_dip", "navigate viewport IPC");
 mustInclude("native/cef_osr_shim/lertiva_cef_osr.h", "lertiva_cef_osr_set_view", "CEF resize export");
+mustInclude("crates/lertiva-core/src/osr_shm.rs", "display_read_max", "no extra SHM downscale");
+mustInclude("apps/explorer-desktop/ui/main.js", "fitOsrCanvasCssSize", "canvas DIP 1:1 mapping");
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "smoke_contract",
+  "Mac CEF helper smoke entry",
+);
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks 160px fallback");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.39-osr-live-viewport",
+  "0.0.40-osr-display-1to1",
   "shell wave",
 );
 

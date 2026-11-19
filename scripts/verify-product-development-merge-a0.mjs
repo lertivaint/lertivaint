@@ -8,18 +8,7 @@ import { execSync } from "node:child_process";
 const productBase = "cursor/product-development-wave-1-7ba5";
 const integrationBase = "cursor/program-e1-e13-integration-7ba5";
 
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  const path = `.github/workflows/${wf}`;
-  const text = readFileSync(path, "utf8");
-  if (!text.includes(productBase)) {
-    console.error(`verify-product-development-merge-a0: ${wf} missing ${productBase}`);
-    process.exit(1);
-  }
-  if (!text.includes(integrationBase)) {
-    console.error(`verify-product-development-merge-a0: ${wf} missing ${integrationBase}`);
-    process.exit(1);
-  }
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 
 for (const doc of [
   "docs/PRODUCT_DEVELOPMENT_MERGE_A0.md",

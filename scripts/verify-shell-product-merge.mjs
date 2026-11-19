@@ -19,13 +19,7 @@ for (const needle of ["#581", tipBranch, "verify-shell-product-merge.mjs", "#571
   }
 }
 
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  const text = readFileSync(`.github/workflows/${wf}`, "utf8");
-  if (!text.includes(tipBranch)) {
-    console.error(`verify-shell-product-merge: ${wf} missing PR branch ${tipBranch}`);
-    process.exit(1);
-  }
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 
 const gate = readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8");
 if (!gate.includes("shell-product-s10")) {

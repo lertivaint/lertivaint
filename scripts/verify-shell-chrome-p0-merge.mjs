@@ -20,15 +20,7 @@ for (const needle of ["#586", "#583", tipBranch, "verify-shell-chrome-p0-merge.m
   }
 }
 
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  const text = readFileSync(`.github/workflows/${wf}`, "utf8");
-  for (const branch of [tipBranch, mergeBranch]) {
-    if (!text.includes(branch)) {
-      console.error(`verify-shell-chrome-p0-merge: ${wf} missing ${branch}`);
-      process.exit(1);
-    }
-  }
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 
 const deploy = readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8");
 if (!deploy.includes("shell-chrome-p0")) {

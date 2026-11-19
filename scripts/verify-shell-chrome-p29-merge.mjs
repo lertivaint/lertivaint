@@ -10,12 +10,7 @@ const mergeDoc = readFileSync("docs/SHELL_CHROME_P29_MERGE.md", "utf8");
 for (const b of [tip, merge, "cursor/shell-chrome-p29-s142-7ba5"]) {
   if (!mergeDoc.includes(b)) process.exit(1);
 }
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  const text = readFileSync(`.github/workflows/${wf}`, "utf8");
-  for (const branch of [tip, merge, gate]) {
-    if (!text.includes(branch)) process.exit(1);
-  }
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 if (!readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8").includes("shell-chrome-p29")) process.exit(1);
 execSync("cargo test -p lertiva-shell s144_ --quiet", { stdio: "inherit" });
 for (const s of [142, 143]) execSync(`node scripts/verify-shell-chrome-p29-s${s}.mjs`, { stdio: "inherit" });

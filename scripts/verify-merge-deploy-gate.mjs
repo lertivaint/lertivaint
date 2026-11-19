@@ -3,6 +3,7 @@
  * Merge + deploy CI contract (branch filters, deploy on main, auto-merge stack).
  */
 import { existsSync, readFileSync } from "node:fs";
+import { execSync } from "node:child_process";
 
 const doc = "docs/MERGE_DEPLOY_GATE.md";
 if (!existsSync(doc)) {
@@ -10,46 +11,12 @@ if (!existsSync(doc)) {
   process.exit(1);
 }
 
-const prBaseBranches = [
-  "cursor/program-e1-e13-integration-7ba5",
-  "cursor/product-development-wave-1-7ba5",
-];
-
-const prWorkflows = [
-  "check.yml",
-  "rust.yml",
-  "web-compat.yml",
-  "rust-matrix.yml",
-  "codeql.yml",
-  "dependency-audit.yml",
-];
-
-for (const wf of prWorkflows) {
-  const path = `.github/workflows/${wf}`;
-  if (!existsSync(path)) {
-    console.error(`verify-merge-deploy-gate: missing ${path}`);
-    process.exit(1);
-  }
-  const text = readFileSync(path, "utf8");
-  for (const base of prBaseBranches) {
-    if (!text.includes(base)) {
-      console.error(`verify-merge-deploy-gate: ${wf} must run on PRs to ${base}`);
-      process.exit(1);
-    }
-  }
-  const branchLines = text.match(
-    /pull_request:\s*\n    branches:\s*\n((?:      - .+\n)+)/,
-  )?.[1];
-  const count = branchLines
-    ? branchLines.split("\n").filter((l) => l.trim().startsWith("-")).length
-    : 0;
-  if (count > 24) {
-    console.error(
-      `verify-merge-deploy-gate: ${wf} has ${count} PR base branches (max 24; run trim-gha-pr-base-branches.mjs)`,
-    );
-    process.exit(1);
-  }
+if (!existsSync("docs/GHA_STARTUP_FAILURE.md")) {
+  console.error("verify-merge-deploy-gate: missing docs/GHA_STARTUP_FAILURE.md");
+  process.exit(1);
 }
+
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 
 const check = readFileSync(".github/workflows/check.yml", "utf8");
 if (!check.includes("verify-merge-deploy-gate.mjs")) {

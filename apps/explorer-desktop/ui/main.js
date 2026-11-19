@@ -733,10 +733,24 @@ function isBgraFrameMostlyBlank(raw, width, height) {
   return blank / sampled > 0.92;
 }
 
+function fitOsrCanvasCssSize(canvas, pixelWidth, pixelHeight) {
+  const dip = measureOsrViewportDip();
+  const dpr = osrDeviceScale();
+  const targetPxW = Math.round(dip.w * dpr);
+  const targetPxH = Math.round(dip.h * dpr);
+  const wMatch = Math.abs(pixelWidth - targetPxW) <= Math.max(2, Math.round(dpr));
+  const hMatch = Math.abs(pixelHeight - targetPxH) <= Math.max(2, Math.round(dpr));
+  canvas.style.width = wMatch && hMatch ? `${dip.w}px` : "100%";
+  canvas.style.height = wMatch && hMatch ? `${dip.h}px` : "100%";
+  canvas.style.margin = "0";
+  canvas.style.alignSelf = wMatch && hMatch ? "flex-start" : "stretch";
+}
+
 function blitBgraToCanvas(canvas, raw, width, height) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
   const imageData = ctx.createImageData(width, height);
   const pixels = width * height;
   for (let i = 0; i < pixels; i++) {
@@ -747,6 +761,7 @@ function blitBgraToCanvas(canvas, raw, width, height) {
     imageData.data[s + 3] = raw[s + 3];
   }
   ctx.putImageData(imageData, 0, 0);
+  fitOsrCanvasCssSize(canvas, width, height);
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
@@ -761,7 +776,7 @@ function paintBgraPreview(canvas, base64, width, height) {
   return true;
 }
 
-async function readOsrShmWithRetry(path, attempts = 5) {
+async function readOsrShmWithRetry(path, renderMeta, attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
@@ -770,6 +785,8 @@ async function readOsrShmWithRetry(path, attempts = 5) {
         path,
         maxWidth: w,
         maxHeight: h,
+        frameWidth: renderMeta?.frame_width ?? 0,
+        frameHeight: renderMeta?.frame_height ?? 0,
       });
     } catch (err) {
       lastErr = err;
@@ -779,7 +796,7 @@ async function readOsrShmWithRetry(path, attempts = 5) {
   throw lastErr;
 }
 
-async function fetchActiveOsrDisplayWithRetry(attempts = 5) {
+async function fetchActiveOsrDisplayWithRetry(renderMeta, attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
@@ -891,7 +908,7 @@ async function paintOsrFromRender(r) {
   const path = r.osr_full_shm_path;
   if (path) {
     try {
-      const shmFrame = await readOsrShmWithRetry(path);
+      const shmFrame = await readOsrShmWithRetry(path, r);
       if (paintShmFrameOntoCanvas(r, shmFrame)) {
         return true;
       }
@@ -901,7 +918,7 @@ async function paintOsrFromRender(r) {
   }
   if (r.osr_frame_ready) {
     try {
-      const shmFrame = await fetchActiveOsrDisplayWithRetry();
+      const shmFrame = await fetchActiveOsrDisplayWithRetry(r);
       if (shmFrame && paintShmFrameOntoCanvas(r, shmFrame)) {
         return true;
       }
@@ -3889,6 +3906,7 @@ void (async () => {
   try {
     initShellRendererNavigateEvents();
     await i18nReady;
+    scheduleOsrViewportSync();
     await bootstrapShellSession();
     await initLocaleDependentUi();
     window.setTimeout(() => {

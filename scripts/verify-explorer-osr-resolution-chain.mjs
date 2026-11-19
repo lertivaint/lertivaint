@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v40-osr-parity-p100-wave3",
-  "smoke v40 parity p100 wave3",
+  "v41-osr-parity-p100-wave4",
+  "smoke v41 parity p100 wave4",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,8 +65,23 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.60-osr-parity-p100-wave3",
+  "0.0.61-osr-parity-p100-wave4",
   "shell wave",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE",
+  "surface visible smoke gate",
+);
+mustInclude(
+  "scripts/mac-explorer-osr-parity-matrix.sh",
+  "mac-explorer-osr-parity-matrix",
+  "osr parity matrix",
+);
+mustInclude(
+  "scripts/mac-vitrin-publish-and-osr-smoke.sh",
+  "mac-explorer-osr-parity-matrix",
+  "publish parity matrix",
 );
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",

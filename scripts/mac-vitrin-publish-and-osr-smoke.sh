@@ -13,4 +13,4 @@ fi
 
 bash "${ROOT}/scripts/mac-vitrin-publish-cef-auto.sh"
 export LERTIVAINT_SKIP_GUI_SMOKE="${LERTIVAINT_SKIP_GUI_SMOKE:-0}"
-bash "${ROOT}/scripts/mac-explorer-app-osr-e2e-smoke.sh" "${APP}"
+bash "${ROOT}/scripts/mac-explorer-osr-parity-matrix.sh" "${APP}"

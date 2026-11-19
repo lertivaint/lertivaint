@@ -858,6 +858,20 @@ async function confirmCompositorSurfaceVisible(r) {
     if (document.documentElement.dataset.explorerDevpanels === "1") {
       updateOsrChainHud({ render: r });
     }
+    if (osrStage.dataset.osrSurfaceVisible === "1") {
+      try {
+        const smokeOn = await invoke("shell_osr_gui_smoke_enabled");
+        if (smokeOn) {
+          await invoke("shell_osr_gui_smoke_hud_record", {
+            chainOneToOne: lastOsrChainOneToOne,
+            surfaceVisible: true,
+          });
+          await invoke("shell_osr_gui_smoke_maybe_exit");
+        }
+      } catch (smokeErr) {
+        console.warn("confirmCompositorSurfaceVisible smoke", smokeErr);
+      }
+    }
   } catch (err) {
     console.warn("confirmCompositorSurfaceVisible", err);
   }

@@ -18,7 +18,7 @@ if [[ ! -x "${BIN}" ]]; then
 fi
 
 echo "=== mac-explorer-app-gui-osr-smoke ==="
-echo "smoke_contract: v40-osr-parity-p100-wave3 (main)"
+echo "smoke_contract: v41-osr-parity-p100-wave4 (main)"
 echo "app: ${APP}"
 echo "timeout: ${TIMEOUT_SEC}s"
 
@@ -26,6 +26,31 @@ rm -f "${RESULT}"
 
 export LERTIVAINT_EXPLORER_OSR_GUI_SMOKE=1
 export LERTIVAINT_EXPLORER_TRACE=1
+ARCH="$(uname -m)"
+if [[ "${ARCH}" == "arm64" ]]; then
+  export LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE="${LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE:-1}"
+fi
+
+assert_gui_smoke_result() {
+  local label="$1"
+  if [[ ! -f "${RESULT}" ]]; then
+    echo "HATA: ${label} — result yok"
+    return 1
+  fi
+  if ! command -v jq >/dev/null 2>&1; then
+    echo "UYARI: jq yok — surface assert atlandı"
+    return 0
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE:-0}" == "1" ]]; then
+    if ! jq -e '.surface_visible == true' "${RESULT}" >/dev/null 2>&1; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE=1 ama surface_visible != true"
+      jq '.' "${RESULT}" || true
+      return 12
+    fi
+    echo "OK: surface-visible assert (Apple Silicon compositor)"
+  fi
+  jq '{ok,chain_one_to_one,hud_chain_ready,surface_visible,matrix_profile,arch}' "${RESULT}"
+}
 
 "${BIN}" >/tmp/lertivaint-gui-osr-smoke.log 2>&1 &
 PID=$!
@@ -40,7 +65,7 @@ while [[ "${SECONDS}" -lt "${deadline}" ]]; do
     if [[ -f "${RESULT}" ]] && command -v jq >/dev/null 2>&1; then
       if jq -e '.ok == true' "${RESULT}" >/dev/null 2>&1; then
         echo "OK: GUI OSR smoke result"
-        jq '{ok,chain_one_to_one,hud_chain_ready,surface_visible,frame_width,shm_width}' "${RESULT}"
+        assert_gui_smoke_result "exit" || exit 12
         trap - EXIT
         exit 0
       fi
@@ -52,7 +77,7 @@ while [[ "${SECONDS}" -lt "${deadline}" ]]; do
   if [[ -f "${RESULT}" ]] && command -v jq >/dev/null 2>&1; then
     if jq -e '.ok == true' "${RESULT}" >/dev/null 2>&1; then
       echo "OK: GUI OSR smoke (HUD chain)"
-      jq '{ok,chain_one_to_one,hud_chain_ready,surface_visible}' "${RESULT}"
+      assert_gui_smoke_result "live" || exit 12
       kill "${PID}" 2>/dev/null || true
       trap - EXIT
       exit 0

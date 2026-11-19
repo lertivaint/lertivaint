@@ -39,21 +39,29 @@ echo "sürüm (kaynak ağacı): ${CARGO_VER}"
 if [[ -n "${WANT_WAVE}" ]]; then
   echo "dalga (kaynak ağacı): ${WANT_WAVE}"
 fi
+APP_DIR="$(dirname "$(dirname "${BIN}")")"
+UI_MAIN=""
+if [[ -n "${WANT_WAVE}" ]]; then
+  UI_MAIN="$(find "${APP_DIR}/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
+fi
+BIN_WAVE_OK=0
+UI_WAVE_OK=0
 if [[ -n "${WANT_WAVE}" ]] && strings "${BIN}" 2>/dev/null | grep -Fq "${WANT_WAVE}"; then
+  BIN_WAVE_OK=1
   echo "ikili doğrulama: kabuk dalgası ${WANT_WAVE} (explorer-desktop)"
-else
+fi
+if [[ -n "${WANT_WAVE}" && -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MAIN}" 2>/dev/null; then
+  UI_WAVE_OK=1
+  echo "UI doğrulama: main.js dalgası ${WANT_WAVE}"
+fi
+if [[ -n "${WANT_WAVE}" && "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 0 ]]; then
   echo ""
-  echo "HATA: Kurulu /Applications ikilisi kaynak dalgasıyla uyuşmuyor (${WANT_WAVE:-?})."
+  echo "HATA: Kurulu /Applications dalgası kaynak ağacıyla uyuşmuyor (${WANT_WAVE})."
   echo "  git pull tek başına yetmez — yeniden derleyip Applications'a kurun:"
   echo "  bash scripts/mac-vitrin-publish-cef-auto.sh"
   echo ""
-fi
-APP_DIR="$(dirname "$(dirname "${BIN}")")"
-if [[ -n "${WANT_WAVE}" ]] && [[ -f "${APP_DIR}/Resources/_up_/ui/main.js" || -f "${APP_DIR}/Resources/ui/main.js" ]]; then
-  UI_MAIN="$(find "${APP_DIR}/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
-  if [[ -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MAIN}" 2>/dev/null; then
-    echo "UI doğrulama: main.js dalgası ${WANT_WAVE}"
-  fi
+elif [[ "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 1 ]]; then
+  echo "NOT: ikili strings dalgası yok; UI main.js eşleşiyor — release strip olabilir, ship genelde doğru."
 fi
 echo ""
 if [[ "${CARGO_VER}" == "0.0.26" ]]; then

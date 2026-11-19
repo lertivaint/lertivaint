@@ -490,6 +490,10 @@ async function paintOsrFromRender(r) {
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");
       frame.classList.add("hidden");
+      clearNavError();
+      if (renderStatus) {
+        renderStatus.classList.add("hidden");
+      }
       return true;
     } catch (err) {
       console.warn("read_osr_shm failed", err);
@@ -510,6 +514,10 @@ async function paintOsrFromRender(r) {
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");
+  clearNavError();
+  if (renderStatus) {
+    renderStatus.classList.add("hidden");
+  }
   return true;
 }
 
@@ -1840,7 +1848,9 @@ async function applyNavigateView(view) {
     } else {
       frame.classList.add("hidden");
       const pending = document.documentElement.dataset.navPending === "1";
-      if (pending) {
+      const awaitingOsrPaint =
+        renderMetaReadyForDisplay(view?.render) || Boolean(view?.render?.osr_full_shm_path);
+      if (pending || awaitingOsrPaint) {
         clearNavError();
         if (renderStatus) {
           renderStatus.textContent = t("nav-loading-pending");
@@ -2994,8 +3004,8 @@ function initShellRendererNavigateEvents() {
       try {
         await applyNavigateView(ready ? view : { ...view, render: null });
         if (ready) {
+          await kickOsrPaintBurst(view);
           clearNavError();
-          delete document.documentElement.dataset.navPending;
         }
       } catch (err) {
         console.warn("shell-navigate-rendered", err);

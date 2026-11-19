@@ -96,6 +96,6 @@ echo "  LERTIVAINT_EXPLORER_TRACE=1 bash scripts/mac-explorer-launch-trace.sh"
 echo "Omnibox sonrası Inspector:"
 echo "  await window.__TAURI__.core.invoke('shell_active_osr_shm_probe')"
 echo "Tam teşhis:"
-echo "  bash scripts/mac-explorer-cef-navigate-diagnose.sh \"${APP}\""
+echo '  bash scripts/mac-explorer-cef-navigate-diagnose.sh "/Applications/Lertivaint Explorer.app"'
 
 exit "${FAIL}"

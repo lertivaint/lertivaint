@@ -146,7 +146,7 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 
 | Workflow | Tetik | Amaç |
 |----------|--------|------|
-| `check.yml` | PR → `main`, `cursor/program-e1-e13-integration-7ba5`, `cursor/product-development-wave-1-7ba5` | `npm run check` |
+| `check.yml` | PR → `main`, `cursor/**` (entegrasyon tabanı; açık dal listesi yasak) | `npm run check` |
 | `rust.yml` | aynı | format, clippy, test, fuzz, coverage |
 | `web-compat.yml` | aynı | E9 fixtures |
 | `codeql.yml` / `dependency-audit.yml` | PR + `main` + Pazartesi schedule | SDL B8 |
@@ -158,7 +158,7 @@ Stretch PR’lar (#512+) merge hattına **dahil değil**.
 
 Job’lar ~1–3 sn’de düşüyorsa ve annotation’da *“recent account payments have failed or your spending limit needs to be increased”* görünüyorsa bu **kod hatası değil**. Org → **Billing & plans** / **Spending limit** düzeltildikten sonra eski run’lar kırmızı kalır; PR’da **Re-run all jobs** veya yeni push gerekir.
 
-`verify-merge-deploy-gate.mjs` doğrular: `check` / `rust` / `web-compat` / `rust-matrix` / `codeql` / `dependency-audit` integration PR tetikleyicisi; `check` + `deploy` içinde bu script; `auto-merge` stack + billing defer; `release` dispatch.
+`verify-merge-deploy-gate.mjs` doğrular: `verify-gha-pr-base-contract.mjs` (main + `cursor/**`); `check` + `deploy` içinde merge kapısı; `auto-merge` stack + billing defer; `release` dispatch. `startup_failure` / `BuildFailed`: [GHA_STARTUP_FAILURE.md](GHA_STARTUP_FAILURE.md).
 
 ## Deploy (`main` push)
 

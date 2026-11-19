@@ -9,10 +9,7 @@ const branches = [
   "cursor/shell-chrome-p50-s207-7ba5",
 ];
 if (!existsSync("docs/SHELL_CHROME_P50_MERGE.md")) process.exit(1);
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  const t = readFileSync(`.github/workflows/${wf}`, "utf8");
-  for (const b of branches) if (!t.includes(b)) process.exit(1);
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 if (!readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8").includes("shell-chrome-p50")) process.exit(1);
 if (!readFileSync("docs/SHELL_COMPETITOR_PARITY.md", "utf8").includes("verify-shell-chrome-program-complete")) {
   process.exit(1);

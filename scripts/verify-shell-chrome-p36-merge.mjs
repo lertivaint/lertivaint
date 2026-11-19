@@ -6,11 +6,7 @@ const tip = "cursor/shell-chrome-p36-s164-7ba5";
 const merge = "cursor/shell-chrome-p36-merge-7ba5";
 const gate = "cursor/shell-chrome-p36-s165-7ba5";
 if (!existsSync("docs/SHELL_CHROME_P36_MERGE.md")) process.exit(1);
-for (const wf of ["check.yml", "rust.yml", "web-compat.yml", "rust-matrix.yml"]) {
-  for (const b of [tip, merge, gate]) {
-    if (!readFileSync(`.github/workflows/${wf}`, "utf8").includes(b)) process.exit(1);
-  }
-}
+execSync("node scripts/verify-gha-pr-base-contract.mjs", { stdio: "inherit" });
 if (!readFileSync("docs/MERGE_DEPLOY_GATE.md", "utf8").includes("shell-chrome-p36")) process.exit(1);
 execSync("cargo test -p lertiva-shell s165_ --quiet", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p36-a11y-wave.mjs", { stdio: "inherit" });

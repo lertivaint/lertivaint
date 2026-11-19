@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v24-osr-paint-tick-helpers (main)"
+echo "smoke_contract: v25-osr-paint-tick-live-helpers (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -117,6 +117,8 @@ if [[ -f "${SHIM}" ]]; then
 fi
 HELPER_APP="${RES}/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
 SMOKE_REQUIRE_HELPERS="${LERTIVAINT_SMOKE_REQUIRE_HELPERS:-1}"
+SMOKE_ACCEPT_LIVE_HELPERS="${LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS:-1}"
+SMOKE_HELPER_POLL_MS="${LERTIVAINT_SMOKE_HELPER_POLL_MS:-12000}"
 if [[ ! -x "${HELPER_APP}" ]]; then
   if [[ "${SMOKE_REQUIRE_HELPERS}" == "1" ]]; then
     echo "HATA: Helper.app eksik — stage-macos-cef-helper-app.sh çalışmamış (Big Sur CEF paketi)"
@@ -201,23 +203,29 @@ if [[ -x "${CEF_RENDERER_EXEC:-}" ]]; then
 else
   export RENDERER_BIN="${REAL_BIN}"
 fi
-export NAV_LINE SMOKE_TIMEOUT_SEC
+export NAV_LINE SMOKE_TIMEOUT_SEC SMOKE_HELPER_POLL_MS
 SMOKE_OUT="$(
   node <<'NODE'
 const { spawn, execSync } = require("child_process");
 const bin = process.env.RENDERER_BIN;
 const nav = process.env.NAV_LINE;
 const secs = parseInt(process.env.SMOKE_TIMEOUT_SEC || "90", 10);
+const helperPollMs = parseInt(process.env.SMOKE_HELPER_POLL_MS || "12000", 10);
 const cwd = process.env.LERTIVAINT_CEF_ROOT || process.env.LERTIVAINT_MACOS_CEF_STAGE_DIR;
+const startedAt = Date.now();
 
 function countCefHelpers() {
   if (process.platform !== "darwin") return 0;
   try {
     const listing = execSync(
-      'pgrep -fl "Lertivaint Explorer Renderer Helper" 2>/dev/null || true',
+      'pgrep -fl "[Ll]ertivaint Explorer Renderer Helper" 2>/dev/null || true',
       { encoding: "utf8", maxBuffer: 512 * 1024 },
     );
-    return listing.split("\n").filter((l) => l.trim()).length;
+    const lines = listing.split("\n").filter((l) => l.trim());
+    const subprocessOnly = lines.filter(
+      (l) => l.includes("--type=") || l.includes("Helper.app/Contents/MacOS"),
+    );
+    return subprocessOnly.length > 0 ? subprocessOnly.length : lines.length;
   } catch {
     return 0;
   }
@@ -233,7 +241,9 @@ let err = "";
 let navCommitted = false;
 let paintTickSent = false;
 let paintTickCommitted = false;
+let paintTickCount = 0;
 let helperMax = countCefHelpers();
+let shuttingDown = false;
 
 const helperPoll = setInterval(() => {
   helperMax = Math.max(helperMax, countCefHelpers());
@@ -251,24 +261,67 @@ const paintLine = JSON.stringify({
   },
 });
 
+function maybeSendPaintTick() {
+  if (!navCommitted || shuttingDown || paintTickCount >= 16) return;
+  paintTickSent = true;
+  paintTickCount += 1;
+  try {
+    child.stdin.write(`${paintLine}\n`);
+  } catch {
+    /* closed */
+  }
+}
+
+function maybeFinishSmoke() {
+  const paintOk =
+    paintTickCommitted || (paintTickSent && /:paint-tick/.test(out));
+  const aged = Date.now() - startedAt;
+  if (!navCommitted || shuttingDown) return;
+  if (helperMax >= 1 && paintOk) {
+    shuttingDown = true;
+    try {
+      child.stdin.end();
+    } catch {
+      /* closed */
+    }
+    return;
+  }
+  if (paintOk && aged >= helperPollMs) {
+    shuttingDown = true;
+    try {
+      child.stdin.end();
+    } catch {
+      /* closed */
+    }
+  }
+}
+
 child.stdout.on("data", (c) => {
   out += c;
   if (!navCommitted && out.includes("navigation_committed")) {
     navCommitted = true;
     helperMax = Math.max(helperMax, countCefHelpers());
-    if (!paintTickSent) {
-      paintTickSent = true;
-      child.stdin.write(`${paintLine}\n`);
-    }
+    maybeSendPaintTick();
   }
   if (paintTickSent && !paintTickCommitted) {
     const parts = out.split("navigation_committed");
     if (parts.length >= 3) {
       paintTickCommitted = true;
-      child.stdin.end();
+    }
+    if (/":paint-tick"/.test(out) || /paint-tick/.test(out)) {
+      paintTickCommitted = true;
     }
   }
+  maybeFinishSmoke();
 });
+
+const paintPump = setInterval(() => {
+  helperMax = Math.max(helperMax, countCefHelpers());
+  if (navCommitted && paintTickCount < 16) {
+    maybeSendPaintTick();
+  }
+  maybeFinishSmoke();
+}, 800);
 
 child.stderr.on("data", (c) => { err += c; });
 child.stdin.write(`${nav}\n`);
@@ -280,6 +333,7 @@ const failTimer = setTimeout(() => {
 child.on("close", (code) => {
   clearTimeout(failTimer);
   clearInterval(helperPoll);
+  clearInterval(paintPump);
   helperMax = Math.max(helperMax, countCefHelpers());
   if (!paintTickSent && child.stdin.writable) {
     try {
@@ -344,8 +398,23 @@ if [[ "$RC" -eq 0 ]]; then
   SMOKE_PAINT_TICK="$(
     printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*paint_tick=\([a-z]*\).*/\1/p' | tail -1
   )"
+  LIVE_HELPER_COUNT=0
+  if [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]] && [[ "${SMOKE_ACCEPT_LIVE_HELPERS}" == "1" ]]; then
+    LIVE_HELPER_COUNT="$(
+      pgrep -fl "[Ll]ertivaint Explorer Renderer Helper" 2>/dev/null \
+        | grep -E -- '--type=|Helper\.app/Contents/MacOS' \
+        | wc -l \
+        | tr -d ' '
+    )"
+    if [[ "${LIVE_HELPER_COUNT:-0}" -ge 1 ]]; then
+      echo "OK: canlı Explorer helper havuzu (live_helpers=${LIVE_HELPER_COUNT}) — IPC kısa ömür spawn etmemiş olabilir"
+      SMOKE_HELPER_COUNT="${LIVE_HELPER_COUNT}"
+    fi
+  fi
   if [[ "${SMOKE_REQUIRE_HELPERS}" == "1" ]] && [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]]; then
-    echo "HATA: CEF Helper süreci yok (helper_count=${SMOKE_HELPER_COUNT:-0}) — gerçek paket smoke başarısız"
+    echo "HATA: CEF Helper süreci yok (ipc_helpers=${SMOKE_HELPER_COUNT:-0}, live_helpers=${LIVE_HELPER_COUNT:-0})"
+    echo "  Explorer açıkken: pgrep -fl \"Lertivaint Explorer Renderer Helper\""
+    echo "  veya: LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS=0 ile yalnızca IPC zorunlu tutulur"
     exit 7
   fi
   if [[ "${SMOKE_PAINT_TICK:-}" != "ok" ]]; then

@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v35-osr-surface-viewport-attach (main)"
+echo "smoke_contract: v36-osr-compositor-gate-assert (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -77,6 +77,9 @@ rm -rf "${LERTIVAINT_CEF_USER_DATA}"
 mkdir -p "${LERTIVAINT_CEF_USER_DATA}"
 export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
 export LERTIVAINT_OSR_SHM=1
+if [[ "${LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE:-0}" == "1" ]]; then
+  export LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE=1
+fi
 if [[ "${LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE:-0}" == "1" ]]; then
   export LERTIVAINT_OSR_GPU="${LERTIVAINT_OSR_GPU:-1}"
   export LERTIVAINT_OSR_DMABUF="${LERTIVAINT_OSR_DMABUF:-1}"
@@ -396,6 +399,25 @@ if [[ "$RC" -eq 0 ]]; then
       exit 8
     fi
     echo "OK: osr_full_shm_path assert (LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE:-0}" == "1" ]]; then
+    COMPOSITOR_ENV_OK=1
+    for var in \
+      LERTIVAINT_OSR_GPU \
+      LERTIVAINT_OSR_DMABUF \
+      LERTIVAINT_OSR_GPU_MEMFD \
+      LERTIVAINT_TAURI_WGPU_SURFACE_LIVE \
+      LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT \
+      LERTIVAINT_TAURI_WGPU_HW_PRESENT; do
+      if [[ "${!var:-}" != "1" ]]; then
+        echo "HATA: ${var}!=1 (LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1)"
+        COMPOSITOR_ENV_OK=0
+      fi
+    done
+    if [[ "${COMPOSITOR_ENV_OK}" != "1" ]]; then
+      exit 9
+    fi
+    echo "OK: compositor capable env (LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1)"
   fi
   if PREVIEW_BLOCKY="$(
     printf '%s' "${SMOKE_OUT:-}" | node -e "

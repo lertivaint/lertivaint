@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v35-osr-surface-viewport-attach",
-  "smoke v35 surface viewport attach",
+  "v36-osr-compositor-gate-assert",
+  "smoke v36 compositor gate assert",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,7 +65,7 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.55-osr-surface-viewport-attach",
+  "0.0.56-osr-compositor-gate-assert",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");

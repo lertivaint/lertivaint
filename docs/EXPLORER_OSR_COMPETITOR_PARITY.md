@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.55-osr-surface-viewport-attach** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.56-osr-compositor-gate-assert** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -108,6 +108,15 @@ Güncel taban: **0.0.55-osr-surface-viewport-attach** (`main`). Her faz: dal `cu
 - Window/HW: `compositor_bypass_canvas` + `osr-canvas--bypass-present` (`visibility: hidden`).
 - IPC `shell_osr_compositor_gate` → HUD `surface-capable`.
 - Smoke: `LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE=1` vitrin env ön ayarı.
+
+## Faz 13 — Compositor gate assert (`0.0.56-osr-compositor-gate-assert`)
+
+**Hedef:** Attach teşhisi + smoke kapısı + paint yolu kalıcılığı.
+
+- IPC `shell_osr_compositor_attach_probe` (memfd paint/attach özeti).
+- Prime `attach_summary`; render meta `osr_compositor_paint_path`.
+- Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
+- `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
 
 ## Merge + deploy (Mac)
 

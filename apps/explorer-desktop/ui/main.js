@@ -831,11 +831,12 @@ function installOsrInputHandlers() {
     if (document.activeElement !== osrStage && document.activeElement !== osrCanvas) return;
     if (ev.key === "Tab" || ev.key.startsWith("Arrow") || ev.key === "Enter" || ev.key === "Backspace" || ev.key.length === 1) {
       ev.preventDefault();
+      ev.stopPropagation();
       sendInput({ kind: "key_down", key: ev.key });
     }
   };
-  osrStage.addEventListener("keydown", onKeyDown);
   osrCanvas.addEventListener("keydown", onKeyDown);
+  osrStage.addEventListener("keydown", onKeyDown);
 }
 
 async function ensureNavigateShell(view) {

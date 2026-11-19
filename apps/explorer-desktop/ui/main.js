@@ -332,6 +332,10 @@ const frame = document.getElementById("content");
 const osrCanvas = document.getElementById("osr-canvas");
 const osrStage = document.getElementById("osr-stage");
 const osrCaption = document.getElementById("osr-caption");
+const osrLoading = document.getElementById("osr-loading");
+const OSR_DISPLAY_MAX_W = 1536;
+const OSR_DISPLAY_MAX_H = 864;
+let lastOsrLayoutRender = null;
 const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
@@ -463,26 +467,75 @@ function showLertivaIntegration(view) {
   }
 }
 
+function setOsrLoading(active) {
+  if (!osrLoading) {
+    return;
+  }
+  if (active) {
+    osrLoading.textContent = t("nav-loading-pending");
+    osrLoading.classList.remove("hidden");
+    document.documentElement.dataset.osrLoading = "1";
+  } else {
+    osrLoading.classList.add("hidden");
+    delete document.documentElement.dataset.osrLoading;
+  }
+}
+
+function osrViewportMaxSize() {
+  const vp = document.querySelector(".viewport");
+  if (!vp) {
+    return { w: OSR_DISPLAY_MAX_W, h: OSR_DISPLAY_MAX_H };
+  }
+  const premium = document.documentElement.dataset.productShell === "premium-v2";
+  const captionReserve =
+    premium && document.documentElement.dataset.explorerDevpanels !== "1" ? 0 : 36;
+  const pad = premium ? 4 : 16;
+  return {
+    w: Math.max(320, Math.min(OSR_DISPLAY_MAX_W, vp.clientWidth - pad)),
+    h: Math.max(240, Math.min(OSR_DISPLAY_MAX_H, vp.clientHeight - pad - captionReserve)),
+  };
+}
+
 function layoutOsrStage(render, { fullRes = false } = {}) {
-  const maxW = fullRes ? 1280 : 960;
-  const maxH = fullRes ? 720 : 540;
-  const fw = render.frame_width || 1;
-  const fh = render.frame_height || 1;
-  const scale = Math.min(1, maxW / fw, maxH / fh);
+  if (render) {
+    lastOsrLayoutRender = render;
+  }
+  const meta = render ?? lastOsrLayoutRender;
+  if (!meta) {
+    return;
+  }
+  const fw = meta.frame_width || 1;
+  const fh = meta.frame_height || 1;
+  const { w: maxW, h: maxH } = osrViewportMaxSize();
+  const scale = Math.min(maxW / fw, maxH / fh);
   const stageW = Math.max(1, Math.round(fw * scale));
   const stageH = Math.max(1, Math.round(fh * scale));
   osrStage.style.width = `${stageW}px`;
   osrStage.style.height = `${stageH}px`;
-  const pw = fullRes ? fw : render.osr_preview_width;
-  const ph = fullRes ? fh : render.osr_preview_height;
-  osrCaption.textContent = t("osr-caption-frame", {
-    fw,
-    fh,
-    pw,
-    ph,
-    fmt: render.osr_pixel_format,
-  });
+  if (document.documentElement.dataset.explorerDevpanels === "1" && osrCaption) {
+    const pw = fullRes ? fw : meta.osr_preview_width;
+    const ph = fullRes ? fh : meta.osr_preview_height;
+    osrCaption.textContent = t("osr-caption-frame", {
+      fw,
+      fh,
+      pw,
+      ph,
+      fmt: meta.osr_pixel_format,
+    });
+  } else if (osrCaption) {
+    osrCaption.textContent = "";
+  }
 }
+
+window.addEventListener(
+  "resize",
+  () => {
+    if (lastOsrLayoutRender && !osrStage.classList.contains("hidden")) {
+      layoutOsrStage();
+    }
+  },
+  { passive: true },
+);
 
 function isBgraFrameMostlyBlank(raw, width, height) {
   const pixels = width * height;
@@ -540,8 +593,8 @@ async function readOsrShmWithRetry(path, attempts = 5) {
     try {
       return await invoke("read_osr_shm_display", {
         path,
-        maxWidth: 960,
-        maxHeight: 540,
+        maxWidth: OSR_DISPLAY_MAX_W,
+        maxHeight: OSR_DISPLAY_MAX_H,
       });
     } catch (err) {
       lastErr = err;
@@ -556,8 +609,8 @@ async function fetchActiveOsrDisplayWithRetry(attempts = 5) {
   for (let i = 0; i < attempts; i += 1) {
     try {
       return await invoke("shell_fetch_active_osr_display", {
-        maxWidth: 960,
-        maxHeight: 540,
+        maxWidth: OSR_DISPLAY_MAX_W,
+        maxHeight: OSR_DISPLAY_MAX_H,
       });
     } catch (err) {
       lastErr = err;
@@ -579,7 +632,9 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     frame_height: r.frame_height || shmFrame.height,
   };
   layoutOsrStage(staged, { fullRes });
-  osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
+  if (document.documentElement.dataset.explorerDevpanels === "1" && osrCaption) {
+    osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
+  }
   osrCanvas.classList.add("osr-canvas--full");
   osrCanvas.classList.remove("osr-canvas--preview");
   blitBgraToCanvas(osrCanvas, raw, shmFrame.width, shmFrame.height);
@@ -590,6 +645,7 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   if (renderStatus) {
     renderStatus.classList.add("hidden");
   }
+  setOsrLoading(false);
   return true;
 }
 
@@ -620,6 +676,7 @@ function paintOsrPreviewFromRender(r) {
   if (renderStatus) {
     renderStatus.classList.add("hidden");
   }
+  setOsrLoading(false);
   return true;
 }
 
@@ -2090,7 +2147,8 @@ async function applyNavigateView(view) {
       osrStage.classList.remove("hidden");
       osrCanvas.classList.remove("hidden");
       clearNavError();
-      if (renderStatus) {
+      setOsrLoading(true);
+      if (renderStatus && document.documentElement.dataset.explorerDevpanels === "1") {
         renderStatus.textContent = t("nav-loading-pending");
         renderStatus.classList.remove("hidden");
       }
@@ -3265,10 +3323,17 @@ function runNavigate(fn, { hintUrl } = {}) {
     const hinted = String(hintUrl ?? "").trim();
     if (hinted && !usesLocalStartPage(hinted)) {
       frame.classList.add("hidden");
-      if (renderStatus) {
+      const keepOsrFrame = !osrStage.classList.contains("hidden") && osrCanvas.width > 0;
+      if (keepOsrFrame) {
+        osrStage.classList.remove("hidden");
+        osrCanvas.classList.remove("hidden");
+        setOsrLoading(true);
+      } else if (renderStatus) {
         clearNavError();
         renderStatus.textContent = t("nav-loading-pending");
         renderStatus.classList.remove("hidden");
+      } else {
+        setOsrLoading(true);
       }
     }
     try {
@@ -3290,9 +3355,13 @@ function runNavigate(fn, { hintUrl } = {}) {
       }
     } catch (err) {
       showNavError(String(err));
+      setOsrLoading(false);
     } finally {
       if (!holdPending) {
         delete root.dataset.navPending;
+        if (document.documentElement.dataset.osrLoading === "1") {
+          setOsrLoading(false);
+        }
       }
     }
   });

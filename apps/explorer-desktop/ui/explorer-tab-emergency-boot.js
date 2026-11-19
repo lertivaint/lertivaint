@@ -4,6 +4,7 @@
 (function () {
   const HOME = "https://newtab.lertivaint/";
   const WAIT_MS = 16000;
+  const SLOW_BOOT_MS = 42000;
 
   function invoke(cmd, args) {
     const fn = window.__TAURI__?.core?.invoke;
@@ -48,17 +49,37 @@
     );
   }
 
+  function shellMainActive() {
+    return document.documentElement.dataset.shellMainModuleActive === "1";
+  }
+
+  function shellBootSettled() {
+    return (
+      document.documentElement.dataset.shellBootComplete === "1" ||
+      typeof window.__lertivaShellActions?.newTab === "function"
+    );
+  }
+
+  function showBootWarning(slowMain) {
+    const err = document.getElementById("nav-error");
+    if (!err || !err.classList.contains("hidden")) return;
+    err.textContent = slowMain
+      ? "Kabuk JS yavaş başlıyor (CEF/WK) — + Rust new_tab kullanır; tam kabuk birkaç saniye içinde gelir."
+      : "Kabuk JS yüklenmedi — + acil Rust new_tab + sayfa yenileme kullanır.";
+    err.classList.remove("hidden");
+  }
+
   function onReady() {
     wireNewTab();
     window.setTimeout(() => {
-      if (document.documentElement.dataset.shellBootComplete === "1") return;
-      if (typeof window.__lertivaShellActions?.newTab === "function") return;
-      const err = document.getElementById("nav-error");
-      if (err && err.classList.contains("hidden")) {
-        err.textContent =
-          "Kabuk JS yüklenmedi — + acil Rust new_tab + sayfa yenileme kullanır.";
-        err.classList.remove("hidden");
+      if (shellBootSettled()) return;
+      if (shellMainActive()) {
+        window.setTimeout(() => {
+          if (!shellBootSettled()) showBootWarning(true);
+        }, Math.max(0, SLOW_BOOT_MS - WAIT_MS));
+        return;
       }
+      showBootWarning(false);
     }, WAIT_MS);
   }
 

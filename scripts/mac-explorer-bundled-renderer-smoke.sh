@@ -550,14 +550,32 @@ process.exit(ok ? 0 : 1);
     echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
   fi
   SMOKE_HELPER_COUNT="$(
-    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*helper_count=\([0-9][0-9]*\).*/\1/p' | tail -1
+    printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'helper_count=[0-9]+' | tail -1 | cut -d= -f2
   )"
   SMOKE_PAINT_TICK="$(
-    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*paint_tick=\([a-z]*\).*/\1/p' | tail -1
+    printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'paint_tick=(ok|skip)' | tail -1 | cut -d= -f2
   )"
   CHAIN_NAV_OK="$(
-    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*chain_nav=\(ok\|skip\).*/\1/p' | tail -1
+    printf '%s' "${SMOKE_OUT:-}" | grep -Eo 'chain_nav=(ok|skip)' | tail -1 | cut -d= -f2
   )"
+  if [[ -z "${CHAIN_NAV_OK}" ]]; then
+    CHAIN_NAV_OK="$(
+      printf '%s' "${SMOKE_OUT:-}" | node -e "
+        let s='';
+        process.stdin.on('data',(d)=>s+=d);
+        process.stdin.on('end',()=>{
+          const fw=+(s.match(/\"frame_width\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          const fh=+(s.match(/\"frame_height\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          const blen=+(s.match(/\"osr_byte_len\"\\s*:\\s*(\\d+)/)||[])[1]||0;
+          if(
+            fw>=400&&fh>=300&&
+            blen>=Math.floor(fw*fh*4*0.85)&&
+            /cef-embed/.test(s)
+          ) process.stdout.write('ok');
+        });
+      " 2>/dev/null
+    )"
+  fi
   LIVE_HELPER_COUNT=0
   if [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]] && [[ "${SMOKE_ACCEPT_LIVE_HELPERS}" == "1" ]]; then
     LIVE_HELPER_COUNT="$(

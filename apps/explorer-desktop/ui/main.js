@@ -26,6 +26,8 @@ import {
   openShellSettingsPanel,
 } from "./shell-chrome.js";
 
+document.documentElement.dataset.shellMainModuleActive = "1";
+
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
     document.documentElement.dataset.explorerDevpanels = "1";

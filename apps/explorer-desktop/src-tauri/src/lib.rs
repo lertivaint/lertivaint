@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.54-osr-compositor-live-only";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.55-osr-surface-viewport-attach";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.54-osr-compositor-live-only";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.55-osr-surface-viewport-attach";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1480,10 +1480,51 @@ fn stage_osr_macos_metal_product(
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct OsrCompositorGate {
+    gate: lertiva_core::osr_macos::MacosOsrR3Gate,
+    osr_gpu: bool,
+    dmabuf: bool,
+    gpu_memfd: bool,
+    surface_live: bool,
+    window_present: bool,
+    hw_present: bool,
+    production_capable: bool,
+}
+
+/// Vitrinte compositor (window/HW/live) yüzey attach önkoşulları.
+#[tauri::command]
+fn shell_osr_compositor_gate() -> OsrCompositorGate {
+    let gate = lertiva_core::osr_macos::evaluate_macos_osr_r3_gate();
+    let osr_gpu = lertiva_osr_gpu::enabled();
+    let dmabuf = lertiva_core::osr_dmabuf::enabled();
+    let gpu_memfd = lertiva_osr_gpu::external_memfd_enabled();
+    let surface_live = lertiva_osr_gpu::tauri_wgpu_surface_live_enabled();
+    let window_present = lertiva_osr_gpu::tauri_wgpu_window_present_enabled();
+    let hw_present = lertiva_osr_gpu::tauri_wgpu_hw_present_enabled();
+    let production_capable = gate.r3_production_ready
+        && osr_gpu
+        && dmabuf
+        && gpu_memfd
+        && (surface_live || window_present || hw_present);
+    OsrCompositorGate {
+        gate,
+        osr_gpu,
+        dmabuf,
+        gpu_memfd,
+        surface_live,
+        window_present,
+        hw_present,
+        production_capable,
+    }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct OsrExternalTexturePrime {
     gate: lertiva_core::osr_macos::MacosOsrR3Gate,
     product_path: String,
     paint_path: String,
+    compositor_bypass_canvas: bool,
     tauri_external_texture: Option<String>,
     tauri_live_surface: Option<String>,
     live_surface_attach_label: Option<String>,
@@ -1532,6 +1573,8 @@ fn osr_external_texture_prime_view(
     let hw_present_hook = texture_stage
         .as_ref()
         .and_then(lertiva_osr_gpu::tauri_hw_present_hook_label);
+    let compositor_bypass_canvas =
+        matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
     OsrExternalTexturePrime {
         gate,
         product_path: if texture_stage.is_some() {
@@ -1540,6 +1583,7 @@ fn osr_external_texture_prime_view(
             fallback_product_path
         },
         paint_path,
+        compositor_bypass_canvas,
         tauri_external_texture,
         tauri_live_surface,
         live_surface_attach_label,
@@ -5866,6 +5910,7 @@ pub fn run() {
             stage_osr_macos_metal_product,
             shell_osr_external_texture_prime,
             shell_osr_compositor_present_tick,
+            shell_osr_compositor_gate,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

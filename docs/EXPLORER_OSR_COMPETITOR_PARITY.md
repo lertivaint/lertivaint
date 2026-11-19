@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.54-osr-compositor-live-only** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.55-osr-surface-viewport-attach** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -99,6 +99,15 @@ Güncel taban: **0.0.54-osr-compositor-live-only** (`main`). Her faz: dal `curso
 - Bootstrap: ilk karede full prime, ardından memfd-only (SHM fetch yok).
 - Window/HW prime aralığı **16 ms**; live surface **32 ms**.
 - HUD: `compositor-only`; stage `data-osr-compositor-live-only=1`.
+
+## Faz 12 — Surface viewport attach (`0.0.55-osr-surface-viewport-attach`)
+
+**Hedef:** Window/HW compositor’da viewport senkron + canvas bypass; attach kapısı görünür.
+
+- Prime öncesi `syncCompositorViewportForPresent` (DPR/viewport IPC).
+- Window/HW: `compositor_bypass_canvas` + `osr-canvas--bypass-present` (`visibility: hidden`).
+- IPC `shell_osr_compositor_gate` → HUD `surface-capable`.
+- Smoke: `LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE=1` vitrin env ön ayarı.
 
 ## Merge + deploy (Mac)
 

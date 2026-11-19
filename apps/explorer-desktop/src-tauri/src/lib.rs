@@ -99,9 +99,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-paint-tick-safe";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-defer-osr-clear";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-paint-tick-safe";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-defer-osr-clear";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -537,6 +537,8 @@ fn build_shell_view_after_mutation(
 ) -> Result<(NavigateView, bool), String> {
     let defer = active_tab_wants_cef_navigate(shell, policy);
     if defer {
+        // Eski OSR meta yanıtı siyah canvas gösterir — CEF bitene kadar render=null.
+        clear_active_tab_render_meta(shell);
         let view = build_navigate_view(shell)?;
         shell.persist_if_enabled();
         return Ok((view, true));
@@ -749,8 +751,6 @@ fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<Navig
     let (view, defer) =
         build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
     if defer {
-        clear_active_tab_render_meta(&mut shell);
-        shell.persist_if_enabled();
         drop(shell);
         spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
     }

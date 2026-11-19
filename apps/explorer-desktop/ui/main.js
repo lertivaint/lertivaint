@@ -2828,7 +2828,7 @@ async function pollNavigateViewUntilRender() {
   const deadline = Date.now() + RENDERER_POLL_MAX_MS;
   while (Date.now() < deadline) {
     const view = await invoke("shell_current_navigate_view");
-    if (view?.use_iframe || view?.render) {
+    if (view?.use_iframe || renderMetaReadyForDisplay(view?.render)) {
       return view;
     }
     try {
@@ -2891,6 +2891,26 @@ function viewNeedsAsyncRenderer(view) {
   );
 }
 
+function navigateViewForApply(view) {
+  if (!viewNeedsAsyncRenderer(view)) {
+    return view;
+  }
+  return { ...view, render: null };
+}
+
+function renderMetaReadyForDisplay(render) {
+  if (!render) {
+    return false;
+  }
+  if (
+    render.paint_backend?.startsWith("cef-embed-error:") ||
+    render.paint_backend?.startsWith("paint-tick:skipped")
+  ) {
+    return false;
+  }
+  return Boolean(render.osr_full_shm_path || render.osr_preview_bgra_base64);
+}
+
 function runNavigate(fn, { hintUrl } = {}) {
   const task = navigateQueue.then(async () => {
     const root = document.documentElement;
@@ -2907,7 +2927,7 @@ function runNavigate(fn, { hintUrl } = {}) {
     }
     try {
       const view = await fn();
-      await applyNavigateView(view);
+      await applyNavigateView(navigateViewForApply(view));
       holdPending = viewNeedsAsyncRenderer(view);
       if (holdPending) {
         try {

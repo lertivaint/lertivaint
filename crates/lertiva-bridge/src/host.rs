@@ -20,6 +20,26 @@ pub struct OsrViewportHint {
     pub device_scale: f32,
 }
 
+/// Shell DPR 0 veya eksik geldiğinde üretim varsayılanı (Retina macOS).
+pub fn effective_osr_device_scale(scale: f32) -> f32 {
+    if scale >= 1.0 {
+        scale.min(3.0)
+    } else {
+        default_osr_device_scale()
+    }
+}
+
+fn default_osr_device_scale() -> f32 {
+    #[cfg(target_os = "macos")]
+    {
+        2.0
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        1.0
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct RendererHostConfig {
     pub renderer_bin: PathBuf,
@@ -124,14 +144,18 @@ impl RendererHost {
             device_scale: if device_scale >= 1.0 {
                 device_scale.min(3.0)
             } else {
-                self.osr_viewport.device_scale
+                effective_osr_device_scale(self.osr_viewport.device_scale)
             },
         };
     }
 
     fn osr_viewport_fields(&self) -> (u32, u32, f32) {
         let v = self.osr_viewport;
-        (v.width_dip, v.height_dip, v.device_scale)
+        (
+            v.width_dip,
+            v.height_dip,
+            effective_osr_device_scale(v.device_scale),
+        )
     }
 
     pub fn process_count(&self) -> usize {
@@ -941,5 +965,19 @@ mod tests {
         let _ = host.navigate_tab(3, "https://other.example/");
         assert_eq!(host.process_count(), 2);
         host.shutdown_all();
+    }
+
+    #[test]
+    fn effective_osr_device_scale_clamps_and_defaults() {
+        assert_eq!(effective_osr_device_scale(2.5), 2.5);
+        assert_eq!(effective_osr_device_scale(4.0), 3.0);
+        assert_eq!(
+            effective_osr_device_scale(0.0),
+            effective_osr_device_scale(-1.0)
+        );
+        #[cfg(target_os = "macos")]
+        assert_eq!(effective_osr_device_scale(0.0), 2.0);
+        #[cfg(not(target_os = "macos"))]
+        assert_eq!(effective_osr_device_scale(0.0), 1.0);
     }
 }

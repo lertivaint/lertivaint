@@ -338,6 +338,8 @@ const OSR_DISPLAY_MAX_H = 1600;
 let lastOsrLayoutRender = null;
 let lastOsrViewportSyncKey = "";
 let osrViewportSyncTimer = null;
+let cachedShellDeviceScale = null;
+let osrDprMedia = null;
 const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
@@ -584,12 +586,54 @@ function startNavPendingPaintPump() {
   }, 100);
 }
 
-function osrDeviceScale() {
-  const dpr = Number(window.devicePixelRatio);
-  if (!Number.isFinite(dpr) || dpr < 1) {
-    return 1;
+async function refreshShellDeviceScale() {
+  try {
+    const scale = await invoke("shell_osr_device_scale");
+    const n = Number(scale);
+    if (Number.isFinite(n) && n >= 1) {
+      cachedShellDeviceScale = Math.min(3, n);
+    }
+  } catch {
+    /* web vitrin / ön izleme */
   }
-  return Math.min(3, dpr);
+}
+
+function osrDeviceScale() {
+  const web = Number(window.devicePixelRatio);
+  const webDpr = Number.isFinite(web) && web >= 1 ? Math.min(3, web) : 1;
+  if (cachedShellDeviceScale != null && cachedShellDeviceScale >= 1) {
+    const shell = cachedShellDeviceScale;
+    return Math.abs(shell - webDpr) > 0.05 ? shell : webDpr;
+  }
+  return webDpr;
+}
+
+function watchOsrDprChanges() {
+  const onDprStep = () => {
+    lastOsrViewportSyncKey = "";
+    cachedShellDeviceScale = null;
+    void refreshShellDeviceScale().then(() => scheduleOsrViewportSync({ repaint: true }));
+    armDprMediaQuery();
+  };
+  const armDprMediaQuery = () => {
+    const dpr = window.devicePixelRatio || 1;
+    const media = `(resolution: ${dpr}dppx)`;
+    if (osrDprMedia?.media === media) {
+      return;
+    }
+    osrDprMedia?.mql?.removeEventListener("change", onDprStep);
+    const mql = window.matchMedia(media);
+    mql.addEventListener("change", onDprStep);
+    osrDprMedia = { media, mql };
+  };
+  armDprMediaQuery();
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+      "resize",
+      () => scheduleOsrViewportSync({ repaint: true }),
+      { passive: true },
+    );
+  }
 }
 
 function measureOsrViewportDip() {
@@ -625,6 +669,7 @@ function osrViewportMaxSize() {
 }
 
 async function syncOsrViewportToShell({ repaint = false } = {}) {
+  await refreshShellDeviceScale();
   const { w, h } = measureOsrViewportDip();
   const deviceScale = osrDeviceScale();
   const key = `${w}x${h}@${deviceScale}`;
@@ -740,17 +785,20 @@ function fitOsrCanvasCssSize(canvas, pixelWidth, pixelHeight) {
   const targetPxH = Math.round(dip.h * dpr);
   const wMatch = Math.abs(pixelWidth - targetPxW) <= Math.max(2, Math.round(dpr));
   const hMatch = Math.abs(pixelHeight - targetPxH) <= Math.max(2, Math.round(dpr));
-  canvas.style.width = wMatch && hMatch ? `${dip.w}px` : "100%";
-  canvas.style.height = wMatch && hMatch ? `${dip.h}px` : "100%";
+  const oneToOne = wMatch && hMatch;
+  canvas.style.width = oneToOne ? `${dip.w}px` : "100%";
+  canvas.style.height = oneToOne ? `${dip.h}px` : "100%";
   canvas.style.margin = "0";
-  canvas.style.alignSelf = wMatch && hMatch ? "flex-start" : "stretch";
+  canvas.style.alignSelf = oneToOne ? "flex-start" : "stretch";
+  return oneToOne;
 }
 
 function blitBgraToCanvas(canvas, raw, width, height) {
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingEnabled = true;
+  const oneToOne = fitOsrCanvasCssSize(canvas, width, height);
+  ctx.imageSmoothingEnabled = !oneToOne;
   const imageData = ctx.createImageData(width, height);
   const pixels = width * height;
   for (let i = 0; i < pixels; i++) {
@@ -761,7 +809,6 @@ function blitBgraToCanvas(canvas, raw, width, height) {
     imageData.data[s + 3] = raw[s + 3];
   }
   ctx.putImageData(imageData, 0, 0);
-  fitOsrCanvasCssSize(canvas, width, height);
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
@@ -3906,7 +3953,8 @@ void (async () => {
   try {
     initShellRendererNavigateEvents();
     await i18nReady;
-    scheduleOsrViewportSync();
+    watchOsrDprChanges();
+    void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
     await bootstrapShellSession();
     await initLocaleDependentUi();
     window.setTimeout(() => {

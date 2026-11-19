@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.56-osr-compositor-gate-assert** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.57-osr-compositor-attach-wire** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -117,6 +117,15 @@ Güncel taban: **0.0.56-osr-compositor-gate-assert** (`main`). Her faz: dal `cur
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## Faz 14 — Compositor attach wire (`0.0.57-osr-compositor-attach-wire`)
+
+**Hedef:** Canlı attach probe + runtime diag + Mac teşhis raporu.
+
+- `maybeCompositorAttachProbe` (2s); stage `data-osr-compositor-attach-wired=1` when paint_path eşleşir.
+- `shell_runtime_diag`: compositor `production_capable` + env bayrakları.
+- HUD: `probe …` · `attach-wired`.
+- Mac: `bash scripts/mac-explorer-compositor-attach-report.sh`.
 
 ## Merge + deploy (Mac)
 

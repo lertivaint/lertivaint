@@ -46,6 +46,21 @@ mustInclude(
   "LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE",
   "smoke compositor capable preset",
 );
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "maybeCompositorAttachProbe",
+  "live attach probe",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "osr_compositor_production_capable",
+  "runtime diag compositor",
+);
+mustInclude(
+  "scripts/mac-explorer-compositor-attach-report.sh",
+  "mac-explorer-compositor-attach-report",
+  "mac compositor attach report",
+);
 
 if (errors.length) {
   console.error("verify-explorer-osr-compositor-gate: FAIL");

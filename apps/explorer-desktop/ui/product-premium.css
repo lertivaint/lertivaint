@@ -703,6 +703,10 @@ html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #osr-ca
   display: none !important;
 }
 
+html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #osr-chain-hud {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] .viewport {
   position: relative;
 }

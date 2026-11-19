@@ -561,6 +561,8 @@ function focusOsrSurface() {
 let navPaintPump = null;
 let osrWheelPaintGateMs = 0;
 let osrPaintAfterInputTimer = null;
+let lastOsrPaintTickDurationMs = null;
+let lastOsrChainHud = null;
 
 function stopNavPendingPaintPump() {
   if (navPaintPump != null) {
@@ -571,6 +573,7 @@ function stopNavPendingPaintPump() {
 
 /** DMG’de paint tick önce DPR + viewport (1x/2x) senkron olmalı. */
 async function invokeOsrPaintTick() {
+  const t0 = performance.now();
   await refreshShellDeviceScale();
   const { w, h } = measureOsrViewportDip();
   const deviceScale = osrDeviceScale();
@@ -578,7 +581,63 @@ async function invokeOsrPaintTick() {
   if (key !== lastOsrViewportSyncKey) {
     await syncOsrViewportToShell({ repaint: false });
   }
-  return invoke("osr_paint_tick");
+  const result = await invoke("osr_paint_tick");
+  lastOsrPaintTickDurationMs = Math.round(performance.now() - t0);
+  if (result) {
+    updateOsrChainHud({ render: result });
+  }
+  return result;
+}
+
+function updateOsrChainHud({ render = null, oneToOne = null, shmPath = null } = {}) {
+  const hud = document.getElementById("osr-chain-hud");
+  if (!hud || document.documentElement.dataset.explorerDevpanels !== "1") {
+    hud?.classList.add("hidden");
+    hud?.setAttribute("hidden", "");
+    return;
+  }
+  if (osrStage.classList.contains("hidden")) {
+    hud.classList.add("hidden");
+    hud.setAttribute("hidden", "");
+    return;
+  }
+  const meta = render ?? lastOsrLayoutRender;
+  const dip = measureOsrViewportDip();
+  const dpr = osrDeviceScale();
+  const cw = osrCanvas.width || 0;
+  const ch = osrCanvas.height || 0;
+  const fw = meta?.frame_width ?? 0;
+  const fh = meta?.frame_height ?? 0;
+  const oto =
+    oneToOne != null ? oneToOne : cw > 0 && ch > 0 ? osrCanvasOneToOne(cw, ch) : false;
+  const snapshot = {
+    viewDip: `${dip.w}×${dip.h}`,
+    dpr: Number(dpr.toFixed(2)),
+    targetPx: `${Math.round(dip.w * dpr)}×${Math.round(dip.h * dpr)}`,
+    frame: `${fw}×${fh}`,
+    canvasPx: `${cw}×${ch}`,
+    oneToOne: oto,
+    tickMs: lastOsrPaintTickDurationMs,
+    shm: shmPath ?? meta?.osr_full_shm_path ?? null,
+    backend: meta?.paint_backend ?? "",
+  };
+  const line = [
+    `view ${snapshot.viewDip} @${snapshot.dpr} → ${snapshot.targetPx}`,
+    `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
+    `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
+    snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
+    snapshot.shm ? "shm ✓" : "shm —",
+    snapshot.backend ? snapshot.backend.slice(0, 40) : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  if (lastOsrChainHud === line) {
+    return;
+  }
+  lastOsrChainHud = line;
+  hud.textContent = line;
+  hud.classList.remove("hidden");
+  hud.removeAttribute("hidden");
 }
 
 function startNavPendingPaintPump() {
@@ -781,6 +840,10 @@ function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeig
   } else if (osrCaption) {
     osrCaption.textContent = "";
   }
+  updateOsrChainHud({
+    render: meta,
+    shmPath: fullRes && displayWidth > 0 ? meta?.osr_full_shm_path : undefined,
+  });
 }
 
 window.addEventListener(
@@ -816,14 +879,20 @@ function isBgraFrameMostlyBlank(raw, width, height) {
   return blank / sampled > 0.92;
 }
 
-function fitOsrCanvasCssSize(canvas, pixelWidth, pixelHeight) {
+function osrCanvasOneToOne(pixelWidth, pixelHeight) {
   const dip = measureOsrViewportDip();
   const dpr = osrDeviceScale();
   const targetPxW = Math.round(dip.w * dpr);
   const targetPxH = Math.round(dip.h * dpr);
-  const wMatch = Math.abs(pixelWidth - targetPxW) <= Math.max(2, Math.round(dpr));
-  const hMatch = Math.abs(pixelHeight - targetPxH) <= Math.max(2, Math.round(dpr));
-  const oneToOne = wMatch && hMatch;
+  const tol = Math.max(2, Math.round(dpr));
+  const wMatch = Math.abs(pixelWidth - targetPxW) <= tol;
+  const hMatch = Math.abs(pixelHeight - targetPxH) <= tol;
+  return wMatch && hMatch;
+}
+
+function fitOsrCanvasCssSize(canvas, pixelWidth, pixelHeight) {
+  const oneToOne = osrCanvasOneToOne(pixelWidth, pixelHeight);
+  const dip = measureOsrViewportDip();
   canvas.style.width = oneToOne ? `${dip.w}px` : "100%";
   canvas.style.height = oneToOne ? `${dip.h}px` : "100%";
   canvas.style.margin = "0";
@@ -836,6 +905,7 @@ function blitBgraToCanvas(canvas, raw, width, height) {
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   const oneToOne = fitOsrCanvasCssSize(canvas, width, height);
+  updateOsrChainHud({ oneToOne });
   ctx.imageSmoothingEnabled = !oneToOne;
   const imageData = ctx.createImageData(width, height);
   const pixels = width * height;

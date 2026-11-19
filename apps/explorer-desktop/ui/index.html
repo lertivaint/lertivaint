@@ -1026,6 +1026,12 @@
           aria-label="Off-screen render önizleme"
         ></canvas>
         <figcaption id="osr-caption" class="osr-caption"></figcaption>
+        <pre
+          id="osr-chain-hud"
+          class="osr-chain-hud hidden"
+          aria-live="polite"
+          hidden
+        ></pre>
         <div
           id="osr-loading"
           class="osr-loading hidden"
@@ -1105,7 +1111,7 @@
     <script src="chrome-toolbar-boot.js?v=0.0.33-osr-shm-base64"></script>
     <script src="chrome-overflow-boot.js?v=0.0.33-osr-shm-base64"></script>
     <script src="explorer-tab-emergency-boot.js?v=0.0.33-osr-shm-base64"></script>
-    <script type="module" src="main.js?v=0.0.45-osr-fluidity-paint-burst"></script>
+    <script type="module" src="main.js?v=0.0.46-osr-chain-hud"></script>
     <script>
       (function () {
         const WAVE = "0.0.33-osr-shm-base64";

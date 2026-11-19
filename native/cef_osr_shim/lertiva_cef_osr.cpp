@@ -43,6 +43,7 @@ namespace {
 constexpr int kRefCount = 1;
 int g_osr_view_w = 1280;
 int g_osr_view_h = 720;
+float g_osr_device_scale = 1.0f;
 
 static int clamp_osr_dim(int value, int lo, int hi) {
     if (value < lo) {
@@ -65,6 +66,22 @@ static void refresh_osr_view_from_env() {
             g_osr_view_h = clamp_osr_dim(std::atoi(h), 480, 1600);
         }
     }
+    float scale = 1.0f;
+#if defined(__APPLE__)
+    scale = 2.0f;
+#endif
+    if (const char* s = std::getenv("LERTIVAINT_OSR_DEVICE_SCALE")) {
+        if (s[0] != '\0') {
+            scale = static_cast<float>(std::atof(s));
+        }
+    }
+    if (scale < 1.0f) {
+        scale = 1.0f;
+    }
+    if (scale > 3.0f) {
+        scale = 3.0f;
+    }
+    g_osr_device_scale = scale;
 }
 
 void CEF_CALLBACK dummy_add_ref(cef_base_ref_counted_t* self) {
@@ -190,7 +207,7 @@ int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
     if (screen_info == nullptr) {
         return 0;
     }
-    screen_info->device_scale_factor = 1.0f;
+    screen_info->device_scale_factor = g_osr_device_scale;
     screen_info->depth = 24;
     screen_info->depth_per_component = 8;
     screen_info->is_monochrome = 0;

@@ -61,6 +61,11 @@ mustInclude(
   "mac-explorer-compositor-attach-report",
   "mac compositor attach report",
 );
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION",
+  "osr resolution smoke assert",
+);
 
 if (errors.length) {
   console.error("verify-explorer-osr-compositor-gate: FAIL");

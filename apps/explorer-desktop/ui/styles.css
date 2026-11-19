@@ -1108,6 +1108,11 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   visibility: hidden;
 }
 
+.osr-canvas.osr-canvas--compositor-fallback {
+  visibility: visible;
+  opacity: 0.12;
+}
+
 .osr-stage[data-osr-compositor="live-surface"] {
   box-shadow: inset 0 0 0 1px rgb(124 131 255 / 0.45);
 }

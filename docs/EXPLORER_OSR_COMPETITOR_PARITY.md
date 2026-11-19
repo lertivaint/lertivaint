@@ -2,14 +2,14 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.57-osr-compositor-attach-wire** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.58-osr-parity-p100-wave1** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-cef-auto.sh`.
 
-| Madde | ~Parite (0.0.43) | Hedef |
-|-------|------------------|-------|
-| 1. Çözünürlük zinciri (view ↔ SHM ↔ canvas) | ~82% | ~95% (Faz 3–4) |
-| 2. DPR + paint tick (DMG) | ~68% | ~90% (Faz 2) |
-| 3. Son kare + loading overlay | ~85% | ~92% (Faz 2) |
-| 4. CEF paket + helper smoke | ~50% kapı / ~75% canlı | ~95% (Faz 1) |
+| Madde | ~0.0.43 | ~0.0.57 | ~0.0.58 | Hedef %100 |
+|-------|---------|---------|---------|------------|
+| 1. Çözünürlük zinciri | ~82% | ~90% | **~94%** | view-aligned compositor layout + `chain-ok` HUD |
+| 2. DPR + DMG paint tick | ~68% | ~85% / ~72% kanıt | **~90% / ~85% kanıt** | smoke assert paint_tick + çözünürlük |
+| 3. Son kare + loading | ~85% | ~89% | **~93%** | compositor ghost fallback + hold |
+| 4. CEF + helper smoke | ~50% / ~75% | ~82% / ~88% | **~90% / ~92%** | `mac-explorer-app-osr-e2e-smoke.sh` (Intel matris) |
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -117,6 +117,19 @@ Güncel taban: **0.0.57-osr-compositor-attach-wire** (`main`). Her faz: dal `cur
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 1 — Parity kapıları (`0.0.58-osr-parity-p100-wave1`)
+
+**Hedef:** Dört maddeye doğru tek dalda ölçülebilir sıçrama.
+
+- **Madde 1:** `layoutCompositorViewportChain` (attach-wired → view px); HUD `chain-ok`.
+- **Madde 2:** `LERTIVAINT_SMOKE_ASSERT_PAINT_TICK` + `LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION`.
+- **Madde 3:** `shell_osr_shm_blank_check` + `compositorVisibleFallbackIfNeeded` (ghost blit); loading’de hold.
+- **Madde 4:** `scripts/mac-explorer-app-osr-e2e-smoke.sh` (runtime-probe + parity + assert’li smoke; Intel/big sur notu).
+
+```bash
+bash scripts/mac-explorer-app-osr-e2e-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
 
 ## Faz 14 — Compositor attach wire (`0.0.57-osr-compositor-attach-wire`)
 

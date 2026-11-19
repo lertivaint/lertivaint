@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.43-osr-competitor-parity** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.44** smoke v25 (`main`, #895). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -25,9 +25,9 @@ Güncel taban: **0.0.43-osr-competitor-parity** (`main`). Her faz: dal `cursor/e
 
 **Hedef:** Yenileme / scroll rakibe yakın his (~85% madde 2–3).
 
-- F5 / `refresh_tab`: rAF veya 16–32 ms `invokeOsrPaintTick` burst.
-- `wheel` sonrası 60 Hz’e kadar paint tick (mevcut dedupe ile).
-- Canlı döngü: aktif sekme ~250–500 ms, nav’da 60–120 ms.
+- `refresh_tab` / Cmd+R: 16 ms `kickOsrPaintBurst` (~56 tick).
+- `wheel`: `scheduleOsrPaintAfterInput` (16 ms coalesce, ~60 Hz).
+- Canlı döngü: aktif OSR ~33 ms, boşta 400 ms, nav/loading 120 ms; nav pump 50 ms.
 
 ## Faz 3 — Gözlemlenebilir zincir (`0.0.46-osr-chain-hud`)
 

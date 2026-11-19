@@ -60,9 +60,12 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.43-osr-competitor-parity",
+  "0.0.45-osr-fluidity-paint-burst",
   "shell wave",
 );
+mustInclude("apps/explorer-desktop/ui/main.js", "OSR_LIVE_IDLE_MS", "live loop idle cadence");
+mustInclude("apps/explorer-desktop/ui/main.js", "scheduleOsrPaintAfterInput", "wheel paint coalesce");
+mustInclude("apps/explorer-desktop/ui/main.js", "startOsrRefreshPaintBurst", "refresh paint burst");
 
 if (!readFileSync("crates/lertiva-bridge/src/renderer_env.rs", "utf8").includes("1536")) {
   errors.push("renderer_env: default OSR view width 1536");

@@ -559,6 +559,8 @@ function focusOsrSurface() {
 }
 
 let navPaintPump = null;
+let osrWheelPaintGateMs = 0;
+let osrPaintAfterInputTimer = null;
 
 function stopNavPendingPaintPump() {
   if (navPaintPump != null) {
@@ -595,7 +597,31 @@ function startNavPendingPaintPump() {
     } catch (err) {
       console.warn("navPaintPump", err);
     }
-  }, 100);
+  }, 50);
+}
+
+function scheduleOsrPaintAfterInput() {
+  const now = performance.now();
+  if (now - osrWheelPaintGateMs < 16) {
+    return;
+  }
+  osrWheelPaintGateMs = now;
+  if (osrPaintAfterInputTimer != null) {
+    return;
+  }
+  osrPaintAfterInputTimer = window.setTimeout(() => {
+    osrPaintAfterInputTimer = null;
+    void (async () => {
+      try {
+        const render = await invokeOsrPaintTick();
+        if (render) {
+          await applyRenderPreview(render);
+        }
+      } catch (err) {
+        console.warn("scheduleOsrPaintAfterInput", err);
+      }
+    })();
+  }, 16);
 }
 
 async function refreshShellDeviceScale() {
@@ -937,7 +963,8 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
 
 let osrLiveTimer = null;
 let osrLiveGeneration = 0;
-const OSR_LIVE_INTERVAL_MS = 750;
+const OSR_LIVE_IDLE_MS = 400;
+const OSR_LIVE_ACTIVE_MS = 33;
 const OSR_LIVE_FAST_INTERVAL_MS = 120;
 
 function osrLiveIntervalMs() {
@@ -947,7 +974,14 @@ function osrLiveIntervalMs() {
   ) {
     return OSR_LIVE_FAST_INTERVAL_MS;
   }
-  return OSR_LIVE_INTERVAL_MS;
+  const osrVisible =
+    !osrStage.classList.contains("hidden") &&
+    !osrCanvas.classList.contains("hidden") &&
+    osrCanvas.width > 0;
+  if (osrVisible && !document.hidden) {
+    return OSR_LIVE_ACTIVE_MS;
+  }
+  return OSR_LIVE_IDLE_MS;
 }
 
 function paintOsrPreviewFromRender(r) {
@@ -1146,8 +1180,12 @@ function installOsrInputHandlers() {
       const ack = await invoke("osr_input", payload);
       if (ack?.accepted) {
         frame?.classList?.add("hidden");
-        const render = await invokeOsrPaintTick();
-        if (render) await applyRenderPreview(render);
+        if (payload.kind === "wheel") {
+          scheduleOsrPaintAfterInput();
+        } else {
+          const render = await invokeOsrPaintTick();
+          if (render) await applyRenderPreview(render);
+        }
       } else {
         const reason = ack?.reject_reason || ack?.echo || "input_rejected";
         console.warn("[explorer-osr] osr_input rejected", reason, ack);
@@ -3587,18 +3625,26 @@ async function pollNavigateViewUntilRender() {
   throw new Error(t("nav-error-timeout", { detail: "CEF renderer" }));
 }
 
-async function kickOsrPaintBurst(view) {
+async function kickOsrPaintBurst(view, { ticks = 48, intervalMs = 16 } = {}) {
   const r = view?.render;
-  if (
-    !r ||
-    r.paint_backend?.startsWith("cef-embed-error:") ||
-    (!r.osr_full_shm_path && !r.osr_preview_bgra_base64 && !r.osr_frame_ready)
-  ) {
+  const webCef =
+    view?.tab_kind === "web" &&
+    !view?.use_iframe &&
+    !usesLocalStartPage(view?.location);
+  const backend = r?.paint_backend ?? "";
+  const hasCef =
+    webCef &&
+    !backend.startsWith("cef-embed-error:") &&
+    !backend.startsWith("paint-tick:skipped") &&
+    (r?.osr_full_shm_path ||
+      r?.osr_preview_bgra_base64 ||
+      r?.osr_frame_ready ||
+      (r?.frame_width > 0 && backend.includes("cef")));
+  if (!hasCef) {
     return;
   }
   await syncOsrViewportToShell({ repaint: true });
-  const bursts = 64;
-  for (let i = 0; i < bursts; i++) {
+  for (let i = 0; i < ticks; i++) {
     try {
       const render = await invokeOsrPaintTick();
       if (render && (await paintOsrFromRender(render))) {
@@ -3607,9 +3653,19 @@ async function kickOsrPaintBurst(view) {
     } catch (err) {
       console.warn("kickOsrPaintBurst", err);
     }
-    const delay = i < 16 ? 80 : i < 32 ? 150 : 280;
-    await new Promise((resolve) => setTimeout(resolve, delay));
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
+}
+
+function startOsrRefreshPaintBurst() {
+  void kickOsrPaintBurst(
+    {
+      tab_kind: "web",
+      use_iframe: false,
+      render: { paint_backend: "cef-embed", frame_width: 1, osr_frame_ready: true },
+    },
+    { ticks: 56, intervalMs: 16 },
+  );
 }
 
 function withShellInvokeTimeout(promise, label) {
@@ -3917,7 +3973,8 @@ initShellChrome({
   navError: document.getElementById("nav-error"),
   onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
   onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
-  onRefresh: () => runNavigate(() => invoke("refresh_tab")),
+  onRefresh: () =>
+    runNavigate(() => invoke("refresh_tab")).finally(() => startOsrRefreshPaintBurst()),
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
   onHome: () => runNavigate(() => invoke("shell_navigate_home")),

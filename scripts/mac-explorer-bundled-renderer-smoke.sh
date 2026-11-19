@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v23-osr-get-view-rect (main)"
+echo "smoke_contract: v24-osr-paint-tick-helpers (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -116,7 +116,12 @@ if [[ -f "${SHIM}" ]]; then
   fi
 fi
 HELPER_APP="${RES}/Frameworks/Lertivaint Explorer Renderer Helper.app/Contents/MacOS/Lertivaint Explorer Renderer Helper"
+SMOKE_REQUIRE_HELPERS="${LERTIVAINT_SMOKE_REQUIRE_HELPERS:-1}"
 if [[ ! -x "${HELPER_APP}" ]]; then
+  if [[ "${SMOKE_REQUIRE_HELPERS}" == "1" ]]; then
+    echo "HATA: Helper.app eksik — stage-macos-cef-helper-app.sh çalışmamış (Big Sur CEF paketi)"
+    exit 6
+  fi
   echo "UYARI: Helper.app eksik — stage-macos-cef-helper-app.sh çalışmamış olabilir"
 fi
 
@@ -199,11 +204,25 @@ fi
 export NAV_LINE SMOKE_TIMEOUT_SEC
 SMOKE_OUT="$(
   node <<'NODE'
-const { spawn } = require("child_process");
+const { spawn, execSync } = require("child_process");
 const bin = process.env.RENDERER_BIN;
 const nav = process.env.NAV_LINE;
 const secs = parseInt(process.env.SMOKE_TIMEOUT_SEC || "90", 10);
 const cwd = process.env.LERTIVAINT_CEF_ROOT || process.env.LERTIVAINT_MACOS_CEF_STAGE_DIR;
+
+function countCefHelpers() {
+  if (process.platform !== "darwin") return 0;
+  try {
+    const listing = execSync(
+      'pgrep -fl "Lertivaint Explorer Renderer Helper" 2>/dev/null || true',
+      { encoding: "utf8", maxBuffer: 512 * 1024 },
+    );
+    return listing.split("\n").filter((l) => l.trim()).length;
+  } catch {
+    return 0;
+  }
+}
+
 const child = spawn(bin, [], {
   env: process.env,
   cwd: cwd || undefined,
@@ -211,15 +230,65 @@ const child = spawn(bin, [], {
 });
 let out = "";
 let err = "";
-child.stdout.on("data", (c) => { out += c; });
+let navCommitted = false;
+let paintTickSent = false;
+let paintTickCommitted = false;
+let helperMax = countCefHelpers();
+
+const helperPoll = setInterval(() => {
+  helperMax = Math.max(helperMax, countCefHelpers());
+}, 400);
+
+const paintLine = JSON.stringify({
+  version: 1,
+  from: "browser",
+  payload: {
+    type: "paint_tick",
+    tab_id: 1,
+    view_width_dip: 1280,
+    view_height_dip: 720,
+    device_scale: 2,
+  },
+});
+
+child.stdout.on("data", (c) => {
+  out += c;
+  if (!navCommitted && out.includes("navigation_committed")) {
+    navCommitted = true;
+    helperMax = Math.max(helperMax, countCefHelpers());
+    if (!paintTickSent) {
+      paintTickSent = true;
+      child.stdin.write(`${paintLine}\n`);
+    }
+  }
+  if (paintTickSent && !paintTickCommitted) {
+    const parts = out.split("navigation_committed");
+    if (parts.length >= 3) {
+      paintTickCommitted = true;
+      child.stdin.end();
+    }
+  }
+});
+
 child.stderr.on("data", (c) => { err += c; });
 child.stdin.write(`${nav}\n`);
-child.stdin.end();
-const timer = setTimeout(() => child.kill("SIGTERM"), secs * 1000);
+
+const failTimer = setTimeout(() => {
+  if (!child.killed) child.kill("SIGTERM");
+}, secs * 1000);
+
 child.on("close", (code) => {
-  clearTimeout(timer);
+  clearTimeout(failTimer);
+  clearInterval(helperPoll);
+  helperMax = Math.max(helperMax, countCefHelpers());
+  if (!paintTickSent && child.stdin.writable) {
+    try {
+      child.stdin.end();
+    } catch {
+      /* closed */
+    }
+  }
   process.stdout.write(out);
-  const okNav = out.includes("navigation_committed");
   const cefError =
     /cef_initialize failed|cef-embed-error|bgra8_error/.test(out);
   if (err.trim()) {
@@ -227,7 +296,11 @@ child.on("close", (code) => {
     process.stdout.write(err);
     if (!err.endsWith("\n")) process.stdout.write("\n");
   }
-  const ok = okNav && !cefError;
+  const paintOk = paintTickCommitted || (paintTickSent && /:paint-tick/.test(out));
+  process.stdout.write(
+    `\nSMOKE_META helper_count=${helperMax} paint_tick=${paintOk ? "ok" : "skip"}\n`,
+  );
+  const ok = navCommitted && !cefError && paintOk;
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });
 NODE
@@ -265,7 +338,21 @@ if [[ "$RC" -eq 0 ]]; then
   )" && [[ "${PREVIEW_BLOCKY}" == "1" ]]; then
     echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
   fi
-  echo "OK: navigation_committed (cef-embed osr)"
+  SMOKE_HELPER_COUNT="$(
+    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*helper_count=\([0-9][0-9]*\).*/\1/p' | tail -1
+  )"
+  SMOKE_PAINT_TICK="$(
+    printf '%s' "${SMOKE_OUT:-}" | sed -n 's/.*paint_tick=\([a-z]*\).*/\1/p' | tail -1
+  )"
+  if [[ "${SMOKE_REQUIRE_HELPERS}" == "1" ]] && [[ "${SMOKE_HELPER_COUNT:-0}" -lt 1 ]]; then
+    echo "HATA: CEF Helper süreci yok (helper_count=${SMOKE_HELPER_COUNT:-0}) — gerçek paket smoke başarısız"
+    exit 7
+  fi
+  if [[ "${SMOKE_PAINT_TICK:-}" != "ok" ]]; then
+    echo "HATA: paint_tick IPC yanıtı yok — DMG’de scroll/nav gecikmesi devam eder"
+    exit 5
+  fi
+  echo "OK: navigation_committed + paint_tick (cef-embed osr, helpers=${SMOKE_HELPER_COUNT:-0})"
   exit 0
 fi
 

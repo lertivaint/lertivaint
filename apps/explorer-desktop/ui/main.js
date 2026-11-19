@@ -567,6 +567,18 @@ function stopNavPendingPaintPump() {
   }
 }
 
+/** DMG’de paint tick önce DPR + viewport (1x/2x) senkron olmalı. */
+async function invokeOsrPaintTick() {
+  await refreshShellDeviceScale();
+  const { w, h } = measureOsrViewportDip();
+  const deviceScale = osrDeviceScale();
+  const key = `${w}x${h}@${deviceScale}`;
+  if (key !== lastOsrViewportSyncKey) {
+    await syncOsrViewportToShell({ repaint: false });
+  }
+  return invoke("osr_paint_tick");
+}
+
 function startNavPendingPaintPump() {
   stopNavPendingPaintPump();
   navPaintPump = setInterval(async () => {
@@ -575,7 +587,7 @@ function startNavPendingPaintPump() {
       return;
     }
     try {
-      const render = await invoke("osr_paint_tick");
+      const render = await invokeOsrPaintTick();
       if (render && (await paintOsrFromRender(render))) {
         setOsrLoading(false);
         stopNavPendingPaintPump();
@@ -994,9 +1006,11 @@ async function paintOsrFromRender(r) {
   }
   if (osrPreviewTooBlockyForFrame(r)) {
     setOsrLoading(true);
-    if (osrCanvas.classList.contains("osr-canvas--preview")) {
-      osrCanvas.width = 0;
-      osrCanvas.height = 0;
+    const holdLastFrame = osrCanvas.width > 0 && !osrCanvas.classList.contains("hidden");
+    if (holdLastFrame) {
+      osrStage.classList.remove("hidden");
+      osrCanvas.classList.remove("hidden");
+    } else if (osrCanvas.classList.contains("osr-canvas--preview")) {
       osrCanvas.classList.remove("osr-canvas--preview");
     }
     scheduleOsrViewportSync({ repaint: true });
@@ -1067,7 +1081,10 @@ function syncOsrLiveLoop(view) {
   const canPump =
     webCef &&
     !renderBlocked &&
-    (hasPaintTarget || (navPending && osrStaleVisible) || Boolean(view?.render));
+    (hasPaintTarget ||
+      (navPending && osrStaleVisible) ||
+      navPending ||
+      Boolean(view?.render));
   if (!canPump) {
     return;
   }
@@ -1077,7 +1094,7 @@ function syncOsrLiveLoop(view) {
         return;
       }
       try {
-        const render = await invoke("osr_paint_tick");
+        const render = await invokeOsrPaintTick();
         if (render) {
           await applyRenderPreview(render);
         }
@@ -1129,7 +1146,7 @@ function installOsrInputHandlers() {
       const ack = await invoke("osr_input", payload);
       if (ack?.accepted) {
         frame?.classList?.add("hidden");
-        const render = await invoke("osr_paint_tick");
+        const render = await invokeOsrPaintTick();
         if (render) await applyRenderPreview(render);
       } else {
         const reason = ack?.reject_reason || ack?.echo || "input_rejected";
@@ -3583,7 +3600,7 @@ async function kickOsrPaintBurst(view) {
   const bursts = 64;
   for (let i = 0; i < bursts; i++) {
     try {
-      const render = await invoke("osr_paint_tick");
+      const render = await invokeOsrPaintTick();
       if (render && (await paintOsrFromRender(render))) {
         return;
       }

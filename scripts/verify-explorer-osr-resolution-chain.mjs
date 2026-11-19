@@ -45,6 +45,16 @@ mustInclude(
   'type: "paint_tick"',
   "bundled smoke paint_tick IPC",
 );
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "v25-osr-paint-tick-live-helpers",
+  "smoke v25 live-helper fallback",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ACCEPT_LIVE_HELPERS",
+  "smoke live Explorer helper pool",
+);
 mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF blocks 160px IPC stretch");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");

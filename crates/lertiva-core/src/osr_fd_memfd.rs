@@ -242,7 +242,7 @@ mod linux {
         unsafe {
             libc::close(memfd);
         }
-        let path = osr_shm::write_bgra(tab_id, w, h, &bgra)?;
+        let (path, _, _) = osr_shm::write_bgra(tab_id, w, h, &bgra)?;
         Ok((tab_id, path))
     }
 }

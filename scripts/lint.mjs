@@ -15,6 +15,9 @@ if (existsSync("Cargo.toml")) {
   if (existsSync("scripts/verify-explorer-toolbar-contract.mjs")) {
     execSync("node scripts/verify-explorer-toolbar-contract.mjs", { stdio: "inherit" });
   }
+  if (existsSync("scripts/verify-explorer-osr-resolution-chain.mjs")) {
+    execSync("node scripts/verify-explorer-osr-resolution-chain.mjs", { stdio: "inherit" });
+  }
   if (existsSync("scripts/verify-explorer-p2-vitrin-nav.mjs")) {
     execSync("node scripts/verify-explorer-p2-vitrin-nav.mjs", { stdio: "inherit" });
   }

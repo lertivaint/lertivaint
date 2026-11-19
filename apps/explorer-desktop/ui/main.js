@@ -597,7 +597,7 @@ function osrViewportMaxSize() {
   };
 }
 
-function layoutOsrStage(render, { fullRes = false } = {}) {
+function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeight = 0 } = {}) {
   if (render) {
     lastOsrLayoutRender = render;
   }
@@ -605,14 +605,23 @@ function layoutOsrStage(render, { fullRes = false } = {}) {
   if (!meta) {
     return;
   }
-  const fw = meta.frame_width || 1;
-  const fh = meta.frame_height || 1;
+  // Display pixels (canvas / SHM) drive layout — not stale CEF buffer meta when they differ.
+  const fw = displayWidth > 0 ? displayWidth : meta.frame_width || 1;
+  const fh = displayHeight > 0 ? displayHeight : meta.frame_height || 1;
+  const premium = document.documentElement.dataset.productShell === "premium-v2";
   const { w: maxW, h: maxH } = osrViewportMaxSize();
-  const scale = Math.min(maxW / fw, maxH / fh);
-  const stageW = Math.max(1, Math.round(fw * scale));
-  const stageH = Math.max(1, Math.round(fh * scale));
-  osrStage.style.width = `${stageW}px`;
-  osrStage.style.height = `${stageH}px`;
+  if (premium) {
+    osrStage.style.width = "100%";
+    osrStage.style.maxWidth = `${maxW}px`;
+    osrStage.style.height = `${Math.max(1, maxH)}px`;
+    osrStage.style.maxHeight = `${maxH}px`;
+  } else {
+    const scale = Math.min(maxW / fw, maxH / fh);
+    const stageW = Math.max(1, Math.round(fw * scale));
+    const stageH = Math.max(1, Math.round(fh * scale));
+    osrStage.style.width = `${stageW}px`;
+    osrStage.style.height = `${stageH}px`;
+  }
   if (document.documentElement.dataset.explorerDevpanels === "1" && osrCaption) {
     const pw = fullRes ? fw : meta.osr_preview_width;
     const ph = fullRes ? fh : meta.osr_preview_height;
@@ -721,6 +730,20 @@ async function fetchActiveOsrDisplayWithRetry(attempts = 5) {
   throw lastErr;
 }
 
+function osrPreviewTooBlockyForFrame(r) {
+  const fw = Number(r?.frame_width) || 0;
+  const fh = Number(r?.frame_height) || 0;
+  const pw = Number(r?.osr_preview_width) || 0;
+  const ph = Number(r?.osr_preview_height) || 0;
+  if (fw < 400 || fh < 300) {
+    return false;
+  }
+  if (!pw || !ph) {
+    return true;
+  }
+  return pw < fw * 0.45 || ph < fh * 0.45;
+}
+
 function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
   if (!b64) {
@@ -729,10 +752,10 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   const staged = {
     ...r,
-    frame_width: r.frame_width || shmFrame.width,
-    frame_height: r.frame_height || shmFrame.height,
+    frame_width: shmFrame.width || r.frame_width,
+    frame_height: shmFrame.height || r.frame_height,
   };
-  layoutOsrStage(staged, { fullRes });
+  layoutOsrStage(staged, { fullRes, displayWidth: shmFrame.width, displayHeight: shmFrame.height });
   if (document.documentElement.dataset.explorerDevpanels === "1" && osrCaption) {
     osrCaption.textContent += ` · ${t("osr-caption-fullres")}`;
   }
@@ -819,6 +842,9 @@ async function paintOsrFromRender(r) {
     } catch (err) {
       console.warn("shell_fetch_active_osr_display failed", err);
     }
+  }
+  if (osrPreviewTooBlockyForFrame(r)) {
+    return osrCanvas.width > 0 && !osrStage.classList.contains("hidden");
   }
   return paintOsrPreviewFromRender(r);
 }

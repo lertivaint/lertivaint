@@ -716,6 +716,11 @@ html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) {
 html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) .osr-canvas {
   flex: 1 1 auto;
   min-height: 0;
+  image-rendering: auto;
+}
+
+html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) .osr-canvas.osr-canvas--full {
+  object-fit: contain;
 }
 
 html[data-product-shell="premium-v2"] #content.hidden {

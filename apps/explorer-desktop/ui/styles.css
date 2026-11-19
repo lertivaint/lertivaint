@@ -1093,7 +1093,7 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
 }
 
 .osr-canvas--preview {
-  image-rendering: pixelated;
+  image-rendering: auto;
 }
 
 .osr-caption {

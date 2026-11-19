@@ -92,6 +92,10 @@ pub fn apply_product_osr_shm_env_if_unset() {
             std::env::set_var("LERTIVAINT_OSR_SHM_DIR", dir);
         }
     }
+    if std::env::var("LERTIVAINT_OSR_SHM_MAX_BYTES").is_err() {
+        let budget = product_shm_byte_budget().max(16 * 1024 * 1024);
+        std::env::set_var("LERTIVAINT_OSR_SHM_MAX_BYTES", budget.to_string());
+    }
 }
 
 fn default_shm_dir() -> PathBuf {
@@ -111,22 +115,91 @@ fn shm_dir() -> PathBuf {
         .unwrap_or_else(|_| default_shm_dir())
 }
 
-fn max_bytes() -> u64 {
-    std::env::var("LERTIVAINT_OSR_SHM_MAX_BYTES")
+/// Logical view + device scale → estimated CEF `OnPaint` byte length (BGRA).
+pub fn estimated_paint_bytes(view_w: u32, view_h: u32, device_scale: f32) -> u64 {
+    let scale = device_scale.clamp(1.0, 3.0);
+    let pw = (f64::from(view_w) * f64::from(scale)).round().max(1.0) as u64;
+    let ph = (f64::from(view_h) * f64::from(scale)).round().max(1.0) as u64;
+    pw.saturating_mul(ph).saturating_mul(4)
+}
+
+/// Parse production OSR view env (matches CEF shim + bridge defaults).
+pub fn view_dims_from_env() -> (u32, u32, f32) {
+    let view_w = std::env::var("LERTIVAINT_OSR_VIEW_WIDTH")
         .ok()
-        .and_then(|v| v.parse().ok())
-        .unwrap_or(16 * 1024 * 1024)
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(1280)
+        .clamp(640, 2560);
+    let view_h = std::env::var("LERTIVAINT_OSR_VIEW_HEIGHT")
+        .ok()
+        .and_then(|v| v.parse::<u32>().ok())
+        .unwrap_or(720)
+        .clamp(480, 1600);
+    let mut scale = 1.0f32;
+    #[cfg(target_os = "macos")]
+    {
+        scale = 2.0;
+    }
+    if let Ok(s) = std::env::var("LERTIVAINT_OSR_DEVICE_SCALE") {
+        if let Ok(v) = s.parse::<f32>() {
+            scale = v;
+        }
+    }
+    scale = scale.clamp(1.0, 3.0);
+    (view_w, view_h, scale)
+}
+
+/// SHM budget for full frames (10% headroom over paint estimate).
+pub fn product_shm_byte_budget() -> u64 {
+    let (w, h, scale) = view_dims_from_env();
+    let paint = estimated_paint_bytes(w, h, scale);
+    paint.saturating_mul(11).saturating_div(10)
+}
+
+fn max_bytes() -> u64 {
+    if let Ok(v) = std::env::var("LERTIVAINT_OSR_SHM_MAX_BYTES") {
+        if let Ok(n) = v.parse::<u64>() {
+            return n.max(1024 * 1024);
+        }
+    }
+    const LEGACY_DEFAULT: u64 = 16 * 1024 * 1024;
+    product_shm_byte_budget().max(LEGACY_DEFAULT)
+}
+
+/// Downscale BGRA in-place budget when CEF delivers a frame larger than SHM max.
+pub fn fit_bgra_to_shm_budget(width: u32, height: u32, bgra: &[u8]) -> Option<(u32, u32, Vec<u8>)> {
+    let expected = u64::from(width) * u64::from(height) * 4;
+    if expected <= max_bytes() {
+        return Some((width, height, bgra.to_vec()));
+    }
+    let budget = max_bytes();
+    let max_pixels = budget / 4;
+    let scale = (max_pixels as f64 / expected as f64).sqrt();
+    let dw = (f64::from(width) * scale).floor().max(1.0) as u32;
+    let dh = (f64::from(height) * scale).floor().max(1.0) as u32;
+    downscale_bgra_fit(bgra, width, height, dw, dh)
 }
 
 /// Write BGRA frame; returns absolute path.
-pub fn write_bgra(tab_id: u32, width: u32, height: u32, bgra: &[u8]) -> std::io::Result<String> {
-    let packed = pack_lvos(width, height, bgra)?;
+pub fn write_bgra(
+    tab_id: u32,
+    width: u32,
+    height: u32,
+    bgra: &[u8],
+) -> std::io::Result<(String, u32, u32)> {
+    let (width, height, bgra) = fit_bgra_to_shm_budget(width, height, bgra).ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "osr frame downscale failed",
+        )
+    })?;
+    let packed = pack_lvos(width, height, &bgra)?;
     fs::create_dir_all(shm_dir())?;
     let path = shm_dir().join(format!("lertivaint-osr-{tab_id}.bgra"));
     let mut file = File::create(&path)?;
     file.write_all(&packed)?;
     file.flush()?;
-    Ok(path.display().to_string())
+    Ok((path.display().to_string(), width, height))
 }
 
 /// Read frame written by `write_bgra` (desktop / tests).
@@ -261,6 +334,25 @@ mod tests {
     }
 
     #[test]
+    fn product_shm_budget_covers_retina_default_view() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        env::set_var("LERTIVAINT_OSR_VIEW_WIDTH", "1536");
+        env::set_var("LERTIVAINT_OSR_VIEW_HEIGHT", "864");
+        env::set_var("LERTIVAINT_OSR_DEVICE_SCALE", "2");
+        env::remove_var("LERTIVAINT_OSR_SHM_MAX_BYTES");
+        let budget = product_shm_byte_budget();
+        let paint = estimated_paint_bytes(1536, 864, 2.0);
+        assert!(budget >= paint);
+        let huge = vec![0u8; paint as usize];
+        let fitted = fit_bgra_to_shm_budget(3072, 1728, &huge).expect("fit");
+        assert!(fitted.0 <= 3072);
+        assert!(fitted.2.len() as u64 <= budget);
+        env::remove_var("LERTIVAINT_OSR_VIEW_WIDTH");
+        env::remove_var("LERTIVAINT_OSR_VIEW_HEIGHT");
+        env::remove_var("LERTIVAINT_OSR_DEVICE_SCALE");
+    }
+
+    #[test]
     fn downscale_fit_reduces_dimensions() {
         let bgra = vec![255u8; 4 * 8 * 8];
         let (w, h, out) = downscale_bgra_fit(&bgra, 8, 8, 4, 4).expect("downscale");
@@ -283,7 +375,7 @@ mod tests {
         let _ = std::fs::create_dir_all(&tmp);
         env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
         let bgra = vec![0u8, 1, 2, 255];
-        let path = write_bgra(99, 1, 1, &bgra).expect("write");
+        let (path, _, _) = write_bgra(99, 1, 1, &bgra).expect("write");
         let (w, h, got) = read_bgra(&path).expect("read");
         assert_eq!((w, h), (1, 1));
         assert_eq!(got, bgra);

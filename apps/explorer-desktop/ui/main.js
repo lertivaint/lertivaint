@@ -481,6 +481,64 @@ function setOsrLoading(active) {
   }
 }
 
+const chromeNavAnnouncer = document.getElementById("chrome-side-panel-announcer");
+const refreshTabBtn = document.getElementById("refresh-tab");
+
+function syncShellNavLoadingChrome(active, { urlHint = "" } = {}) {
+  const root = document.documentElement;
+  if (active) {
+    root.dataset.shellNavLoading = "1";
+    refreshTabBtn?.setAttribute("aria-busy", "true");
+    if (chromeNavAnnouncer) {
+      chromeNavAnnouncer.textContent = urlHint
+        ? `${t("nav-loading-pending")} ${urlHint}`
+        : t("nav-loading-pending");
+    }
+  } else {
+    delete root.dataset.shellNavLoading;
+    refreshTabBtn?.removeAttribute("aria-busy");
+  }
+}
+
+function focusOsrSurface() {
+  if (osrStage.classList.contains("hidden")) {
+    return;
+  }
+  const target = osrCanvas.classList.contains("hidden") ? osrStage : osrCanvas;
+  try {
+    target.focus({ preventScroll: true });
+  } catch {
+  }
+}
+
+let navPaintPump = null;
+
+function stopNavPendingPaintPump() {
+  if (navPaintPump != null) {
+    clearInterval(navPaintPump);
+    navPaintPump = null;
+  }
+}
+
+function startNavPendingPaintPump() {
+  stopNavPendingPaintPump();
+  navPaintPump = setInterval(async () => {
+    if (document.documentElement.dataset.navPending !== "1") {
+      stopNavPendingPaintPump();
+      return;
+    }
+    try {
+      const render = await invoke("osr_paint_tick");
+      if (render && (await paintOsrFromRender(render))) {
+        setOsrLoading(false);
+        stopNavPendingPaintPump();
+      }
+    } catch (err) {
+      console.warn("navPaintPump", err);
+    }
+  }, 100);
+}
+
 function osrViewportMaxSize() {
   const vp = document.querySelector(".viewport");
   if (!vp) {
@@ -646,11 +704,24 @@ function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     renderStatus.classList.add("hidden");
   }
   setOsrLoading(false);
+  focusOsrSurface();
   return true;
 }
 
 let osrLiveTimer = null;
+let osrLiveGeneration = 0;
 const OSR_LIVE_INTERVAL_MS = 750;
+const OSR_LIVE_FAST_INTERVAL_MS = 120;
+
+function osrLiveIntervalMs() {
+  if (
+    document.documentElement.dataset.navPending === "1" ||
+    document.documentElement.dataset.osrLoading === "1"
+  ) {
+    return OSR_LIVE_FAST_INTERVAL_MS;
+  }
+  return OSR_LIVE_INTERVAL_MS;
+}
 
 function paintOsrPreviewFromRender(r) {
   if (!r.osr_preview_bgra_base64 || r.osr_preview_width <= 0 || r.osr_preview_height <= 0) {
@@ -677,6 +748,7 @@ function paintOsrPreviewFromRender(r) {
     renderStatus.classList.add("hidden");
   }
   setOsrLoading(false);
+  focusOsrSurface();
   return true;
 }
 
@@ -745,10 +817,13 @@ async function appendMacosOsrProfileHint() {
 
 function syncOsrLiveLoop(view) {
   if (osrLiveTimer) {
-    clearInterval(osrLiveTimer);
+    clearTimeout(osrLiveTimer);
     osrLiveTimer = null;
   }
+  osrLiveGeneration += 1;
+  const liveGeneration = osrLiveGeneration;
   const navPending = document.documentElement.dataset.navPending === "1";
+  const osrStaleVisible = !osrStage.classList.contains("hidden") && osrCanvas.width > 0;
   const backend = view?.render?.paint_backend ?? "";
   const hasPaintTarget = Boolean(
     view?.render?.osr_frame_ready ||
@@ -757,23 +832,39 @@ function syncOsrLiveLoop(view) {
       (view?.render?.frame_width > 0 &&
         (backend.includes("cef-embed") || backend.includes("cef"))),
   );
-  if (
-    view.tab_kind !== "web" ||
-    !view.render ||
-    view.render.paint_backend?.startsWith("cef-embed-error:") ||
-    view.render.paint_backend?.startsWith("paint-tick:skipped") ||
-    (navPending && !hasPaintTarget)
-  ) {
+  const webCef =
+    view?.tab_kind === "web" &&
+    !view?.use_iframe &&
+    !usesLocalStartPage(view?.location);
+  const renderBlocked =
+    view?.render?.paint_backend?.startsWith("cef-embed-error:") ||
+    view?.render?.paint_backend?.startsWith("paint-tick:skipped");
+  const canPump =
+    webCef &&
+    !renderBlocked &&
+    (hasPaintTarget || (navPending && osrStaleVisible) || Boolean(view?.render));
+  if (!canPump) {
     return;
   }
-  osrLiveTimer = setInterval(async () => {
-    try {
-      const render = await invoke("osr_paint_tick");
-      if (render) await applyRenderPreview(render);
-    } catch (err) {
-      console.warn("osr_paint_tick", err);
-    }
-  }, OSR_LIVE_INTERVAL_MS);
+  const scheduleLiveTick = () => {
+    osrLiveTimer = setTimeout(async () => {
+      if (liveGeneration !== osrLiveGeneration) {
+        return;
+      }
+      try {
+        const render = await invoke("osr_paint_tick");
+        if (render) {
+          await applyRenderPreview(render);
+        }
+      } catch (err) {
+        console.warn("osr_paint_tick", err);
+      }
+      if (liveGeneration === osrLiveGeneration) {
+        scheduleLiveTick();
+      }
+    }, osrLiveIntervalMs());
+  };
+  scheduleLiveTick();
 }
 
 function applyDocumentTitle(view) {
@@ -3163,6 +3254,8 @@ let navigateQueue = Promise.resolve();
 
 const SHELL_INVOKE_TIMEOUT_MS = 12_000;
 const RENDERER_POLL_INTERVAL_MS = 500;
+const RENDERER_POLL_FAST_MS = 120;
+const RENDERER_POLL_MID_MS = 250;
 const RENDERER_POLL_MAX_MS = 120_000;
 
 function shellLiveMetaPaintReady(live) {
@@ -3205,6 +3298,7 @@ function navigateViewFromLiveMeta(view, live) {
 
 async function pollNavigateViewUntilRender() {
   const deadline = Date.now() + RENDERER_POLL_MAX_MS;
+  let pollAttempt = 0;
   while (Date.now() < deadline) {
     const view = await invoke("shell_current_navigate_view");
     if (view?.use_iframe || renderMetaReadyForDisplay(view?.render)) {
@@ -3237,7 +3331,14 @@ async function pollNavigateViewUntilRender() {
         throw engErr;
       }
     }
-    await new Promise((resolve) => setTimeout(resolve, RENDERER_POLL_INTERVAL_MS));
+    const delay =
+      pollAttempt < 40
+        ? RENDERER_POLL_FAST_MS
+        : pollAttempt < 100
+          ? RENDERER_POLL_MID_MS
+          : RENDERER_POLL_INTERVAL_MS;
+    pollAttempt += 1;
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
   throw new Error(t("nav-error-timeout", { detail: "CEF renderer" }));
 }
@@ -3251,7 +3352,7 @@ async function kickOsrPaintBurst(view) {
   ) {
     return;
   }
-  const bursts = 48;
+  const bursts = 64;
   for (let i = 0; i < bursts; i++) {
     try {
       const render = await invoke("osr_paint_tick");
@@ -3261,7 +3362,8 @@ async function kickOsrPaintBurst(view) {
     } catch (err) {
       console.warn("kickOsrPaintBurst", err);
     }
-    await new Promise((resolve) => setTimeout(resolve, i < 8 ? 200 : 400));
+    const delay = i < 16 ? 80 : i < 32 ? 150 : 280;
+    await new Promise((resolve) => setTimeout(resolve, delay));
   }
 }
 
@@ -3321,8 +3423,11 @@ function runNavigate(fn, { hintUrl } = {}) {
     root.dataset.navPending = "1";
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
+    const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
     if (hinted && !usesLocalStartPage(hinted)) {
       frame.classList.add("hidden");
+      syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
+      startNavPendingPaintPump();
       const keepOsrFrame = !osrStage.classList.contains("hidden") && osrCanvas.width > 0;
       if (keepOsrFrame) {
         osrStage.classList.remove("hidden");
@@ -3357,6 +3462,8 @@ function runNavigate(fn, { hintUrl } = {}) {
       showNavError(String(err));
       setOsrLoading(false);
     } finally {
+      stopNavPendingPaintPump();
+      syncShellNavLoadingChrome(false);
       if (!holdPending) {
         delete root.dataset.navPending;
         if (document.documentElement.dataset.osrLoading === "1") {
@@ -3382,6 +3489,9 @@ function initShellRendererNavigateEvents() {
         if (ready) {
           await kickOsrPaintBurst(view);
           clearNavError();
+          stopNavPendingPaintPump();
+          syncShellNavLoadingChrome(false);
+          delete document.documentElement.dataset.navPending;
         }
       } catch (err) {
         console.warn("shell-navigate-rendered", err);
@@ -3390,6 +3500,9 @@ function initShellRendererNavigateEvents() {
   });
   void listen("shell-navigate-render-error", (ev) => {
     delete document.documentElement.dataset.navPending;
+    stopNavPendingPaintPump();
+    syncShellNavLoadingChrome(false);
+    setOsrLoading(false);
     showNavError(String(ev.payload ?? t("nav-error-renderer")));
   });
 }

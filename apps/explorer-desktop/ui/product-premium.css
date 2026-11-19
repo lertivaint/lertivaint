@@ -900,3 +900,54 @@ html[data-product-shell="premium-v2"][data-nav-pending="1"] #content {
   opacity: 0;
   pointer-events: none;
 }
+
+@keyframes explorer-shell-nav-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes explorer-omnibox-nav-progress {
+  0% {
+    transform: scaleX(0.15);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleX(0.55);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0.2);
+    opacity: 0.35;
+  }
+}
+
+html[data-product-shell="premium-v2"][data-shell-nav-loading="1"] #refresh-tab {
+  animation: explorer-shell-nav-spin 0.85s linear infinite;
+}
+
+html[data-product-shell="premium-v2"][data-shell-nav-loading="1"] .tab.active .tab-favicon {
+  opacity: 0.65;
+  animation: explorer-shell-nav-spin 1.2s linear infinite;
+}
+
+html[data-product-shell="premium-v2"][data-shell-nav-loading="1"] .address-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-product-shell="premium-v2"][data-shell-nav-loading="1"] .address-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #6366f1);
+  animation: explorer-omnibox-nav-progress 1.05s ease-in-out infinite;
+  pointer-events: none;
+}

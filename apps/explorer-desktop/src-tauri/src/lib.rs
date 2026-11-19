@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.55-osr-surface-viewport-attach";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.56-osr-compositor-gate-assert";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.55-osr-surface-viewport-attach";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.56-osr-compositor-gate-assert";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1524,6 +1524,7 @@ struct OsrExternalTexturePrime {
     gate: lertiva_core::osr_macos::MacosOsrR3Gate,
     product_path: String,
     paint_path: String,
+    attach_summary: Option<String>,
     compositor_bypass_canvas: bool,
     tauri_external_texture: Option<String>,
     tauri_live_surface: Option<String>,
@@ -1575,6 +1576,10 @@ fn osr_external_texture_prime_view(
         .and_then(lertiva_osr_gpu::tauri_hw_present_hook_label);
     let compositor_bypass_canvas =
         matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
+    let attach_summary = hw_present_hook
+        .clone()
+        .or(window_present_attach_label.clone())
+        .or(live_surface_attach_label.clone());
     OsrExternalTexturePrime {
         gate,
         product_path: if texture_stage.is_some() {
@@ -1583,6 +1588,7 @@ fn osr_external_texture_prime_view(
             fallback_product_path
         },
         paint_path,
+        attach_summary,
         compositor_bypass_canvas,
         tauri_external_texture,
         tauri_live_surface,
@@ -1614,6 +1620,46 @@ fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePr
         texture_stage,
         paint_path,
     ))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrCompositorAttachProbe {
+    compositor_gate: OsrCompositorGate,
+    paint_path: Option<String>,
+    attach_summary: Option<String>,
+    compositor_bypass_canvas: bool,
+    memfd_ok: bool,
+}
+
+/// Teşhis: SHM memfd compositor attach yolu (Faz 13 — vitrin doğrulama).
+#[tauri::command]
+fn shell_osr_compositor_attach_probe(path: String) -> OsrCompositorAttachProbe {
+    let compositor_gate = shell_osr_compositor_gate();
+    let Some(stage) = osr_memfd_texture_stage_from_shm(&path) else {
+        return OsrCompositorAttachProbe {
+            compositor_gate,
+            paint_path: None,
+            attach_summary: None,
+            compositor_bypass_canvas: false,
+            memfd_ok: false,
+        };
+    };
+    let paint_path =
+        lertiva_osr_gpu::osr_paint_path_from_texture_stage(&stage).to_string();
+    let hw = lertiva_osr_gpu::tauri_hw_present_hook_label(&stage);
+    let window = lertiva_osr_gpu::tauri_window_present_attach_label(&stage);
+    let live = lertiva_osr_gpu::tauri_live_surface_attach_label(&stage);
+    let attach_summary = hw.or(window).or(live);
+    let compositor_bypass_canvas =
+        matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
+    OsrCompositorAttachProbe {
+        compositor_gate,
+        paint_path: Some(paint_path),
+        attach_summary,
+        compositor_bypass_canvas,
+        memfd_ok: true,
+    }
 }
 
 /// Compositor canlı tick: SHM memfd → wgpu, BGRA mmap yok (Faz 10).
@@ -5911,6 +5957,7 @@ pub fn run() {
             shell_osr_external_texture_prime,
             shell_osr_compositor_present_tick,
             shell_osr_compositor_gate,
+            shell_osr_compositor_attach_probe,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

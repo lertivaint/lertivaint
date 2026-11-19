@@ -620,6 +620,20 @@ function osrCompositorBootstrapEligible(r) {
   return osrMustUseFullShmDisplay(r) || Boolean(r?.osr_frame_ready);
 }
 
+function restoreCompositorPaintFromRender(r) {
+  if (!r?.osr_compositor_paint_path) {
+    return false;
+  }
+  if (!OSR_COMPOSITOR_SKIP_PAINT_PATHS.has(r.osr_compositor_paint_path)) {
+    return false;
+  }
+  lastOsrPaintPath = r.osr_compositor_paint_path;
+  if (r.osr_compositor_attach_summary) {
+    lastCompositorAttachLabel = r.osr_compositor_attach_summary;
+  }
+  return true;
+}
+
 function compositorPrimeIntervalMs() {
   if (
     lastOsrPaintPath === "tauri-hw-present" ||
@@ -1107,6 +1121,14 @@ async function primeMacosMetalOsrFromShm(path, render, { memfdOnly = false } = {
         osrCompositorSession = true;
       }
     }
+    if (prime?.attach_summary) {
+      lastCompositorAttachLabel = prime.attach_summary;
+    }
+    if (render && prime) {
+      render.osr_compositor_paint_path = prime.paint_path;
+      render.osr_compositor_attach_summary =
+        prime.attach_summary ?? (lastCompositorAttachLabel || null);
+    }
     if (prime?.hw_present_hook) {
       lastCompositorAttachLabel = prime.hw_present_hook;
     } else if (prime?.window_present_attach_label) {
@@ -1148,6 +1170,7 @@ async function paintCompositorPresentTick(r) {
   if (!path) {
     return false;
   }
+  restoreCompositorPaintFromRender(r);
   await ensureMacosOsrCompositorGate();
   await syncCompositorViewportForPresent();
   if (!osrCompositorSkipCanvas()) {
@@ -1375,6 +1398,7 @@ async function paintOsrFromRender(r) {
   if (!r || !renderMetaReadyForDisplay(r)) {
     return false;
   }
+  restoreCompositorPaintFromRender(r);
   if (r.osr_full_shm_path) {
     if (await paintCompositorPresentTick(r)) {
       return true;

@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.53-osr-memfd-present-tick** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.54-osr-compositor-live-only** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -90,6 +90,15 @@ Güncel taban: **0.0.53-osr-memfd-present-tick** (`main`). Her faz: dal `cursor/
 - İlk kare: `shell_osr_external_texture_prime` (BGRA); canlı: memfd-only + full prime fallback.
 - `product_path` paint yolundan (`tauri_hw_present` > `tauri_window_present` > …).
 - Stage: `osr-stage--surface-attached` + `data-osr-surface-attach` (window/HW).
+
+## Faz 11 — Compositor live-only (`0.0.54-osr-compositor-live-only`)
+
+**Hedef:** Compositor oturumu SHM BGRA okumadan canlı paint; window/HW ~60 Hz.
+
+- `osrCompositorSession`: prime sonrası latch; nav’da reset.
+- Bootstrap: ilk karede full prime, ardından memfd-only (SHM fetch yok).
+- Window/HW prime aralığı **16 ms**; live surface **32 ms**.
+- HUD: `compositor-only`; stage `data-osr-compositor-live-only=1`.
 
 ## Merge + deploy (Mac)
 

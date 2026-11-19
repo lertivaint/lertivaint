@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v33-osr-memfd-present-tick",
-  "smoke v33 memfd present tick",
+  "v34-osr-compositor-live-only",
+  "smoke v34 compositor live only",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,11 +65,13 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.53-osr-memfd-present-tick",
+  "0.0.54-osr-compositor-live-only",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");
 mustInclude("apps/explorer-desktop/ui/main.js", "paintCompositorPresentTick", "compositor present tick");
+mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSession", "compositor live-only session");
+mustInclude("apps/explorer-desktop/ui/main.js", "compositorPrimeIntervalMs", "hw/window 60hz prime");
 mustInclude(
   "apps/explorer-desktop/ui/main.js",
   "shell_osr_compositor_present_tick",

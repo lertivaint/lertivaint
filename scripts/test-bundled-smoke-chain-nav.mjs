@@ -9,6 +9,7 @@ import {
   chainNavOkFromSmokeText,
   previewThumbnailFullFrame,
   shrinkOsrBase64InText,
+  smokeFieldFromText,
 } from "./bundled-smoke-chain-nav-from-out.mjs";
 
 const fullNav = JSON.stringify({
@@ -75,8 +76,14 @@ const hugeOut = `${JSON.stringify({
     osr_byte_len: 14745600,
     osr_preview_width: 160,
     osr_preview_bgra_base64: hugeB64,
+    osr_full_shm_path: "/tmp/lertivaint-osr-1.bgra",
   },
 })}\nSMOKE_META helper_count=0 paint_tick=skip chain_nav=skip\n`;
+assert.equal(
+  smokeFieldFromText(shrinkOsrBase64InText(hugeOut), "osr_full_shm_path"),
+  "/tmp/lertivaint-osr-1.bgra",
+  "field parse from huge stdout",
+);
 assert.equal(
   chainNavOkFromSmokeText(shrinkOsrBase64InText(hugeOut), { LERTIVAINT_PAINT_BACKEND: "cef-embed" }),
   true,
@@ -93,5 +100,11 @@ execFileSync(
   [join(repoRoot, "scripts/bundled-smoke-chain-nav-from-out.mjs"), "pass", logPath],
   { stdio: "pipe" },
 );
+const fieldShm = execFileSync(
+  "node",
+  [join(repoRoot, "scripts/bundled-smoke-chain-nav-from-out.mjs"), "field", "osr_full_shm_path", logPath],
+  { encoding: "utf8" },
+).trim();
+assert.equal(fieldShm, "/tmp/lertivaint-osr-1.bgra", "field CLI from log file");
 
 console.log("test-bundled-smoke-chain-nav: ok");

@@ -85,6 +85,28 @@ export function bundledSmokeIpcPass(text, env = process.env) {
   return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
 }
 
+function pickJsonField(text, key) {
+  const m = text.match(
+    new RegExp(`"${key}"\\s*:\\s*("([^"\\\\]|\\\\.)*"|null|[0-9.]+)`),
+  );
+  if (!m) return undefined;
+  const raw = m[1];
+  if (raw === "null") return null;
+  if (raw.startsWith('"')) {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return raw.slice(1, -1);
+    }
+  }
+  return Number(raw);
+}
+
+/** Büyük smoke loglarından tek alan (bash printf/grep ARG_MAX bypass). */
+export function smokeFieldFromText(text, key) {
+  return pickJsonField(shrinkOsrBase64InText(text), key);
+}
+
 export function previewThumbnailFullFrame(text) {
   const best = bestNavLineMetrics(text);
   if (!best) return false;
@@ -99,6 +121,25 @@ export function previewThumbnailFullFrame(text) {
 
 function main() {
   const mode = process.argv[2];
+  if (mode === "field") {
+    const key = process.argv[3];
+    const path = process.argv[4];
+    if (!key || !path) {
+      console.error("usage: bundled-smoke-chain-nav-from-out.mjs field <key> <logfile>");
+      process.exit(2);
+    }
+    const text = loadSmokeText(path);
+    const value = smokeFieldFromText(text, key);
+    if (value === undefined) {
+      process.exit(1);
+    }
+    if (value === null) {
+      process.stdout.write("null");
+      process.exit(0);
+    }
+    process.stdout.write(String(value));
+    return;
+  }
   if (mode === "preview" || mode === "pass") {
     const path = process.argv[3];
     if (!path) {

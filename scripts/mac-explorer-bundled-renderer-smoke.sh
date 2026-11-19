@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v46-paint-tick-assert-meta-order (main)"
+echo "smoke_contract: v47-smoke-assert-log-field (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -475,6 +475,38 @@ bundled_smoke_coerce_paint_tick() {
   fi
 }
 
+bundled_smoke_log_grep() {
+  local pattern="$1"
+  if [[ -f "${SMOKE_LOG:-}" ]]; then
+    grep -qE "${pattern}" "${SMOKE_LOG}" 2>/dev/null
+    return $?
+  fi
+  [[ -n "${SMOKE_OUT:-}" ]] || return 1
+  printf '%s' "${SMOKE_OUT}" | grep -qE "${pattern}"
+}
+
+bundled_smoke_ipc_field() {
+  local key="$1"
+  local log="${SMOKE_LOG:-}"
+  [[ -f "${log}" ]] || return 1
+  node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" field "${key}" "${log}" 2>/dev/null
+}
+
+bundled_smoke_shm_path() {
+  local v
+  v="$(bundled_smoke_ipc_field osr_full_shm_path 2>/dev/null || true)"
+  if [[ -z "${v}" || "${v}" == "null" ]]; then
+  if [[ -f "${SMOKE_LOG:-}" ]]; then
+    v="$(
+      grep -o '"osr_full_shm_path":"[^"]*"' "${SMOKE_LOG}" 2>/dev/null \
+        | head -1 \
+        | sed 's/.*"osr_full_shm_path":"//;s/"$//' || true
+    )"
+  fi
+  fi
+  printf '%s' "${v:-}"
+}
+
 if [[ -n "${SMOKE_OUT:-}" ]]; then
   SMOKE_LOG="${TMPDIR:-/tmp}/lertivaint-bundled-smoke-$$.log"
   printf '%s' "${SMOKE_OUT}" > "${SMOKE_LOG}"
@@ -514,18 +546,22 @@ if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke
 fi
 
 if [[ "$RC" -eq 0 ]]; then
-  if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
+  SMOKE_SHM_PATH="$(bundled_smoke_shm_path)"
+  if bundled_smoke_log_grep '"osr_full_shm_path"[[:space:]]*:[[:space:]]*null'; then
     echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish"
-  elif printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
-    printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 || true
+  elif [[ -n "${SMOKE_SHM_PATH}" ]]; then
+    echo "\"osr_full_shm_path\":\"${SMOKE_SHM_PATH}\""
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_FULL_SHM:-0}" == "1" ]]; then
-    if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
+    if bundled_smoke_log_grep '"osr_full_shm_path"[[:space:]]*:[[:space:]]*null'; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1 ama osr_full_shm_path null"
       exit 8
     fi
-    if ! printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
+    if [[ -z "${SMOKE_SHM_PATH}" ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1 ama osr_full_shm_path yok"
+      if [[ -f "${SMOKE_LOG:-}" ]]; then
+        echo "  teşhis: node scripts/mac-explorer-osr-ipc-parse.mjs \"${SMOKE_LOG}\" | head -20"
+      fi
       exit 8
     fi
     echo "OK: osr_full_shm_path assert (LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1)"
@@ -558,14 +594,9 @@ if [[ "$RC" -eq 0 ]]; then
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]]; then
   FRAME_W="$(
-    printf '%s' "${SMOKE_OUT:-}" | node -e "
-      let s='';
-      process.stdin.on('data',(d)=>s+=d);
-      process.stdin.on('end',()=>{
-        const m=s.match(/\"frame_width\"\\s*:\\s*(\\d+)/);
-        console.log(m?m[1]:'0');
-      });
-    " 2>/dev/null
+    bundled_smoke_ipc_field frame_width 2>/dev/null \
+      || { [[ -f "${SMOKE_LOG:-}" ]] && grep -Eo '"frame_width"[[:space:]]*:[[:space:]]*[0-9]+' "${SMOKE_LOG}" | tail -1 | grep -Eo '[0-9]+$'; } \
+      || true
   )"
     if [[ "${FRAME_W:-0}" -lt 400 ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION=1 ama frame_width=${FRAME_W:-0}"
@@ -607,9 +638,7 @@ if [[ "$RC" -eq 0 ]]; then
           const m=s.match(/\"frame_height\"\\s*:\\s*(\\d+)/);console.log(m?m[1]:'0');
         });" 2>/dev/null
     )"
-    SHM_PATH="$(
-      printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 | sed 's/.*"osr_full_shm_path":"//;s/"$//' || true
-    )"
+    SHM_PATH="$(bundled_smoke_shm_path)"
     if [[ -z "${SHM_PATH}" || ! -f "${SHM_PATH}" ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1 ama LVOS dosyası yok"
       exit 9

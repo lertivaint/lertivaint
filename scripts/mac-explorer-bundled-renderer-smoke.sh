@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v40-osr-parity-p100-wave3 (main)"
+echo "smoke_contract: v41-osr-parity-p100-wave4 (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 

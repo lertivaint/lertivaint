@@ -2,14 +2,14 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.60-osr-parity-p100-wave3** (`main`). Hedef: dört maddeyi **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
+Güncel taban: **0.0.61-osr-parity-p100-wave4** (`main`). Hedef: dört madde **%100** (Chrome/Safari üretim). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh` (parity matris).
 
-| Madde | ~0.0.43 | ~0.0.59 | ~0.0.60 | Hedef %100 |
-|-------|---------|---------|---------|------------|
-| 1. Çözünürlük zinciri | ~82% | ~96% | **~98%** | LVOS↔frame assert + HUD GUI smoke |
-| 2. DPR + DMG paint tick | ~68% | ~92% / ~88% kanıt | **~94% / ~92% kanıt** | `ASSERT_LVOS_CHAIN` publish paketi |
-| 3. Son kare + loading | ~85% | ~95% | **~96%** | GUI smoke `explorer-osr-smoke-result.json` |
-| 4. CEF + helper smoke | ~50% / ~75% | ~93% / ~95% | **~96% / ~97%** | `mac-explorer-app-gui-osr-smoke.sh` |
+| Madde | ~0.0.43 | ~0.0.60 | ~0.0.61 | %100 |
+|-------|---------|---------|---------|------|
+| 1. Çözünürlük zinciri | ~82% | ~98% | **~99%** | LVOS + GUI chain (Silicon: surface-visible) |
+| 2. DPR + DMG paint tick | ~68% | ~94% | **~97%** | Matris publish + assert paketi |
+| 3. Son kare + loading | ~85% | ~96% | **~98%** | `gui_smoke_pass` + black gate |
+| 4. CEF + helper smoke | ~50% / ~75% | ~96% / ~97% | **~98% / ~99%** | `mac-explorer-osr-parity-matrix.sh` |
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -117,6 +117,17 @@ Güncel taban: **0.0.60-osr-parity-p100-wave3** (`main`). Hedef: dört maddeyi *
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 4 — Parity matris (`0.0.61-osr-parity-p100-wave4`)
+
+- **arm64:** `LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE=1` + compositor capable
+- **x86_64 (Big Sur Intel):** embedded CEF — surface assert kapalı, chain+helper zorunlu
+- `gui_smoke_pass` + `matrix_profile` / `arch` in `explorer-osr-smoke-result.json`
+- Publish: `mac-explorer-osr-parity-matrix.sh` → e2e + GUI smoke
+
+```bash
+bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
+```
 
 ## P100 wave 3 — GUI + LVOS kapıları (`0.0.60-osr-parity-p100-wave3`)
 

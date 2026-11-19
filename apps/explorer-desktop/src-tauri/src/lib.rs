@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.60-osr-parity-p100-wave3";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.61-osr-parity-p100-wave4";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.60-osr-parity-p100-wave3";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.61-osr-parity-p100-wave4";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -660,6 +660,35 @@ fn gui_osr_smoke_enabled() -> bool {
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
+fn smoke_assert_surface_visible() -> bool {
+    std::env::var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+fn gui_smoke_pass(chain_one_to_one: bool, hud_chain_ready: bool, surface_visible: bool) -> bool {
+    if !(chain_one_to_one && hud_chain_ready) {
+        return false;
+    }
+    if smoke_assert_surface_visible() {
+        surface_visible
+    } else {
+        true
+    }
+}
+
+fn explorer_smoke_matrix_fields() -> (String, String) {
+    let arch = std::env::consts::ARCH.to_string();
+    let profile = std::env::var("LERTIVAINT_SMOKE_MATRIX_PROFILE").unwrap_or_else(|_| {
+        if arch == "aarch64" {
+            "apple_silicon_compositor".into()
+        } else {
+            "intel_big_sur_embedded".into()
+        }
+    });
+    (arch, profile)
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrSmokeResult {
@@ -669,6 +698,8 @@ struct ExplorerOsrSmokeResult {
     chain_one_to_one: bool,
     hud_chain_ready: bool,
     surface_visible: bool,
+    arch: String,
+    matrix_profile: String,
     frame_width: u32,
     frame_height: u32,
     shm_width: u32,
@@ -937,13 +968,17 @@ fn persist_explorer_osr_nav_diag(
             .duration_since(std::time::UNIX_EPOCH)
             .map(|d| d.as_millis())
             .unwrap_or(0);
+        let (arch, matrix_profile) = explorer_smoke_matrix_fields();
+        let hud_ready = chain_one_to_one;
         persist_explorer_osr_smoke_result(&ExplorerOsrSmokeResult {
             ts_unix_ms,
             shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
-            ok: chain_one_to_one,
+            ok: gui_smoke_pass(chain_one_to_one, hud_ready, false),
             chain_one_to_one,
-            hud_chain_ready: chain_one_to_one,
+            hud_chain_ready: hud_ready,
             surface_visible: false,
+            arch,
+            matrix_profile,
             frame_width,
             frame_height,
             shm_width,
@@ -1857,7 +1892,12 @@ fn shell_osr_gui_smoke_hud_record(chain_one_to_one: bool, surface_visible: bool)
     r.hud_chain_ready = chain_one_to_one;
     r.surface_visible = surface_visible;
     r.chain_one_to_one = chain_one_to_one && r.shm_width == r.frame_width && r.shm_width > 0;
-    r.ok = r.chain_one_to_one && r.hud_chain_ready;
+    r.ok = gui_smoke_pass(r.chain_one_to_one, r.hud_chain_ready, r.surface_visible);
+    if r.ok {
+        r.reason = None;
+    } else if smoke_assert_surface_visible() && !r.surface_visible {
+        r.reason = Some("surface_visible_required".into());
+    }
     persist_explorer_osr_smoke_result(&r);
     Ok(())
 }
@@ -1876,7 +1916,11 @@ fn shell_osr_gui_smoke_maybe_exit(app: AppHandle) -> Result<(), String> {
     let Ok(result) = serde_json::from_str::<ExplorerOsrSmokeResult>(&body) else {
         return Ok(());
     };
-    if result.ok && result.hud_chain_ready {
+    if gui_smoke_pass(
+        result.chain_one_to_one,
+        result.hud_chain_ready,
+        result.surface_visible,
+    ) {
         app.exit(0);
     }
     Ok(())
@@ -6446,6 +6490,20 @@ mod ui_locale_tests {
                 view.render.is_none(),
                 "iframe mode must not ship OSR payload to UI"
             );
+        }
+    }
+
+    #[test]
+    fn gui_smoke_pass_surface_gate() {
+        let prev = std::env::var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE").ok();
+        std::env::remove_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE");
+        assert!(super::gui_smoke_pass(true, true, false));
+        std::env::set_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE", "1");
+        assert!(!super::gui_smoke_pass(true, true, false));
+        assert!(super::gui_smoke_pass(true, true, true));
+        match prev {
+            Some(v) => std::env::set_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE", v),
+            None => std::env::remove_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE"),
         }
     }
 

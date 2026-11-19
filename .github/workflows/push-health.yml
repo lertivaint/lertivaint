@@ -1,0 +1,26 @@
+# Lightweight main push probe — when the orphaned BuildFailed workflow steals events,
+# this file may still register a valid workflow_run parent for deploy (see deploy.yml).
+name: push-health
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Registry contract
+        run: node scripts/verify-gha-pr-base-contract.mjs
+      - name: push-health ok
+        run: echo "push-health:${{ github.sha }}"

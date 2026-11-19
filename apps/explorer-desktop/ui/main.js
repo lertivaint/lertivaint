@@ -674,22 +674,95 @@ function installOsrInputHandlers() {
   if (osrStage.dataset.inputWired === "1") return;
   osrStage.dataset.inputWired = "1";
   osrStage.tabIndex = 0;
-  const sendInput = (payload) => {
-    invoke("osr_input", payload).catch((err) => console.warn("osr_input", err));
-  };
-  osrCanvas.addEventListener("pointerdown", (ev) => {
+  osrCanvas.tabIndex = 0;
+  osrCanvas.style.touchAction = "none";
+  osrCanvas.style.cursor = "default";
+
+  const permilleFromEvent = (ev) => {
     const rect = osrCanvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    sendInput({
-      kind: "pointer_down",
-      xPermille: Math.round(((ev.clientX - rect.left) / rect.width) * 1000),
-      yPermille: Math.round(((ev.clientY - rect.top) / rect.height) * 1000),
-    });
+    if (!rect.width || !rect.height) return null;
+    return {
+      xPermille: Math.max(0, Math.min(1000, Math.round(((ev.clientX - rect.left) / rect.width) * 1000))),
+      yPermille: Math.max(0, Math.min(1000, Math.round(((ev.clientY - rect.top) / rect.height) * 1000))),
+    };
+  };
+
+  const sendInput = async (payload) => {
+    try {
+      const ack = await invoke("osr_input", payload);
+      if (ack?.accepted) {
+        const render = await invoke("osr_paint_tick");
+        if (render) await applyRenderPreview(render);
+      }
+    } catch (err) {
+      console.warn("osr_input", err);
+    }
+  };
+
+  const onPointerDown = (ev) => {
+    ev.preventDefault();
+    osrCanvas.focus({ preventScroll: true });
+    const p = permilleFromEvent(ev);
+    if (!p) return;
+    try {
+      osrCanvas.setPointerCapture(ev.pointerId);
+    } catch {
+      /* ignore */
+    }
+    sendInput({ kind: "pointer_down", ...p });
+  };
+
+  const onPointerUp = (ev) => {
+    const p = permilleFromEvent(ev);
+    if (p) sendInput({ kind: "pointer_up", ...p });
+    try {
+      osrCanvas.releasePointerCapture(ev.pointerId);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  let moveGate = 0;
+  const onPointerMove = (ev) => {
+    if ((ev.buttons & 1) === 0) return;
+    const now = performance.now();
+    if (now - moveGate < 32) return;
+    moveGate = now;
+    const p = permilleFromEvent(ev);
+    if (p) sendInput({ kind: "pointer_move", ...p });
+  };
+
+  osrCanvas.addEventListener("pointerdown", onPointerDown);
+  osrCanvas.addEventListener("pointerup", onPointerUp);
+  osrCanvas.addEventListener("pointermove", onPointerMove);
+  osrCanvas.addEventListener(
+    "wheel",
+    (ev) => {
+      ev.preventDefault();
+      const p = permilleFromEvent(ev);
+      if (!p) return;
+      sendInput({
+        kind: "wheel",
+        xPermille: p.xPermille,
+        yPermille: ev.deltaY > 0 ? 700 : 300,
+      });
+    },
+    { passive: false },
+  );
+  osrCanvas.addEventListener("contextmenu", (ev) => ev.preventDefault());
+  osrStage.addEventListener("contextmenu", (ev) => {
+    if (ev.target === osrCanvas || ev.target === osrStage) ev.preventDefault();
   });
-  osrStage.addEventListener("keydown", (ev) => {
-    if (ev.target !== osrStage && ev.target !== osrCanvas) return;
-    sendInput({ kind: "key_down", key: ev.key });
-  });
+
+  const onKeyDown = (ev) => {
+    if (document.activeElement !== osrStage && document.activeElement !== osrCanvas) return;
+    if (ev.key === "Tab" || ev.key.startsWith("Arrow") || ev.key === "Enter" || ev.key === "Backspace" || ev.key.length === 1) {
+      ev.preventDefault();
+      sendInput({ kind: "key_down", key: ev.key });
+    }
+  };
+  osrStage.addEventListener("keydown", onKeyDown);
+  osrCanvas.addEventListener("keydown", onKeyDown);
 }
 
 async function ensureNavigateShell(view) {

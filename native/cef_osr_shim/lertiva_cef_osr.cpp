@@ -892,6 +892,167 @@ extern "C" const char* lertiva_cef_osr_last_document_title(void) {
     return g_last_document_title;
 }
 
+namespace {
+
+void permille_to_view_xy(int x_permille, int y_permille, int& out_x, int& out_y) {
+    if (x_permille < 0) {
+        x_permille = 0;
+    }
+    if (y_permille < 0) {
+        y_permille = 0;
+    }
+    if (x_permille > 1000) {
+        x_permille = 1000;
+    }
+    if (y_permille > 1000) {
+        y_permille = 1000;
+    }
+    out_x = (x_permille * kOsrViewWidth) / 1000;
+    out_y = (y_permille * kOsrViewHeight) / 1000;
+    if (out_x < 0) {
+        out_x = 0;
+    }
+    if (out_y < 0) {
+        out_y = 0;
+    }
+    if (out_x >= kOsrViewWidth) {
+        out_x = kOsrViewWidth - 1;
+    }
+    if (out_y >= kOsrViewHeight) {
+        out_y = kOsrViewHeight - 1;
+    }
+}
+
+cef_browser_host_t* active_host() {
+    if (g_browser == nullptr) {
+        return nullptr;
+    }
+    return g_browser->get_host(g_browser);
+}
+
+void pump_after_input(int iterations) {
+    for (int i = 0; i < iterations; ++i) {
+        cef_do_message_loop_work();
+    }
+}
+
+int dom_key_windows_code(const char* key) {
+    if (key == nullptr || key[0] == '\0') {
+        return 0;
+    }
+    if (std::strcmp(key, "Enter") == 0) {
+        return 0x0D;
+    }
+    if (std::strcmp(key, "Backspace") == 0) {
+        return 0x08;
+    }
+    if (std::strcmp(key, "Tab") == 0) {
+        return 0x09;
+    }
+    if (std::strcmp(key, "Escape") == 0) {
+        return 0x1B;
+    }
+    if (std::strcmp(key, "ArrowLeft") == 0) {
+        return 0x25;
+    }
+    if (std::strcmp(key, "ArrowUp") == 0) {
+        return 0x26;
+    }
+    if (std::strcmp(key, "ArrowRight") == 0) {
+        return 0x27;
+    }
+    if (std::strcmp(key, "ArrowDown") == 0) {
+        return 0x28;
+    }
+    if (key[0] != '\0' && key[1] == '\0') {
+        const unsigned char ch = static_cast<unsigned char>(key[0]);
+        if (ch >= 0x20 && ch <= 0x7E) {
+            return static_cast<int>(ch);
+        }
+    }
+    return 0;
+}
+
+} // namespace
+
+extern "C" lertiva_cef_status_t lertiva_cef_osr_send_input(
+    const char* kind,
+    int x_permille,
+    int y_permille,
+    const char* key_utf8) {
+    if (!g_initialized.load()) {
+        return fail("call lertiva_cef_osr_init first");
+    }
+    cef_browser_host_t* host = active_host();
+    if (host == nullptr) {
+        return fail("no live browser host");
+    }
+    if (host->set_focus != nullptr) {
+        host->set_focus(host, 1);
+    }
+    int x = 0;
+    int y = 0;
+    permille_to_view_xy(x_permille, y_permille, x, y);
+    cef_mouse_event_t mouse_event{};
+    mouse_event.x = x;
+    mouse_event.y = y;
+    mouse_event.modifiers = 0;
+
+    const char* kind_s = kind != nullptr ? kind : "";
+    if (std::strcmp(kind_s, "pointer_down") == 0) {
+        if (host->send_mouse_move_event != nullptr) {
+            host->send_mouse_move_event(host, &mouse_event, 0);
+        }
+        if (host->send_mouse_click_event != nullptr) {
+            host->send_mouse_click_event(host, &mouse_event, MBT_LEFT, 0, 1);
+        }
+    } else if (std::strcmp(kind_s, "pointer_up") == 0) {
+        if (host->send_mouse_click_event != nullptr) {
+            host->send_mouse_click_event(host, &mouse_event, MBT_LEFT, 1, 1);
+        }
+    } else if (std::strcmp(kind_s, "pointer_move") == 0) {
+        if (host->send_mouse_move_event != nullptr) {
+            host->send_mouse_move_event(host, &mouse_event, 0);
+        }
+    } else if (std::strcmp(kind_s, "wheel") == 0) {
+        const int delta_y = y_permille > 500 ? -120 : 120;
+        if (host->send_mouse_wheel_event != nullptr) {
+            host->send_mouse_wheel_event(host, &mouse_event, 0, delta_y);
+        }
+    } else if (std::strcmp(kind_s, "key_down") == 0) {
+        const int win_key = dom_key_windows_code(key_utf8);
+        if (win_key != 0 && host->send_key_event != nullptr) {
+            cef_key_event_t key_event{};
+            if (key_utf8 != nullptr && key_utf8[0] != '\0' && key_utf8[1] == '\0' &&
+                static_cast<unsigned char>(key_utf8[0]) >= 0x20 &&
+                static_cast<unsigned char>(key_utf8[0]) <= 0x7E) {
+                key_event.type = KEYEVENT_CHAR;
+                key_event.character = static_cast<char16_t>(key_utf8[0]);
+                key_event.unmodified_character = key_event.character;
+            } else {
+                key_event.type = KEYEVENT_RAWKEYDOWN;
+            }
+            key_event.windows_key_code = win_key;
+            key_event.native_key_code = win_key;
+            key_event.modifiers = 0;
+            key_event.focus_on_editable_field = 1;
+            host->send_key_event(host, &key_event);
+            if (key_event.type == KEYEVENT_RAWKEYDOWN) {
+                key_event.type = KEYEVENT_KEYUP;
+                host->send_key_event(host, &key_event);
+            }
+        }
+    } else {
+        return fail("unknown input kind");
+    }
+
+    if (host->invalidate != nullptr) {
+        host->invalidate(host, PET_VIEW);
+    }
+    pump_after_input(24);
+    return ok_status();
+}
+
 extern "C" lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
     lertiva_on_paint_t on_paint,
     lertiva_on_accelerated_paint_t on_accelerated,

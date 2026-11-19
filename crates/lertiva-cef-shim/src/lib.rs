@@ -399,6 +399,23 @@ unsafe extern "C" fn accel_trampoline(
     }
 }
 
+/// UD1.5 — ilet OSR girdisini canlı CEF tarayıcısına (shim ≥ `send_input`).
+pub fn send_osr_input(
+    kind: &str,
+    x_permille: i32,
+    y_permille: i32,
+    key: Option<&str>,
+) -> Result<(), CefShimError> {
+    let l = lib()?;
+    let status = with_cef_message_loop(|| {
+        l.send_input(kind, x_permille, y_permille, key.filter(|k| !k.is_empty()))
+    })?;
+    if status.ok == 0 {
+        return Err(CefShimError::ShimFailed(cstr_lossy(&status.message)));
+    }
+    Ok(())
+}
+
 /// Pump CEF when `cef-embed` is active (no-op if shim not initialized).
 pub fn do_message_loop_work() {
     if !INIT.load(Ordering::Acquire) {

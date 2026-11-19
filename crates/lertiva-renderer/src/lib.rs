@@ -47,21 +47,47 @@ fn handle_osr_input(
     y_permille: u16,
     key: Option<&str>,
 ) -> Result<IpcEnvelope, BrowserError> {
-    let _ = global_engine().name();
-    engine::message_loop_tick(global_engine().name());
+    let backend = global_engine().name();
     let echo = match key {
         Some(k) => format!("{kind}:{k}"),
         None => format!("{kind}@{x_permille},{y_permille}"),
     };
+    let accepted = dispatch_osr_input(backend, kind, x_permille, y_permille, key);
     Ok(IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
         payload: IpcPayload::InputAck {
             tab_id,
-            accepted: true,
+            accepted,
             echo: Some(echo),
         },
     })
+}
+
+fn dispatch_osr_input(
+    backend: &str,
+    kind: &str,
+    x_permille: u16,
+    y_permille: u16,
+    key: Option<&str>,
+) -> bool {
+    #[cfg(feature = "cef-embed")]
+    if backend.contains("cef-embed") {
+        return match lertiva_cef_shim::send_osr_input(
+            kind,
+            i32::from(x_permille),
+            i32::from(y_permille),
+            key,
+        ) {
+            Ok(()) => true,
+            Err(e) => {
+                eprintln!("[lertiva-renderer] osr input shim failed: {e}");
+                false
+            }
+        };
+    }
+    engine::message_loop_tick(backend);
+    true
 }
 
 fn commit_tab_paint(

@@ -74,6 +74,13 @@ lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
     lertiva_on_accelerated_paint_t on_accelerated,
     void* user);
 
+/// OSR input: `kind` = pointer_down|pointer_up|pointer_move|wheel|key_down; coords 0..1000.
+lertiva_cef_status_t lertiva_cef_osr_send_input(
+    const char* kind,
+    int x_permille,
+    int y_permille,
+    const char* key_utf8);
+
 #ifdef __cplusplus
 }
 #endif

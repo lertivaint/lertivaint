@@ -445,7 +445,7 @@ let osrLiveTimer = null;
 const OSR_LIVE_INTERVAL_MS = 750;
 
 async function paintOsrFromRender(r) {
-  if (!r || r.paint_backend?.startsWith("cef-embed-error:")) {
+  if (!r || !renderMetaReadyForDisplay(r)) {
     return false;
   }
   if (r.osr_full_shm_path) {
@@ -629,7 +629,10 @@ async function applyNavigateView(view) {
     return;
   }
 
-  const r = view.render;
+  let r = view.render;
+  if (r && !renderMetaReadyForDisplay(r)) {
+    r = null;
+  }
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
     showNavError(t("nav-error-texture", { detail: r.paint_backend }));
     frame.classList.add("hidden");
@@ -2960,13 +2963,16 @@ function initShellRendererNavigateEvents() {
   initShellRendererNavigateEvents._done = true;
   void listen("shell-navigate-rendered", (ev) => {
     void (async () => {
+      const view = ev.payload;
+      const ready = renderMetaReadyForDisplay(view?.render);
       try {
-        await applyNavigateView(ev.payload);
-        clearNavError();
+        await applyNavigateView(ready ? view : { ...view, render: null });
+        if (ready) {
+          clearNavError();
+          delete document.documentElement.dataset.navPending;
+        }
       } catch (err) {
         console.warn("shell-navigate-rendered", err);
-      } finally {
-        delete document.documentElement.dataset.navPending;
       }
     })();
   });

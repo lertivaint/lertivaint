@@ -2,7 +2,7 @@
 chrome-navigation-label = Tarayıcı araç çubuğu
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
-omnibox-placeholder = Google'da arayın veya URL girin
+omnibox-placeholder = İnternette arayın veya adres yazın
 toolbar-nav-cluster = Gezinti düğmeleri
 chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü

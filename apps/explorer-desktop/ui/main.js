@@ -460,7 +460,24 @@ function blitBgraToCanvas(canvas, raw, width, height) {
 
 function paintBgraPreview(canvas, base64, width, height) {
   const raw = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+  if (isBgraFrameMostlyBlank(raw, width, height)) {
+    return false;
+  }
   blitBgraToCanvas(canvas, raw, width, height);
+  return true;
+}
+
+async function readOsrShmWithRetry(path, attempts = 5) {
+  let lastErr;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await invoke("read_osr_shm", { path });
+    } catch (err) {
+      lastErr = err;
+      await new Promise((resolve) => setTimeout(resolve, 80 + i * 60));
+    }
+  }
+  throw lastErr;
 }
 
 let osrLiveTimer = null;
@@ -472,7 +489,7 @@ async function paintOsrFromRender(r) {
   }
   if (r.osr_full_shm_path) {
     try {
-      const frame = await invoke("read_osr_shm", { path: r.osr_full_shm_path });
+      const frame = await readOsrShmWithRetry(r.osr_full_shm_path);
       const raw = Uint8Array.from(frame.bgra);
       if (isBgraFrameMostlyBlank(raw, frame.width, frame.height)) {
         return false;
@@ -505,12 +522,16 @@ async function paintOsrFromRender(r) {
   layoutOsrStage(r);
   osrCanvas.classList.add("osr-canvas--preview");
   osrCanvas.classList.remove("osr-canvas--full");
-  paintBgraPreview(
-    osrCanvas,
-    r.osr_preview_bgra_base64,
-    r.osr_preview_width,
-    r.osr_preview_height
-  );
+  if (
+    !paintBgraPreview(
+      osrCanvas,
+      r.osr_preview_bgra_base64,
+      r.osr_preview_width,
+      r.osr_preview_height,
+    )
+  ) {
+    return false;
+  }
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");
@@ -561,12 +582,16 @@ function syncOsrLiveLoop(view) {
     clearInterval(osrLiveTimer);
     osrLiveTimer = null;
   }
+  const navPending = document.documentElement.dataset.navPending === "1";
+  const hasPaintTarget = Boolean(
+    view?.render?.osr_full_shm_path || view?.render?.osr_preview_bgra_base64,
+  );
   if (
     view.tab_kind !== "web" ||
     !view.render ||
     view.render.paint_backend?.startsWith("cef-embed-error:") ||
     view.render.paint_backend?.startsWith("paint-tick:skipped") ||
-    document.documentElement.dataset.navPending === "1"
+    (navPending && !hasPaintTarget)
   ) {
     return;
   }
@@ -1855,6 +1880,9 @@ async function applyNavigateView(view) {
         if (renderStatus) {
           renderStatus.textContent = t("nav-loading-pending");
           renderStatus.classList.remove("hidden");
+        }
+        if (awaitingOsrPaint && view?.render) {
+          void kickOsrPaintBurst(view);
         }
       } else {
         let navMsg = t("nav-error-renderer");

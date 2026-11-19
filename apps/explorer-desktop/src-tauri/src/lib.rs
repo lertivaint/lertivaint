@@ -99,9 +99,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-nav-clear";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-pump-hold";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-nav-clear";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-pump-hold";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1651,8 +1651,6 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     let nav = match host.paint_tick_tab(tab_id, &url) {
         Ok(nav) => nav,
         Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
-            clear_active_tab_render_meta(&mut shell);
-            shell.persist_if_enabled();
             return Ok(None);
         }
         Err(e) => {
@@ -1662,8 +1660,6 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         }
     };
     if nav.paint_backend.starts_with("paint-tick:skipped") {
-        clear_active_tab_render_meta(&mut shell);
-        shell.persist_if_enabled();
         return Ok(None);
     }
     let meta = TabRenderMeta::from_navigation(&nav);

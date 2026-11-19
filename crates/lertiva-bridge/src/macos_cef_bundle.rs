@@ -196,6 +196,21 @@ pub fn macos_cef_renderer_app_bundle_path(
     None
 }
 
+/// Stage `bin/explorer-renderer` launcher — sets OSR/CEF env then exec Renderer.app Mach-O.
+#[cfg(target_os = "macos")]
+pub fn resolve_macos_bundled_renderer_launcher() -> Option<PathBuf> {
+    let manifest = load_macos_cef_bundle_manifest()?;
+    if !manifest.staged {
+        return None;
+    }
+    let root = resolve_macos_cef_bundle_root()?;
+    let launcher = root.join("bin/explorer-renderer");
+    if launcher.is_file() {
+        return Some(launcher);
+    }
+    None
+}
+
 /// CEF browser Mach-O (`.app/Contents/MacOS/...`), not the bash launcher.
 #[cfg(target_os = "macos")]
 pub fn resolve_macos_cef_renderer_executable() -> Option<PathBuf> {

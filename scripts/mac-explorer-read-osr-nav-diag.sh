@@ -8,7 +8,8 @@ echo "=== explorer-osr-last-nav ==="
 if [[ ! -f "${DIAG}" ]]; then
   echo "yok: ${DIAG}"
   echo "Önce Explorer açıkken omnibox → https://example.com (veya Google)."
-  echo "Console.app / launch-trace: satır [explorer-osr-diag] veya yeni dmg (0.0.33-osr-live-paint)."
+  echo "Beklenen dalga: 0.0.33-osr-shm-launcher"
+  echo "Console.app / launch-trace: [explorer-osr-diag] pending | ok | err"
   exit 1
 fi
 

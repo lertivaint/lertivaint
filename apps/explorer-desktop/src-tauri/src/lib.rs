@@ -104,9 +104,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-live-paint";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-shm-launcher";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-live-paint";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-shm-launcher";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -493,7 +493,12 @@ fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
         osr_checksum_hex: m.osr_checksum_hex.clone(),
         osr_preview_width: m.osr_preview_width,
         osr_preview_height: m.osr_preview_height,
-        osr_preview_bgra_base64: String::new(),
+        // LVOS yoksa (shm yazılamadı) önizlemeyi WebView’a gönder — ~25KB, tam kare değil.
+        osr_preview_bgra_base64: if m.osr_full_shm_path.is_some() {
+            String::new()
+        } else {
+            m.osr_preview_bgra_base64.clone()
+        },
         osr_full_shm_path: m.osr_full_shm_path.clone(),
         osr_frame_ready,
         osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
@@ -586,6 +591,43 @@ fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
         std::path::PathBuf::from(home)
             .join("Library/Application Support/lertivaint/explorer-osr-last-nav.json")
     })
+}
+
+fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
+    let Some(path) = explorer_osr_diag_path() else {
+        return;
+    };
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let diag = ExplorerOsrNavDiag {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        tab_id: plan.tab_id,
+        url: plan.url.clone(),
+        ok: false,
+        err: Some("deferred-navigate-in-progress".into()),
+        paint_backend: None,
+        osr_full_shm_path: None,
+        frame_width: 0,
+        frame_height: 0,
+        osr_byte_len: 0,
+        shm_readable: false,
+        shm_blank_ratio: None,
+        ui_would_reject_shm: None,
+        shm_read_error: None,
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!(
+        "[explorer-osr-diag] pending tab={} url={}",
+        plan.tab_id, plan.url
+    );
 }
 
 fn persist_explorer_osr_nav_diag(
@@ -727,6 +769,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
             push_zoom: tab.render_meta.is_some(),
         }
     };
+    persist_explorer_osr_nav_pending(&plan);
     if plan.push_zoom {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);

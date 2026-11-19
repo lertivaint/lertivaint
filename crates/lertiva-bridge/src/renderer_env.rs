@@ -779,6 +779,8 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {
         cmd.env("LERTIVAINT_OSR_SHM_DIR", dir);
     }
+    cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "0");
+    cmd.env("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
 }
 
 /// Apply production paint + OSR defaults to an explorer-renderer child.

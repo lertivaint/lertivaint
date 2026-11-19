@@ -263,8 +263,7 @@ mod tests {
     #[test]
     fn downscale_fit_reduces_dimensions() {
         let bgra = vec![255u8; 4 * 8 * 8];
-        let (w, h, out) =
-            downscale_bgra_fit(&bgra, 8, 8, 4, 4).expect("downscale");
+        let (w, h, out) = downscale_bgra_fit(&bgra, 8, 8, 4, 4).expect("downscale");
         assert_eq!((w, h), (4, 4));
         assert_eq!(out.len(), 4 * 4 * 4);
     }

@@ -1037,6 +1037,7 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
 }
 
 .osr-stage {
+  position: relative;
   margin: auto;
   display: flex;
   flex-direction: column;
@@ -1047,6 +1048,31 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   background: #0b0d12;
   box-shadow: 0 8px 32px rgb(0 0 0 / 35%);
   overflow: hidden;
+}
+
+.osr-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 14px 12px;
+  pointer-events: none;
+  z-index: 4;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+  background: linear-gradient(
+    180deg,
+    rgb(15 17 23 / 0.55) 0%,
+    rgb(15 17 23 / 0.08) 42%,
+    transparent 72%
+  );
+}
+
+.osr-loading.hidden {
+  display: none;
 }
 
 .osr-canvas {

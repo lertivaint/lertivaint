@@ -41,8 +41,31 @@ extern "C" int lertiva_cef_osr_mac_load_cef_library(const char* cef_root);
 namespace {
 
 constexpr int kRefCount = 1;
-constexpr int kOsrViewWidth = 1280;
-constexpr int kOsrViewHeight = 720;
+int g_osr_view_w = 1280;
+int g_osr_view_h = 720;
+
+static int clamp_osr_dim(int value, int lo, int hi) {
+    if (value < lo) {
+        return lo;
+    }
+    if (value > hi) {
+        return hi;
+    }
+    return value;
+}
+
+static void refresh_osr_view_from_env() {
+    if (const char* w = std::getenv("LERTIVAINT_OSR_VIEW_WIDTH")) {
+        if (w[0] != '\0') {
+            g_osr_view_w = clamp_osr_dim(std::atoi(w), 640, 2560);
+        }
+    }
+    if (const char* h = std::getenv("LERTIVAINT_OSR_VIEW_HEIGHT")) {
+        if (h[0] != '\0') {
+            g_osr_view_h = clamp_osr_dim(std::atoi(h), 480, 1600);
+        }
+    }
+}
 
 void CEF_CALLBACK dummy_add_ref(cef_base_ref_counted_t* self) {
     (void)self;
@@ -155,8 +178,8 @@ void CEF_CALLBACK get_view_rect(struct _cef_render_handler_t* self,
     }
     rect->x = 0;
     rect->y = 0;
-    rect->width = kOsrViewWidth;
-    rect->height = kOsrViewHeight;
+    rect->width = g_osr_view_w;
+    rect->height = g_osr_view_h;
 }
 
 int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
@@ -173,8 +196,8 @@ int CEF_CALLBACK get_screen_info(struct _cef_render_handler_t* self,
     screen_info->is_monochrome = 0;
     screen_info->rect.x = 0;
     screen_info->rect.y = 0;
-    screen_info->rect.width = kOsrViewWidth;
-    screen_info->rect.height = kOsrViewHeight;
+    screen_info->rect.width = g_osr_view_w;
+    screen_info->rect.height = g_osr_view_h;
     screen_info->available_rect = screen_info->rect;
     return 1;
 }
@@ -212,8 +235,8 @@ void CEF_CALLBACK on_after_created(struct _cef_life_span_handler_t* self,
 #if defined(__APPLE__)
     fprintf(stderr,
             "[lertiva_cef_osr] browser_created ok view=%dx%d\n",
-            kOsrViewWidth,
-            kOsrViewHeight);
+            g_osr_view_w,
+            g_osr_view_h);
     fflush(stderr);
 #endif
     if (browser != nullptr) {
@@ -632,6 +655,7 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     if (g_initialized.load()) {
         return ok_status();
     }
+    refresh_osr_view_from_env();
 
 #if defined(__APPLE__)
     if (argc > 0 && argv != nullptr && argv[0] != nullptr) {
@@ -750,6 +774,7 @@ static lertiva_cef_status_t navigate_impl(
     if (timeout_ms <= 0) {
         timeout_ms = 15000;
     }
+    refresh_osr_view_from_env();
 
     g_paint_cb = on_paint;
     g_accel_cb = on_accelerated;
@@ -775,14 +800,14 @@ static lertiva_cef_status_t navigate_impl(
         cef_window_info_t window_info{};
         window_info.bounds.x = 0;
         window_info.bounds.y = 0;
-        window_info.bounds.width = kOsrViewWidth;
-        window_info.bounds.height = kOsrViewHeight;
+        window_info.bounds.width = g_osr_view_w;
+        window_info.bounds.height = g_osr_view_h;
         window_info.windowless_rendering_enabled = 1;
 
         cef_browser_settings_t browser_settings{};
         browser_settings.size = sizeof(browser_settings);
         browser_settings.windowless_frame_rate = 30;
-        browser_settings.background_color = 0xFFFFFFFFu;
+        browser_settings.background_color = 0xFF0F1117u;
 
         cef_string_t cef_url{};
         if (!set_cef_string_utf8(url, &cef_url)) {
@@ -907,19 +932,19 @@ void permille_to_view_xy(int x_permille, int y_permille, int& out_x, int& out_y)
     if (y_permille > 1000) {
         y_permille = 1000;
     }
-    out_x = (x_permille * kOsrViewWidth) / 1000;
-    out_y = (y_permille * kOsrViewHeight) / 1000;
+    out_x = (x_permille * g_osr_view_w) / 1000;
+    out_y = (y_permille * g_osr_view_h) / 1000;
     if (out_x < 0) {
         out_x = 0;
     }
     if (out_y < 0) {
         out_y = 0;
     }
-    if (out_x >= kOsrViewWidth) {
-        out_x = kOsrViewWidth - 1;
+    if (out_x >= g_osr_view_w) {
+        out_x = g_osr_view_w - 1;
     }
-    if (out_y >= kOsrViewHeight) {
-        out_y = kOsrViewHeight - 1;
+    if (out_y >= g_osr_view_h) {
+        out_y = g_osr_view_h - 1;
     }
 }
 

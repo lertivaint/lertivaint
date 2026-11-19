@@ -22,6 +22,8 @@ const PASSTHROUGH: &[&str] = &[
     "LD_LIBRARY_PATH",
     "LERTIVAINT_OSR_PREVIEW_WIDTH",
     "LERTIVAINT_OSR_PREVIEW_HEIGHT",
+    "LERTIVAINT_OSR_VIEW_WIDTH",
+    "LERTIVAINT_OSR_VIEW_HEIGHT",
     "LERTIVAINT_OSR_SHM",
     "LERTIVAINT_OSR_SHM_DIR",
     "LERTIVAINT_OSR_FD",
@@ -774,6 +776,12 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     }
     if std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS").is_err() {
         cmd.env("LERTIVAINT_CEF_OSR_TIMEOUT_MS", "90000");
+    }
+    if std::env::var("LERTIVAINT_OSR_VIEW_WIDTH").is_err() {
+        cmd.env("LERTIVAINT_OSR_VIEW_WIDTH", "1536");
+    }
+    if std::env::var("LERTIVAINT_OSR_VIEW_HEIGHT").is_err() {
+        cmd.env("LERTIVAINT_OSR_VIEW_HEIGHT", "864");
     }
     cmd.env("LERTIVAINT_OSR_SHM", "1");
     if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {

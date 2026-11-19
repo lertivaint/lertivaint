@@ -699,6 +699,40 @@ html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #render
   display: none !important;
 }
 
+html[data-product-shell="premium-v2"]:not([data-explorer-devpanels="1"]) #osr-caption {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) {
+  flex: 1 1 auto;
+  align-self: stretch;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+}
+
+html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) .osr-canvas {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+html[data-product-shell="premium-v2"] #content.hidden {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-product-shell="premium-v2"][data-osr-loading="1"] #osr-canvas {
+  opacity: 0.92;
+}
+
+html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-canvas,
+html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-stage {
+  opacity: 1;
+}
+
 html[data-product-shell="premium-v2"][data-shell-ntp="1"] .viewport {
   padding-top: 4px;
 }
@@ -865,9 +899,4 @@ html[data-product-shell="premium-v2"][data-nav-pending="1"] #content {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-}
-
-html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-canvas,
-html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-stage {
-  opacity: 0.85;
 }

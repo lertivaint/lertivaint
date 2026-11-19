@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v31-osr-window-hw-present",
-  "smoke v31 window present",
+  "v32-osr-present-on-tick",
+  "smoke v32 present on tick",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,10 +65,12 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.51-osr-window-hw-present",
+  "0.0.52-osr-present-on-tick",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");
+mustInclude("apps/explorer-desktop/ui/main.js", "paintCompositorPresentTick", "compositor present tick");
+mustInclude("apps/explorer-desktop/ui/styles.css", "osr-canvas--compositor-present", "hw present hidden canvas");
 mustInclude(
   "crates/lertiva-osr-gpu/src/macos_product.rs",
   "tauri-hw-present",

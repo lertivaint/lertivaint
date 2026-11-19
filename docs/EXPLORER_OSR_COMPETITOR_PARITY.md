@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.51-osr-window-hw-present** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.52-osr-present-on-tick** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -73,6 +73,14 @@ Güncel taban: **0.0.51-osr-window-hw-present** (`main`). Her faz: dal `cursor/e
 
 - aarch64 vitrin: `TAURI_WGPU_WINDOW_PRESENT` + `TAURI_WGPU_HW_PRESENT` + memfd.
 - Paint: `tauri-hw-present` > `tauri-window-present` > … (compositor skip + HUD attach etiketleri).
+
+## Faz 9 — Present-on-tick (`0.0.52-osr-present-on-tick`)
+
+**Hedef:** Compositor modunda ~30 Hz `shell_osr_external_texture_prime` (SHM base64 okumadan).
+
+- `paintCompositorPresentTick`: canlı döngü / paint tick’te yalnızca prime + layout.
+- Window/HW: canvas **opacity 0** (`compositor-present`); live surface ghost %6.
+- HUD: `attach …` (hw/window/live hook etiketi).
 
 ## Merge + deploy (Mac)
 

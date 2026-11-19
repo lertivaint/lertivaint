@@ -40,10 +40,11 @@ mustInclude(
   "smoke_contract",
   "Mac CEF helper smoke entry",
 );
-mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks 160px fallback");
+mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF blocks 160px IPC stretch");
+mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.41-osr-dpr-sync",
+  "0.0.42-osr-shm-live-only",
   "shell wave",
 );
 

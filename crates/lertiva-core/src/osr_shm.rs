@@ -135,11 +135,10 @@ pub fn view_dims_from_env() -> (u32, u32, f32) {
         .and_then(|v| v.parse::<u32>().ok())
         .unwrap_or(720)
         .clamp(480, 1600);
-    let mut scale = 1.0f32;
     #[cfg(target_os = "macos")]
-    {
-        scale = 2.0;
-    }
+    let mut scale = 2.0f32;
+    #[cfg(not(target_os = "macos"))]
+    let mut scale = 1.0f32;
     if let Ok(s) = std::env::var("LERTIVAINT_OSR_DEVICE_SCALE") {
         if let Ok(v) = s.parse::<f32>() {
             scale = v;

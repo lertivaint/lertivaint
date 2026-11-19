@@ -40,6 +40,11 @@ if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree &>/dev/
   if [[ -n "${ORIGIN_WAVE}" ]]; then
     echo "origin/main shell_fix_wave: ${ORIGIN_WAVE}"
   fi
+  if [[ -n "${ORIGIN_WAVE}" ]] && [[ -n "${SHELL_FIX_WAVE}" ]] && [[ "${SHELL_FIX_WAVE}" != "${ORIGIN_WAVE}" ]]; then
+    echo ""
+    echo "UYARI: yerel dalga ${SHELL_FIX_WAVE} — origin/main ${ORIGIN_WAVE}. Bulanık OSR = eski kabuk."
+    echo "      git pull origin main && ./scripts/mac-vitrin-publish-cef-auto.sh"
+  fi
   if [[ "${BEHIND}" != "?" ]] && [[ "${BEHIND}" != "0" ]] && [[ "${ORIGIN_CARGO}" != "${CARGO_VER}" ]]; then
     echo ""
     echo "HATA: origin/main kabuk v${ORIGIN_CARGO} — sen hâlâ v${CARGO_VER} derliyorsun (${BEHIND} commit geride)."

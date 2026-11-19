@@ -18,7 +18,7 @@ if [[ ! -x "${BIN}" ]]; then
 fi
 
 echo "=== mac-explorer-app-gui-osr-smoke ==="
-echo "smoke_contract: v41-osr-parity-p100-wave4 (main)"
+echo "smoke_contract: v42-osr-parity-p100-wave5 (main)"
 echo "app: ${APP}"
 echo "timeout: ${TIMEOUT_SEC}s"
 
@@ -29,6 +29,9 @@ export LERTIVAINT_EXPLORER_TRACE=1
 ARCH="$(uname -m)"
 if [[ "${ARCH}" == "arm64" ]]; then
   export LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE="${LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE:-1}"
+else
+  export LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY="${LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY:-1}"
+  echo "intel_gui: chain-only smoke (compositor yok)"
 fi
 
 assert_gui_smoke_result() {

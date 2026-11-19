@@ -13,7 +13,7 @@ fi
 ARCH="$(uname -m)"
 OSV="$(sw_vers -productVersion 2>/dev/null || echo unknown)"
 echo "=== mac-explorer-app-osr-e2e-smoke ==="
-echo "smoke_contract: v41-osr-parity-p100-wave4 (main)"
+echo "smoke_contract: v42-osr-parity-p100-wave5 (main)"
 echo "app: ${APP}"
 echo "matrix: arch=${ARCH} macos=${OSV} profile=${LERTIVAINT_SMOKE_MATRIX_PROFILE:-auto}"
 

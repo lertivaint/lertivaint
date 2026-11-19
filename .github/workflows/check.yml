@@ -152,6 +152,18 @@ jobs:
       - name: B3 CEF production smoke
         run: bash scripts/run-cef-production-smoke.sh
 
+  explorer-osr-parity-contract:
+    name: explorer osr parity contract (P100)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: P100 smoke contract
+        run: bash scripts/run-explorer-osr-parity-contract.sh
+
   osr-e2e-wired:
     name: osr e2e wired (B5)
     runs-on: ubuntu-latest

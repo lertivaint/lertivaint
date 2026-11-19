@@ -14,7 +14,7 @@ ARCH="$(uname -m)"
 OSV="$(sw_vers -productVersion 2>/dev/null || echo unknown)"
 
 echo "=== mac-explorer-osr-parity-matrix ==="
-echo "smoke_contract: v41-osr-parity-p100-wave4 (main)"
+echo "smoke_contract: v42-osr-parity-p100-wave5 (main)"
 echo "matrix: arch=${ARCH} macos=${OSV}"
 
 case "${ARCH}" in

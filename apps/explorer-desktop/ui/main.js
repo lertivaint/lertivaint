@@ -4650,6 +4650,38 @@ async function initLocaleDependentUi() {
   await initFeaturePanelsHub();
 }
 
+async function bootGuiOsrSmokePump() {
+  try {
+    const smokeOn = await invoke("shell_osr_gui_smoke_enabled");
+    if (!smokeOn) {
+      return;
+    }
+  } catch {
+    return;
+  }
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    try {
+      const r = await invokeOsrPaintTick();
+      if (r) {
+        await paintOsrFromRender(r);
+        await maybeResolutionChainProbe(r);
+        if (lastResolutionChainProbe?.chain_one_to_one) {
+          const surfaceVisible = osrStage?.dataset?.osrSurfaceVisible === "1";
+          await invoke("shell_osr_gui_smoke_hud_record", {
+            chainOneToOne: true,
+            surfaceVisible,
+          });
+          await invoke("shell_osr_gui_smoke_maybe_exit");
+          return;
+        }
+      }
+    } catch (err) {
+      console.warn("bootGuiOsrSmokePump", err);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+}
+
 /** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
 void (async () => {
   try {
@@ -4658,6 +4690,7 @@ void (async () => {
     watchOsrDprChanges();
     void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
     await bootstrapShellSession();
+    void bootGuiOsrSmokePump();
     await initLocaleDependentUi();
     window.setTimeout(() => {
       void postNtpIframeMeta();

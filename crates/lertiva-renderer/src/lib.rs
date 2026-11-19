@@ -2,6 +2,7 @@
 
 mod engine;
 mod find_in_page;
+mod osr_view;
 mod zoom;
 
 pub use engine::{global_engine, navigate_with_global, paint_tick_with_global, NavigateOutcome};
@@ -284,11 +285,26 @@ pub fn handle_envelope(envelope: &IpcEnvelope) -> Result<Vec<IpcEnvelope>, Brows
             from: ProcessRole::Renderer,
             payload: IpcPayload::Pong { nonce: *nonce },
         }),
-        IpcPayload::Navigate { tab_id, url } => {
+        IpcPayload::Navigate {
+            tab_id,
+            url,
+            view_width_dip,
+            view_height_dip,
+            device_scale,
+        } => {
+            osr_view::remember_osr_view(*view_width_dip, *view_height_dip, *device_scale);
+            osr_view::apply_to_cef_shim_if_embedded();
             remember_tab_url(*tab_id, url)?;
             out.extend(commit_tab_paint(*tab_id, url, false)?);
         }
-        IpcPayload::PaintTick { tab_id } => {
+        IpcPayload::PaintTick {
+            tab_id,
+            view_width_dip,
+            view_height_dip,
+            device_scale,
+        } => {
+            osr_view::remember_osr_view(*view_width_dip, *view_height_dip, *device_scale);
+            osr_view::apply_to_cef_shim_if_embedded();
             let url = match tab_url(*tab_id) {
                 Ok(u) => u,
                 Err(_) => {
@@ -437,6 +453,9 @@ mod tests {
                 payload: IpcPayload::Navigate {
                     tab_id: 42,
                     url: navigable,
+                    view_width_dip: 0,
+                    view_height_dip: 0,
+                    device_scale: 0.0,
                 },
             };
             let replies = handle_envelope(&msg).unwrap();
@@ -458,6 +477,9 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 3,
                 url: "https://newtab.lertivaint/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         let replies = handle_envelope(&msg).unwrap();
@@ -483,6 +505,9 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 1,
                 url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         let replies = handle_envelope(&msg).unwrap();
@@ -519,6 +544,9 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 9,
                 url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         let replies = handle_envelope(&msg).unwrap();
@@ -562,6 +590,9 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 3,
                 url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         let replies = handle_envelope(&msg).unwrap();
@@ -633,13 +664,21 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 99,
                 url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         handle_envelope(&nav).unwrap();
         let tick = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
-            payload: IpcPayload::PaintTick { tab_id: 99 },
+            payload: IpcPayload::PaintTick {
+                tab_id: 99,
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
+            },
         };
         let replies = handle_envelope(&tick).unwrap();
         let IpcPayload::NavigationCommitted { paint_backend, .. } = &replies[0].payload else {
@@ -657,7 +696,12 @@ mod tests {
         let tick = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
-            payload: IpcPayload::PaintTick { tab_id: 77 },
+            payload: IpcPayload::PaintTick {
+                tab_id: 77,
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
+            },
         };
         let replies = handle_envelope(&tick).unwrap();
         assert_eq!(replies.len(), 1);
@@ -675,13 +719,21 @@ mod tests {
             payload: IpcPayload::Navigate {
                 tab_id: 11,
                 url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
             },
         };
         handle_envelope(&nav).unwrap();
         let tick = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
-            payload: IpcPayload::PaintTick { tab_id: 11 },
+            payload: IpcPayload::PaintTick {
+                tab_id: 11,
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
+            },
         };
         let replies = handle_envelope(&tick).unwrap();
         assert_eq!(replies.len(), 1);

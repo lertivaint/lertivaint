@@ -22,10 +22,14 @@ mustInclude(
   "renderer SHM max env",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "displayWidth", "layout uses display pixels");
+mustInclude("apps/explorer-desktop/ui/main.js", "syncOsrViewportToShell", "live viewport IPC");
+mustInclude("apps/explorer-desktop/ui/main.js", "shell_set_osr_viewport", "tauri viewport command");
+mustInclude("crates/lertiva-core/src/lib.rs", "view_width_dip", "navigate viewport IPC");
+mustInclude("native/cef_osr_shim/lertiva_cef_osr.h", "lertiva_cef_osr_set_view", "CEF resize export");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks 160px fallback");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.38-osr-resolution-chain",
+  "0.0.39-osr-live-viewport",
   "shell wave",
 );
 

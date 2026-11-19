@@ -63,6 +63,9 @@ lertiva_cef_status_t lertiva_cef_osr_navigate2(
 
 void lertiva_cef_osr_do_message_loop_work(void);
 
+/// Live shell viewport (DIP) + device scale; triggers `WasResized` when a browser exists.
+void lertiva_cef_osr_set_view(int width, int height, float device_scale);
+
 void lertiva_cef_osr_shutdown(void);
 
 /// Last document title from CEF `OnTitleChange` after the most recent successful navigate (UTF-8).

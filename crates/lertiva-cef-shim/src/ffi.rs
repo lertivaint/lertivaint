@@ -41,6 +41,7 @@ type RepaintCachedFn =
     unsafe extern "C" fn(OnPaintFn, OnAcceleratedPaintFn, *mut c_void) -> LertivaCefStatus;
 type SendInputFn =
     unsafe extern "C" fn(*const c_char, c_int, c_int, *const c_char) -> LertivaCefStatus;
+type SetViewFn = unsafe extern "C" fn(c_int, c_int, f32);
 
 pub struct CefOsrLib {
     _lib: Library,
@@ -55,6 +56,7 @@ pub struct CefOsrLib {
     last_document_title: Option<LastDocumentTitleFn>,
     repaint_cached: Option<RepaintCachedFn>,
     send_input: Option<SendInputFn>,
+    set_view: Option<SetViewFn>,
 }
 
 impl CefOsrLib {
@@ -109,6 +111,10 @@ impl CefOsrLib {
                     .map(|s| *s),
                 send_input: lib
                     .get::<SendInputFn>(b"lertiva_cef_osr_send_input")
+                    .ok()
+                    .map(|s| *s),
+                set_view: lib
+                    .get::<SetViewFn>(b"lertiva_cef_osr_set_view")
                     .ok()
                     .map(|s| *s),
                 _lib: lib,
@@ -253,6 +259,17 @@ impl CefOsrLib {
             .unwrap_or(std::ptr::null());
         // SAFETY: C ABI.
         Ok(unsafe { send(c_kind.as_ptr(), x_permille, y_permille, key_ptr) })
+    }
+
+    pub fn set_view(&self, width: c_int, height: c_int, device_scale: f32) -> bool {
+        let Some(set_view) = self.set_view else {
+            return false;
+        };
+        // SAFETY: C ABI.
+        unsafe {
+            set_view(width, height, device_scale);
+        }
+        true
     }
 }
 

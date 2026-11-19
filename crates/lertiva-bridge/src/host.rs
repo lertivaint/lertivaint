@@ -13,6 +13,13 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct OsrViewportHint {
+    pub width_dip: u32,
+    pub height_dip: u32,
+    pub device_scale: f32,
+}
+
 #[derive(Clone, Debug)]
 pub struct RendererHostConfig {
     pub renderer_bin: PathBuf,
@@ -88,6 +95,7 @@ pub struct RendererHost {
     supervisor: ProcessSupervisor,
     children: HashMap<SiteKey, RendererChild>,
     fd_gateway: Option<OsrFdGateway>,
+    osr_viewport: OsrViewportHint,
 }
 
 impl RendererHost {
@@ -98,11 +106,32 @@ impl RendererHost {
             supervisor: ProcessSupervisor::new(),
             children: HashMap::new(),
             fd_gateway,
+            osr_viewport: OsrViewportHint::default(),
         }
     }
 
     pub fn with_defaults() -> Self {
         Self::new(RendererHostConfig::default())
+    }
+
+    pub fn set_osr_viewport(&mut self, width_dip: u32, height_dip: u32, device_scale: f32) {
+        if width_dip == 0 || height_dip == 0 {
+            return;
+        }
+        self.osr_viewport = OsrViewportHint {
+            width_dip,
+            height_dip,
+            device_scale: if device_scale >= 1.0 {
+                device_scale.min(3.0)
+            } else {
+                self.osr_viewport.device_scale
+            },
+        };
+    }
+
+    fn osr_viewport_fields(&self) -> (u32, u32, f32) {
+        let v = self.osr_viewport;
+        (v.width_dip, v.height_dip, v.device_scale)
     }
 
     pub fn process_count(&self) -> usize {
@@ -143,6 +172,7 @@ impl RendererHost {
         site: &SiteKey,
     ) -> Result<NavigationResult, BridgeError> {
         let _rid = self.supervisor.ensure_renderer_for_site(site);
+        let (vw, vh, scale) = self.osr_viewport_fields();
         let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
@@ -150,6 +180,9 @@ impl RendererHost {
             payload: IpcPayload::Navigate {
                 tab_id,
                 url: url.to_string(),
+                view_width_dip: vw,
+                view_height_dip: vh,
+                device_scale: scale,
             },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
@@ -281,6 +314,7 @@ impl RendererHost {
                 return Err(BridgeError::PaintTickSkipped);
             }
         }
+        let (vw, vh, scale) = self.osr_viewport_fields();
         let child = self
             .children
             .get_mut(site)
@@ -288,7 +322,12 @@ impl RendererHost {
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
-            payload: IpcPayload::PaintTick { tab_id },
+            payload: IpcPayload::PaintTick {
+                tab_id,
+                view_width_dip: vw,
+                view_height_dip: vh,
+                device_scale: scale,
+            },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
         let mut result = self.read_until_committed(site, tab_id)?;
@@ -646,6 +685,9 @@ pub fn navigate_in_memory(tab_id: u32, url: &str) -> Result<NavigationResult, Br
         payload: IpcPayload::Navigate {
             tab_id,
             url: url.to_string(),
+            view_width_dip: 0,
+            view_height_dip: 0,
+            device_scale: 0.0,
         },
     };
     let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
@@ -774,7 +816,12 @@ pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError
     let msg = IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Browser,
-        payload: IpcPayload::PaintTick { tab_id },
+        payload: IpcPayload::PaintTick {
+            tab_id,
+            view_width_dip: 0,
+            view_height_dip: 0,
+            device_scale: 0.0,
+        },
     };
     let bytes = lertiva_core::ipc_codec::encode_json(&msg).map_err(BridgeError::Core)?;
     let replies =

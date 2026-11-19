@@ -708,19 +708,21 @@ html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) {
   align-self: stretch;
   width: 100%;
   max-width: 100%;
-  height: auto;
-  max-height: none;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
   margin: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  justify-content: stretch;
+  background: #fff;
 }
 
 html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) .osr-canvas {
   flex: 1 1 auto;
   min-height: 0;
   image-rendering: auto;
-}
-
-html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) .osr-canvas.osr-canvas--full {
-  object-fit: contain;
 }
 
 html[data-product-shell="premium-v2"] #content.hidden {

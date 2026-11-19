@@ -68,10 +68,23 @@ pub enum IpcPayload {
     Navigate {
         tab_id: u32,
         url: String,
+        /// Shell content area width (CSS px); 0 = renderer env default.
+        #[serde(default)]
+        view_width_dip: u32,
+        #[serde(default)]
+        view_height_dip: u32,
+        #[serde(default)]
+        device_scale: f32,
     },
     /// UD1.4 — browser → renderer: message-loop + yeniden boya (aynı URL).
     PaintTick {
         tab_id: u32,
+        #[serde(default)]
+        view_width_dip: u32,
+        #[serde(default)]
+        view_height_dip: u32,
+        #[serde(default)]
+        device_scale: f32,
     },
     /// UD1.5 — browser → renderer: OSR fare / klavye (normalize 0..1).
     OsrInput {

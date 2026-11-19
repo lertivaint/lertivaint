@@ -756,6 +756,48 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_init2(
     return ok_status();
 }
 
+static void notify_browser_was_resized() {
+    if (g_browser == nullptr) {
+        return;
+    }
+    cef_browser_host_t* host = g_browser->get_host(g_browser);
+    if (host != nullptr && host->was_resized != nullptr) {
+        host->was_resized(host);
+    }
+    if (host != nullptr && host->invalidate != nullptr) {
+        host->invalidate(host, PET_VIEW);
+    }
+}
+
+extern "C" void lertiva_cef_osr_set_view(int width, int height, float device_scale) {
+    refresh_osr_view_from_env();
+    if (width > 0) {
+        g_osr_view_w = clamp_osr_dim(width, 320, 2560);
+    }
+    if (height > 0) {
+        g_osr_view_h = clamp_osr_dim(height, 240, 1600);
+    }
+    if (device_scale >= 1.0f) {
+        g_osr_device_scale = device_scale > 3.0f ? 3.0f : device_scale;
+    }
+    char buf[32];
+    std::snprintf(buf, sizeof(buf), "%d", g_osr_view_w);
+    ::setenv("LERTIVAINT_OSR_VIEW_WIDTH", buf, 1);
+    std::snprintf(buf, sizeof(buf), "%d", g_osr_view_h);
+    ::setenv("LERTIVAINT_OSR_VIEW_HEIGHT", buf, 1);
+    std::snprintf(buf, sizeof(buf), "%.3f", static_cast<double>(g_osr_device_scale));
+    ::setenv("LERTIVAINT_OSR_DEVICE_SCALE", buf, 1);
+    notify_browser_was_resized();
+#if defined(__APPLE__)
+    fprintf(stderr,
+            "[lertiva_cef_osr] set_view %dx%d scale=%.2f\n",
+            g_osr_view_w,
+            g_osr_view_h,
+            g_osr_device_scale);
+    fflush(stderr);
+#endif
+}
+
 extern "C" void lertiva_cef_osr_do_message_loop_work(void) {
     if (g_initialized.load()) {
         cef_do_message_loop_work();

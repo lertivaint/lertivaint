@@ -91,6 +91,7 @@ impl PaintEngine for CefEmbedEngine {
         if let Err(e) = self.ensure_init() {
             return self.outcome_from_paint(url, ":paint-tick", Err(e));
         }
+        super::super::osr_view::apply_to_cef_shim_if_embedded();
         lertiva_cef_shim::do_message_loop_work();
         match repaint_osr_cached_with_accel() {
             Ok(paint) => self.outcome_from_paint(url, ":paint-tick", Ok(paint)),
@@ -102,6 +103,7 @@ impl PaintEngine for CefEmbedEngine {
         if let Err(e) = self.ensure_init() {
             return self.outcome_from_paint(url, "", Err(e));
         }
+        super::super::osr_view::apply_to_cef_shim_if_embedded();
         let url_str = url.to_string();
         let timeout = std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS")
             .ok()

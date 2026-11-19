@@ -333,9 +333,11 @@ const osrCanvas = document.getElementById("osr-canvas");
 const osrStage = document.getElementById("osr-stage");
 const osrCaption = document.getElementById("osr-caption");
 const osrLoading = document.getElementById("osr-loading");
-const OSR_DISPLAY_MAX_W = 1536;
-const OSR_DISPLAY_MAX_H = 864;
+const OSR_DISPLAY_MAX_W = 2560;
+const OSR_DISPLAY_MAX_H = 1600;
 let lastOsrLayoutRender = null;
+let lastOsrViewportSyncKey = "";
+let osrViewportSyncTimer = null;
 const form = document.getElementById("nav-form");
 const newTab = document.getElementById("new-tab");
 const renderStatus = document.getElementById("render-status");
@@ -582,19 +584,79 @@ function startNavPendingPaintPump() {
   }, 100);
 }
 
-function osrViewportMaxSize() {
+function osrDeviceScale() {
+  const dpr = Number(window.devicePixelRatio);
+  if (!Number.isFinite(dpr) || dpr < 1) {
+    return 1;
+  }
+  return Math.min(3, dpr);
+}
+
+function measureOsrViewportDip() {
   const vp = document.querySelector(".viewport");
   if (!vp) {
-    return { w: OSR_DISPLAY_MAX_W, h: OSR_DISPLAY_MAX_H };
+    return { w: 1280, h: 720 };
   }
   const premium = document.documentElement.dataset.productShell === "premium-v2";
   const captionReserve =
     premium && document.documentElement.dataset.explorerDevpanels !== "1" ? 0 : 36;
-  const pad = premium ? 4 : 16;
+  const pad = premium ? 0 : 16;
   return {
-    w: Math.max(320, Math.min(OSR_DISPLAY_MAX_W, vp.clientWidth - pad)),
-    h: Math.max(240, Math.min(OSR_DISPLAY_MAX_H, vp.clientHeight - pad - captionReserve)),
+    w: Math.max(320, Math.min(2560, Math.floor(vp.clientWidth - pad))),
+    h: Math.max(240, Math.min(1600, Math.floor(vp.clientHeight - pad - captionReserve))),
   };
+}
+
+function osrDisplayMaxPixels() {
+  const dip = measureOsrViewportDip();
+  const dpr = osrDeviceScale();
+  return {
+    w: Math.min(OSR_DISPLAY_MAX_W, Math.max(320, Math.round(dip.w * dpr))),
+    h: Math.min(OSR_DISPLAY_MAX_H, Math.max(240, Math.round(dip.h * dpr))),
+  };
+}
+
+function osrViewportMaxSize() {
+  const dip = measureOsrViewportDip();
+  return {
+    w: Math.min(OSR_DISPLAY_MAX_W, dip.w),
+    h: Math.min(OSR_DISPLAY_MAX_H, dip.h),
+  };
+}
+
+async function syncOsrViewportToShell({ repaint = false } = {}) {
+  const { w, h } = measureOsrViewportDip();
+  const deviceScale = osrDeviceScale();
+  const key = `${w}x${h}@${deviceScale}`;
+  if (key === lastOsrViewportSyncKey) {
+    return;
+  }
+  lastOsrViewportSyncKey = key;
+  try {
+    await invoke("shell_set_osr_viewport", {
+      widthDip: w,
+      heightDip: h,
+      deviceScale,
+    });
+    if (repaint && !osrStage.classList.contains("hidden")) {
+      const render = await invoke("osr_paint_tick");
+      if (render) {
+        await paintOsrFromRender(render);
+      }
+    }
+  } catch (err) {
+    console.warn("syncOsrViewportToShell", err);
+  }
+}
+
+function scheduleOsrViewportSync({ repaint = false } = {}) {
+  if (osrViewportSyncTimer != null) {
+    clearTimeout(osrViewportSyncTimer);
+  }
+  osrViewportSyncTimer = setTimeout(() => {
+    osrViewportSyncTimer = null;
+    syncOsrViewportToShell({ repaint });
+  }, 120);
 }
 
 function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeight = 0 } = {}) {
@@ -612,9 +674,10 @@ function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeig
   const { w: maxW, h: maxH } = osrViewportMaxSize();
   if (premium) {
     osrStage.style.width = "100%";
-    osrStage.style.maxWidth = `${maxW}px`;
-    osrStage.style.height = `${Math.max(1, maxH)}px`;
-    osrStage.style.maxHeight = `${maxH}px`;
+    osrStage.style.maxWidth = "100%";
+    osrStage.style.height = "100%";
+    osrStage.style.maxHeight = "100%";
+    osrStage.style.minHeight = "0";
   } else {
     const scale = Math.min(maxW / fw, maxH / fh);
     const stageW = Math.max(1, Math.round(fw * scale));
@@ -640,6 +703,7 @@ function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeig
 window.addEventListener(
   "resize",
   () => {
+    scheduleOsrViewportSync({ repaint: true });
     if (lastOsrLayoutRender && !osrStage.classList.contains("hidden")) {
       layoutOsrStage();
     }
@@ -701,10 +765,11 @@ async function readOsrShmWithRetry(path, attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
+      const { w, h } = osrDisplayMaxPixels();
       return await invoke("read_osr_shm_display", {
         path,
-        maxWidth: OSR_DISPLAY_MAX_W,
-        maxHeight: OSR_DISPLAY_MAX_H,
+        maxWidth: w,
+        maxHeight: h,
       });
     } catch (err) {
       lastErr = err;
@@ -718,9 +783,10 @@ async function fetchActiveOsrDisplayWithRetry(attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
+      const { w, h } = osrDisplayMaxPixels();
       return await invoke("shell_fetch_active_osr_display", {
-        maxWidth: OSR_DISPLAY_MAX_W,
-        maxHeight: OSR_DISPLAY_MAX_H,
+        maxWidth: w,
+        maxHeight: h,
       });
     } catch (err) {
       lastErr = err;
@@ -3490,6 +3556,7 @@ function renderMetaReadyForDisplay(render) {
 
 function runNavigate(fn, { hintUrl } = {}) {
   const task = navigateQueue.then(async () => {
+    await syncOsrViewportToShell();
     const root = document.documentElement;
     root.dataset.navPending = "1";
     let holdPending = false;

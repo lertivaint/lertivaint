@@ -5,6 +5,18 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+/** Multi-MB preview base64 stdout'u grep/node boru hatlarında bozar — metrikler için kırp. */
+export function shrinkOsrBase64InText(text) {
+  return String(text).replace(
+    /"osr_preview_bgra_base64"\s*:\s*"(?:[^"\\]|\\.)*"/g,
+    '"osr_preview_bgra_base64":""',
+  );
+}
+
+function loadSmokeText(path) {
+  return shrinkOsrBase64InText(readFileSync(path, "utf8"));
+}
+
 function bestNavLineMetrics(text) {
   let best = null;
   for (const line of text.split("\n")) {
@@ -65,6 +77,14 @@ export function chainNavOkFromSmokeText(text, env = process.env) {
   return false;
 }
 
+export function hasNavigationCommitted(text) {
+  return /"type"\s*:\s*"navigation_committed"/.test(text);
+}
+
+export function bundledSmokeIpcPass(text, env = process.env) {
+  return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
+}
+
 export function previewThumbnailFullFrame(text) {
   const best = bestNavLineMetrics(text);
   if (!best) return false;
@@ -78,9 +98,23 @@ export function previewThumbnailFullFrame(text) {
 }
 
 function main() {
+  const mode = process.argv[2];
+  if (mode === "preview" || mode === "pass") {
+    const path = process.argv[3];
+    if (!path) {
+      console.error("usage: bundled-smoke-chain-nav-from-out.mjs preview|pass <logfile>");
+      process.exit(2);
+    }
+    const text = loadSmokeText(path);
+    if (mode === "preview") {
+      if (previewThumbnailFullFrame(text)) process.stdout.write("1");
+      return;
+    }
+    process.exit(bundledSmokeIpcPass(text) ? 0 : 1);
+  }
   const text = process.argv[2]
-    ? readFileSync(process.argv[2], "utf8")
-    : readFileSync(0, "utf8");
+    ? loadSmokeText(process.argv[2])
+    : shrinkOsrBase64InText(readFileSync(0, "utf8"));
   process.stdout.write(chainNavOkFromSmokeText(text) ? "ok" : "skip");
 }
 

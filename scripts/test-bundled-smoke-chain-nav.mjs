@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { chainNavOkFromSmokeText, previewThumbnailFullFrame } from "./bundled-smoke-chain-nav-from-out.mjs";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  bundledSmokeIpcPass,
+  chainNavOkFromSmokeText,
+  previewThumbnailFullFrame,
+  shrinkOsrBase64InText,
+} from "./bundled-smoke-chain-nav-from-out.mjs";
 
 const fullNav = JSON.stringify({
   version: 1,
@@ -51,6 +61,37 @@ assert.equal(
   chainNavOkFromSmokeText(oldFirstMatchTrap, { LERTIVAINT_PAINT_BACKEND: "cef-embed" }),
   true,
   "preview thumbnail path counts as chain ok",
+);
+
+const hugeB64 = "A".repeat(500_000);
+const hugeOut = `${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_preview_width: 160,
+    osr_preview_bgra_base64: hugeB64,
+  },
+})}\nSMOKE_META helper_count=0 paint_tick=skip chain_nav=skip\n`;
+assert.equal(
+  chainNavOkFromSmokeText(shrinkOsrBase64InText(hugeOut), { LERTIVAINT_PAINT_BACKEND: "cef-embed" }),
+  true,
+  "shrink base64 before metrics",
+);
+assert.equal(bundledSmokeIpcPass(shrinkOsrBase64InText(hugeOut), { LERTIVAINT_PAINT_BACKEND: "cef-embed" }), true);
+
+const logDir = mkdtempSync(join(tmpdir(), "bundled-smoke-"));
+const logPath = join(logDir, "out.log");
+writeFileSync(logPath, hugeOut);
+const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
+execFileSync(
+  "node",
+  [join(repoRoot, "scripts/bundled-smoke-chain-nav-from-out.mjs"), "pass", logPath],
+  { stdio: "pipe" },
 );
 
 console.log("test-bundled-smoke-chain-nav: ok");

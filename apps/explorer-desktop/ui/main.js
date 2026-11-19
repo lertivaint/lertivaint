@@ -483,20 +483,63 @@ function setOsrLoading(active) {
 
 const chromeNavAnnouncer = document.getElementById("chrome-side-panel-announcer");
 const refreshTabBtn = document.getElementById("refresh-tab");
+const chromeLinkStatus = document.getElementById("chrome-link-status");
+let lastShellChromeSnapshot = null;
+
+function displayLinkStatusUrl(url) {
+  const raw = String(url ?? "").trim();
+  if (!raw || usesLocalStartPage(raw)) {
+    return "";
+  }
+  try {
+    return new URL(raw).href;
+  } catch {
+    return raw;
+  }
+}
+
+function syncChromeLinkStatus(url) {
+  if (!chromeLinkStatus) {
+    return;
+  }
+  const shown = displayLinkStatusUrl(url);
+  if (!shown) {
+    chromeLinkStatus.textContent = "";
+    chromeLinkStatus.classList.add("hidden");
+    return;
+  }
+  chromeLinkStatus.textContent = shown;
+  chromeLinkStatus.classList.remove("hidden");
+}
+
+async function refreshChromeTabsForLoadingState() {
+  const shell =
+    lastShellChromeSnapshot ??
+    (await invoke("shell_snapshot").catch(() => null));
+  if (shell) {
+    lastShellChromeSnapshot = shell;
+    renderShellChrome(shell);
+  }
+}
 
 function syncShellNavLoadingChrome(active, { urlHint = "" } = {}) {
   const root = document.documentElement;
   if (active) {
     root.dataset.shellNavLoading = "1";
     refreshTabBtn?.setAttribute("aria-busy", "true");
+    if (urlHint) {
+      syncChromeLinkStatus(urlHint);
+    }
     if (chromeNavAnnouncer) {
       chromeNavAnnouncer.textContent = urlHint
         ? `${t("nav-loading-pending")} ${urlHint}`
         : t("nav-loading-pending");
     }
+    void refreshChromeTabsForLoadingState();
   } else {
     delete root.dataset.shellNavLoading;
     refreshTabBtn?.removeAttribute("aria-busy");
+    void refreshChromeTabsForLoadingState();
   }
 }
 
@@ -1005,8 +1048,10 @@ async function applyNavigateView(view) {
   clearNavError();
   const shell = await ensureNavigateShell(view);
   if (shell) {
+    lastShellChromeSnapshot = shell;
     renderShellChrome(shell);
   }
+  syncChromeLinkStatus(view.location);
   omnibox.value = omniboxDisplayLocation(view.location);
   updateOmniboxPageInfo(view.location);
   syncShellNtpState(view.location);
@@ -3426,6 +3471,7 @@ function runNavigate(fn, { hintUrl } = {}) {
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
     if (hinted && !usesLocalStartPage(hinted)) {
       frame.classList.add("hidden");
+      syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
       startNavPendingPaintPump();
       const keepOsrFrame = !osrStage.classList.contains("hidden") && osrCanvas.width > 0;

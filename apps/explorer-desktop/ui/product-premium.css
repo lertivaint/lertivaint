@@ -792,6 +792,36 @@ html[data-product-shell="premium-v2"] .engine-gate-banner-link {
   border: 1px solid rgb(248 113 113 / 0.5);
 }
 
+html[data-product-shell="premium-v2"] .chrome-link-status {
+  flex: 0 0 auto;
+  margin: 0 12px 4px;
+  padding: 4px 10px;
+  min-height: 22px;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 0 0 10px 10px;
+  background: rgb(12 15 22 / 0.92);
+  border: 1px solid rgb(148 163 184 / 0.15);
+  border-top: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-link-status.hidden {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"][data-shell-nav-loading="1"] .chrome-link-status:not(.hidden) {
+  color: #c7d2fe;
+}
+
+html[data-product-shell="premium-v2"] .tab.tab-loading .tab-label {
+  opacity: 0.82;
+  font-style: italic;
+}
+
 html[data-product-shell="premium-v2"] .viewport {
   flex: 1;
   min-height: 0;

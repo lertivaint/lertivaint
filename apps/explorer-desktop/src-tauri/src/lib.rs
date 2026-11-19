@@ -1,6 +1,6 @@
 use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State};
 
@@ -689,7 +689,7 @@ fn explorer_smoke_matrix_fields() -> (String, String) {
     (arch, profile)
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrSmokeResult {
     ts_unix_ms: u128,
@@ -1403,7 +1403,7 @@ fn shell_tab_probe_enabled() -> bool {
 
 /// launch-trace: Terminal'de `[explorer-tab-probe]` (Web Inspector gerekmez).
 /// Terminal/GUI smoke: gerçek .app içinde example.com OSR navigasyonu.
-fn run_gui_osr_smoke_boot(app: &AppHandle, state: &AppState) {
+fn run_gui_osr_smoke_boot(app: &AppHandle, state: &State<AppState>) {
     if !gui_osr_smoke_enabled() {
         return;
     }
@@ -6226,7 +6226,7 @@ pub fn run() {
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
             }
-            run_gui_osr_smoke_boot(app.handle(), &*state);
+            run_gui_osr_smoke_boot(app.handle(), state);
             run_startup_tab_probe_if_traced(&*state);
             Ok(())
         })

@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v26-osr-chain-hud",
-  "smoke v26 chain hud",
+  "v27-osr-metal-bitmap-prime",
+  "smoke v27 metal bitmap",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,9 +65,12 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.46-osr-chain-hud",
+  "0.0.47-osr-metal-bitmap-prime",
   "shell wave",
 );
+mustInclude("apps/explorer-desktop/ui/main.js", "createImageBitmap", "full-frame bitmap blit");
+mustInclude("apps/explorer-desktop/ui/main.js", "primeMacosMetalOsrFromShm", "metal texture prime");
+mustInclude("apps/explorer-desktop/ui/main.js", "desynchronized", "low-latency canvas");
 mustInclude("apps/explorer-desktop/ui/main.js", "OSR_LIVE_IDLE_MS", "live loop idle cadence");
 mustInclude("apps/explorer-desktop/ui/main.js", "scheduleOsrPaintAfterInput", "wheel paint coalesce");
 mustInclude("apps/explorer-desktop/ui/main.js", "startOsrRefreshPaintBurst", "refresh paint burst");

@@ -985,20 +985,26 @@ async function primeMacosMetalOsrFromShm(path, render) {
   }
   const gen = (osrMetalPrimeGeneration += 1);
   try {
-    const metalProduct = await invoke("stage_osr_macos_metal_product", { path });
+    const prime = await invoke("shell_osr_external_texture_prime", { path });
     if (gen !== osrMetalPrimeGeneration) {
       return;
     }
-    if (
-      metalProduct?.product_path === "metal_external_texture" &&
-      metalProduct.texture_stage
-    ) {
-      lastOsrPaintPath = "metal-texture";
+    if (prime?.paint_path) {
+      lastOsrPaintPath = prime.paint_path;
+    }
+    if (prime?.texture_stage) {
       if (render) {
-        render.osr_macos_metal_product = metalProduct;
-        render.osr_gpu_texture = metalProduct.texture_stage;
+        render.osr_macos_metal_product = {
+          gate: prime.gate,
+          product_path: prime.product_path,
+          texture_stage: prime.texture_stage,
+        };
+        render.osr_gpu_texture = prime.texture_stage;
       }
-      updateOsrChainHud({ render, paintPath: lastOsrPaintPath });
+      updateOsrChainHud({
+        render,
+        paintPath: lastOsrPaintPath,
+      });
     }
   } catch (err) {
     const msg = String(err);

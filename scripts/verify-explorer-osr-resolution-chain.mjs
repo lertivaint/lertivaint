@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v27-osr-metal-bitmap-prime",
-  "smoke v27 metal bitmap",
+  "v28-osr-tauri-external-prime",
+  "smoke v28 tauri external",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,12 +65,27 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.47-osr-metal-bitmap-prime",
+  "0.0.48-osr-tauri-external-prime",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "createImageBitmap", "full-frame bitmap blit");
 mustInclude("apps/explorer-desktop/ui/main.js", "primeMacosMetalOsrFromShm", "metal texture prime");
 mustInclude("apps/explorer-desktop/ui/main.js", "desynchronized", "low-latency canvas");
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "shell_osr_external_texture_prime",
+  "tauri external prime IPC",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "shell_osr_external_texture_prime",
+  "tauri external prime command",
+);
+mustInclude(
+  "crates/lertiva-osr-gpu/src/macos_product.rs",
+  "osr_paint_path_from_metal_stage",
+  "paint path helper",
+);
 mustInclude("apps/explorer-desktop/ui/main.js", "OSR_LIVE_IDLE_MS", "live loop idle cadence");
 mustInclude("apps/explorer-desktop/ui/main.js", "scheduleOsrPaintAfterInput", "wheel paint coalesce");
 mustInclude("apps/explorer-desktop/ui/main.js", "startOsrRefreshPaintBurst", "refresh paint burst");

@@ -569,6 +569,7 @@ let macosOsrR3Gate = null;
 let osrMetalPrimeGeneration = 0;
 let lastCompositorPrimeMs = 0;
 let lastCompositorAttachLabel = "";
+let osrCompositorSession = false;
 
 const OSR_COMPOSITOR_SKIP_PAINT_PATHS = new Set([
   "tauri-live-surface",
@@ -583,6 +584,25 @@ const OSR_COMPOSITOR_PRESENT_PAINT_PATHS = new Set([
 
 function osrCompositorSkipCanvas() {
   return OSR_COMPOSITOR_SKIP_PAINT_PATHS.has(lastOsrPaintPath);
+}
+
+function resetOsrCompositorSession() {
+  osrCompositorSession = false;
+  lastCompositorPrimeMs = 0;
+}
+
+function osrCompositorBootstrapEligible(r) {
+  return osrMustUseFullShmDisplay(r) || Boolean(r?.osr_frame_ready);
+}
+
+function compositorPrimeIntervalMs() {
+  if (
+    lastOsrPaintPath === "tauri-hw-present" ||
+    lastOsrPaintPath === "tauri-window-present"
+  ) {
+    return 16;
+  }
+  return 32;
 }
 
 function syncOsrCompositorChrome() {
@@ -688,6 +708,7 @@ function updateOsrChainHud({
     `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
     `paint ${paintPath}`,
+    osrCompositorSession ? "compositor-only" : "",
     lastCompositorAttachLabel ? `attach ${lastCompositorAttachLabel.slice(0, 36)}` : "",
     snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
     snapshot.shm ? "shm ✓" : "shm —",
@@ -1046,6 +1067,9 @@ async function primeMacosMetalOsrFromShm(path, render, { memfdOnly = false } = {
     }
     if (prime?.paint_path) {
       lastOsrPaintPath = prime.paint_path;
+      if (osrCompositorSkipCanvas()) {
+        osrCompositorSession = true;
+      }
     }
     if (prime?.hw_present_hook) {
       lastCompositorAttachLabel = prime.hw_present_hook;
@@ -1084,15 +1108,25 @@ async function primeMacosMetalOsrFromShm(path, render, { memfdOnly = false } = {
 }
 
 async function paintCompositorPresentTick(r) {
-  if (!osrCompositorSkipCanvas()) {
-    return false;
-  }
   const path = r?.osr_full_shm_path;
   if (!path) {
     return false;
   }
+  if (!osrCompositorSkipCanvas()) {
+    if (!osrCompositorBootstrapEligible(r)) {
+      return false;
+    }
+    const gate = await ensureMacosOsrR3Gate();
+    if (!gate?.r3_production_ready || !osrCefEmbedBackend(r)) {
+      return false;
+    }
+    const boot = await primeMacosMetalOsrFromShm(path, r);
+    if (!boot || !osrCompositorSkipCanvas()) {
+      return false;
+    }
+  }
   const now = performance.now();
-  const needsPrime = now - lastCompositorPrimeMs >= 32;
+  const needsPrime = now - lastCompositorPrimeMs >= compositorPrimeIntervalMs();
   if (needsPrime) {
     await primeMacosMetalOsrFromShm(path, r, { memfdOnly: true });
   }
@@ -1114,7 +1148,15 @@ async function paintCompositorPresentTick(r) {
   }
   setOsrLoading(false);
   focusOsrSurface();
-  return osrCompositorSkipCanvas();
+  if (!osrCompositorSkipCanvas()) {
+    osrCompositorSession = false;
+    return false;
+  }
+  osrCompositorSession = true;
+  if (osrStage) {
+    osrStage.dataset.osrCompositorLiveOnly = "1";
+  }
+  return true;
 }
 
 function paintBgraPreview(canvas, base64, width, height) {
@@ -1254,6 +1296,9 @@ function osrLiveIntervalMs() {
     !osrCanvas.classList.contains("hidden") &&
     osrCanvas.width > 0;
   if (osrVisible && !document.hidden) {
+    if (osrCompositorSession && osrCompositorSkipCanvas()) {
+      return compositorPrimeIntervalMs();
+    }
     return OSR_LIVE_ACTIVE_MS;
   }
   return OSR_LIVE_IDLE_MS;
@@ -1292,12 +1337,17 @@ async function paintOsrFromRender(r) {
   if (!r || !renderMetaReadyForDisplay(r)) {
     return false;
   }
-  if (r.osr_full_shm_path && osrCompositorSkipCanvas()) {
+  if (r.osr_full_shm_path) {
     if (await paintCompositorPresentTick(r)) {
       return true;
     }
+    if (osrCompositorSession) {
+      resetOsrCompositorSession();
+      delete osrStage?.dataset.osrCompositorLiveOnly;
+    }
   }
-  const tryActiveShm = osrMustUseFullShmDisplay(r) || r.osr_frame_ready;
+  const tryActiveShm =
+    !osrCompositorSession && (osrMustUseFullShmDisplay(r) || r.osr_frame_ready);
   if (r.osr_full_shm_path) {
     try {
       const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path, r);
@@ -4003,6 +4053,8 @@ function runNavigate(fn, { hintUrl } = {}) {
     await syncOsrViewportToShell();
     const root = document.documentElement;
     root.dataset.navPending = "1";
+    resetOsrCompositorSession();
+    delete osrStage?.dataset.osrCompositorLiveOnly;
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";

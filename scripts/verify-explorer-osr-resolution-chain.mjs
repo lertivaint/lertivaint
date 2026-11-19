@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v34-osr-compositor-live-only",
-  "smoke v34 compositor live only",
+  "v35-osr-surface-viewport-attach",
+  "smoke v35 surface viewport attach",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,13 +65,34 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.54-osr-compositor-live-only",
+  "0.0.55-osr-surface-viewport-attach",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");
 mustInclude("apps/explorer-desktop/ui/main.js", "paintCompositorPresentTick", "compositor present tick");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSession", "compositor live-only session");
 mustInclude("apps/explorer-desktop/ui/main.js", "compositorPrimeIntervalMs", "hw/window 60hz prime");
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "syncCompositorViewportForPresent",
+  "compositor viewport sync",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "shell_osr_compositor_gate",
+  "compositor gate IPC",
+);
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "shell_osr_compositor_gate",
+  "compositor gate invoke",
+);
+mustInclude("apps/explorer-desktop/ui/styles.css", "osr-canvas--bypass-present", "bypass present canvas");
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE",
+  "smoke compositor capable preset",
+);
 mustInclude(
   "apps/explorer-desktop/ui/main.js",
   "shell_osr_compositor_present_tick",

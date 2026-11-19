@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v34-osr-compositor-live-only (main)"
+echo "smoke_contract: v35-osr-surface-viewport-attach (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -77,6 +77,15 @@ rm -rf "${LERTIVAINT_CEF_USER_DATA}"
 mkdir -p "${LERTIVAINT_CEF_USER_DATA}"
 export LERTIVAINT_MACOS_SEATBELT_RENDERER=0
 export LERTIVAINT_OSR_SHM=1
+if [[ "${LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE:-0}" == "1" ]]; then
+  export LERTIVAINT_OSR_GPU="${LERTIVAINT_OSR_GPU:-1}"
+  export LERTIVAINT_OSR_DMABUF="${LERTIVAINT_OSR_DMABUF:-1}"
+  export LERTIVAINT_OSR_GPU_MEMFD="${LERTIVAINT_OSR_GPU_MEMFD:-1}"
+  export LERTIVAINT_TAURI_WGPU_SURFACE_LIVE="${LERTIVAINT_TAURI_WGPU_SURFACE_LIVE:-1}"
+  export LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT="${LERTIVAINT_TAURI_WGPU_WINDOW_PRESENT:-1}"
+  export LERTIVAINT_TAURI_WGPU_HW_PRESENT="${LERTIVAINT_TAURI_WGPU_HW_PRESENT:-1}"
+  echo "compositor_capable: smoke env presets (Explorer .app için shell_osr_compositor_gate)"
+fi
 export LERTIVAINT_CEF_OSR_TIMEOUT_MS="${LERTIVAINT_CEF_OSR_TIMEOUT_MS:-60000}"
 export LERTIVAINT_SANDBOX_ENFORCE=0
 export LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE=1

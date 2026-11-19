@@ -570,6 +570,8 @@ let osrMetalPrimeGeneration = 0;
 let lastCompositorPrimeMs = 0;
 let lastCompositorAttachLabel = "";
 let osrCompositorSession = false;
+let lastCompositorFrameWxH = "";
+let macosOsrCompositorGate = null;
 
 const OSR_COMPOSITOR_SKIP_PAINT_PATHS = new Set([
   "tauri-live-surface",
@@ -589,6 +591,29 @@ function osrCompositorSkipCanvas() {
 function resetOsrCompositorSession() {
   osrCompositorSession = false;
   lastCompositorPrimeMs = 0;
+  lastCompositorFrameWxH = "";
+}
+
+async function ensureMacosOsrCompositorGate() {
+  if (macosOsrCompositorGate) {
+    return macosOsrCompositorGate;
+  }
+  try {
+    macosOsrCompositorGate = await invoke("shell_osr_compositor_gate");
+  } catch (err) {
+    console.warn("shell_osr_compositor_gate", err);
+  }
+  return macosOsrCompositorGate;
+}
+
+async function syncCompositorViewportForPresent() {
+  await refreshShellDeviceScale();
+  const { w, h } = measureOsrViewportDip();
+  const deviceScale = osrDeviceScale();
+  const key = `${w}x${h}@${deviceScale}`;
+  if (key !== lastOsrViewportSyncKey) {
+    await syncOsrViewportToShell({ repaint: false });
+  }
 }
 
 function osrCompositorBootstrapEligible(r) {
@@ -614,12 +639,14 @@ function syncOsrCompositorChrome() {
     osrCanvas.classList.add("osr-canvas--compositor-live");
     if (OSR_COMPOSITOR_PRESENT_PAINT_PATHS.has(lastOsrPaintPath)) {
       osrCanvas.classList.add("osr-canvas--compositor-present");
+      osrCanvas.classList.add("osr-canvas--bypass-present");
       osrStage.classList.add("osr-stage--surface-attached");
       if (lastCompositorAttachLabel) {
         osrStage.dataset.osrSurfaceAttach = lastCompositorAttachLabel.slice(0, 64);
       }
     } else {
       osrCanvas.classList.remove("osr-canvas--compositor-present");
+      osrCanvas.classList.remove("osr-canvas--bypass-present");
       osrStage.classList.remove("osr-stage--surface-attached");
       delete osrStage.dataset.osrSurfaceAttach;
     }
@@ -627,14 +654,19 @@ function syncOsrCompositorChrome() {
     delete osrStage.dataset.osrCompositor;
     osrCanvas.classList.remove("osr-canvas--compositor-live");
     osrCanvas.classList.remove("osr-canvas--compositor-present");
+    osrCanvas.classList.remove("osr-canvas--bypass-present");
     osrStage.classList.remove("osr-stage--surface-attached");
     delete osrStage.dataset.osrSurfaceAttach;
   }
 }
 
 function layoutOsrCompositorWithoutBlit(width, height) {
-  osrCanvas.width = width;
-  osrCanvas.height = height;
+  const key = `${width}x${height}`;
+  if (key !== lastCompositorFrameWxH) {
+    osrCanvas.width = width;
+    osrCanvas.height = height;
+    lastCompositorFrameWxH = key;
+  }
   const oneToOne = fitOsrCanvasCssSize(osrCanvas, width, height);
   updateOsrChainHud({ oneToOne, paintPath: lastOsrPaintPath });
 }
@@ -709,6 +741,7 @@ function updateOsrChainHud({
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
     `paint ${paintPath}`,
     osrCompositorSession ? "compositor-only" : "",
+    macosOsrCompositorGate?.production_capable ? "surface-capable" : "",
     lastCompositorAttachLabel ? `attach ${lastCompositorAttachLabel.slice(0, 36)}` : "",
     snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
     snapshot.shm ? "shm ✓" : "shm —",
@@ -1067,6 +1100,9 @@ async function primeMacosMetalOsrFromShm(path, render, { memfdOnly = false } = {
     }
     if (prime?.paint_path) {
       lastOsrPaintPath = prime.paint_path;
+      if (prime.compositor_bypass_canvas) {
+        osrCanvas.classList.add("osr-canvas--bypass-present");
+      }
       if (osrCompositorSkipCanvas()) {
         osrCompositorSession = true;
       }
@@ -1112,6 +1148,8 @@ async function paintCompositorPresentTick(r) {
   if (!path) {
     return false;
   }
+  await ensureMacosOsrCompositorGate();
+  await syncCompositorViewportForPresent();
   if (!osrCompositorSkipCanvas()) {
     if (!osrCompositorBootstrapEligible(r)) {
       return false;

@@ -1124,6 +1124,10 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   pointer-events: auto;
 }
 
+.osr-stage[data-osr-compositor-attach-wired="1"] {
+  outline: 1px solid rgb(52 211 153 / 0.25);
+}
+
 .osr-caption {
   font-size: 0.75rem;
   color: var(--muted);

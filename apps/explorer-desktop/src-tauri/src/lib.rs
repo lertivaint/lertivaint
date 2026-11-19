@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.56-osr-compositor-gate-assert";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.57-osr-compositor-attach-wire";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.56-osr-compositor-gate-assert";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.57-osr-compositor-attach-wire";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1243,6 +1243,10 @@ struct ShellRuntimeDiagView {
     active_tab_id: u32,
     trace_env: bool,
     tab_probe_env: bool,
+    osr_compositor_production_capable: bool,
+    osr_compositor_hw_present: bool,
+    osr_compositor_window_present: bool,
+    osr_compositor_surface_live: bool,
 }
 
 fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
@@ -1250,6 +1254,7 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         .ok()
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
     let tab_probe_env = shell_tab_probe_enabled();
+    let compositor = shell_osr_compositor_gate();
     ShellRuntimeDiagView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -1259,6 +1264,10 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         active_tab_id: shell.active_tab_id,
         trace_env,
         tab_probe_env,
+        osr_compositor_production_capable: compositor.production_capable,
+        osr_compositor_hw_present: compositor.hw_present,
+        osr_compositor_window_present: compositor.window_present,
+        osr_compositor_surface_live: compositor.surface_live,
     }
 }
 

@@ -572,6 +572,8 @@ let lastCompositorAttachLabel = "";
 let osrCompositorSession = false;
 let lastCompositorFrameWxH = "";
 let macosOsrCompositorGate = null;
+let lastCompositorAttachProbe = null;
+let lastCompositorAttachProbeMs = 0;
 
 const OSR_COMPOSITOR_SKIP_PAINT_PATHS = new Set([
   "tauri-live-surface",
@@ -592,6 +594,9 @@ function resetOsrCompositorSession() {
   osrCompositorSession = false;
   lastCompositorPrimeMs = 0;
   lastCompositorFrameWxH = "";
+  lastCompositorAttachProbe = null;
+  lastCompositorAttachProbeMs = 0;
+  delete osrStage?.dataset.osrCompositorAttachWired;
 }
 
 async function ensureMacosOsrCompositorGate() {
@@ -604,6 +609,35 @@ async function ensureMacosOsrCompositorGate() {
     console.warn("shell_osr_compositor_gate", err);
   }
   return macosOsrCompositorGate;
+}
+
+async function maybeCompositorAttachProbe(r) {
+  const path = r?.osr_full_shm_path;
+  if (!path || !osrCompositorSession) {
+    return;
+  }
+  const now = performance.now();
+  if (now - lastCompositorAttachProbeMs < 2000) {
+    return;
+  }
+  try {
+    lastCompositorAttachProbe = await invoke("shell_osr_compositor_attach_probe", { path });
+    lastCompositorAttachProbeMs = now;
+    r.osr_compositor_attach_probe = lastCompositorAttachProbe;
+    if (
+      lastCompositorAttachProbe?.memfd_ok &&
+      lastCompositorAttachProbe.paint_path === lastOsrPaintPath
+    ) {
+      osrStage.dataset.osrCompositorAttachWired = "1";
+    } else {
+      delete osrStage.dataset.osrCompositorAttachWired;
+    }
+    if (document.documentElement.dataset.explorerDevpanels === "1") {
+      updateOsrChainHud({ render: r, paintPath: lastOsrPaintPath });
+    }
+  } catch (err) {
+    console.warn("shell_osr_compositor_attach_probe", err);
+  }
 }
 
 async function syncCompositorViewportForPresent() {
@@ -756,6 +790,10 @@ function updateOsrChainHud({
     `paint ${paintPath}`,
     osrCompositorSession ? "compositor-only" : "",
     macosOsrCompositorGate?.production_capable ? "surface-capable" : "",
+    lastCompositorAttachProbe?.memfd_ok
+      ? `probe ${lastCompositorAttachProbe.paint_path ?? "?"}`
+      : "",
+    osrStage?.dataset.osrCompositorAttachWired === "1" ? "attach-wired" : "",
     lastCompositorAttachLabel ? `attach ${lastCompositorAttachLabel.slice(0, 36)}` : "",
     snapshot.tickMs != null ? `tick ${snapshot.tickMs}ms` : "tick —",
     snapshot.shm ? "shm ✓" : "shm —",
@@ -1185,11 +1223,13 @@ async function paintCompositorPresentTick(r) {
     if (!boot || !osrCompositorSkipCanvas()) {
       return false;
     }
+    void maybeCompositorAttachProbe(r);
   }
   const now = performance.now();
   const needsPrime = now - lastCompositorPrimeMs >= compositorPrimeIntervalMs();
   if (needsPrime) {
     await primeMacosMetalOsrFromShm(path, r, { memfdOnly: true });
+    void maybeCompositorAttachProbe(r);
   }
   const fw = r.frame_width || osrCanvas.width || 1;
   const fh = r.frame_height || osrCanvas.height || 1;

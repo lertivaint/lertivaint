@@ -823,7 +823,7 @@ function paintBgraPreview(canvas, base64, width, height) {
   return true;
 }
 
-async function readOsrShmWithRetry(path, renderMeta, attempts = 5) {
+async function readOsrShmWithRetry(path, renderMeta, attempts = 12) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
@@ -860,7 +860,26 @@ async function fetchActiveOsrDisplayWithRetry(renderMeta, attempts = 5) {
   throw lastErr;
 }
 
+function osrCefEmbedBackend(r) {
+  const backend = r?.paint_backend ?? "";
+  return backend.includes("cef-embed") || backend.includes("cef");
+}
+
+/** CEF üretim: 160×120 IPC önizleme tam kareyi uzak-masaüstü gibi gerer. */
+function osrMustUseFullShmDisplay(r) {
+  if (!osrCefEmbedBackend(r)) {
+    return false;
+  }
+  const fw = Number(r?.frame_width) || 0;
+  const fh = Number(r?.frame_height) || 0;
+  const bytes = Number(r?.osr_byte_len) || 0;
+  return fw >= 400 && fh >= 300 && bytes > 200_000;
+}
+
 function osrPreviewTooBlockyForFrame(r) {
+  if (osrMustUseFullShmDisplay(r)) {
+    return true;
+  }
   const fw = Number(r?.frame_width) || 0;
   const fh = Number(r?.frame_height) || 0;
   const pw = Number(r?.osr_preview_width) || 0;
@@ -952,10 +971,10 @@ async function paintOsrFromRender(r) {
   if (!r || !renderMetaReadyForDisplay(r)) {
     return false;
   }
-  const path = r.osr_full_shm_path;
-  if (path) {
+  const tryActiveShm = osrMustUseFullShmDisplay(r) || r.osr_frame_ready;
+  if (r.osr_full_shm_path) {
     try {
-      const shmFrame = await readOsrShmWithRetry(path, r);
+      const shmFrame = await readOsrShmWithRetry(r.osr_full_shm_path, r);
       if (paintShmFrameOntoCanvas(r, shmFrame)) {
         return true;
       }
@@ -963,7 +982,7 @@ async function paintOsrFromRender(r) {
       console.warn("read_osr_shm_display failed", err);
     }
   }
-  if (r.osr_frame_ready) {
+  if (tryActiveShm) {
     try {
       const shmFrame = await fetchActiveOsrDisplayWithRetry(r);
       if (shmFrame && paintShmFrameOntoCanvas(r, shmFrame)) {
@@ -974,7 +993,14 @@ async function paintOsrFromRender(r) {
     }
   }
   if (osrPreviewTooBlockyForFrame(r)) {
-    return osrCanvas.width > 0 && !osrStage.classList.contains("hidden");
+    setOsrLoading(true);
+    if (osrCanvas.classList.contains("osr-canvas--preview")) {
+      osrCanvas.width = 0;
+      osrCanvas.height = 0;
+      osrCanvas.classList.remove("osr-canvas--preview");
+    }
+    scheduleOsrViewportSync({ repaint: true });
+    return false;
   }
   return paintOsrPreviewFromRender(r);
 }
@@ -3553,6 +3579,7 @@ async function kickOsrPaintBurst(view) {
   ) {
     return;
   }
+  await syncOsrViewportToShell({ repaint: true });
   const bursts = 64;
   for (let i = 0; i < bursts; i++) {
     try {

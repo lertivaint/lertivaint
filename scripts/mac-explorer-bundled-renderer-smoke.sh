@@ -246,9 +246,24 @@ fi
 
 if [[ "$RC" -eq 0 ]]; then
   if printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":null'; then
-    echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish (0.0.33-osr-ipc-slim)"
+    echo "UYARI: osr_full_shm_path null — tam çözünürlük OSR için pull + republish"
   elif printf '%s' "${SMOKE_OUT:-}" | grep -q '"osr_full_shm_path":"'; then
     printf '%s' "${SMOKE_OUT:-}" | grep -o '"osr_full_shm_path":"[^"]*"' | head -1 || true
+  fi
+  if PREVIEW_BLOCKY="$(
+    printf '%s' "${SMOKE_OUT:-}" | node -e "
+      let s='';
+      process.stdin.on('data',(d)=>s+=d);
+      process.stdin.on('end',()=>{
+        const m=s.match(/\"frame_width\"\\s*:\\s*(\\d+)/);
+        const fw=m?+m[1]:0;
+        const pw=s.match(/\"osr_preview_width\"\\s*:\\s*(\\d+)/);
+        const pwi=pw?+pw[1]:0;
+        if(fw>=800 && pwi>0 && pwi<=200) process.stdout.write('1');
+      });
+    " 2>/dev/null
+  )" && [[ "${PREVIEW_BLOCKY}" == "1" ]]; then
+    echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
   fi
   echo "OK: navigation_committed (cef-embed osr)"
   exit 0

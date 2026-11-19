@@ -37,8 +37,11 @@ struct RenderView {
     osr_checksum_hex: String,
     osr_preview_width: u32,
     osr_preview_height: u32,
+    /// Omitted over Tauri IPC (≈100KB); UI reads LVOS via `read_osr_shm_display`.
     osr_preview_bgra_base64: String,
     osr_full_shm_path: Option<String>,
+    /// True when renderer committed a paintable frame (preview/shm on disk).
+    osr_frame_ready: bool,
     osr_dma_buf_hint: Option<String>,
     osr_cef_accelerated_stub: bool,
     osr_accelerated_fd: Option<i32>,
@@ -101,9 +104,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-live-paint";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.33-osr-tauri-shm";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-live-paint";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.33-osr-tauri-shm";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -475,6 +478,10 @@ enum SyncRendererPolicy {
 }
 
 fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
+    let osr_frame_ready = m.osr_byte_len > 0
+        && !m.paint_backend.starts_with("paint-tick:skipped")
+        && !m.paint_backend.starts_with("cef-embed-error:")
+        && (!m.osr_preview_bgra_base64.is_empty() || m.osr_full_shm_path.is_some());
     RenderView {
         paint_backend: m.paint_backend.clone(),
         cef_api_hash: m.cef_api_hash,
@@ -486,8 +493,9 @@ fn render_view_from_meta(m: &TabRenderMeta) -> RenderView {
         osr_checksum_hex: m.osr_checksum_hex.clone(),
         osr_preview_width: m.osr_preview_width,
         osr_preview_height: m.osr_preview_height,
-        osr_preview_bgra_base64: m.osr_preview_bgra_base64.clone(),
+        osr_preview_bgra_base64: String::new(),
         osr_full_shm_path: m.osr_full_shm_path.clone(),
+        osr_frame_ready,
         osr_dma_buf_hint: m.osr_dma_buf_hint.clone(),
         osr_cef_accelerated_stub: m.osr_cef_accelerated_stub,
         osr_accelerated_fd: m.osr_accelerated_fd,
@@ -1825,6 +1833,8 @@ struct OsrLiveShellReport {
     shm_blank_ratio: Option<f64>,
     frame_width: u32,
     frame_height: u32,
+    osr_byte_len: u64,
+    osr_frame_ready: bool,
 }
 
 /// Terminal teşhis: kabukta aktif sekme OSR meta + shm (Explorer açıkken `strings` ile wave doğrulanır).
@@ -1848,6 +1858,8 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
             shm_blank_ratio: None,
             frame_width: 0,
             frame_height: 0,
+            osr_byte_len: 0,
+            osr_frame_ready: false,
         });
     };
     let Some(meta) = tab.render_meta.as_ref() else {
@@ -1863,6 +1875,8 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
             shm_blank_ratio: None,
             frame_width: 0,
             frame_height: 0,
+            osr_byte_len: 0,
+            osr_frame_ready: false,
         });
     };
     let (preview_blank, ui_reject) = if meta.osr_preview_bgra_base64.is_empty() {
@@ -1880,6 +1894,10 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
         .as_ref()
         .and_then(|p| lertiva_core::osr_shm::read_bgra(p).ok())
         .map(|(_, _, bgra)| lertiva_core::osr_shm::blank_pixel_ratio(&bgra));
+    let osr_frame_ready = meta.osr_byte_len > 0
+        && !meta.paint_backend.starts_with("paint-tick:skipped")
+        && !meta.paint_backend.starts_with("cef-embed-error:")
+        && (!meta.osr_preview_bgra_base64.is_empty() || meta.osr_full_shm_path.is_some());
     Ok(OsrLiveShellReport {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         last_renderer_nav_error,
@@ -1892,6 +1910,8 @@ fn shell_osr_live_report(state: State<AppState>) -> Result<OsrLiveShellReport, S
         shm_blank_ratio: shm_blank,
         frame_width: meta.frame_width,
         frame_height: meta.frame_height,
+        osr_byte_len: meta.osr_byte_len,
+        osr_frame_ready,
     })
 }
 
@@ -1930,6 +1950,28 @@ fn shell_osr_shm_probe(path: String) -> Result<OsrShmProbeView, String> {
             error: Some(e.to_string()),
         }),
     }
+}
+
+/// Aktif sekmenin LVOS dosyasından downscale BGRA (Tauri → WebView; önizleme IPC’si yok).
+#[tauri::command]
+fn shell_fetch_active_osr_display(
+    state: State<AppState>,
+    max_width: Option<u32>,
+    max_height: Option<u32>,
+) -> Result<Option<OsrShmFrame>, String> {
+    let path = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let tab = shell
+            .active_tab()
+            .ok_or_else(|| "no active tab".to_string())?;
+        tab.render_meta
+            .as_ref()
+            .and_then(|m| m.osr_full_shm_path.clone())
+    };
+    let Some(path) = path else {
+        return Ok(None);
+    };
+    read_osr_shm_display(path, max_width, max_height).map(Some)
 }
 
 /// Aktif sekmenin `osr_full_shm_path` değeri için probe (canlı siyah ekran teşhisi).
@@ -5390,6 +5432,7 @@ pub fn run() {
             read_osr_shm_display,
             shell_osr_shm_probe,
             shell_active_osr_shm_probe,
+            shell_fetch_active_osr_display,
             shell_osr_live_report,
             stage_osr_dmabuf,
             stage_osr_gpu_texture,

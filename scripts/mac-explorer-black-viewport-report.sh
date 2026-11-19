@@ -16,8 +16,16 @@ echo "repo wave: $(grep -m1 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-des
 echo ""
 
 if [[ -d "${APP}" ]]; then
-  echo "--- kurulu şerit (strings) ---"
-  strings "${APP}/Contents/MacOS/"* 2>/dev/null | grep -E '0\.0\.33-osr-' | sort -u | head -5 || echo "(wave string yok — eski .app)"
+  echo "--- kurulu şerit ---"
+  UI="${APP}/Contents/Resources/_up_/ui/index.html"
+  if [[ -f "${UI}" ]]; then
+    grep -o 'main.js?v=[^"]*' "${UI}" | head -1 || true
+  else
+    find "${APP}/Contents/Resources" -name 'index.html' -print -quit 2>/dev/null | while read -r f; do
+      grep -o 'main.js?v=[^"]*' "${f}" | head -1
+    done
+  fi
+  strings "${APP}/Contents/MacOS/"* 2>/dev/null | grep -E '0\.0\.33-osr-' | sort -u | head -3 || true
   echo ""
 fi
 
@@ -52,5 +60,6 @@ echo "2) Omnibox → https://www.google.com/"
 echo "3) Web Inspector:"
 echo "   await window.__TAURI__.core.invoke('shell_osr_live_report')"
 echo "   await window.__TAURI__.core.invoke('shell_active_osr_shm_probe')"
-echo "Beklenen şerit: 0.0.33-osr-live-paint"
+echo "Beklenen şerit: 0.0.33-osr-tauri-shm (main.js?v=…)"
+echo "   await window.__TAURI__.core.invoke('shell_fetch_active_osr_display', { maxWidth: 960, maxHeight: 540 })"
 echo "Tam rapor bu dosyayı PR/issue'ya yapıştırın."

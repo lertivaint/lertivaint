@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 /**
- * Parse bundled-renderer-smoke navigation_committed JSON from stdin or file.
- * Reports preview/shm blank ratios and UI reject heuristics (0.0.33+).
+ * Parse bundled-renderer-smoke navigation_committed JSON (huge base64 lines OK).
  */
 import { readFileSync } from "node:fs";
 
@@ -23,47 +22,87 @@ function blankRatio(bgra) {
   return sampled ? blank / sampled : 1;
 }
 
-function parseNavCommitted(text) {
-  const idx = text.indexOf('"type":"navigation_committed"');
-  if (idx < 0) {
-    const line = text
-      .split("\n")
-      .find((l) => l.includes("navigation_committed") && l.trim().startsWith("{"));
-    if (!line) return null;
-    return JSON.parse(line);
+function extractPayload(text) {
+  const lines = text.split("\n");
+  const jsonLine = lines.find(
+    (l) => l.trim().startsWith('{"version":') && l.includes('"navigation_committed"'),
+  );
+  if (!jsonLine) {
+    return null;
   }
-  const start = text.lastIndexOf("{", idx);
-  const end = text.indexOf("}", idx);
-  if (start < 0 || end < 0) return null;
-  const slice = text.slice(start, end + 1);
   try {
-    return JSON.parse(slice);
+    return JSON.parse(jsonLine.trim()).payload;
   } catch {
-    const line = text
-      .split("\n")
-      .find((l) => l.includes("navigation_committed") && l.includes("paint_backend"));
-    if (!line) return null;
-    return JSON.parse(line.trim());
+    return null;
   }
+}
+
+function extractFieldsByRegex(text) {
+  const pick = (key) => {
+    const m = text.match(new RegExp(`"${key}"\\s*:\\s*("([^"\\\\]|\\\\.)*"|null|[0-9.]+)`));
+    if (!m) return undefined;
+    const raw = m[1];
+    if (raw === "null") return null;
+    if (raw.startsWith('"')) {
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return raw.slice(1, -1);
+      }
+    }
+    return Number(raw);
+  };
+  return {
+    url: pick("url"),
+    paint_backend: pick("paint_backend"),
+    frame_width: pick("frame_width"),
+    frame_height: pick("frame_height"),
+    osr_preview_width: pick("osr_preview_width"),
+    osr_preview_height: pick("osr_preview_height"),
+    osr_full_shm_path: pick("osr_full_shm_path"),
+    osr_byte_len: pick("osr_byte_len"),
+    osr_preview_bgra_base64: (() => {
+      const start = text.indexOf('"osr_preview_bgra_base64":"');
+      if (start < 0) return "";
+      const from = start + '"osr_preview_bgra_base64":"'.length;
+      const end = text.indexOf('","osr_full_shm_path"', from);
+      if (end < 0) {
+        const end2 = text.indexOf('","osr_full_fd_sent"', from);
+        if (end2 < 0) return "";
+        return text.slice(from, end2);
+      }
+      return text.slice(from, end);
+    })(),
+  };
 }
 
 const input = process.argv[2]
   ? readFileSync(process.argv[2], "utf8")
   : readFileSync(0, "utf8");
 
-const root = parseNavCommitted(input);
-if (!root?.payload) {
-  console.log(JSON.stringify({ ok: false, error: "navigation_committed JSON not found" }, null, 2));
+let p = extractPayload(input);
+if (!p) {
+  p = extractFieldsByRegex(input);
+}
+if (!p || !p.paint_backend) {
+  console.log(JSON.stringify({ ok: false, error: "navigation_committed not found" }, null, 2));
   process.exit(1);
 }
 
-const p = root.payload;
 let previewBlank = null;
 let previewBytes = 0;
+let previewSample = "";
 if (p.osr_preview_bgra_base64) {
-  const raw = Buffer.from(p.osr_preview_bgra_base64, "base64");
-  previewBytes = raw.length;
-  previewBlank = blankRatio(raw);
+  const b64 = p.osr_preview_bgra_base64;
+  previewSample = b64.slice(0, 24);
+  try {
+    const raw = Buffer.from(b64, "base64");
+    previewBytes = raw.length;
+    previewBlank = blankRatio(raw);
+  } catch (e) {
+    previewBlank = null;
+    previewSample = `decode_err:${e.message}`;
+  }
 }
 
 const report = {
@@ -72,18 +111,17 @@ const report = {
   paint_backend: p.paint_backend,
   frame_width: p.frame_width,
   frame_height: p.frame_height,
+  osr_byte_len: p.osr_byte_len,
   osr_preview_width: p.osr_preview_width,
   osr_preview_height: p.osr_preview_height,
+  osr_preview_b64_prefix: previewSample,
   osr_preview_byte_len: previewBytes,
   osr_preview_blank_ratio: previewBlank,
-  ui_would_reject_preview_old: previewBlank != null && previewBlank > 0.92,
   osr_full_shm_path: p.osr_full_shm_path ?? null,
 };
 
 console.log(JSON.stringify(report, null, 2));
 if (previewBlank != null && previewBlank > 0.92) {
-  console.log(
-    "NOT: preview blank_ratio>0.92 — eski UI boyamazdı; 0.0.33-osr-live-paint önizlemeyi yine boyar + paint_tick bekler",
-  );
+  console.log("NOT: preview blank_ratio>0.92 — canlı UI LVOS read ile boyar (0.0.33-osr-tauri-shm).");
 }
 process.exit(0);

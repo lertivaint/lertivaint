@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.52-osr-present-on-tick** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
+Güncel taban: **0.0.53-osr-memfd-present-tick** (`main`). Her faz: dal `cursor/explorer-osr-parity-fazN-*-7ba5` → PR → `main` → yerel `mac-vitrin-publish-cef-auto.sh` (Actions zorunlu değil).
 
 | Madde | ~Parite (0.0.43) | Hedef |
 |-------|------------------|-------|
@@ -81,6 +81,15 @@ Güncel taban: **0.0.52-osr-present-on-tick** (`main`). Her faz: dal `cursor/exp
 - `paintCompositorPresentTick`: canlı döngü / paint tick’te yalnızca prime + layout.
 - Window/HW: canvas **opacity 0** (`compositor-present`); live surface ghost %6.
 - HUD: `attach …` (hw/window/live hook etiketi).
+
+## Faz 10 — Memfd present tick (`0.0.53-osr-memfd-present-tick`)
+
+**Hedef:** Window/HW surface attach için canlı tick’te SHM BGRA okumadan memfd → wgpu prime.
+
+- IPC: `shell_osr_compositor_present_tick` (mmap export + `upload_from_memfd_export`).
+- İlk kare: `shell_osr_external_texture_prime` (BGRA); canlı: memfd-only + full prime fallback.
+- `product_path` paint yolundan (`tauri_hw_present` > `tauri_window_present` > …).
+- Stage: `osr-stage--surface-attached` + `data-osr-surface-attach` (window/HW).
 
 ## Merge + deploy (Mac)
 

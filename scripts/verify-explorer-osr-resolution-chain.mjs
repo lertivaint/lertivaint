@@ -47,8 +47,8 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v32-osr-present-on-tick",
-  "smoke v32 present on tick",
+  "v33-osr-memfd-present-tick",
+  "smoke v33 memfd present tick",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
@@ -65,11 +65,26 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.52-osr-present-on-tick",
+  "0.0.53-osr-memfd-present-tick",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrCompositorSkipCanvas", "compositor skip gate");
 mustInclude("apps/explorer-desktop/ui/main.js", "paintCompositorPresentTick", "compositor present tick");
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "shell_osr_compositor_present_tick",
+  "memfd compositor tick IPC",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "shell_osr_compositor_present_tick",
+  "memfd compositor command",
+);
+mustInclude(
+  "crates/lertiva-osr-gpu/src/macos_product.rs",
+  "osr_product_path_from_paint_path",
+  "paint to product path",
+);
 mustInclude("apps/explorer-desktop/ui/styles.css", "osr-canvas--compositor-present", "hw present hidden canvas");
 mustInclude(
   "crates/lertiva-osr-gpu/src/macos_product.rs",

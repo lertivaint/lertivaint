@@ -34,6 +34,19 @@ pub fn osr_paint_path_from_texture_stage(texture: &GpuTextureStage) -> &'static 
     "cpu-canvas"
 }
 
+/// Kabuk IPC: paint yolu → ürün yolu etiketi (snake_case).
+pub fn osr_product_path_from_paint_path(paint_path: &str) -> String {
+    match paint_path {
+        "tauri-hw-present" => "tauri_hw_present".into(),
+        "tauri-window-present" => "tauri_window_present".into(),
+        "tauri-live-surface" => "tauri_live_surface".into(),
+        "tauri-external" => "tauri_external_texture".into(),
+        "metal-texture" => "metal_external_texture".into(),
+        "cpu-canvas" => "cpu_preview".into(),
+        other => other.replace('-', "_"),
+    }
+}
+
 /// Kabuk HUD: SHM → Metal/wgpu stage sonrası paint yolu etiketi.
 pub fn osr_paint_path_from_metal_stage(stage: &MacosMetalProductStage) -> &'static str {
     if let Some(tex) = stage.texture_stage.as_ref() {
@@ -96,5 +109,13 @@ mod tests {
             product_path: "metal_external_texture".into(),
         };
         assert_eq!(osr_paint_path_from_metal_stage(&stage), "metal-texture");
+    }
+
+    #[test]
+    fn product_path_from_hw_present_paint() {
+        assert_eq!(
+            osr_product_path_from_paint_path("tauri-hw-present"),
+            "tauri_hw_present"
+        );
     }
 }

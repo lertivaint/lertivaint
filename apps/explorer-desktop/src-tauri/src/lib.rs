@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.52-osr-present-on-tick";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.53-osr-memfd-present-tick";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.52-osr-present-on-tick";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.53-osr-memfd-present-tick";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1492,31 +1492,31 @@ struct OsrExternalTexturePrime {
     texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
 }
 
-/// Üretim: SHM → Metal/wgpu stage + kabuk paint yolu etiketi (Faz 5–6).
-#[tauri::command]
-fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePrime, String> {
-    let (width, height, bgra) =
-        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
-    let metal = lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)?;
-    let mut texture_stage = metal.texture_stage.clone();
-    let mut product_path = metal.product_path.clone();
-    if lertiva_osr_gpu::tauri_wgpu_surface_live_enabled()
-        && lertiva_core::osr_dmabuf::enabled()
-        && lertiva_osr_gpu::enabled()
-        && lertiva_osr_gpu::external_memfd_enabled()
+fn osr_memfd_texture_stage_from_shm(path: &str) -> Option<lertiva_osr_gpu::GpuTextureStage> {
+    if !lertiva_core::osr_dmabuf::enabled()
+        || !lertiva_osr_gpu::enabled()
+        || !lertiva_osr_gpu::external_memfd_enabled()
     {
-        if let Ok(export) = lertiva_core::osr_dmabuf::export_from_shm_path(&path) {
-            if let Ok(live) = lertiva_osr_gpu::upload_from_memfd_export(&export) {
-                texture_stage = Some(live);
-                product_path = "tauri_live_surface".into();
-            }
-        }
+        return None;
     }
-    let paint_path = texture_stage
-        .as_ref()
-        .map(lertiva_osr_gpu::osr_paint_path_from_texture_stage)
-        .map(str::to_string)
-        .unwrap_or_else(|| lertiva_osr_gpu::osr_paint_path_from_metal_stage(&metal).to_string());
+    let compositor_env = lertiva_osr_gpu::tauri_wgpu_surface_live_enabled()
+        || lertiva_osr_gpu::tauri_wgpu_window_present_enabled()
+        || lertiva_osr_gpu::tauri_wgpu_hw_present_enabled();
+    if !compositor_env {
+        return None;
+    }
+    let export = lertiva_core::osr_dmabuf::export_from_shm_path(path).ok()?;
+    lertiva_osr_gpu::upload_from_memfd_export(&export).ok()
+}
+
+fn osr_external_texture_prime_view(
+    gate: lertiva_core::osr_macos::MacosOsrR3Gate,
+    fallback_product_path: String,
+    texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
+    paint_path: String,
+) -> OsrExternalTexturePrime {
+    let product_path =
+        lertiva_osr_gpu::osr_product_path_from_paint_path(paint_path.as_str());
     let tauri_external_texture = texture_stage
         .as_ref()
         .and_then(|s| s.tauri_external_texture.clone());
@@ -1532,9 +1532,13 @@ fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePr
     let hw_present_hook = texture_stage
         .as_ref()
         .and_then(lertiva_osr_gpu::tauri_hw_present_hook_label);
-    Ok(OsrExternalTexturePrime {
-        gate: metal.gate,
-        product_path,
+    OsrExternalTexturePrime {
+        gate,
+        product_path: if texture_stage.is_some() {
+            product_path
+        } else {
+            fallback_product_path
+        },
         paint_path,
         tauri_external_texture,
         tauri_live_surface,
@@ -1542,7 +1546,49 @@ fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePr
         window_present_attach_label,
         hw_present_hook,
         texture_stage,
-    })
+    }
+}
+
+/// Üretim: SHM → Metal/wgpu stage + kabuk paint yolu etiketi (Faz 5–6).
+#[tauri::command]
+fn shell_osr_external_texture_prime(path: String) -> Result<OsrExternalTexturePrime, String> {
+    let (width, height, bgra) =
+        lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
+    let metal = lertiva_osr_gpu::stage_macos_metal_product_from_bgra(width, height, &bgra)?;
+    let mut texture_stage = metal.texture_stage.clone();
+    if let Some(memfd_stage) = osr_memfd_texture_stage_from_shm(&path) {
+        texture_stage = Some(memfd_stage);
+    }
+    let paint_path = texture_stage
+        .as_ref()
+        .map(lertiva_osr_gpu::osr_paint_path_from_texture_stage)
+        .map(str::to_string)
+        .unwrap_or_else(|| lertiva_osr_gpu::osr_paint_path_from_metal_stage(&metal).to_string());
+    Ok(osr_external_texture_prime_view(
+        metal.gate,
+        metal.product_path,
+        texture_stage,
+        paint_path,
+    ))
+}
+
+/// Compositor canlı tick: SHM memfd → wgpu, BGRA mmap yok (Faz 10).
+#[tauri::command]
+fn shell_osr_compositor_present_tick(path: String) -> Result<OsrExternalTexturePrime, String> {
+    let gate = lertiva_core::osr_macos::evaluate_macos_osr_r3_gate();
+    if !gate.r3_production_ready {
+        return Err("macOS R3 gate not ready".into());
+    }
+    let texture_stage = osr_memfd_texture_stage_from_shm(&path)
+        .ok_or_else(|| "memfd compositor stage unavailable".to_string())?;
+    let paint_path =
+        lertiva_osr_gpu::osr_paint_path_from_texture_stage(&texture_stage).to_string();
+    Ok(osr_external_texture_prime_view(
+        gate,
+        "cpu_preview".into(),
+        Some(texture_stage),
+        paint_path,
+    ))
 }
 
 #[tauri::command]
@@ -5819,6 +5865,7 @@ pub fn run() {
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
             shell_osr_external_texture_prime,
+            shell_osr_compositor_present_tick,
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,

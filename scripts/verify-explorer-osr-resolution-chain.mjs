@@ -47,8 +47,18 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v42-osr-parity-p100-wave5",
-  "smoke v42 parity p100 wave5",
+  "v43-best-nav-commit",
+  "smoke v43 best nav commit",
+);
+mustInclude(
+  "scripts/bundled-smoke-chain-nav-from-out.mjs",
+  "bestNavLineMetrics",
+  "bundled smoke chain nav helper",
+);
+mustInclude(
+  "scripts/test-bundled-smoke-chain-nav.mjs",
+  "oldFirstMatchTrap",
+  "chain nav regression fixture",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",

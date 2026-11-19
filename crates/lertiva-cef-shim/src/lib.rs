@@ -435,6 +435,23 @@ pub fn do_message_loop_work() {
     });
 }
 
+/// Shell viewport (DIP) + DPR → CEF `GetViewRect` / `WasResized`.
+pub fn set_osr_view(width: i32, height: i32, device_scale: f32) -> Result<(), CefShimError> {
+    if width <= 0 || height <= 0 {
+        return Ok(());
+    }
+    if !INIT.load(Ordering::Acquire) {
+        return Ok(());
+    }
+    with_cef_message_loop(|| {
+        let l = lib()?;
+        if !l.set_view(width, height, device_scale) {
+            return Err(CefShimError::MissingShim("lertiva_cef_osr_set_view".into()));
+        }
+        Ok(())
+    })
+}
+
 pub fn shutdown() {
     if !INIT.load(Ordering::Acquire) {
         return;

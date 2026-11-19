@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.38-osr-resolution-chain";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.39-osr-live-viewport";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.38-osr-resolution-chain";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.39-osr-live-viewport";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1971,6 +1971,19 @@ fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, S
         spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
     }
     Ok(view)
+}
+
+/// Shell viewport (CSS px) + devicePixelRatio → renderer / CEF `GetViewRect`.
+#[tauri::command]
+fn shell_set_osr_viewport(
+    width_dip: u32,
+    height_dip: u32,
+    device_scale: f32,
+    state: State<AppState>,
+) -> Result<(), String> {
+    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    host.set_osr_viewport(width_dip, height_dip, device_scale);
+    Ok(())
 }
 
 /// UD1.4 — aktif web sekmesi için OSR paint tick.
@@ -5690,6 +5703,7 @@ pub fn run() {
             activate_tab,
             close_tab,
             refresh_tab,
+            shell_set_osr_viewport,
             osr_paint_tick,
             osr_input,
             macos_beta_sites,

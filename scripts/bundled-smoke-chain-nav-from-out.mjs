@@ -17,6 +17,30 @@ function loadSmokeText(path) {
   return shrinkOsrBase64InText(readFileSync(path, "utf8"));
 }
 
+function bestNavigationCommittedLine(text) {
+  let bestLine = null;
+  let bestArea = 0;
+  let bestBlen = 0;
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const fw = +(line.match(/"frame_width"\s*:\s*(\d+)/) || [])[1] || 0;
+    const fh = +(line.match(/"frame_height"\s*:\s*(\d+)/) || [])[1] || 0;
+    const blen = +(line.match(/"osr_byte_len"\s*:\s*(\d+)/) || [])[1] || 0;
+    const area = fw * fh;
+    if (!area && !blen) continue;
+    if (
+      !bestLine ||
+      area > bestArea ||
+      (area === bestArea && blen > bestBlen)
+    ) {
+      bestLine = line;
+      bestArea = area;
+      bestBlen = blen;
+    }
+  }
+  return bestLine;
+}
+
 function bestNavLineMetrics(text) {
   let best = null;
   for (const line of text.split("\n")) {
@@ -104,7 +128,15 @@ function pickJsonField(text, key) {
 
 /** Büyük smoke loglarından tek alan (bash printf/grep ARG_MAX bypass). */
 export function smokeFieldFromText(text, key) {
-  return pickJsonField(shrinkOsrBase64InText(text), key);
+  const shrunk = shrinkOsrBase64InText(text);
+  const bestLine = bestNavigationCommittedLine(shrunk);
+  if (bestLine) {
+    const onBest = pickJsonField(bestLine, key);
+    if (onBest !== undefined && onBest !== null && onBest !== "") {
+      return onBest;
+    }
+  }
+  return pickJsonField(shrunk, key);
 }
 
 export function previewThumbnailFullFrame(text) {

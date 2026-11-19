@@ -942,14 +942,14 @@ function updateOsrChainHud({
     backend: meta?.paint_backend ?? "",
     paintPath: paintPath ?? lastOsrPaintPath,
   };
-  const paintPath = snapshot.paintPath ?? lastOsrPaintPath;
+  const hudPaintPath = snapshot.paintPath ?? lastOsrPaintPath;
   const line = [
     `view ${snapshot.viewDip} @${snapshot.dpr} → ${snapshot.targetPx}`,
     `frame ${snapshot.frame} · canvas ${snapshot.canvasPx}`,
     `1:1 ${snapshot.oneToOne ? "yes" : "no"}`,
     lastResolutionChainProbe?.chain_one_to_one ? "chain-1:1" : "",
     lastOsrChainOneToOne && (osrCompositorSession || snapshot.oneToOne) ? "chain-ok" : "",
-    `paint ${paintPath}`,
+    `paint ${hudPaintPath}`,
     osrCompositorSession ? "compositor-only" : "",
     macosOsrCompositorGate?.production_capable ? "surface-capable" : "",
     lastCompositorAttachProbe?.memfd_ok

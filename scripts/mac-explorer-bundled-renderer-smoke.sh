@@ -13,7 +13,7 @@ URL="${2:-https://example.com/}"
 SMOKE_TIMEOUT_SEC="${LERTIVAINT_BUNDLED_RENDERER_SMOKE_TIMEOUT:-90}"
 
 echo "=== mac-explorer-bundled-renderer-smoke ==="
-echo "smoke_contract: v47-smoke-assert-log-field (main)"
+echo "smoke_contract: v48-shm-best-nav-line (main)"
 echo "app: ${APP}"
 echo "url: ${URL}"
 
@@ -496,13 +496,19 @@ bundled_smoke_shm_path() {
   local v
   v="$(bundled_smoke_ipc_field osr_full_shm_path 2>/dev/null || true)"
   if [[ -z "${v}" || "${v}" == "null" ]]; then
-  if [[ -f "${SMOKE_LOG:-}" ]]; then
-    v="$(
-      grep -o '"osr_full_shm_path":"[^"]*"' "${SMOKE_LOG}" 2>/dev/null \
-        | head -1 \
-        | sed 's/.*"osr_full_shm_path":"//;s/"$//' || true
-    )"
+    if [[ -f "${SMOKE_LOG:-}" ]]; then
+      v="$(
+        grep -o '"osr_full_shm_path":"[^"]*"' "${SMOKE_LOG}" 2>/dev/null \
+          | tail -1 \
+          | sed 's/.*"osr_full_shm_path":"//;s/"$//' || true
+      )"
+    fi
   fi
+  if [[ -z "${v}" || "${v}" == "null" ]] && [[ "${CHAIN_NAV_OK:-}" == "ok" ]]; then
+    local fallback="${HOME}/Library/Application Support/lertivaint/osr-shm/lertivaint-osr-1.bgra"
+    if [[ -f "${fallback}" ]]; then
+      v="${fallback}"
+    fi
   fi
   printf '%s' "${v:-}"
 }

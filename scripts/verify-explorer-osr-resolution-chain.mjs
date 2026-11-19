@@ -47,7 +47,7 @@ mustInclude(
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
-  "v47-smoke-assert-log-field",
+  "v48-shm-best-nav-line",
   "smoke v47 assert log field",
 );
 mustInclude(
@@ -115,8 +115,14 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.66-shell-boot-early",
+  "0.0.67-main-js-paintpath",
   "shell wave",
+);
+mustInclude("apps/explorer-desktop/ui/main.js", "hudPaintPath", "no duplicate paintPath const");
+mustInclude(
+  "scripts/lint.mjs",
+  "verify-explorer-main-js-syntax.mjs",
+  "main.js syntax gate",
 );
 mustInclude(
   "apps/explorer-desktop/ui/main.js",

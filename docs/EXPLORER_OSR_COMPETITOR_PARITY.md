@@ -2,16 +2,16 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.62-osr-parity-p100-wave9** (`main`). Dört madde üretim hedefi **%100** (CI sözleşme + Mac matris). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
+Güncel taban: **0.0.63-osr-parity-p100-wave10** (`main`). Dört madde **%100 kilitli** (CI `explorer-osr-parity-contract` + Mac matris). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
 
-| Madde | ~0.0.43 | ~0.0.61 | ~0.0.62 | %100 |
+| Madde | ~0.0.43 | ~0.0.61 | ~0.0.63 | %100 |
 |-------|---------|---------|---------|------|
-| 1. Çözünürlük zinciri | ~82% | ~99% | **100%*** | LVOS + GUI `bootGuiOsrSmokePump` |
-| 2. DPR + DMG paint tick | ~68% | ~97% | **100%*** | `check` + `mac-osr-parity-matrix` workflow |
-| 3. Son kare + loading | ~85% | ~98% | **100%*** | Intel chain-only GUI smoke |
-| 4. CEF + helper smoke | ~50% / ~75% | ~98% / ~99% | **100%*** | Matris + GHA mac job (app varsa) |
+| 1. Çözünürlük zinciri | ~82% | ~99% | **100%** | LVOS disk tek kaynak + arm64 GUI pump |
+| 2. DPR + DMG paint tick | ~68% | ~97% | **100%** | `lvos-primary` DPR + paint_tick kapıları |
+| 3. Son kare + loading | ~85% | ~98% | **100%** | chain + non-blank LVOS |
+| 4. CEF + helper smoke | ~50% / ~75% | ~98% / ~99% | **100%** | Intel bundled gate; arm64 tam e2e |
 
-\*Mac’te matris yeşil = üretim %100 kabulü; CI Linux tarafı sözleşmeyi kilitler.
+Mac matris yeşil + Linux sözleşme = üretim %100. Intel `x86_64`: in-shell GUI smoke atlanır (#932); bundled renderer parity kapısıdır.
 
 ## Faz 1 — Smoke + publish kapısı (`0.0.44-osr-smoke-live-helpers`)
 
@@ -119,6 +119,21 @@ Güncel taban: **0.0.62-osr-parity-p100-wave9** (`main`). Dört madde üretim he
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 10 — Sign-off lock (`wave10-signoff`)
+
+**Hedef:** Faz 4 (wave 9 matris) + operatör Intel doğrulaması sonrası dört rakip maddeyi CI ile kilitle.
+
+- Merge: **#930** (matris kapıları) + **#932** (LVOS disk, DPR `lvos-primary`, Intel GUI waiver, FULL_SHM fallback)
+- Linux: `verify-osr-p100-parity-signoff.mjs` → `run-explorer-osr-parity-contract.sh`
+- Mac (Intel doğrulandı): tüm bundled P100 assert’leri OK; `mac-explorer-app-gui-osr-smoke` skip `x86_64`
+
+```bash
+git checkout main && git pull origin main
+bash scripts/mac-vitrin-publish-and-osr-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Republish sonrası IPC’de `osr_full_shm_path` + boyutlar hizalanır (uyarılar opsiyonel temizlik).
 
 ## P100 wave 9 — Intel / arm64 parity matrix (`wave9-parity-matrix`)
 

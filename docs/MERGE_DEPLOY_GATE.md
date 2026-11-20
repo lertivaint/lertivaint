@@ -122,6 +122,8 @@ Chrome P45 (snapshot dalga işareti): [SHELL_CHROME_P45_MERGE.md](SHELL_CHROME_P
 
 Vitrin ürün dalga 10: [VITRIN_PRODUCT_WAVE10.md](VITRIN_PRODUCT_WAVE10.md) · `cursor/vitrin-product-wave10-7ba5`
 
+Explorer OSR P100 wave 10 sign-off: [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md) · `main` **#930** + **#932** · `cursor/explorer-osr-p100-wave10-signoff-7ba5`
+
 Chrome P46 (snapshot parity): [SHELL_CHROME_P46_MERGE.md](SHELL_CHROME_P46_MERGE.md) · `cursor/shell-chrome-p46-s194-7ba5`
 
 Vitrin ürün dalga 11: [VITRIN_PRODUCT_WAVE11.md](VITRIN_PRODUCT_WAVE11.md) · `cursor/vitrin-product-wave11-7ba5`

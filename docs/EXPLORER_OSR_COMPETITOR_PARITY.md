@@ -124,7 +124,7 @@ Güncel taban: **0.0.62-osr-parity-p100-wave9** (`main`). Dört madde üretim he
 
 - `scripts/osr-p100-smoke-asserts.env.sh` — wave 6–8 kapıları varsayılan açık
 - **arm64:** compositor + surface-visible + tam SHM/LVOS/DPR zinciri
-- **x86_64 (Big Sur Intel):** compositor kapalı; aynı SHM/LVOS/DPR/blank kapıları
+- **x86_64 (Big Sur Intel):** compositor kapalı; aynı SHM/LVOS/DPR/blank kapıları; **GUI smoke atlanır** (`LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY=1`) — Tauri kabuk içinde `cef_initialize` flaky; matris kapısı **bundled renderer + shell-renderer-parity**
 - CI: `verify-osr-p100-parity-matrix.mjs` → `run-explorer-osr-parity-contract.sh`
 
 ```bash

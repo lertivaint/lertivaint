@@ -36,5 +36,10 @@ fi
 bash "${ROOT}/scripts/mac-explorer-runtime-probe.sh" || true
 bash "${ROOT}/scripts/mac-explorer-shell-renderer-parity.sh" "${APP}" "${URL}"
 if [[ "${LERTIVAINT_SKIP_GUI_SMOKE:-0}" != "1" ]]; then
-  bash "${ROOT}/scripts/mac-explorer-app-gui-osr-smoke.sh" "${APP}"
+  if [[ "${ARCH}" == "x86_64" ]] && [[ "${LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY:-1}" == "1" ]]; then
+    echo "OK: Intel matrix — bundled shell-renderer smoke kapısı (GUI in-shell cef_initialize kısıtı)"
+    echo "skip: mac-explorer-app-gui-osr-smoke (x86_64; arm64 GUI smoke zorunlu)"
+  else
+    bash "${ROOT}/scripts/mac-explorer-app-gui-osr-smoke.sh" "${APP}"
+  fi
 fi

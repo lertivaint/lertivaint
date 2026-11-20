@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/**
+ * CPF-0 repo kapıları: dalga sabiti, operasyon doc, golden smoke script.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const libRs = path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs");
+const wave = "0.0.68-cpf0-ship-first-nav";
+
+const required = [
+  libRs,
+  path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"),
+  path.join(root, "scripts/mac-explorer-golden-url-smoke.sh"),
+  path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
+];
+
+const errors = [];
+for (const p of required) {
+  if (!fs.existsSync(p)) {
+    errors.push(`missing ${path.relative(root, p)}`);
+  }
+}
+
+const lib = fs.readFileSync(libRs, "utf8");
+if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
+  errors.push(`EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
+}
+if (!lib.includes("clear_persisted_osr_on_cef_boot")) {
+  errors.push("clear_persisted_osr_on_cef_boot missing in lib.rs");
+}
+
+const host = fs.readFileSync(
+  path.join(root, "crates/lertiva-bridge/src/host.rs"),
+  "utf8",
+);
+if (!host.includes("CEF_COLD_NAV_ATTEMPTS")) {
+  errors.push("CEF_COLD_NAV_ATTEMPTS retry missing in host.rs");
+}
+
+if (errors.length) {
+  console.error("verify-cpf0-ship-lock: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log("verify-cpf0-ship-lock: ok");

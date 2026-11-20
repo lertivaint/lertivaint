@@ -108,9 +108,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.67-main-js-paintpath";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.68-cpf0-ship-first-nav";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.67-main-js-paintpath";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.68-cpf0-ship-first-nav";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -173,6 +173,24 @@ fn clear_ntp_osr_cache(shell: &mut ShellState) {
     }
     if cleared {
         shell.persist_if_enabled();
+    }
+}
+
+/// CEF hazırken persist’ten gelen OSR meta eski SHM yoluna işaret edebilir; ilk navigate temiz başlasın.
+fn clear_persisted_osr_on_cef_boot(shell: &mut ShellState) {
+    if !cef_bundle_staged() {
+        return;
+    }
+    let mut cleared = false;
+    for tab in &mut shell.tabs {
+        if matches!(tab.kind, TabKind::Web(_)) && tab.render_meta.is_some() {
+            tab.render_meta = None;
+            cleared = true;
+        }
+    }
+    if cleared {
+        shell.persist_if_enabled();
+        explorer_trace("setup: cleared persisted OSR meta (CEF cold navigate)");
     }
 }
 
@@ -6235,6 +6253,7 @@ pub fn run() {
             if let Ok(mut shell) = state.shell.lock() {
                 clear_osr_cache_if_iframe_only(&mut shell);
                 clear_ntp_osr_cache(&mut shell);
+                clear_persisted_osr_on_cef_boot(&mut shell);
             }
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");

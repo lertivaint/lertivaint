@@ -129,7 +129,11 @@ if (/^\s*await initI18n\(\)/m.test(mainJs)) {
 if (/^await /m.test(mainJs)) {
   errors.push("main.js must not use top-level await (Safari 14 / Big Sur WKWebView)");
 }
-if (!mainJs.includes("void (async () =>") || !mainJs.includes("await bootstrapShellSession()")) {
+const shellBootAsync =
+  mainJs.includes("void (async () =>") &&
+  (mainJs.includes("await bootstrapShellSession()") ||
+    mainJs.includes("await bootstrapShellSessionWithTimeout("));
+if (!shellBootAsync) {
   errors.push("main.js must bootstrap via async IIFE (Big Sur no top-level await)");
 }
 if (!mainJs.includes("const i18nReady = initI18n()") || !mainJs.includes("await i18nReady")) {

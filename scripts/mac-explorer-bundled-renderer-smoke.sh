@@ -559,7 +559,9 @@ if [[ "${LERTIVAINT_SMOKE_ASSERT_FULL_SHM:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_PAINT_TICK:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]] \
-  || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_DPR:-0}" == "1" ]]; then
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_DPR:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME:-0}" == "1" ]]; then
   SMOKE_ASSERT_ANY=1
 fi
 if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_ipc_pass "${SMOKE_LOG}"; then
@@ -632,18 +634,7 @@ if [[ "$RC" -eq 0 ]]; then
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH:-0}" == "1" ]]; then
     CHAIN_OK="$(
-      printf '%s' "${SMOKE_OUT:-}" | node -e "
-        let s='';
-        process.stdin.on('data',(d)=>s+=d);
-        process.stdin.on('end',()=>{
-          const fw=+(s.match(/\"frame_width\"\\s*:\\s*(\\d+)/)||[])[1]||0;
-          const fh=+(s.match(/\"frame_height\"\\s*:\\s*(\\d+)/)||[])[1]||0;
-          const blen=+(s.match(/\"osr_byte_len\"\\s*:\\s*(\\d+)/)||[])[1]||0;
-          const need=fw*fh*4;
-          const ok=fw>=400 && fh>=300 && need>0 && blen>=Math.floor(need*0.85);
-          process.stdout.write(ok?'1':'0');
-        });
-      " 2>/dev/null
+      node "${ROOT}/scripts/bundled-chain-match-assert.mjs" "${SMOKE_LOG:-}" 2>/dev/null || echo 0
     )"
     if [[ "${CHAIN_OK:-0}" != "1" ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1 — frame/byte_len SHM zinciri uyuşmuyor"
@@ -694,6 +685,16 @@ process.exit(ok ? 0 : 1);
       exit 9
     fi
     echo "OK: osr DPR/viewport chain (LERTIVAINT_SMOKE_ASSERT_OSR_DPR=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME:-0}" == "1" ]]; then
+    BLANK_OK="$(
+      node "${ROOT}/scripts/bundled-osr-blank-frame-assert.mjs" "${SMOKE_LOG:-}" 2>/dev/null || echo 0
+    )"
+    if [[ "${BLANK_OK}" != "1" ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME=1 — LVOS çerçevesi boş/siyah"
+      exit 9
+    fi
+    echo "OK: non-blank LVOS frame (LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME=1)"
   fi
   PREVIEW_BLOCKY=0
   if [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_preview_blocky "${SMOKE_LOG}"; then

@@ -132,6 +132,15 @@ export function bundledSmokeIpcPass(text, env = process.env) {
   return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
 }
 
+/** Son SHM satırından frame_* ve osr_byte_len uyumu (wave8 chain match). */
+export function chainMatchOkFromSmokeText(text) {
+  const fw = Number(smokeFieldFromText(text, "frame_width")) || 0;
+  const fh = Number(smokeFieldFromText(text, "frame_height")) || 0;
+  const blen = Number(smokeFieldFromText(text, "osr_byte_len")) || 0;
+  const need = fw * fh * 4;
+  return fw >= 400 && fh >= 300 && need > 0 && blen >= Math.floor(need * 0.85);
+}
+
 function pickJsonField(text, key) {
   const m = text.match(
     new RegExp(`"${key}"\\s*:\\s*("([^"\\\\]|\\\\.)*"|null|[0-9.]+)`),

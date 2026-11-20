@@ -192,6 +192,17 @@ mustInclude(
   "viewport pixel grid",
 );
 mustInclude("crates/lertiva-renderer/src/osr_view.rs", "last_osr_view", "viewport echo");
+mustInclude("apps/explorer-desktop/ui/main.js", "osrShmReadCaps", "full-res shm read during nav");
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME",
+  "non-blank frame assert",
+);
+mustInclude(
+  "scripts/bundled-smoke-chain-nav-from-out.mjs",
+  "chainMatchOkFromSmokeText",
+  "chain match helper",
+);
 mustInclude(
   "scripts/mac-explorer-app-gui-osr-smoke.sh",
   "mac-explorer-app-gui-osr-smoke",

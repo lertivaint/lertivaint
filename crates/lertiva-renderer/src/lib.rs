@@ -223,6 +223,11 @@ fn commit_tab_paint(
         })?;
         titles.insert(tab_id, paint.title.clone());
     }
+    let (osr_view_width_dip, osr_view_height_dip, osr_device_scale) =
+        crate::osr_view::last_osr_view().unwrap_or_else(|| {
+            let (w, h, s) = lertiva_core::osr_shm::view_dims_from_env();
+            (w, h, s)
+        });
     Ok(vec![IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
@@ -247,6 +252,9 @@ fn commit_tab_paint(
             osr_cef_accelerated_stub,
             osr_accelerated_fd,
             zoom_factor: committed_zoom,
+            osr_view_width_dip,
+            osr_view_height_dip,
+            osr_device_scale,
         },
     }])
 }
@@ -278,6 +286,9 @@ fn paint_tick_skipped_envelope(tab_id: u32) -> IpcEnvelope {
             osr_cef_accelerated_stub: false,
             osr_accelerated_fd: None,
             zoom_factor: 1.0,
+            osr_view_width_dip: 0,
+            osr_view_height_dip: 0,
+            osr_device_scale: 0.0,
         },
     }
 }

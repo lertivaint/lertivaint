@@ -139,4 +139,21 @@ assert.equal(
 );
 assert.equal(smokeFieldFromText(resizeLog, "frame_height"), 598);
 
+const dprNav = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_full_shm_path: "/tmp/lertivaint-osr-1.bgra",
+    osr_view_width_dip: 1280,
+    osr_view_height_dip: 720,
+    osr_device_scale: 2,
+  },
+});
+assert.equal(smokeFieldFromText(dprNav, "osr_view_width_dip"), 1280);
+
 console.log("test-bundled-smoke-chain-nav: ok");

@@ -1416,13 +1416,15 @@ fn run_gui_osr_smoke_boot(app: &AppHandle, state: &State<AppState>) {
         eprintln!("[explorer-gui-osr-smoke] boot navigate_active failed");
         return;
     }
-  let defer = match build_shell_view_after_mutation(state, &mut shell, SyncRendererPolicy::ForceNavigate) {
-        Ok((_, d)) => d,
-        Err(e) => {
-            eprintln!("[explorer-gui-osr-smoke] build_shell_view: {e}");
-            return;
-        }
-    };
+    let defer =
+        match build_shell_view_after_mutation(state, &mut shell, SyncRendererPolicy::ForceNavigate)
+        {
+            Ok((_, d)) => d,
+            Err(e) => {
+                eprintln!("[explorer-gui-osr-smoke] build_shell_view: {e}");
+                return;
+            }
+        };
     if defer {
         drop(shell);
         spawn_renderer_sync_async(app.clone(), SyncRendererPolicy::ForceNavigate);
@@ -1738,8 +1740,7 @@ fn osr_external_texture_prime_view(
     texture_stage: Option<lertiva_osr_gpu::GpuTextureStage>,
     paint_path: String,
 ) -> OsrExternalTexturePrime {
-    let product_path =
-        lertiva_osr_gpu::osr_product_path_from_paint_path(paint_path.as_str());
+    let product_path = lertiva_osr_gpu::osr_product_path_from_paint_path(paint_path.as_str());
     let tauri_external_texture = texture_stage
         .as_ref()
         .and_then(|s| s.tauri_external_texture.clone());
@@ -1755,8 +1756,10 @@ fn osr_external_texture_prime_view(
     let hw_present_hook = texture_stage
         .as_ref()
         .and_then(lertiva_osr_gpu::tauri_hw_present_hook_label);
-    let compositor_bypass_canvas =
-        matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
+    let compositor_bypass_canvas = matches!(
+        paint_path.as_str(),
+        "tauri-window-present" | "tauri-hw-present"
+    );
     let attach_summary = hw_present_hook
         .clone()
         .or(window_present_attach_label.clone())
@@ -1843,14 +1846,15 @@ fn shell_osr_compositor_attach_probe(path: String) -> OsrCompositorAttachProbe {
             surface_present_ready: false,
         };
     };
-    let paint_path =
-        lertiva_osr_gpu::osr_paint_path_from_texture_stage(&stage).to_string();
+    let paint_path = lertiva_osr_gpu::osr_paint_path_from_texture_stage(&stage).to_string();
     let hw = lertiva_osr_gpu::tauri_hw_present_hook_label(&stage);
     let window = lertiva_osr_gpu::tauri_window_present_attach_label(&stage);
     let live = lertiva_osr_gpu::tauri_live_surface_attach_label(&stage);
     let attach_summary = hw.or(window).or(live);
-    let compositor_bypass_canvas =
-        matches!(paint_path.as_str(), "tauri-window-present" | "tauri-hw-present");
+    let compositor_bypass_canvas = matches!(
+        paint_path.as_str(),
+        "tauri-window-present" | "tauri-hw-present"
+    );
     let surface_present_ready = attach_summary.is_some()
         && matches!(
             paint_path.as_str(),
@@ -1872,7 +1876,10 @@ fn shell_osr_gui_smoke_enabled() -> bool {
 }
 
 #[tauri::command]
-fn shell_osr_gui_smoke_hud_record(chain_one_to_one: bool, surface_visible: bool) -> Result<(), String> {
+fn shell_osr_gui_smoke_hud_record(
+    chain_one_to_one: bool,
+    surface_visible: bool,
+) -> Result<(), String> {
     if !gui_osr_smoke_enabled() {
         return Ok(());
     }
@@ -1940,11 +1947,18 @@ fn shell_osr_resolution_chain_probe(
         lertiva_core::osr_shm::read_bgra(&path).map_err(|e| e.to_string())?;
     let blank_ratio = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
     let scale = device_scale.max(1.0).min(3.0);
-    let target_w = (view_width as f32 * scale).round() as u32;
-    let target_h = (view_height as f32 * scale).round() as u32;
-    let frame_matches_shm =
-        frame_width > 0 && frame_height > 0 && shm_width == frame_width && shm_height == frame_height;
-    let frame_covers_view = frame_width >= target_w.saturating_sub(8) && frame_height >= target_h.saturating_sub(8);
+    let frame_matches_shm = frame_width > 0
+        && frame_height > 0
+        && shm_width == frame_width
+        && shm_height == frame_height;
+    let frame_covers_view = lertiva_core::osr_shm::frame_matches_viewport(
+        frame_width,
+        frame_height,
+        view_width,
+        view_height,
+        scale,
+        12,
+    );
     Ok(OsrResolutionChainProbe {
         shm_width,
         shm_height,
@@ -1968,8 +1982,7 @@ fn shell_osr_compositor_present_tick(path: String) -> Result<OsrExternalTextureP
     }
     let texture_stage = osr_memfd_texture_stage_from_shm(&path)
         .ok_or_else(|| "memfd compositor stage unavailable".to_string())?;
-    let paint_path =
-        lertiva_osr_gpu::osr_paint_path_from_texture_stage(&texture_stage).to_string();
+    let paint_path = lertiva_osr_gpu::osr_paint_path_from_texture_stage(&texture_stage).to_string();
     Ok(osr_external_texture_prime_view(
         gate,
         "cpu_preview".into(),

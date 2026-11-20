@@ -117,10 +117,34 @@ fn shm_dir() -> PathBuf {
 
 /// Logical view + device scale → estimated CEF `OnPaint` byte length (BGRA).
 pub fn estimated_paint_bytes(view_w: u32, view_h: u32, device_scale: f32) -> u64 {
+    let (pw, ph) = paint_pixel_dims(view_w, view_h, device_scale);
+    u64::from(pw)
+        .saturating_mul(u64::from(ph))
+        .saturating_mul(4)
+}
+
+/// Device pixel grid for CEF `OnPaint` (DIP × DPR).
+pub fn paint_pixel_dims(view_w: u32, view_h: u32, device_scale: f32) -> (u32, u32) {
     let scale = device_scale.clamp(1.0, 3.0);
-    let pw = (f64::from(view_w) * f64::from(scale)).round().max(1.0) as u64;
-    let ph = (f64::from(view_h) * f64::from(scale)).round().max(1.0) as u64;
-    pw.saturating_mul(ph).saturating_mul(4)
+    let pw = (f64::from(view_w) * f64::from(scale)).round().max(1.0) as u32;
+    let ph = (f64::from(view_h) * f64::from(scale)).round().max(1.0) as u32;
+    (pw, ph)
+}
+
+/// Live frame (LVOS header or IPC) matches shell viewport within slack.
+pub fn frame_matches_viewport(
+    frame_w: u32,
+    frame_h: u32,
+    view_w: u32,
+    view_h: u32,
+    device_scale: f32,
+    slack_px: u32,
+) -> bool {
+    if view_w == 0 || view_h == 0 {
+        return false;
+    }
+    let (ew, eh) = paint_pixel_dims(view_w, view_h, device_scale);
+    frame_w.abs_diff(ew) <= slack_px && frame_h.abs_diff(eh) <= slack_px
 }
 
 /// Parse production OSR view env (matches CEF shim + bridge defaults).
@@ -359,6 +383,12 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_VIEW_WIDTH");
         env::remove_var("LERTIVAINT_OSR_VIEW_HEIGHT");
         env::remove_var("LERTIVAINT_OSR_DEVICE_SCALE");
+    }
+
+    #[test]
+    fn frame_matches_viewport_within_slack() {
+        assert!(frame_matches_viewport(2560, 1440, 1280, 720, 2.0, 8));
+        assert!(!frame_matches_viewport(1200, 598, 1280, 720, 2.0, 8));
     }
 
     #[test]

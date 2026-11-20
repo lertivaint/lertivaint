@@ -2,6 +2,8 @@
 # Intel Big Sur (x86_64) vs Apple Silicon (arm64) OSR parite matrisi.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# shellcheck source=/dev/null
+source "${ROOT}/scripts/osr-p100-smoke-asserts.env.sh"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 URL="${2:-https://example.com/}"
 
@@ -14,8 +16,9 @@ ARCH="$(uname -m)"
 OSV="$(sw_vers -productVersion 2>/dev/null || echo unknown)"
 
 echo "=== mac-explorer-osr-parity-matrix ==="
-echo "smoke_contract: v42-osr-parity-p100-wave5 (main)"
+echo "smoke_contract: ${OSR_P100_SMOKE_CONTRACT} (main)"
 echo "matrix: arch=${ARCH} macos=${OSV}"
+echo "p100_asserts: full_shm=${LERTIVAINT_SMOKE_ASSERT_FULL_SHM} lvos=${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN} dpr=${LERTIVAINT_SMOKE_ASSERT_OSR_DPR} chain=${LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH} blank=${LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME}"
 
 case "${ARCH}" in
   arm64)

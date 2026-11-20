@@ -9,6 +9,8 @@ on:
       - "scripts/mac-explorer-osr-parity-matrix.sh"
       - "scripts/mac-explorer-app-gui-osr-smoke.sh"
       - "scripts/mac-explorer-bundled-renderer-smoke.sh"
+      - "scripts/osr-p100-smoke-asserts.env.sh"
+      - "scripts/verify-osr-p100-parity-matrix.mjs"
 
 concurrency:
   group: mac-osr-parity-${{ github.ref }}

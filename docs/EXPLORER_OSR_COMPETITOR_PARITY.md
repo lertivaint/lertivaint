@@ -2,7 +2,7 @@
 
 Referans: macOS Chrome/Safari (GPU compositor, ~60 Hz, çok süreç CEF).
 
-Güncel taban: **0.0.62-osr-parity-p100-wave5** (`main`). Dört madde üretim hedefi **%100** (CI sözleşme + Mac matris). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
+Güncel taban: **0.0.62-osr-parity-p100-wave9** (`main`). Dört madde üretim hedefi **%100** (CI sözleşme + Mac matris). Her dal → PR → `main` → `mac-vitrin-publish-and-osr-smoke.sh`.
 
 | Madde | ~0.0.43 | ~0.0.61 | ~0.0.62 | %100 |
 |-------|---------|---------|---------|------|
@@ -119,6 +119,17 @@ Güncel taban: **0.0.62-osr-parity-p100-wave5** (`main`). Dört madde üretim he
 - Prime `attach_summary`; render meta `osr_compositor_paint_path`.
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
+
+## P100 wave 9 — Intel / arm64 parity matrix (`wave9-parity-matrix`)
+
+- `scripts/osr-p100-smoke-asserts.env.sh` — wave 6–8 kapıları varsayılan açık
+- **arm64:** compositor + surface-visible + tam SHM/LVOS/DPR zinciri
+- **x86_64 (Big Sur Intel):** compositor kapalı; aynı SHM/LVOS/DPR/blank kapıları
+- CI: `verify-osr-p100-parity-matrix.mjs` → `run-explorer-osr-parity-contract.sh`
+
+```bash
+bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
+```
 
 ## P100 wave 8 — Last frame + loading (`wave8-last-frame`)
 

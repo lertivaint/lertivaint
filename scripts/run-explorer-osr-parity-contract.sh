@@ -6,4 +6,5 @@ cd "$ROOT"
 node scripts/verify-explorer-osr-resolution-chain.mjs
 node scripts/verify-explorer-osr-compositor-gate.mjs
 node scripts/verify-osr-p100-parity-matrix.mjs
+node scripts/verify-osr-p100-parity-signoff.mjs
 echo "explorer-osr-parity-contract: ok"

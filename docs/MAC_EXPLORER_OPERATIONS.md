@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.68-cpf0-ship-first-nav` ve sonrası).
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.69-cpf2-osr-view-coalesce` ve sonrası). CPF-2: viewport `quantize` + CEF `set_view` coalesce.
 
 ## Publish → Applications
 

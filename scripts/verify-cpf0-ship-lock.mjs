@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const libRs = path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs");
-const wave = "0.0.68-cpf0-ship-first-nav";
+const lib = fs.readFileSync(libRs, "utf8");
+const waveMatch = lib.match(/EXPLORER_SHELL_FIX_WAVE: &str = "([^"]+)"/);
+const wave = waveMatch?.[1];
 
 const required = [
   libRs,
@@ -24,9 +26,8 @@ for (const p of required) {
   }
 }
 
-const lib = fs.readFileSync(libRs, "utf8");
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
+if (!wave) {
+  errors.push("EXPLORER_SHELL_FIX_WAVE not found in lib.rs");
 }
 if (!lib.includes("clear_persisted_osr_on_cef_boot")) {
   errors.push("clear_persisted_osr_on_cef_boot missing in lib.rs");

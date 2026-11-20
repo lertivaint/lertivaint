@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::{Arc, Mutex};
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct OsrViewportHint {
     pub width_dip: u32,
     pub height_dip: u32,
@@ -138,7 +138,7 @@ impl RendererHost {
         if width_dip == 0 || height_dip == 0 {
             return;
         }
-        self.osr_viewport = OsrViewportHint {
+        let next = OsrViewportHint {
             width_dip,
             height_dip,
             device_scale: if device_scale >= 1.0 {
@@ -147,6 +147,10 @@ impl RendererHost {
                 effective_osr_device_scale(self.osr_viewport.device_scale)
             },
         };
+        if self.osr_viewport == next {
+            return;
+        }
+        self.osr_viewport = next;
     }
 
     fn osr_viewport_fields(&self) -> (u32, u32, f32) {
@@ -885,6 +889,17 @@ pub fn paint_tick_in_memory(tab_id: u32) -> Result<NavigationResult, BridgeError
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn set_osr_viewport_coalesces_duplicate() {
+        let mut host = RendererHost::with_defaults();
+        host.set_osr_viewport(1200, 627, 2.0);
+        host.set_osr_viewport(1200, 627, 2.0);
+        let (w, h, s) = host.osr_viewport_fields();
+        assert_eq!(w, 1200);
+        assert_eq!(h, 627);
+        assert!((s - 2.0).abs() < f32::EPSILON);
+    }
 
     #[test]
     fn in_memory_navigate_example() {

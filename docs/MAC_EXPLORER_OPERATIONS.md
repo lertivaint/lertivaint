@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.69-cpf2-osr-view-coalesce` ve sonrası). CPF-2: viewport `quantize` + CEF `set_view` coalesce.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.70-cpf3-fluidity-budget` ve sonrası). CPF-3: canlı paint **16 ms** + `paint_tick_hz_estimate` smoke JSON.
 
 ## Publish → Applications
 

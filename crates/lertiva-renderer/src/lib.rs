@@ -776,7 +776,8 @@ mod tests {
         let _lock = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
         std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
-        let tmp = std::env::temp_dir().join(format!("lertivaint-renderer-lvos-{}", std::process::id()));
+        let tmp =
+            std::env::temp_dir().join(format!("lertivaint-renderer-lvos-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
         std::env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
         let nav = IpcEnvelope {
@@ -811,8 +812,7 @@ mod tests {
         };
         let replies = handle_envelope(&tick).unwrap();
         let IpcPayload::NavigationCommitted {
-            osr_full_shm_path,
-            ..
+            osr_full_shm_path, ..
         } = &replies[0].payload
         else {
             panic!("expected navigation_committed");

@@ -16,3 +16,14 @@ CI: `node scripts/check-perf-budget.mjs` — sabitlerin varlığını doğrular.
 Üst sınır: `perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS`. Gelecekte histogram/telemetry ile zorlanacak (B5.1).
 
 Regresyon: Faz 3.5’te benchmark + telemetry.
+
+## CPF-3 — Intel Big Sur CPU-OSR (günlük sürücü)
+
+| Metrik | Hedef | Kod |
+|--------|-------|-----|
+| Kabuk canlı döngü (aktif sekme) | **16 ms** (~60 Hz istek) | `main.js` `OSR_LIVE_ACTIVE_MS` |
+| `osr_paint_tick` örnekleme penceresi | 2 s | `OSR_FLUIDITY_WINDOW_SECS` |
+| Smoke alt sınır `paint_tick_hz_estimate` | ≥ **12 Hz** (IPC maliyeti dahil) | `OSR_FLUIDITY_INTEL_MIN_HZ` |
+| Nav/loading hızlı pump | 50 ms | `OSR_LIVE_FAST_INTERVAL_MS` |
+
+Doğrulama: `node scripts/verify-cpf3-fluidity-budget.mjs` · operatör: `invoke shell_osr_fluidity_status` veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.

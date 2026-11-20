@@ -1438,11 +1438,20 @@ function paintBgraPreview(canvas, base64, width, height) {
   return true;
 }
 
+function osrShmReadCaps(renderMeta) {
+  const fw = Number(renderMeta?.frame_width) || 0;
+  const fh = Number(renderMeta?.frame_height) || 0;
+  if (fw >= 400 && fh >= 300) {
+    return { w: fw, h: fh };
+  }
+  return osrDisplayMaxPixels();
+}
+
 async function readOsrShmWithRetry(path, renderMeta, attempts = 12) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
-      const { w, h } = osrDisplayMaxPixels();
+      const { w, h } = osrShmReadCaps(renderMeta);
       return await invoke("read_osr_shm_display", {
         path,
         maxWidth: w,
@@ -1462,7 +1471,7 @@ async function fetchActiveOsrDisplayWithRetry(renderMeta, attempts = 5) {
   let lastErr;
   for (let i = 0; i < attempts; i += 1) {
     try {
-      const { w, h } = osrDisplayMaxPixels();
+      const { w, h } = osrShmReadCaps(renderMeta);
       return await invoke("shell_fetch_active_osr_display", {
         maxWidth: w,
         maxHeight: h,
@@ -4323,17 +4332,21 @@ function runNavigate(fn, { hintUrl } = {}) {
     await syncOsrViewportToShell();
     const root = document.documentElement;
     root.dataset.navPending = "1";
-    resetOsrCompositorSession();
-    delete osrStage?.dataset.osrCompositorLiveOnly;
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
+    const keepOsrFrame =
+      !osrStage.classList.contains("hidden") &&
+      (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
+    if (!keepOsrFrame) {
+      resetOsrCompositorSession();
+      delete osrStage?.dataset.osrCompositorLiveOnly;
+    }
     if (hinted && !usesLocalStartPage(hinted)) {
       frame.classList.add("hidden");
       syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
       startNavPendingPaintPump();
-      const keepOsrFrame = !osrStage.classList.contains("hidden") && osrCanvas.width > 0;
       if (keepOsrFrame) {
         osrStage.classList.remove("hidden");
         osrCanvas.classList.remove("hidden");

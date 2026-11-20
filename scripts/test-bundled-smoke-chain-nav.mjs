@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   bundledSmokeIpcPass,
   chainNavOkFromSmokeText,
+  chainMatchOkFromSmokeText,
   previewThumbnailFullFrame,
   shrinkOsrBase64InText,
   smokeFieldFromText,
@@ -155,5 +156,7 @@ const dprNav = JSON.stringify({
   },
 });
 assert.equal(smokeFieldFromText(dprNav, "osr_view_width_dip"), 1280);
+
+assert.equal(chainMatchOkFromSmokeText(dprNav), true, "chain match on aligned commit");
 
 console.log("test-bundled-smoke-chain-nav: ok");

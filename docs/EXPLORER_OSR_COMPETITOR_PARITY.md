@@ -120,6 +120,16 @@ Güncel taban: **0.0.62-osr-parity-p100-wave5** (`main`). Dört madde üretim he
 - Smoke: `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1` env zorunluluğu.
 - `scripts/verify-explorer-osr-compositor-gate.mjs` (CI/lint).
 
+## P100 wave 8 — Last frame + loading (`wave8-last-frame`)
+
+- Navigate sırasında önceki tam çözünürlük LVOS tutulur (`keepOsrFrame`, compositor reset ertelenir).
+- `osrShmReadCaps` — SHM okuma frame meta ile tam piksel (nav pending paint pump).
+- Smoke: `LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1`, `LERTIVAINT_SMOKE_ASSERT_NON_BLANK_FRAME=1`.
+
+## P100 wave 7 — DPR single source (`#928`)
+
+## P100 wave 6 — LVOS chain (`#927`)
+
 ## P100 wave 5 — CI + Intel GUI (`0.0.62-osr-parity-p100-wave5`)
 
 - `bootGuiOsrSmokePump` — Intel/Big Sur GUI smoke chain-only çıkışı

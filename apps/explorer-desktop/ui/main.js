@@ -1573,8 +1573,9 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
 let osrLiveTimer = null;
 let osrLiveGeneration = 0;
 const OSR_LIVE_IDLE_MS = 400;
-const OSR_LIVE_ACTIVE_MS = 33;
-const OSR_LIVE_FAST_INTERVAL_MS = 120;
+/** CPF-3: aktif OSR ~60 Hz hedefi (Intel CPU-OSR profili). */
+const OSR_LIVE_ACTIVE_MS = 16;
+const OSR_LIVE_FAST_INTERVAL_MS = 50;
 
 function osrLiveIntervalMs() {
   if (

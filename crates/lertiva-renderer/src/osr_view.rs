@@ -5,7 +5,11 @@ use std::sync::Mutex;
 static LAST: Mutex<Option<(u32, u32, f32)>> = Mutex::new(None);
 static LAST_CEF_APPLY: Mutex<Option<(u32, u32, f32)>> = Mutex::new(None);
 
-fn normalize_osr_view(width_dip: u32, height_dip: u32, device_scale: f32) -> Option<(u32, u32, f32)> {
+fn normalize_osr_view(
+    width_dip: u32,
+    height_dip: u32,
+    device_scale: f32,
+) -> Option<(u32, u32, f32)> {
     if width_dip == 0 || height_dip == 0 {
         return None;
     }

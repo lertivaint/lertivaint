@@ -7,6 +7,37 @@ use tauri::{AppHandle, Emitter, Manager, State};
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
+static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+
+/// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
+pub(crate) const OSR_LIVE_ACTIVE_INTERVAL_MS: u32 = 16;
+const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
+/// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
+pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
+
+fn record_osr_paint_tick_sample() {
+    let now = std::time::Instant::now();
+    if let Ok(mut samples) = OSR_PAINT_TICK_SAMPLES.lock() {
+        samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+        samples.push(now);
+    }
+}
+
+fn osr_paint_tick_hz_estimate() -> f64 {
+    let now = std::time::Instant::now();
+    let count = OSR_PAINT_TICK_SAMPLES
+        .lock()
+        .ok()
+        .map(|mut samples| {
+            samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+            samples.len()
+        })
+        .unwrap_or(0);
+    if count < 2 {
+        return 0.0;
+    }
+    count as f64 / OSR_FLUIDITY_WINDOW_SECS
+}
 
 fn record_renderer_nav_err(msg: String) {
     if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
@@ -108,9 +139,9 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.69-cpf2-osr-view-coalesce";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.70-cpf3-fluidity-budget";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.69-cpf2-osr-view-coalesce";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.70-cpf3-fluidity-budget";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -723,7 +754,19 @@ struct ExplorerOsrSmokeResult {
     shm_width: u32,
     shm_height: u32,
     shm_blank_ratio: Option<f64>,
+    paint_tick_hz_estimate: Option<f64>,
     reason: Option<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrFluidityStatus {
+    hz_estimate: f64,
+    window_secs: f64,
+    sample_count: usize,
+    intel_min_hz: f64,
+    shell_live_active_ms: u32,
+    shell_fix_wave: String,
 }
 
 fn persist_explorer_osr_smoke_result(result: &ExplorerOsrSmokeResult) {
@@ -1002,6 +1045,7 @@ fn persist_explorer_osr_nav_diag(
             shm_width,
             shm_height,
             shm_blank_ratio,
+            paint_tick_hz_estimate: Some(osr_paint_tick_hz_estimate()),
             reason: if chain_one_to_one {
                 None
             } else {
@@ -2551,7 +2595,10 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     }
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let nav = match host.paint_tick_tab(tab_id, &url) {
-        Ok(nav) => nav,
+        Ok(nav) => {
+            record_osr_paint_tick_sample();
+            nav
+        }
         Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
             return Ok(None);
         }
@@ -2570,6 +2617,27 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_osr_fluidity_status() -> OsrFluidityStatus {
+    let now = std::time::Instant::now();
+    let sample_count = OSR_PAINT_TICK_SAMPLES
+        .lock()
+        .ok()
+        .map(|mut samples| {
+            samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+            samples.len()
+        })
+        .unwrap_or(0);
+    OsrFluidityStatus {
+        hz_estimate: osr_paint_tick_hz_estimate(),
+        window_secs: OSR_FLUIDITY_WINDOW_SECS,
+        sample_count,
+        intel_min_hz: OSR_FLUIDITY_INTEL_MIN_HZ,
+        shell_live_active_ms: OSR_LIVE_ACTIVE_INTERVAL_MS,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+    }
 }
 
 /// UD1.5 — OSR canvas girdisi (normalize koordinatlar).
@@ -6271,6 +6339,7 @@ pub fn run() {
             shell_set_osr_viewport,
             shell_osr_device_scale,
             osr_paint_tick,
+            shell_osr_fluidity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6567,5 +6636,15 @@ mod ui_locale_tests {
                 "persisted OSR meta must not disable iframe when CEF is not staged"
             );
         }
+    }
+
+    #[test]
+    fn osr_paint_tick_hz_estimate_needs_two_samples() {
+        if let Ok(mut samples) = super::OSR_PAINT_TICK_SAMPLES.lock() {
+            samples.clear();
+        }
+        assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
+        super::record_osr_paint_tick_sample();
+        assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
     }
 }

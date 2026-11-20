@@ -314,6 +314,9 @@ export function smokeFieldFromText(text, key) {
 }
 
 export function previewThumbnailFullFrame(text) {
+  if (/"osr_full_shm_path"\s*:\s*"(?!null)[^"]+"/.test(text)) {
+    return false;
+  }
   const best = bestNavLineMetrics(text);
   if (!best) return false;
   let pw = 0;

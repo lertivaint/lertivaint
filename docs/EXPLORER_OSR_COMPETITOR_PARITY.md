@@ -133,7 +133,7 @@ git checkout main && git pull origin main
 bash scripts/mac-vitrin-publish-and-osr-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-Republish sonrası IPC’de `osr_full_shm_path` + boyutlar hizalanır (uyarılar opsiyonel temizlik).
+Republish sonrası IPC’de `osr_full_shm_path` + boyutlar hizalanır; renderer `try_read_lvos_tab` ile paint_tick’te disk LVOS yolunu IPC’ye yazar (bundled smoke uyarısı temizliği).
 
 ## P100 wave 9 — Intel / arm64 parity matrix (`wave9-parity-matrix`)
 

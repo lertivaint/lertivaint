@@ -157,7 +157,7 @@ fn commit_tab_paint(
             )
             .is_ok();
         }
-        if osr_full_fd_sent || !lertiva_core::osr_shm::enabled() {
+        if !lertiva_core::osr_shm::enabled() {
             None
         } else {
             match lertiva_core::osr_shm::write_bgra(
@@ -179,6 +179,15 @@ fn commit_tab_paint(
         }
     } else {
         None
+    };
+    let osr_full_shm_path = if let Some(path) = osr_full_shm_path {
+        Some(path)
+    } else {
+        lertiva_core::osr_shm::try_read_lvos_tab(tab_id).map(|(path, w, h)| {
+            frame_width = w;
+            frame_height = h;
+            path
+        })
     };
     // Always ship downscaled preview over IPC — full frame uses shm/fd; UI must not wait on multi‑MB read.
     let osr_preview_bgra_base64 = paint.osr.preview_bgra_base64.clone();
@@ -760,5 +769,61 @@ mod tests {
             panic!("expected navigation_committed");
         };
         assert_eq!(*tab_id, 11);
+    }
+
+    #[test]
+    fn paint_tick_backfills_osr_full_shm_path_from_lvos() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_OSR_SHM", "1");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
+        let tmp = std::env::temp_dir().join(format!("lertivaint-renderer-lvos-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
+        std::env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
+        let nav = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::Navigate {
+                tab_id: 12,
+                url: "https://example.com/".into(),
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
+            },
+        };
+        let nav_replies = handle_envelope(&nav).unwrap();
+        let IpcPayload::NavigationCommitted {
+            osr_full_shm_path: nav_path,
+            ..
+        } = &nav_replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(nav_path.is_some(), "nav must write LVOS");
+        let tick = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::PaintTick {
+                tab_id: 12,
+                view_width_dip: 0,
+                view_height_dip: 0,
+                device_scale: 0.0,
+            },
+        };
+        let replies = handle_envelope(&tick).unwrap();
+        let IpcPayload::NavigationCommitted {
+            osr_full_shm_path,
+            ..
+        } = &replies[0].payload
+        else {
+            panic!("expected navigation_committed");
+        };
+        assert!(
+            osr_full_shm_path.is_some(),
+            "paint_tick must backfill osr_full_shm_path from disk LVOS"
+        );
+        std::env::remove_var("LERTIVAINT_OSR_SHM");
+        std::env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
+        let _ = std::fs::remove_dir_all(tmp);
     }
 }

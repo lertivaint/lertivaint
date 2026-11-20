@@ -34,6 +34,10 @@ fn default_device_scale() -> f32 {
     }
 }
 
+pub fn last_osr_view() -> Option<(u32, u32, f32)> {
+    LAST.lock().ok().and_then(|g| *g)
+}
+
 /// Apply last shell viewport to the CEF shim when embedded OSR is active.
 pub fn apply_to_cef_shim_if_embedded() {
     let dims = LAST.lock().ok().and_then(|g| *g);

@@ -59,6 +59,9 @@ const CHAIN_SHM_FIELD_KEYS = new Set([
   "frame_height",
   "osr_byte_len",
   "osr_full_shm_path",
+  "osr_view_width_dip",
+  "osr_view_height_dip",
+  "osr_device_scale",
 ]);
 
 function bestNavLineMetrics(text) {

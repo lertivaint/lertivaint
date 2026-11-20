@@ -182,6 +182,17 @@ mustInclude(
   "lvos chain assert",
 );
 mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "LERTIVAINT_SMOKE_ASSERT_OSR_DPR",
+  "dpr viewport smoke assert",
+);
+mustInclude(
+  "crates/lertiva-core/src/osr_shm.rs",
+  "paint_pixel_dims",
+  "viewport pixel grid",
+);
+mustInclude("crates/lertiva-renderer/src/osr_view.rs", "last_osr_view", "viewport echo");
+mustInclude(
   "scripts/mac-explorer-app-gui-osr-smoke.sh",
   "mac-explorer-app-gui-osr-smoke",
   "gui osr smoke script",

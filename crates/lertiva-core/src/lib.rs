@@ -144,6 +144,14 @@ pub enum IpcPayload {
         /// S4 — aktif zoom (shell ile senkron).
         #[serde(default = "default_zoom_factor_one")]
         zoom_factor: f32,
+        /// Shell viewport used for this paint (DIP); 0 when unknown.
+        #[serde(default)]
+        osr_view_width_dip: u32,
+        #[serde(default)]
+        osr_view_height_dip: u32,
+        /// Device scale applied with viewport (1..=3).
+        #[serde(default)]
+        osr_device_scale: f32,
     },
     /// S3 — browser → renderer: in-page find (CEF / mock document).
     FindInPage {

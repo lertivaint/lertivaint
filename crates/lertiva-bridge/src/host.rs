@@ -150,12 +150,18 @@ impl RendererHost {
     }
 
     fn osr_viewport_fields(&self) -> (u32, u32, f32) {
-        let v = self.osr_viewport;
-        (
-            v.width_dip,
-            v.height_dip,
-            effective_osr_device_scale(v.device_scale),
-        )
+        let mut v = self.osr_viewport;
+        let scale = effective_osr_device_scale(v.device_scale);
+        if v.width_dip == 0 || v.height_dip == 0 {
+            let (dw, dh, _) = lertiva_core::osr_shm::view_dims_from_env();
+            if v.width_dip == 0 {
+                v.width_dip = dw;
+            }
+            if v.height_dip == 0 {
+                v.height_dip = dh;
+            }
+        }
+        (v.width_dip, v.height_dip, scale)
     }
 
     pub fn process_count(&self) -> usize {
@@ -576,6 +582,9 @@ pub struct NavigationResult {
     pub osr_cef_accelerated_stub: bool,
     pub osr_accelerated_fd: Option<i32>,
     pub zoom_factor: f32,
+    pub osr_view_width_dip: u32,
+    pub osr_view_height_dip: u32,
+    pub osr_device_scale: f32,
 }
 
 fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
@@ -599,6 +608,9 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_cef_accelerated_stub,
         osr_accelerated_fd,
         zoom_factor,
+        osr_view_width_dip,
+        osr_view_height_dip,
+        osr_device_scale,
         ..
     } = payload
     else {
@@ -624,6 +636,9 @@ fn navigation_from_payload(payload: IpcPayload) -> Option<NavigationResult> {
         osr_cef_accelerated_stub,
         osr_accelerated_fd,
         zoom_factor,
+        osr_view_width_dip,
+        osr_view_height_dip,
+        osr_device_scale,
     })
 }
 

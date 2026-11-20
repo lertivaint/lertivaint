@@ -145,7 +145,14 @@ NAV_LINE="$(
     console.log(JSON.stringify({
       version: 1,
       from: 'browser',
-      payload: { type: 'navigate', tab_id: 1, url },
+      payload: {
+        type: 'navigate',
+        tab_id: 1,
+        url,
+        view_width_dip: +(process.env.LERTIVAINT_OSR_VIEW_WIDTH || 1280),
+        view_height_dip: +(process.env.LERTIVAINT_OSR_VIEW_HEIGHT || 720),
+        device_scale: +(process.env.LERTIVAINT_OSR_DEVICE_SCALE || 2),
+      },
     }));
   " "${URL}"
 )"
@@ -162,7 +169,14 @@ MOCK_NAV_LINE="$(
     console.log(JSON.stringify({
       version: 1,
       from: 'browser',
-      payload: { type: 'navigate', tab_id: 1, url },
+      payload: {
+        type: 'navigate',
+        tab_id: 1,
+        url,
+        view_width_dip: +(process.env.LERTIVAINT_OSR_VIEW_WIDTH || 1280),
+        view_height_dip: +(process.env.LERTIVAINT_OSR_VIEW_HEIGHT || 720),
+        device_scale: +(process.env.LERTIVAINT_OSR_DEVICE_SCALE || 2),
+      },
     }));
   " "${URL}"
 )"
@@ -262,15 +276,18 @@ const helperPoll = setInterval(() => {
   helperMax = Math.max(helperMax, countCefHelpers());
 }, 400);
 
+const smokeVw = +(process.env.LERTIVAINT_OSR_VIEW_WIDTH || 1280);
+const smokeVh = +(process.env.LERTIVAINT_OSR_VIEW_HEIGHT || 720);
+const smokeScale = +(process.env.LERTIVAINT_OSR_DEVICE_SCALE || 2);
 const paintLine = JSON.stringify({
   version: 1,
   from: "browser",
   payload: {
     type: "paint_tick",
     tab_id: 1,
-    view_width_dip: 1280,
-    view_height_dip: 720,
-    device_scale: 2,
+    view_width_dip: smokeVw,
+    view_height_dip: smokeVh,
+    device_scale: smokeScale,
   },
 });
 
@@ -541,7 +558,8 @@ if [[ "${LERTIVAINT_SMOKE_ASSERT_FULL_SHM:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_PAINT_TICK:-0}" == "1" ]] \
   || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]] \
-  || [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]]; then
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]] \
+  || [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_DPR:-0}" == "1" ]]; then
   SMOKE_ASSERT_ANY=1
 fi
 if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_ipc_pass "${SMOKE_LOG}"; then
@@ -666,6 +684,16 @@ process.exit(ok ? 0 : 1);
       exit 9
     fi
     echo "OK: LVOS chain assert ${LVOS_JSON} (LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1)"
+  fi
+  if [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_DPR:-0}" == "1" ]]; then
+    DPR_OK="$(
+      node "${ROOT}/scripts/bundled-dpr-viewport-assert.mjs" "${SMOKE_LOG:-}" 2>/dev/null || echo 0
+    )"
+    if [[ "${DPR_OK}" != "1" ]]; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_OSR_DPR=1 — frame piksel ızgarası viewport×DPR ile uyuşmuyor"
+      exit 9
+    fi
+    echo "OK: osr DPR/viewport chain (LERTIVAINT_SMOKE_ASSERT_OSR_DPR=1)"
   fi
   PREVIEW_BLOCKY=0
   if [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_preview_blocky "${SMOKE_LOG}"; then

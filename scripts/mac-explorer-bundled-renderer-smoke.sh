@@ -80,6 +80,8 @@ export LERTIVAINT_OSR_SHM=1
 PRODUCT_OSR_SHM_DIR="${HOME}/Library/Application Support/lertivaint/osr-shm"
 mkdir -p "${PRODUCT_OSR_SHM_DIR}"
 export LERTIVAINT_OSR_SHM_DIR="${LERTIVAINT_OSR_SHM_DIR:-${PRODUCT_OSR_SHM_DIR}}"
+# tab_id=1 — bu koşuda yazılan LVOS ile FULL_SHM assert eşleşmeli.
+rm -f "${PRODUCT_OSR_SHM_DIR}/lertivaint-osr-1.bgra"
 if [[ "${LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE:-0}" == "1" ]]; then
   export LERTIVAINT_SMOKE_COMPOSITOR_CAPABLE=1
 fi
@@ -223,6 +225,7 @@ fi
 echo "OK: mock navigation_committed"
 
 echo "IPC CEF navigate → (timeout ${SMOKE_TIMEOUT_SEC}s)"
+export LERTIVAINT_BUNDLED_SMOKE_STARTED_MS="$(($(date +%s) * 1000))"
 
 set +e
 # CEF browser: Renderer.app Mach-O (bundle ID + mach rendezvous); bin yalnızca mock IPC.
@@ -590,6 +593,10 @@ if [[ "$RC" -eq 0 ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_FULL_SHM=1 ama osr_full_shm_path yok"
       if [[ -f "${SMOKE_LOG:-}" ]]; then
         echo "  teşhis: node scripts/mac-explorer-osr-ipc-parse.mjs \"${SMOKE_LOG}\" | head -20"
+        echo "  log yolu örnek: ls -t \${TMPDIR:-/tmp}/lertivaint-bundled-smoke-*.log 2>/dev/null | head -1"
+      fi
+      if [[ ! -f "${LERTIVAINT_OSR_SHM_DIR}/lertivaint-osr-1.bgra" ]]; then
+        echo "  not: smoke tab-1 LVOS bekliyor — kurulu Renderer.app republish (mac-vitrin-publish-cef-auto)"
       fi
       exit 8
     fi

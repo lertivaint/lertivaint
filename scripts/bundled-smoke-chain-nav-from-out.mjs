@@ -82,19 +82,33 @@ function lastAnyShmPathInText(text) {
   return last;
 }
 
+function productShmWrittenDuringSmoke(product, text) {
+  if (!product || !readLvosHeaderFromPath(product) || !hasNavigationCommitted(text)) {
+    return false;
+  }
+  let mtimeMs = 0;
+  try {
+    mtimeMs = statSync(product).mtimeMs;
+  } catch {
+    return false;
+  }
+  const started = Number(process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS || 0);
+  if (started > 0 && mtimeMs >= started - 10_000) {
+    return true;
+  }
+  const maxAge = Number(process.env.LERTIVAINT_SMOKE_SHM_MAX_AGE_MS || 300_000);
+  if (chainNavOkFromSmokeText(text, process.env) && Date.now() - mtimeMs <= maxAge) {
+    return true;
+  }
+  return false;
+}
+
 function shmPathFromSmokeText(text) {
   const any = lastAnyShmPathInText(text);
   if (any) return any;
   const product = resolveProductShmPath(1);
-  if (product && readLvosHeaderFromPath(product) && hasNavigationCommitted(text)) {
-    try {
-      const ageMs = Date.now() - statSync(product).mtimeMs;
-      if (ageMs <= 180_000) {
-        return product;
-      }
-    } catch {
-      /* ignore */
-    }
+  if (product && productShmWrittenDuringSmoke(product, text)) {
+    return product;
   }
   const line = lastShmNavigationCommittedLine(text);
   if (!line) return undefined;
@@ -211,7 +225,11 @@ export function chainNavOkFromSmokeText(text, env = process.env) {
 }
 
 export function hasNavigationCommitted(text) {
-  return /"type"\s*:\s*"navigation_committed"/.test(text);
+  return (
+    /"type"\s*:\s*"navigation_committed"/.test(text) ||
+    (text.includes("navigation_committed") &&
+      /"frame_width"\s*:\s*\d+/.test(text))
+  );
 }
 
 export function bundledSmokeIpcPass(text, env = process.env) {

@@ -206,6 +206,7 @@ const ipcNoPath = JSON.stringify({
   },
 });
 process.env.LERTIVAINT_OSR_SHM_DIR = logDir;
+process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS = String(Date.now() - 1000);
 const tab1 = resolveProductShmPath(1);
 writeFileSync(tab1, packLvos(640, 400));
 assert.equal(

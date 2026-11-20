@@ -11,6 +11,7 @@ import {
   lvosChainOkFromSmokeText,
   previewThumbnailFullFrame,
   readLvosHeaderFromPath,
+  resolveProductShmPath,
   shrinkOsrBase64InText,
   smokeFieldFromText,
 } from "./bundled-smoke-chain-nav-from-out.mjs";
@@ -192,5 +193,51 @@ assert.equal(
 assert.equal(smokeFieldFromText(staleIpcShm, "frame_height"), 598);
 assert.equal(lvosChainOkFromSmokeText(staleIpcShm), true);
 assert.deepEqual(readLvosHeaderFromPath(skewPath), { w: 1200, h: 598 });
+
+const ipcNoPath = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 1200,
+    frame_height: 598,
+    osr_byte_len: 2870400,
+  },
+});
+process.env.LERTIVAINT_OSR_SHM_DIR = logDir;
+process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS = String(Date.now() - 1000);
+const tab1 = resolveProductShmPath(1);
+writeFileSync(tab1, packLvos(640, 400));
+assert.equal(
+  smokeFieldFromText(ipcNoPath, "osr_full_shm_path"),
+  tab1,
+  "product tab-1 LVOS when IPC omits path",
+);
+
+const dprLogPath = join(logDir, "dpr.log");
+const dprBody = `${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_view_width_dip: 1280,
+    osr_view_height_dip: 720,
+    osr_device_scale: 2,
+  },
+})}\n`;
+writeFileSync(dprLogPath, dprBody);
+writeFileSync(tab1, packLvos(1200, 598));
+process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS = String(Date.now() - 1000);
+const dprOut = execFileSync(
+  "node",
+  [join(repoRoot, "scripts/bundled-dpr-viewport-assert.mjs"), dprLogPath],
+  { encoding: "utf8", env: process.env },
+).trim();
+assert.equal(dprOut, "1", "DPR lvos-primary accepts 1200×598 vs 1280×720@2 hint");
 
 console.log("test-bundled-smoke-chain-nav: ok");

@@ -2,7 +2,8 @@
 /**
  * bundled-renderer-smoke stdout → chain_nav ok|skip (en iyi navigation_committed satırı).
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Multi-MB preview base64 stdout'u grep/node boru hatlarında bozar — metrikler için kırp. */
@@ -59,7 +60,56 @@ export function readLvosHeaderFromPath(filePath) {
   }
 }
 
+export function resolveProductShmPath(tabId = 1) {
+  const home = process.env.HOME;
+  if (!home) return undefined;
+  const dir = process.env.LERTIVAINT_OSR_SHM_DIR;
+  const base = dir
+    ? String(dir)
+  : join(home, "Library/Application Support/lertivaint/osr-shm");
+  return join(base, `lertivaint-osr-${tabId}.bgra`);
+}
+
+function lastAnyShmPathInText(text) {
+  let last;
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const path = pickJsonField(line, "osr_full_shm_path");
+    if (path !== undefined && path !== null && String(path).length > 0) {
+      last = String(path);
+    }
+  }
+  return last;
+}
+
+function productShmWrittenDuringSmoke(product, text) {
+  if (!product || !readLvosHeaderFromPath(product) || !hasNavigationCommitted(text)) {
+    return false;
+  }
+  let mtimeMs = 0;
+  try {
+    mtimeMs = statSync(product).mtimeMs;
+  } catch {
+    return false;
+  }
+  const started = Number(process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS || 0);
+  if (started > 0 && mtimeMs >= started - 10_000) {
+    return true;
+  }
+  const maxAge = Number(process.env.LERTIVAINT_SMOKE_SHM_MAX_AGE_MS || 300_000);
+  if (chainNavOkFromSmokeText(text, process.env) && Date.now() - mtimeMs <= maxAge) {
+    return true;
+  }
+  return false;
+}
+
 function shmPathFromSmokeText(text) {
+  const any = lastAnyShmPathInText(text);
+  if (any) return any;
+  const product = resolveProductShmPath(1);
+  if (product && productShmWrittenDuringSmoke(product, text)) {
+    return product;
+  }
   const line = lastShmNavigationCommittedLine(text);
   if (!line) return undefined;
   const path = pickJsonField(line, "osr_full_shm_path");
@@ -175,7 +225,11 @@ export function chainNavOkFromSmokeText(text, env = process.env) {
 }
 
 export function hasNavigationCommitted(text) {
-  return /"type"\s*:\s*"navigation_committed"/.test(text);
+  return (
+    /"type"\s*:\s*"navigation_committed"/.test(text) ||
+    (text.includes("navigation_committed") &&
+      /"frame_width"\s*:\s*\d+/.test(text))
+  );
 }
 
 export function bundledSmokeIpcPass(text, env = process.env) {

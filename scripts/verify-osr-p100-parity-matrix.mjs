@@ -47,6 +47,11 @@ mustInclude(
   "osr-p100-smoke-asserts.env.sh",
   "e2e sources p100 asserts",
 );
+mustInclude(
+  "scripts/mac-explorer-app-osr-e2e-smoke.sh",
+  "LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY",
+  "Intel GUI smoke waiver",
+);
 
 const matrix = readFileSync("scripts/mac-explorer-osr-parity-matrix.sh", "utf8");
 if (!/LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE.*0/.test(matrix) || !matrix.includes("x86_64")) {

@@ -429,6 +429,7 @@ where
 
 /// Entry used by the `explorer-renderer` binary.
 pub fn run_main() -> Result<(), BrowserError> {
+    lertiva_core::osr_shm::apply_product_osr_shm_env_if_unset();
     if let Err(e) = lertiva_core::macos_seatbelt::try_apply_macos_renderer_seatbelt() {
         eprintln!("explorer-renderer: macos seatbelt skipped: {e}");
     }

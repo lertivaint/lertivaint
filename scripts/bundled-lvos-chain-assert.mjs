@@ -17,7 +17,6 @@ const shmPath = smokeFieldFromText(text, "osr_full_shm_path");
 const lvos = shmPath ? readLvosHeaderFromPath(String(shmPath)) : null;
 const ok = lvosChainOkFromSmokeText(text);
 if (!ok) {
-  process.stdout.write("0");
   process.exit(1);
 }
 if (
@@ -29,5 +28,4 @@ if (
     "UYARI: LVOS dosyası geçerli; IPC'te eşleşen satır yok — git pull + vitrin republish önerilir",
   );
 }
-process.stdout.write("1");
 process.exit(0);

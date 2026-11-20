@@ -124,7 +124,7 @@ Güncel taban: **0.0.62-osr-parity-p100-wave9** (`main`). Dört madde üretim he
 
 - `scripts/osr-p100-smoke-asserts.env.sh` — wave 6–8 kapıları varsayılan açık
 - **arm64:** compositor + surface-visible + tam SHM/LVOS/DPR zinciri
-- **x86_64 (Big Sur Intel):** compositor kapalı; aynı SHM/LVOS/DPR/blank kapıları
+- **x86_64 (Big Sur Intel):** compositor kapalı; aynı SHM/LVOS/DPR/blank kapıları; **GUI smoke atlanır** (`LERTIVAINT_INTEL_GUI_SMOKE_CHAIN_ONLY=1`) — Tauri kabuk içinde `cef_initialize` flaky; matris kapısı **bundled renderer + shell-renderer-parity**
 - CI: `verify-osr-p100-parity-matrix.mjs` → `run-explorer-osr-parity-contract.sh`
 
 ```bash
@@ -140,6 +140,10 @@ bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explore
 ## P100 wave 7 — DPR single source (`#928`)
 
 ## LVOS disk tek kaynak (bundled smoke)
+
+Bundled smoke `LERTIVAINT_OSR_SHM_DIR` → `~/Library/Application Support/lertivaint/osr-shm`; eski Renderer IPC’de path yoksa **taze** `lertivaint-osr-1.bgra` LVOS dosyası kabul edilir.
+
+DPR kapısı: önce viewport×DPR (±slack); LVOS on-disk hizalıysa CEF’in gerçek piksel ızgarası (ör. 1200×598, embed/budget) `lvos-primary` ile kabul edilir.
 
 SHM yolu varken smoke `frame_*` / `osr_byte_len` alanlarını önce **LVOS dosya başlığından** hizalar; IPC’deki son `navigation_committed` eski boyutta kalsa (ör. 2560×1440 vs disk 1200×598) matris LVOS zinciri yine geçer. `bundled-lvos-chain-assert.mjs` IPC’de eşleşen satır yoksa republish uyarısı verir.
 

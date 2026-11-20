@@ -27,10 +27,10 @@ pull_request:
 
 Sırayla dene; biri işe yaramazsa GitHub Support:
 
-1. **Settings → Actions → General:** Actions’ı kapat, kaydet; tekrar aç.
-2. Bu PR’ı `main`’e merge et (küçük branch filtresi).
-3. **`push-health` + `deploy`:** `main` push’ta `push-health` yeşil görünürse `deploy` `workflow_run` ile tetiklenir (orphan yalnızca boş run gösterse bile).
-4. Elle: Actions → **deploy** → Run workflow (branch `main`) — agent token’ı genelde dispatch edemez.
-5. **Support:** repo `lertivaint/lertivaint`, orphaned workflow id `417438317`, örnek run `44523051649`, son başarılı deploy ~2026-11-13.
+1. **Settings → Actions → General:** Actions’ı kapat, kaydet; tekrar aç (orphan kuyruğunu sıfırlar).
+2. **#925 sonrası sözleşme (main’de):** `push-health.yml` `main` push; `deploy.yml` yalnızca `workflow_run` (+ elle `workflow_dispatch`). `deploy` artık doğrudan `push` dinlemez — çift run önlenir.
+3. **Doğrulama:** `main` push sonrası Actions’ta **push-health** run’ı görünmeli (yeşil). Ardından **deploy** `workflow_run` ile tetiklenir. Yalnızca 0 sn boş isimli `BuildFailed` / `startup_failure` görüyorsan orphan hâlâ blokluyor — adım 1 veya 5.
+4. **Elle (orphan devam ederken):** Actions → **push-health** → Run workflow (`main`); yeşil olunca **deploy** zinciri tetiklenir. Alternatif: Actions → **deploy** → Run workflow. Agent / integration token’ları `workflow_dispatch` için genelde **403** verir.
+5. **Support:** repo `lertivaint/lertivaint`, orphaned workflow id `417438317`, örnek run `44528771140` (SHA `534acf9d`, PR #925 merge), eski örnek `44523051649`, son başarılı deploy ~2026-11-13.
 
 Support şablonu: orphaned deleted workflow `BuildFailed` blocks all push/PR events; DELETE/DISABLE API 404/403; request purge of workflow registration id `417438317`.

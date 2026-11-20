@@ -48,6 +48,8 @@ Yüzdeler **program tanımına** göre; rakip sütunu olgun ürün için referan
 
 **Ölçek C (rakip):** `node scripts/verify-competitor-parity-100.mjs` · plan: [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md)
 
+**Gerçek kullanıcı %100 (Chrome günlük sürücü):** boyut boyut faz planı — [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) (CPF-0…12).
+
 **Birleşik doğrulama:** `node scripts/verify-program-e1-e13.mjs` · matris kapısı: `node scripts/verify-maturity-matrix-100.mjs` · tam repo: `npm run check`.
 
 ---

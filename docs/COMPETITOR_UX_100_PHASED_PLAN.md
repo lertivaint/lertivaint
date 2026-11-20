@@ -1,0 +1,358 @@
+# Chrome günlük sürücü — boyut boyut %100 planı (CPF)
+
+**Amaç:** [COMPETITIVE_ANALYSIS.md](COMPETITIVE_ANALYSIS.md) ve operatör saha tablosundaki **gerçekçi kullanıcı yüzdelerini** Chrome masaüstü (macOS öncelik, Win/Linux ikincil) ile **%100** hizalamak.
+
+**Önemli ayrım:**
+
+| Ölçek | Anlamı | Bu planda |
+|-------|--------|-----------|
+| `verify-c*` / B1–B13 | Repo sözleşmesi (MVP alt küme) | Girdi kabul edilir; **bitiş kriteri değil** |
+| OSR P100 (4 madde) | Bundled smoke / LVOS zinciri | CPF-1–3’ün alt kümesi |
+| **CPF (bu plan)** | Kullanıcı ekranında Chrome’a denk | **Tek kapanış ölçüsü** |
+
+**Master sıra:** kritik yol aşağıda; paralel işler dal başına not edilir. Stretch Faz 414+ dahil değil.
+
+---
+
+## Özet yol haritası
+
+```text
+CPF-0 Ship kilidi ──► CPF-1 Motor ──► CPF-2 OSR ──► CPF-3 Akıcılık
+        │                    │              │
+        └────────────────────┴──────────────┴──► CPF-4 Kabuk (R5)
+                                                    │
+                    CPF-5 Sandbox ◄─────────────────┤
+                    CPF-6 Web (ürün) ◄──────────────┤
+                    CPF-7 Uzantı / CPF-8 DevTools / CPF-9 Sync (R6–R8)
+                    CPF-10 Dağıtım (R9) ◄───────────┘
+                    CPF-11 Lertiva · CPF-12 Mobil (R8+)
+```
+
+**Kümülatif hedef (Chrome = %100):**
+
+| CPF tamamlanınca | Tahmini ürün bandı (Intel Mac günlük) |
+|------------------|----------------------------------------|
+| CPF-0…3 | ~%78–82 (motor + OSR + his) |
+| + CPF-4 | ~%85 |
+| + CPF-5…6 | ~%88–90 |
+| + CPF-7…9 | ~%93–95 |
+| + CPF-10…12 | ~%98–100 (mobil ayrı ürün çizgisi) |
+
+---
+
+## CPF-0 — Ship kilidi (önkoşul)
+
+**Boyutlar:** Motor, OSR, dağıtım (kısmi)  
+**Güncel → hedef:** ship tutarsızlığı → **tek dalga = Applications = vitrin = manifest**
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 0.1 | Vitrin publish dalgası ile `main` head hizası (`0.0.67-main-js-paintpath` + renderer #935) | Applications sürümü = `Cargo.toml` / `explorer-desktop` bundle |
+| 0.2 | Finder/Dock açılışı = `mac-explorer-launch-trace` davranışı (ilk `navigation_committed` race yok) | `renderer exited` banner **0** (7 gün operatör) |
+| 0.3 | `mac-explorer-reset-shell-state.sh` + zombie renderer politikası dokümante | `docs/MAC_EXPLORER_OPERATIONS.md` güncel |
+| 0.4 | Her publish sonrası zorunlu matris | `mac-vitrin-publish-and-osr-smoke.sh` + `mac-explorer-osr-parity-matrix.sh` |
+
+**Kapanış:**
+
+```bash
+bash scripts/mac-vitrin-publish-and-osr-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-live-vitrin-releases.mjs --quick
+```
+
+**Bağımlılık:** yok (hemen).
+
+---
+
+## CPF-1 — Motor: sayfa render (%72 → %100)
+
+**Referans:** Chrome tab süreç + anında ilk kare.  
+**Tanım %100:** Her sekmede HTTPS/HTTP; NTP; SPA; iframe; güvenilir `navigation_committed`; örnek `example.com` + 10 golden URL operatör listesi.
+
+| # | İş | Kod / alan |
+|---|-----|------------|
+| 1.1 | İlk açılış NTP → CEF `about:blank` / yerel `start.html` sözleşmesi | `lertiva-bridge`, `explorer-renderer`, shell `sync_renderer` |
+| 1.2 | `deferred navigate` yalnızca optimizasyon; zorunlu değil — normal açılışta senkron path | `apps/explorer-desktop` |
+| 1.3 | Subprocess ömür: crash → otomatik yeniden spawn + kullanıcı mesajı | `RendererHost`, supervisor |
+| 1.4 | Çoklu sekme: sekme başına LVOS + renderer eşlemesi | shell IPC, persist |
+| 1.5 | Golden URL regresyon (CI + Mac nightly script) | `scripts/mac-explorer-golden-url-smoke.sh` (yeni) |
+
+**Kapanış:** Golden 10/10 yeşil; P100 madde 4 bundled; GUI smoke Intel waiver **bilinçli** — bundled + golden = %100 **motor tanımı**.
+
+**Bağımlılık:** CPF-0.
+
+**İlgili dalgalar:** R3 (CEF), C3/B3 verify genişletmesi.
+
+---
+
+## CPF-2 — OSR zinciri: çözünürlük + son kare (%70 Intel → %100)
+
+**Referans:** Chrome DPR + viewport + son piksel tutarlılığı.  
+**Tanım %100:** Viewport değişiminde tek LVOS; DPR tek kaynak; loading’de son kare; smoke + canlı HUD `chain-1:1` + `non-blank`.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 2.1 | `set_view` debounce / coalesce (IPC fırtınası) | shell + renderer IPC |
+| 2.2 | Preview 160×120 yalnızca dev; üretimde tam çözünürlük veya kapalı | `product_path` gate |
+| 2.3 | Intel profil: compositor kapalı olsa bile **LVOS = görünen piksel** kanıtı | wave9 matris + operatör screenshot |
+| 2.4 | arm64: surface-visible + compositor capable zorunlu | mevcut P100 wave 9–12 |
+| 2.5 | Resize animasyonu sırasında ghost frame politikası | `keepOsrFrame`, wave 8 |
+
+**Kapanış:**
+
+- Mac: `mac-explorer-osr-parity-matrix.sh` 7/7 (Intel + arm64 profilleri)
+- `verify-explorer-osr-compositor-gate.mjs` (arm64)
+- Canlı: pencere resize + DPR değişimi manuel checklist (3 senaryo) — [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md)
+
+**Bağımlılık:** CPF-0, CPF-1 (kısmen paralel 2.1).
+
+---
+
+## CPF-3 — Akıcılık: scroll, 60 Hz, GPU (%48 Intel → %100)
+
+**Referans:** Chrome scroll birleştirme + vsync present.  
+**Tanım %100:**
+
+- **Intel:** Resmi **CPU-OSR profil** — scroll jank < Chrome ±%15 (ölçüm script); paint tick ≥ hedef Hz; dokümante tavan.
+- **arm64 Apple Silicon:** Window/HW/memfd compositor yolu; canvas bypass; ≥55–60 Hz vitrin smoke.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 3.1 | Faz 2 fluidity üretimde varsayılan açık (paint burst, wheel coalesce) | shell JS |
+| 3.2 | Intel: perf bütçesi + `PERFORMANCE_BUDGET.md` Intel satırı | CI gate |
+| 3.3 | arm64: Faz 8–14 compositor attach üretim profili | Tauri wgpu, E5 |
+| 3.4 | Jank metrik: `explorer-osr-smoke-result.json` + `paint_tick_hz` | smoke JSON şeması |
+| 3.5 | SPA scroll golden (1 heavy site) | golden smoke |
+
+**Kapanış:**
+
+- `verify-b5-osr-product.mjs` + arm64 `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1`
+- Intel: `verify-osr-intel-fluidity-budget.mjs` (yeni) — Hz + frame time eşiği
+- Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik
+
+**Bağımlılık:** CPF-2 (viewport stabil).
+
+**İlgili:** R4 OSR/GPU üretim, [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md) faz 2–14.
+
+---
+
+## CPF-4 — Kabuk: sekme, omnibox, persist (%58 → %100)
+
+**Referans:** Chrome günlük sürücü (R5).  
+**Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).
+
+| # | İş | Rakip karşılığı |
+|---|-----|-----------------|
+| 4.1 | Omnibox öneri, güvenli/kilit, URL highlight | Chrome omnibox |
+| 4.2 | Sekme DnD, grup, pin görünümü | Chrome tabs |
+| 4.3 | Yer imi çubuğu klasör + DnD | Firefox bar |
+| 4.4 | İndirme rafı: ilerleme, aç, iptal | Chrome downloads |
+| 4.5 | Klavye kısayolları + ayarlar paneli | Chrome/FF |
+| 4.6 | Session restore tam (çökme sonrası) | Chrome |
+| 4.7 | Premium UI ship = repo (P40–P50 wave metadata canlı) | `verify-shell-chrome-program-complete.mjs` |
+
+**Kapanış:**
+
+- `verify-c2-shell-competitor.mjs` + `verify-b2-shell-e2e.mjs`
+- `node scripts/verify-real-competitor-ux.mjs` genişletilmiş checklist (R5 maddeleri)
+- E2E tur snapshot yeşil
+
+**Bağımlılık:** CPF-1 (render güvenilir).
+
+**İlgili:** [PRODUCT_PREMIUM_COMPETITOR_PLAN.md](PRODUCT_PREMIUM_COMPETITOR_PLAN.md) Faz 2, [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) **R5**.
+
+---
+
+## CPF-5 — Güvenlik / sandbox (%38 → %100)
+
+**Referans:** Chrome çok süreç + site isolation (kullanıcı görünürü).  
+**Tanım %100:**
+
+- Linux: sıkı sandbox doğrulanmış üretim profili.
+- macOS: CEF helper modeli + **kullanıcıya açık** güvenlik durumu; seatbelt/CEF roadmap’te kapalı özellik yoksa UI’da “beta” değil “ürün”.
+- Politika: mixed content, izin istemleri, `lertiva-policy` üretim yolu.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 5.1 | macOS sandbox Faz 1 (CEF helper + izin modeli) | ADR + threat model güncelleme |
+| 5.2 | Windows sandbox stub → ilk gate | C4 genişletme |
+| 5.3 | Site isolation: tab = process mapping doküman + smoke | supervisor |
+| 5.4 | Güvenlik paneli: mixed content, sertifika, izinler | shell UI |
+| 5.5 | Release SDL otomasyonu | B8 |
+
+**Kapanış:** `verify-c4-sandbox-competitor.mjs` + `verify-b4-sandbox-linux-parity.mjs` + macOS sandbox smoke (yeni); threat model v3 imzalı.
+
+**Bağımlılık:** CPF-1; CPF-4 (izin UI).
+
+---
+
+## CPF-6 — Web uyumluluk: ürün matrisi (%45 ürün → %100)
+
+**Not:** Motor CEF ≈ Blink — **motor ~%85+** varsayılır; eksik **test + regresyon + kullanıcı bildirimi**.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 6.1 | Fixture ≥100 → **canlı golden 50** (haber, SPA, video, OAuth stub) | `testdata/web-compat/` |
+| 6.2 | Haftalık WPT alt küme (isteğe bağlı hosted runner) | CI workflow |
+| 6.3 | Kırılma raporu → issue şablonu | docs |
+| 6.4 | `example.com` + top-20 TR/global liste smoke | golden script |
+
+**Kapanış:** `verify-c9-web-compat-competitor.mjs` + `verify-b9-web-compat-product.mjs` + golden 50/50 Mac/Linux.
+
+**Bağımlılık:** CPF-1.
+
+---
+
+## CPF-7 — Uzantılar MV3 (%12 → %100)
+
+**Tanım %100:** [EXTENSIONS_COMPETITOR_PARITY.md](EXTENSIONS_COMPETITOR_PARITY.md) — hedef MV3 alt kümesi **tam çalışır** (sideload + güncelleme politikası); kurumsal politika listesi.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 7.1 | Extension host process + CEF bridge | R6 |
+| 7.2 | `chrome.*` API alt küme implementasyonu | `lertiva-extensions` |
+| 7.3 | Sideload UX + imzalı paket doğrulama | shell |
+| 7.4 | 5 referans uzantı (uBlock-lite, JSON formatter, …) yeşil | golden |
+| 7.5 | Store **opsiyonel** — %100 tanımı sideload + policy ile kapanır | doc |
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `verify-b10-extensions-mvp.mjs` + 5 golden.
+
+**Bağımlılık:** CPF-1, CPF-5 (izinler).
+
+**İlgili:** R6.
+
+---
+
+## CPF-8 — DevTools (%18 → %100)
+
+**Tanım %100:** [DEVTOOLS_COMPETITOR_PARITY.md](DEVTOOLS_COMPETITOR_PARITY.md) — CEF DevTools açılışı, güvenli port, opt-in; temel Elements/Network/Console kullanılabilir.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 8.1 | DevTools penceresi / dock | shell |
+| 8.2 | Varsayılan kapalı; ayarlardan aç | güvenlik |
+| 8.3 | Port yalnız localhost + policy | `lertiva-policy` |
+| 8.4 | Smoke: attach + DOM inspect 1 fixture | CI |
+
+**Kapanış:** `verify-c11-devtools-competitor.mjs` + `verify-b11-devtools-smoke.mjs`.
+
+**Bağımlılık:** CPF-1, CPF-5.
+
+**İlgili:** R7.
+
+---
+
+## CPF-9 — Sync / hesap / PWA (%15 → %100)
+
+**Tanım %100:** [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md) C13 — 1 hesap, yer imi sync MVP, 1 PWA install akışı, offline shell.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 9.1 | Auth + tenant (B6) üretim sunucu | integrations |
+| 9.2 | Yer imi / sekme sync MVP | `lertiva-sync` |
+| 9.3 | PWA install prompt + manifest doğrulama | shell + CEF |
+| 9.4 | E2E: 2 cihaz yer imi round-trip | smoke |
+
+**Kapanış:** `verify-c13-sync-competitor.mjs` + `verify-b13-sync-mvp.mjs`.
+
+**Bağımlılık:** CPF-4, CPF-10 (güncelleme ile hesap).
+
+**İlgili:** R8, E13.
+
+---
+
+## CPF-10 — Dağıtım: imza, güncelleme (%55 → %100)
+
+**Tanım %100:** İmzalı/notarize macOS dmg; Windows imza; Linux AppImage/deb; Tauri updater vitrin; sürüm tek kaynak.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 10.1 | Apple notarize + staple | R9, CI secrets |
+| 10.2 | Tauri updater prod channel `lertivault.xyz` | B7 |
+| 10.3 | Windows Authenticode | release workflow |
+| 10.4 | Publish playbook: dmg → Applications otomasyon doc | operatör |
+| 10.5 | Delta update (opsiyonel; %100 için full updater yeter) | updater |
+
+**Kapanış:** `verify-c7-distribution-competitor.mjs` + `verify-b7-distribution-product.mjs` + canlı updater dry-run.
+
+**Bağımlılık:** CPF-0; Apple creds.
+
+**İlgili:** R9, E7.
+
+---
+
+## CPF-11 — Lertiva Zip / Arc / Page (%50 → %100)
+
+**Tanım %100:** Bizim boyut — günlük sürücüde **her oturumda** Zip/Arc/Page en az bir akış çalışır; vitrin entegrasyonu = kabuk paneli canlı veri.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 11.1 | Zip: presign + aç/kaydet round-trip E2E | B6 |
+| 11.2 | Arc: mock → prod HTTP smoke | integrations |
+| 11.3 | Page: derin link `lertiva://` | shell |
+| 11.4 | Panel UX polish (R1 çekmece + veri) | UI |
+
+**Kapanış:** `verify-c6-lertiva-competitor.mjs` + `verify-b6-lertiva-roundtrip.mjs` + operatör 3 akış.
+
+**Bağımlılık:** CPF-4, CPF-9 (auth).
+
+**İlgili:** E6, [LERTIVA_COMPETITOR_PARITY.md](LERTIVA_COMPETITOR_PARITY.md).
+
+---
+
+## CPF-12 — Mobil (%8 → %100)
+
+**Tanım %100:** [COMPETITOR_PARITY_100.md](COMPETITOR_PARITY_100.md) C12 — Android veya iOS **birinci sürüm** tarayıcı MVP (navigate, tab, OSR veya WKWebView politikası dokümante); Safari/Chrome mobil %100 değil, **program tanımı %100**.
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 12.1 | `lertiva-mobile` ship artifact | B12 |
+| 12.2 | Store / sideload pipeline | dağıtım |
+| 12.3 | Paylaşılan sync (CPF-9) mobilde | sync |
+| 12.4 | Threat model mobil | docs |
+
+**Kapanış:** `verify-c12-mobile-competitor.mjs` + `verify-b12-mobile-ship-gate.mjs`.
+
+**Bağımlılık:** CPF-9, CPF-10 (store).
+
+**İlgili:** E12, R8 (kısmi).
+
+---
+
+## Boyut → CPF eşlemesi (tek tablo)
+
+| Boyut (Chrome %100) | Güncel (gerçekçi) | CPF fazları | %100 kapanış verify |
+|---------------------|-------------------|-------------|---------------------|
+| Motor — sayfa render | ~72% | 0, 1 | golden URL + P100 |
+| OSR zinciri | ~70% / ~85% | 0, 2, 3 | osr matrix + fluidity budget |
+| Akıcılık | ~48% | 3 | b5 + intel fluidity |
+| Kabuk | ~58% | 0, 4 | c2 + b2 + real-competitor-ux |
+| Güvenlik / sandbox | ~38% | 5 | c4 + b4 + mac smoke |
+| Web uyumluluk (ürün) | ~45% | 6 | c9 + b9 + golden 50 |
+| Uzantılar | ~12% | 7 | c10 + b10 |
+| DevTools | ~18% | 8 | c11 + b11 |
+| Sync / PWA | ~15% | 9, 11 | c13 + b13 |
+| Dağıtım | ~55% | 0, 10 | c7 + b7 + live vitrin |
+| Lertiva | ~50% | 11 | c6 + b6 |
+| Mobil | ~8% | 12 | c12 + b12 |
+
+**Çekirdek (Rust/policy)** zaten yüksek; CPF’te ayrı faz yok — her fazda `cargo test` + ilgili `verify-e1` regresyonu zorunlu.
+
+---
+
+## Uygulama disiplini
+
+1. Her CPF fazı = bir veya daha fazla `cursor/cpf<N>-<kısa-ad>-7ba5` dalı → PR → `main`.
+2. Merge öncesi: `npm run check` + faz verify komutları.
+3. Mac operatör: CPF-0…3 sonrası **günlük sürücü** kullanımı (en az 3 gün) — bulgu → sonraki faz backlog.
+4. Yüzde iddiası yalnızca **bu dosyadaki kapanış kriterleri** ile güncellenir (`COMPETITIVE_ANALYSIS.md` “gerçek kullanıcı” sütunu).
+
+---
+
+## Hemen sonraki iş (CPF-0 + CPF-1 başlangıç)
+
+1. Ship: `mac-vitrin-publish-cef-auto.sh` ile `0.0.67` dalgası Applications’a.
+2. Kod: ilk açılış `example.com` / NTP race — `lertiva-bridge` + shell bootstrap (mevcut PR’lar birleştir).
+3. Golden URL script iskeleti + 3 URL (example, google, vitrin).
+
+**İlgili belgeler:** [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) · [PRODUCT_PREMIUM_COMPETITOR_PLAN.md](PRODUCT_PREMIUM_COMPETITOR_PLAN.md) · [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md)

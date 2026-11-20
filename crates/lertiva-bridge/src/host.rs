@@ -185,14 +185,22 @@ impl RendererHost {
     ) -> Result<NavigationResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        match self.navigate_tab_once(tab_id, &url, &site) {
-            Err(e) if is_renderer_ipc_dead(&e) => {
-                self.log_child_exit_if_trace(&site, "navigate");
-                self.evict_child_for_site(&site);
-                self.navigate_tab_once(tab_id, &url, &site)
+        const CEF_COLD_NAV_ATTEMPTS: u32 = 3;
+        let mut last = None;
+        for attempt in 0..CEF_COLD_NAV_ATTEMPTS {
+            match self.navigate_tab_once(tab_id, &url, &site) {
+                Ok(nav) => return Ok(nav),
+                Err(e) if is_renderer_ipc_dead(&e) && attempt + 1 < CEF_COLD_NAV_ATTEMPTS => {
+                    self.log_child_exit_if_trace(&site, "navigate");
+                    self.evict_child_for_site(&site);
+                    last = Some(e);
+                    let backoff_ms = 200_u64.saturating_mul(u64::from(attempt + 1));
+                    std::thread::sleep(std::time::Duration::from_millis(backoff_ms));
+                }
+                Err(e) => return Err(e),
             }
-            other => other,
         }
+        Err(last.unwrap_or(BridgeError::NoReply))
     }
 
     fn navigate_tab_once(

@@ -4712,6 +4712,32 @@ async function bootstrapShellSessionWithTimeout(ms) {
   ]);
 }
 
+/** Persist edilmiş https sekmesi: engine gate’ten önce bootstrap’ta CEF navigate tetikle. */
+async function promotePersistedWebTabAfterBoot() {
+  try {
+    const eng = await invoke("shell_engine_status");
+    const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
+    if (!cefReady) {
+      return;
+    }
+    const snap = await invoke("shell_snapshot");
+    const loc = snap?.active_location || "";
+    if (!loc || usesLocalStartPage(loc)) {
+      return;
+    }
+    const view = await invoke("shell_promote_cef_osr");
+    await applyNavigateView(view);
+    if (viewNeedsAsyncRenderer(view)) {
+      const finalView = await pollNavigateViewUntilRender();
+      await applyNavigateView(finalView);
+      await kickOsrPaintBurst(finalView);
+    }
+    clearNavError();
+  } catch (err) {
+    console.warn("promotePersistedWebTabAfterBoot", err);
+  }
+}
+
 void (async () => {
   try {
     initShellRendererNavigateEvents();
@@ -4719,6 +4745,7 @@ void (async () => {
     watchOsrDprChanges();
     void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
     await bootstrapShellSessionWithTimeout(25000);
+    await promotePersistedWebTabAfterBoot();
     document.documentElement.dataset.shellBootComplete = "1";
     clearNavError();
     void bootGuiOsrSmokePump();

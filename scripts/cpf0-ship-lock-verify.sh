@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# CPF-0 kapanış — vitrin + bundled OSR smoke + golden URL (macOS).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${1:-/Applications/Lertivaint Explorer.app}"
+
+cd "${ROOT}"
+node scripts/verify-cpf0-ship-lock.mjs
+
+if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
+  bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"
+  bash scripts/mac-explorer-golden-url-smoke.sh "${APP}"
+else
+  echo "[cpf0-ship-lock] macOS .app yok; yalnızca verify-cpf0-ship-lock.mjs çalıştırıldı"
+fi

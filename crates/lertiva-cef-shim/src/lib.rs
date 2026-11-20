@@ -443,10 +443,24 @@ pub fn set_osr_view(width: i32, height: i32, device_scale: f32) -> Result<(), Ce
     if !INIT.load(Ordering::Acquire) {
         return Ok(());
     }
+    use std::sync::Mutex;
+    static LAST: Mutex<Option<(i32, i32, f32)>> = Mutex::new(None);
+    let scale = device_scale.clamp(1.0, 3.0);
+    if LAST
+        .lock()
+        .ok()
+        .and_then(|g| *g)
+        .is_some_and(|p| p == (width, height, scale))
+    {
+        return Ok(());
+    }
     with_cef_message_loop(|| {
         let l = lib()?;
-        if !l.set_view(width, height, device_scale) {
+        if !l.set_view(width, height, scale) {
             return Err(CefShimError::MissingShim("lertiva_cef_osr_set_view".into()));
+        }
+        if let Ok(mut g) = LAST.lock() {
+            *g = Some((width, height, scale));
         }
         Ok(())
     })

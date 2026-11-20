@@ -337,6 +337,9 @@ const osrCaption = document.getElementById("osr-caption");
 const osrLoading = document.getElementById("osr-loading");
 const OSR_DISPLAY_MAX_W = 2560;
 const OSR_DISPLAY_MAX_H = 1600;
+/** CPF-2: piksel titremesini birleştir — gereksiz set_view fırtınasını azaltır. */
+const OSR_VIEWPORT_QUANTUM = 4;
+const OSR_VIEWPORT_SYNC_MS = 200;
 let lastOsrLayoutRender = null;
 let lastOsrViewportSyncKey = "";
 let osrViewportSyncTimer = null;
@@ -1066,6 +1069,11 @@ function watchOsrDprChanges() {
   }
 }
 
+function quantizeOsrDim(px) {
+  const q = OSR_VIEWPORT_QUANTUM;
+  return Math.max(q, Math.round(px / q) * q);
+}
+
 function measureOsrViewportDip() {
   const vp = document.querySelector(".viewport");
   if (!vp) {
@@ -1076,8 +1084,16 @@ function measureOsrViewportDip() {
     premium && document.documentElement.dataset.explorerDevpanels !== "1" ? 0 : 36;
   const pad = premium ? 0 : 16;
   return {
-    w: Math.max(320, Math.min(2560, Math.floor(vp.clientWidth - pad))),
-    h: Math.max(240, Math.min(1600, Math.floor(vp.clientHeight - pad - captionReserve))),
+    w: Math.min(
+      OSR_DISPLAY_MAX_W,
+      quantizeOsrDim(Math.min(2560, Math.floor(vp.clientWidth - pad))),
+    ),
+    h: Math.min(
+      OSR_DISPLAY_MAX_H,
+      quantizeOsrDim(
+        Math.max(240, Math.min(1600, Math.floor(vp.clientHeight - pad - captionReserve))),
+      ),
+    ),
   };
 }
 
@@ -1131,7 +1147,7 @@ function scheduleOsrViewportSync({ repaint = false } = {}) {
   osrViewportSyncTimer = setTimeout(() => {
     osrViewportSyncTimer = null;
     syncOsrViewportToShell({ repaint });
-  }, 120);
+  }, OSR_VIEWPORT_SYNC_MS);
 }
 
 function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeight = 0 } = {}) {

@@ -111,11 +111,12 @@ mustInclude(
   "macOS pgrep no-match guard",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF blocks 160px IPC stretch");
+mustInclude("apps/explorer-desktop/ui/main.js", "OSR_VIEWPORT_QUANTUM", "CPF-2 viewport coalesce");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.68-cpf0-ship-first-nav",
+  "0.0.69-cpf2-osr-view-coalesce",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "hudPaintPath", "no duplicate paintPath const");

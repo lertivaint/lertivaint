@@ -8,7 +8,9 @@ import {
   bundledSmokeIpcPass,
   chainNavOkFromSmokeText,
   chainMatchOkFromSmokeText,
+  lvosChainOkFromSmokeText,
   previewThumbnailFullFrame,
+  readLvosHeaderFromPath,
   shrinkOsrBase64InText,
   smokeFieldFromText,
 } from "./bundled-smoke-chain-nav-from-out.mjs";
@@ -158,5 +160,37 @@ const dprNav = JSON.stringify({
 assert.equal(smokeFieldFromText(dprNav, "osr_view_width_dip"), 1280);
 
 assert.equal(chainMatchOkFromSmokeText(dprNav), true, "chain match on aligned commit");
+
+function packLvos(w, h) {
+  const header = Buffer.alloc(13);
+  header.write("LVOS", 0, 4, "ascii");
+  header.writeUInt8(1, 4);
+  header.writeUInt32LE(w, 5);
+  header.writeUInt32LE(h, 9);
+  return Buffer.concat([header, Buffer.alloc(w * h * 4, 0xff)]);
+}
+
+const skewPath = join(logDir, "skew.bgra");
+writeFileSync(skewPath, packLvos(1200, 598));
+const staleIpcShm = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_full_shm_path: skewPath,
+  },
+});
+assert.equal(
+  smokeFieldFromText(staleIpcShm, "frame_width"),
+  1200,
+  "on-disk LVOS overrides stale IPC frame dims",
+);
+assert.equal(smokeFieldFromText(staleIpcShm, "frame_height"), 598);
+assert.equal(lvosChainOkFromSmokeText(staleIpcShm), true);
+assert.deepEqual(readLvosHeaderFromPath(skewPath), { w: 1200, h: 598 });
 
 console.log("test-bundled-smoke-chain-nav: ok");

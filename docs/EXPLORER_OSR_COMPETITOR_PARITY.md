@@ -139,6 +139,10 @@ bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explore
 
 ## P100 wave 7 — DPR single source (`#928`)
 
+## LVOS disk tek kaynak (bundled smoke)
+
+SHM yolu varken smoke `frame_*` / `osr_byte_len` alanlarını önce **LVOS dosya başlığından** hizalar; IPC’deki son `navigation_committed` eski boyutta kalsa (ör. 2560×1440 vs disk 1200×598) matris LVOS zinciri yine geçer. `bundled-lvos-chain-assert.mjs` IPC’de eşleşen satır yoksa republish uyarısı verir.
+
 ## P100 wave 6 — LVOS chain (`#927`)
 
 ## P100 wave 5 — CI + Intel GUI (`0.0.62-osr-parity-p100-wave5`)

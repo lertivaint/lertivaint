@@ -215,4 +215,29 @@ assert.equal(
   "product tab-1 LVOS when IPC omits path",
 );
 
+const dprLogPath = join(logDir, "dpr.log");
+const dprBody = `${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_view_width_dip: 1280,
+    osr_view_height_dip: 720,
+    osr_device_scale: 2,
+  },
+})}\n`;
+writeFileSync(dprLogPath, dprBody);
+writeFileSync(tab1, packLvos(1200, 598));
+process.env.LERTIVAINT_BUNDLED_SMOKE_STARTED_MS = String(Date.now() - 1000);
+const dprOut = execFileSync(
+  "node",
+  [join(repoRoot, "scripts/bundled-dpr-viewport-assert.mjs"), dprLogPath],
+  { encoding: "utf8", env: process.env },
+).trim();
+assert.equal(dprOut, "1", "DPR lvos-primary accepts 1200×598 vs 1280×720@2 hint");
+
 console.log("test-bundled-smoke-chain-nav: ok");

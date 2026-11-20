@@ -107,15 +107,16 @@ impl Default for TabRenderMeta {
 
 impl TabRenderMeta {
     pub fn from_navigation(n: &NavigationResult) -> Self {
+        let (frame_width, frame_height, osr_byte_len) = Self::frame_dims_aligned_with_lvos(n);
         Self {
             document_title: n.title.clone(),
             paint_backend: n.paint_backend.clone(),
             cef_api_hash: n.cef_api_hash,
             renderer_id: n.renderer_id,
-            frame_width: n.frame_width,
-            frame_height: n.frame_height,
+            frame_width,
+            frame_height,
             osr_pixel_format: n.osr_pixel_format.clone(),
-            osr_byte_len: n.osr_byte_len,
+            osr_byte_len,
             osr_checksum_hex: n.osr_checksum_hex.clone(),
             osr_preview_width: n.osr_preview_width,
             osr_preview_height: n.osr_preview_height,
@@ -126,6 +127,23 @@ impl TabRenderMeta {
             osr_accelerated_fd: n.osr_accelerated_fd,
             zoom_factor: n.zoom_factor,
         }
+    }
+
+    /// LVOS dosya başlığı, IPC'deki frame_* için tek kaynak (resize / paint_tick uyumu).
+    fn frame_dims_aligned_with_lvos(n: &NavigationResult) -> (u32, u32, u64) {
+        let mut fw = n.frame_width;
+        let mut fh = n.frame_height;
+        let mut blen = n.osr_byte_len;
+        if let Some(ref path) = n.osr_full_shm_path {
+            if let Ok((w, h, _)) = lertiva_core::osr_shm::read_bgra(path) {
+                if w > 0 && h > 0 {
+                    fw = w;
+                    fh = h;
+                    blen = u64::from(w).saturating_mul(u64::from(h)).saturating_mul(4);
+                }
+            }
+        }
+        (fw, fh, blen)
     }
 }
 

@@ -397,4 +397,28 @@ mod tests {
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
         let _ = std::fs::remove_dir_all(tmp);
     }
+
+    #[test]
+    fn rewrite_lvos_replaces_header_on_resize() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let tmp = env::temp_dir().join(format!("lertivaint-shm-resize-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
+        env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
+        env::set_var(
+            "LERTIVAINT_OSR_SHM_MAX_BYTES",
+            (64 * 1024 * 1024).to_string(),
+        );
+        let small = vec![9u8; 4 * 10 * 10];
+        let (path, w1, h1) = write_bgra(1, 10, 10, &small).expect("small");
+        assert_eq!((w1, h1), (10, 10));
+        let large = vec![7u8; 4 * 40 * 30];
+        let (path2, w2, h2) = write_bgra(1, 40, 30, &large).expect("large");
+        assert_eq!(path, path2);
+        assert_eq!((w2, h2), (40, 30));
+        let (rw, rh, _) = read_bgra(&path).expect("read");
+        assert_eq!((rw, rh), (40, 30));
+        env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        env::remove_var("LERTIVAINT_OSR_SHM_MAX_BYTES");
+        let _ = std::fs::remove_dir_all(tmp);
+    }
 }

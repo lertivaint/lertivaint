@@ -41,6 +41,26 @@ function bestNavigationCommittedLine(text) {
   return bestLine;
 }
 
+/** Son LVOS yazımı — eski büyük navigate + küçük paint_tick LVOS uyuşmazlığını önler. */
+function lastShmNavigationCommittedLine(text) {
+  let last = null;
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const path = pickJsonField(line, "osr_full_shm_path");
+    if (path !== undefined && path !== null && String(path).length > 0) {
+      last = line;
+    }
+  }
+  return last;
+}
+
+const CHAIN_SHM_FIELD_KEYS = new Set([
+  "frame_width",
+  "frame_height",
+  "osr_byte_len",
+  "osr_full_shm_path",
+]);
+
 function bestNavLineMetrics(text) {
   let best = null;
   for (const line of text.split("\n")) {
@@ -129,6 +149,15 @@ function pickJsonField(text, key) {
 /** Büyük smoke loglarından tek alan (bash printf/grep ARG_MAX bypass). */
 export function smokeFieldFromText(text, key) {
   const shrunk = shrinkOsrBase64InText(text);
+  if (CHAIN_SHM_FIELD_KEYS.has(key)) {
+    const shmLine = lastShmNavigationCommittedLine(shrunk);
+    if (shmLine) {
+      const onShm = pickJsonField(shmLine, key);
+      if (onShm !== undefined && onShm !== null && onShm !== "") {
+        return onShm;
+      }
+    }
+  }
   const bestLine = bestNavigationCommittedLine(shrunk);
   if (bestLine) {
     const onBest = pickJsonField(bestLine, key);

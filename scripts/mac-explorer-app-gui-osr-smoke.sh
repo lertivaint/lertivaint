@@ -18,7 +18,9 @@ if [[ ! -x "${BIN}" ]]; then
 fi
 
 echo "=== mac-explorer-app-gui-osr-smoke ==="
-echo "smoke_contract: v42-osr-parity-p100-wave5 (main)"
+# shellcheck source=/dev/null
+source "${ROOT}/scripts/osr-p100-smoke-asserts.env.sh"
+echo "smoke_contract: ${OSR_P100_SMOKE_CONTRACT} (main)"
 echo "app: ${APP}"
 echo "timeout: ${TIMEOUT_SEC}s"
 

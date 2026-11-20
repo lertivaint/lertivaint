@@ -141,6 +141,8 @@ bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explore
 
 ## LVOS disk tek kaynak (bundled smoke)
 
+Bundled smoke `LERTIVAINT_OSR_SHM_DIR` → `~/Library/Application Support/lertivaint/osr-shm`; eski Renderer IPC’de path yoksa **taze** `lertivaint-osr-1.bgra` LVOS dosyası kabul edilir.
+
 SHM yolu varken smoke `frame_*` / `osr_byte_len` alanlarını önce **LVOS dosya başlığından** hizalar; IPC’deki son `navigation_committed` eski boyutta kalsa (ör. 2560×1440 vs disk 1200×598) matris LVOS zinciri yine geçer. `bundled-lvos-chain-assert.mjs` IPC’de eşleşen satır yoksa republish uyarısı verir.
 
 ## P100 wave 6 — LVOS chain (`#927`)

@@ -11,6 +11,7 @@ import {
   lvosChainOkFromSmokeText,
   previewThumbnailFullFrame,
   readLvosHeaderFromPath,
+  resolveProductShmPath,
   shrinkOsrBase64InText,
   smokeFieldFromText,
 } from "./bundled-smoke-chain-nav-from-out.mjs";
@@ -192,5 +193,25 @@ assert.equal(
 assert.equal(smokeFieldFromText(staleIpcShm, "frame_height"), 598);
 assert.equal(lvosChainOkFromSmokeText(staleIpcShm), true);
 assert.deepEqual(readLvosHeaderFromPath(skewPath), { w: 1200, h: 598 });
+
+const ipcNoPath = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 1200,
+    frame_height: 598,
+    osr_byte_len: 2870400,
+  },
+});
+process.env.LERTIVAINT_OSR_SHM_DIR = logDir;
+const tab1 = resolveProductShmPath(1);
+writeFileSync(tab1, packLvos(640, 400));
+assert.equal(
+  smokeFieldFromText(ipcNoPath, "osr_full_shm_path"),
+  tab1,
+  "product tab-1 LVOS when IPC omits path",
+);
 
 console.log("test-bundled-smoke-chain-nav: ok");

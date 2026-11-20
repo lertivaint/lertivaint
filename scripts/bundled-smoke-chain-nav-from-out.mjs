@@ -2,7 +2,8 @@
 /**
  * bundled-renderer-smoke stdout → chain_nav ok|skip (en iyi navigation_committed satırı).
  */
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** Multi-MB preview base64 stdout'u grep/node boru hatlarında bozar — metrikler için kırp. */
@@ -59,7 +60,42 @@ export function readLvosHeaderFromPath(filePath) {
   }
 }
 
+export function resolveProductShmPath(tabId = 1) {
+  const home = process.env.HOME;
+  if (!home) return undefined;
+  const dir = process.env.LERTIVAINT_OSR_SHM_DIR;
+  const base = dir
+    ? String(dir)
+  : join(home, "Library/Application Support/lertivaint/osr-shm");
+  return join(base, `lertivaint-osr-${tabId}.bgra`);
+}
+
+function lastAnyShmPathInText(text) {
+  let last;
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const path = pickJsonField(line, "osr_full_shm_path");
+    if (path !== undefined && path !== null && String(path).length > 0) {
+      last = String(path);
+    }
+  }
+  return last;
+}
+
 function shmPathFromSmokeText(text) {
+  const any = lastAnyShmPathInText(text);
+  if (any) return any;
+  const product = resolveProductShmPath(1);
+  if (product && readLvosHeaderFromPath(product) && hasNavigationCommitted(text)) {
+    try {
+      const ageMs = Date.now() - statSync(product).mtimeMs;
+      if (ageMs <= 180_000) {
+        return product;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
   const line = lastShmNavigationCommittedLine(text);
   if (!line) return undefined;
   const path = pickJsonField(line, "osr_full_shm_path");

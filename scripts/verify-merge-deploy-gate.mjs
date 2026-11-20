@@ -38,9 +38,25 @@ if (!auto.includes("actions: read")) {
   process.exit(1);
 }
 
+const pushHealth = readFileSync(".github/workflows/push-health.yml", "utf8");
+if (!pushHealth.includes("push:") || !pushHealth.includes("branches: [main]")) {
+  console.error("verify-merge-deploy-gate: push-health must run on main push");
+  process.exit(1);
+}
+
 const deploy = readFileSync(".github/workflows/deploy.yml", "utf8");
-if (!deploy.includes("push:") || !deploy.includes("branches: [main]")) {
-  console.error("verify-merge-deploy-gate: deploy must run on main push");
+if (!deploy.includes("workflow_run:") || !deploy.includes("push-health")) {
+  console.error("verify-merge-deploy-gate: deploy must chain on push-health workflow_run");
+  process.exit(1);
+}
+if (!deploy.includes("workflow_dispatch")) {
+  console.error("verify-merge-deploy-gate: deploy needs workflow_dispatch for manual recovery");
+  process.exit(1);
+}
+if (/\n\s+push:\s*\n/.test(deploy) && deploy.includes("branches: [main]")) {
+  console.error(
+    "verify-merge-deploy-gate: deploy must not push to main (use push-health + workflow_run; see GHA_STARTUP_FAILURE.md)",
+  );
   process.exit(1);
 }
 if (!deploy.includes("verify-merge-deploy-gate.mjs")) {

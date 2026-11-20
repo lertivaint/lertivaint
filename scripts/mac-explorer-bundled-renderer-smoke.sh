@@ -504,7 +504,9 @@ bundled_smoke_shm_path() {
       )"
     fi
   fi
-  if [[ -z "${v}" || "${v}" == "null" ]] && [[ "${CHAIN_NAV_OK:-}" == "ok" ]]; then
+  if [[ -z "${v}" || "${v}" == "null" ]] \
+    && [[ "${CHAIN_NAV_OK:-}" == "ok" ]] \
+    && [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" != "1" ]]; then
     local fallback="${HOME}/Library/Application Support/lertivaint/osr-shm/lertivaint-osr-1.bgra"
     if [[ -f "${fallback}" ]]; then
       v="${fallback}"
@@ -632,17 +634,11 @@ if [[ "$RC" -eq 0 ]]; then
     echo "OK: chain match assert (LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1)"
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]]; then
-    FRAME_W="${FRAME_W:-$(
-      printf '%s' "${SMOKE_OUT:-}" | node -e "
-        let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
-          const m=s.match(/\"frame_width\"\\s*:\\s*(\\d+)/);console.log(m?m[1]:'0');
-        });" 2>/dev/null
-    )}"
+    FRAME_W="$(
+      bundled_smoke_ipc_field frame_width 2>/dev/null || true
+    )"
     FRAME_H="$(
-      printf '%s' "${SMOKE_OUT:-}" | node -e "
-        let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>{
-          const m=s.match(/\"frame_height\"\\s*:\\s*(\\d+)/);console.log(m?m[1]:'0');
-        });" 2>/dev/null
+      bundled_smoke_ipc_field frame_height 2>/dev/null || true
     )"
     SHM_PATH="$(bundled_smoke_shm_path)"
     if [[ -z "${SHM_PATH}" || ! -f "${SHM_PATH}" ]]; then

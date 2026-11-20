@@ -107,4 +107,36 @@ const fieldShm = execFileSync(
 ).trim();
 assert.equal(fieldShm, "/tmp/lertivaint-osr-1.bgra", "field CLI from log file");
 
+const earlyFull = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:/tmp/shim.dylib",
+    frame_width: 2560,
+    frame_height: 1440,
+    osr_byte_len: 14745600,
+    osr_full_shm_path: "/tmp/lertivaint-osr-1.bgra",
+  },
+});
+const laterPaintTickShm = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    paint_backend: "cef-embed:paint-tick",
+    frame_width: 1200,
+    frame_height: 598,
+    osr_byte_len: 2870400,
+    osr_full_shm_path: "/tmp/lertivaint-osr-1.bgra",
+  },
+});
+const resizeLog = `${earlyFull}\n${laterPaintTickShm}`;
+assert.equal(
+  smokeFieldFromText(resizeLog, "frame_width"),
+  1200,
+  "chain fields follow last shm write not max-area navigate",
+);
+assert.equal(smokeFieldFromText(resizeLog, "frame_height"), 598);
+
 console.log("test-bundled-smoke-chain-nav: ok");

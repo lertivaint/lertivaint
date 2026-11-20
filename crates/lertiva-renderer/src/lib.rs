@@ -182,6 +182,13 @@ fn commit_tab_paint(
     };
     // Always ship downscaled preview over IPC — full frame uses shm/fd; UI must not wait on multi‑MB read.
     let osr_preview_bgra_base64 = paint.osr.preview_bgra_base64.clone();
+    let osr_byte_len = if osr_full_shm_path.is_some() {
+        u64::from(frame_width)
+            .saturating_mul(u64::from(frame_height))
+            .saturating_mul(4)
+    } else {
+        paint.osr.byte_len
+    };
     let osr_dma_buf_hint = if lertiva_core::osr_dmabuf::enabled()
         && (osr_full_fd_sent || osr_full_shm_path.is_some())
     {
@@ -229,7 +236,7 @@ fn commit_tab_paint(
             frame_width,
             frame_height,
             osr_pixel_format,
-            osr_byte_len: paint.osr.byte_len,
+            osr_byte_len,
             osr_checksum_hex: paint.osr.checksum_hex.clone(),
             osr_preview_width: paint.osr.preview_width,
             osr_preview_height: paint.osr.preview_height,

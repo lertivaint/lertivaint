@@ -2,7 +2,7 @@
 /**
  * bundled-renderer-smoke stdout → chain_nav ok|skip (en iyi navigation_committed satırı).
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /** Multi-MB preview base64 stdout'u grep/node boru hatlarında bozar — metrikler için kırp. */
@@ -39,6 +39,56 @@ function bestNavigationCommittedLine(text) {
     }
   }
   return bestLine;
+}
+
+/** LVOS dosya başlığı (on-disk tek kaynak; IPC satırı gecikmeli olabilir). */
+export function readLvosHeaderFromPath(filePath) {
+  if (!filePath || typeof filePath !== "string") return null;
+  try {
+    if (!existsSync(filePath)) return null;
+    const data = readFileSync(filePath);
+    if (data.length < 13 || data.slice(0, 4).toString("ascii") !== "LVOS" || data[4] !== 1) {
+      return null;
+    }
+    const w = data.readUInt32LE(5);
+    const h = data.readUInt32LE(9);
+    if (!w || !h) return null;
+    return { w, h };
+  } catch {
+    return null;
+  }
+}
+
+function shmPathFromSmokeText(text) {
+  const line = lastShmNavigationCommittedLine(text);
+  if (!line) return undefined;
+  const path = pickJsonField(line, "osr_full_shm_path");
+  if (path === undefined || path === null || path === "") return undefined;
+  return String(path);
+}
+
+/** IPC satırı (varsa) aynı path'te LVOS w/h ile eşleşir. */
+export function lvosDiskHasMatchingIpcLine(text, path, w, h) {
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const linePath = pickJsonField(line, "osr_full_shm_path");
+    if (linePath !== undefined && linePath !== null && String(linePath) !== path) continue;
+    const fw = Number(pickJsonField(line, "frame_width")) || 0;
+    const fh = Number(pickJsonField(line, "frame_height")) || 0;
+    if (fw === w && fh === h) return true;
+  }
+  return false;
+}
+
+export function lvosChainOkFromSmokeText(text) {
+  const shrunk = shrinkOsrBase64InText(text);
+  const path = shmPathFromSmokeText(shrunk);
+  if (!path) return false;
+  const lvos = readLvosHeaderFromPath(path);
+  if (!lvos || lvos.w < 400 || lvos.h < 300) return false;
+  const fw = Number(smokeFieldFromText(text, "frame_width")) || 0;
+  const fh = Number(smokeFieldFromText(text, "frame_height")) || 0;
+  return fw === lvos.w && fh === lvos.h;
 }
 
 /** Son LVOS yazımı — eski büyük navigate + küçük paint_tick LVOS uyuşmazlığını önler. */
@@ -162,6 +212,35 @@ function pickJsonField(text, key) {
 export function smokeFieldFromText(text, key) {
   const shrunk = shrinkOsrBase64InText(text);
   if (CHAIN_SHM_FIELD_KEYS.has(key)) {
+    const path = shmPathFromSmokeText(shrunk);
+    if (path) {
+      const lvos = readLvosHeaderFromPath(path);
+      if (lvos) {
+        let lastMatch = null;
+        for (const line of shrunk.split("\n")) {
+          if (!line.includes("navigation_committed")) continue;
+          const linePath = pickJsonField(line, "osr_full_shm_path");
+          if (linePath !== undefined && linePath !== null && String(linePath) !== path) {
+            continue;
+          }
+          const fw = Number(pickJsonField(line, "frame_width")) || 0;
+          const fh = Number(pickJsonField(line, "frame_height")) || 0;
+          if (fw === lvos.w && fh === lvos.h) {
+            lastMatch = line;
+          }
+        }
+        if (lastMatch) {
+          const on = pickJsonField(lastMatch, key);
+          if (on !== undefined && on !== null && on !== "") {
+            return on;
+          }
+        }
+        if (key === "frame_width") return lvos.w;
+        if (key === "frame_height") return lvos.h;
+        if (key === "osr_byte_len") return lvos.w * lvos.h * 4;
+        if (key === "osr_full_shm_path") return path;
+      }
+    }
     const shmLine = lastShmNavigationCommittedLine(shrunk);
     if (shmLine) {
       const onShm = pickJsonField(shmLine, key);

@@ -621,11 +621,7 @@ if [[ "$RC" -eq 0 ]]; then
     echo "OK: paint_tick assert (LERTIVAINT_SMOKE_ASSERT_PAINT_TICK=1)"
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION:-0}" == "1" ]]; then
-  FRAME_W="$(
-    bundled_smoke_ipc_field frame_width 2>/dev/null \
-      || { [[ -f "${SMOKE_LOG:-}" ]] && grep -Eo '"frame_width"[[:space:]]*:[[:space:]]*[0-9]+' "${SMOKE_LOG}" | tail -1 | grep -Eo '[0-9]+$'; } \
-      || true
-  )"
+  FRAME_W="$(bundled_smoke_ipc_field frame_width 2>/dev/null || true)"
     if [[ "${FRAME_W:-0}" -lt 400 ]]; then
       echo "HATA: LERTIVAINT_SMOKE_ASSERT_OSR_RESOLUTION=1 ama frame_width=${FRAME_W:-0}"
       exit 9
@@ -643,38 +639,11 @@ if [[ "$RC" -eq 0 ]]; then
     echo "OK: chain match assert (LERTIVAINT_SMOKE_ASSERT_CHAIN_MATCH=1)"
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN:-0}" == "1" ]]; then
-    FRAME_W="$(
-      bundled_smoke_ipc_field frame_width 2>/dev/null || true
-    )"
-    FRAME_H="$(
-      bundled_smoke_ipc_field frame_height 2>/dev/null || true
-    )"
-    SHM_PATH="$(bundled_smoke_shm_path)"
-    if [[ -z "${SHM_PATH}" || ! -f "${SHM_PATH}" ]]; then
-      echo "HATA: LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1 ama LVOS dosyası yok"
+    if ! node "${ROOT}/scripts/bundled-lvos-chain-assert.mjs" "${SMOKE_LOG:-}"; then
+      echo "HATA: LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1 — LVOS dosyası yok veya boyut geçersiz"
       exit 9
     fi
-    LVOS_RC=0
-    LVOS_JSON="$(
-      node -e "
-const fs = require('fs');
-const p = process.argv[1];
-const fw = +(process.argv[2] || 0);
-const fh = +(process.argv[3] || 0);
-const data = fs.readFileSync(p);
-const magic = data.slice(0, 4).toString('ascii');
-const w = data.readUInt32LE(5);
-const h = data.readUInt32LE(9);
-const ok = magic === 'LVOS' && w === fw && h === fh && fw >= 400;
-console.log(JSON.stringify({ magic, w, h, frame_w: fw, frame_h: fh, ok }));
-process.exit(ok ? 0 : 1);
-" "${SHM_PATH}" "${FRAME_W:-0}" "${FRAME_H:-0}" 2>/dev/null
-    )" || LVOS_RC=$?
-    if [[ "${LVOS_RC}" -ne 0 ]]; then
-      echo "HATA: LVOS SHM boyutu frame ile uyuşmuyor: ${LVOS_JSON:-?}"
-      exit 9
-    fi
-    echo "OK: LVOS chain assert ${LVOS_JSON} (LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1)"
+    echo "OK: LVOS chain assert (disk-tek-kaynak; LERTIVAINT_SMOKE_ASSERT_LVOS_CHAIN=1)"
   fi
   if [[ "${LERTIVAINT_SMOKE_ASSERT_OSR_DPR:-0}" == "1" ]]; then
     DPR_OK="$(

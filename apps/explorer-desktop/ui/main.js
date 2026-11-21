@@ -93,6 +93,8 @@ export const CPF7_SIDELOAD_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=extensions-sideload-regression.yml";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
+/** CPF-8R-0 inspect fixture kataloğu — verify-cpf8r0-devtools-catalog.mjs */
+export const CPF8R0_DEVTOOLS_CATALOG_CONTRACT = "cpf8r0-catalog-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
@@ -5067,6 +5069,17 @@ async function bootstrapShellSession() {
     try {
       const dt = await invoke("shell_devtools_parity_status");
       document.documentElement.dataset.cpf8DevToolsContract = CPF8_DEVTOOLS_CONTRACT;
+      document.documentElement.dataset.cpf8r0CatalogContract =
+        dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
+      document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
+        dt.inspect_fixture_catalog_ready ? "1" : "0";
+      document.documentElement.dataset.cpf8SecureDefaultsFloorReady = dt.secure_defaults_floor_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf8C11FixtureFloorReady = dt.c11_fixture_floor_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf8DefaultDevtoolsPort = String(dt.default_port ?? 9222);
       document.documentElement.dataset.cpf8DevToolsSecureDefault = dt.defaults_secure_when_off
         ? "1"
         : "0";

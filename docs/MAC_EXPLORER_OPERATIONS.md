@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.104-cpf7r7-program-signoff` — CPF-7R-7 extensions program kapanışı). CPF-7R-7: `verify-cpf7r7-program-signoff.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.105-cpf8r0-devtools-catalog` — CPF-8R-0 DevTools kataloğu). CPF-8R-0: `verify-cpf8r0-devtools-catalog.mjs`.
 
 ## Publish → Applications
 

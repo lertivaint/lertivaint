@@ -460,8 +460,71 @@ html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion:focus {
   background: #f1f3f4;
 }
 
-html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-url {
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity {
+  flex: 0 0 auto;
+  max-width: 5.5rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   color: #5f6368;
+  background: rgb(95 99 104 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity-search {
+  color: #1a73e8;
+  background: rgb(26 115 232 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-url {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-url-path {
+  color: #202124;
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-match {
+  padding: 0;
+  border-radius: 2px;
+  color: inherit;
+  background: rgb(26 115 232 / 0.18);
+}
+
+html[data-product-shell="premium-v2"] .address-bar.omnibox-path-highlight-active #omnibox {
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"] .address-bar.omnibox-mode-search #omnibox {
+  font-style: normal;
+}
+
+html[data-product-shell="premium-v2"] .omnibox-row[data-cpf4-shell-chrome-100-omnibox-mode="search"] .address-bar {
+  border-color: rgb(26 115 232 / 0.45);
 }
 
 html[data-product-shell="premium-v2"] .address-bar-bookmark {

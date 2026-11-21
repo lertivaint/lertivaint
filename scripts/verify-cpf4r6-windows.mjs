@@ -29,7 +29,7 @@ const cpf4r6Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.97-cpf6r3-wpt-subset";
+const wave = "0.0.98-cpf6r4-golden-fifty";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

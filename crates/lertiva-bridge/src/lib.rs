@@ -59,6 +59,7 @@ mod capability;
 mod cef;
 mod cpf1_motor_signoff;
 mod cpf2_osr_signoff;
+mod cpf3_fluidity_signoff;
 mod data_root;
 mod deploy_profile;
 mod github_branch_protection;
@@ -369,6 +370,13 @@ pub use cpf2_osr_signoff::{
     CPF2_OSR_CHAIN_CONTRACT_PERCENT, CPF2_OSR_FELT_CHAIN_TARGET_PERCENT,
     CPF2_OSR_P100_PARITY_PERCENT, CPF2_OSR_PLATFORM_ROSTER_PERCENT,
     CPF2_OSR_PROGRAM_COMPLETE_CONTRACT, CPF2_OSR_PROGRAM_PHASES,
+};
+pub use cpf3_fluidity_signoff::{
+    cpf3_fluidity_program_complete_ready, cpf3_fluidity_program_status,
+    Cpf3FluidityProgramStatus, CPF3_FLUIDITY_ARM64_PRESENT_PERCENT,
+    CPF3_FLUIDITY_FELT_TARGET_PERCENT, CPF3_FLUIDITY_INTEL_HZ_PERCENT,
+    CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT, CPF3_FLUIDITY_PROGRAM_PHASES,
+    CPF3_FLUIDITY_SCROLL_JANK_PERCENT,
 };
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};

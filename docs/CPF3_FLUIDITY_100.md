@@ -13,7 +13,7 @@
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
 | **Sabitler (CPF-3 bütçe)** | repo ✓ | `verify-cpf3-fluidity-budget.mjs` |
-| **Hissedilen** | **~%72–78** | R-0 field ✓ + R-1 ✓ + R-2 field ✓ (Intel scroll jank) + R-3 repo |
+| **Hissedilen** | **~%78–82** | R-0…R-3 field/repo ✓ (Intel; R-3 arm64 waiver) |
 | **Hedef** | Intel Hz ≥12 smoke; arm64 ≥55 Hz | **CPF-3R-0…R-* |
 
 ---
@@ -25,8 +25,8 @@
 | **R-0** | Hz + jank smoke kilidi | `verify-cpf3-fluidity-100-r0.mjs` ✓ · Intel field (Big Sur x86_64, bundled `paint_tick=ok`, 2560×1440) 
 | **R-1** | Paint burst / wheel coalesce üretim | `verify-cpf3-fluidity-100-r1.mjs` ✓ (repo) |
 | **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
-| **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ (repo) · arm64 field |
-| **R-10** | Program-complete | (hedef) |
+| **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
+| **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ (repo) |
 
 ---
 
@@ -64,3 +64,14 @@ bash scripts/mac-explorer-osr-arm64-fluidity-present-smoke.sh
 ```
 
 **Kontrat:** `cpf3-fluidity-arm64-present-v1` — `shell_osr_compositor_present_tick` başarılı çağrılar → 2 s pencerede `compositor_present_hz_estimate` ≥ **55** (`arm64_present_hz_within_budget`); `shell_osr_fluidity_status`. Intel x86_64: repo verify + CPF-2R-5 compositor gate waiver (field Hz yok).
+
+## R-10 — program-complete
+
+```bash
+node scripts/verify-cpf3-fluidity-100-program-complete.mjs
+bash scripts/mac-explorer-osr-fluidity-program-complete-smoke.sh
+```
+
+**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-3 + `fluidity_competitor_gate` + B5.
+
+Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).

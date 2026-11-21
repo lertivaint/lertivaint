@@ -14,6 +14,12 @@ omnibox-newtab = New tab page
 omnibox-entity-history = History
 omnibox-entity-bookmark = Bookmark
 omnibox-entity-search = Search
+session-restore-banner = Your last session ended unexpectedly. Saved tabs were restored.
+session-restore-banner-tabs =
+    { $count ->
+        [one] Your last session ended unexpectedly. { $count } tab was restored.
+       *[other] Your last session ended unexpectedly. { $count } tabs were restored.
+    }
 bookmark-bar-empty = Click the star to bookmark, or drag links here.
 nav-go = Go
 new-tab-label = New tab

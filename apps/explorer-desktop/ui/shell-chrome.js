@@ -1250,6 +1250,7 @@ export function renderShellChrome(shell) {
   }
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();
+  syncChromeShellChrome100W4ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1667,6 +1668,82 @@ export function syncChromeShellChrome100W3Markers() {
   );
 }
 
+const CPF4_SHELL_CHROME_100_W4_CONTRACT = "cpf4-shell-chrome-100-w4-v1";
+const CPF4_SHELL_CHROME_100_SESSION_OPERATOR = "telemetry-v1";
+
+/** CPF-4 Chrome %100 W4 — operatör rubriği: telemetry + dirty armed + restore prompt hazır. */
+export function cpf4ShellChrome100W4OperatorGreen(sess) {
+  if (!sess) return false;
+  return (
+    sess.restore_prompt_ready === true &&
+    sess.session_telemetry_ready === true &&
+    sess.session_dirty_armed === true
+  );
+}
+
+/** CPF-4 Chrome %100 W4 — crash restore bilgi bandı (Chrome info bar). */
+export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, meta = {}) {
+  const banner = document.getElementById("session-restore-banner");
+  if (!banner) return;
+  if (typeof window !== "undefined") {
+    window.__lertivaApplyW4SessionBanner = (active, m) =>
+      applyChromeShellChrome100W4SessionBanner(active, m);
+    window.__lertivaSyncChromeShellChrome100W4Markers = syncChromeShellChrome100W4Markers;
+  }
+  if (!restorePromptActive) {
+    banner.classList.add("hidden");
+    banner.removeAttribute("data-cpf4-shell-chrome-100-w4-banner");
+    return;
+  }
+  banner.classList.remove("hidden");
+  banner.setAttribute("data-cpf4-shell-chrome-100-w4-banner", "1");
+  const tabCount = Number(meta.tabCount ?? 0);
+  const persistVersion = Number(meta.persistVersion ?? 0);
+  banner.setAttribute("data-cpf4-shell-chrome-100-session-tabs", String(tabCount));
+  banner.setAttribute("data-cpf4-shell-chrome-100-persist-version", String(persistVersion));
+  const text = document.getElementById("session-restore-banner-text");
+  if (text) {
+    text.textContent =
+      tabCount > 0
+        ? t("session-restore-banner-tabs", { count: tabCount })
+        : t("session-restore-banner");
+  }
+  document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
+  const dismiss = document.getElementById("session-restore-banner-dismiss");
+  if (dismiss && dismiss.dataset.cpf4W4DismissBound !== "1") {
+    dismiss.dataset.cpf4W4DismissBound = "1";
+    dismiss.addEventListener("click", () => {
+      banner.classList.add("hidden");
+      document.documentElement.dataset.cpf4r3RestoreDismissed = "1";
+      banner.setAttribute("data-cpf4-shell-chrome-100-w4-dismissed", "1");
+    });
+  }
+}
+
+function syncChromeShellChrome100W4ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w4");
+  root.setAttribute("data-cpf4-shell-chrome-100-w4-contract", CPF4_SHELL_CHROME_100_W4_CONTRACT);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-session-operator",
+    CPF4_SHELL_CHROME_100_SESSION_OPERATOR,
+  );
+}
+
+export function syncChromeShellChrome100W4Markers(sess = {}) {
+  syncChromeShellChrome100W4ContractMarkers();
+  if (
+    sess.restore_prompt_ready === undefined &&
+    sess.session_telemetry_ready === undefined &&
+    sess.session_dirty_armed === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W4OperatorGreen(sess);
+  root.setAttribute("data-cpf4-shell-chrome-100-session-operator-green", green ? "1" : "0");
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -1744,6 +1821,7 @@ function bootChromeShellChrome100Markers() {
   markCpf4r5TabStripPolish(strip);
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();
+  syncChromeShellChrome100W4ContractMarkers();
   initOmniboxChrome100W3Bindings();
 }
 

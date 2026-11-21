@@ -25,6 +25,8 @@ import {
   chromeMultiWindowKeyboardShortcutEnabled,
   openSitePermissionsPanel,
   openShellSettingsPanel,
+  applyChromeShellChrome100W4SessionBanner,
+  syncChromeShellChrome100W4Markers,
 } from "./shell-chrome.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
@@ -4787,18 +4789,8 @@ initShellChrome({
 document.documentElement.dataset.shellBootComplete = "1";
 clearNavError();
 
-function initSessionRestoreBanner(restorePromptActive) {
-  const banner = document.getElementById("session-restore-banner");
-  if (!banner || !restorePromptActive) {
-    return;
-  }
-  banner.classList.remove("hidden");
-  document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
-  const dismiss = document.getElementById("session-restore-banner-dismiss");
-  dismiss?.addEventListener("click", () => {
-    banner.classList.add("hidden");
-    document.documentElement.dataset.cpf4r3RestoreDismissed = "1";
-  });
+function initSessionRestoreBanner(restorePromptActive, meta = {}) {
+  applyChromeShellChrome100W4SessionBanner(restorePromptActive, meta);
 }
 
 if (typeof window !== "undefined") {
@@ -4893,7 +4885,21 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4r3SessionTelemetryTabs = String(
         sess.session_telemetry_tab_count ?? 0,
       );
-      initSessionRestoreBanner(Boolean(sess.restore_prompt_active));
+      const tabCount =
+        sess.session_telemetry_tab_count ??
+        Number(document.documentElement.dataset.cpf4SessionTabs ?? 0);
+      const persistVersion = Number(
+        document.documentElement.dataset.cpf4SessionPersistVersion ?? 0,
+      );
+      initSessionRestoreBanner(Boolean(sess.restore_prompt_active), {
+        tabCount,
+        persistVersion,
+      });
+      syncChromeShellChrome100W4Markers({
+        restore_prompt_ready: Boolean(sess.restore_prompt_ready),
+        session_telemetry_ready: Boolean(sess.session_telemetry_ready),
+        session_dirty_armed: Boolean(sess.session_dirty_armed),
+      });
     } catch (sessErr) {
       console.warn("bootstrapShellSession session restore", sessErr);
     }

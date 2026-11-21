@@ -1,0 +1,10 @@
+{
+  "contract": "cpf3-fluidity-program-complete-v1",
+  "aggregates_r0_through_r3": true,
+  "program_complete_gate": true,
+  "b5_osr_competitor": true,
+  "intel_hz_percent": 100,
+  "scroll_jank_percent": 100,
+  "arm64_present_percent": 100,
+  "felt_fluidity_target_percent": 98
+}

@@ -125,6 +125,8 @@ export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 export const CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT = "cpf1-motor-program-complete-v1";
 /** CPF-2 OSR program kapanışı — verify-cpf2-osr-100-program-complete.mjs */
 export const CPF2_OSR_PROGRAM_COMPLETE_CONTRACT = "cpf2-osr-program-complete-v1";
+/** CPF-3 akıcılık program kapanışı — verify-cpf3-fluidity-100-program-complete.mjs */
+export const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
 export const CPF10R7_SIGNOFF_CONTRACT = "cpf10r7-signoff-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
@@ -5569,6 +5571,35 @@ async function bootstrapShellSession() {
         : "0";
     } catch (cpf2osrErr) {
       console.warn("bootstrapShellSession cpf2 osr program", cpf2osrErr);
+    }
+    try {
+      const cpf3fluid = await invoke("shell_cpf3_fluidity_program_parity_status");
+      document.documentElement.dataset.cpf3FluidityProgramCompleteContract =
+        cpf3fluid.cpf3_fluidity_program_complete_contract ??
+        CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT;
+      document.documentElement.dataset.cpf3FluidityProgramReady = cpf3fluid.cpf3_fluidity_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf3FluidityPhaseCount = String(
+        cpf3fluid.cpf3_fluidity_phase_count ?? 5,
+      );
+      document.documentElement.dataset.cpf3FluidityIntelHzPercent = String(
+        cpf3fluid.intel_hz_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf3FluidityScrollJankPercent = String(
+        cpf3fluid.scroll_jank_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf3FluidityArm64PresentPercent = String(
+        cpf3fluid.arm64_present_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf3FluidityFeltTargetPercent = String(
+        cpf3fluid.felt_fluidity_target_percent ?? 0,
+      );
+      document.documentElement.dataset.b5OsrCompetitorReady = cpf3fluid.b5_osr_competitor_ready
+        ? "1"
+        : "0";
+    } catch (cpf3fluidErr) {
+      console.warn("bootstrapShellSession cpf3 fluidity program", cpf3fluidErr);
     }
     try {
       const dist = await invoke("shell_distribution_parity_status");

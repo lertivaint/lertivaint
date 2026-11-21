@@ -29,7 +29,7 @@
 | **R-6** | Çoklu sekme LVOS | `mac-explorer-osr-multi-tab-lvos-smoke.sh` + `verify-cpf2-osr-100-r6.mjs` ✓ (repo) |
 | **R-7** | Windows OSR beta | `mac-explorer-osr-windows-beta-smoke.sh` + `verify-cpf2-osr-100-r7.mjs` ✓ (repo) |
 | **R-8** | Linux wired e2e | `mac-explorer-osr-linux-wired-smoke.sh` + `verify-cpf2-osr-100-r8.mjs` ✓ (repo) |
-| **R-9** | Üç platform roster | PF04 genişletme (hedef) |
+| **R-9** | Üç platform roster | `mac-explorer-osr-platform-roster-smoke.sh` + `verify-cpf2-osr-100-r9.mjs` ✓ (repo) |
 | **R-10** | Program-complete | `verify-cpf2-osr-100-program-complete.mjs` (hedef) |
 
 ---
@@ -124,3 +124,14 @@ node scripts/verify-cpf2-osr-100-r8.mjs
 ```
 
 **Kontrat:** `cpf2-osr-linux-wired-v1` — `cef_scm_wgpu_e2e_wired` + `osr_production`; GPU runner’da `LERTIVAINT_OSR_E2E_REQUIRE_GPU=1`.
+
+---
+
+## R-9 — üç platform roster
+
+```bash
+bash scripts/mac-explorer-osr-platform-roster-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r9.mjs
+```
+
+**Kontrat:** `cpf2-osr-platform-roster-v1` — `verify-product-finish-pf04-osr-platforms.mjs` (macOS + Windows + Linux wired).

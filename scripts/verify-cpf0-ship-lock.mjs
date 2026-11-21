@@ -71,6 +71,9 @@ const required = [
   path.join(root, "scripts/verify-cpf2-osr-100-r8.mjs"),
   path.join(root, "scripts/mac-explorer-osr-linux-wired-smoke.sh"),
   path.join(root, "testdata/osr/cpf2-osr-linux-wired-fixture.json"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r9.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-platform-roster-smoke.sh"),
+  path.join(root, "testdata/osr/cpf2-osr-platform-roster-fixture.json"),
 ];
 
 const errors = [];

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.92-cpf5r4-sdl-release` — CPF-5R-4 SDL gate). CPF-5R-4: `verify-cpf5r4-sdl-release.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.93-cpf5r7-program-signoff` — CPF-5R-7 sandbox program kapanışı). CPF-5R-7: `verify-cpf5r7-program-signoff.mjs`.
 
 ## Publish → Applications
 

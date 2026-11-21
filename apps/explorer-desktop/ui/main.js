@@ -67,6 +67,10 @@ export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 export const CPF6R0_WEB_COMPAT_CONTRACT = "cpf6r0-catalog-v1";
 /** CPF-6R-1 golden canlı smoke — verify-cpf6r1-golden-smoke.mjs */
 export const CPF6R1_GOLDEN_SMOKE_CONTRACT = "cpf6r1-golden-smoke-v1";
+/** CPF-6R-2 kırılma raporu — verify-cpf6r2-breakage-report.mjs */
+export const CPF6R2_BREAKAGE_REPORT_CONTRACT = "cpf6r2-breakage-v1";
+export const CPF6_BREAKAGE_REPORT_URL =
+  "https://github.com/lertivaint/lertivaint/issues/new?template=web-compat-regression.yml";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
@@ -4935,6 +4939,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf6GoldenSmokeUrlCount = String(
         wc.golden_smoke_url_count ?? 0,
       );
+      document.documentElement.dataset.cpf6r2BreakageReportContract =
+        wc.cpf6r2_breakage_report_contract ?? CPF6R2_BREAKAGE_REPORT_CONTRACT;
+      document.documentElement.dataset.cpf6BreakageReportReady =
+        wc.breakage_report_template_ready && wc.settings_breakage_report_surface_ready ? "1" : "0";
+      document.documentElement.dataset.cpf6BreakageReportUrl =
+        wc.breakage_report_url ?? CPF6_BREAKAGE_REPORT_URL;
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);
     }

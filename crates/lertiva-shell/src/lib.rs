@@ -19,6 +19,7 @@ mod cpf5r4_sdl_release;
 mod cpf5r7_signoff;
 mod cpf6r0_web_compat;
 mod cpf6r1_golden_smoke;
+mod cpf6r2_breakage_report;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -110,6 +111,10 @@ pub use cpf6r0_web_compat::{
 pub use cpf6r1_golden_smoke::{
     cpf6r1_competitor_contract_ready, cpf6r1_golden_smoke_status, Cpf6R1GoldenSmokeStatus,
     CPF6R1_GOLDEN_SMOKE_CONTRACT,
+};
+pub use cpf6r2_breakage_report::{
+    cpf6r2_breakage_report_status, cpf6r2_competitor_contract_ready, Cpf6R2BreakageReportStatus,
+    CPF6R2_BREAKAGE_REPORT_CONTRACT, CPF6R2_BREAKAGE_REPORT_URL,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

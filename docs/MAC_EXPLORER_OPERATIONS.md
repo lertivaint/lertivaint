@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.95-cpf6r1-golden-smoke` — CPF-6R-1 golden URL smoke). CPF-6R-1: `verify-cpf6r1-golden-smoke.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.96-cpf6r2-breakage-report` — CPF-6R-2 web compat kırılma raporu). CPF-6R-2: `verify-cpf6r2-breakage-report.mjs`.
 
 ## Publish → Applications
 

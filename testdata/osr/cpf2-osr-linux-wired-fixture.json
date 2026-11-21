@@ -1,0 +1,5 @@
+{
+  "contract": "cpf2-osr-linux-wired-v1",
+  "hardware_matrix_rows": ["R1", "R2"],
+  "wired_script": "run-osr-e2e-wired-smoke.sh"
+}

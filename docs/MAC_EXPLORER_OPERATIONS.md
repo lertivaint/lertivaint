@@ -95,6 +95,7 @@ bash scripts/mac-explorer-osr-intel-lvos-signoff-smoke.sh "/Applications/Lertiva
 bash scripts/mac-explorer-osr-arm64-compositor-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-osr-multi-tab-lvos-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-osr-windows-beta-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-osr-linux-wired-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
 ## Vitrin canlı sürüm

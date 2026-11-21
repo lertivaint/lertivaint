@@ -2,7 +2,10 @@
 
 use serde::{Deserialize, Serialize};
 
-const MAX_ENTRIES: usize = 128;
+/// CPF-4 Chrome W16 — senkron geçmiş derinliği (Chrome omnibox ölçeği).
+pub const CPF4_OMNIBOX_SYNC_HISTORY_DEPTH: usize = 512;
+
+const MAX_ENTRIES: usize = CPF4_OMNIBOX_SYNC_HISTORY_DEPTH;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -11,6 +14,12 @@ pub enum OmniboxSuggestionSource {
     Bookmark,
     /// CPF-4R-1 — arama motoru satırı (typed search).
     Search,
+    /// CPF-4 W16 — zengin arama (top hit / related).
+    RichSearch,
+    /// CPF-4 W16 — entity satırı (maps, translate, …).
+    Entity,
+    /// CPF-4 W16 — Lens görsel arama kısayolu.
+    Lens,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

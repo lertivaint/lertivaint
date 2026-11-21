@@ -21,6 +21,7 @@
 | **W13** | İnce UI cilası (scrim, toolbar, omnibox odak) | +3–4% (reel) | `verify-cpf4-shell-chrome-100-wave13.mjs` |
 | **W14** | Reel rubrik 100 + operatör signoff (W1–W13) | kapanış (reel) | `verify-cpf4-shell-chrome-100-wave14.mjs` |
 | **W15** | Sekme %100: arama, ses göstergesi, pencereye sürükle, hover önizleme | sekme **%100** | `verify-cpf4-shell-chrome-100-wave15.mjs` |
+| **W16** | Omnibox %100: zengin arama, entity/lens, senkron geçmiş derinliği (512) | omnibox **%100** | `verify-cpf4-shell-chrome-100-wave16.mjs` |
 
 **W1 kapanış:**
 
@@ -129,13 +130,22 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w15_gate
 
 Reel sekme parity göstergesi: HTML `data-cpf4-shell-chrome-tab-advanced-parity-percent` = **100**.
 
-**Reel → program-complete zincir (W15 sonrası):**
+**W16 kapanış (omnibox gelişmiş parity %100):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave16.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w16_gate
+```
+
+Reel omnibox parity göstergesi: HTML `data-cpf4-shell-chrome-omnibox-advanced-parity-percent` = **100**.
+
+**Reel → program-complete zincir (W16 sonrası):**
 
 ```bash
 node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave14 (W1–14)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave16 (W1–16)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

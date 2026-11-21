@@ -17,6 +17,7 @@ for (const name of [
   "OSR_REFRESH_PAINT_BURST_INTERVAL_MS",
   "OSR_JANK_FRAME_BUDGET_MS",
   "OSR_INTEL_SCROLL_JANK_MAX_PER_MIN",
+  "OSR_FLUIDITY_ARM64_MIN_HZ",
 ]) {
   if (!src.includes(name)) {
     console.error(`[perf-budget] missing ${name}`);

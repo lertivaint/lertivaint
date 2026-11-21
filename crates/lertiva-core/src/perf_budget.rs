@@ -23,3 +23,6 @@ pub const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 = 16;
 pub const OSR_JANK_FRAME_BUDGET_MS: u32 = 33;
 /// Intel CPU-OSR: slow wheel ticks per 60 s window (smoke/telemetry gate).
 pub const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 = 24;
+
+/// Apple Silicon compositor present Hz smoke floor (CPF-3R-3); ≥55–60 Hz vitrin hedefi.
+pub const OSR_FLUIDITY_ARM64_MIN_HZ: f64 = 55.0;

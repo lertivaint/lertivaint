@@ -53,5 +53,8 @@ echo "[cpf4r0] wrote stamp ${STAMP_DIR}/${STAMP_NAME}"
 if [[ "${LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK:-}" == "cpf4r6-resmoke-v1" ]]; then
   echo "[cpf4r0] multi_window_resmoke=ok"
 fi
+if [[ "${LERTIVAINT_SHELL_SESSION_TELEMETRY_OK:-}" == "cpf4r3-telemetry-v1" ]]; then
+  echo "[cpf4r0] session_telemetry=ok"
+fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
 echo "[cpf4r0] ok"

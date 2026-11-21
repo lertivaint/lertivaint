@@ -69,6 +69,12 @@ test.beforeEach(async ({ page }) => {
                 persist_flush_on_clean_exit_ready: true,
                 restore_prompt_active: false,
                 session_dirty_armed: false,
+                session_telemetry_ready: true,
+                session_telemetry_contract: "cpf4r3-telemetry-v1",
+                session_event_restore: "restore-boot-v1",
+                session_event_crash: "crash-clean-prior-v1",
+                session_event_flush: "flush-pending-v1",
+                session_telemetry_tab_count: 1,
               };
             }
             if (c === "shell_profiles_parity_status") {

@@ -7,8 +7,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
+pub const CPF4R3_SESSION_TELEMETRY_CONTRACT: &str = "cpf4r3-telemetry-v1";
 pub const SESSION_DIRTY_STAMP: &str = "cpf4r3-session-dirty-v1";
+pub const SESSION_RESTORE_EVENT: &str = "restore-boot-v1";
+pub const SESSION_CRASH_PRIOR_DIRTY_EVENT: &str = "crash-prior-dirty-v1";
+pub const SESSION_CRASH_CLEAN_PRIOR_EVENT: &str = "crash-clean-prior-v1";
+pub const SESSION_FLUSH_DIRTY_ARMED_EVENT: &str = "flush-dirty-armed-v1";
+pub const SESSION_FLUSH_CLEAN_EVENT: &str = "flush-clean-v1";
+pub const SESSION_FLUSH_PENDING_EVENT: &str = "flush-pending-v1";
 const SESSION_DIRTY_FILE: &str = "shell-session-dirty";
+const SESSION_LAST_FLUSH_FILE: &str = "shell-session-last-flush";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -18,6 +26,9 @@ pub struct Cpf4R3SessionFixture {
     pub restore_prompt_on_boot: bool,
     pub cef_renderer_flush_on_exit: bool,
     pub persist_flush_on_clean_exit: bool,
+    pub session_telemetry_restore_event: bool,
+    pub session_telemetry_crash_event: bool,
+    pub session_telemetry_flush_event: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -30,6 +41,17 @@ pub struct Cpf4R3SessionStatus {
     pub persist_flush_on_clean_exit_ready: bool,
     pub restore_prompt_active: bool,
     pub session_dirty_armed: bool,
+    pub session_telemetry_ready: bool,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf4R3SessionTelemetry {
+    pub telemetry_contract: String,
+    pub restore_event: String,
+    pub crash_event: String,
+    pub flush_event: String,
+    pub tab_count: usize,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -77,11 +99,35 @@ pub fn arm_session_watchdog(profile_id: &str) -> Cpf4R3SessionArm {
     arm_session_dirty_at(&path)
 }
 
-/// Temiz çıkış: persist sonrası kirli bayrağı sil.
+fn session_last_flush_path_for_profile(profile_id: &str) -> Result<PathBuf, crate::ShellError> {
+    let id = sanitize_profile_id(profile_id).unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+    let base = config_base_dir()?.join("lertivaint");
+    if id == DEFAULT_PROFILE_ID {
+        Ok(base.join(SESSION_LAST_FLUSH_FILE))
+    } else {
+        Ok(base.join("profiles").join(id).join(SESSION_LAST_FLUSH_FILE))
+    }
+}
+
+/// Temiz çıkış: persist sonrası kirli bayrağı sil; flush telemetri damgası yaz.
 pub fn mark_clean_session_end(profile_id: &str) {
     if let Ok(path) = session_dirty_path_for_profile(profile_id) {
         let _ = fs::remove_file(path);
     }
+    if let Ok(path) = session_last_flush_path_for_profile(profile_id) {
+        if let Some(parent) = path.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = fs::write(path, SESSION_FLUSH_CLEAN_EVENT);
+    }
+}
+
+fn last_flush_event(profile_id: &str) -> Option<String> {
+    session_last_flush_path_for_profile(profile_id)
+        .ok()
+        .and_then(|p| fs::read_to_string(p).ok())
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty())
 }
 
 pub fn session_dirty_armed(profile_id: &str) -> bool {
@@ -106,6 +152,32 @@ pub fn cpf4r3_session_status(shell: &ShellState) -> Cpf4R3SessionStatus {
         persist_flush_on_clean_exit_ready: ready(|f| f.persist_flush_on_clean_exit),
         restore_prompt_active: shell.session_unclean_shutdown,
         session_dirty_armed: session_dirty_armed(&shell.profile_id),
+        session_telemetry_ready: ready(|f| f.session_telemetry_restore_event)
+            && ready(|f| f.session_telemetry_crash_event)
+            && ready(|f| f.session_telemetry_flush_event),
+    }
+}
+
+pub fn cpf4r3_session_telemetry(shell: &ShellState) -> Cpf4R3SessionTelemetry {
+    let snap = shell.session_restore_snapshot();
+    let crash_event = if shell.session_unclean_shutdown {
+        SESSION_CRASH_PRIOR_DIRTY_EVENT.to_string()
+    } else {
+        SESSION_CRASH_CLEAN_PRIOR_EVENT.to_string()
+    };
+    let flush_event = if session_dirty_armed(&shell.profile_id) {
+        SESSION_FLUSH_DIRTY_ARMED_EVENT.to_string()
+    } else if last_flush_event(&shell.profile_id).is_some() {
+        SESSION_FLUSH_CLEAN_EVENT.to_string()
+    } else {
+        SESSION_FLUSH_PENDING_EVENT.to_string()
+    };
+    Cpf4R3SessionTelemetry {
+        telemetry_contract: CPF4R3_SESSION_TELEMETRY_CONTRACT.to_string(),
+        restore_event: SESSION_RESTORE_EVENT.to_string(),
+        crash_event,
+        flush_event,
+        tab_count: snap.tab_count,
     }
 }
 
@@ -116,6 +188,7 @@ pub fn cpf4r3_competitor_contract_ready() -> bool {
         && st.restore_prompt_ready
         && st.cef_flush_on_exit_ready
         && st.persist_flush_on_clean_exit_ready
+        && st.session_telemetry_ready
 }
 
 #[cfg(test)]
@@ -162,6 +235,19 @@ mod tests {
     #[test]
     fn cpf4r3_competitor_contract_gate() {
         assert!(cpf4r3_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r3_session_telemetry_events() {
+        let mut shell = ShellState::default();
+        shell.session_unclean_shutdown = true;
+        let t = cpf4r3_session_telemetry(&shell);
+        assert_eq!(t.telemetry_contract, CPF4R3_SESSION_TELEMETRY_CONTRACT);
+        assert_eq!(t.restore_event, SESSION_RESTORE_EVENT);
+        assert_eq!(t.crash_event, SESSION_CRASH_PRIOR_DIRTY_EVENT);
+        shell.session_unclean_shutdown = false;
+        let t2 = cpf4r3_session_telemetry(&shell);
+        assert_eq!(t2.crash_event, SESSION_CRASH_CLEAN_PRIOR_EVENT);
     }
 
     #[test]

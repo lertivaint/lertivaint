@@ -47,6 +47,12 @@ test.beforeEach(async ({ page }) => {
               persist_flush_on_clean_exit_ready: true,
               restore_prompt_active: true,
               session_dirty_armed: true,
+              session_telemetry_ready: true,
+              session_telemetry_contract: "cpf4r3-telemetry-v1",
+              session_event_restore: "restore-boot-v1",
+              session_event_crash: "crash-prior-dirty-v1",
+              session_event_flush: "flush-dirty-armed-v1",
+              session_telemetry_tab_count: 1,
             };
           }
           if (cmd === "shell_chrome_parity_status") {
@@ -91,6 +97,19 @@ test("CPF-4R-3 session restore banner", async ({ page }) => {
   await expect(banner).toBeVisible({ timeout: 15_000 });
   await expect(banner).not.toHaveClass(/hidden/);
   await expect(page.locator("html")).toHaveAttribute("data-cpf4r3-restore-prompt-active", "1");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf4r3-session-event-restore",
+    "restore-boot-v1",
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf4r3-session-event-crash",
+    "crash-prior-dirty-v1",
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf4r3-session-event-flush",
+    "flush-dirty-armed-v1",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r3-session-telemetry-ready", "1");
   await page.locator("#session-restore-banner-dismiss").click();
   await expect(banner).toHaveClass(/hidden/);
   await expect(page.locator("html")).toHaveAttribute("data-cpf4r3-restore-dismissed", "1");

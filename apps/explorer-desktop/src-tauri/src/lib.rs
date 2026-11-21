@@ -251,9 +251,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.106-cpf4r6-multi-window-resmoke";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.107-cpf4r3-session-telemetry";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.106-cpf4r6-multi-window-resmoke";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.107-cpf4r3-session-telemetry";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -918,6 +918,12 @@ struct ShellSessionRestoreParityStatus {
     persist_flush_on_clean_exit_ready: bool,
     restore_prompt_active: bool,
     session_dirty_armed: bool,
+    session_telemetry_ready: bool,
+    session_telemetry_contract: String,
+    session_event_restore: String,
+    session_event_crash: String,
+    session_event_flush: String,
+    session_telemetry_tab_count: usize,
 }
 
 #[derive(Serialize)]
@@ -3526,6 +3532,7 @@ fn shell_session_restore_parity_status(
 ) -> Result<ShellSessionRestoreParityStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     let st = lertiva_shell::cpf4r3_session_status(&shell);
+    let telemetry = lertiva_shell::cpf4r3_session_telemetry(&shell);
     Ok(ShellSessionRestoreParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         cpf4r3_session_contract: SHELL_CPF4R3_SESSION_CONTRACT.to_string(),
@@ -3535,6 +3542,12 @@ fn shell_session_restore_parity_status(
         persist_flush_on_clean_exit_ready: st.persist_flush_on_clean_exit_ready,
         restore_prompt_active: st.restore_prompt_active,
         session_dirty_armed: st.session_dirty_armed,
+        session_telemetry_ready: st.session_telemetry_ready,
+        session_telemetry_contract: telemetry.telemetry_contract,
+        session_event_restore: telemetry.restore_event,
+        session_event_crash: telemetry.crash_event,
+        session_event_flush: telemetry.flush_event,
+        session_telemetry_tab_count: telemetry.tab_count,
     })
 }
 

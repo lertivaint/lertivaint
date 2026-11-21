@@ -3,5 +3,8 @@
   "dirty_shutdown_flag": true,
   "restore_prompt_on_boot": true,
   "cef_renderer_flush_on_exit": true,
-  "persist_flush_on_clean_exit": true
+  "persist_flush_on_clean_exit": true,
+  "session_telemetry_restore_event": true,
+  "session_telemetry_crash_event": true,
+  "session_telemetry_flush_event": true
 }

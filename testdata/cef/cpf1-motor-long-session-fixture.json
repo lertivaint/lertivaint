@@ -1,0 +1,7 @@
+{
+  "contract": "cpf1-motor-long-session-v1",
+  "nav_target": 200,
+  "golden_rounds_default": 4,
+  "golden_per_round": 50,
+  "stamp_basename": "cef-motor-long-session.ok"
+}

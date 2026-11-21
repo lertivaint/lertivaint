@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5r4-sdl-v1",
+  "sdl_production_gate": true,
+  "verify_e8_script": true,
+  "sandbox_settings_surface": true,
+  "threat_model_doc": true
+}

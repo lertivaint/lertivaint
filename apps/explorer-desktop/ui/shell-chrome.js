@@ -1713,6 +1713,12 @@ export async function refreshSettingsPanel() {
         lines.push(
           `CPF-5 ${sb.platform_phase} · ${sb.linux_seccomp_profile} · perms=${sb.site_permission_override_count}`,
         );
+        document.documentElement.dataset.cpf5r0SettingsSurface = "1";
+        if (engineStatus) {
+          engineStatus.dataset.cpf5r0PlatformContract =
+            sb.cpf5r0_platform_contract ?? "cpf5r0-platform-v1";
+          engineStatus.dataset.cpf5CapabilityRows = String(sb.capability_row_count ?? 0);
+        }
       } catch {
         /* pre-cpf5 builds */
       }

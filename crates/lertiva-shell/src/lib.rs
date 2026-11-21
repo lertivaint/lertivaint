@@ -11,6 +11,7 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
+mod cpf5r0_sandbox;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -70,6 +71,10 @@ pub use cpf4r6_windows::{
 pub use cpf4r7_signoff::{
     cpf4r7_competitor_contract_ready, cpf4r7_program_status, Cpf4R7ProgramStatus,
     CPF4R7_SIGNOFF_CONTRACT, CPF4R_PROGRAM_LAST_WAVE, CPF4R_PROGRAM_PHASES,
+};
+pub use cpf5r0_sandbox::{
+    cpf5r0_competitor_contract_ready, cpf5r0_sandbox_status, Cpf5R0SandboxStatus,
+    CPF5R0_LINUX_MATRIX_ROW_COUNT, CPF5R0_SANDBOX_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

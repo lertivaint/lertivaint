@@ -49,6 +49,8 @@ export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
 export const CPF4R7_SIGNOFF_CONTRACT = "cpf4r7-signoff-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
+/** CPF-5R-0 platform sandbox matrisi — verify-cpf5r0-sandbox-platform.mjs */
+export const CPF5R0_SANDBOX_CONTRACT = "cpf5r0-platform-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4836,6 +4838,15 @@ async function bootstrapShellSession() {
       const sandbox = await invoke("shell_sandbox_parity_status");
       document.documentElement.dataset.cpf5SandboxPhase = sandbox.platform_phase ?? "";
       document.documentElement.dataset.cpf5SandboxContract = CPF5_SANDBOX_SECURITY_CONTRACT;
+      document.documentElement.dataset.cpf5r0PlatformContract =
+        sandbox.cpf5r0_platform_contract ?? CPF5R0_SANDBOX_CONTRACT;
+      document.documentElement.dataset.cpf5LinuxMatrixReady =
+        sandbox.linux_capability_matrix_ready ? "1" : "0";
+      document.documentElement.dataset.cpf5StubGateReady = sandbox.platform_stub_gate_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf5SeccompProfile =
+        sandbox.linux_seccomp_profile ?? "capability-only";
     } catch (sandboxErr) {
       console.warn("bootstrapShellSession sandbox", sandboxErr);
     }

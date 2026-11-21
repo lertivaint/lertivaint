@@ -1,0 +1,5 @@
+{
+  "contract": "cpf1-motor-big-sur-stability-v1",
+  "preflight": "cpf1-motor-big-sur-preflight-v1",
+  "notes": "Big Sur Intel: bundled IPC + ICU; Playwright waiver"
+}

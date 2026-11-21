@@ -388,7 +388,8 @@ Ek regresyon:
 1. **R-2 (repo ✓, operatör):** `mac-explorer-cold-boot-bundled-smoke.sh` + Mac’te `LERTIVAINT_COLD_BOOT_TRIES=10`.
 2. **R-3 (repo ✓):** NTP `shell-ntp:cef-skipped` bundled pass — `verify-cpf1-cef-motor-100-r3.mjs`.
 3. **R-4 (repo ✓):** `mac-explorer-bundled-renderer-multi-tab-smoke.sh` + `verify-cpf1-cef-motor-100-r4.mjs`.
-4. **R-5/R-6:** Big Sur 3 günlük operatör + bellek soak script.
+4. **R-5 (repo ✓):** `mac-explorer-cef-big-sur-stability-smoke.sh` + `verify-cpf1-cef-motor-100-r5.mjs` (3 günlük operatör notu açık).
+5. **R-6:** bellek soak script.
 5. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
 
 CPF-1R-1 (50 URL bundled golden) Mac’te kapalı; bkz. [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).

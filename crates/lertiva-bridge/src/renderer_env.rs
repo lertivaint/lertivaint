@@ -988,6 +988,25 @@ mod tests {
 
     #[test]
     #[cfg(target_os = "macos")]
+    fn cpf1_motor_r5_bundled_child_no_dyld_framework_inject() {
+        let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
+            .lock()
+            .expect("env lock");
+        std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+        let mut cmd = Command::new("echo");
+        apply_macos_bundled_renderer_dyld(&mut cmd);
+        let injects_fw = cmd
+            .get_envs()
+            .any(|(k, v)| *k == "DYLD_FRAMEWORK_PATH" && v.is_some());
+        assert!(
+            !injects_fw,
+            "bundled renderer must not inject DYLD_FRAMEWORK_PATH (cef_load_library)"
+        );
+        std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
+    }
+
+    #[test]
+    #[cfg(target_os = "macos")]
     fn embedded_macos_beta_disables_seatbelt_on_child() {
         let _g = crate::test_sts_env::BRIDGE_ENV_LOCK
             .lock()

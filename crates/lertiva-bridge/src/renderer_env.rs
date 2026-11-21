@@ -997,7 +997,7 @@ mod tests {
         apply_macos_bundled_renderer_dyld(&mut cmd);
         let injects_fw = cmd
             .get_envs()
-            .any(|(k, v)| *k == "DYLD_FRAMEWORK_PATH" && v.is_some());
+            .any(|(k, v)| k == "DYLD_FRAMEWORK_PATH" && v.is_some());
         assert!(
             !injects_fw,
             "bundled renderer must not inject DYLD_FRAMEWORK_PATH (cef_load_library)"

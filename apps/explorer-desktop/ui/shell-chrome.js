@@ -1259,6 +1259,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W7ContractMarkers();
   syncChromeShellChrome100W8ContractMarkers();
   syncChromeShellChrome100W9ContractMarkers();
+  syncChromeShellChrome100W10ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2138,6 +2139,113 @@ export function syncChromeShellChrome100W9Markers(prof = {}) {
   root.setAttribute("data-cpf4-shell-chrome-100-settings-depth-operator-green", green ? "1" : "0");
 }
 
+const CPF4_SHELL_CHROME_100_W10_CONTRACT = "cpf4-shell-chrome-100-w10-v1";
+const CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN = "cpf4r6-golden-resmoke-v1";
+
+/** CPF-4 Chrome %100 W10 — çoklu pencere golden resmoke operatör yeşili. */
+export function cpf4ShellChrome100W10OperatorGreen(mw) {
+  if (!mw || !cpf4ShellChrome100W6OperatorGreen(mw)) return false;
+  return (
+    mw.labeled_secondary_windows_ready === true &&
+    mw.secondary_fresh_tab_session_ready === true &&
+    mw.max_window_cap_enforced_ready === true &&
+    mw.primary_window_label_ready === true &&
+    Boolean(document.getElementById("chrome-multi-window-golden-roster"))
+  );
+}
+
+function syncChromeShellChrome100W10ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w10");
+  root.setAttribute("data-cpf4-shell-chrome-100-w10-contract", CPF4_SHELL_CHROME_100_W10_CONTRACT);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-multi-window-golden",
+    CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN,
+  );
+}
+
+/** CPF-4 Chrome %100 W10 — overflow pencere roster + golden multi_window akışı. */
+export function syncChromeShellChrome100MultiWindowGoldenRoster(mw = {}) {
+  const roster = document.getElementById("chrome-multi-window-golden-roster");
+  if (!roster) return;
+  const root = document.documentElement;
+  const count =
+    mw.window_count ?? (root.dataset.cpf4r6WindowCount != null ? Number(root.dataset.cpf4r6WindowCount) : 1);
+  const max = mw.max_window_cap ?? 8;
+  const label = mw.current_window_label ?? root.dataset.cpf4r6WindowLabel ?? "main";
+  const persist =
+    mw.secondary_persist_relpath ?? root.dataset.cpf4r6SecondaryPersistRelpath ?? "";
+  const summary = document.getElementById("chrome-window-roster-summary");
+  if (summary) {
+    summary.textContent = t("chrome-window-roster-summary", { count, max, label });
+    summary.setAttribute("data-cpf4-shell-chrome-100-w10", "1");
+  }
+  const persistEl = document.getElementById("chrome-window-roster-persist");
+  if (persistEl) {
+    persistEl.textContent = persist;
+    persistEl.classList.toggle("hidden", !persist);
+    persistEl.toggleAttribute("data-cpf4-shell-chrome-100-w10", Boolean(persist));
+  }
+  const golden = document.getElementById("chrome-window-golden-flow");
+  if (golden) {
+    const ready = cpf4ShellChrome100W10OperatorGreen({
+      ...mw,
+      secondary_window_spawn_ready:
+        mw.secondary_window_spawn_ready ?? root.dataset.cpf4r6SecondarySpawnReady === "1",
+      secondary_persist_isolated_ready:
+        mw.secondary_persist_isolated_ready ??
+        root.dataset.cpf4r6SecondaryPersistIsolatedReady === "1",
+      keyboard_new_window_shortcut_ready:
+        mw.keyboard_new_window_shortcut_ready ??
+        root.dataset.cpf4r6NewWindowShortcutReady === "1",
+      labeled_secondary_windows_ready:
+        mw.labeled_secondary_windows_ready ?? root.dataset.cpf4r6LabeledSecondaryReady === "1",
+      secondary_fresh_tab_session_ready:
+        mw.secondary_fresh_tab_session_ready ?? root.dataset.cpf4r6SecondaryTabSessionReady === "1",
+      max_window_cap_enforced_ready:
+        mw.max_window_cap_enforced_ready ?? root.dataset.cpf4r6MaxWindowCapReady === "1",
+      primary_window_label_ready:
+        mw.primary_window_label_ready ?? root.dataset.cpf4r6PrimaryWindowLabelReady === "1",
+    });
+    golden.textContent = ready
+      ? t("chrome-window-golden-flow-ready")
+      : t("chrome-window-golden-flow-pending");
+    golden.setAttribute("data-cpf4-shell-chrome-100-golden-flow-ready", ready ? "1" : "0");
+  }
+  roster.setAttribute("data-cpf4-shell-chrome-100-window-count", String(count));
+  roster.setAttribute("data-cpf4-shell-chrome-100-window-label", label);
+}
+
+export function syncChromeShellChrome100W10Markers(mw = {}) {
+  syncChromeShellChrome100W10ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W10Markers = syncChromeShellChrome100W10Markers;
+  syncChromeShellChrome100MultiWindowGoldenRoster(mw);
+  if (
+    mw.secondary_window_spawn_ready === undefined &&
+    mw.secondary_persist_isolated_ready === undefined &&
+    mw.keyboard_new_window_shortcut_ready === undefined &&
+    mw.labeled_secondary_windows_ready === undefined &&
+    mw.secondary_fresh_tab_session_ready === undefined &&
+    mw.max_window_cap_enforced_ready === undefined &&
+    mw.primary_window_label_ready === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W10OperatorGreen(mw);
+  root.setAttribute("data-cpf4-shell-chrome-100-multi-window-golden-operator-green", green ? "1" : "0");
+  if (mw.labeled_secondary_windows_ready != null) {
+    root.dataset.cpf4r6LabeledSecondaryReady = mw.labeled_secondary_windows_ready ? "1" : "0";
+  }
+  if (mw.max_window_cap_enforced_ready != null) {
+    root.dataset.cpf4r6MaxWindowCapReady = mw.max_window_cap_enforced_ready ? "1" : "0";
+  }
+  if (mw.primary_window_label_ready != null) {
+    root.dataset.cpf4r6PrimaryWindowLabelReady = mw.primary_window_label_ready ? "1" : "0";
+  }
+  syncChromeShellChrome100MultiWindowGoldenRoster(mw);
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -2221,7 +2329,9 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W7ContractMarkers();
   syncChromeShellChrome100W8ContractMarkers();
   syncChromeShellChrome100W9ContractMarkers();
+  syncChromeShellChrome100W10ContractMarkers();
   syncChromeShellChrome100NewWindowOverflowItem();
+  syncChromeShellChrome100MultiWindowGoldenRoster();
   initOmniboxChrome100W3Bindings();
   initSettingsSearchFilter();
   syncChromeShellChrome100SettingsDepthChrome();

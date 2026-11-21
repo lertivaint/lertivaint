@@ -153,7 +153,7 @@ if (!mainModuleMatch) {
   errors.push('index.html must load main.js with ?v= cache buster (type="module" src="main.js?v=…")');
 }
 const libRs = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
-const uiQuery = libRs.match(/SHELL_UI_MAIN_CACHE_QUERY: &str = "([^"]+)"/)?.[1];
+const uiQuery = libRs.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/s)?.[1];
 if (uiQuery && mainModuleMatch && mainModuleMatch[1] !== uiQuery) {
   errors.push(
     `index.html main.js?v=${mainModuleMatch[1]} != SHELL_UI_MAIN_CACHE_QUERY ${uiQuery}`,

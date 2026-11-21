@@ -7,6 +7,9 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { smokeFieldFromText } from "./bundled-smoke-chain-nav-from-out.mjs";
 
+/** Mac günlük OSR SHM dosyası mock log metriklerini ezmesin (cpf0 verify-cpf2-r3). */
+process.env.LERTIVAINT_SMOKE_IGNORE_PRODUCT_SHM = "1";
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const fixture = JSON.parse(
   readFileSync(join(root, "testdata/osr/cpf2-osr-dpr-stress-fixture.json"), "utf8"),

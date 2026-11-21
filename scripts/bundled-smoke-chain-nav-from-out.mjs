@@ -103,11 +103,19 @@ function productShmWrittenDuringSmoke(product, text) {
   return false;
 }
 
+function smokeIgnoreProductShm() {
+  return process.env.LERTIVAINT_SMOKE_IGNORE_PRODUCT_SHM === "1";
+}
+
 function shmPathFromSmokeText(text) {
   const any = lastAnyShmPathInText(text);
   if (any) return any;
   const product = resolveProductShmPath(1);
-  if (product && productShmWrittenDuringSmoke(product, text)) {
+  if (
+    !smokeIgnoreProductShm() &&
+    product &&
+    productShmWrittenDuringSmoke(product, text)
+  ) {
     return product;
   }
   const line = lastShmNavigationCommittedLine(text);

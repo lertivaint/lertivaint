@@ -1,0 +1,5 @@
+{
+  "contract": "cpf2-osr-windows-beta-v1",
+  "hardware_matrix_row": "R3w",
+  "core_tests": ["osr_windows::"]
+}

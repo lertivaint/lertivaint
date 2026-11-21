@@ -13,6 +13,7 @@ node scripts/verify-cpf2-osr-100-r3.mjs
 node scripts/verify-cpf2-osr-100-r4.mjs
 node scripts/verify-cpf2-osr-100-r5.mjs
 node scripts/verify-cpf2-osr-100-r6.mjs
+node scripts/verify-cpf2-osr-100-r7.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
 node scripts/verify-cpf4-shell-parity.mjs
 node scripts/verify-cpf4r0-shell-mac-daily.mjs

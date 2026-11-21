@@ -19,6 +19,9 @@ if (!fs.existsSync(fixturePath)) {
   if (fx.intel_min_hz_contract_felt_percent !== 54) {
     errors.push("fixture: intel_min_hz_contract_felt_percent");
   }
+  if (fx.arm64_58hz_compositor_felt_percent !== 86) {
+    errors.push("fixture: arm64_58hz_compositor_felt_percent");
+  }
   if (fx.rubric_scenario_count !== 3) errors.push("fixture: rubric_scenario_count");
   if (!Array.isArray(fx.scenarios) || fx.scenarios.length !== 3) {
     errors.push("fixture: scenarios length");

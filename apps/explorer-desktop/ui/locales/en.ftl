@@ -18,6 +18,7 @@ session-restore-banner = Your last session ended unexpectedly. Saved tabs were r
 shell-settings-search-empty = No settings match your search.
 chrome-secondary-window-label = Secondary window · { $label }
 chrome-shell-chrome-100-program-ready = Chrome daily driver · { $percent }% aligned
+chrome-shell-chrome-100-real-program-ready = Chrome real daily driver · { $percent }% aligned
 session-restore-banner-tabs =
     { $count ->
         [one] Your last session ended unexpectedly. { $count } tab was restored.

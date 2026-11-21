@@ -18,6 +18,7 @@ session-restore-banner = Önceki oturum beklenmedik şekilde kapandı. Kayıtlı
 shell-settings-search-empty = Aramanızla eşleşen ayar bulunamadı.
 chrome-secondary-window-label = İkincil pencere · { $label }
 chrome-shell-chrome-100-program-ready = Chrome günlük sürücü · %{ $percent } hizalı
+chrome-shell-chrome-100-real-program-ready = Chrome reel günlük sürücü · %{ $percent } hizalı
 session-restore-banner-tabs =
     { $count ->
         [one] Önceki oturum beklenmedik şekilde kapandı. { $count } sekme geri yüklendi.

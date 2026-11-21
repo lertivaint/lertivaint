@@ -385,6 +385,63 @@ pub fn cpf4_shell_chrome_100_program_ready() -> bool {
     cpf4_shell_chrome_100_w8_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W9_CONTRACT: &str = "cpf4-shell-chrome-100-w9-v1";
+pub const CPF4_SHELL_CHROME_100_SETTINGS_DEPTH: &str = "settings-category-depth-v1";
+
+fn plan_w9_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave9.mjs") && DOC.contains("W9")
+}
+
+fn settings_depth_w9_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".shell-settings-category-nav")
+        && CSS.contains(".shell-settings-profile-path")
+        && CSS.contains(".shell-settings-security-hub-links")
+}
+
+fn settings_depth_w9_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    JS.contains("syncChromeShellChrome100W9Markers")
+        && JS.contains("cpf4ShellChrome100W9OperatorGreen")
+        && JS.contains("initSettingsCategoryNav")
+        && JS.contains(CPF4_SHELL_CHROME_100_W9_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-settings-depth-operator-green")
+        && MAIN.contains("syncChromeShellChrome100W9Markers")
+        && HTML.contains("shell-settings-category-nav")
+        && HTML.contains("settings-profile-storage-path")
+        && HTML.contains("data-cpf4-shell-chrome-100-security-hub")
+}
+
+pub fn cpf4_shell_chrome_100_w9_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W9_CONTRACT,
+        CPF4_SHELL_CHROME_100_SETTINGS_DEPTH,
+    );
+    cpf4_shell_chrome_100_w8_ready()
+        && plan_w9_documented()
+        && settings_depth_w9_css_ready()
+        && settings_depth_w9_js_ready()
+        && crate::cpf4r4_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -428,6 +485,11 @@ mod tests {
     fn cpf4_shell_chrome_100_w8_gate() {
         assert!(cpf4_shell_chrome_100_w8_ready());
         assert!(cpf4_shell_chrome_100_program_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w9_gate() {
+        assert!(cpf4_shell_chrome_100_w9_ready());
     }
 
     #[test]

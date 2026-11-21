@@ -254,9 +254,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.112-cpf4r7-program-signoff";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.113-cpf5r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.112-cpf4r7-program-signoff";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.113-cpf5r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1022,6 +1022,8 @@ struct ShellCpf5rProgramParityStatus {
     cpf5r2_windows_ready: bool,
     cpf5r3_security_ready: bool,
     cpf5r4_sdl_ready: bool,
+    cpf5_sandbox_security_ready: bool,
+    c4_sandbox_competitor_ready: bool,
     cpf5r_program_ready: bool,
     cpf5r_phase_count: usize,
     cpf5r_program_last_wave: String,
@@ -3778,6 +3780,8 @@ fn shell_cpf5r_program_parity_status() -> ShellCpf5rProgramParityStatus {
         cpf5r2_windows_ready: st.cpf5r2_windows_ready,
         cpf5r3_security_ready: st.cpf5r3_security_ready,
         cpf5r4_sdl_ready: st.cpf5r4_sdl_ready,
+        cpf5_sandbox_security_ready: st.cpf5_sandbox_security_ready,
+        c4_sandbox_competitor_ready: st.c4_sandbox_competitor_ready,
         cpf5r_program_ready: st.cpf5r_program_ready,
         cpf5r_phase_count: st.cpf5r_phase_count,
         cpf5r_program_last_wave: st.cpf5r_program_last_wave,

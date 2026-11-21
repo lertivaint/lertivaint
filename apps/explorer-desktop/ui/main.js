@@ -5048,6 +5048,10 @@ async function bootstrapShellSession() {
       );
       document.documentElement.dataset.cpf5rProgramLastWave =
         cpf5program.cpf5r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf5SandboxSecurityReady =
+        cpf5program.cpf5_sandbox_security_ready ? "1" : "0";
+      document.documentElement.dataset.c4SandboxCompetitorReady =
+        cpf5program.c4_sandbox_competitor_ready ? "1" : "0";
     } catch (cpf5programErr) {
       console.warn("bootstrapShellSession cpf5r program", cpf5programErr);
     }

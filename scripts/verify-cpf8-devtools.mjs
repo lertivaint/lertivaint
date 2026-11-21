@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/** CPF-8 — DevTools opt-in + C11/B11 zinciri. */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const errors = [];
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+const devtoolsRs = fs.readFileSync(
+  path.join(root, "crates/lertiva-core/src/devtools.rs"),
+  "utf8",
+);
+
+if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.75-cpf8-devtools"')) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.75-cpf8-devtools");
+}
+if (!lib.includes('SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1"')) {
+  errors.push("lib.rs: SHELL_DEVTOOLS_CPF8_CONTRACT missing");
+}
+if (!lib.includes("shell_devtools_parity_status")) {
+  errors.push("lib.rs: shell_devtools_parity_status command missing");
+}
+
+if (!mainJs.includes('CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1"')) {
+  errors.push("main.js: CPF8_DEVTOOLS_CONTRACT missing");
+}
+if (!mainJs.includes("shell_devtools_parity_status")) {
+  errors.push("main.js: bootstrap devtools parity missing");
+}
+for (const needle of ["initDevToolsSettings", "devtools_health_check", "set_devtools_user_enabled"]) {
+  if (!mainJs.includes(needle)) {
+    errors.push(`main.js: missing ${needle}`);
+  }
+}
+
+for (const needle of ["cpf8_inspect_fixture", "cpf8_defaults_secure_when_off"]) {
+  if (!devtoolsRs.includes(needle)) {
+    errors.push(`devtools.rs: missing ${needle}`);
+  }
+}
+
+const fixture = path.join(root, "testdata/devtools/cpf8-inspect-fixture.json");
+if (!fs.existsSync(fixture)) {
+  errors.push("testdata/devtools/cpf8-inspect-fixture.json missing");
+}
+
+const doc = path.join(root, "docs/DEVTOOLS_COMPETITOR_PARITY.md");
+if (!fs.existsSync(doc)) {
+  errors.push("DEVTOOLS_COMPETITOR_PARITY.md missing");
+} else if (!fs.readFileSync(doc, "utf8").includes("CPF-8")) {
+  errors.push("DEVTOOLS_COMPETITOR_PARITY.md: CPF-8 note missing");
+}
+
+if (errors.length) {
+  console.error("verify-cpf8-devtools: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+
+execSync("node scripts/verify-c11-devtools-competitor.mjs", { stdio: "inherit", cwd: root });
+console.log("verify-cpf8-devtools: ok");

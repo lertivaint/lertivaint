@@ -1,0 +1,6 @@
+{
+  "comment": "CPF-8 smoke hedefi — DevTools attach + temel DOM inspect (CI health + operatör)",
+  "url": "https://example.com/",
+  "selector": "h1",
+  "expected_title_substring": "Example"
+}

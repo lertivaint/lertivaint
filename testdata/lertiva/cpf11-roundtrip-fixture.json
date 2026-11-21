@@ -1,0 +1,6 @@
+{
+  "deep_link_scheme": "lertiva",
+  "products": ["zip", "arc", "page"],
+  "required_handler_count": 3,
+  "panel_id": "integration-presign-banner"
+}

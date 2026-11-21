@@ -21,9 +21,6 @@ const distRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.77-cpf10-distribution"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.77-cpf10-distribution");
-}
 if (!lib.includes('SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v1"')) {
   errors.push("lib.rs: SHELL_DISTRIBUTION_CPF10_CONTRACT missing");
 }

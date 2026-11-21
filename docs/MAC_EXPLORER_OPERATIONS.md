@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.77-cpf10-distribution` ve sonrası). CPF-10: `shell_distribution_parity_status` + `verify-c7-distribution-competitor.mjs` (lertivault.xyz updater vitrin).
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.78-cpf11-lertiva` ve sonrası). CPF-11: `shell_lertiva_parity_status` + `verify-c6-lertiva-competitor.mjs` (Zip/Arc/Page roundtrip).
 
 ## Publish → Applications
 

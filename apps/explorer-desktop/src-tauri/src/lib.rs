@@ -153,9 +153,11 @@ pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 pub(crate) const SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1";
 /// CPF-10 dağıtım sözleşmesi; `verify-cpf10-distribution.mjs` ile hizalı.
 pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.77-cpf10-distribution";
+/// CPF-11 Lertiva entegrasyon sözleşmesi; `verify-cpf11-lertiva-integration.mjs` ile hizalı.
+pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.78-cpf11-lertiva";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.77-cpf10-distribution";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.78-cpf11-lertiva";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -856,6 +858,22 @@ struct ShellDevToolsParityStatus {
     inspect_fixture_selector: String,
     defaults_secure_when_off: bool,
     inspector_url: Option<String>,
+    production_gate_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellLertivaParityStatus {
+    shell_fix_wave: String,
+    lertiva_cpf11_contract: String,
+    deep_link_scheme: String,
+    product_ids: Vec<String>,
+    required_handler_count: usize,
+    registered_handler_count: usize,
+    zip_arc_page_registered: bool,
+    zip_arc_page_contract_ready: bool,
+    integration_server_auth: bool,
+    object_store_presign_prod: bool,
     production_gate_ready: bool,
 }
 
@@ -2772,6 +2790,35 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_lertiva_parity_status(state: State<AppState>) -> Result<ShellLertivaParityStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let registered_count = shell.integrations.registered_handler_count();
+    let fixture = lertiva_bridge::cpf11_roundtrip_fixture().unwrap_or(
+        lertiva_bridge::Cpf11RoundtripFixture {
+            deep_link_scheme: "lertiva".into(),
+            products: vec!["zip".into(), "arc".into(), "page".into()],
+            required_handler_count: 3,
+            panel_id: "integration-presign-banner".into(),
+        },
+    );
+    let zip_arc_page_registered = lertiva_bridge::cpf11_handlers_satisfied(registered_count);
+    let gate = lertiva_bridge::evaluate_lertiva_production_gate(zip_arc_page_registered);
+    Ok(ShellLertivaParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        lertiva_cpf11_contract: SHELL_LERTIVA_CPF11_CONTRACT.to_string(),
+        deep_link_scheme: fixture.deep_link_scheme,
+        product_ids: fixture.products,
+        required_handler_count: fixture.required_handler_count,
+        registered_handler_count: registered_count,
+        zip_arc_page_registered,
+        zip_arc_page_contract_ready: lertiva_bridge::cpf11_zip_arc_page_contract_ready(),
+        integration_server_auth: gate.integration_server_auth,
+        object_store_presign_prod: gate.object_store_presign_prod,
+        production_gate_ready: gate.production_ready,
+    })
 }
 
 #[tauri::command]
@@ -6660,6 +6707,7 @@ pub fn run() {
             shell_devtools_parity_status,
             shell_sync_pwa_parity_status,
             shell_distribution_parity_status,
+            shell_lertiva_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -7001,10 +7049,15 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf10_distribution_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf10"));
         assert_eq!(
             super::SHELL_DISTRIBUTION_CPF10_CONTRACT,
             "cpf10-distribution-v1"
         );
+    }
+
+    #[test]
+    fn cpf11_lertiva_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf11"));
+        assert_eq!(super::SHELL_LERTIVA_CPF11_CONTRACT, "cpf11-lertiva-v1");
     }
 }

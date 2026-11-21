@@ -1,0 +1,8 @@
+{
+  "contract": "cpf3-fluidity-arm64-present-v1",
+  "arm64_min_hz": 55,
+  "window_secs": 2,
+  "compositor_ipc": "shell_osr_compositor_present_tick",
+  "matrix_profile": "apple_silicon_compositor",
+  "depends_on": "cpf3-fluidity-scroll-jank-v1"
+}

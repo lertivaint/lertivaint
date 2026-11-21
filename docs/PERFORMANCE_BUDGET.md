@@ -29,4 +29,13 @@ Regresyon: Faz 3.5’te benchmark + telemetry.
 | Refresh paint burst | **56×16 ms** | `OSR_REFRESH_PAINT_BURST_*` |
 | Scroll jank (wheel paint) | **>33 ms** sayılır; ≤**24**/60 s | `OSR_JANK_FRAME_BUDGET_MS` · `OSR_INTEL_SCROLL_JANK_MAX_PER_MIN` |
 
-Doğrulama: `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `verify-cpf3-fluidity-100-r1.mjs` · R-2: `verify-cpf3-fluidity-100-r2.mjs` · operatör: `invoke shell_osr_fluidity_status` (`scroll_jank_*`) veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.
+## CPF-3 — Apple Silicon compositor (arm64)
+
+| Metrik | Hedef | Kod |
+|--------|-------|-----|
+| `compositor_present` örnekleme penceresi | 2 s | `OSR_FLUIDITY_WINDOW_SECS` |
+| Smoke alt sınır `compositor_present_hz_estimate` | ≥ **55 Hz** | `OSR_FLUIDITY_ARM64_MIN_HZ` |
+
+Doğrulama: `node scripts/verify-cpf3-fluidity-100-r3.mjs` · operatör: `shell_osr_fluidity_status` (`arm64_present_hz_within_budget`).
+
+Doğrulama (Intel): `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `verify-cpf3-fluidity-100-r1.mjs` · R-2: `verify-cpf3-fluidity-100-r2.mjs` · operatör: `invoke shell_osr_fluidity_status` (`scroll_jank_*`) veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.

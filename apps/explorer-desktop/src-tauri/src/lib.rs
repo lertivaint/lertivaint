@@ -9,6 +9,7 @@ static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
 static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+static OSR_COMPOSITOR_PRESENT_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
 pub(crate) const OSR_LIVE_ACTIVE_INTERVAL_MS: u32 = 16;
@@ -20,6 +21,7 @@ pub(crate) const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 =
     lertiva_core::perf_budget::OSR_REFRESH_PAINT_BURST_INTERVAL_MS;
 pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coalesce-v1";
 pub const CPF3_FLUIDITY_SCROLL_JANK_CONTRACT: &str = "cpf3-fluidity-scroll-jank-v1";
+pub const CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT: &str = "cpf3-fluidity-arm64-present-v1";
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
 const OSR_SCROLL_JANK_WINDOW_SECS: f64 = 60.0;
 static OSR_SCROLL_JANK_EVENTS: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
@@ -28,6 +30,9 @@ pub(crate) const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 =
     lertiva_core::perf_budget::OSR_INTEL_SCROLL_JANK_MAX_PER_MIN;
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
 pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
+/// Apple Silicon compositor present smoke floor (CPF-3R-3).
+pub(crate) const OSR_FLUIDITY_ARM64_MIN_HZ: f64 =
+    lertiva_core::perf_budget::OSR_FLUIDITY_ARM64_MIN_HZ;
 
 fn prune_osr_scroll_jank_events(events: &mut Vec<std::time::Instant>, now: std::time::Instant) {
     events.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_SCROLL_JANK_WINDOW_SECS);
@@ -67,6 +72,30 @@ fn record_osr_paint_tick_sample() {
 fn osr_paint_tick_hz_estimate() -> f64 {
     let now = std::time::Instant::now();
     let count = OSR_PAINT_TICK_SAMPLES
+        .lock()
+        .ok()
+        .map(|mut samples| {
+            samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+            samples.len()
+        })
+        .unwrap_or(0);
+    if count < 2 {
+        return 0.0;
+    }
+    count as f64 / OSR_FLUIDITY_WINDOW_SECS
+}
+
+fn record_osr_compositor_present_sample() {
+    let now = std::time::Instant::now();
+    if let Ok(mut samples) = OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
+        samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+        samples.push(now);
+    }
+}
+
+fn osr_compositor_present_hz_estimate() -> f64 {
+    let now = std::time::Instant::now();
+    let count = OSR_COMPOSITOR_PRESENT_SAMPLES
         .lock()
         .ok()
         .map(|mut samples| {
@@ -977,6 +1006,11 @@ struct OsrFluidityStatus {
     scroll_jank_count_60s: usize,
     intel_scroll_jank_max: u32,
     scroll_jank_within_budget: bool,
+    arm64_present_contract: String,
+    arm64_min_hz: f64,
+    compositor_present_hz_estimate: f64,
+    compositor_present_sample_count: usize,
+    arm64_present_hz_within_budget: bool,
     shell_fix_wave: String,
 }
 
@@ -3010,12 +3044,14 @@ fn shell_osr_compositor_present_tick(path: String) -> Result<OsrExternalTextureP
     let texture_stage = osr_memfd_texture_stage_from_shm(&path)
         .ok_or_else(|| "memfd compositor stage unavailable".to_string())?;
     let paint_path = lertiva_osr_gpu::osr_paint_path_from_texture_stage(&texture_stage).to_string();
-    Ok(osr_external_texture_prime_view(
+    let view = osr_external_texture_prime_view(
         gate,
         "cpu_preview".into(),
         Some(texture_stage),
         paint_path,
-    ))
+    );
+    record_osr_compositor_present_sample();
+    Ok(view)
 }
 
 #[tauri::command]
@@ -4723,6 +4759,16 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         && OSR_REFRESH_PAINT_BURST_TICKS == 56
         && OSR_REFRESH_PAINT_BURST_INTERVAL_MS == 16;
     let scroll_jank_count = osr_scroll_jank_count();
+    let compositor_hz = osr_compositor_present_hz_estimate();
+    let compositor_present_sample_count = OSR_COMPOSITOR_PRESENT_SAMPLES
+        .lock()
+        .ok()
+        .map(|mut samples| {
+            samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+            samples.len()
+        })
+        .unwrap_or(0);
+    let arm64_present_hz_within_budget = compositor_hz >= OSR_FLUIDITY_ARM64_MIN_HZ;
     OsrFluidityStatus {
         contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
         hz_estimate: osr_paint_tick_hz_estimate(),
@@ -4739,6 +4785,11 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         scroll_jank_count_60s: scroll_jank_count,
         intel_scroll_jank_max: OSR_INTEL_SCROLL_JANK_MAX_PER_MIN,
         scroll_jank_within_budget: scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize,
+        arm64_present_contract: CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT.to_string(),
+        arm64_min_hz: OSR_FLUIDITY_ARM64_MIN_HZ,
+        compositor_present_hz_estimate: compositor_hz,
+        compositor_present_sample_count,
+        arm64_present_hz_within_budget: arm64_present_hz_within_budget,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
     }
 }
@@ -8829,6 +8880,32 @@ mod ui_locale_tests {
         assert_eq!(super::osr_scroll_jank_count(), 1);
         if let Ok(mut events) = super::OSR_SCROLL_JANK_EVENTS.lock() {
             events.clear();
+        }
+    }
+
+    #[test]
+    fn cpf3_arm64_compositor_present_hz_budget_met() {
+        if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
+            samples.clear();
+            let now = std::time::Instant::now();
+            for _ in 0..120 {
+                samples.push(now);
+            }
+        }
+        let hz = super::osr_compositor_present_hz_estimate();
+        assert!(
+            hz >= super::OSR_FLUIDITY_ARM64_MIN_HZ,
+            "compositor hz {hz} < arm64 min {}",
+            super::OSR_FLUIDITY_ARM64_MIN_HZ
+        );
+        let st = super::shell_osr_fluidity_status();
+        assert_eq!(
+            st.arm64_present_contract,
+            super::CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT
+        );
+        assert!(st.arm64_present_hz_within_budget);
+        if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
+            samples.clear();
         }
     }
 

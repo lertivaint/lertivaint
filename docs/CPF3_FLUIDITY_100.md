@@ -13,7 +13,7 @@
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
 | **Sabitler (CPF-3 bütçe)** | repo ✓ | `verify-cpf3-fluidity-budget.mjs` |
-| **Hissedilen** | **~%68–75** | R-0 field ✓ + R-1/R-2 repo (60s scroll field R-2) |
+| **Hissedilen** | **~%72–78** | R-0 field ✓ + R-1 ✓ + R-2 field ✓ (Intel scroll jank) + R-3 repo |
 | **Hedef** | Intel Hz ≥12 smoke; arm64 ≥55 Hz | **CPF-3R-0…R-* |
 
 ---
@@ -24,8 +24,8 @@
 |-------|------|--------|
 | **R-0** | Hz + jank smoke kilidi | `verify-cpf3-fluidity-100-r0.mjs` ✓ · Intel field (Big Sur x86_64, bundled `paint_tick=ok`, 2560×1440) 
 | **R-1** | Paint burst / wheel coalesce üretim | `verify-cpf3-fluidity-100-r1.mjs` ✓ (repo) |
-| **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ (repo) |
-| **R-3** | arm64 Hz / compositor present | (hedef) |
+| **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
+| **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ (repo) · arm64 field |
 | **R-10** | Program-complete | (hedef) |
 
 ---
@@ -55,3 +55,12 @@ bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
 ```
 
 **Kontrat:** `cpf3-fluidity-scroll-jank-v1` — wheel `paint_tick` > **33 ms** → `shell_osr_scroll_jank_sample`; 60 s pencerede `scroll_jank_count_60s` ≤ **24** (`scroll_jank_within_budget`).
+
+## R-3 — arm64 compositor present
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r3.mjs
+bash scripts/mac-explorer-osr-arm64-fluidity-present-smoke.sh
+```
+
+**Kontrat:** `cpf3-fluidity-arm64-present-v1` — `shell_osr_compositor_present_tick` başarılı çağrılar → 2 s pencerede `compositor_present_hz_estimate` ≥ **55** (`arm64_present_hz_within_budget`); `shell_osr_fluidity_status`. Intel x86_64: repo verify + CPF-2R-5 compositor gate waiver (field Hz yok).

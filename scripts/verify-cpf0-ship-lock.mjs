@@ -89,6 +89,10 @@ const required = [
   path.join(root, "scripts/verify-cpf3-fluidity-scroll-jank.mjs"),
   path.join(root, "scripts/mac-explorer-osr-scroll-jank-smoke.sh"),
   path.join(root, "testdata/osr/cpf3-fluidity-scroll-jank-fixture.json"),
+  path.join(root, "scripts/verify-cpf3-fluidity-100-r3.mjs"),
+  path.join(root, "scripts/verify-cpf3-fluidity-arm64-present.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-arm64-fluidity-present-smoke.sh"),
+  path.join(root, "testdata/osr/cpf3-fluidity-arm64-present-fixture.json"),
 ];
 
 const errors = [];

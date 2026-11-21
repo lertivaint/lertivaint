@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.103-cpf7r3-golden-green` — CPF-7R-3 referans golden yeşil). CPF-7R-3: `verify-cpf7r3-golden-green.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.104-cpf7r7-program-signoff` — CPF-7R-7 extensions program kapanışı). CPF-7R-7: `verify-cpf7r7-program-signoff.mjs`.
 
 ## Publish → Applications
 

@@ -21,7 +21,7 @@ const shellChrome = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.103-cpf7r3-golden-green";
+const wave = "0.0.104-cpf7r7-program-signoff";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

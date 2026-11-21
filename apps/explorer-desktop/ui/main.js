@@ -87,6 +87,8 @@ export const CPF7R1_RUNTIME_HOST_CONTRACT = "cpf7r1-runtime-host-v1";
 export const CPF7R2_SIDELOAD_CONTRACT = "cpf7r2-sideload-v1";
 /** CPF-7R-3 referans golden yeşil — verify-cpf7r3-golden-green.mjs */
 export const CPF7R3_GOLDEN_GREEN_CONTRACT = "cpf7r3-golden-green-v1";
+/** CPF-7R-7 extensions program kapanışı — verify-cpf7r7-program-signoff.mjs */
+export const CPF7R7_SIGNOFF_CONTRACT = "cpf7r7-signoff-v1";
 export const CPF7_SIDELOAD_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=extensions-sideload-regression.yml";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
@@ -5046,6 +5048,21 @@ async function bootstrapShellSession() {
       );
     } catch (extErr) {
       console.warn("bootstrapShellSession extensions", extErr);
+    }
+    try {
+      const cpf7program = await invoke("shell_cpf7r_program_parity_status");
+      document.documentElement.dataset.cpf7r7SignoffContract =
+        cpf7program.cpf7r7_signoff_contract ?? CPF7R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf7rProgramReady = cpf7program.cpf7r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7rPhaseCount = String(
+        cpf7program.cpf7r_phase_count ?? 4,
+      );
+      document.documentElement.dataset.cpf7rProgramLastWave =
+        cpf7program.cpf7r_program_last_wave ?? "";
+    } catch (cpf7programErr) {
+      console.warn("bootstrapShellSession cpf7r program", cpf7programErr);
     }
     try {
       const dt = await invoke("shell_devtools_parity_status");

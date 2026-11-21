@@ -101,6 +101,8 @@ export const CPF7_SIDELOAD_REPORT_URL =
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 /** CPF-8R-0 inspect fixture kataloğu — verify-cpf8r0-devtools-catalog.mjs */
 export const CPF8R0_DEVTOOLS_CATALOG_CONTRACT = "cpf8r0-catalog-v1";
+/** CPF-8R-7 DevTools program kapanışı — verify-cpf8r7-program-signoff.mjs */
+export const CPF8R7_SIGNOFF_CONTRACT = "cpf8r7-signoff-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
@@ -5196,6 +5198,26 @@ async function bootstrapShellSession() {
         cpf7program.c10_extensions_competitor_ready ? "1" : "0";
     } catch (cpf7programErr) {
       console.warn("bootstrapShellSession cpf7r program", cpf7programErr);
+    }
+    try {
+      const cpf8program = await invoke("shell_cpf8r_program_parity_status");
+      document.documentElement.dataset.cpf8r7SignoffContract =
+        cpf8program.cpf8r7_signoff_contract ?? CPF8R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf8rProgramReady = cpf8program.cpf8r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf8rPhaseCount = String(
+        cpf8program.cpf8r_phase_count ?? 1,
+      );
+      document.documentElement.dataset.cpf8rProgramLastWave =
+        cpf8program.cpf8r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf8DevtoolsReady = cpf8program.cpf8_devtools_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.c11DevtoolsCompetitorReady =
+        cpf8program.c11_devtools_competitor_ready ? "1" : "0";
+    } catch (cpf8programErr) {
+      console.warn("bootstrapShellSession cpf8r program", cpf8programErr);
     }
     try {
       const dt = await invoke("shell_devtools_parity_status");

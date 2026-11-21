@@ -1161,7 +1161,7 @@ function startNavPendingPaintPump() {
 
 function scheduleOsrPaintAfterInput() {
   const now = performance.now();
-  if (now - osrWheelPaintGateMs < 16) {
+  if (now - osrWheelPaintGateMs < OSR_WHEEL_COALESCE_MS) {
     return;
   }
   osrWheelPaintGateMs = now;
@@ -1180,7 +1180,7 @@ function scheduleOsrPaintAfterInput() {
         console.warn("scheduleOsrPaintAfterInput", err);
       }
     })();
-  }, 16);
+  }, OSR_WHEEL_COALESCE_MS);
 }
 
 async function refreshShellDeviceScale() {
@@ -1739,6 +1739,11 @@ let osrLiveGeneration = 0;
 const OSR_LIVE_IDLE_MS = 400;
 /** CPF-3: aktif OSR ~60 Hz hedefi (Intel CPU-OSR profili). */
 const OSR_LIVE_ACTIVE_MS = 16;
+/** CPF-3R-1 — wheel paint coalesce (~60 Hz). */
+const OSR_WHEEL_COALESCE_MS = 16;
+/** CPF-3R-1 — refresh_tab burst after navigate commit. */
+const OSR_REFRESH_PAINT_BURST_TICKS = 56;
+const OSR_REFRESH_PAINT_BURST_INTERVAL_MS = 16;
 const OSR_LIVE_FAST_INTERVAL_MS = 50;
 
 function osrLiveIntervalMs() {
@@ -4454,7 +4459,10 @@ function startOsrRefreshPaintBurst() {
       use_iframe: false,
       render: { paint_backend: "cef-embed", frame_width: 1, osr_frame_ready: true },
     },
-    { ticks: 56, intervalMs: 16 },
+    {
+      ticks: OSR_REFRESH_PAINT_BURST_TICKS,
+      intervalMs: OSR_REFRESH_PAINT_BURST_INTERVAL_MS,
+    },
   );
 }
 

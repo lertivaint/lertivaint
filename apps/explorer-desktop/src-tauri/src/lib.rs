@@ -12,6 +12,13 @@ static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::
 
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
 pub(crate) const OSR_LIVE_ACTIVE_INTERVAL_MS: u32 = 16;
+/// CPF-3R-1 — wheel coalesce + refresh paint burst (`main.js` + `perf_budget.rs`).
+pub(crate) const OSR_WHEEL_COALESCE_MS: u32 = lertiva_core::perf_budget::OSR_WHEEL_COALESCE_MS;
+pub(crate) const OSR_REFRESH_PAINT_BURST_TICKS: u32 =
+    lertiva_core::perf_budget::OSR_REFRESH_PAINT_BURST_TICKS;
+pub(crate) const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 =
+    lertiva_core::perf_budget::OSR_REFRESH_PAINT_BURST_INTERVAL_MS;
+pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coalesce-v1";
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
 pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
@@ -922,11 +929,16 @@ struct ExplorerOsrSmokeResult {
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct OsrFluidityStatus {
+    contract: String,
     hz_estimate: f64,
     window_secs: f64,
     sample_count: usize,
     intel_min_hz: f64,
     shell_live_active_ms: u32,
+    wheel_coalesce_ms: u32,
+    refresh_paint_burst_ticks: u32,
+    refresh_paint_burst_interval_ms: u32,
+    production_coalesce_ready: bool,
     shell_fix_wave: String,
 }
 
@@ -4669,12 +4681,20 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
             samples.len()
         })
         .unwrap_or(0);
+    let production_coalesce_ready = OSR_WHEEL_COALESCE_MS == 16
+        && OSR_REFRESH_PAINT_BURST_TICKS == 56
+        && OSR_REFRESH_PAINT_BURST_INTERVAL_MS == 16;
     OsrFluidityStatus {
+        contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
         hz_estimate: osr_paint_tick_hz_estimate(),
         window_secs: OSR_FLUIDITY_WINDOW_SECS,
         sample_count,
         intel_min_hz: OSR_FLUIDITY_INTEL_MIN_HZ,
         shell_live_active_ms: OSR_LIVE_ACTIVE_INTERVAL_MS,
+        wheel_coalesce_ms: OSR_WHEEL_COALESCE_MS,
+        refresh_paint_burst_ticks: OSR_REFRESH_PAINT_BURST_TICKS,
+        refresh_paint_burst_interval_ms: OSR_REFRESH_PAINT_BURST_INTERVAL_MS,
+        production_coalesce_ready,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
     }
 }
@@ -8745,6 +8765,20 @@ mod ui_locale_tests {
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
         super::record_osr_paint_tick_sample();
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
+    }
+
+    #[test]
+    #[test]
+    fn cpf3_fluidity_paint_coalesce_contract() {
+        assert_eq!(
+            super::CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT,
+            "cpf3-fluidity-paint-coalesce-v1"
+        );
+        assert_eq!(super::OSR_WHEEL_COALESCE_MS, 16);
+        assert_eq!(super::OSR_REFRESH_PAINT_BURST_TICKS, 56);
+        let st = super::shell_osr_fluidity_status();
+        assert!(st.production_coalesce_ready);
+        assert_eq!(st.wheel_coalesce_ms, 16);
     }
 
     #[test]

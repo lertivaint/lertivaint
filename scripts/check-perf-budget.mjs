@@ -12,6 +12,9 @@ for (const name of [
   "TAB_MEMORY_BUDGET_MB",
   "MAIN_THREAD_FRAME_BUDGET_MS",
   "OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS",
+  "OSR_WHEEL_COALESCE_MS",
+  "OSR_REFRESH_PAINT_BURST_TICKS",
+  "OSR_REFRESH_PAINT_BURST_INTERVAL_MS",
 ]) {
   if (!src.includes(name)) {
     console.error(`[perf-budget] missing ${name}`);

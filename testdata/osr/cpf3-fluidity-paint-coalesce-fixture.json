@@ -1,0 +1,7 @@
+{
+  "contract": "cpf3-fluidity-paint-coalesce-v1",
+  "wheel_coalesce_ms": 16,
+  "refresh_paint_burst_ticks": 56,
+  "refresh_paint_burst_interval_ms": 16,
+  "depends_on": "cpf3-fluidity-hz-jank-v1"
+}

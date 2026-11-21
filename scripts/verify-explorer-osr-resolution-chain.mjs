@@ -59,11 +59,26 @@ mustNotInclude(
 );
 mustNotInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "node <<'",
+  "heredoc inside bash (macOS bash 3.2 $() parse)",
+);
+mustNotInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
   "node --input-type=module -e",
   "inline module -e (bash $(chunk) / quoting)",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "mac-explorer-bundled-renderer-smoke-mock.mjs",
+  "mock IPC via external mjs (bash 3.2)",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "mac-explorer-bundled-renderer-smoke-cef.mjs",
+  "CEF IPC via external mjs (bash 3.2)",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke-cef.mjs",
   'type: "paint_tick"',
   "bundled smoke paint_tick IPC",
 );

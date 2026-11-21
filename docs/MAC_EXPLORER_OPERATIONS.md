@@ -101,10 +101,14 @@ node scripts/verify-cpf2-osr-100-program-complete.mjs
 bash scripts/mac-explorer-osr-program-complete-smoke.sh "/Applications/Lertivaint Explorer.app"
 node scripts/verify-cpf3-fluidity-100-r0.mjs
 node scripts/verify-cpf3-fluidity-100-r1.mjs
+node scripts/verify-cpf3-fluidity-100-r2.mjs
 bash scripts/mac-explorer-osr-fluidity-hz-jank-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
 ```
 
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
+
+`shell_osr_fluidity_status` ve `scroll_jank_*` alanları **zsh’de değil**, Explorer kabuğunun **Web Inspector → Console** içinde `invoke(...)` ile okunur (Tauri v2: `window.__TAURI__.core.invoke` gerekirse).
 
 ## Vitrin canlı sürüm
 

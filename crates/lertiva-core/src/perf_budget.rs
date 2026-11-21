@@ -18,3 +18,8 @@ pub const OSR_WHEEL_COALESCE_MS: u32 = 16;
 /// Cmd+R / refresh_tab burst (CPF-3R-1).
 pub const OSR_REFRESH_PAINT_BURST_TICKS: u32 = 56;
 pub const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 = 16;
+
+/// Wheel paint path slower than submit→present budget counts as scroll jank (CPF-3R-2).
+pub const OSR_JANK_FRAME_BUDGET_MS: u32 = 33;
+/// Intel CPU-OSR: slow wheel ticks per 60 s window (smoke/telemetry gate).
+pub const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 = 24;

@@ -195,6 +195,8 @@ pub(crate) const SHELL_CPF7R1_RUNTIME_HOST_CONTRACT: &str = "cpf7r1-runtime-host
 pub(crate) const SHELL_CPF7R2_SIDELOAD_CONTRACT: &str = "cpf7r2-sideload-v1";
 /// CPF-7R-3 referans golden yeşil; `verify-cpf7r3-golden-green.mjs` ile hizalı.
 pub(crate) const SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT: &str = "cpf7r3-golden-green-v1";
+/// CPF-7R-7 program kapanışı; `verify-cpf7r7-program-signoff.mjs` ile hizalı.
+pub(crate) const SHELL_CPF7R7_SIGNOFF_CONTRACT: &str = "cpf7r7-signoff-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
@@ -205,9 +207,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.103-cpf7r3-golden-green";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.104-cpf7r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.103-cpf7r3-golden-green";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.104-cpf7r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -903,6 +905,22 @@ struct ShellUiParityStatus {
     toolbar_density_token: String,
     active_tab_surface_token: String,
     side_panel_scrim_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf7rProgramParityStatus {
+    shell_fix_wave: String,
+    cpf7r7_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    aggregates_r0_through_r3_ready: bool,
+    cpf7r0_catalog_ready: bool,
+    cpf7r1_runtime_host_ready: bool,
+    cpf7r2_sideload_ready: bool,
+    cpf7r3_golden_green_ready: bool,
+    cpf7r_program_ready: bool,
+    cpf7r_phase_count: usize,
+    cpf7r_program_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -3481,6 +3499,24 @@ fn shell_multi_window_parity_status(
         primary_window_label: st.primary_window_label,
         max_window_cap: st.max_window_cap,
         new_window_chord: st.new_window_chord,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf7r_program_parity_status() -> ShellCpf7rProgramParityStatus {
+    let st = lertiva_shell::cpf7r7_program_status();
+    ShellCpf7rProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf7r7_signoff_contract: SHELL_CPF7R7_SIGNOFF_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        aggregates_r0_through_r3_ready: st.aggregates_r0_through_r3_ready,
+        cpf7r0_catalog_ready: st.cpf7r0_catalog_ready,
+        cpf7r1_runtime_host_ready: st.cpf7r1_runtime_host_ready,
+        cpf7r2_sideload_ready: st.cpf7r2_sideload_ready,
+        cpf7r3_golden_green_ready: st.cpf7r3_golden_green_ready,
+        cpf7r_program_ready: st.cpf7r_program_ready,
+        cpf7r_phase_count: st.cpf7r_phase_count,
+        cpf7r_program_last_wave: st.cpf7r_program_last_wave,
     }
 }
 
@@ -7317,6 +7353,7 @@ pub fn run() {
             shell_cpf4r_program_parity_status,
             shell_cpf5r_program_parity_status,
             shell_cpf6r_program_parity_status,
+            shell_cpf7r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
@@ -7826,6 +7863,12 @@ mod ui_locale_tests {
             "cpf7r3-golden-green-v1"
         );
         assert!(lertiva_shell::cpf7r3_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf7r7_program_signoff_contract() {
+        assert_eq!(super::SHELL_CPF7R7_SIGNOFF_CONTRACT, "cpf7r7-signoff-v1");
+        assert!(lertiva_shell::cpf7r7_competitor_contract_ready());
     }
 
     #[test]

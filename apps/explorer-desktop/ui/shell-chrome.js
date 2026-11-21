@@ -1782,8 +1782,12 @@ export async function refreshSettingsPanel() {
             ? "sideload=1"
             : "sideload=0"
           : "sideload=0";
+        const greenTarget = extParity.reference_golden_target ?? 5;
+        const greenBit = extParity.golden_five_manifests_ready
+          ? `green=${extParity.reference_golden_manifest_count ?? 0}/${greenTarget}`
+          : `green=${extParity.reference_golden_manifest_count ?? 0}`;
         lines.push(
-          `CPF-7 ${goldenBit} · ${mvpBit} · ${smokeBit} · ${ipcBit} · ${sigBit} · ${sideloadBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
+          `CPF-7 ${goldenBit} · ${mvpBit} · ${smokeBit} · ${ipcBit} · ${sigBit} · ${sideloadBit} · ${greenBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
         );
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
@@ -1793,6 +1797,9 @@ export async function refreshSettingsPanel() {
         }
         if (extParity.settings_sideload_surface_ready) {
           document.documentElement.dataset.cpf7r2SettingsSurface = "1";
+        }
+        if (extParity.settings_golden_green_surface_ready) {
+          document.documentElement.dataset.cpf7r3SettingsSurface = "1";
         }
       } catch {
         /* pre-cpf7r0 builds */

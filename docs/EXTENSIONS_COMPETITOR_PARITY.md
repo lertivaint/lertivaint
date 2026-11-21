@@ -17,4 +17,6 @@ Chrome Web Store **değil**; MV3 alt küme (`runtime`, `storage`, `tabs`) = öl�
 
 **CPF-7R-2:** `verify_rules_digest` + sideload panel + issue şablonu (`cpf7r2-sideload-v1`, `docs/EXTENSIONS_SIDELOAD_SIGNATURE.md`).
 
-**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7r0-reference-catalog.mjs` + `node scripts/verify-cpf7r1-runtime-host-smoke.mjs` + `node scripts/verify-cpf7r2-sideload-signature.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`
+**CPF-7R-3:** 5 referans manifest disk + `run-extensions-reference-golden-smoke.sh` (`cpf7r3-golden-green-v1`).
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7r0-reference-catalog.mjs` + `node scripts/verify-cpf7r1-runtime-host-smoke.mjs` + `node scripts/verify-cpf7r2-sideload-signature.mjs` + `node scripts/verify-cpf7r3-golden-green.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`

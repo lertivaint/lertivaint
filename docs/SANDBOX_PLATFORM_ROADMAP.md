@@ -22,4 +22,4 @@ Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub
 
 **CPF-5R-4:** SDL üretim gate (`sdl_production_gate` / E8); dalga `0.0.92-cpf5r4-sdl-release` · `verify-cpf5r4-sdl-release.mjs`.
 
-**CPF-5R-7:** CPF-5R-0…4 program kapanışı; dalga `0.0.102-cpf7r2-sideload-signature` · `verify-cpf5r7-program-signoff.mjs`.
+**CPF-5R-7:** CPF-5R-0…4 program kapanışı; dalga `0.0.103-cpf7r3-golden-green` · `verify-cpf5r7-program-signoff.mjs`.

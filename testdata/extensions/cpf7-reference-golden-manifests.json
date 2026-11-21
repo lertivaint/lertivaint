@@ -1,0 +1,25 @@
+{
+  "comment": "CPF-7R-3 — manifest yolları cpf7-reference-golden.json ile hizalı",
+  "entries": [
+    {
+      "id": "lertivaint.mvp-smoke",
+      "manifest_path": "extensions/builtin/mvp-smoke/manifest.json"
+    },
+    {
+      "id": "lertivaint.policy-list",
+      "manifest_path": "extensions/builtin/policy-list/manifest.json"
+    },
+    {
+      "id": "reference.ublock-lite-stub",
+      "manifest_path": "extensions/reference/ublock-lite-stub/manifest.json"
+    },
+    {
+      "id": "reference.json-formatter-stub",
+      "manifest_path": "extensions/reference/json-formatter-stub/manifest.json"
+    },
+    {
+      "id": "reference.darkreader-lite-stub",
+      "manifest_path": "extensions/reference/darkreader-lite-stub/manifest.json"
+    }
+  ]
+}

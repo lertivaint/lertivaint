@@ -1,0 +1,10 @@
+{
+  "id": "reference.json-formatter-stub",
+  "version": "0.0.1",
+  "api": "enterprise-v1",
+  "capabilities": ["runtime"],
+  "rules_file": "rules.json",
+  "rules_sha256_hex": "39983ea62eb59f2e0b0da38cc33e321549e06ea3ceaed5168e39f171502f08ab",
+  "sideload": true,
+  "store": false
+}

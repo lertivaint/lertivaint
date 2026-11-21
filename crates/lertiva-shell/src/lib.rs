@@ -26,6 +26,7 @@ mod cpf6r7_signoff;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
+mod cpf7r3_golden_green;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -146,6 +147,10 @@ pub use cpf7r2_sideload_signature::{
     cpf7r2_competitor_contract_ready, cpf7r2_sideload_signature_status,
     Cpf7R2SideloadSignatureStatus, CPF7R2_SIDELOAD_ISSUE_TEMPLATE, CPF7R2_SIDELOAD_REPORT_URL,
     CPF7R2_SIDELOAD_SIGNATURE_CONTRACT,
+};
+pub use cpf7r3_golden_green::{
+    cpf7r3_competitor_contract_ready, cpf7r3_golden_green_status, Cpf7R3GoldenGreenStatus,
+    CPF7R3_GOLDEN_GREEN_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

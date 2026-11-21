@@ -193,6 +193,8 @@ pub(crate) const SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT: &str = "cpf7r0-catalog
 pub(crate) const SHELL_CPF7R1_RUNTIME_HOST_CONTRACT: &str = "cpf7r1-runtime-host-v1";
 /// CPF-7R-2 sideload + rules digest; `verify-cpf7r2-sideload-signature.mjs` ile hizalı.
 pub(crate) const SHELL_CPF7R2_SIDELOAD_CONTRACT: &str = "cpf7r2-sideload-v1";
+/// CPF-7R-3 referans golden yeşil; `verify-cpf7r3-golden-green.mjs` ile hizalı.
+pub(crate) const SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT: &str = "cpf7r3-golden-green-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
@@ -203,9 +205,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.102-cpf7r2-sideload-signature";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.103-cpf7r3-golden-green";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.102-cpf7r2-sideload-signature";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.103-cpf7r3-golden-green";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1068,6 +1070,7 @@ struct ShellExtensionsParityStatus {
     cpf7r0_catalog_contract: String,
     cpf7r1_runtime_host_contract: String,
     cpf7r2_sideload_contract: String,
+    cpf7r3_golden_green_contract: String,
     enterprise_api: String,
     mvp_api_count: usize,
     reference_golden_count: usize,
@@ -1085,6 +1088,10 @@ struct ShellExtensionsParityStatus {
     settings_sideload_surface_ready: bool,
     sideload_report_template_ready: bool,
     sideload_report_url: String,
+    golden_five_manifests_ready: bool,
+    reference_golden_smoke_script_ready: bool,
+    settings_golden_green_surface_ready: bool,
+    reference_golden_manifest_count: usize,
     builtin_policy_list_loaded: bool,
     signature_valid: bool,
     store_disabled: bool,
@@ -3205,12 +3212,14 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     let r0 = lertiva_shell::cpf7r0_reference_catalog_status();
     let r1 = lertiva_shell::cpf7r1_runtime_host_status();
     let r2 = lertiva_shell::cpf7r2_sideload_signature_status();
+    let r3 = lertiva_shell::cpf7r3_golden_green_status();
     ShellExtensionsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         extensions_cpf7_contract: SHELL_EXTENSIONS_CPF7_CONTRACT.to_string(),
         cpf7r0_catalog_contract: SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT.to_string(),
         cpf7r1_runtime_host_contract: SHELL_CPF7R1_RUNTIME_HOST_CONTRACT.to_string(),
         cpf7r2_sideload_contract: SHELL_CPF7R2_SIDELOAD_CONTRACT.to_string(),
+        cpf7r3_golden_green_contract: SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT.to_string(),
         enterprise_api: gate.enterprise_api.clone(),
         mvp_api_count: r0.mvp_api_count,
         reference_golden_count: r0.reference_golden_count,
@@ -3228,6 +3237,10 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
         settings_sideload_surface_ready: r2.settings_sideload_surface_ready,
         sideload_report_template_ready: r2.github_issue_template_ready,
         sideload_report_url: r2.sideload_report_url.clone(),
+        golden_five_manifests_ready: r3.golden_five_manifests_ready,
+        reference_golden_smoke_script_ready: r3.reference_golden_smoke_script_ready,
+        settings_golden_green_surface_ready: r3.settings_golden_green_surface_ready,
+        reference_golden_manifest_count: r3.reference_golden_manifest_count,
         builtin_policy_list_loaded: gate.builtin_policy_list_loaded,
         signature_valid: gate.signature_valid,
         store_disabled: gate.store_disabled,
@@ -7804,6 +7817,15 @@ mod ui_locale_tests {
     fn cpf7r2_sideload_signature_contract() {
         assert_eq!(super::SHELL_CPF7R2_SIDELOAD_CONTRACT, "cpf7r2-sideload-v1");
         assert!(lertiva_shell::cpf7r2_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf7r3_golden_green_contract() {
+        assert_eq!(
+            super::SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT,
+            "cpf7r3-golden-green-v1"
+        );
+        assert!(lertiva_shell::cpf7r3_competitor_contract_ready());
     }
 
     #[test]

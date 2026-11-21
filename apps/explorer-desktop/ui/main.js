@@ -44,6 +44,7 @@ export const CPF4R3_SESSION_TELEMETRY_CONTRACT = "cpf4r3-telemetry-v1";
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
 export const CPF4R5_UI_CONTRACT = "cpf4r5-ui-v1";
+export const CPF4R5_DAILY_RUBRIC_MIN = 74;
 /** CPF-4R-6 çoklu pencere — verify-cpf4r6-windows.mjs */
 export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
 /** CPF-4R-7 program kapanışı — verify-cpf4r7-program-signoff.mjs */
@@ -4898,6 +4899,17 @@ async function bootstrapShellSession() {
         ui.toolbar_density_token ?? "compact-v1";
       document.documentElement.dataset.cpf4r5OmniboxFocusSelectReady =
         ui.omnibox_focus_select_url_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r5ActiveTabSurfaceReady =
+        ui.active_tab_surface_elevated_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r5ToolbarCompactReady =
+        ui.toolbar_compact_tokens_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r5DailyRubricMin = String(
+        ui.daily_rubric_min ?? CPF4R5_DAILY_RUBRIC_MIN,
+      );
+      document.documentElement.dataset.cpf4r5DailyRubricPercent = String(
+        ui.daily_rubric_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf4r5DailyRubricReady = ui.daily_rubric_ready ? "1" : "0";
     } catch (uiErr) {
       console.warn("bootstrapShellSession ui parity", uiErr);
     }

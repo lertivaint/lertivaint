@@ -56,5 +56,8 @@ fi
 if [[ "${LERTIVAINT_SHELL_SESSION_TELEMETRY_OK:-}" == "cpf4r3-telemetry-v1" ]]; then
   echo "[cpf4r0] session_telemetry=ok"
 fi
+if [[ "${LERTIVAINT_SHELL_CPF4R5_RUBRIC_OK:-}" == "cpf4r5-rubric-v1" ]]; then
+  echo "[cpf4r0] cpf4r5_daily_rubric=ok (operator >=74 on dmg)"
+fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
 echo "[cpf4r0] ok"

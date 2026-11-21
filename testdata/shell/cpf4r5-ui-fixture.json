@@ -4,5 +4,6 @@
   "active_tab_surface_elevated": true,
   "omnibox_focus_select_url": true,
   "side_panel_backdrop_scrim": true,
-  "toolbar_compact_tokens": true
+  "toolbar_compact_tokens": true,
+  "daily_rubric_gate": true
 }

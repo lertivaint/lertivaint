@@ -31,6 +31,18 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 
 Her madde 0–10; ortalama ×10 = kabuk reel günlük sürücü yüzdesi (CPF-4R-0 hedefi ≥74).
 
+### CPF-4R-5 UI rubriği (dmg günlük sürücü, hedef ≥74)
+
+| Boyut | Operatör kontrolü | `data-cpf4r5-*` |
+|-------|-------------------|-----------------|
+| Sekme kapat hover | Pasif sekmede × gizli, hover’da görünür | `tab-close-hover-ready=1` |
+| Aktif sekme yüzeyi | Aktif sekme `elevated-v1` | `active-tab-surface-ready=1` |
+| Omnibox odak | Odakta URL path seçilir | `omnibox-focus-select-ready=1` |
+| Yan panel scrim | Ayarlar açıkken scrim + tıkla kapat | `side-panel-scrim-ready=1` |
+| Toolbar yoğunluk | `compact-v1` token | `toolbar-compact-ready=1` |
+
+HTML `data-cpf4r5-daily-rubric-percent` ≥ 74; Mac smoke: `LERTIVAINT_SHELL_CPF4R5_RUBRIC_OK=cpf4r5-rubric-v1`.
+
 ## CI
 
 ```bash

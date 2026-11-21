@@ -20,7 +20,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-4R-2 sekme şeridi (`shell_tab_group_parity_status`) | ✓ | `verify-cpf4r2-tabs.mjs` |
 | CPF-4R-3 oturum geri yükleme + telemetri (`data-cpf4r3-session-event-*`) | ✓ | `verify-cpf4r3-session.mjs` |
 | CPF-4R-4 profil + ayar arama + güvenlik hub (`settings-search-input`) | ✓ | `verify-cpf4r4-profiles.mjs` |
-| CPF-4R-5 Chrome UI ince cilası (`shell_ui_parity_status`) | ✓ | `verify-cpf4r5-ui.mjs` |
+| CPF-4R-5 UI cilası + dmg rubrik ≥74 (`data-cpf4r5-daily-rubric-percent`) | ✓ | `verify-cpf4r5-ui.mjs` |
 | CPF-4R-6 çoklu pencere (`shell_multi_window_parity_status`) | ✓ | `verify-cpf4r6-windows.mjs` |
 | CPF-4R-7 program kapanışı (`shell_cpf4r_program_parity_status`) | ✓ | `verify-cpf4r7-program-signoff.mjs` |
 | CPF-5 sandbox (`shell_sandbox_parity_status`) | ✓ | `verify-cpf5-sandbox-security.mjs` |

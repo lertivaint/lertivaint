@@ -32,6 +32,7 @@ import {
   syncChromeShellChrome100W7Markers,
   syncChromeShellChrome100W8Markers,
   syncChromeShellChrome100W9Markers,
+  syncChromeShellChrome100W10Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -5033,12 +5034,33 @@ async function bootstrapShellSession() {
       } else {
         delete document.documentElement.dataset.cpf4r6SecondaryWindow;
       }
+      document.documentElement.dataset.cpf4r6LabeledSecondaryReady =
+        mw.labeled_secondary_windows_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r6MaxWindowCapReady = mw.max_window_cap_enforced_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r6PrimaryWindowLabelReady = mw.primary_window_label_ready
+        ? "1"
+        : "0";
       syncChromeShellChrome100W6Markers({
         secondary_window_spawn_ready: Boolean(mw.secondary_window_spawn_ready),
         secondary_persist_isolated_ready: Boolean(mw.secondary_persist_isolated_ready),
         keyboard_new_window_shortcut_ready: Boolean(mw.keyboard_new_window_shortcut_ready),
         new_window_chord: mw.new_window_chord ?? "Ctrl+Shift+N",
         window_count: mw.window_count ?? 1,
+      });
+      syncChromeShellChrome100W10Markers({
+        secondary_window_spawn_ready: Boolean(mw.secondary_window_spawn_ready),
+        secondary_persist_isolated_ready: Boolean(mw.secondary_persist_isolated_ready),
+        keyboard_new_window_shortcut_ready: Boolean(mw.keyboard_new_window_shortcut_ready),
+        labeled_secondary_windows_ready: Boolean(mw.labeled_secondary_windows_ready),
+        secondary_fresh_tab_session_ready: Boolean(mw.secondary_fresh_tab_session_ready),
+        max_window_cap_enforced_ready: Boolean(mw.max_window_cap_enforced_ready),
+        primary_window_label_ready: Boolean(mw.primary_window_label_ready),
+        window_count: mw.window_count ?? 1,
+        max_window_cap: mw.max_window_cap ?? 8,
+        current_window_label: mw.current_window_label ?? "main",
+        secondary_persist_relpath: mw.secondary_persist_relpath ?? "",
       });
     } catch (mwErr) {
       console.warn("bootstrapShellSession multi-window parity", mwErr);

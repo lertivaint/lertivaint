@@ -132,6 +132,44 @@ html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab
   background: rgb(210 227 252 / 0.96);
 }
 
+/* CPF-4 Chrome 100 W10 — çoklu pencere golden roster */
+html[data-product-shell="premium-v2"] .chrome-multi-window-golden-roster {
+  margin: 4px 12px 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(241 243 244 / 0.95);
+  font-size: 0.78rem;
+  color: #3c4043;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-roster-heading {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-roster-summary {
+  margin: 0 0 4px;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-roster-persist {
+  display: block;
+  margin: 0 0 4px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.9);
+  word-break: break-all;
+  font-size: 0.72rem;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-golden-flow {
+  display: block;
+  color: #174ea6;
+}
+
 html[data-product-shell="premium-v2"] .chrome-window-context-pill {
   margin: 0 12px 4px;
   padding: 4px 10px;

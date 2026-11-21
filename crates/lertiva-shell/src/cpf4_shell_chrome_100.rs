@@ -442,6 +442,61 @@ pub fn cpf4_shell_chrome_100_w9_ready() -> bool {
         && crate::cpf4r4_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W10_CONTRACT: &str = "cpf4-shell-chrome-100-w10-v1";
+pub const CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN: &str = "cpf4r6-golden-resmoke-v1";
+
+fn plan_w10_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave10.mjs") && DOC.contains("W10")
+}
+
+fn multi_window_golden_w10_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-multi-window-golden-roster")
+        && CSS.contains(".chrome-window-golden-flow")
+}
+
+fn multi_window_golden_w10_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    JS.contains("syncChromeShellChrome100W10Markers")
+        && JS.contains("cpf4ShellChrome100W10OperatorGreen")
+        && JS.contains("syncChromeShellChrome100MultiWindowGoldenRoster")
+        && JS.contains(CPF4_SHELL_CHROME_100_W10_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-multi-window-golden-operator-green")
+        && MAIN.contains("syncChromeShellChrome100W10Markers")
+        && HTML.contains("chrome-multi-window-golden-roster")
+        && HTML.contains("data-cpf4-shell-chrome-100-golden-flow=\"multi_window\"")
+}
+
+pub fn cpf4_shell_chrome_100_w10_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W10_CONTRACT,
+        CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN,
+    );
+    cpf4_shell_chrome_100_w9_ready()
+        && plan_w10_documented()
+        && multi_window_golden_w10_css_ready()
+        && multi_window_golden_w10_js_ready()
+        && crate::cpf4r6_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -490,6 +545,11 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w9_gate() {
         assert!(cpf4_shell_chrome_100_w9_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w10_gate() {
+        assert!(cpf4_shell_chrome_100_w10_ready());
     }
 
     #[test]

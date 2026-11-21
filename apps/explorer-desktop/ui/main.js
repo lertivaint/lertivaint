@@ -73,6 +73,8 @@ export const CPF6R2_BREAKAGE_REPORT_CONTRACT = "cpf6r2-breakage-v1";
 export const CPF6R3_WPT_SUBSET_CONTRACT = "cpf6r3-wpt-subset-v1";
 /** CPF-6R-4 golden canlı 50 — verify-cpf6r4-golden-fifty.mjs */
 export const CPF6R4_GOLDEN_FIFTY_CONTRACT = "cpf6r4-golden-fifty-v1";
+/** CPF-6R-7 web compat program kapanışı — verify-cpf6r7-program-signoff.mjs */
+export const CPF6R7_SIGNOFF_CONTRACT = "cpf6r7-signoff-v1";
 export const CPF6_BREAKAGE_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=web-compat-regression.yml";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4962,6 +4964,21 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf6GoldenLiveTarget = String(wc.golden_live_target ?? 50);
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);
+    }
+    try {
+      const cpf6program = await invoke("shell_cpf6r_program_parity_status");
+      document.documentElement.dataset.cpf6r7SignoffContract =
+        cpf6program.cpf6r7_signoff_contract ?? CPF6R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf6rProgramReady = cpf6program.cpf6r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6rPhaseCount = String(
+        cpf6program.cpf6r_phase_count ?? 5,
+      );
+      document.documentElement.dataset.cpf6rProgramLastWave =
+        cpf6program.cpf6r_program_last_wave ?? "";
+    } catch (cpf6programErr) {
+      console.warn("bootstrapShellSession cpf6r program", cpf6programErr);
     }
     try {
       const ext = await invoke("shell_extensions_parity_status");

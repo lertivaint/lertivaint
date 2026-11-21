@@ -3,6 +3,7 @@
 mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
+mod cpf4r0_daily;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -26,6 +27,11 @@ pub use bookmarks::{
 };
 pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use cpf4r0_daily::{
+    cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
+    Cpf4R0DailyDriverStatus, CPF4R0_DAILY_CONTRACT, CPF4R0_GOLDEN_FLOW_MIN, CPF4R0_GOLDEN_FLOWS,
+    CPF4R0_MAC_SMOKE_STAMP,
+};
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;

@@ -141,6 +141,8 @@ struct NavigateView {
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
 /// CPF-4 R5 kabuk sözleşmesi; `verify-cpf4-shell-parity.mjs` ile hizalı.
 pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
+/// CPF-4R-0 günlük sürücü golden akış; `verify-cpf4r0-shell-mac-daily.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -157,9 +159,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.79-cpf12-mobile";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.80-cpf4r0-shell-daily";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.79-cpf12-mobile";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.80-cpf4r0-shell-daily";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -792,6 +794,10 @@ struct OsrFluidityStatus {
 struct ShellChromeParityStatus {
     shell_fix_wave: String,
     chrome_parity_contract: String,
+    cpf4r0_daily_contract: String,
+    daily_driver_golden_flows: Vec<String>,
+    daily_driver_contract_ready: bool,
+    daily_driver_mac_ready: bool,
     session: lertiva_shell::SessionRestoreSnapshot,
     omnibox_suggestions_enabled: bool,
     tab_reorder_enabled: bool,
@@ -3011,9 +3017,14 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
 #[tauri::command]
 fn shell_chrome_parity_status(state: State<AppState>) -> Result<ShellChromeParityStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let daily = lertiva_shell::cpf4r0_daily_driver_status(&shell);
     Ok(ShellChromeParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         chrome_parity_contract: SHELL_CHROME_PARITY_CONTRACT.to_string(),
+        cpf4r0_daily_contract: SHELL_CPF4R0_DAILY_CONTRACT.to_string(),
+        daily_driver_golden_flows: daily.golden_flows,
+        daily_driver_contract_ready: daily.contract_ready,
+        daily_driver_mac_ready: daily.mac_smoke_ready,
         session: shell.session_restore_snapshot(),
         omnibox_suggestions_enabled: true,
         tab_reorder_enabled: true,
@@ -7062,6 +7073,12 @@ mod ui_locale_tests {
     #[test]
     fn cpf4_shell_chrome_parity_contract() {
         assert_eq!(super::SHELL_CHROME_PARITY_CONTRACT, "cpf4-r5-v1");
+    }
+
+    #[test]
+    fn cpf4r0_daily_contract() {
+        assert_eq!(super::SHELL_CPF4R0_DAILY_CONTRACT, "cpf4r0-daily-v1");
+        assert!(lertiva_shell::cpf4r0_competitor_contract_ready());
     }
 
     #[test]

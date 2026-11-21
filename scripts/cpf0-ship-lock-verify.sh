@@ -9,6 +9,7 @@ node scripts/verify-cpf0-ship-lock.mjs
 node scripts/verify-cpf2-osr-view-coalesce.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
 node scripts/verify-cpf4-shell-parity.mjs
+node scripts/verify-cpf4r0-shell-mac-daily.mjs
 node scripts/verify-cpf5-sandbox-security.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
@@ -20,7 +21,7 @@ node scripts/verify-cpf12-mobile.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"
-  bash scripts/mac-explorer-golden-url-smoke.sh "${APP}"
+  bash scripts/mac-explorer-shell-daily-driver-smoke.sh "${APP}"
 else
   echo "[cpf0-ship-lock] macOS .app yok; yalnızca verify-cpf0-ship-lock.mjs çalıştırıldı"
 fi

@@ -12,6 +12,23 @@ bash scripts/mac-explorer-install-to-applications.sh   # veya dmg içinden sür�
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
+## Kabuk tazeleme doğrulama (v0.0.33+)
+
+Motor/OSR bundled smoke’ları CEF stage ile geçebilir; kabuk hâlâ **eski gömülü UI** olabilir (`runtime-probe` → `EKSIK wave` / `main.js?v=missing`).
+
+```bash
+bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Web Inspector → Console (terminal değil):
+
+```js
+await window.__TAURI__.core.invoke('shell_runtime_diag')
+```
+
+Beklenen: `EXPLORER_SHELL_FIX_WAVE` vitrin/manifest ile aynı; `shell_boot_complete` / güncel `main.js` cache. Probe exit **2** ise üstteki Publish bloğunu tekrarla.
+
 ## Siyah ekran / `renderer exited without navigation_committed`
 
 1. Zombie süreçleri kapat: Activity Monitor → `Lertivaint Explorer` / `Renderer` / `Helper`
@@ -110,6 +127,39 @@ node scripts/verify-cpf3-fluidity-100-program-complete.mjs
 bash scripts/mac-explorer-osr-fluidity-program-complete-smoke.sh
 ```
 
+## CPF-2/3 Intel saha — OSR + akıcılık (Big Sur x86_64)
+
+Kısa zincir (CPF-7 öncesi motor/OSR his doğrulaması):
+
+```bash
+bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
+node scripts/verify-cpf3-fluidity-100-program-complete.mjs
+```
+
+Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: ok`. x86_64’te `mac-explorer-app-gui-osr-smoke` atlanır (arm64 zorunlu).
+
+## CPF-7 uzantılar (Intel, Playwright waiver)
+
+```bash
+node scripts/verify-cpf7-extensions-mv3.mjs
+node scripts/verify-cpf7r0-reference-catalog.mjs
+node scripts/verify-cpf7r1-runtime-host-smoke.mjs
+node scripts/verify-cpf7r2-sideload-signature.mjs
+node scripts/verify-cpf7r3-golden-green.mjs
+node scripts/verify-cpf7r7-program-signoff.mjs
+```
+
+## CPF-8 DevTools (sıradaki Intel/repo)
+
+```bash
+node scripts/verify-cpf8-devtools.mjs
+node scripts/verify-cpf8r0-devtools-catalog.mjs
+node scripts/verify-cpf8r7-program-signoff.mjs
+```
+
+Kabuk tazeleme sonrası saha: ayarlardan DevTools opt-in → localhost port smoke (`verify-b11-devtools-smoke`).
+
 ## CPF-4 kabuk (Intel günlük sürücü)
 
 ```bash
@@ -147,4 +197,4 @@ Vitrin sürümü ile `strings …/Lertivaint\\ Explorer | grep EXPLORER_SHELL_FI
 bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-İlgili: [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-0 · motor dalgaları: [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).
+Boyut tablosu ve Intel saha yüzdeleri: [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) (CPF-0 · motor: [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md)).

@@ -22,6 +22,9 @@ pub(crate) const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 =
 pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coalesce-v1";
 pub const CPF3_FLUIDITY_SCROLL_JANK_CONTRACT: &str = "cpf3-fluidity-scroll-jank-v1";
 pub const CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT: &str = "cpf3-fluidity-arm64-present-v1";
+pub const CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT: &str = "cpf3-fluidity-competitor-rubric-v1";
+const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
+const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
 const OSR_SCROLL_JANK_WINDOW_SECS: f64 = 60.0;
 static OSR_SCROLL_JANK_EVENTS: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
@@ -970,6 +973,34 @@ fn explorer_smoke_matrix_fields() -> (String, String) {
     (arch, profile)
 }
 
+fn cpf3_felt_fluidity_estimate_percent(
+    profile: &str,
+    paint_hz: f64,
+    compositor_hz: f64,
+    scroll_jank_within_budget: bool,
+    production_coalesce_ready: bool,
+) -> u8 {
+    let jank_score = if scroll_jank_within_budget { 1.0 } else { 0.0 };
+    let coalesce_score = if production_coalesce_ready { 1.0 } else { 0.0 };
+    let paint_ratio = (paint_hz / CHROME_REFERENCE_FLUIDITY_HZ).clamp(0.0, 1.0);
+    let compositor_ratio = (compositor_hz / CHROME_REFERENCE_FLUIDITY_HZ).clamp(0.0, 1.0);
+
+    let ceiling = match profile {
+        "apple_silicon_compositor" => 98.0_f64,
+        "low_end_embedded" => 85.0_f64,
+        _ => 92.0_f64,
+    };
+
+    let raw = if profile == "apple_silicon_compositor" {
+        compositor_ratio * 55.0 + paint_ratio * 25.0 + jank_score * 15.0 + coalesce_score * 5.0
+    } else if profile == "low_end_embedded" {
+        paint_ratio * 40.0 + jank_score * 35.0 + coalesce_score * 15.0 + compositor_ratio * 10.0
+    } else {
+        paint_ratio * 45.0 + jank_score * 30.0 + coalesce_score * 15.0 + compositor_ratio * 10.0
+    };
+    raw.min(ceiling).round() as u8
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrSmokeResult {
@@ -994,6 +1025,13 @@ struct ExplorerOsrSmokeResult {
 #[serde(rename_all = "snake_case")]
 struct OsrFluidityStatus {
     contract: String,
+    baseline_contract: String,
+    matrix_profile: String,
+    arch: String,
+    chrome_reference_hz: f64,
+    submit_to_present_budget_ms: u32,
+    felt_fluidity_estimate_percent: u8,
+    rubric_scenario_count: u8,
     hz_estimate: f64,
     window_secs: f64,
     sample_count: usize,
@@ -1014,6 +1052,15 @@ struct OsrFluidityStatus {
     compositor_present_sample_count: usize,
     arm64_present_hz_within_budget: bool,
     shell_fix_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrFluidityBaselineSnapshot {
+    baseline_contract: String,
+    ts_unix_ms: u128,
+    rubric_scenario_ids: Vec<String>,
+    fluidity: OsrFluidityStatus,
 }
 
 #[derive(Serialize)]
@@ -4805,9 +4852,27 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         })
         .unwrap_or(0);
     let arm64_present_hz_within_budget = compositor_hz >= OSR_FLUIDITY_ARM64_MIN_HZ;
+    let (arch, matrix_profile) = explorer_smoke_matrix_fields();
+    let paint_hz = osr_paint_tick_hz_estimate();
+    let scroll_jank_within_budget =
+        scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize;
+    let felt_fluidity_estimate_percent = cpf3_felt_fluidity_estimate_percent(
+        &matrix_profile,
+        paint_hz,
+        compositor_hz,
+        scroll_jank_within_budget,
+        production_coalesce_ready,
+    );
     OsrFluidityStatus {
         contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
-        hz_estimate: osr_paint_tick_hz_estimate(),
+        baseline_contract: CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT.to_string(),
+        matrix_profile,
+        arch,
+        chrome_reference_hz: CHROME_REFERENCE_FLUIDITY_HZ,
+        submit_to_present_budget_ms: lertiva_core::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS,
+        felt_fluidity_estimate_percent,
+        rubric_scenario_count: CPF3_RUBRIC_SCENARIO_COUNT,
+        hz_estimate: paint_hz,
         window_secs: OSR_FLUIDITY_WINDOW_SECS,
         sample_count,
         intel_min_hz: OSR_FLUIDITY_INTEL_MIN_HZ,
@@ -4820,13 +4885,30 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         jank_frame_budget_ms: OSR_JANK_FRAME_BUDGET_MS,
         scroll_jank_count_60s: scroll_jank_count,
         intel_scroll_jank_max: OSR_INTEL_SCROLL_JANK_MAX_PER_MIN,
-        scroll_jank_within_budget: scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize,
+        scroll_jank_within_budget,
         arm64_present_contract: CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT.to_string(),
         arm64_min_hz: OSR_FLUIDITY_ARM64_MIN_HZ,
         compositor_present_hz_estimate: compositor_hz,
         compositor_present_sample_count,
         arm64_present_hz_within_budget: arm64_present_hz_within_budget,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+    }
+}
+
+#[tauri::command]
+fn shell_osr_fluidity_baseline_snapshot() -> OsrFluidityBaselineSnapshot {
+    OsrFluidityBaselineSnapshot {
+        baseline_contract: CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT.to_string(),
+        ts_unix_ms: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis() as u128)
+            .unwrap_or(0),
+        rubric_scenario_ids: vec![
+            "light_static".into(),
+            "spa_scroll".into(),
+            "resize_dpr".into(),
+        ],
+        fluidity: shell_osr_fluidity_status(),
     }
 }
 
@@ -8537,6 +8619,7 @@ pub fn run() {
             shell_osr_device_scale,
             osr_paint_tick,
             shell_osr_fluidity_status,
+            shell_osr_fluidity_baseline_snapshot,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
@@ -8944,6 +9027,44 @@ mod ui_locale_tests {
         if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
             samples.clear();
         }
+    }
+
+    #[test]
+    fn cpf3_competitor_rubric_felt_estimate() {
+        assert_eq!(
+            super::CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT,
+            "cpf3-fluidity-competitor-rubric-v1"
+        );
+        let intel = super::cpf3_felt_fluidity_estimate_percent(
+            "intel_big_sur_embedded",
+            12.0,
+            0.0,
+            true,
+            true,
+        );
+        assert!(intel >= 55 && intel <= 92, "intel felt {intel}");
+        let arm = super::cpf3_felt_fluidity_estimate_percent(
+            "apple_silicon_compositor",
+            30.0,
+            58.0,
+            true,
+            true,
+        );
+        assert!(arm >= 90 && arm <= 98, "arm64 felt {arm}");
+        let st = super::shell_osr_fluidity_status();
+        assert_eq!(
+            st.baseline_contract,
+            super::CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT
+        );
+        assert_eq!(st.rubric_scenario_count, 3);
+        assert_eq!(st.chrome_reference_hz, 60.0);
+        assert_eq!(
+            st.submit_to_present_budget_ms,
+            lertiva_core::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS
+        );
+        let snap = super::shell_osr_fluidity_baseline_snapshot();
+        assert_eq!(snap.rubric_scenario_ids.len(), 3);
+        assert_eq!(snap.fluidity.baseline_contract, snap.baseline_contract);
     }
 
     #[test]

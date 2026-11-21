@@ -124,6 +124,8 @@ bash scripts/mac-explorer-osr-fluidity-hz-jank-smoke.sh "/Applications/Lertivain
 bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
 node scripts/verify-cpf3-fluidity-100-r3.mjs
 bash scripts/mac-explorer-osr-arm64-fluidity-present-smoke.sh
+node scripts/verify-cpf3-fluidity-100-r4.mjs
+bash scripts/mac-explorer-osr-fluidity-competitor-baseline-smoke.sh "/Applications/Lertivaint Explorer.app"
 node scripts/verify-cpf3-fluidity-100-program-complete.mjs
 bash scripts/mac-explorer-osr-fluidity-program-complete-smoke.sh
 ```

@@ -1,0 +1,54 @@
+{
+  "contract": "cpf3-fluidity-competitor-rubric-v1",
+  "chrome_reference_hz": 60,
+  "submit_to_present_budget_ms": 33,
+  "rubric_scenario_count": 3,
+  "scenarios": [
+    {
+      "id": "light_static",
+      "label": "Light static page",
+      "url_hint": "https://example.com/",
+      "duration_secs": 10
+    },
+    {
+      "id": "spa_scroll",
+      "label": "SPA / list scroll",
+      "url_hint": "https://news.ycombinator.com/",
+      "duration_secs": 60
+    },
+    {
+      "id": "resize_dpr",
+      "label": "Resize + DPR",
+      "operator": "manual_resize_and_dpr",
+      "duration_secs": 30
+    }
+  ],
+  "profiles": [
+    "intel_big_sur_embedded",
+    "apple_silicon_compositor",
+    "low_end_embedded"
+  ],
+  "felt_profile_ceilings": {
+    "intel_big_sur_embedded": 92,
+    "apple_silicon_compositor": 98,
+    "low_end_embedded": 85
+  },
+  "required_fluidity_status_fields": [
+    "baseline_contract",
+    "matrix_profile",
+    "arch",
+    "chrome_reference_hz",
+    "submit_to_present_budget_ms",
+    "felt_fluidity_estimate_percent",
+    "rubric_scenario_count",
+    "hz_estimate",
+    "scroll_jank_within_budget",
+    "production_coalesce_ready"
+  ],
+  "required_smoke_json_fields": [
+    "paint_tick_hz_estimate",
+    "matrix_profile",
+    "arch"
+  ],
+  "baseline_artifact_basename": "cpf3-fluidity-competitor-baseline.json"
+}

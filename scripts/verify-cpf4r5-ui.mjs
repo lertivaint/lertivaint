@@ -33,7 +33,7 @@ const cpf4r5Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.90-cpf5r2-windows-sandbox";
+const wave = "0.0.91-cpf5r3-security-panel";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

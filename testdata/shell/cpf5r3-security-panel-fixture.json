@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5r3-security-v1",
+  "site_permission_catalog": true,
+  "shell_site_permissions_ipc": true,
+  "security_panel_ui": true,
+  "settings_keyboard_shortcut": true
+}

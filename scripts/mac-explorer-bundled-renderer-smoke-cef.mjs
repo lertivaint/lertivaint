@@ -191,13 +191,17 @@ child.on("close", (code) => {
   void +(out.match(/"frame_height"\s*:\s*(\d+)/) || [])[1] || 0;
   void +(out.match(/"osr_byte_len"\s*:\s*(\d+)/) || [])[1] || 0;
   const chainNavOk = chainNavOkFromOut();
+  const ntpCefSkipped =
+    /shell-ntp:cef-skipped/.test(out) && out.includes("navigation_committed");
   const paintOk =
     paintTickCommitted ||
     (paintTickSent && /:paint-tick/.test(out)) ||
-    (navCommitted && chainNavOk);
+    (navCommitted && chainNavOk) ||
+    ntpCefSkipped;
+  const chainMeta = chainNavOk || ntpCefSkipped ? "ok" : "skip";
   process.stdout.write(
-    `\nSMOKE_META helper_count=${helperMax} paint_tick=${paintOk ? "ok" : "skip"} chain_nav=${chainNavOk ? "ok" : "skip"}\n`,
+    `\nSMOKE_META helper_count=${helperMax} paint_tick=${paintOk ? "ok" : "skip"} chain_nav=${chainMeta}\n`,
   );
-  const ok = navCommitted && !cefError && paintOk;
+  const ok = navCommitted && !cefError && (paintOk || ntpCefSkipped);
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });

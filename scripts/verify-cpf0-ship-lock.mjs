@@ -20,6 +20,9 @@ const required = [
   path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-mock.mjs"),
   path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-cef.mjs"),
   path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r2.mjs"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r3.mjs"),
+  path.join(root, "scripts/mac-explorer-cold-boot-bundled-smoke.sh"),
 ];
 
 const errors = [];

@@ -353,7 +353,11 @@ if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke
   if bundled_smoke_preview_blocky "${SMOKE_LOG}"; then
     echo "UYARI: IPC osr_preview_width ≤200 ama frame geniş — kabuk 0.0.42+ tam SHM okumalı; aksi halde bulanık stretch"
   fi
-  echo "OK: bundled CEF IPC pass (navigation_committed + tam çerçeve)"
+  if grep -q 'shell-ntp:cef-skipped' "${SMOKE_LOG}" 2>/dev/null; then
+    echo "OK: bundled CEF IPC pass (NTP shell-ntp:cef-skipped — helper/paint_tick zorunlu değil)"
+  else
+    echo "OK: bundled CEF IPC pass (navigation_committed + tam çerçeve)"
+  fi
   rm -f "${SMOKE_LOG}"
   exit 0
 fi

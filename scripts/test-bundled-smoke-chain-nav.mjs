@@ -6,6 +6,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   bundledSmokeIpcPass,
+  ntpCefSkippedNavOk,
   chainNavOkFromSmokeText,
   chainMatchOkFromSmokeText,
   lvosChainOkFromSmokeText,
@@ -55,6 +56,21 @@ assert.equal(
   false,
   "zero-byte_len only tick should not pass",
 );
+
+const ntpSkip = JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    url: "https://newtab.lertivaint/",
+    paint_backend: "shell-ntp:cef-skipped",
+    frame_width: 0,
+    frame_height: 0,
+    osr_byte_len: 0,
+  },
+});
+assert.equal(ntpCefSkippedNavOk(ntpSkip), true, "NTP cef-skipped passes without frame");
+assert.equal(bundledSmokeIpcPass(ntpSkip), true, "bundled ipc pass includes NTP skip");
 
 assert.equal(
   previewThumbnailFullFrame(oldFirstMatchTrap),

@@ -232,7 +232,29 @@ export function hasNavigationCommitted(text) {
   );
 }
 
+/** NTP — kabuk CEF yolu kullanmaz; helper/paint_tick beklenmez (CPF-1R-3). */
+export function ntpCefSkippedNavOk(text) {
+  if (/cef-embed-error|cef_initialize failed|bgra8_error/.test(text)) {
+    return false;
+  }
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const backend = (line.match(/"paint_backend"\s*:\s*"([^"]+)"/) || [])[1] || "";
+    if (!backend.includes("shell-ntp:cef-skipped")) continue;
+    if (
+      /"type"\s*:\s*"navigation_committed"/.test(line) ||
+      line.includes('"navigation_committed"')
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function bundledSmokeIpcPass(text, env = process.env) {
+  if (ntpCefSkippedNavOk(text)) {
+    return true;
+  }
   return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
 }
 

@@ -385,10 +385,11 @@ Ek regresyon:
 
 ## Hemen sonraki iş (CPF-1 motor his → %100)
 
-1. **R-2:** Soğuk açılış 10× `navigation_committed` — `mac-explorer-launch-trace.sh` + `verify-cpf1-cef-motor-100-r2.mjs`.
-2. **R-3:** NTP `cef-skipped` helper assert — bundled smoke gürültü düzeltmesi.
-3. **R-5/R-6:** Big Sur 3 günlük operatör + bellek soak script iskeleti.
-4. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
+1. **R-2 (repo ✓, operatör):** `mac-explorer-cold-boot-bundled-smoke.sh` + Mac’te `LERTIVAINT_COLD_BOOT_TRIES=10`.
+2. **R-3 (repo ✓):** NTP `shell-ntp:cef-skipped` bundled pass — `verify-cpf1-cef-motor-100-r3.mjs`.
+3. **R-4:** Çoklu sekme renderer/LVOS eşlemesi.
+4. **R-5/R-6:** Big Sur 3 günlük operatör + bellek soak script.
+5. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
 
 CPF-1R-1 (50 URL bundled golden) Mac’te kapalı; bkz. [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).
 

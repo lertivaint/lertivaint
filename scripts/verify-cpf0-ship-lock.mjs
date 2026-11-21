@@ -47,6 +47,12 @@ const required = [
   path.join(root, "testdata/cef/cpf1-motor-program-complete-fixture.json"),
   path.join(root, "crates/lertiva-bridge/src/cpf1_motor_signoff.rs"),
   path.join(root, "e2e/cpf1-motor-program-complete.spec.mjs"),
+  path.join(root, "docs/CPF2_OSR_GPU_100.md"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r0.mjs"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r1.mjs"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r2.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-resize-ghost-smoke.sh"),
+  path.join(root, "testdata/osr/cpf2-osr-resize-ghost-fixture.json"),
 ];
 
 const errors = [];

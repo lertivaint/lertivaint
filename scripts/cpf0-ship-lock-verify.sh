@@ -6,7 +6,9 @@ APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 cd "${ROOT}"
 node scripts/verify-cpf0-ship-lock.mjs
-node scripts/verify-cpf2-osr-view-coalesce.mjs
+node scripts/verify-cpf2-osr-100-r0.mjs
+node scripts/verify-cpf2-osr-100-r1.mjs
+node scripts/verify-cpf2-osr-100-r2.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
 node scripts/verify-cpf4-shell-parity.mjs
 node scripts/verify-cpf4r0-shell-mac-daily.mjs

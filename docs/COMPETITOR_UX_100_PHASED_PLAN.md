@@ -97,6 +97,8 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 ## CPF-2 — OSR zinciri: çözünürlük + son kare (%70 Intel → %100)
 
+**Dalga planı:** [CPF2_OSR_GPU_100.md](CPF2_OSR_GPU_100.md) (**CPF-2R-0** P100 ✓, **R-1** coalesce ✓, **R-2** ghost ✓ repo).
+
 **Referans:** Chrome DPR + viewport + son piksel tutarlılığı.  
 **Tanım %100:** Viewport değişiminde tek LVOS; DPR tek kaynak; loading’de son kare; smoke + canlı HUD `chain-1:1` + `non-blank`.
 

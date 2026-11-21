@@ -1,0 +1,6 @@
+{
+  "contract": "cpf2-osr-resize-ghost-v1",
+  "keep_osr_frame_policy": true,
+  "assert_chain_match": true,
+  "assert_non_blank_frame": true
+}

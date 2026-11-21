@@ -1,0 +1,60 @@
+# CPF-2/3 OSR → GPU — günlük sürücü %100 planı
+
+**Hedef:** C5 + P100 **sözleşme %100** mevcut; Chrome’a göre **hissedilen OSR zinciri %94–98** (Mac) + üç platform roster.
+
+**Referans:** [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md) · [PERFORMANCE_BUDGET.md](PERFORMANCE_BUDGET.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-2/3.
+
+---
+
+## Durum özeti
+
+| Ölçek | Chrome’a göre | Kanıt |
+|-------|---------------|--------|
+| **Sözleşme (C5 + P100)** | **%100** | `verify-c5-osr-competitor.mjs`, `verify-osr-p100-parity-signoff.mjs` |
+| **Hissedilen (CPF-2/3)** | **~72–85%** | Intel CPU-OSR; resize/DPR/jank; Win/Linux saha |
+| **Hedef** | **%94–98** his (Mac) | **CPF-2R-0…R-10** + **CPF-3R-* |
+
+---
+
+## CPF-2R dalga tablosu
+
+| Dalga | Odak | Verify |
+|-------|------|--------|
+| **R-0** | P100 dört madde repo kilidi | `verify-cpf2-osr-100-r0.mjs` ✓ (repo) |
+| **R-1** | Viewport IPC coalesce | `verify-cpf2-osr-100-r1.mjs` ✓ (repo) |
+| **R-2** | Son kare + loading ghost (wave 8) | `mac-explorer-osr-resize-ghost-smoke.sh` + `verify-cpf2-osr-100-r2.mjs` ✓ (repo) |
+| **R-3** | DPR stres (harici ekran) | `verify-cpf2-osr-100-r3.mjs` (hedef) |
+| **R-4** | Intel LVOS = görünen piksel | matris + rubric (hedef) |
+| **R-5** | arm64 compositor zorunlu | `verify-explorer-osr-compositor-gate.mjs` |
+| **R-6** | Çoklu sekme LVOS | motor R-4 ile hizalı (hedef) |
+| **R-7** | Windows OSR beta | `run-osr-windows-beta-smoke.sh` |
+| **R-8** | Linux wired e2e | `run-osr-e2e-wired-smoke.sh` |
+| **R-9** | Üç platform roster | PF04 genişletme (hedef) |
+| **R-10** | Program-complete | `verify-cpf2-osr-100-program-complete.mjs` (hedef) |
+
+---
+
+## R-0 — P100 kilidi
+
+```bash
+node scripts/verify-cpf2-osr-100-r0.mjs
+```
+
+---
+
+## R-1 — view coalesce
+
+```bash
+node scripts/verify-cpf2-osr-100-r1.mjs
+```
+
+---
+
+## R-2 — resize / son kare ghost
+
+```bash
+bash scripts/mac-explorer-osr-resize-ghost-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r2.mjs
+```
+
+**Kontrat:** `cpf2-osr-resize-ghost-v1` — `keepOsrFrame` + P100 `CHAIN_MATCH` + `NON_BLANK_FRAME`.

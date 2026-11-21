@@ -966,6 +966,57 @@
             Web smoke URLs
           </p>
           <ul id="settings-engine-smoke" class="settings-engine-smoke" role="list"></ul>
+          <div
+            id="shell-fluidity-diag-surface"
+            class="shell-fluidity-diag-surface"
+            data-cpf3-fluidity-diag-surface="1"
+            data-shell-fluidity-diag-contract="shell-fluidity-diag-v1"
+          >
+            <p
+              class="shell-settings-field-label"
+              data-i18n="shell-fluidity-diag-heading"
+            >
+              Kabuk akıcılık diagnostik
+            </p>
+            <p class="shell-fluidity-diag-hint" data-i18n="shell-fluidity-diag-hint">
+              CPF-3 saha ölçümü; Safari Web Inspector gerekmez.
+            </p>
+            <div class="shell-fluidity-diag-actions">
+              <button
+                type="button"
+                id="shell-fluidity-diag-refresh"
+                class="chrome-action"
+                data-i18n="shell-fluidity-diag-refresh"
+              >
+                Akıcılık durumu
+              </button>
+              <button
+                type="button"
+                id="shell-fluidity-diag-baseline"
+                class="chrome-action"
+                data-i18n="shell-fluidity-diag-baseline"
+              >
+                Baseline snapshot
+              </button>
+              <button
+                type="button"
+                id="shell-fluidity-diag-inspector"
+                class="chrome-action"
+                data-i18n="shell-fluidity-diag-inspector"
+              >
+                Geliştirici konsolu
+              </button>
+            </div>
+            <pre
+              id="shell-fluidity-diag-output"
+              class="shell-fluidity-diag-output devtools-status"
+              role="status"
+              aria-live="polite"
+              data-i18n="shell-fluidity-diag-idle"
+            >
+              Hazır — önce MDN’de scroll, sonra «Akıcılık durumu».
+            </pre>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-privacy-group"

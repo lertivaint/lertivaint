@@ -15,8 +15,8 @@ if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
   echo "operatör:"
   echo "  1) Explorer → ${SPA_URL}"
   echo "  2) 60s scroll (CPF-3R-2 jank penceresi)"
-  echo "  3) Web Inspector Console (zsh DEĞİL):"
-  echo "     await __TAURI__.core.invoke('shell_osr_fluidity_status').then(st => console.log(st.intel_felt_tier, st.hz_estimate, st.scroll_jank_within_budget))"
+  echo "  3) Explorer → ⋮ Ayarlar (⌃,) → Motor ve güvenlik → «Akıcılık durumu»"
+  echo "     veya «Geliştirici konsolu» / kısayol ⌥⌘I"
   echo "  Hedef: intel_felt_tier mid|aspirational; scroll_jank_within_budget true"
 fi
 

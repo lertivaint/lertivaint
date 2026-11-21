@@ -660,6 +660,34 @@ body {
   border-color: var(--accent);
 }
 
+.shell-fluidity-diag-surface {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #2e3448;
+}
+
+.shell-fluidity-diag-hint {
+  font-size: 0.78rem;
+  color: #8b93a7;
+  margin: 0 0 0.5rem;
+}
+
+.shell-fluidity-diag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 0.5rem;
+}
+
+.shell-fluidity-diag-output {
+  max-height: 220px;
+  overflow: auto;
+  font-size: 0.72rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0;
+}
+
 .shell-settings-field-label {
   font-size: 0.82rem;
   color: #9aa3b5;

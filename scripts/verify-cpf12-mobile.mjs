@@ -21,8 +21,8 @@ const mobileRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.124-cpfshellprogramkapanis-program-signoff"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.124-cpfshellprogramkapanis-program-signoff");
+if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.125-cpfshellchromeprogramcomplete-program-signoff"')) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.125-cpfshellchromeprogramcomplete-program-signoff");
 }
 if (!lib.includes('SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1"')) {
   errors.push("lib.rs: SHELL_MOBILE_CPF12_CONTRACT missing");

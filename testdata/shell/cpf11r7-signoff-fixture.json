@@ -1,0 +1,8 @@
+{
+  "contract": "cpf11r7-signoff-v1",
+  "aggregates_r0": true,
+  "program_parity_gate": true,
+  "lertiva_integration_surface": true,
+  "cpf11_lertiva": true,
+  "c6_lertiva_competitor": true
+}

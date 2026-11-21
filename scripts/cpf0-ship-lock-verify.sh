@@ -47,6 +47,7 @@ node scripts/verify-cpf9r7-program-signoff.mjs
 node scripts/verify-cpf10-distribution.mjs
 node scripts/verify-cpf10r7-program-signoff.mjs
 node scripts/verify-cpf11-lertiva-integration.mjs
+node scripts/verify-cpf11r7-program-signoff.mjs
 node scripts/verify-cpf12-mobile.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then

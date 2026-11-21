@@ -149,9 +149,11 @@ pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.75-cpf8-devtools";
+/// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
+pub(crate) const SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.76-cpf9-sync-pwa";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.75-cpf8-devtools";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.76-cpf9-sync-pwa";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -852,6 +854,26 @@ struct ShellDevToolsParityStatus {
     inspect_fixture_selector: String,
     defaults_secure_when_off: bool,
     inspector_url: Option<String>,
+    production_gate_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellSyncPwaParityStatus {
+    shell_fix_wave: String,
+    sync_cpf9_contract: String,
+    reading_list_schema: String,
+    local_only_default: bool,
+    cloud_sync_enabled: bool,
+    export_import_ready: bool,
+    offline_shell_ready: bool,
+    auth_stub_documented: bool,
+    roundtrip_profile_a: String,
+    roundtrip_profile_b: String,
+    two_device_roundtrip_ready: bool,
+    local_first_default: bool,
+    pwa_install_eligible: bool,
+    auth_provider: String,
     production_gate_ready: bool,
 }
 
@@ -2730,6 +2752,37 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
+    let gate = lertiva_sync::evaluate_sync_pwa_production_gate();
+    let auth = lertiva_sync::auth_stub_status();
+    let pwa = lertiva_sync::pwa_install_status();
+    let fixture =
+        lertiva_sync::cpf9_roundtrip_fixture().unwrap_or(lertiva_sync::Cpf9RoundtripFixture {
+            profile_a: "cpf9-device-a".into(),
+            profile_b: "cpf9-device-b".into(),
+            expected_imported: 2,
+            expected_on_b: 2,
+        });
+    ShellSyncPwaParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        sync_cpf9_contract: SHELL_SYNC_CPF9_CONTRACT.to_string(),
+        reading_list_schema: lertiva_sync::READING_LIST_SCHEMA.to_string(),
+        local_only_default: gate.local_only_default,
+        cloud_sync_enabled: gate.cloud_sync_enabled,
+        export_import_ready: gate.export_import_ready,
+        offline_shell_ready: gate.offline_shell_ready,
+        auth_stub_documented: gate.auth_stub_documented,
+        roundtrip_profile_a: fixture.profile_a,
+        roundtrip_profile_b: fixture.profile_b,
+        two_device_roundtrip_ready: lertiva_sync::cpf9_two_device_roundtrip_ready(),
+        local_first_default: lertiva_sync::cpf9_local_first_default(),
+        pwa_install_eligible: pwa.eligible,
+        production_gate_ready: gate.production_ready,
+        auth_provider: auth.provider,
+    }
 }
 
 #[tauri::command]
@@ -6556,6 +6609,7 @@ pub fn run() {
             shell_web_compat_parity_status,
             shell_extensions_parity_status,
             shell_devtools_parity_status,
+            shell_sync_pwa_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6887,7 +6941,12 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf8_devtools_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf8"));
         assert_eq!(super::SHELL_DEVTOOLS_CPF8_CONTRACT, "cpf8-devtools-v1");
+    }
+
+    #[test]
+    fn cpf9_sync_pwa_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf9"));
+        assert_eq!(super::SHELL_SYNC_CPF9_CONTRACT, "cpf9-sync-pwa-v1");
     }
 }

@@ -19,5 +19,6 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-6 web compat (`shell_web_compat_parity_status`) | ✓ | `verify-cpf6-web-compat.mjs` |
 | CPF-7 extensions MV3 (`shell_extensions_parity_status`) | ✓ | `verify-cpf7-extensions-mv3.mjs` |
 | CPF-8 DevTools (`shell_devtools_parity_status`) | ✓ | `verify-cpf8-devtools.mjs` |
+| CPF-9 Sync/PWA (`shell_sync_pwa_parity_status`) | ✓ | `verify-cpf9-sync-pwa.mjs` |
 
 **Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs`

@@ -26,6 +26,7 @@ export LERTIVAINT_SYNC_CLOUD=1   # hesap / sunucu entegrasyonu sonraki faz
 ## Doğrulama
 
 ```bash
+node scripts/verify-cpf9-sync-pwa.mjs
 node scripts/verify-e13-sync-pwa.mjs
 node scripts/verify-b13-sync-mvp.mjs
 ```

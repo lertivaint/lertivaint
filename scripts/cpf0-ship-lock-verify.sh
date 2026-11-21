@@ -13,6 +13,7 @@ node scripts/verify-cpf5-sandbox-security.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf8-devtools.mjs
+node scripts/verify-cpf9-sync-pwa.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

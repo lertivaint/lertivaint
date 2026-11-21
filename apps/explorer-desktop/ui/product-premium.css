@@ -63,7 +63,9 @@ html[data-product-shell="premium-v2"] .tab.active {
   background: #fff !important;
   color: #202124 !important;
   border-color: rgb(32 33 36 / 0.08);
-  box-shadow: 0 -1px 0 #fff inset;
+  box-shadow: 0 -1px 0 #fff inset, 0 1px 0 rgb(32 33 36 / 0.04);
+  z-index: 2;
+  position: relative;
 }
 
 html[data-product-shell="premium-v2"] .tab-favicon {
@@ -94,6 +96,16 @@ html[data-product-shell="premium-v2"] .tab-label {
 html[data-product-shell="premium-v2"] .tab-close {
   color: #5f6368;
   margin-left: 4px;
+  transition: opacity 0.12s ease, max-width 0.12s ease;
+}
+
+html[data-product-shell="premium-v2"] .tab:not(:hover):not(.active):not(.pinned) .tab-close {
+  opacity: 0;
+  max-width: 0;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 html[data-product-shell="premium-v2"] .tab-close:hover {
@@ -540,6 +552,11 @@ html[data-product-shell="premium-v2"] .toolbar-primary-row .chrome-action:not(.c
 html[data-product-shell="premium-v2"] .toolbar-nav-cluster .chrome-action:hover {
   background: rgb(32 33 36 / 0.08);
   color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-side-panel:not(.hidden) {
+  position: relative;
+  z-index: 50;
 }
 
 html[data-product-shell="premium-v2"] .chrome-side-panel .chrome-action,

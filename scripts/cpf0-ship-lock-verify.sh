@@ -14,6 +14,7 @@ node scripts/verify-cpf4r1-omnibox.mjs
 node scripts/verify-cpf4r2-tabs.mjs
 node scripts/verify-cpf4r3-session.mjs
 node scripts/verify-cpf4r4-profiles.mjs
+node scripts/verify-cpf4r5-ui.mjs
 node scripts/verify-cpf5-sandbox-security.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs

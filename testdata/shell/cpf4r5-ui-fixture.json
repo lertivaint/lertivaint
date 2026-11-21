@@ -1,0 +1,8 @@
+{
+  "contract": "cpf4r5-ui-v1",
+  "tab_close_hover_reveal": true,
+  "active_tab_surface_elevated": true,
+  "omnibox_focus_select_url": true,
+  "side_panel_backdrop_scrim": true,
+  "toolbar_compact_tokens": true
+}

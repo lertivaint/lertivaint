@@ -151,6 +151,8 @@ pub(crate) const SHELL_CPF4R2_TABS_CONTRACT: &str = "cpf4r2-tabs-v1";
 pub(crate) const SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
 /// CPF-4R-4 profil + ayar derinliği; `verify-cpf4r4-profiles.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1";
+/// CPF-4R-5 Chrome UI ince cilası; `verify-cpf4r5-ui.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R5_UI_CONTRACT: &str = "cpf4r5-ui-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -167,9 +169,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.84-cpf4r4-profiles";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.85-cpf4r5-ui-polish";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.84-cpf4r4-profiles";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.85-cpf4r5-ui-polish";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -850,6 +852,21 @@ struct ShellProfilesParityStatus {
     active_profile_id: String,
     profile_count: usize,
     startup_mode: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellUiParityStatus {
+    shell_fix_wave: String,
+    cpf4r5_ui_contract: String,
+    tab_close_hover_reveal_ready: bool,
+    active_tab_surface_elevated_ready: bool,
+    omnibox_focus_select_url_ready: bool,
+    side_panel_backdrop_scrim_ready: bool,
+    toolbar_compact_tokens_ready: bool,
+    toolbar_density_token: String,
+    active_tab_surface_token: String,
+    side_panel_scrim_id: String,
 }
 
 #[derive(Serialize)]
@@ -3177,6 +3194,23 @@ fn shell_profiles_parity_status(state: State<AppState>) -> Result<ShellProfilesP
         profile_count: st.profile_count,
         startup_mode: st.startup_mode,
     })
+}
+
+#[tauri::command]
+fn shell_ui_parity_status() -> ShellUiParityStatus {
+    let st = lertiva_shell::cpf4r5_ui_status();
+    ShellUiParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4r5_ui_contract: SHELL_CPF4R5_UI_CONTRACT.to_string(),
+        tab_close_hover_reveal_ready: st.tab_close_hover_reveal_ready,
+        active_tab_surface_elevated_ready: st.active_tab_surface_elevated_ready,
+        omnibox_focus_select_url_ready: st.omnibox_focus_select_url_ready,
+        side_panel_backdrop_scrim_ready: st.side_panel_backdrop_scrim_ready,
+        toolbar_compact_tokens_ready: st.toolbar_compact_tokens_ready,
+        toolbar_density_token: st.toolbar_density_token,
+        active_tab_surface_token: st.active_tab_surface_token,
+        side_panel_scrim_id: st.side_panel_scrim_id,
+    }
 }
 
 #[tauri::command]
@@ -6923,6 +6957,7 @@ pub fn run() {
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,
+            shell_ui_parity_status,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
@@ -7280,6 +7315,12 @@ mod ui_locale_tests {
     fn cpf4r4_profiles_contract() {
         assert_eq!(super::SHELL_CPF4R4_PROFILES_CONTRACT, "cpf4r4-profiles-v1");
         assert!(lertiva_shell::cpf4r4_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r5_ui_contract() {
+        assert_eq!(super::SHELL_CPF4R5_UI_CONTRACT, "cpf4r5-ui-v1");
+        assert!(lertiva_shell::cpf4r5_competitor_contract_ready());
     }
 
     #[test]

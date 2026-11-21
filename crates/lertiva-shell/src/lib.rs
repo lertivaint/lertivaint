@@ -8,6 +8,7 @@ mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
 mod cpf4r3_session;
 mod cpf4r4_profiles;
+mod cpf4r5_ui;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -53,6 +54,11 @@ pub use cpf4r3_session::{
 pub use cpf4r4_profiles::{
     cpf4r4_competitor_contract_ready, cpf4r4_profiles_status, profile_persist_relative_suffix,
     Cpf4R4ProfilesStatus, CPF4R4_PROFILES_CONTRACT,
+};
+pub use cpf4r5_ui::{
+    cpf4r5_competitor_contract_ready, cpf4r5_ui_status, ACTIVE_TAB_SURFACE_TOKEN,
+    Cpf4R5UiStatus, CPF4R5_UI_CONTRACT, OMNIBOX_FOCUS_SELECT_URL, SIDE_PANEL_SCRIM_ELEMENT_ID,
+    TAB_CLOSE_HOVER_REVEAL, TOOLBAR_DENSITY_TOKEN,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

@@ -607,6 +607,10 @@ html[data-product-shell="premium-v2"] .address-bar .omnibox-page-info {
   color: #5f6368;
 }
 
+html[data-product-shell="premium-v2"] .address-bar .omnibox-page-info-insecure {
+  color: #c76a00;
+}
+
 html[data-product-shell="premium-v2"] .address-bar .omnibox-page-info-secure {
   color: #188038;
   background: transparent;

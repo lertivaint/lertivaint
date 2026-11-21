@@ -4,6 +4,7 @@ mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
 mod cpf4r0_daily;
+mod cpf4r1_omnibox;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -31,6 +32,11 @@ pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
     Cpf4R0DailyDriverStatus, CPF4R0_DAILY_CONTRACT, CPF4R0_GOLDEN_FLOW_MIN, CPF4R0_GOLDEN_FLOWS,
     CPF4R0_MAC_SMOKE_STAMP,
+};
+pub use cpf4r1_omnibox::{
+    build_suggestions_cpf4r1, classify_omnibox_input, cpf4r1_competitor_contract_ready,
+    cpf4r1_omnibox_status, omnibox_input_mode_name, Cpf4R1OmniboxStatus,
+    CPF4R1_OMNIBOX_CONTRACT, OmniboxInputMode,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
@@ -716,7 +722,13 @@ impl ShellState {
             .into_iter()
             .map(|b| (b.url, b.title))
             .collect();
-        omnibox_history::build_suggestions(&self.omnibox_history, &bookmarks, query, limit)
+        cpf4r1_omnibox::build_suggestions_cpf4r1(
+            &self.omnibox_history,
+            &bookmarks,
+            query,
+            limit,
+            &self.settings,
+        )
     }
 
     fn record_omnibox_visit(&mut self, url: &str, title: &str) {

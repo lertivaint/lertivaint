@@ -216,6 +216,11 @@ impl ShellSettings {
     }
 }
 
+/// Omnibox chip + öneri sıralaması (CPF-4R-1).
+pub fn omnibox_looks_like_url(raw: &str) -> bool {
+    looks_like_url(raw)
+}
+
 fn looks_like_url(raw: &str) -> bool {
     let t = raw.trim();
     if t.is_empty() {

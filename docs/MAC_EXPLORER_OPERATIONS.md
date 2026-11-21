@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.80-cpf4r0-shell-daily` — CPF-4R-0 günlük sürücü). CPF-4R-0: `verify-cpf4r0-shell-mac-daily.mjs` + `mac-explorer-shell-daily-driver-smoke.sh`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.81-cpf4r1-omnibox` — CPF-4R-1 omnibox). CPF-4R-1: `verify-cpf4r1-omnibox.mjs` + `e2e/cpf4r1-omnibox-chip.spec.mjs`.
 
 ## Publish → Applications
 

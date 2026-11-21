@@ -16,6 +16,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Firefox / Chrome günlük sürücü B2 turu | ✓ | `verify-b2-shell-e2e.mjs` |
 | CPF-4 R5 kabuk dalga (`shell_chrome_parity_status`) | ✓ | `verify-cpf4-shell-parity.mjs` |
 | CPF-4R-0 günlük sürücü golden (`daily_driver_*`) | ✓ | `verify-cpf4r0-shell-mac-daily.mjs` |
+| CPF-4R-1 omnibox R5 (`shell_omnibox_parity_status`) | ✓ | `verify-cpf4r1-omnibox.mjs` |
 | CPF-5 sandbox (`shell_sandbox_parity_status`) | ✓ | `verify-cpf5-sandbox-security.mjs` |
 | CPF-6 web compat (`shell_web_compat_parity_status`) | ✓ | `verify-cpf6-web-compat.mjs` |
 | CPF-7 extensions MV3 (`shell_extensions_parity_status`) | ✓ | `verify-cpf7-extensions-mv3.mjs` |
@@ -25,4 +26,4 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-11 Lertiva (`shell_lertiva_parity_status`) | ✓ | `verify-cpf11-lertiva-integration.mjs` |
 | CPF-12 mobil (`shell_mobile_parity_status`) | ✓ | `verify-cpf12-mobile.mjs` |
 
-**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs`
+**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs` + `node scripts/verify-cpf4r1-omnibox.mjs`

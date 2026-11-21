@@ -719,7 +719,7 @@ pub fn cpf4_shell_chrome_100_w14_ready() -> bool {
 }
 
 pub fn cpf4_shell_chrome_100_real_program_ready() -> bool {
-    crate::cpf4_omnibox_advanced::cpf4_shell_chrome_100_w16_ready()
+    crate::cpf4_session_advanced::cpf4_shell_chrome_100_w17_ready()
 }
 
 #[cfg(test)]
@@ -805,6 +805,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w16_gate() {
         assert!(crate::cpf4_omnibox_advanced::cpf4_shell_chrome_100_w16_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w17_gate() {
         assert!(cpf4_shell_chrome_100_real_program_ready());
     }
 

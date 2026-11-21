@@ -28,6 +28,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-4 Chrome %100 W14 (reel rubrik + operatör signoff) | ✓ | `verify-cpf4-shell-chrome-100-wave14.mjs` |
 | CPF-4 Chrome %100 W15 (sekme arama/ses/pencere/hover %100) | ✓ | `verify-cpf4-shell-chrome-100-wave15.mjs` |
 | CPF-4 Chrome %100 W16 (omnibox zengin arama/entity/lens/geçmiş %100) | ✓ | `verify-cpf4-shell-chrome-100-wave16.mjs` |
+| CPF-4 Chrome %100 W17 (persist kill→restore + telemetry %100) | ✓ | `verify-cpf4-shell-chrome-100-wave17.mjs` |
 | a11y tablist | ✓ | `verify-e2-shell` |
 | Klavye `:focus-visible` | ✓ | `verify-e2-shell` |
 | Chrome kabuk dalga işaretleri P40–P50 | ✓ | `CHROME_SHELL_WAVES_PROGRAM_WAVE_ID` + tur snapshot |

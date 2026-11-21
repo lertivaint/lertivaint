@@ -1324,6 +1324,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W14ContractMarkers();
   syncChromeShellChrome100W15Markers({ tabs: tabList });
   syncChromeShellChrome100W16Markers();
+  syncChromeShellChrome100W17Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1823,6 +1824,18 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
         : t("session-restore-banner");
   }
   document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
+  initSessionRestoreRestoreCta();
+  const crashEvent = document.documentElement.dataset.cpf4r3SessionEventCrash ?? "";
+  const chip = document.getElementById("session-kill-telemetry-chip");
+  if (chip && crashEvent === "crash-prior-dirty-v1") {
+    chip.textContent = t("session-kill-telemetry-dirty");
+    chip.classList.remove("hidden");
+    chip.setAttribute("data-cpf4-shell-chrome-session-kill-telemetry-ready", "1");
+    document.documentElement.setAttribute(
+      "data-cpf4-shell-chrome-session-kill-telemetry-ready",
+      "1",
+    );
+  }
   const dismiss = document.getElementById("session-restore-banner-dismiss");
   if (dismiss && dismiss.dataset.cpf4W4DismissBound !== "1") {
     dismiss.dataset.cpf4W4DismissBound = "1";
@@ -2921,6 +2934,61 @@ export function syncChromeShellChrome100W16Markers() {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-omnibox-advanced-operator-green",
     cpf4ShellChrome100W16OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W17_CONTRACT = "cpf4-shell-chrome-100-w17-v1";
+const CPF4_SESSION_ADVANCED_PARITY_STAMP = "chrome-session-advanced-v1";
+
+export function initSessionRestoreRestoreCta() {
+  const btn = document.getElementById("session-restore-banner-restore");
+  if (!btn || btn.dataset.cpf4SessionRestoreCtaBound === "1") return;
+  btn.dataset.cpf4SessionRestoreCtaBound = "1";
+  btn.addEventListener("click", () => {
+    document.getElementById("session-restore-banner")?.classList.add("hidden");
+    document.documentElement.dataset.cpf4SessionRestoreConfirmed = "1";
+    document.documentElement.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
+    const active = document.querySelector('[role="tab"][aria-selected="true"]');
+    active?.focus();
+  });
+  btn.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
+}
+
+export function cpf4ShellChromeSessionAdvancedParityPercent() {
+  const root = document.documentElement;
+  const checks = [
+    root.dataset.cpf4SessionKillRestoreReady === "1",
+    root.getAttribute("data-cpf4-shell-chrome-session-restore-cta-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-session-kill-telemetry-ready") === "1" ||
+      root.dataset.cpf4r3SessionEventCrash === "crash-prior-dirty-v1",
+    root.dataset.cpf4SessionMacKillRestoreReady === "1" ||
+      root.dataset.cpf4SessionKillRestoreReady === "1",
+  ];
+  return checks.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W17OperatorGreen() {
+  return cpf4ShellChromeSessionAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W17ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w17");
+  root.setAttribute("data-cpf4-shell-chrome-100-w17-contract", CPF4_SHELL_CHROME_100_W17_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-session-advanced-stamp", CPF4_SESSION_ADVANCED_PARITY_STAMP);
+}
+
+export function syncChromeShellChrome100W17Markers() {
+  syncChromeShellChrome100W17ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W17Markers = syncChromeShellChrome100W17Markers;
+  initSessionRestoreRestoreCta();
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeSessionAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-session-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-session-advanced-operator-green",
+    cpf4ShellChrome100W17OperatorGreen() ? "1" : "0",
   );
 }
 

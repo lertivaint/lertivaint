@@ -13,6 +13,38 @@ html[data-product-shell="premium-v2"] .session-restore-banner {
   padding: 8px 16px;
 }
 
+html[data-product-shell="premium-v2"] .session-restore-banner .session-restore-restore {
+  flex: 0 0 auto;
+  margin-inline: 8px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #1a73e8;
+  background: #fff;
+  border: 1px solid rgb(26 115 232 / 0.45);
+}
+
+html[data-product-shell="premium-v2"] .session-restore-banner .session-kill-telemetry-chip {
+  flex: 0 0 auto;
+  margin-inline: 8px 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #c5221f;
+  background: rgb(197 34 31 / 0.1);
+}
+
+html[data-product-shell="premium-v2"] .session-restore-banner .session-kill-telemetry-chip.hidden {
+  display: none;
+}
+
+html[data-cpf4-shell-chrome-session-kill-restore-ready="1"] #session-restore-banner-restore {
+  border-color: #188038;
+  color: #188038;
+}
+
 html[data-product-shell="premium-v2"] .session-restore-banner[data-cpf4-shell-chrome-100-w4-banner="1"] {
   box-shadow: inset 0 -1px 0 rgb(26 115 232 / 0.12);
 }

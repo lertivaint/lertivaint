@@ -30,7 +30,7 @@
 | **R-7** | Windows OSR beta | `mac-explorer-osr-windows-beta-smoke.sh` + `verify-cpf2-osr-100-r7.mjs` ✓ (repo) |
 | **R-8** | Linux wired e2e | `mac-explorer-osr-linux-wired-smoke.sh` + `verify-cpf2-osr-100-r8.mjs` ✓ (repo) |
 | **R-9** | Üç platform roster | `mac-explorer-osr-platform-roster-smoke.sh` + `verify-cpf2-osr-100-r9.mjs` ✓ (repo) |
-| **R-10** | Program-complete | `verify-cpf2-osr-100-program-complete.mjs` (hedef) |
+| **R-10** | Program-complete | `mac-explorer-osr-program-complete-smoke.sh` + `verify-cpf2-osr-100-program-complete.mjs` ✓ (repo) |
 
 ---
 
@@ -135,3 +135,16 @@ node scripts/verify-cpf2-osr-100-r9.mjs
 ```
 
 **Kontrat:** `cpf2-osr-platform-roster-v1` — `verify-product-finish-pf04-osr-platforms.mjs` (macOS + Windows + Linux wired).
+
+---
+
+## R-10 — program kapanış
+
+```bash
+node scripts/verify-cpf2-osr-100-program-complete.mjs
+bash scripts/mac-explorer-osr-program-complete-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Kontrat:** `cpf2-osr-program-complete-v1` — R-0…R-9 + `osr_competitor_gate` + C5/P100.
+
+Bootstrap: `data-cpf2-osr-program-complete-contract`, `data-cpf2-osr-program-ready`, `data-cpf2-osr-p100-parity-percent`, `data-cpf2-osr-platform-roster-percent`, `data-cpf2-osr-chain-contract-percent`, `data-cpf2-osr-felt-chain-target-percent` (hedef **98** his).

@@ -1,0 +1,10 @@
+{
+  "contract": "cpf2-osr-program-complete-v1",
+  "aggregates_r0_through_r9": true,
+  "program_complete_gate": true,
+  "c5_osr_competitor": true,
+  "p100_parity_percent": 100,
+  "platform_roster_percent": 100,
+  "chain_contract_percent": 100,
+  "felt_chain_target_percent": 98
+}

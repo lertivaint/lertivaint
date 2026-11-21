@@ -1,0 +1,6 @@
+{
+  "contract": "cpfprogramr7-signoff-v1",
+  "aggregates_cpf4_through_cpf12": true,
+  "program_parity_gate": true,
+  "ship_lock_surface": true
+}

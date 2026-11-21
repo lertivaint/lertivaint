@@ -1,0 +1,17 @@
+{
+  "contract": "cpf3-fluidity-intel-felt-tier-v1",
+  "intel_contract_min_hz": 12,
+  "intel_felt_mid_hz": 30,
+  "intel_felt_aspirational_hz": 45,
+  "spa_scroll_contract": "cpf3-fluidity-spa-scroll-golden-v1",
+  "spa_golden_url": "https://developer.mozilla.org/",
+  "scroll_duration_secs": 60,
+  "required_fluidity_status_fields": [
+    "intel_felt_tier_contract",
+    "intel_felt_mid_hz",
+    "intel_felt_aspirational_hz",
+    "intel_felt_tier",
+    "intel_felt_mid_within_budget",
+    "intel_felt_aspirational_within_budget"
+  ]
+}

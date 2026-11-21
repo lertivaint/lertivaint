@@ -143,6 +143,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - `verify-b5-osr-product.mjs` + arm64 `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1`
 - Intel: `verify-osr-intel-fluidity-budget.mjs` + `verify-cpf3-fluidity-100-r0.mjs` + `verify-cpf3-fluidity-100-r1.mjs` + `verify-cpf3-fluidity-100-r2.mjs` — Hz, frame time, coalesce, scroll jank
 - Rakip his tabanı: `verify-cpf3-fluidity-100-r4.mjs` — rubric + `felt_fluidity_estimate_percent`
+- Intel Hz katmanı: `verify-cpf3-fluidity-100-r5.mjs` — `intel_felt_tier` + SPA scroll golden
 - arm64: `verify-cpf3-fluidity-100-r3.mjs` — compositor present Hz ≥55
 - Program: `verify-cpf3-fluidity-100-program-complete.mjs` + `verify-b5-osr-product.mjs`
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik

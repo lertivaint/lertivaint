@@ -27,6 +27,7 @@
 | **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
 | **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
 | **R-4** | Rakip rubriği + baseline telemetri | `verify-cpf3-fluidity-100-r4.mjs` ✓ · `mac-explorer-osr-fluidity-competitor-baseline-smoke.sh` |
+| **R-5** | Intel Hz katmanı + SPA scroll golden | `verify-cpf3-fluidity-100-r5.mjs` · `mac-explorer-osr-spa-scroll-golden-smoke.sh` |
 | **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
@@ -41,6 +42,17 @@ bash scripts/mac-explorer-osr-fluidity-competitor-baseline-smoke.sh "/Applicatio
 **Kontrat:** `cpf3-fluidity-competitor-rubric-v1` — 3 senaryo (`light_static`, `spa_scroll`, `resize_dpr`); `shell_osr_fluidity_status` / `shell_osr_fluidity_baseline_snapshot` alanları: `felt_fluidity_estimate_percent`, `matrix_profile`, `chrome_reference_hz` (60), `submit_to_present_budget_ms` (33).
 
 Operatör artefaktı: `~/Library/Application Support/lertivaint/cpf3-fluidity-competitor-baseline.json`.
+
+## R-5 — Intel his katmanları + SPA scroll
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r5.mjs
+bash scripts/mac-explorer-osr-spa-scroll-golden-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Kontrat:** `cpf3-fluidity-intel-felt-tier-v1` — kontrat **12 Hz**, his **mid 30** / **aspirational 45**; `intel_felt_tier` (`contract` | `mid` | `aspirational`). SPA: `cpf3-fluidity-spa-scroll-golden-v1` → `https://developer.mozilla.org/` 60s scroll + jank bütçesi.
+
+Console yalnızca Explorer **Web Inspector** içinde (`invoke` zsh’de çalışmaz).
 
 ## R-0 — Hz + jank smoke
 

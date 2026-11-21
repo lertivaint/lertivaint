@@ -17,8 +17,12 @@ const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
-if (!lib.includes("OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0")) {
-  errors.push("lib.rs: OSR_FLUIDITY_INTEL_MIN_HZ");
+const perfRs = fs.readFileSync(path.join(root, "crates/lertiva-core/src/perf_budget.rs"), "utf8");
+if (!perfRs.includes("OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0")) {
+  errors.push("perf_budget: OSR_FLUIDITY_INTEL_MIN_HZ");
+}
+if (!lib.includes("lertiva_core::perf_budget::OSR_FLUIDITY_INTEL_MIN_HZ")) {
+  errors.push("lib.rs: OSR_FLUIDITY_INTEL_MIN_HZ from perf_budget");
 }
 
 const fx = JSON.parse(

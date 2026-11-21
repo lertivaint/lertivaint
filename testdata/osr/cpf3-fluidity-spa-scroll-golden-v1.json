@@ -1,0 +1,9 @@
+{
+  "contract": "cpf3-fluidity-spa-scroll-golden-v1",
+  "spa_golden_url": "https://developer.mozilla.org/",
+  "scroll_duration_secs": 60,
+  "field_success": {
+    "scroll_jank_within_budget": true,
+    "intel_felt_tier_at_least": "contract"
+  }
+}

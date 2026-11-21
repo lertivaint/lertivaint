@@ -115,4 +115,15 @@ mod tests {
         let perf = include_str!("../../../docs/PERFORMANCE_BUDGET.md");
         assert!(perf.contains("OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS"));
     }
+
+    #[test]
+    fn osr_fluidity_intel_tier_hz_constants() {
+        use crate::perf_budget::{
+            OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ, OSR_FLUIDITY_INTEL_FELT_MID_HZ,
+            OSR_FLUIDITY_INTEL_MIN_HZ,
+        };
+        assert_eq!(OSR_FLUIDITY_INTEL_MIN_HZ, 12.0);
+        assert_eq!(OSR_FLUIDITY_INTEL_FELT_MID_HZ, 30.0);
+        assert_eq!(OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ, 45.0);
+    }
 }

@@ -23,6 +23,8 @@ pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coa
 pub const CPF3_FLUIDITY_SCROLL_JANK_CONTRACT: &str = "cpf3-fluidity-scroll-jank-v1";
 pub const CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT: &str = "cpf3-fluidity-arm64-present-v1";
 pub const CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT: &str = "cpf3-fluidity-competitor-rubric-v1";
+pub const CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT: &str = "cpf3-fluidity-intel-felt-tier-v1";
+pub const CPF3_FLUIDITY_SPA_SCROLL_GOLDEN_CONTRACT: &str = "cpf3-fluidity-spa-scroll-golden-v1";
 const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
 const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
@@ -32,7 +34,12 @@ pub(crate) const OSR_JANK_FRAME_BUDGET_MS: u32 = lertiva_core::perf_budget::OSR_
 pub(crate) const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 =
     lertiva_core::perf_budget::OSR_INTEL_SCROLL_JANK_MAX_PER_MIN;
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
-pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
+pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 =
+    lertiva_core::perf_budget::OSR_FLUIDITY_INTEL_MIN_HZ;
+pub(crate) const OSR_FLUIDITY_INTEL_FELT_MID_HZ: f64 =
+    lertiva_core::perf_budget::OSR_FLUIDITY_INTEL_FELT_MID_HZ;
+pub(crate) const OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ: f64 =
+    lertiva_core::perf_budget::OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ;
 /// Apple Silicon compositor present smoke floor (CPF-3R-3).
 pub(crate) const OSR_FLUIDITY_ARM64_MIN_HZ: f64 =
     lertiva_core::perf_budget::OSR_FLUIDITY_ARM64_MIN_HZ;
@@ -973,6 +980,18 @@ fn explorer_smoke_matrix_fields() -> (String, String) {
     (arch, profile)
 }
 
+fn intel_felt_tier_label(hz: f64) -> &'static str {
+    if hz >= OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ {
+        "aspirational"
+    } else if hz >= OSR_FLUIDITY_INTEL_FELT_MID_HZ {
+        "mid"
+    } else if hz >= OSR_FLUIDITY_INTEL_MIN_HZ {
+        "contract"
+    } else {
+        "below_contract"
+    }
+}
+
 fn cpf3_felt_fluidity_estimate_percent(
     profile: &str,
     paint_hz: f64,
@@ -1031,6 +1050,12 @@ struct OsrFluidityStatus {
     chrome_reference_hz: f64,
     submit_to_present_budget_ms: u32,
     felt_fluidity_estimate_percent: u8,
+    intel_felt_tier_contract: String,
+    intel_felt_mid_hz: f64,
+    intel_felt_aspirational_hz: f64,
+    intel_felt_tier: String,
+    intel_felt_mid_within_budget: bool,
+    intel_felt_aspirational_within_budget: bool,
     rubric_scenario_count: u8,
     hz_estimate: f64,
     window_secs: f64,
@@ -4863,6 +4888,7 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         scroll_jank_within_budget,
         production_coalesce_ready,
     );
+    let intel_felt_tier = intel_felt_tier_label(paint_hz).to_string();
     OsrFluidityStatus {
         contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
         baseline_contract: CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT.to_string(),
@@ -4871,6 +4897,12 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         chrome_reference_hz: CHROME_REFERENCE_FLUIDITY_HZ,
         submit_to_present_budget_ms: lertiva_core::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS,
         felt_fluidity_estimate_percent,
+        intel_felt_tier_contract: CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT.to_string(),
+        intel_felt_mid_hz: OSR_FLUIDITY_INTEL_FELT_MID_HZ,
+        intel_felt_aspirational_hz: OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ,
+        intel_felt_tier,
+        intel_felt_mid_within_budget: paint_hz >= OSR_FLUIDITY_INTEL_FELT_MID_HZ,
+        intel_felt_aspirational_within_budget: paint_hz >= OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ,
         rubric_scenario_count: CPF3_RUBRIC_SCENARIO_COUNT,
         hz_estimate: paint_hz,
         window_secs: OSR_FLUIDITY_WINDOW_SECS,
@@ -9086,6 +9118,21 @@ mod ui_locale_tests {
         let snap = super::shell_osr_fluidity_baseline_snapshot();
         assert_eq!(snap.rubric_scenario_ids.len(), 3);
         assert_eq!(snap.fluidity.baseline_contract, snap.baseline_contract);
+    }
+
+    #[test]
+    fn cpf3_intel_felt_tier_labels() {
+        assert_eq!(super::intel_felt_tier_label(11.0), "below_contract");
+        assert_eq!(super::intel_felt_tier_label(12.0), "contract");
+        assert_eq!(super::intel_felt_tier_label(30.0), "mid");
+        assert_eq!(super::intel_felt_tier_label(45.0), "aspirational");
+        let st = super::shell_osr_fluidity_status();
+        assert_eq!(
+            st.intel_felt_tier_contract,
+            super::CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT
+        );
+        assert_eq!(st.intel_felt_mid_hz, 30.0);
+        assert_eq!(st.intel_felt_aspirational_hz, 45.0);
     }
 
     #[test]

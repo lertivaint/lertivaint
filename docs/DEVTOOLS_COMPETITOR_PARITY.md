@@ -9,4 +9,6 @@ Chromium gömülü panel **değil**; CEF remote debugging + güvenlik = ölçek 
 | Güvenlik uyarısı dokümante | ✓ |
 | Health smoke port açık | ✓ `verify-b11` |
 
-**Kapanış:** `verify-c11-devtools-competitor.mjs`
+**CPF-8:** `shell_devtools_parity_status` + DOM inspect fixture `testdata/devtools/cpf8-inspect-fixture.json`.
+
+**Kapanış:** `verify-c11-devtools-competitor.mjs` + `node scripts/verify-cpf8-devtools.mjs`

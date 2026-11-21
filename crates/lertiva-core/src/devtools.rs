@@ -7,6 +7,9 @@ use std::process::Command;
 use std::time::Duration;
 
 pub const DEFAULT_DEVTOOLS_PORT: u16 = 9222;
+/// CPF-8 DOM inspect smoke fixture (`verify-cpf8-devtools.mjs`).
+const CPF8_INSPECT_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/devtools/cpf8-inspect-fixture.json");
 const ENV_ENABLE: &str = "LERTIVAINT_DEVTOOLS";
 const ENV_PORT: &str = "LERTIVAINT_DEVTOOLS_PORT";
 const ENV_BIND: &str = "LERTIVAINT_DEVTOOLS_BIND";
@@ -112,6 +115,26 @@ pub fn ui_acknowledged() -> bool {
     std::env::var(ENV_UI_ACK)
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Cpf8InspectFixture {
+    pub url: String,
+    pub selector: String,
+    pub expected_title_substring: String,
+}
+
+pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
+    let v: serde_json::Value = serde_json::from_str(CPF8_INSPECT_FIXTURE_JSON).ok()?;
+    Some(Cpf8InspectFixture {
+        url: v.get("url")?.as_str()?.to_string(),
+        selector: v.get("selector")?.as_str()?.to_string(),
+        expected_title_substring: v.get("expected_title_substring")?.as_str()?.to_string(),
+    })
+}
+
+pub fn cpf8_defaults_secure_when_off() -> bool {
+    !devtools_enabled() && is_loopback_host(&devtools_bind_host())
 }
 
 pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
@@ -381,5 +404,13 @@ mod tests {
         let gate = evaluate_devtools_production_gate();
         assert!(gate.production_ready);
         clear_devtools_env();
+    }
+
+    #[test]
+    fn cpf8_inspect_fixture_parses() {
+        let fx = cpf8_inspect_fixture().expect("fixture");
+        assert_eq!(fx.url, "https://example.com/");
+        assert_eq!(fx.selector, "h1");
+        assert!(cpf8_defaults_secure_when_off());
     }
 }

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.74-cpf7-extensions-mv3` ve sonrası). CPF-7: `shell_extensions_parity_status` + `verify-c10-extensions-competitor.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.75-cpf8-devtools` ve sonrası). CPF-8: `shell_devtools_parity_status` + `verify-c11-devtools-competitor.mjs` (varsayılan kapalı, localhost).
 
 ## Publish → Applications
 

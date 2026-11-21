@@ -147,9 +147,11 @@ pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.74-cpf7-extensions-mv3";
+/// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
+pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.75-cpf8-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.74-cpf7-extensions-mv3";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.75-cpf8-devtools";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -834,6 +836,23 @@ struct ShellExtensionsParityStatus {
     sideload_acknowledged: bool,
     mv3_api_subset_ready: bool,
     runtime_host_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDevToolsParityStatus {
+    shell_fix_wave: String,
+    devtools_cpf8_contract: String,
+    default_port: u16,
+    enabled: bool,
+    localhost_only: bool,
+    ui_acknowledged: bool,
+    strict_enabled: bool,
+    inspect_fixture_url: String,
+    inspect_fixture_selector: String,
+    defaults_secure_when_off: bool,
+    inspector_url: Option<String>,
+    production_gate_ready: bool,
 }
 
 fn cpf6_golden_live_urls() -> Vec<String> {
@@ -2711,6 +2730,33 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
+    let gate = lertiva_core::devtools::evaluate_devtools_production_gate();
+    let status = lertiva_core::devtools::devtools_status();
+    let fixture = lertiva_core::devtools::cpf8_inspect_fixture().unwrap_or(
+        lertiva_core::devtools::Cpf8InspectFixture {
+            url: "https://example.com/".into(),
+            selector: "h1".into(),
+            expected_title_substring: "Example".into(),
+        },
+    );
+    ShellDevToolsParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        devtools_cpf8_contract: SHELL_DEVTOOLS_CPF8_CONTRACT.to_string(),
+        default_port: lertiva_core::devtools::DEFAULT_DEVTOOLS_PORT,
+        enabled: gate.enabled,
+        localhost_only: gate.localhost_only,
+        ui_acknowledged: gate.ui_acknowledged,
+        strict_enabled: gate.strict_enabled,
+        inspect_fixture_url: fixture.url,
+        inspect_fixture_selector: fixture.selector,
+        defaults_secure_when_off: lertiva_core::devtools::cpf8_defaults_secure_when_off(),
+        inspector_url: status.inspector_url,
+        production_gate_ready: gate.production_ready,
+    }
 }
 
 #[tauri::command]
@@ -6509,6 +6555,7 @@ pub fn run() {
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
             shell_extensions_parity_status,
+            shell_devtools_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6835,7 +6882,12 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf7_extensions_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf7"));
         assert_eq!(super::SHELL_EXTENSIONS_CPF7_CONTRACT, "cpf7-extensions-v1");
+    }
+
+    #[test]
+    fn cpf8_devtools_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf8"));
+        assert_eq!(super::SHELL_DEVTOOLS_CPF8_CONTRACT, "cpf8-devtools-v1");
     }
 }

@@ -21,9 +21,6 @@ const extLib = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.74-cpf7-extensions-mv3"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.74-cpf7-extensions-mv3");
-}
 if (!lib.includes('SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1"')) {
   errors.push("lib.rs: SHELL_EXTENSIONS_CPF7_CONTRACT missing");
 }

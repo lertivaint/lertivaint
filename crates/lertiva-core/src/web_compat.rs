@@ -5,6 +5,10 @@ use serde::Serialize;
 
 /// Program E9 floor; B9 product target (see `verify-b9-web-compat-product.mjs`).
 pub const FIXTURE_MIN_COUNT: usize = 50;
+/// CPF-6 canlı golden hedefi (tam matris `fixtures.json`; Mac smoke alt küme).
+pub const CPF6_GOLDEN_LIVE_TARGET: usize = 50;
+/// C9 rakip kapısı — kategorili fixture tabanı.
+pub const C9_COMPETITOR_FIXTURE_MIN: usize = 100;
 
 const FIXTURES_JSON: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -113,6 +117,18 @@ pub fn release_blocker_acknowledged() -> bool {
         .unwrap_or(false)
 }
 
+pub fn distinct_fixture_categories() -> usize {
+    let list: Vec<WebCompatFixture> = serde_json::from_str(FIXTURES_JSON).unwrap_or_default();
+    let mut cats = std::collections::BTreeSet::new();
+    for f in &list {
+        let c = f.category.trim();
+        if !c.is_empty() {
+            cats.insert(c.to_string());
+        }
+    }
+    cats.len()
+}
+
 pub fn evaluate_web_compat_production_gate() -> WebCompatProductionGate {
     let fixture_count = load_fixture_count().unwrap_or(0);
     let fixtures_valid = validate_fixtures()
@@ -152,6 +168,12 @@ mod tests {
         let list: Vec<WebCompatFixture> = serde_json::from_str(RAW).expect("json");
         assert!(list.len() >= FIXTURE_MIN_COUNT);
         assert!(list.iter().all(|f| !f.category.trim().is_empty()));
+    }
+
+    #[test]
+    fn cpf6_fixture_catalog_meets_c9_minimum() {
+        let n = validate_fixtures().expect("fixtures");
+        assert!(n >= C9_COMPETITOR_FIXTURE_MIN);
     }
 
     #[test]

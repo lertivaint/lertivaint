@@ -1,0 +1,15 @@
+{
+  "comment": "CPF-6 Mac bundled golden smoke alt küme; tam 50 hedef fixtures.json + verify-c9",
+  "urls": [
+    "https://example.com/",
+    "https://www.google.com/",
+    "https://lertivault.xyz/",
+    "https://www.rust-lang.org/",
+    "https://developer.mozilla.org/",
+    "https://github.com/",
+    "https://en.wikipedia.org/wiki/Main_Page",
+    "https://www.w3.org/",
+    "https://html5test.com/",
+    "https://browserbench.org/"
+  ]
+}

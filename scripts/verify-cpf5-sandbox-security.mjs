@@ -21,9 +21,6 @@ const shellChrome = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.72-cpf5-sandbox-security"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.72-cpf5-sandbox-security");
-}
 if (!lib.includes('SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1"')) {
   errors.push("lib.rs: SHELL_SANDBOX_CPF5_CONTRACT missing");
 }

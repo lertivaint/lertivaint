@@ -143,9 +143,11 @@ struct NavigateView {
 pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.72-cpf5-sandbox-security";
+/// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
+pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.73-cpf6-web-compat";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.72-cpf5-sandbox-security";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.73-cpf6-web-compat";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -798,6 +800,36 @@ struct ShellSandboxParityStatus {
     macos_seatbelt_renderer: bool,
     site_permission_override_count: usize,
     tab_count: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellWebCompatParityStatus {
+    shell_fix_wave: String,
+    web_compat_cpf6_contract: String,
+    fixture_count: usize,
+    fixture_category_count: usize,
+    fixture_min_count: usize,
+    c9_fixture_min: usize,
+    golden_live_target: usize,
+    golden_live_urls: Vec<String>,
+    fixtures_valid: bool,
+    production_gate_ready: bool,
+}
+
+fn cpf6_golden_live_urls() -> Vec<String> {
+    const RAW: &str = include_str!("../../../../testdata/web-compat/cpf6-golden-live-urls.json");
+    serde_json::from_str::<serde_json::Value>(RAW)
+        .ok()
+        .and_then(|v| v.get("urls").cloned())
+        .and_then(|a| {
+            a.as_array().map(|arr| {
+                arr.iter()
+                    .filter_map(|u| u.as_str().map(String::from))
+                    .collect()
+            })
+        })
+        .unwrap_or_default()
 }
 
 fn platform_sandbox_phase_label(
@@ -2660,6 +2692,23 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
+    let gate = lertiva_core::web_compat::evaluate_web_compat_production_gate();
+    ShellWebCompatParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        web_compat_cpf6_contract: SHELL_WEB_COMPAT_CPF6_CONTRACT.to_string(),
+        fixture_count: gate.fixture_count,
+        fixture_category_count: lertiva_core::web_compat::distinct_fixture_categories(),
+        fixture_min_count: lertiva_core::web_compat::FIXTURE_MIN_COUNT,
+        c9_fixture_min: lertiva_core::web_compat::C9_COMPETITOR_FIXTURE_MIN,
+        golden_live_target: lertiva_core::web_compat::CPF6_GOLDEN_LIVE_TARGET,
+        golden_live_urls: cpf6_golden_live_urls(),
+        fixtures_valid: gate.fixtures_valid,
+        production_gate_ready: gate.production_ready,
+    }
 }
 
 #[tauri::command]
@@ -6418,6 +6467,7 @@ pub fn run() {
             shell_osr_fluidity_status,
             shell_chrome_parity_status,
             shell_sandbox_parity_status,
+            shell_web_compat_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6733,7 +6783,13 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf5_sandbox_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf5"));
         assert_eq!(super::SHELL_SANDBOX_CPF5_CONTRACT, "cpf5-sandbox-v1");
+    }
+
+    #[test]
+    fn cpf6_web_compat_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf6"));
+        assert_eq!(super::SHELL_WEB_COMPAT_CPF6_CONTRACT, "cpf6-web-compat-v1");
+        assert!(!super::cpf6_golden_live_urls().is_empty());
     }
 }

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.72-cpf5-sandbox-security` ve sonrası). CPF-5: `shell_sandbox_parity_status` + `verify-b4-sandbox-linux-parity.mjs`. CPF-4: `shell_chrome_parity_status`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.73-cpf6-web-compat` ve sonrası). CPF-6: `shell_web_compat_parity_status` + `mac-explorer-golden-url-smoke.sh` (cpf6 golden listesi).
 
 ## Publish → Applications
 

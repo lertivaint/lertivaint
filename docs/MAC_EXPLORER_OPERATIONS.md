@@ -47,4 +47,4 @@ Vitrin sürümü ile `strings …/Lertivaint\\ Explorer | grep EXPLORER_SHELL_FI
 bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-İlgili: [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-0.
+İlgili: [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-0 · motor dalgaları: [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).

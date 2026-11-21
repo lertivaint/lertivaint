@@ -15,7 +15,10 @@ const wave = waveMatch?.[1];
 const required = [
   libRs,
   path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"),
+  path.join(root, "docs/CPF1_CEF_MOTOR_100.md"),
   path.join(root, "scripts/mac-explorer-golden-url-smoke.sh"),
+  path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-mock.mjs"),
+  path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-cef.mjs"),
   path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
 ];
 

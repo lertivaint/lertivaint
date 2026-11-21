@@ -45,7 +45,7 @@
 | **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs` ✓ (repo) |
 | **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` ✓ (repo) |
 | **R-9** | **Linux** x86_64 CEF smoke + CI matrix satırı | +3% | `verify-b3-cef-linux-smoke.mjs` + `verify-cpf1-cef-motor-100-r9.mjs` ✓ (repo) |
-| **R-10** | Program kapanış: felt rubrik **%100**, üç platform roster | kapanış | `verify-cpf1-cef-motor-100-program-complete.mjs` |
+| **R-10** | Program kapanış: felt rubrik **%100**, üç platform roster | kapanış | `verify-cpf1-cef-motor-100-program-complete.mjs` ✓ (repo) |
 
 **Kümülatif his (tahmini):** ~84 (R-1 sonrası) → **%96–98** (R-9) → **%100** (R-10 operatör signoff).
 

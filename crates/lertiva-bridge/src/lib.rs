@@ -57,6 +57,7 @@ mod branch_protection_drift;
 mod branch_protection_link;
 mod capability;
 mod cef;
+mod cpf1_motor_signoff;
 mod data_root;
 mod deploy_profile;
 mod github_branch_protection;
@@ -356,6 +357,12 @@ pub use branch_protection_link::{
     branch_protection_environment_link, BranchProtectionEnvironmentLink,
 };
 pub use capability::{BridgeCapability, CapabilityRegistry};
+pub use cpf1_motor_signoff::{
+    cpf1_motor_program_complete_ready, cpf1_motor_program_status,
+    Cpf1MotorProgramStatus, CPF1_MOTOR_GOLDEN_PERCENT, CPF1_MOTOR_PLATFORM_PARITY_PERCENT,
+    CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT, CPF1_MOTOR_PROGRAM_PHASES,
+    CPF1_MOTOR_STABILITY_PERCENT,
+};
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};
 pub use deploy_profile::{

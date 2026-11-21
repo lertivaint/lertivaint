@@ -56,8 +56,9 @@ node scripts/verify-competitor-parity-100.mjs
 ## Kod Faz C3 — CEF motor
 
 - B3 + PF03 üç platform pin/smoke
+- CPF-1 motor R-2…R-9 + program-complete (`verify-cpf1-cef-motor-100-program-complete.mjs`)
 
-**Kapanış:** `verify-c3-cef-competitor.mjs`
+**Kapanış:** `verify-c3-cef-competitor.mjs` (program-complete zinciri R-10’da)
 
 ---
 

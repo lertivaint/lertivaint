@@ -28,6 +28,9 @@ import {
 
 document.documentElement.dataset.shellMainModuleActive = "1";
 
+/** CPF-4 R5 klavye + oturum sözleşmesi — verify-cpf4-shell-parity.mjs */
+export const CPF4_CHROME_KEYBOARD_CONTRACT = "cpf4-r5-v1";
+
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
     document.documentElement.dataset.explorerDevpanels = "1";
@@ -4638,6 +4641,17 @@ async function bootstrapShellSession() {
     const snap = await invoke("shell_snapshot");
     const shell = prepareShellChromeView(snap);
     renderShellChrome(shell);
+    try {
+      const restore = await invoke("shell_session_restore_snapshot");
+      document.documentElement.dataset.cpf4SessionTabs = String(restore.tab_count ?? 0);
+      document.documentElement.dataset.cpf4SessionPersistVersion = String(
+        restore.persist_version ?? 0,
+      );
+      document.documentElement.dataset.cpf4ChromeParityContract =
+        CPF4_CHROME_KEYBOARD_CONTRACT;
+    } catch (restoreErr) {
+      console.warn("bootstrapShellSession restore", restoreErr);
+    }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);
     updateOmniboxPageInfo(loc);

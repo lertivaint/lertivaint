@@ -139,9 +139,11 @@ struct NavigateView {
 }
 
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.70-cpf3-fluidity-budget";
+/// CPF-4 R5 kabuk sözleşmesi; `verify-cpf4-shell-parity.mjs` ile hizalı.
+pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.71-cpf4-shell-parity";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.70-cpf3-fluidity-budget";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.71-cpf4-shell-parity";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -767,6 +769,17 @@ struct OsrFluidityStatus {
     intel_min_hz: f64,
     shell_live_active_ms: u32,
     shell_fix_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellChromeParityStatus {
+    shell_fix_wave: String,
+    chrome_parity_contract: String,
+    session: lertiva_shell::SessionRestoreSnapshot,
+    omnibox_suggestions_enabled: bool,
+    tab_reorder_enabled: bool,
+    closed_tab_reopen_enabled: bool,
 }
 
 fn persist_explorer_osr_smoke_result(result: &ExplorerOsrSmokeResult) {
@@ -2617,6 +2630,19 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_chrome_parity_status(state: State<AppState>) -> Result<ShellChromeParityStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(ShellChromeParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        chrome_parity_contract: SHELL_CHROME_PARITY_CONTRACT.to_string(),
+        session: shell.session_restore_snapshot(),
+        omnibox_suggestions_enabled: true,
+        tab_reorder_enabled: true,
+        closed_tab_reopen_enabled: true,
+    })
 }
 
 #[tauri::command]
@@ -6340,6 +6366,7 @@ pub fn run() {
             shell_osr_device_scale,
             osr_paint_tick,
             shell_osr_fluidity_status,
+            shell_chrome_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6646,5 +6673,11 @@ mod ui_locale_tests {
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
         super::record_osr_paint_tick_sample();
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf4"));
+        assert_eq!(super::SHELL_CHROME_PARITY_CONTRACT, "cpf4-r5-v1");
     }
 }

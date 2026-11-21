@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.70-cpf3-fluidity-budget` ve sonrası). CPF-3: canlı paint **16 ms** + `paint_tick_hz_estimate` smoke JSON.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.71-cpf4-shell-parity` ve sonrası). CPF-3: canlı paint **16 ms** + `paint_tick_hz_estimate`. CPF-4: `shell_chrome_parity_status` + oturum `shell_session_restore_snapshot`.
 
 ## Publish → Applications
 

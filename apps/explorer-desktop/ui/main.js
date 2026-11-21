@@ -51,6 +51,8 @@ export const CPF4R7_SIGNOFF_CONTRACT = "cpf4r7-signoff-v1";
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-5R-0 platform sandbox matrisi — verify-cpf5r0-sandbox-platform.mjs */
 export const CPF5R0_SANDBOX_CONTRACT = "cpf5r0-platform-v1";
+/** CPF-5R-1 macOS CEF helper + seatbelt — verify-cpf5r1-macos-sandbox.mjs */
+export const CPF5R1_MACOS_SANDBOX_CONTRACT = "cpf5r1-macos-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4847,6 +4849,13 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf5SeccompProfile =
         sandbox.linux_seccomp_profile ?? "capability-only";
+      document.documentElement.dataset.cpf5r1MacosContract =
+        sandbox.cpf5r1_macos_contract ?? CPF5R1_MACOS_SANDBOX_CONTRACT;
+      document.documentElement.dataset.cpf5CefHelperReady = sandbox.cef_subprocess_helper_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf5MacosSeatbeltProfileReady =
+        sandbox.macos_seatbelt_profile_ready ? "1" : "0";
     } catch (sandboxErr) {
       console.warn("bootstrapShellSession sandbox", sandboxErr);
     }

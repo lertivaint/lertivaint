@@ -161,6 +161,8 @@ pub(crate) const SHELL_CPF4R7_SIGNOFF_CONTRACT: &str = "cpf4r7-signoff-v1";
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-5R-0 platform sandbox matrisi; `verify-cpf5r0-sandbox-platform.mjs` ile hizalı.
 pub(crate) const SHELL_CPF5R0_SANDBOX_CONTRACT: &str = "cpf5r0-platform-v1";
+/// CPF-5R-1 macOS CEF helper + seatbelt; `verify-cpf5r1-macos-sandbox.mjs` ile hizalı.
+pub(crate) const SHELL_CPF5R1_MACOS_CONTRACT: &str = "cpf5r1-macos-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
@@ -175,9 +177,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.88-cpf5r0-sandbox-platform";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.89-cpf5r1-macos-sandbox";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.88-cpf5r0-sandbox-platform";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.89-cpf5r1-macos-sandbox";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -932,6 +934,7 @@ struct ShellSandboxParityStatus {
     shell_fix_wave: String,
     sandbox_cpf5_contract: String,
     cpf5r0_platform_contract: String,
+    cpf5r1_macos_contract: String,
     platform_phase: String,
     linux_seccomp_profile: String,
     sandbox_enforcement_enabled: bool,
@@ -941,7 +944,9 @@ struct ShellSandboxParityStatus {
     capability_row_count: usize,
     cef_runtime_ready: bool,
     macos_cef_helper_runtime: bool,
+    cef_subprocess_helper_ready: bool,
     macos_seatbelt_renderer: bool,
+    macos_seatbelt_profile_ready: bool,
     site_permission_override_count: usize,
     tab_count: usize,
 }
@@ -3126,10 +3131,12 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
     let perms = shell.site_permissions_panel();
     let phase = lertiva_core::sandbox::platform_sandbox_phase();
     let r0 = lertiva_shell::cpf5r0_sandbox_status();
+    let r1 = lertiva_shell::cpf5r1_macos_sandbox_status();
     Ok(ShellSandboxParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         sandbox_cpf5_contract: SHELL_SANDBOX_CPF5_CONTRACT.to_string(),
         cpf5r0_platform_contract: SHELL_CPF5R0_SANDBOX_CONTRACT.to_string(),
+        cpf5r1_macos_contract: SHELL_CPF5R1_MACOS_CONTRACT.to_string(),
         platform_phase: platform_sandbox_phase_label(phase).to_string(),
         linux_seccomp_profile: lertiva_core::sandbox::linux_seccomp_profile_label().to_string(),
         sandbox_enforcement_enabled: lertiva_core::sandbox::sandbox_enforcement_enabled(),
@@ -3139,7 +3146,9 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         capability_row_count: r0.capability_row_count,
         cef_runtime_ready: cef_bundle_staged(),
         macos_cef_helper_runtime: cef_bundle_staged(),
+        cef_subprocess_helper_ready: r1.cef_subprocess_helper_ready,
         macos_seatbelt_renderer: lertiva_core::macos_seatbelt::macos_seatbelt_renderer_requested(),
+        macos_seatbelt_profile_ready: r1.macos_seatbelt_profile_ready,
         site_permission_override_count: perms.override_count,
         tab_count: shell.tabs.len(),
     })
@@ -7469,6 +7478,12 @@ mod ui_locale_tests {
     fn cpf5r0_sandbox_platform_contract() {
         assert_eq!(super::SHELL_CPF5R0_SANDBOX_CONTRACT, "cpf5r0-platform-v1");
         assert!(lertiva_shell::cpf5r0_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf5r1_macos_sandbox_contract() {
+        assert_eq!(super::SHELL_CPF5R1_MACOS_CONTRACT, "cpf5r1-macos-v1");
+        assert!(lertiva_shell::cpf5r1_competitor_contract_ready());
     }
 
     #[test]

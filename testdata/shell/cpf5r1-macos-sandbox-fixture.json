@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5r1-macos-v1",
+  "cef_subprocess_helper_contract": true,
+  "macos_seatbelt_profile": true,
+  "macos_stub_roadmap_surface": true,
+  "settings_security_row": true
+}

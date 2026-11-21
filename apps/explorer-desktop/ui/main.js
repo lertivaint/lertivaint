@@ -49,6 +49,8 @@ export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
 export const CPF4R7_SIGNOFF_CONTRACT = "cpf4r7-signoff-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
+/** CPF-5R-7 program kapanışı — verify-cpf5r7-program-signoff.mjs */
+export const CPF5R7_SIGNOFF_CONTRACT = "cpf5r7-signoff-v1";
 /** CPF-5R-0 platform sandbox matrisi — verify-cpf5r0-sandbox-platform.mjs */
 export const CPF5R0_SANDBOX_CONTRACT = "cpf5r0-platform-v1";
 /** CPF-5R-1 macOS CEF helper + seatbelt — verify-cpf5r1-macos-sandbox.mjs */
@@ -4887,6 +4889,21 @@ async function bootstrapShellSession() {
         : "0";
     } catch (sandboxErr) {
       console.warn("bootstrapShellSession sandbox", sandboxErr);
+    }
+    try {
+      const cpf5program = await invoke("shell_cpf5r_program_parity_status");
+      document.documentElement.dataset.cpf5r7SignoffContract =
+        cpf5program.cpf5r7_signoff_contract ?? CPF5R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf5rProgramReady = cpf5program.cpf5r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf5rPhaseCount = String(
+        cpf5program.cpf5r_phase_count ?? 5,
+      );
+      document.documentElement.dataset.cpf5rProgramLastWave =
+        cpf5program.cpf5r_program_last_wave ?? "";
+    } catch (cpf5programErr) {
+      console.warn("bootstrapShellSession cpf5r program", cpf5programErr);
     }
     try {
       const wc = await invoke("shell_web_compat_parity_status");

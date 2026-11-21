@@ -169,6 +169,8 @@ pub(crate) const SHELL_CPF5R2_WINDOWS_CONTRACT: &str = "cpf5r2-windows-v1";
 pub(crate) const SHELL_CPF5R3_SECURITY_CONTRACT: &str = "cpf5r3-security-v1";
 /// CPF-5R-4 SDL üretim gate; `verify-cpf5r4-sdl-release.mjs` ile hizalı.
 pub(crate) const SHELL_CPF5R4_SDL_CONTRACT: &str = "cpf5r4-sdl-v1";
+/// CPF-5R-7 program kapanışı; `verify-cpf5r7-program-signoff.mjs` ile hizalı.
+pub(crate) const SHELL_CPF5R7_SIGNOFF_CONTRACT: &str = "cpf5r7-signoff-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
@@ -183,9 +185,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.92-cpf5r4-sdl-release";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.93-cpf5r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.92-cpf5r4-sdl-release";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.93-cpf5r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -881,6 +883,23 @@ struct ShellUiParityStatus {
     toolbar_density_token: String,
     active_tab_surface_token: String,
     side_panel_scrim_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf5rProgramParityStatus {
+    shell_fix_wave: String,
+    cpf5r7_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    aggregates_r0_through_r4_ready: bool,
+    cpf5r0_platform_ready: bool,
+    cpf5r1_macos_ready: bool,
+    cpf5r2_windows_ready: bool,
+    cpf5r3_security_ready: bool,
+    cpf5r4_sdl_ready: bool,
+    cpf5r_program_ready: bool,
+    cpf5r_phase_count: usize,
+    cpf5r_program_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -3332,6 +3351,25 @@ fn shell_multi_window_parity_status(
         primary_window_label: st.primary_window_label,
         max_window_cap: st.max_window_cap,
         new_window_chord: st.new_window_chord,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf5r_program_parity_status() -> ShellCpf5rProgramParityStatus {
+    let st = lertiva_shell::cpf5r7_program_status();
+    ShellCpf5rProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf5r7_signoff_contract: SHELL_CPF5R7_SIGNOFF_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        aggregates_r0_through_r4_ready: st.aggregates_r0_through_r4_ready,
+        cpf5r0_platform_ready: st.cpf5r0_platform_ready,
+        cpf5r1_macos_ready: st.cpf5r1_macos_ready,
+        cpf5r2_windows_ready: st.cpf5r2_windows_ready,
+        cpf5r3_security_ready: st.cpf5r3_security_ready,
+        cpf5r4_sdl_ready: st.cpf5r4_sdl_ready,
+        cpf5r_program_ready: st.cpf5r_program_ready,
+        cpf5r_phase_count: st.cpf5r_phase_count,
+        cpf5r_program_last_wave: st.cpf5r_program_last_wave,
     }
 }
 
@@ -7128,6 +7166,7 @@ pub fn run() {
             shell_ui_parity_status,
             shell_multi_window_parity_status,
             shell_cpf4r_program_parity_status,
+            shell_cpf5r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
@@ -7539,6 +7578,12 @@ mod ui_locale_tests {
     fn cpf5r4_sdl_release_contract() {
         assert_eq!(super::SHELL_CPF5R4_SDL_CONTRACT, "cpf5r4-sdl-v1");
         assert!(lertiva_shell::cpf5r4_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf5r7_program_signoff_contract() {
+        assert_eq!(super::SHELL_CPF5R7_SIGNOFF_CONTRACT, "cpf5r7-signoff-v1");
+        assert!(lertiva_shell::cpf5r7_competitor_contract_ready());
     }
 
     #[test]

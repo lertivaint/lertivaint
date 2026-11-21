@@ -108,6 +108,16 @@ html[data-product-shell="premium-v2"] .tab:not(:hover):not(.active):not(.pinned)
   pointer-events: none;
 }
 
+/* CPF-4 Chrome 100 W2 — aktif sekmede × her zaman görünür */
+html[data-product-shell="premium-v2"] .tab.active .tab-close {
+  opacity: 1;
+  max-width: 1.5rem;
+  padding: 0 2px;
+  margin-left: 4px;
+  overflow: visible;
+  pointer-events: auto;
+}
+
 html[data-product-shell="premium-v2"] .tab-close:hover {
   color: #202124;
   background: rgb(32 33 36 / 0.08);
@@ -651,13 +661,28 @@ html[data-product-shell="premium-v2"] .address-bar .omnibox-page-info-search {
 }
 
 html[data-product-shell="premium-v2"] .tab-drop-target {
-  outline: 2px dashed rgb(129 140 248 / 0.85);
-  outline-offset: 2px;
+  box-shadow: inset 3px 0 0 0 rgb(79 70 229 / 0.95);
+  background: rgb(79 70 229 / 0.08);
 }
 
-html[data-product-shell="premium-v2"] .tab[draggable="true"]:active {
-  opacity: 0.88;
+html[data-product-shell="premium-v2"] .tab.tab-dragging {
+  opacity: 0.72;
   cursor: grabbing;
+  transform: scale(0.98);
+  box-shadow: 0 4px 12px rgb(32 33 36 / 0.18);
+  z-index: 2;
+}
+
+html[data-product-shell="premium-v2"] .tab-strip.tab-strip-reorder-active {
+  cursor: grabbing;
+}
+
+html[data-product-shell="premium-v2"] .tab.grouped.group-blue {
+  border-left: 3px solid #5b8def;
+}
+
+html[data-product-shell="premium-v2"] .tab.grouped.group-purple {
+  border-left: 3px solid #a78bfa;
 }
 
 html[data-product-shell="premium-v2"] .bookmark-bar-empty {

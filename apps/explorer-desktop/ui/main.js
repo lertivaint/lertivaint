@@ -4928,6 +4928,20 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession session restore", sessErr);
     }
     try {
+      const sessAdv = await invoke("shell_session_advanced_status");
+      const root = document.documentElement;
+      root.dataset.cpf4SessionKillRestoreReady = sessAdv.kill_restore_roundtrip_ready ? "1" : "0";
+      root.dataset.cpf4SessionMacKillRestoreReady = sessAdv.mac_kill_restore_smoke_ready
+        ? "1"
+        : "0";
+      if (sessAdv.kill_restore_roundtrip_ready) {
+        root.setAttribute("data-cpf4-shell-chrome-session-kill-restore-ready", "1");
+      }
+      window.__lertivaSyncChromeShellChrome100W17Markers?.();
+    } catch (sessAdvErr) {
+      console.warn("bootstrapShellSession session advanced", sessAdvErr);
+    }
+    try {
       const prof = await invoke("shell_profiles_parity_status");
       document.documentElement.dataset.cpf4r4ProfilesContract =
         prof.cpf4r4_profiles_contract ?? CPF4R4_PROFILES_CONTRACT;

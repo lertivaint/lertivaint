@@ -22,6 +22,7 @@
 | **W14** | Reel rubrik 100 + operatör signoff (W1–W13) | kapanış (reel) | `verify-cpf4-shell-chrome-100-wave14.mjs` |
 | **W15** | Sekme %100: arama, ses göstergesi, pencereye sürükle, hover önizleme | sekme **%100** | `verify-cpf4-shell-chrome-100-wave15.mjs` |
 | **W16** | Omnibox %100: zengin arama, entity/lens, senkron geçmiş derinliği (512) | omnibox **%100** | `verify-cpf4-shell-chrome-100-wave16.mjs` |
+| **W17** | Persist/telemetry %100: kill→restore golden, CTA, crash telemetri | persist **%100** | `verify-cpf4-shell-chrome-100-wave17.mjs` |
 
 **W1 kapanış:**
 
@@ -139,13 +140,23 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w16_gate
 
 Reel omnibox parity göstergesi: HTML `data-cpf4-shell-chrome-omnibox-advanced-parity-percent` = **100**.
 
-**Reel → program-complete zincir (W16 sonrası):**
+**W17 kapanış (persist + session telemetry %100):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave17.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w17_gate
+node scripts/session-kill-restore-smoke.mjs
+```
+
+Reel persist parity: HTML `data-cpf4-shell-chrome-session-advanced-parity-percent` = **100**.
+
+**Reel → program-complete zincir (W17 sonrası):**
 
 ```bash
 node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave16 (W1–16)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave17 (W1–17)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

@@ -56,6 +56,12 @@ fi
 if [[ "${LERTIVAINT_SHELL_SESSION_TELEMETRY_OK:-}" == "cpf4r3-telemetry-v1" ]]; then
   echo "[cpf4r0] session_telemetry=ok"
 fi
+if node "${ROOT}/scripts/session-kill-restore-smoke.mjs"; then
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    bash "${ROOT}/scripts/mac-explorer-session-kill-restore-smoke.sh" || true
+  fi
+  echo "[cpf4r0] persist_kill_restore=ok"
+fi
 if [[ "${LERTIVAINT_SHELL_CPF4R5_RUBRIC_OK:-}" == "cpf4r5-rubric-v1" ]]; then
   echo "[cpf4r0] cpf4r5_daily_rubric=ok (operator >=74 on dmg)"
 fi

@@ -140,7 +140,8 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 **Referans:** Chrome günlük sürücü (R5).  
 **Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).  
-**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (W1…W8).
+**Chrome dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) W1…W8 (iç kapı, ~**74–78%** reel his).  
+**Gerçek %100 yol:** [CPF4_SHELL_CHROME_100_REAL.md](CPF4_SHELL_CHROME_100_REAL.md) W9…W14 (profil, Mac pencere, menü/animasyon, edge, operatör kapanış).
 
 | # | İş | Rakip karşılığı |
 |---|-----|-----------------|
@@ -327,7 +328,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 | Motor — sayfa render | ~72% | 0, 1 | golden URL + P100 |
 | OSR zinciri | ~70% / ~85% | 0, 2, 3 | osr matrix + fluidity budget |
 | Akıcılık | ~48% | 3 | b5 + intel fluidity |
-| Kabuk | ~58% | 0, 4 | c2 + b2 + real-competitor-ux |
+| Kabuk | **~74–78%** (W8); hedef **100%** W14 | 0, 4 | c2 + b2 + `cpf4-shell-chrome-100-wave14` + real-competitor-ux |
 | Güvenlik / sandbox | ~38% | 5 | c4 + b4 + mac smoke |
 | Web uyumluluk (ürün) | ~45% | 6 | c9 + b9 + golden 50 |
 | Uzantılar | ~12% | 7 | c10 + b10 |

@@ -39,6 +39,22 @@ if (!lib.includes("fn shell_open_web_inspector")) {
 if (!chrome.includes("initShellFluidityDiagSurface")) {
   errors.push("shell-chrome.js: initShellFluidityDiagSurface");
 }
+const boot = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-fluidity-diag-boot.js"),
+  "utf8",
+);
+if (!html.includes("shell-fluidity-diag-boot.js")) {
+  errors.push("index.html: shell-fluidity-diag-boot.js script");
+}
+if (!html.includes("id=\"shell-fluidity-diag-toolbar\"")) {
+  errors.push("index.html: Hz toolbar button");
+}
+if (!boot.includes("__lertivaOpenFluidityDiag")) {
+  errors.push("shell-fluidity-diag-boot.js: open overlay");
+}
+if (!lib.includes("fn shell_export_osr_fluidity_status_json")) {
+  errors.push("lib.rs: shell_export_osr_fluidity_status_json");
+}
 if (!cargo.includes('features = ["devtools"]')) {
   errors.push("Cargo.toml: tauri devtools feature");
 }

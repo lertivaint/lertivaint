@@ -4947,13 +4947,42 @@ fn shell_osr_fluidity_baseline_snapshot() -> OsrFluidityBaselineSnapshot {
 }
 
 /// Tauri kabuk webview geliştirici konsolu (Safari Geliştir menüsü gerekmez).
+fn explorer_support_dir() -> Option<std::path::PathBuf> {
+    let home = std::env::var_os("HOME")?;
+    #[cfg(target_os = "macos")]
+    {
+        return Some(
+            std::path::PathBuf::from(home).join("Library/Application Support/lertivaint"),
+        );
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        Some(std::path::PathBuf::from(home).join(".local/share/lertivaint"))
+    }
+}
+
+/// Saha: Terminal’den `cat` ile okunabilir son fluidity JSON.
+#[tauri::command]
+fn shell_export_osr_fluidity_status_json() -> Result<String, String> {
+    let st = shell_osr_fluidity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf3-fluidity-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
 #[tauri::command]
 fn shell_open_web_inspector(app: AppHandle) -> Result<(), String> {
     let win = app
         .get_webview_window("main")
         .ok_or_else(|| "main window missing".to_string())?;
-    win.open_devtools();
-    Ok(())
+    win.open_devtools().map_err(|e| {
+        format!(
+            "open_devtools failed ({e}) — Hz panelinden «Durum» kullanın veya shell_export_osr_fluidity_status_json"
+        )
+    })
 }
 
 #[tauri::command]
@@ -8665,6 +8694,7 @@ pub fn run() {
             shell_osr_fluidity_status,
             shell_osr_fluidity_baseline_snapshot,
             shell_open_web_inspector,
+            shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,

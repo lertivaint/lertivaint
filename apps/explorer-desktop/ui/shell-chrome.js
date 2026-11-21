@@ -886,6 +886,16 @@ export function updateOmniboxPageInfo(location) {
   chip.removeAttribute("aria-hidden");
 }
 
+function updateShellProfileBadge(shellProfiles) {
+  const badge = document.getElementById("shell-profile-badge");
+  const label = document.getElementById("shell-profile-badge-label");
+  if (!badge || !label) return;
+  const activeId = shellProfiles?.active_profile_id ?? "default";
+  label.textContent = activeId;
+  badge.dataset.activeProfileId = activeId;
+  document.documentElement.dataset.cpf4r4ToolbarBadge = "1";
+}
+
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
   const prepared = prepareShellChromeView(shell);
@@ -893,6 +903,7 @@ export function renderShellChrome(shell) {
   chromeShellSettings = prepared?.settings ?? {};
   syncChromeSidePanelToggleKeyShortcuts();
 
+  updateShellProfileBadge(prepared?.shell_profiles);
   updateHistoryButtons(prepared);
   updateHomeButton(prepared);
   renderBookmarkBar(prepared);
@@ -1744,6 +1755,9 @@ export function initChromeSidePanels({
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   document.getElementById("shell-settings-save")?.addEventListener("click", () =>
     window.__lertivaShellSaveSettings?.(),
+  );
+  document.getElementById("shell-profile-badge")?.addEventListener("click", () =>
+    openShellSettings(),
   );
   document.getElementById("shell-profile-switch")?.addEventListener("click", () =>
     window.__lertivaShellSwitchProfile?.(),

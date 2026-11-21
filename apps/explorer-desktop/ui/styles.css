@@ -888,6 +888,16 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   padding: 0;
 }
 
+.shell-profile-badge {
+  max-width: 7.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
 .shell-settings-profile-group {
   border: none;
   margin: 0.5rem 0 0;

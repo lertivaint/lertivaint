@@ -1,0 +1,9 @@
+{
+  "contract": "cpf4r4-profiles-v1",
+  "profile_directory_isolation": true,
+  "registry_persistence": true,
+  "per_profile_shell_state": true,
+  "startup_mode_in_settings": true,
+  "profile_switch_reload": true,
+  "toolbar_profile_badge": true
+}

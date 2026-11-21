@@ -67,6 +67,7 @@ shell-settings-remember-site-zoom = Her site için yakınlaştırmayı hatırla
 shell-settings-actions-heading = Değişiklikleri uygula
 shell-settings-save = Kaydet
 shell-settings-saved-status = Ayarlar kaydedildi
+shell-profile-badge = Aktif profil
 shell-settings-profile = Profil
 shell-settings-profile-switch = Profile geç
 shell-settings-profile-create = Yeni profil

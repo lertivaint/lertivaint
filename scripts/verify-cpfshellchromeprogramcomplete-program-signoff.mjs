@@ -61,6 +61,9 @@ if (!shipLock.includes("verify-cpfshellchromeprogramcomplete-program-signoff.mjs
 if (!programComplete.includes("verify-shell-chrome-p50-merge.mjs")) {
   errors.push("verify-shell-chrome-program-complete.mjs: p50-merge chain missing");
 }
+if (!programComplete.includes("verify-cpf4-shell-chrome-100-wave14.mjs")) {
+  errors.push("verify-shell-chrome-program-complete.mjs: CPF-4 Chrome 100 W14 chain missing");
+}
 
 const shellDoc = path.join(root, "docs/SHELL_COMPETITOR_PARITY.md");
 const parity = fs.readFileSync(shellDoc, "utf8");

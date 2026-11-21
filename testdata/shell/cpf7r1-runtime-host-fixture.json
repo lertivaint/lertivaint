@@ -1,0 +1,7 @@
+{
+  "contract": "cpf7r1-runtime-host-v1",
+  "mvp_smoke_script": true,
+  "runtime_host_ipc": true,
+  "settings_host_surface": true,
+  "sideload_ack_flow": true
+}

@@ -32,6 +32,7 @@ node scripts/verify-cpf6r4-golden-fifty.mjs
 node scripts/verify-cpf6r7-program-signoff.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7r0-reference-catalog.mjs
+node scripts/verify-cpf7r1-runtime-host-smoke.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf8-devtools.mjs
 node scripts/verify-cpf9-sync-pwa.mjs

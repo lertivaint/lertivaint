@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.100-cpf7r0-reference-catalog` — CPF-7R-0 MV3 referans kataloğu). CPF-7R-0: `verify-cpf7r0-reference-catalog.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.101-cpf7r1-runtime-host-smoke` — CPF-7R-1 MVP runtime host smoke). CPF-7R-1: `verify-cpf7r1-runtime-host-smoke.mjs`.
 
 ## Publish → Applications
 

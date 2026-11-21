@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.100-cpf7r0-reference-catalog";
+const wave = "0.0.101-cpf7r1-runtime-host-smoke";
 const target = 50;
 
 const lib = fs.readFileSync(

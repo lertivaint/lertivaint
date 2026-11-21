@@ -24,9 +24,6 @@ const omniboxBoot = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.71-cpf4-shell-parity"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.71-cpf4-shell-parity");
-}
 if (!lib.includes('SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1"')) {
   errors.push("lib.rs: SHELL_CHROME_PARITY_CONTRACT missing");
 }

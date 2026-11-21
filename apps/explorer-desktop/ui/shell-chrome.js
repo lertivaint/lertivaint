@@ -1556,6 +1556,14 @@ export async function refreshSettingsPanel() {
         lines.push(t("shell-settings-engine-cef-placeholder"));
       }
       lines.push(t("shell-settings-engine-sandbox", { phase: eng.sandbox_roadmap_phase }));
+      try {
+        const sb = await invoke("shell_sandbox_parity_status");
+        lines.push(
+          `CPF-5 ${sb.platform_phase} · ${sb.linux_seccomp_profile} · perms=${sb.site_permission_override_count}`,
+        );
+      } catch {
+        /* pre-cpf5 builds */
+      }
       engineStatus.textContent = lines.join(" · ");
       engineSmoke.replaceChildren();
       for (const url of eng.smoke_urls ?? []) {

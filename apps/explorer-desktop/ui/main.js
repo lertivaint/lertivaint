@@ -121,6 +121,8 @@ export const CPF12R7_SIGNOFF_CONTRACT = "cpf12r7-signoff-v1";
 export const CPF12_MOBILE_CONTRACT = "cpf12-mobile-v1";
 /** CPF-PROGRAM-R-7 master kapanış — verify-cpfprogramr7-program-signoff.mjs */
 export const CPFPROGRAMR7_SIGNOFF_CONTRACT = "cpfprogramr7-signoff-v1";
+/** CPF-C2-PROGRAM kabuk kapanışı — verify-cpfc2program-program-signoff.mjs */
+export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -5399,6 +5401,22 @@ async function bootstrapShellSession() {
         cpfprogram.aggregates_cpf4_through_cpf12_ready ? "1" : "0";
     } catch (cpfprogramErr) {
       console.warn("bootstrapShellSession cpf program R-7", cpfprogramErr);
+    }
+    try {
+      const cpfc2program = await invoke("shell_cpf_c2_program_parity_status");
+      document.documentElement.dataset.cpfc2programSignoffContract =
+        cpfc2program.cpfc2program_signoff_contract ?? CPFC2PROGRAM_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpfC2ProgramReady = cpfc2program.cpf_c2_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpfC2ProgramLastWave =
+        cpfc2program.cpf_c2_program_last_wave ?? "";
+      document.documentElement.dataset.c2ShellCompetitorReady =
+        cpfc2program.c2_shell_competitor_ready ? "1" : "0";
+      document.documentElement.dataset.realCompetitorR7ProgramReady =
+        cpfc2program.real_competitor_r7_program_ready ? "1" : "0";
+    } catch (cpfc2Err) {
+      console.warn("bootstrapShellSession cpf C2 program", cpfc2Err);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

@@ -408,9 +408,12 @@ mod tests {
 
     #[test]
     fn cpf8_inspect_fixture_parses() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
         let fx = cpf8_inspect_fixture().expect("fixture");
         assert_eq!(fx.url, "https://example.com/");
         assert_eq!(fx.selector, "h1");
         assert!(cpf8_defaults_secure_when_off());
+        clear_devtools_env();
     }
 }

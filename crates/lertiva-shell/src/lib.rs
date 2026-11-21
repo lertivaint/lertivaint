@@ -6,6 +6,7 @@ mod closed_tabs;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
+mod cpf4r3_session;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -43,6 +44,10 @@ pub use cpf4r2_tabs::{
     cpf4r2_competitor_contract_ready, cpf4r2_tabs_status, group_color_palette,
     visible_strip_tab_count, Cpf4R2TabsStatus, CPF4R2_TABS_CONTRACT,
     MIDDLE_CLICK_CLOSE_BUTTON, PIN_STRIP_HIDE_CLOSE,
+};
+pub use cpf4r3_session::{
+    arm_session_watchdog, cpf4r3_competitor_contract_ready, cpf4r3_session_status,
+    mark_clean_session_end, session_dirty_armed, Cpf4R3SessionStatus, CPF4R3_SESSION_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
@@ -271,6 +276,8 @@ pub struct ShellState {
     site_zoom: site_zoom::SiteZoomStore,
     settings: ShellSettings,
     pub profile_id: String,
+    /// CPF-4R-3 — önceki oturum kirli kapandı (restore banner).
+    pub session_unclean_shutdown: bool,
     next_id: u32,
     next_group_id: u32,
     next_download_id: u32,
@@ -306,6 +313,7 @@ impl Default for ShellState {
             site_zoom: site_zoom::SiteZoomStore::default(),
             settings,
             profile_id: DEFAULT_PROFILE_ID.into(),
+            session_unclean_shutdown: false,
             next_id: 2,
             next_group_id: 1,
             next_download_id: 1,
@@ -1337,7 +1345,9 @@ impl ShellState {
         } else {
             Self::with_integrations(hub)
         };
-        state.profile_id = profile_id;
+        state.profile_id = profile_id.clone();
+        let arm = arm_session_watchdog(&profile_id);
+        state.session_unclean_shutdown = arm.prior_unclean_shutdown;
         state.repair_tab_strip_after_load();
         state.apply_startup_policy();
         if persist_enabled() {
@@ -1699,6 +1709,7 @@ impl ShellPersistFile {
             site_zoom,
             settings,
             profile_id: DEFAULT_PROFILE_ID.into(),
+            session_unclean_shutdown: false,
             next_id,
             next_group_id,
             next_download_id,

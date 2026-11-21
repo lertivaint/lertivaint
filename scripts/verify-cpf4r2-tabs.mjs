@@ -25,7 +25,7 @@ const cpf4r2Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.82-cpf4r2-tabs";
+const wave = "0.0.83-cpf4r3-session";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

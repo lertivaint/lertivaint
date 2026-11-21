@@ -5,13 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.82-cpf4r2-tabs" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.82-cpf4r2-tabs" />
+    <link rel="stylesheet" href="styles.css?v=0.0.83-cpf4r3-session" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.83-cpf4r3-session" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
       >İçeriğe atla</a
     >
+    <div
+      id="session-restore-banner"
+      class="session-restore-banner hidden"
+      role="status"
+      aria-live="polite"
+      data-cpf4r3-restore-banner="1"
+    >
+      <span id="session-restore-banner-text" data-i18n="session-restore-banner"
+        >Önceki oturum beklenmedik şekilde kapandı. Kayıtlı sekmeleriniz geri yüklendi.</span
+      >
+      <button type="button" id="session-restore-banner-dismiss" class="session-restore-dismiss">
+        Tamam
+      </button>
+    </div>
     <div
       id="chrome-side-panel-announcer"
       class="visually-hidden"
@@ -1107,15 +1121,15 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.82-cpf4r2-tabs"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.82-cpf4r2-tabs"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.82-cpf4r2-tabs"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.82-cpf4r2-tabs"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.82-cpf4r2-tabs"></script>
-    <script type="module" src="main.js?v=0.0.82-cpf4r2-tabs"></script>
+    <script src="shell-actions-registry.js?v=0.0.83-cpf4r3-session"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.83-cpf4r3-session"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.83-cpf4r3-session"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.83-cpf4r3-session"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.83-cpf4r3-session"></script>
+    <script type="module" src="main.js?v=0.0.83-cpf4r3-session"></script>
     <script>
       (function () {
-        const WAVE = "0.0.82-cpf4r2-tabs";
+        const WAVE = "0.0.83-cpf4r3-session";
         const maxMs = 45000;
         const t0 = Date.now();
         function tick() {

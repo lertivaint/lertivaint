@@ -1,0 +1,7 @@
+{
+  "contract": "cpf4r3-session-v1",
+  "dirty_shutdown_flag": true,
+  "restore_prompt_on_boot": true,
+  "cef_renderer_flush_on_exit": true,
+  "persist_flush_on_clean_exit": true
+}

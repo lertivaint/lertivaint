@@ -147,6 +147,8 @@ pub(crate) const SHELL_CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 pub(crate) const SHELL_CPF4R1_OMNIBOX_CONTRACT: &str = "cpf4r1-omnibox-v1";
 /// CPF-4R-2 sekme şeridi + grup; `verify-cpf4r2-tabs.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R2_TABS_CONTRACT: &str = "cpf4r2-tabs-v1";
+/// CPF-4R-3 oturum geri yükleme; `verify-cpf4r3-session.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -163,9 +165,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.82-cpf4r2-tabs";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.83-cpf4r3-session";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.82-cpf4r2-tabs";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.83-cpf4r3-session";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -817,6 +819,19 @@ struct ShellTabGroupParityStatus {
     horizontal_wheel_ready: bool,
     middle_click_button: u8,
     group_colors: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellSessionRestoreParityStatus {
+    shell_fix_wave: String,
+    cpf4r3_session_contract: String,
+    dirty_shutdown_flag_ready: bool,
+    restore_prompt_ready: bool,
+    cef_flush_on_exit_ready: bool,
+    persist_flush_on_clean_exit_ready: bool,
+    restore_prompt_active: bool,
+    session_dirty_armed: bool,
 }
 
 #[derive(Serialize)]
@@ -3084,6 +3099,46 @@ fn shell_tab_group_parity_status() -> ShellTabGroupParityStatus {
             .map(|c| (*c).to_string())
             .collect(),
     }
+}
+
+fn finish_clean_session_exit(state: &AppState) {
+    let profile_id = state
+        .shell
+        .lock()
+        .ok()
+        .map(|s| s.profile_id.clone())
+        .unwrap_or_default();
+    if let Ok(shell) = state.shell.lock() {
+        shell.persist_if_enabled();
+    }
+    lertiva_shell::mark_clean_session_end(&profile_id);
+    if let Ok(mut host) = state.renderer.lock() {
+        host.shutdown_all();
+    }
+}
+
+#[tauri::command]
+fn shell_session_clean_shutdown(state: State<AppState>) -> Result<(), String> {
+    finish_clean_session_exit(&state);
+    Ok(())
+}
+
+#[tauri::command]
+fn shell_session_restore_parity_status(
+    state: State<AppState>,
+) -> Result<ShellSessionRestoreParityStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let st = lertiva_shell::cpf4r3_session_status(&shell);
+    Ok(ShellSessionRestoreParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4r3_session_contract: SHELL_CPF4R3_SESSION_CONTRACT.to_string(),
+        dirty_shutdown_flag_ready: st.dirty_shutdown_flag_ready,
+        restore_prompt_ready: st.restore_prompt_ready,
+        cef_flush_on_exit_ready: st.cef_flush_on_exit_ready,
+        persist_flush_on_clean_exit_ready: st.persist_flush_on_clean_exit_ready,
+        restore_prompt_active: st.restore_prompt_active,
+        session_dirty_armed: st.session_dirty_armed,
+    })
 }
 
 #[tauri::command]
@@ -6828,6 +6883,8 @@ pub fn run() {
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
             shell_tab_group_parity_status,
+            shell_session_restore_parity_status,
+            shell_session_clean_shutdown,
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
             shell_extensions_parity_status,
@@ -7034,8 +7091,15 @@ pub fn run() {
             stage_osr_gpu_vk_present_queue_swapchain_recycle_defer_view,
             stage_osr_gpu_vk_present_queue_retire_defer_gate_view
         ])
-        .run(tauri::generate_context!())
-        .expect("explorer desktop failed to start");
+        .build(tauri::generate_context!())
+        .expect("explorer desktop failed to start")
+        .run(|app_handle, event| {
+            if let tauri::RunEvent::Exit = event {
+                if let Some(state) = app_handle.try_state::<AppState>() {
+                    finish_clean_session_exit(&state);
+                }
+            }
+        });
 }
 
 #[cfg(test)]
@@ -7168,6 +7232,12 @@ mod ui_locale_tests {
     }
 
     #[test]
+    fn cpf4r3_session_contract() {
+        assert_eq!(super::SHELL_CPF4R3_SESSION_CONTRACT, "cpf4r3-session-v1");
+        assert!(lertiva_shell::cpf4r3_competitor_contract_ready());
+    }
+
+    #[test]
     fn cpf5_sandbox_parity_contract() {
         assert_eq!(super::SHELL_SANDBOX_CPF5_CONTRACT, "cpf5-sandbox-v1");
     }
@@ -7208,7 +7278,10 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf12_mobile_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf12"));
+        assert_eq!(
+            super::EXPLORER_SHELL_FIX_WAVE,
+            super::SHELL_UI_MAIN_CACHE_QUERY
+        );
         assert_eq!(super::SHELL_MOBILE_CPF12_CONTRACT, "cpf12-mobile-v1");
     }
 }

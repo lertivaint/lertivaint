@@ -34,6 +34,8 @@ export const CPF4_CHROME_KEYBOARD_CONTRACT = "cpf4-r5-v1";
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
+/** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
+export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -4669,6 +4671,16 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf6WebCompatContract = CPF6_WEB_COMPAT_CONTRACT;
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);
+    }
+    try {
+      const ext = await invoke("shell_extensions_parity_status");
+      document.documentElement.dataset.cpf7ExtensionsContract = CPF7_EXTENSIONS_CONTRACT;
+      document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);
+      document.documentElement.dataset.cpf7ReferenceGoldenCount = String(
+        ext.reference_golden_count ?? 0,
+      );
+    } catch (extErr) {
+      console.warn("bootstrapShellSession extensions", extErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

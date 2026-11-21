@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.73-cpf6-web-compat` ve sonrası). CPF-6: `shell_web_compat_parity_status` + `mac-explorer-golden-url-smoke.sh` (cpf6 golden listesi).
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.74-cpf7-extensions-mv3` ve sonrası). CPF-7: `shell_extensions_parity_status` + `verify-c10-extensions-competitor.mjs`.
 
 ## Publish → Applications
 

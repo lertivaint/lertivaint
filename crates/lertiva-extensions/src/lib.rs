@@ -17,6 +17,11 @@ use serde::Serialize;
 
 pub const ENTERPRISE_API_V1: &str = "enterprise-v1";
 pub const BUILTIN_POLICY_LIST_ID: &str = "lertivaint.policy-list";
+/// CPF-7 competitor golden manifest hedefi (`verify-cpf7-extensions-mv3.mjs`).
+pub const CPF7_REFERENCE_GOLDEN_COUNT: usize = 5;
+
+const CPF7_REFERENCE_GOLDEN_JSON: &str =
+    include_str!("../../../testdata/extensions/cpf7-reference-golden.json");
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -122,6 +127,24 @@ pub fn extension_runtime_host_status() -> ExtensionRuntimeHostStatus {
     }
 }
 
+pub fn cpf7_reference_golden_ids() -> Vec<String> {
+    serde_json::from_str::<serde_json::Value>(CPF7_REFERENCE_GOLDEN_JSON)
+        .ok()
+        .and_then(|v| v.get("extension_ids").cloned())
+        .and_then(|a| {
+            a.as_array().map(|arr| {
+                arr.iter()
+                    .filter_map(|u| u.as_str().map(String::from))
+                    .collect()
+            })
+        })
+        .unwrap_or_default()
+}
+
+pub fn cpf7_mv3_api_subset_ready() -> bool {
+    MVP_API_IDS.len() >= 3 && load_mvp_smoke_extension().is_ok()
+}
+
 pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
     let entries = builtin_policy_list_entries();
     let builtin_policy_list_loaded = !entries.is_empty();
@@ -194,6 +217,13 @@ mod tests {
     fn c10_extensions_competitor_gate() {
         assert!(MVP_API_IDS.len() >= 3);
         assert!(load_mvp_smoke_extension().is_ok());
+    }
+
+    #[test]
+    fn cpf7_reference_golden_meets_plan_count() {
+        let ids = cpf7_reference_golden_ids();
+        assert_eq!(ids.len(), CPF7_REFERENCE_GOLDEN_COUNT);
+        assert!(ids.iter().any(|id| id == "lertivaint.mvp-smoke"));
     }
 
     #[test]

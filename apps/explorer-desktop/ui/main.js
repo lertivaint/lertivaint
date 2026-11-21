@@ -125,6 +125,7 @@ export const CPFPROGRAMR7_SIGNOFF_CONTRACT = "cpfprogramr7-signoff-v1";
 export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
 /** CPF-SHELL-CHROME-PROGRAM (4.7) — verify-cpfshellchromeprogram-program-signoff.mjs */
 export const CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT = "cpfshellchromeprogram-signoff-v1";
+export const CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT = "cpfshellprogramkapanis-signoff-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -5433,6 +5434,19 @@ async function bootstrapShellSession() {
         chromeProgram.shell_chrome_program_complete_ready ? "1" : "0";
     } catch (chromeProgramErr) {
       console.warn("bootstrapShellSession shell chrome program", chromeProgramErr);
+    }
+    try {
+      const kapanis = await invoke("shell_cpf_shell_program_kapanis_parity_status");
+      document.documentElement.dataset.cpfshellprogramkapanisSignoffContract =
+        kapanis.cpfshellprogramkapanis_signoff_contract ?? CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpfShellProgramKapanisReady =
+        kapanis.cpf_shell_program_kapanis_ready ? "1" : "0";
+      document.documentElement.dataset.cpfShellProgramKapanisLastWave =
+        kapanis.cpf_shell_program_kapanis_last_wave ?? "";
+      document.documentElement.dataset.shipLockProgramStackReady =
+        kapanis.ship_lock_program_stack_ready ? "1" : "0";
+    } catch (kapanisErr) {
+      console.warn("bootstrapShellSession shell program kapanis", kapanisErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

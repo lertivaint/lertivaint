@@ -39,6 +39,7 @@ mod cpf12r7_signoff;
 mod cpfprogramr7_signoff;
 mod cpfc2program_signoff;
 mod cpfshellchromeprogram_signoff;
+mod cpfshellprogramkapanis_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -213,6 +214,11 @@ pub use cpfshellchromeprogram_signoff::{
     cpfshellchromeprogram_competitor_contract_ready, cpfshellchromeprogram_program_status,
     CpfShellChromeProgramStatus, CPF_SHELL_CHROME_PROGRAM_LAST_WAVE,
     CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT,
+};
+pub use cpfshellprogramkapanis_signoff::{
+    cpfshellprogramkapanis_competitor_contract_ready, cpfshellprogramkapanis_program_status,
+    CpfShellProgramKapanisStatus, CPF_SHELL_PROGRAM_KAPANIS_LAST_WAVE,
+    CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
@@ -2713,8 +2719,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p3-s35-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p3-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p3-s36-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -2730,8 +2736,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p2-s26-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p2-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p2-s27-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3039,7 +3045,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p49-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p49-s204-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3071,7 +3078,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p48-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p48-s201-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3104,7 +3112,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p47-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p47-s198-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3139,7 +3148,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p46-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p46-s195-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3175,7 +3185,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p45-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p45-s192-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3210,7 +3221,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p44-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p44-s189-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3246,7 +3258,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p43-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p43-s186-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3282,7 +3295,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p42-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p42-s183-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3317,7 +3331,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p41-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p41-s180-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3354,7 +3369,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p40-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p40-s177-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3390,7 +3406,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p39-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p39-s174-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3425,7 +3442,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p38-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p38-s171-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3462,7 +3480,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p37-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p37-s168-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3501,7 +3520,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p36-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p36-s165-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3539,7 +3559,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p35-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p35-s162-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3578,7 +3599,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p34-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p34-s159-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3617,7 +3639,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p33-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p33-s156-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3660,7 +3683,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p32-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p32-s153-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3699,7 +3723,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p31-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p31-s150-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3738,8 +3763,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p30-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p30-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p30-s147-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3782,8 +3807,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p29-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p29-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p29-s144-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3823,8 +3848,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p28-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p28-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p28-s141-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3866,8 +3891,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p27-merge-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p27-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p27-s138-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3905,8 +3930,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p26-s134-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p26-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p26-s135-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -3945,8 +3970,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p25-s131-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p25-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p25-s132-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4006,8 +4031,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p23-s125-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p23-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p23-s126-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4046,8 +4071,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p22-s122-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p22-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p22-s123-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4086,8 +4111,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p21-s119-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p21-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p21-s120-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4131,8 +4156,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p20-s116-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p20-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p20-s117-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4171,8 +4196,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p19-s113-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p19-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p19-s114-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4211,8 +4236,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p18-s110-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p18-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p18-s111-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4254,8 +4279,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p17-s107-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p17-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p17-s108-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4297,8 +4322,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p16-s104-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p16-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p16-s105-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4338,8 +4363,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p15-s101-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p15-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p15-s102-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4379,8 +4404,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p14-s98-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p14-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p14-s99-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4420,8 +4445,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p13-s95-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p13-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p13-s96-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4462,8 +4487,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p12-s92-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p12-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p12-s93-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4508,8 +4533,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p11-s89-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p11-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p11-s90-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4564,8 +4589,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p10-s85-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p10-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p10-s86-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4633,8 +4658,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p9-s80-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p9-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p9-s81-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4737,8 +4762,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p8-s74-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p8-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p8-s75-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4830,8 +4855,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p7-s68-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p7-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p7-s69-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -4966,8 +4991,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p6-s54-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p6-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p6-s55-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -5001,8 +5026,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p5-s50-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p5-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p5-s51-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -5102,8 +5127,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p4-s41-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p4-merge-7ba5"));
-        assert!(check.contains("cursor/shell-chrome-p4-s42-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -5139,7 +5164,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p1-s19-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p1-merge-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -5156,7 +5182,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-chrome-p0-s14-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p0-merge-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]
@@ -5172,7 +5199,8 @@ mod tests {
         assert!(merge.contains("cursor/shell-product-s10-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-product-s10-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]

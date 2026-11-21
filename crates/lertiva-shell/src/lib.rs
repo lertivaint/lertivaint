@@ -1809,6 +1809,11 @@ pub struct TabSummary {
     pub audio_muted: bool,
 }
 
+/// Chrome tab audio chip; mirrors `ShellState::tab_summary` when UI synthesizes a lone tab row.
+pub fn tab_audible_for_chrome(tab: &Tab) -> bool {
+    cpf4_tab_advanced::tab_audible(tab)
+}
+
 const PERSIST_VERSION: u32 = 39;
 
 fn default_zoom_factor() -> f32 {

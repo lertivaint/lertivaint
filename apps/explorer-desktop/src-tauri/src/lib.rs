@@ -390,6 +390,8 @@ fn shell_chrome(shell: &ShellState) -> ShellChromeView {
                 group_color: None,
                 group_collapsed: None,
                 pinned: tab.pinned,
+                audible: lertiva_shell::tab_audible_for_chrome(tab),
+                audio_muted: tab.audio_muted,
             });
         }
     }
@@ -3624,7 +3626,7 @@ fn shell_detach_tab_to_new_window(
 ) -> Result<ShellDetachTabToWindowResult, String> {
     let transfer =
         detach_tab_transfer_from_window(&state, lertiva_shell::PRIMARY_WINDOW_LABEL, tab_id)?;
-    let secondary_label = shell_open_secondary_window(app, state)?;
+    let secondary_label = shell_open_secondary_window(app, state.clone())?;
     adopt_tab_transfer_to_window(&state, &secondary_label, transfer)?;
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(ShellDetachTabToWindowResult {

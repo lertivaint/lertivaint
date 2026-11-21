@@ -38,6 +38,7 @@ mod cpf11r7_signoff;
 mod cpf12r7_signoff;
 mod cpfprogramr7_signoff;
 mod cpfc2program_signoff;
+mod cpfshellchromeprogram_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -207,6 +208,11 @@ pub use cpfprogramr7_signoff::{
 pub use cpfc2program_signoff::{
     cpfc2program_competitor_contract_ready, cpfc2program_program_status, CpfC2ProgramStatus,
     CPF_C2_PROGRAM_LAST_WAVE, CPFC2PROGRAM_SIGNOFF_CONTRACT,
+};
+pub use cpfshellchromeprogram_signoff::{
+    cpfshellchromeprogram_competitor_contract_ready, cpfshellchromeprogram_program_status,
+    CpfShellChromeProgramStatus, CPF_SHELL_CHROME_PROGRAM_LAST_WAVE,
+    CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
@@ -2996,9 +3002,11 @@ mod tests {
         let merge =
             fs::read_to_string(root.join("docs/SHELL_CHROME_P50_MERGE.md")).expect("p50 merge");
         assert!(merge.contains("cursor/shell-chrome-p50-merge-7ba5"));
+        assert!(merge.contains("cursor/shell-chrome-p50-s207-7ba5"));
         let check =
             fs::read_to_string(root.join(".github/workflows/check.yml")).expect("check yml");
-        assert!(check.contains("cursor/shell-chrome-p50-s207-7ba5"));
+        assert!(check.contains("verify-gha-pr-base-contract.mjs"));
+        assert!(check.contains("cursor/**"));
     }
 
     #[test]

@@ -2,7 +2,7 @@
 
 Plan: [SHELL_CHROME_P50.md](SHELL_CHROME_P50.md)
 
-**Merge:** `cursor/shell-chrome-p50-merge-7ba5` · tip `cursor/shell-chrome-p50-s206-7ba5`
+**Merge:** `cursor/shell-chrome-p50-merge-7ba5` · tip `cursor/shell-chrome-p50-s206-7ba5` · kapı `cursor/shell-chrome-p50-s207-7ba5`
 
 ```bash
 node scripts/verify-shell-chrome-p50-merge.mjs

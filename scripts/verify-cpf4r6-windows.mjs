@@ -29,7 +29,7 @@ const cpf4r6Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.125-cpfshellchromeprogramcomplete-program-signoff";
+const wave = "0.0.126-cpfshellrealcompetitorprogram-program-signoff";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

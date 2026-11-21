@@ -41,6 +41,7 @@ mod cpfprogramr7_signoff;
 mod cpfshellchromeprogram_signoff;
 mod cpfshellchromeprogramcomplete_signoff;
 mod cpfshellprogramkapanis_signoff;
+mod cpfshellrealcompetitorprogram_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -225,6 +226,11 @@ pub use cpfshellprogramkapanis_signoff::{
     cpfshellprogramkapanis_competitor_contract_ready, cpfshellprogramkapanis_program_status,
     CpfShellProgramKapanisStatus, CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT,
     CPF_SHELL_PROGRAM_KAPANIS_LAST_WAVE,
+};
+pub use cpfshellrealcompetitorprogram_signoff::{
+    cpfshellrealcompetitorprogram_competitor_contract_ready,
+    cpfshellrealcompetitorprogram_program_status, CpfShellRealCompetitorProgramStatus,
+    CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT, CPF_SHELL_REAL_COMPETITOR_PROGRAM_LAST_WAVE,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

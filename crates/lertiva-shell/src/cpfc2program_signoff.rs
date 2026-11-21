@@ -3,7 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 pub const CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
-pub const CPF_C2_PROGRAM_LAST_WAVE: &str = "0.0.125-cpfshellchromeprogramcomplete-program-signoff";
+pub const CPF_C2_PROGRAM_LAST_WAVE: &str = "0.0.126-cpfshellrealcompetitorprogram-program-signoff";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]

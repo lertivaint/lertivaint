@@ -3,6 +3,11 @@
  */
 (function () {
   const CONTRACT = "shell-fluidity-diag-v1";
+  /** Ship WKWebView — Inspector açılır ama konsol satırına yazı yok; invoke Hz panelinden. */
+  const INSPECTOR_CONSOLE_READONLY_HINT =
+    "Inspector konsolu salt okunur (Tauri/WebKit ship). invoke kullanmak için Durum veya Kopyala.";
+
+  let lastDiagClipboard = "";
 
   function tauriInvoke(cmd, args) {
     const fn = window.__TAURI__?.core?.invoke;
@@ -10,6 +15,29 @@
       throw new Error("Tauri invoke yok — Explorer kabuğu değil");
     }
     return fn(cmd, args);
+  }
+
+  async function copyLastDiagText(body) {
+    const text = lastDiagClipboard.trim();
+    if (!text) {
+      if (body) body.textContent = "Önce Durum veya Baseline ile JSON alın.";
+      return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      if (body) body.textContent += "\n\n(panoya kopyalandı)";
+    } catch (err) {
+      if (body) body.textContent += `\n\n(kopya hatası: ${err})`;
+    }
   }
 
   function ensureOverlay() {
@@ -31,13 +59,16 @@
       '<div class="shell-fluidity-diag-overlay-actions">' +
       '<button type="button" id="shell-fluidity-diag-overlay-status" class="chrome-action">Durum</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-baseline" class="chrome-action">Baseline</button>' +
-      '<button type="button" id="shell-fluidity-diag-overlay-inspector" class="chrome-action">Konsol</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-copy" class="chrome-action">Kopyala</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-inspector" class="chrome-action">Inspector</button>' +
       "</div></div>";
     document.body.appendChild(root);
 
     const body = root.querySelector("#shell-fluidity-diag-overlay-body");
     const showJson = (title, data) => {
-      if (body) body.textContent = `${title}\n${JSON.stringify(data, null, 2)}`;
+      const block = `${title}\n${JSON.stringify(data, null, 2)}`;
+      lastDiagClipboard = block;
+      if (body) body.textContent = block;
     };
 
     root.querySelector("#shell-fluidity-diag-overlay-close")?.addEventListener("click", () => {
@@ -52,7 +83,9 @@
         const st = await tauriInvoke("shell_osr_fluidity_status");
         showJson("shell_osr_fluidity_status", st);
         const path = await tauriInvoke("shell_export_osr_fluidity_status_json");
-        if (body) body.textContent += `\n\n(dosya: ${path})`;
+        const suffix = `\n\n(dosya: ${path})`;
+        lastDiagClipboard += suffix;
+        if (body) body.textContent += suffix;
       } catch (err) {
         if (body) body.textContent = String(err);
       }
@@ -67,9 +100,16 @@
         if (body) body.textContent = String(err);
       }
     });
+    root.querySelector("#shell-fluidity-diag-overlay-copy")?.addEventListener("click", () => {
+      copyLastDiagText(body);
+    });
     root.querySelector("#shell-fluidity-diag-overlay-inspector")?.addEventListener("click", async () => {
       try {
         await tauriInvoke("shell_open_web_inspector");
+        if (body) {
+          body.textContent += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
+          lastDiagClipboard += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
+        }
       } catch (err) {
         if (body) body.textContent = String(err);
       }

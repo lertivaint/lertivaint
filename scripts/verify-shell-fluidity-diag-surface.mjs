@@ -52,6 +52,12 @@ if (!html.includes("id=\"shell-fluidity-diag-toolbar\"")) {
 if (!boot.includes("__lertivaOpenFluidityDiag")) {
   errors.push("shell-fluidity-diag-boot.js: open overlay");
 }
+if (!boot.includes("shell-fluidity-diag-overlay-copy")) {
+  errors.push("shell-fluidity-diag-boot.js: copy button");
+}
+if (!boot.includes("INSPECTOR_CONSOLE_READONLY_HINT")) {
+  errors.push("shell-fluidity-diag-boot.js: inspector readonly hint");
+}
 if (!html.includes("id=\"shell-fluidity-diag-overflow\"")) {
   errors.push("index.html: overflow Hz entry");
 }

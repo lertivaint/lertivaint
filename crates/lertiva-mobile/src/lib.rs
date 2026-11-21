@@ -7,6 +7,44 @@ pub const STRATEGY: &str = "tauri-mobile-monorepo-android-mvp";
 /// B12 — `DESKTOP_PARITY` satırlarının en az bu oranı `done` olmalı.
 pub const PARITY_MIN_DONE_RATIO: f64 = 0.8;
 
+const CPF12_SHIP_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/mobile/cpf12-ship-fixture.json");
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Cpf12ShipFixture {
+    pub mvp_platform: String,
+    pub parity_min_done_ratio: f64,
+    pub competitor_scope_min_rows: usize,
+    pub ship_workflow: String,
+}
+
+pub fn cpf12_ship_fixture() -> Option<Cpf12ShipFixture> {
+    let v: serde_json::Value = serde_json::from_str(CPF12_SHIP_FIXTURE_JSON).ok()?;
+    Some(Cpf12ShipFixture {
+        mvp_platform: v.get("mvp_platform")?.as_str()?.to_string(),
+        parity_min_done_ratio: v.get("parity_min_done_ratio")?.as_f64()?,
+        competitor_scope_min_rows: v.get("competitor_scope_min_rows")?.as_u64()? as usize,
+        ship_workflow: v.get("ship_workflow")?.as_str()?.to_string(),
+    })
+}
+
+pub fn cpf12_shared_sync_documented() -> bool {
+    let doc = include_str!("../../../docs/SYNC_COMPETITOR_PARITY.md");
+    doc.contains("CPF-9") && doc.contains("yerel-first")
+}
+
+pub fn cpf12_competitor_contract_ready() -> bool {
+    cpf12_ship_fixture().is_some_and(|fx| {
+        fx.mvp_platform == "android"
+            && (fx.parity_min_done_ratio - PARITY_MIN_DONE_RATIO).abs() < f64::EPSILON
+            && competitor_scope_parity_table().len() >= fx.competitor_scope_min_rows
+            && competitor_parity_meets_gate()
+            && android_apk_gate_ready()
+            && ios_pipeline_documented()
+            && cpf12_shared_sync_documented()
+    })
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum MobilePlatform {
@@ -302,6 +340,13 @@ mod tests {
     fn c12_competitor_mobile_parity() {
         assert!(competitor_parity_meets_gate());
         assert_eq!(competitor_parity_done_ratio(), 1.0);
+    }
+
+    #[test]
+    fn cpf12_ship_fixture_parses() {
+        let fx = cpf12_ship_fixture().expect("fixture");
+        assert_eq!(fx.ship_workflow, "mobile-ship-gate.yml");
+        assert!(cpf12_competitor_contract_ready());
     }
 
     #[test]

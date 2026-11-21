@@ -155,9 +155,11 @@ pub(crate) const SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1";
 pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v1";
 /// CPF-11 Lertiva entegrasyon sözleşmesi; `verify-cpf11-lertiva-integration.mjs` ile hizalı.
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.78-cpf11-lertiva";
+/// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
+pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.79-cpf12-mobile";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.78-cpf11-lertiva";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.79-cpf12-mobile";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -858,6 +860,23 @@ struct ShellDevToolsParityStatus {
     inspect_fixture_selector: String,
     defaults_secure_when_off: bool,
     inspector_url: Option<String>,
+    production_gate_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellMobileParityStatus {
+    shell_fix_wave: String,
+    mobile_cpf12_contract: String,
+    strategy: String,
+    mvp_platform: String,
+    parity_done_ratio: f64,
+    competitor_parity_done_ratio: f64,
+    parity_ship_ready: bool,
+    competitor_contract_ready: bool,
+    shared_sync_documented: bool,
+    android_apk_gate_ready: bool,
+    ios_pipeline_documented: bool,
     production_gate_ready: bool,
 }
 
@@ -2790,6 +2809,29 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_mobile_parity_status() -> ShellMobileParityStatus {
+    let gate = lertiva_mobile::evaluate_mobile_production_gate();
+    let platform = match gate.mvp_platform {
+        lertiva_mobile::MobilePlatform::Android => "android",
+        lertiva_mobile::MobilePlatform::Ios => "ios",
+    };
+    ShellMobileParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        mobile_cpf12_contract: SHELL_MOBILE_CPF12_CONTRACT.to_string(),
+        strategy: gate.strategy.clone(),
+        mvp_platform: platform.to_string(),
+        parity_done_ratio: gate.parity_done_ratio,
+        competitor_parity_done_ratio: lertiva_mobile::competitor_parity_done_ratio(),
+        parity_ship_ready: gate.parity_ship_ready,
+        competitor_contract_ready: lertiva_mobile::cpf12_competitor_contract_ready(),
+        shared_sync_documented: lertiva_mobile::cpf12_shared_sync_documented(),
+        android_apk_gate_ready: gate.android_apk_gate_ready,
+        ios_pipeline_documented: gate.ios_pipeline_documented,
+        production_gate_ready: gate.production_ready,
+    }
 }
 
 #[tauri::command]
@@ -6708,6 +6750,7 @@ pub fn run() {
             shell_sync_pwa_parity_status,
             shell_distribution_parity_status,
             shell_lertiva_parity_status,
+            shell_mobile_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -7057,7 +7100,12 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf11_lertiva_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf11"));
         assert_eq!(super::SHELL_LERTIVA_CPF11_CONTRACT, "cpf11-lertiva-v1");
+    }
+
+    #[test]
+    fn cpf12_mobile_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf12"));
+        assert_eq!(super::SHELL_MOBILE_CPF12_CONTRACT, "cpf12-mobile-v1");
     }
 }

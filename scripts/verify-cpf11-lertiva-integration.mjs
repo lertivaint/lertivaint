@@ -21,9 +21,6 @@ const bridgeRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.78-cpf11-lertiva"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.78-cpf11-lertiva");
-}
 if (!lib.includes('SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1"')) {
   errors.push("lib.rs: SHELL_LERTIVA_CPF11_CONTRACT missing");
 }

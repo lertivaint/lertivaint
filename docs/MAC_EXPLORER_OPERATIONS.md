@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.78-cpf11-lertiva` ve sonrası). CPF-11: `shell_lertiva_parity_status` + `verify-c6-lertiva-competitor.mjs` (Zip/Arc/Page roundtrip).
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.79-cpf12-mobile` — CPF Chrome parity program dalgası). CPF-12: `shell_mobile_parity_status` + `verify-c12-mobile-competitor.mjs`.
 
 ## Publish → Applications
 

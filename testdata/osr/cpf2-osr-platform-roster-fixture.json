@@ -1,0 +1,6 @@
+{
+  "contract": "cpf2-osr-platform-roster-v1",
+  "platforms": ["macos", "windows", "linux"],
+  "pf04_verify": "verify-product-finish-pf04-osr-platforms.mjs",
+  "cpf2_waves_through_r8": true
+}

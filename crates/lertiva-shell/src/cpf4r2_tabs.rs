@@ -55,9 +55,7 @@ pub fn cpf4r2_tabs_status() -> Cpf4R2TabsStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF4R2_TABS_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf4R2TabsFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready = |flag: fn(&Cpf4R2TabsFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf4R2TabsStatus {
         contract,
         group_color_strip_ready: ready(|f| f.group_color_strip),

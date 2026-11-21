@@ -9,6 +9,7 @@ mod cpf4r2_tabs;
 mod cpf4r3_session;
 mod cpf4r4_profiles;
 mod cpf4r5_ui;
+mod cpf4r6_windows;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -34,18 +35,18 @@ pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
-    Cpf4R0DailyDriverStatus, CPF4R0_DAILY_CONTRACT, CPF4R0_GOLDEN_FLOW_MIN, CPF4R0_GOLDEN_FLOWS,
+    Cpf4R0DailyDriverStatus, CPF4R0_DAILY_CONTRACT, CPF4R0_GOLDEN_FLOWS, CPF4R0_GOLDEN_FLOW_MIN,
     CPF4R0_MAC_SMOKE_STAMP,
 };
 pub use cpf4r1_omnibox::{
     build_suggestions_cpf4r1, classify_omnibox_input, cpf4r1_competitor_contract_ready,
-    cpf4r1_omnibox_status, omnibox_input_mode_name, Cpf4R1OmniboxStatus,
-    CPF4R1_OMNIBOX_CONTRACT, OmniboxInputMode,
+    cpf4r1_omnibox_status, omnibox_input_mode_name, Cpf4R1OmniboxStatus, OmniboxInputMode,
+    CPF4R1_OMNIBOX_CONTRACT,
 };
 pub use cpf4r2_tabs::{
     cpf4r2_competitor_contract_ready, cpf4r2_tabs_status, group_color_palette,
-    visible_strip_tab_count, Cpf4R2TabsStatus, CPF4R2_TABS_CONTRACT,
-    MIDDLE_CLICK_CLOSE_BUTTON, PIN_STRIP_HIDE_CLOSE,
+    visible_strip_tab_count, Cpf4R2TabsStatus, CPF4R2_TABS_CONTRACT, MIDDLE_CLICK_CLOSE_BUTTON,
+    PIN_STRIP_HIDE_CLOSE,
 };
 pub use cpf4r3_session::{
     arm_session_watchdog, cpf4r3_competitor_contract_ready, cpf4r3_session_status,
@@ -56,9 +57,14 @@ pub use cpf4r4_profiles::{
     Cpf4R4ProfilesStatus, CPF4R4_PROFILES_CONTRACT,
 };
 pub use cpf4r5_ui::{
-    cpf4r5_competitor_contract_ready, cpf4r5_ui_status, ACTIVE_TAB_SURFACE_TOKEN,
-    Cpf4R5UiStatus, CPF4R5_UI_CONTRACT, OMNIBOX_FOCUS_SELECT_URL, SIDE_PANEL_SCRIM_ELEMENT_ID,
+    cpf4r5_competitor_contract_ready, cpf4r5_ui_status, Cpf4R5UiStatus, ACTIVE_TAB_SURFACE_TOKEN,
+    CPF4R5_UI_CONTRACT, OMNIBOX_FOCUS_SELECT_URL, SIDE_PANEL_SCRIM_ELEMENT_ID,
     TAB_CLOSE_HOVER_REVEAL, TOOLBAR_DENSITY_TOKEN,
+};
+pub use cpf4r6_windows::{
+    cpf4r6_competitor_contract_ready, cpf4r6_windows_status, is_secondary_window_label,
+    next_secondary_window_label, Cpf4R6WindowsStatus, CPF4R6_MAX_SHELL_WINDOWS,
+    CPF4R6_WINDOWS_CONTRACT, NEW_WINDOW_CHORD, PRIMARY_WINDOW_LABEL, SECONDARY_WINDOW_LABEL_PREFIX,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

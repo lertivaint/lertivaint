@@ -76,7 +76,11 @@ pub fn classify_omnibox_input(raw: &str) -> OmniboxInputMode {
     OmniboxInputMode::SearchQuery
 }
 
-fn push_unique(items: &mut Vec<OmniboxSuggestion>, seen: &mut std::collections::HashSet<String>, s: OmniboxSuggestion) {
+fn push_unique(
+    items: &mut Vec<OmniboxSuggestion>,
+    seen: &mut std::collections::HashSet<String>,
+    s: OmniboxSuggestion,
+) {
     if seen.insert(s.url.clone()) {
         items.push(s);
     }
@@ -124,7 +128,7 @@ pub fn build_suggestions_cpf4r1(
         .iter()
         .filter(|e| matches(&e.url, &ql) || matches(&e.title, &ql))
         .collect();
-    history_hits.sort_by(|a, b| b.last_visited_ms.cmp(&a.last_visited_ms));
+    history_hits.sort_by_key(|a| std::cmp::Reverse(a.last_visited_ms));
 
     for entry in history_hits {
         if items.len() >= limit {
@@ -167,9 +171,9 @@ pub fn cpf4r1_omnibox_status() -> Cpf4R1OmniboxStatus {
     let ranking_ready = fixture.as_ref().is_some_and(|f| {
         f.contract == CPF4R1_OMNIBOX_CONTRACT && f.ranking_bookmark_before_history
     });
-    let chip_modes_ready = fixture.as_ref().is_some_and(|f| {
-        f.insecure_http_chip && f.search_suggestion_enabled
-    });
+    let chip_modes_ready = fixture
+        .as_ref()
+        .is_some_and(|f| f.insecure_http_chip && f.search_suggestion_enabled);
     Cpf4R1OmniboxStatus {
         contract: CPF4R1_OMNIBOX_CONTRACT.into(),
         ranking_ready,
@@ -236,7 +240,10 @@ mod tests {
         };
         let out = build_suggestions_cpf4r1(&[], &[], "lertiva explorer", 8, &settings);
         assert_eq!(out.items.len(), 1);
-        assert!(matches!(out.items[0].source, OmniboxSuggestionSource::Search));
+        assert!(matches!(
+            out.items[0].source,
+            OmniboxSuggestionSource::Search
+        ));
         assert!(out.items[0].url.contains("duckduckgo.com"));
     }
 

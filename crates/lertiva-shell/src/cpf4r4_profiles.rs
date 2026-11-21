@@ -89,9 +89,7 @@ pub fn cpf4r4_profiles_status(
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF4R4_PROFILES_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf4R4ProfilesFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready = |flag: fn(&Cpf4R4ProfilesFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf4R4ProfilesStatus {
         contract,
         profile_directory_isolation_ready: ready(|f| f.profile_directory_isolation)
@@ -128,7 +126,8 @@ mod tests {
     use std::path::PathBuf;
 
     fn test_scratch_dir(name: &str) -> PathBuf {
-        let base = std::env::temp_dir().join(format!("lertivaint-cpf4r4-{name}-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("lertivaint-cpf4r4-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).expect("scratch dir");
         base

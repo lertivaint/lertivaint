@@ -2,7 +2,7 @@ use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::{Deserialize, Serialize};
 use std::sync::Mutex;
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
@@ -153,6 +153,8 @@ pub(crate) const SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
 pub(crate) const SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1";
 /// CPF-4R-5 Chrome UI ince cilası; `verify-cpf4r5-ui.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R5_UI_CONTRACT: &str = "cpf4r5-ui-v1";
+/// CPF-4R-6 çoklu pencere; `verify-cpf4r6-windows.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R6_WINDOWS_CONTRACT: &str = "cpf4r6-windows-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -169,9 +171,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.85-cpf4r5-ui-polish";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.86-cpf4r6-multi-window";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.85-cpf4r5-ui-polish";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.86-cpf4r6-multi-window";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -867,6 +869,23 @@ struct ShellUiParityStatus {
     toolbar_density_token: String,
     active_tab_surface_token: String,
     side_panel_scrim_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellMultiWindowParityStatus {
+    shell_fix_wave: String,
+    cpf4r6_windows_contract: String,
+    secondary_window_spawn_ready: bool,
+    labeled_secondary_windows_ready: bool,
+    keyboard_new_window_shortcut_ready: bool,
+    max_window_cap_enforced_ready: bool,
+    primary_window_label_ready: bool,
+    window_count: usize,
+    current_window_label: String,
+    primary_window_label: String,
+    max_window_cap: usize,
+    new_window_chord: String,
 }
 
 #[derive(Serialize)]
@@ -3102,17 +3121,17 @@ fn shell_omnibox_parity_status() -> ShellOmniboxParityStatus {
         cpf4r1_omnibox_contract: SHELL_CPF4R1_OMNIBOX_CONTRACT.to_string(),
         ranking_ready: st.ranking_ready,
         chip_modes_ready: st.chip_modes_ready,
-        sample_secure_mode: lertiva_shell::omnibox_input_mode_name(lertiva_shell::classify_omnibox_input(
-            "https://example.com/",
-        ))
+        sample_secure_mode: lertiva_shell::omnibox_input_mode_name(
+            lertiva_shell::classify_omnibox_input("https://example.com/"),
+        )
         .into(),
         sample_insecure_mode: lertiva_shell::omnibox_input_mode_name(
             lertiva_shell::classify_omnibox_input("http://example.com/"),
         )
         .into(),
-        sample_search_mode: lertiva_shell::omnibox_input_mode_name(lertiva_shell::classify_omnibox_input(
-            "lertiva search",
-        ))
+        sample_search_mode: lertiva_shell::omnibox_input_mode_name(
+            lertiva_shell::classify_omnibox_input("lertiva search"),
+        )
         .into(),
     }
 }
@@ -3177,7 +3196,9 @@ fn shell_session_restore_parity_status(
 }
 
 #[tauri::command]
-fn shell_profiles_parity_status(state: State<AppState>) -> Result<ShellProfilesParityStatus, String> {
+fn shell_profiles_parity_status(
+    state: State<AppState>,
+) -> Result<ShellProfilesParityStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     let reg = state.profiles.lock().map_err(|e| e.to_string())?;
     let st = lertiva_shell::cpf4r4_profiles_status(&shell, &reg);
@@ -3211,6 +3232,54 @@ fn shell_ui_parity_status() -> ShellUiParityStatus {
         active_tab_surface_token: st.active_tab_surface_token,
         side_panel_scrim_id: st.side_panel_scrim_id,
     }
+}
+
+#[tauri::command]
+fn shell_multi_window_parity_status(
+    app: AppHandle,
+    window: WebviewWindow,
+) -> ShellMultiWindowParityStatus {
+    let window_count = app.webview_windows().len();
+    let st = lertiva_shell::cpf4r6_windows_status(window_count, window.label());
+    ShellMultiWindowParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4r6_windows_contract: SHELL_CPF4R6_WINDOWS_CONTRACT.to_string(),
+        secondary_window_spawn_ready: st.secondary_window_spawn_ready,
+        labeled_secondary_windows_ready: st.labeled_secondary_windows_ready,
+        keyboard_new_window_shortcut_ready: st.keyboard_new_window_shortcut_ready,
+        max_window_cap_enforced_ready: st.max_window_cap_enforced_ready,
+        primary_window_label_ready: st.primary_window_label_ready,
+        window_count: st.window_count,
+        current_window_label: st.current_window_label,
+        primary_window_label: st.primary_window_label,
+        max_window_cap: st.max_window_cap,
+        new_window_chord: st.new_window_chord,
+    }
+}
+
+#[tauri::command]
+fn shell_open_secondary_window(app: AppHandle) -> Result<String, String> {
+    let windows = app.webview_windows();
+    if windows.len() >= lertiva_shell::CPF4R6_MAX_SHELL_WINDOWS {
+        return Err(format!(
+            "window limit ({})",
+            lertiva_shell::CPF4R6_MAX_SHELL_WINDOWS
+        ));
+    }
+    let labels: Vec<String> = windows.keys().cloned().collect();
+    let label = lertiva_shell::next_secondary_window_label(&labels)
+        .ok_or_else(|| "no secondary window label".to_string())?;
+    let app_path = format!("index.html?v={}", SHELL_UI_MAIN_CACHE_QUERY);
+    WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(app_path.into()))
+        .title("Lertivaint Explorer")
+        .inner_size(1100.0, 720.0)
+        .resizable(true)
+        .build()
+        .map_err(|e| e.to_string())?;
+    if let Some(win) = app.get_webview_window(&label) {
+        let _ = win.set_focus();
+    }
+    Ok(label)
 }
 
 #[tauri::command]
@@ -6958,6 +7027,8 @@ pub fn run() {
             shell_session_restore_parity_status,
             shell_profiles_parity_status,
             shell_ui_parity_status,
+            shell_multi_window_parity_status,
+            shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
@@ -7321,6 +7392,12 @@ mod ui_locale_tests {
     fn cpf4r5_ui_contract() {
         assert_eq!(super::SHELL_CPF4R5_UI_CONTRACT, "cpf4r5-ui-v1");
         assert!(lertiva_shell::cpf4r5_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r6_windows_contract() {
+        assert_eq!(super::SHELL_CPF4R6_WINDOWS_CONTRACT, "cpf4r6-windows-v1");
+        assert!(lertiva_shell::cpf4r6_competitor_contract_ready());
     }
 
     #[test]

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.85-cpf4r5-ui-polish` — CPF-4R-5 Chrome UI ince cilası). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `e2e/cpf4r5-ui-polish.spec.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.86-cpf4r6-multi-window` — CPF-4R-6 çoklu pencere). CPF-4R-6: `verify-cpf4r6-windows.mjs` + `e2e/cpf4r6-multi-window.spec.mjs`.
 
 ## Publish → Applications
 

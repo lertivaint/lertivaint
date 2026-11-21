@@ -38,7 +38,7 @@ pub struct Cpf4R0DailyDriverStatus {
 }
 
 pub fn cpf4r0_daily_driver_fixture() -> Option<Cpf4R0DailyDriverFixture> {
-  const EMBED: &str = include_str!(concat!(
+    const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../testdata/shell/cpf4r0-daily-driver-fixture.json"
     ));
@@ -66,7 +66,10 @@ pub fn cpf4r0_mac_smoke_stamp_valid() -> bool {
 
 pub fn cpf4r0_daily_driver_status(shell: &ShellState) -> Cpf4R0DailyDriverStatus {
     let snap = shell.session_restore_snapshot();
-    let flows: Vec<String> = CPF4R0_GOLDEN_FLOWS.iter().map(|s| (*s).to_string()).collect();
+    let flows: Vec<String> = CPF4R0_GOLDEN_FLOWS
+        .iter()
+        .map(|s| (*s).to_string())
+        .collect();
     let contract_ready = snap.tab_count >= 1
         && snap.persist_version >= 39
         && !snap.profile_id.is_empty()

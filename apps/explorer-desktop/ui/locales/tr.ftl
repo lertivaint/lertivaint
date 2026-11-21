@@ -22,6 +22,7 @@ tab-close-label = { $title } sekmesini kapat
 nav-back = Geri
 nav-forward = İleri
 nav-home = Ana sayfa
+window-new = Yeni pencere
 nav-refresh = Yenile
 bookmark-add = Yer imi ekle
 bookmark-bar-label = Yer imleri

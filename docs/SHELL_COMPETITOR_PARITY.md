@@ -21,6 +21,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-4R-3 oturum geri yükleme (`shell_session_restore_parity_status`) | ✓ | `verify-cpf4r3-session.mjs` |
 | CPF-4R-4 profil + ayarlar (`shell_profiles_parity_status`) | ✓ | `verify-cpf4r4-profiles.mjs` |
 | CPF-4R-5 Chrome UI ince cilası (`shell_ui_parity_status`) | ✓ | `verify-cpf4r5-ui.mjs` |
+| CPF-4R-6 çoklu pencere (`shell_multi_window_parity_status`) | ✓ | `verify-cpf4r6-windows.mjs` |
 | CPF-5 sandbox (`shell_sandbox_parity_status`) | ✓ | `verify-cpf5-sandbox-security.mjs` |
 | CPF-6 web compat (`shell_web_compat_parity_status`) | ✓ | `verify-cpf6-web-compat.mjs` |
 | CPF-7 extensions MV3 (`shell_extensions_parity_status`) | ✓ | `verify-cpf7-extensions-mv3.mjs` |
@@ -30,4 +31,4 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-11 Lertiva (`shell_lertiva_parity_status`) | ✓ | `verify-cpf11-lertiva-integration.mjs` |
 | CPF-12 mobil (`shell_mobile_parity_status`) | ✓ | `verify-cpf12-mobile.mjs` |
 
-**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs` + `node scripts/verify-cpf4r1-omnibox.mjs` + `node scripts/verify-cpf4r2-tabs.mjs` + `node scripts/verify-cpf4r3-session.mjs` + `node scripts/verify-cpf4r4-profiles.mjs` + `node scripts/verify-cpf4r5-ui.mjs`
+**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs` + `node scripts/verify-cpf4r1-omnibox.mjs` + `node scripts/verify-cpf4r2-tabs.mjs` + `node scripts/verify-cpf4r3-session.mjs` + `node scripts/verify-cpf4r4-profiles.mjs` + `node scripts/verify-cpf4r5-ui.mjs` + `node scripts/verify-cpf4r6-windows.mjs`

@@ -74,6 +74,10 @@ const required = [
   path.join(root, "scripts/verify-cpf2-osr-100-r9.mjs"),
   path.join(root, "scripts/mac-explorer-osr-platform-roster-smoke.sh"),
   path.join(root, "testdata/osr/cpf2-osr-platform-roster-fixture.json"),
+  path.join(root, "scripts/verify-cpf2-osr-100-program-complete.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-program-complete-smoke.sh"),
+  path.join(root, "testdata/osr/cpf2-osr-program-complete-fixture.json"),
+  path.join(root, "crates/lertiva-bridge/src/cpf2_osr_signoff.rs"),
 ];
 
 const errors = [];

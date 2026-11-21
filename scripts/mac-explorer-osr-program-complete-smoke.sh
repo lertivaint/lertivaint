@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# CPF-2R-10 — OSR program kapanış (repo verify; Mac saha: Intel P100 matrisi opsiyonel).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${1:-/Applications/Lertivaint Explorer.app}"
+
+echo "=== mac-explorer-osr-program-complete-smoke ==="
+echo "contract: cpf2-osr-program-complete-v1"
+
+node "${ROOT}/scripts/verify-cpf2-osr-100-program-complete.mjs"
+
+if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
+  echo "operatör: Intel P100 matris (R-4) + platform roster (R-9) canlı notu"
+fi
+
+echo "OK: CPF-2 OSR program-complete (CPF-2R-10)"

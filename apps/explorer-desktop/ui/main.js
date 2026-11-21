@@ -123,6 +123,8 @@ export const CPF9R7_SIGNOFF_CONTRACT = "cpf9r7-signoff-v1";
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 /** CPF-1 motor program kapanışı — verify-cpf1-cef-motor-100-program-complete.mjs */
 export const CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT = "cpf1-motor-program-complete-v1";
+/** CPF-2 OSR program kapanışı — verify-cpf2-osr-100-program-complete.mjs */
+export const CPF2_OSR_PROGRAM_COMPLETE_CONTRACT = "cpf2-osr-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
 export const CPF10R7_SIGNOFF_CONTRACT = "cpf10r7-signoff-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
@@ -5517,6 +5519,34 @@ async function bootstrapShellSession() {
         : "0";
     } catch (cpf1motorErr) {
       console.warn("bootstrapShellSession cpf1 motor program", cpf1motorErr);
+    }
+    try {
+      const cpf2osr = await invoke("shell_cpf2_osr_program_parity_status");
+      document.documentElement.dataset.cpf2OsrProgramCompleteContract =
+        cpf2osr.cpf2_osr_program_complete_contract ?? CPF2_OSR_PROGRAM_COMPLETE_CONTRACT;
+      document.documentElement.dataset.cpf2OsrProgramReady = cpf2osr.cpf2_osr_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf2OsrPhaseCount = String(
+        cpf2osr.cpf2_osr_phase_count ?? 10,
+      );
+      document.documentElement.dataset.cpf2OsrP100ParityPercent = String(
+        cpf2osr.p100_parity_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf2OsrPlatformRosterPercent = String(
+        cpf2osr.platform_roster_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf2OsrChainContractPercent = String(
+        cpf2osr.chain_contract_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf2OsrFeltChainTargetPercent = String(
+        cpf2osr.felt_chain_target_percent ?? 0,
+      );
+      document.documentElement.dataset.c5OsrCompetitorReady = cpf2osr.c5_osr_competitor_ready
+        ? "1"
+        : "0";
+    } catch (cpf2osrErr) {
+      console.warn("bootstrapShellSession cpf2 osr program", cpf2osrErr);
     }
     try {
       const dist = await invoke("shell_distribution_parity_status");

@@ -266,6 +266,8 @@ pub(crate) const SHELL_CPF12R7_SIGNOFF_CONTRACT: &str = "cpf12r7-signoff-v1";
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
 /// CPF-1 motor program kapanışı; `verify-cpf1-cef-motor-100-program-complete.mjs` ile hizalı.
 pub(crate) const SHELL_CPF1_MOTOR_PROGRAM_CONTRACT: &str = "cpf1-motor-program-complete-v1";
+/// CPF-2 OSR program kapanışı; `verify-cpf2-osr-100-program-complete.mjs` ile hizalı.
+pub(crate) const SHELL_CPF2_OSR_PROGRAM_CONTRACT: &str = "cpf2-osr-program-complete-v1";
 /// CPF-PROGRAM-R-7 master kapanış; `verify-cpfprogramr7-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signoff-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
@@ -1122,6 +1124,22 @@ struct ShellCpf1MotorProgramParityStatus {
     stability_percent: u8,
     cpf1_motor_program_ready: bool,
     cpf1_motor_phase_count: usize,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf2OsrProgramParityStatus {
+    shell_fix_wave: String,
+    cpf2_osr_program_complete_contract: String,
+    program_complete_ready: bool,
+    aggregates_r0_through_r9_ready: bool,
+    c5_osr_competitor_ready: bool,
+    p100_parity_percent: u8,
+    platform_roster_percent: u8,
+    chain_contract_percent: u8,
+    felt_chain_target_percent: u8,
+    cpf2_osr_program_ready: bool,
+    cpf2_osr_phase_count: usize,
 }
 
 #[derive(Serialize)]
@@ -4288,6 +4306,24 @@ fn shell_cpf1_motor_program_parity_status() -> ShellCpf1MotorProgramParityStatus
         stability_percent: st.stability_percent,
         cpf1_motor_program_ready: st.cpf1_motor_program_ready,
         cpf1_motor_phase_count: st.cpf1_motor_phase_count,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf2_osr_program_parity_status() -> ShellCpf2OsrProgramParityStatus {
+    let st = lertiva_bridge::cpf2_osr_program_status();
+    ShellCpf2OsrProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf2_osr_program_complete_contract: SHELL_CPF2_OSR_PROGRAM_CONTRACT.to_string(),
+        program_complete_ready: st.program_complete_ready,
+        aggregates_r0_through_r9_ready: st.aggregates_r0_through_r9_ready,
+        c5_osr_competitor_ready: st.c5_osr_competitor_ready,
+        p100_parity_percent: st.p100_parity_percent,
+        platform_roster_percent: st.platform_roster_percent,
+        chain_contract_percent: st.chain_contract_percent,
+        felt_chain_target_percent: st.felt_chain_target_percent,
+        cpf2_osr_program_ready: st.cpf2_osr_program_ready,
+        cpf2_osr_phase_count: st.cpf2_osr_phase_count,
     }
 }
 
@@ -8361,6 +8397,7 @@ pub fn run() {
             shell_cpf8r_program_parity_status,
             shell_cpf9r_program_parity_status,
             shell_cpf1_motor_program_parity_status,
+            shell_cpf2_osr_program_parity_status,
             shell_cpf10r_program_parity_status,
             shell_cpf11r_program_parity_status,
             shell_cpf12r_program_parity_status,

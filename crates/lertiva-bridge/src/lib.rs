@@ -58,6 +58,7 @@ mod branch_protection_link;
 mod capability;
 mod cef;
 mod cpf1_motor_signoff;
+mod cpf2_osr_signoff;
 mod data_root;
 mod deploy_profile;
 mod github_branch_protection;
@@ -362,6 +363,12 @@ pub use cpf1_motor_signoff::{
     Cpf1MotorProgramStatus, CPF1_MOTOR_GOLDEN_PERCENT, CPF1_MOTOR_PLATFORM_PARITY_PERCENT,
     CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT, CPF1_MOTOR_PROGRAM_PHASES,
     CPF1_MOTOR_STABILITY_PERCENT,
+};
+pub use cpf2_osr_signoff::{
+    cpf2_osr_program_complete_ready, cpf2_osr_program_status, Cpf2OsrProgramStatus,
+    CPF2_OSR_CHAIN_CONTRACT_PERCENT, CPF2_OSR_FELT_CHAIN_TARGET_PERCENT,
+    CPF2_OSR_P100_PARITY_PERCENT, CPF2_OSR_PLATFORM_ROSTER_PERCENT,
+    CPF2_OSR_PROGRAM_COMPLETE_CONTRACT, CPF2_OSR_PROGRAM_PHASES,
 };
 pub use cef::{detect_cef_installation, CefInstallStatus};
 pub use data_root::{integration_data_root, resolve_under_root};

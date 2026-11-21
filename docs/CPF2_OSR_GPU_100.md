@@ -28,7 +28,7 @@
 | **R-5** | arm64 compositor zorunlu | `mac-explorer-osr-arm64-compositor-smoke.sh` + `verify-cpf2-osr-100-r5.mjs` ✓ (repo) |
 | **R-6** | Çoklu sekme LVOS | `mac-explorer-osr-multi-tab-lvos-smoke.sh` + `verify-cpf2-osr-100-r6.mjs` ✓ (repo) |
 | **R-7** | Windows OSR beta | `mac-explorer-osr-windows-beta-smoke.sh` + `verify-cpf2-osr-100-r7.mjs` ✓ (repo) |
-| **R-8** | Linux wired e2e | `run-osr-e2e-wired-smoke.sh` |
+| **R-8** | Linux wired e2e | `mac-explorer-osr-linux-wired-smoke.sh` + `verify-cpf2-osr-100-r8.mjs` ✓ (repo) |
 | **R-9** | Üç platform roster | PF04 genişletme (hedef) |
 | **R-10** | Program-complete | `verify-cpf2-osr-100-program-complete.mjs` (hedef) |
 
@@ -113,3 +113,14 @@ node scripts/verify-cpf2-osr-100-r7.mjs
 ```
 
 **Kontrat:** `cpf2-osr-windows-beta-v1` — `lertiva-core::osr_windows` + `run-osr-e2e-wired-smoke.sh`; saha `LERTIVAINT_WINDOWS_D3D12_EXTERNAL_TEXTURE=1` (Windows).
+
+---
+
+## R-8 — Linux wired e2e
+
+```bash
+bash scripts/mac-explorer-osr-linux-wired-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r8.mjs
+```
+
+**Kontrat:** `cpf2-osr-linux-wired-v1` — `cef_scm_wgpu_e2e_wired` + `osr_production`; GPU runner’da `LERTIVAINT_OSR_E2E_REQUIRE_GPU=1`.

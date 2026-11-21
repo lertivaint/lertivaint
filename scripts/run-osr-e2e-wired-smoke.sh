@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# B5 — e2e_wired unit smoke; optional GPU runner hard gate.
+# B5 / CPF-2R-8 — e2e_wired unit smoke; optional GPU runner hard gate.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+echo "[osr-e2e-wired] contract=cpf2-osr-linux-wired-v1"
 echo "[osr-e2e-wired] core wired + production gate tests"
 cargo test -p lertiva-core cef_scm_wgpu_e2e_wired -q
 cargo test -p lertiva-core osr_production -q

@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5r2-windows-v1",
+  "windows_stub_roadmap": true,
+  "site_per_process_model": true,
+  "ipc_site_slots_surface": true,
+  "settings_security_row": true
+}

@@ -21,8 +21,8 @@ const mobileRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.89-cpf5r1-macos-sandbox"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.89-cpf5r1-macos-sandbox");
+if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.90-cpf5r2-windows-sandbox"')) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.90-cpf5r2-windows-sandbox");
 }
 if (!lib.includes('SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1"')) {
   errors.push("lib.rs: SHELL_MOBILE_CPF12_CONTRACT missing");

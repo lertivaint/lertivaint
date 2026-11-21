@@ -25,7 +25,7 @@ const cpf5r0Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.89-cpf5r1-macos-sandbox";
+const wave = "0.0.90-cpf5r2-windows-sandbox";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

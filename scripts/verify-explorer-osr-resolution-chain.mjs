@@ -118,6 +118,11 @@ mustInclude(
   "bundled smoke chain nav helper",
 );
 mustInclude(
+  "scripts/bundled-smoke-chain-nav-from-out.mjs",
+  "ntpCefSkippedNavOk",
+  "NTP cef-skipped bundled pass",
+);
+mustInclude(
   "scripts/test-bundled-smoke-chain-nav.mjs",
   "oldFirstMatchTrap",
   "chain nav regression fixture",

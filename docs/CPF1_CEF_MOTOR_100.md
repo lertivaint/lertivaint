@@ -37,8 +37,8 @@
 |-------|------|-------------------|----------------|
 | **R-0** | CPF-0 ship: dalga sabiti, cold nav retry, operasyon doc | +2% | `verify-cpf0-ship-lock.mjs` ✓ |
 | **R-1** | Golden bundled harness (mock + CEF IPC, 50 URL, bash 3.2) | +8–10% | `mac-explorer-bundled-renderer-smoke.sh` + günlük sürücü ✓ |
-| **R-2** | Soğuk açılış / ilk `navigation_committed` (Finder, race yok) | +3–4% | `mac-explorer-launch-trace.sh` + `verify-cpf1-cef-motor-100-r2.mjs` |
-| **R-3** | NTP `shell-ntp:cef-skipped` kontratı + helper assert gevşetme | +1–2% | `verify-cpf1-cef-motor-100-r3.mjs` |
+| **R-2** | Soğuk açılış / ilk `navigation_committed` (Finder, race yok) | +3–4% | `mac-explorer-cold-boot-bundled-smoke.sh` + `verify-cpf1-cef-motor-100-r2.mjs` |
+| **R-3** | NTP `shell-ntp:cef-skipped` kontratı + helper assert gevşetme | +1–2% | `verify-cpf1-cef-motor-100-r3.mjs` ✓ (repo) |
 | **R-4** | Çoklu sekme: renderer/LVOS eşlemesi, sekme başına nav | +4% | `verify-cpf1-cef-motor-100-r4.mjs` + mevcut çoklu sekme IPC testleri |
 | **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-icu-status` + `verify-cpf1-cef-motor-100-r5.mjs` |
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` (yeni) |
@@ -83,11 +83,19 @@ Kontrat: `smoke_contract: v48-shm-best-nav-line`; sürücüler: `mac-explorer-bu
 
 ## R-2 — soğuk açılış
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r2.mjs
+bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"
+# Operatör hedefi (10 tur):
+LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
 | # | İş | Kod / script |
 |---|-----|----------------|
 | 2.1 | Dock/Finder ilk açılışta `renderer exited` = 0 (7 gün) | `CEF_COLD_NAV_ATTEMPTS` (`lertiva-bridge`) |
 | 2.2 | `clear_persisted_osr_on_cef_boot` tutarlılığı | `explorer-desktop` lib.rs |
 | 2.3 | Trace: ilk committed &lt; 30s | `LERTIVAINT_EXPLORER_TRACE=1 mac-explorer-launch-trace.sh` |
+| 2.4 | Taze CEF profili × N bundled smoke | `mac-explorer-cold-boot-bundled-smoke.sh` (`cpf1-motor-cold-boot-v1`) |
 
 **Kabul:** 10 ardışık soğuk açılış, 10/10 `navigation_committed` (HTTPS veya NTP kontratı).
 
@@ -95,11 +103,16 @@ Kontrat: `smoke_contract: v48-shm-best-nav-line`; sürücüler: `mac-explorer-bu
 
 ## R-3 — NTP / helper kontratı
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r3.mjs
+bash scripts/mac-explorer-bundled-renderer-smoke.sh "/Applications/Lertivaint Explorer.app" "https://newtab.lertivaint/"
+```
+
 | # | İş | Not |
 |---|-----|-----|
-| 3.1 | NTP URL’de `paint_backend=shell-ntp:cef-skipped` → helper zorunlu **değil** | bundled smoke |
+| 3.1 | NTP URL’de `paint_backend=shell-ntp:cef-skipped` → helper zorunlu **değil** | `ntpCefSkippedNavOk` |
 | 3.2 | HTTPS golden’da helper + paint_tick zorunlu | mevcut CEF `.mjs` |
-| 3.3 | `SMOKE_META` satırı: `chain_nav=skip` NTP’de FAIL sayılmaz | script diff |
+| 3.3 | `SMOKE_META` NTP’de `chain_nav=ok`, çıkış 0 | `mac-explorer-bundled-renderer-smoke-cef.mjs` |
 
 ---
 

@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6r3-wpt-subset-v1",
+  "wpt_subset_manifest": true,
+  "ci_workflow_hook": true,
+  "settings_wpt_surface": true
+}

@@ -179,6 +179,8 @@ pub(crate) const SHELL_CPF6R0_WEB_COMPAT_CONTRACT: &str = "cpf6r0-catalog-v1";
 pub(crate) const SHELL_CPF6R1_GOLDEN_SMOKE_CONTRACT: &str = "cpf6r1-golden-smoke-v1";
 /// CPF-6R-2 kırılma raporu; `verify-cpf6r2-breakage-report.mjs` ile hizalı.
 pub(crate) const SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT: &str = "cpf6r2-breakage-v1";
+/// CPF-6R-3 WPT alt küme; `verify-cpf6r3-wpt-subset.mjs` ile hizalı.
+pub(crate) const SHELL_CPF6R3_WPT_SUBSET_CONTRACT: &str = "cpf6r3-wpt-subset-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
@@ -191,9 +193,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.96-cpf6r2-breakage-report";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.97-cpf6r3-wpt-subset";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.96-cpf6r2-breakage-report";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.97-cpf6r3-wpt-subset";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1003,6 +1005,7 @@ struct ShellWebCompatParityStatus {
     cpf6r0_catalog_contract: String,
     cpf6r1_golden_smoke_contract: String,
     cpf6r2_breakage_report_contract: String,
+    cpf6r3_wpt_subset_contract: String,
     fixture_catalog_ready: bool,
     c9_fixture_floor_ready: bool,
     golden_live_subset_ready: bool,
@@ -1012,6 +1015,10 @@ struct ShellWebCompatParityStatus {
     breakage_report_template_ready: bool,
     settings_breakage_report_surface_ready: bool,
     breakage_report_url: String,
+    wpt_subset_manifest_ready: bool,
+    wpt_subset_ci_ready: bool,
+    settings_wpt_subset_surface_ready: bool,
+    wpt_subset_count: usize,
     golden_live_url_count: usize,
     golden_smoke_url_count: usize,
     fixture_count: usize,
@@ -3172,12 +3179,14 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
     let r0 = lertiva_shell::cpf6r0_web_compat_status();
     let r1 = lertiva_shell::cpf6r1_golden_smoke_status();
     let r2 = lertiva_shell::cpf6r2_breakage_report_status();
+    let r3 = lertiva_shell::cpf6r3_wpt_subset_status();
     ShellWebCompatParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         web_compat_cpf6_contract: SHELL_WEB_COMPAT_CPF6_CONTRACT.to_string(),
         cpf6r0_catalog_contract: SHELL_CPF6R0_WEB_COMPAT_CONTRACT.to_string(),
         cpf6r1_golden_smoke_contract: SHELL_CPF6R1_GOLDEN_SMOKE_CONTRACT.to_string(),
         cpf6r2_breakage_report_contract: SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT.to_string(),
+        cpf6r3_wpt_subset_contract: SHELL_CPF6R3_WPT_SUBSET_CONTRACT.to_string(),
         fixture_catalog_ready: r0.fixture_catalog_ready,
         c9_fixture_floor_ready: r0.c9_fixture_floor_ready,
         golden_live_subset_ready: r0.golden_live_subset_ready,
@@ -3187,6 +3196,10 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
         breakage_report_template_ready: r2.github_issue_template_ready && r2.breakage_doc_ready,
         settings_breakage_report_surface_ready: r2.settings_report_surface_ready,
         breakage_report_url: r2.breakage_report_url,
+        wpt_subset_manifest_ready: r3.wpt_subset_manifest_ready,
+        wpt_subset_ci_ready: r3.ci_workflow_hook_ready,
+        settings_wpt_subset_surface_ready: r3.settings_wpt_surface_ready,
+        wpt_subset_count: r3.wpt_subset_count,
         golden_live_url_count: r0.golden_live_url_count,
         golden_smoke_url_count: r1.golden_smoke_url_count,
         fixture_count: gate.fixture_count,
@@ -7651,6 +7664,15 @@ mod ui_locale_tests {
             "cpf6r2-breakage-v1"
         );
         assert!(lertiva_shell::cpf6r2_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf6r3_wpt_subset_contract() {
+        assert_eq!(
+            super::SHELL_CPF6R3_WPT_SUBSET_CONTRACT,
+            "cpf6r3-wpt-subset-v1"
+        );
+        assert!(lertiva_shell::cpf6r3_competitor_contract_ready());
     }
 
     #[test]

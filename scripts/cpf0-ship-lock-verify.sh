@@ -27,6 +27,7 @@ node scripts/verify-cpf5r7-program-signoff.mjs
 node scripts/verify-cpf6r0-web-compat-catalog.mjs
 node scripts/verify-cpf6r1-golden-smoke.mjs
 node scripts/verify-cpf6r2-breakage-report.mjs
+node scripts/verify-cpf6r3-wpt-subset.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf8-devtools.mjs

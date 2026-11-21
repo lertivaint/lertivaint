@@ -23,3 +23,11 @@ jobs:
       - name: E9 fixture smoke
         run: node scripts/verify-e9-web-compat.mjs
 
+  wpt-subset-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: CPF-6R-3 WPT alt küme manifest
+        run: node scripts/verify-cpf6-wpt-subset.mjs
+

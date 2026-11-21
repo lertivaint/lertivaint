@@ -46,6 +46,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-7R-3 referans golden yeşil (`cpf7r3`) | ✓ | `verify-cpf7r3-golden-green.mjs` |
 | CPF-7R-7 program kapanış (`shell_cpf7r_program_parity_status`) | ✓ | `verify-cpf7r7-program-signoff.mjs` |
 | CPF-8R-0 DevTools kataloğu (`cpf8r0`) | ✓ | `verify-cpf8r0-devtools-catalog.mjs` |
+| CPF-8R-7 program kapanışı (`shell_cpf8r_program_parity_status`) | ✓ | `verify-cpf8r7-program-signoff.mjs` |
 | CPF-8 DevTools (`shell_devtools_parity_status`) | ✓ | `verify-cpf8-devtools.mjs` |
 | CPF-9 Sync/PWA (`shell_sync_pwa_parity_status`) | ✓ | `verify-cpf9-sync-pwa.mjs` |
 | CPF-10 dağıtım (`shell_distribution_parity_status`) | ✓ | `verify-cpf10-distribution.mjs` |

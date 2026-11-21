@@ -1,0 +1,8 @@
+{
+  "contract": "cpf8r7-signoff-v1",
+  "aggregates_r0": true,
+  "program_parity_gate": true,
+  "devtools_catalog_surface": true,
+  "cpf8_devtools": true,
+  "c11_devtools_competitor": true
+}

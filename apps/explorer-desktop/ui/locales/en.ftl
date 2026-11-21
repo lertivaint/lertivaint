@@ -17,6 +17,7 @@ omnibox-entity-search = Search
 session-restore-banner = Your last session ended unexpectedly. Saved tabs were restored.
 shell-settings-search-empty = No settings match your search.
 chrome-secondary-window-label = Secondary window · { $label }
+chrome-shell-chrome-100-program-ready = Chrome daily driver · { $percent }% aligned
 session-restore-banner-tabs =
     { $count ->
         [one] Your last session ended unexpectedly. { $count } tab was restored.

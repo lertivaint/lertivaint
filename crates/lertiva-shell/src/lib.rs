@@ -89,17 +89,19 @@ pub use cpf4_download_shelf::{
     CPF4_DOWNLOAD_SHELF_CONTRACT,
 };
 pub use cpf4_shell_chrome_100::{
-    cpf4_shell_chrome_100_w1_ready, cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready,
-    cpf4_shell_chrome_100_w4_ready, cpf4_shell_chrome_100_w5_ready, cpf4_shell_chrome_100_w6_ready,
-    cpf4_shell_chrome_100_w7_ready, CPF4_SHELL_CHROME_100_FIELD_POLISH,
+    cpf4_shell_chrome_100_program_ready, cpf4_shell_chrome_100_w1_ready,
+    cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready, cpf4_shell_chrome_100_w4_ready,
+    cpf4_shell_chrome_100_w5_ready, cpf4_shell_chrome_100_w6_ready, cpf4_shell_chrome_100_w7_ready,
+    cpf4_shell_chrome_100_w8_ready, CPF4_SHELL_CHROME_100_FIELD_POLISH,
     CPF4_SHELL_CHROME_100_MULTI_WINDOW, CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
     CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT, CPF4_SHELL_CHROME_100_PROFILES_HUB,
+    CPF4_SHELL_CHROME_100_PROGRAM_STAMP, CPF4_SHELL_CHROME_100_RUBRIC_TARGET,
     CPF4_SHELL_CHROME_100_SESSION_OPERATOR, CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER,
     CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK, CPF4_SHELL_CHROME_100_W1_CONTRACT,
     CPF4_SHELL_CHROME_100_W2_CONTRACT, CPF4_SHELL_CHROME_100_W3_CONTRACT,
     CPF4_SHELL_CHROME_100_W4_CONTRACT, CPF4_SHELL_CHROME_100_W5_CONTRACT,
     CPF4_SHELL_CHROME_100_W6_CONTRACT, CPF4_SHELL_CHROME_100_W7_CONTRACT,
-    TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+    CPF4_SHELL_CHROME_100_W8_CONTRACT, TOOLBAR_TRAILING_DESKTOP_MIN_PX,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
@@ -5521,6 +5523,10 @@ mod tests {
         assert!(
             crate::cpf4_shell_chrome_100_w7_ready(),
             "CPF-4 Chrome %100 W7 downloads bookmark field polish"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w8_ready(),
+            "CPF-4 Chrome %100 W8 felt rubric program signoff"
         );
     }
 

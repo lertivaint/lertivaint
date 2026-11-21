@@ -30,6 +30,7 @@ import {
   syncChromeShellChrome100W5Markers,
   syncChromeShellChrome100W6Markers,
   syncChromeShellChrome100W7Markers,
+  syncChromeShellChrome100W8Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -5030,6 +5031,12 @@ async function bootstrapShellSession() {
     } catch (mwErr) {
       console.warn("bootstrapShellSession multi-window parity", mwErr);
     }
+    syncChromeShellChrome100W8Markers({
+      daily_rubric_percent:
+        document.documentElement.dataset.cpf4r5DailyRubricPercent != null
+          ? Number(document.documentElement.dataset.cpf4r5DailyRubricPercent)
+          : undefined,
+    });
     try {
       const program = await invoke("shell_cpf4r_program_parity_status");
       document.documentElement.dataset.cpf4r7SignoffContract =

@@ -144,6 +144,21 @@ html[data-product-shell="premium-v2"] .bookmark-bar.chrome-bookmark-field-polish
   background: rgb(232 240 254 / 0.85);
 }
 
+html[data-product-shell="premium-v2"] .chrome-shell-chrome-100-signoff {
+  margin: 0 12px 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #137333;
+  background: rgb(230 244 234 / 0.95);
+  border: 1px solid rgb(19 115 51 / 0.28);
+}
+
+html[data-product-shell="premium-v2"] .chrome-shell-chrome-100-signoff.hidden {
+  display: none;
+}
+
 html[data-product-shell="premium-v2"] .chrome {
   padding: 6px 0 0;
   backdrop-filter: none;

@@ -81,6 +81,52 @@ html[data-product-shell="premium-v2"] #shell-settings-body fieldset[data-setting
   opacity: 0.35;
 }
 
+/* CPF-4 Chrome 100 W9 — ayar kategori derinliği */
+html[data-product-shell="premium-v2"] .shell-settings-category-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+  padding: 0 2px;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-category-btn {
+  border: 1px solid #dadce0;
+  border-radius: 16px;
+  padding: 4px 12px;
+  font-size: 0.8rem;
+  background: #fff;
+  color: #3c4043;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-category-btn.shell-settings-category-active {
+  border-color: #1a73e8;
+  background: rgb(232 240 254 / 0.95);
+  color: #174ea6;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-security-hub-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-profile-path-row {
+  display: grid;
+  gap: 6px;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-profile-path {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgb(241 243 244 / 0.95);
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
 /* CPF-4 Chrome 100 W6 — çoklu pencere */
 html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab-strip {
   background: rgb(210 227 252 / 0.96);

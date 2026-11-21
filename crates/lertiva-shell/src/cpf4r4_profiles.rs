@@ -36,6 +36,7 @@ pub struct Cpf4R4ProfilesStatus {
     pub active_profile_id: String,
     pub profile_count: usize,
     pub startup_mode: String,
+    pub active_profile_persist_relpath: Option<String>,
 }
 
 pub fn cpf4r4_profiles_fixture() -> Option<Cpf4R4ProfilesFixture> {
@@ -132,6 +133,7 @@ pub fn cpf4r4_profiles_status(
         active_profile_id: shell.profile_id.clone(),
         profile_count: registry.profiles.len(),
         startup_mode: startup_mode_name(shell.shell_settings().startup_mode).into(),
+        active_profile_persist_relpath: profile_persist_relative_suffix(&shell.profile_id),
     }
 }
 

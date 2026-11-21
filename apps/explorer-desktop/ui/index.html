@@ -548,10 +548,72 @@
             />
           </label>
         </div>
+        <nav
+          id="shell-settings-category-nav"
+          class="shell-settings-category-nav"
+          aria-label="Settings categories"
+          data-cpf4-shell-chrome-100-settings-depth="1"
+        >
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="appearance"
+            data-settings-category-target="shell-settings-appearance-group"
+            data-i18n="shell-settings-category-appearance"
+          >
+            Appearance
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="shortcuts"
+            data-settings-category-target="shell-settings-shortcuts-group"
+            data-i18n="shell-settings-category-shortcuts"
+          >
+            Shortcuts
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="downloads"
+            data-settings-category-target="shell-settings-downloads-group"
+            data-i18n="shell-settings-category-downloads"
+          >
+            Downloads
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="engine"
+            data-settings-category-target="shell-settings-engine-group"
+            data-i18n="shell-settings-category-engine"
+          >
+            Engine
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="privacy"
+            data-settings-category-target="shell-settings-privacy-group"
+            data-i18n="shell-settings-category-privacy"
+          >
+            Privacy
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="profile"
+            data-settings-category-target="shell-settings-profile-group"
+            data-i18n="shell-settings-category-profile"
+          >
+            Profile
+          </button>
+        </nav>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
         <fieldset
           id="shell-settings-appearance-group"
           class="shell-settings-appearance-group"
+          data-settings-category="appearance"
           data-settings-keywords="appearance zoom homepage search engine bookmark"
         >
           <legend data-i18n="shell-settings-appearance-heading">Appearance</legend>
@@ -594,6 +656,7 @@
         <fieldset
           id="shell-settings-shortcuts-group"
           class="shell-settings-shortcuts-group"
+          data-settings-category="shortcuts"
           data-settings-keywords="keyboard shortcuts hotkeys kısayol"
         >
           <legend data-i18n="shell-settings-shortcuts-heading">Keyboard shortcuts</legend>
@@ -673,6 +736,7 @@
         <fieldset
           id="shell-settings-downloads-group"
           class="shell-settings-downloads-group"
+          data-settings-category="downloads"
           data-settings-keywords="downloads indirme directory save"
         >
           <legend data-i18n="shell-settings-downloads-heading">Downloads</legend>
@@ -702,6 +766,7 @@
         <fieldset
           id="shell-settings-engine-group"
           class="shell-settings-engine-group"
+          data-settings-category="engine"
           data-settings-keywords="engine security smoke cef"
         >
           <legend data-i18n="shell-settings-engine-heading">Engine &amp; security</legend>
@@ -719,9 +784,33 @@
         <fieldset
           id="shell-settings-privacy-group"
           class="shell-settings-privacy-group"
+          data-settings-category="privacy"
           data-settings-keywords="privacy security permissions site izin güvenlik cookies"
         >
           <legend data-i18n="shell-settings-privacy-heading">Privacy &amp; security</legend>
+          <div
+            class="shell-settings-security-hub-links"
+            data-cpf4-shell-chrome-100-security-hub="1"
+          >
+            <button
+              type="button"
+              class="chrome-action shell-settings-hub-jump"
+              data-settings-category-jump="engine"
+              data-settings-category-target="shell-settings-engine-group"
+              data-i18n="shell-settings-hub-jump-engine"
+            >
+              Engine &amp; security smoke
+            </button>
+            <button
+              type="button"
+              class="chrome-action shell-settings-hub-jump"
+              data-settings-category-jump="privacy"
+              data-settings-category-target="shell-settings-privacy-group"
+              data-i18n="shell-settings-hub-jump-permissions"
+            >
+              Site permissions (this tab)
+            </button>
+          </div>
           <p class="shell-settings-field-label" data-i18n="shell-settings-site-permissions-embed-label">
             Site permissions (active tab)
           </p>
@@ -735,13 +824,30 @@
         <fieldset
           id="shell-settings-profile-group"
           class="shell-settings-profile-group"
-          data-settings-keywords="profile startup başlangıç profil"
+          data-settings-category="profile"
+          data-settings-keywords="profile startup başlangıç profil storage path folder"
         >
           <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
           <label class="shell-settings-field">
             <span data-i18n="shell-settings-profile">Profile</span>
             <select id="settings-profile" class="shell-settings-input"></select>
           </label>
+          <div class="shell-settings-field shell-settings-profile-path-row">
+            <span data-i18n="shell-settings-profile-storage">Profile data folder</span>
+            <code
+              id="settings-profile-storage-path"
+              class="shell-settings-profile-path"
+              data-cpf4-shell-chrome-100-profile-path="1"
+            ></code>
+            <button
+              type="button"
+              id="settings-profile-storage-copy"
+              class="chrome-action shell-settings-profile-path-copy"
+              data-i18n="shell-settings-profile-storage-copy"
+            >
+              Copy path
+            </button>
+          </div>
           <div class="shell-settings-profile-actions">
             <button type="button" id="shell-profile-switch" class="chrome-action" data-i18n="shell-settings-profile-switch">
               Switch profile

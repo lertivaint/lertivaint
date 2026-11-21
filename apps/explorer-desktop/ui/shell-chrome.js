@@ -1258,6 +1258,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W6ContractMarkers();
   syncChromeShellChrome100W7ContractMarkers();
   syncChromeShellChrome100W8ContractMarkers();
+  syncChromeShellChrome100W9ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2017,6 +2018,126 @@ export function syncChromeShellChrome100W8Markers(ui = {}) {
   syncChromeShellChrome100ProgramSignoffPill(programReady);
 }
 
+const CPF4_SHELL_CHROME_100_W9_CONTRACT = "cpf4-shell-chrome-100-w9-v1";
+const CPF4_SHELL_CHROME_100_SETTINGS_DEPTH = "settings-category-depth-v1";
+
+function scrollSettingsCategoryTarget(targetId) {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  el.scrollIntoView({ block: "start", behavior: "smooth" });
+  for (const btn of document.querySelectorAll(".shell-settings-category-btn")) {
+    btn.classList.toggle(
+      "shell-settings-category-active",
+      btn.getAttribute("data-settings-category-target") === targetId,
+    );
+  }
+  const category = el.getAttribute("data-settings-category") ?? "";
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-100-settings-category", category);
+}
+
+/** CPF-4 Chrome %100 W9 — ayar kategori gezintisi + güvenlik hub. */
+export function initSettingsCategoryNav() {
+  const nav = document.getElementById("shell-settings-category-nav");
+  if (!nav || nav.dataset.cpf4ShellChrome100CategoryBound === "1") return;
+  nav.dataset.cpf4ShellChrome100CategoryBound = "1";
+  nav.setAttribute("data-cpf4-shell-chrome-100-category-nav", "1");
+  for (const btn of nav.querySelectorAll("[data-settings-category-target]")) {
+    btn.addEventListener("click", () => {
+      scrollSettingsCategoryTarget(btn.getAttribute("data-settings-category-target"));
+    });
+  }
+  for (const jump of document.querySelectorAll("[data-settings-category-jump]")) {
+    jump.addEventListener("click", () => {
+      scrollSettingsCategoryTarget(jump.getAttribute("data-settings-category-target"));
+    });
+  }
+  const copyBtn = document.getElementById("settings-profile-storage-copy");
+  copyBtn?.addEventListener("click", async () => {
+    const path = document.getElementById("settings-profile-storage-path")?.textContent?.trim();
+    if (!path) return;
+    try {
+      await navigator.clipboard.writeText(path);
+    } catch {
+      /* ignore */
+    }
+  });
+  document.documentElement.dataset.cpf4ShellChrome100SettingsCategoryNav = "1";
+}
+
+/** CPF-4 Chrome %100 W9 — profil dizin yolu gösterimi. */
+export function syncChromeShellChrome100ProfileStoragePath(prof = {}) {
+  const el = document.getElementById("settings-profile-storage-path");
+  if (!el) return;
+  const path =
+    prof.active_profile_persist_relpath ??
+    document.documentElement.dataset.cpf4r4ProfilePersistRelpath ??
+    "";
+  el.textContent = path;
+  el.toggleAttribute("data-cpf4-shell-chrome-100-profile-path-ready", Boolean(path));
+}
+
+/** CPF-4 Chrome %100 W9 — ayar derinliği operatör yeşili. */
+export function cpf4ShellChrome100W9OperatorGreen(prof) {
+  if (!prof) return false;
+  const nav = document.getElementById("shell-settings-category-nav");
+  const hub = document.querySelector("[data-cpf4-shell-chrome-100-security-hub]");
+  const pathReady =
+    document
+      .getElementById("settings-profile-storage-path")
+      ?.hasAttribute("data-cpf4-shell-chrome-100-profile-path-ready") === true;
+  return (
+    Boolean(nav) &&
+    Boolean(hub) &&
+    pathReady &&
+    prof.settings_search_ready === true &&
+    prof.profile_directory_isolation_ready === true &&
+    prof.startup_mode_persistence_ready === true &&
+    prof.settings_security_hub_ready === true
+  );
+}
+
+function syncChromeShellChrome100W9ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w9");
+  root.setAttribute("data-cpf4-shell-chrome-100-w9-contract", CPF4_SHELL_CHROME_100_W9_CONTRACT);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-settings-depth",
+    CPF4_SHELL_CHROME_100_SETTINGS_DEPTH,
+  );
+}
+
+export function syncChromeShellChrome100SettingsDepthChrome() {
+  for (const fs of document.querySelectorAll(
+    "#shell-settings-body > fieldset[data-settings-category]",
+  )) {
+    fs.setAttribute("data-cpf4-shell-chrome-100-settings-category", "1");
+  }
+  initSettingsCategoryNav();
+  syncChromeShellChrome100ProfileStoragePath();
+}
+
+export function syncChromeShellChrome100W9Markers(prof = {}) {
+  syncChromeShellChrome100W9ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W9Markers = syncChromeShellChrome100W9Markers;
+  syncChromeShellChrome100SettingsDepthChrome();
+  if (prof.active_profile_persist_relpath) {
+    document.documentElement.dataset.cpf4r4ProfilePersistRelpath =
+      prof.active_profile_persist_relpath;
+    syncChromeShellChrome100ProfileStoragePath(prof);
+  }
+  if (
+    prof.settings_search_ready === undefined &&
+    prof.profile_directory_isolation_ready === undefined &&
+    prof.startup_mode_persistence_ready === undefined &&
+    prof.settings_security_hub_ready === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W9OperatorGreen(prof);
+  root.setAttribute("data-cpf4-shell-chrome-100-settings-depth-operator-green", green ? "1" : "0");
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -2099,9 +2220,11 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W6ContractMarkers();
   syncChromeShellChrome100W7ContractMarkers();
   syncChromeShellChrome100W8ContractMarkers();
+  syncChromeShellChrome100W9ContractMarkers();
   syncChromeShellChrome100NewWindowOverflowItem();
   initOmniboxChrome100W3Bindings();
   initSettingsSearchFilter();
+  syncChromeShellChrome100SettingsDepthChrome();
   const rubricPct = document.documentElement.dataset.cpf4r5DailyRubricPercent;
   syncChromeShellChrome100W8Markers({
     daily_rubric_percent: rubricPct != null ? Number(rubricPct) : undefined,
@@ -2307,6 +2430,12 @@ export function applySettingsSearchFilter(query) {
     fieldset.hidden = !match;
     fieldset.setAttribute("data-settings-search-visible", match ? "1" : "0");
     if (match) visible += 1;
+  }
+  if (q && visible > 0) {
+    const first = document.querySelector(
+      "#shell-settings-body > fieldset[data-settings-search-visible='1']:not([hidden])",
+    );
+    first?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
   const root = document.documentElement;
   root.dataset.cpf4r4SettingsSearchActive = q ? "1" : "0";

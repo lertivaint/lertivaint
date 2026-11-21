@@ -985,6 +985,7 @@ struct ShellProfilesParityStatus {
     active_profile_id: String,
     profile_count: usize,
     startup_mode: String,
+    active_profile_persist_relpath: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -3901,6 +3902,7 @@ fn shell_profiles_parity_status(
         active_profile_id: st.active_profile_id,
         profile_count: st.profile_count,
         startup_mode: st.startup_mode,
+        active_profile_persist_relpath: st.active_profile_persist_relpath,
     })
 }
 

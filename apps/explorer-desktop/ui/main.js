@@ -31,6 +31,7 @@ import {
   syncChromeShellChrome100W6Markers,
   syncChromeShellChrome100W7Markers,
   syncChromeShellChrome100W8Markers,
+  syncChromeShellChrome100W9Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -4927,10 +4928,21 @@ async function bootstrapShellSession() {
         ? "1"
         : "0";
       document.documentElement.dataset.cpf4r4StartupMode = prof.startup_mode ?? "restore_last_session";
+      if (prof.active_profile_persist_relpath) {
+        document.documentElement.dataset.cpf4r4ProfilePersistRelpath =
+          prof.active_profile_persist_relpath;
+      }
       syncChromeShellChrome100W5Markers({
         settings_search_ready: Boolean(prof.settings_search_ready),
         profile_directory_isolation_ready: Boolean(prof.profile_directory_isolation_ready),
         settings_security_hub_ready: Boolean(prof.settings_security_hub_ready),
+      });
+      syncChromeShellChrome100W9Markers({
+        settings_search_ready: Boolean(prof.settings_search_ready),
+        profile_directory_isolation_ready: Boolean(prof.profile_directory_isolation_ready),
+        startup_mode_persistence_ready: Boolean(prof.startup_mode_persistence_ready),
+        settings_security_hub_ready: Boolean(prof.settings_security_hub_ready),
+        active_profile_persist_relpath: prof.active_profile_persist_relpath ?? undefined,
       });
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);

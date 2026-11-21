@@ -260,11 +260,13 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_CPF11R7_SIGNOFF_CONTRACT: &str = "cpf11r7-signoff-v1";
 /// CPF-11 Lertiva entegrasyon sözleşmesi; `verify-cpf11-lertiva-integration.mjs` ile hizalı.
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
+/// CPF-12R-7 mobil program kapanışı; `verify-cpf12r7-program-signoff.mjs` ile hizalı.
+pub(crate) const SHELL_CPF12R7_SIGNOFF_CONTRACT: &str = "cpf12r7-signoff-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.119-cpf11r7-program-signoff";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.120-cpf12r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.119-cpf11r7-program-signoff";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.120-cpf12r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1043,6 +1045,21 @@ struct ShellCpf11rProgramParityStatus {
     cpf11r_program_ready: bool,
     cpf11r_phase_count: usize,
     cpf11r_program_last_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf12rProgramParityStatus {
+    shell_fix_wave: String,
+    cpf12r7_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    aggregates_r0_ready: bool,
+    cpf12r0_ship_ready: bool,
+    cpf12_mobile_ready: bool,
+    c12_mobile_competitor_ready: bool,
+    cpf12r_program_ready: bool,
+    cpf12r_phase_count: usize,
+    cpf12r_program_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -3867,6 +3884,23 @@ fn shell_cpf11r_program_parity_status() -> ShellCpf11rProgramParityStatus {
         cpf11r_program_ready: st.cpf11r_program_ready,
         cpf11r_phase_count: st.cpf11r_phase_count,
         cpf11r_program_last_wave: st.cpf11r_program_last_wave,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf12r_program_parity_status() -> ShellCpf12rProgramParityStatus {
+    let st = lertiva_shell::cpf12r7_program_status();
+    ShellCpf12rProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf12r7_signoff_contract: SHELL_CPF12R7_SIGNOFF_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        aggregates_r0_ready: st.aggregates_r0_ready,
+        cpf12r0_ship_ready: st.cpf12r0_ship_ready,
+        cpf12_mobile_ready: st.cpf12_mobile_ready,
+        c12_mobile_competitor_ready: st.c12_mobile_competitor_ready,
+        cpf12r_program_ready: st.cpf12r_program_ready,
+        cpf12r_phase_count: st.cpf12r_phase_count,
+        cpf12r_program_last_wave: st.cpf12r_program_last_wave,
     }
 }
 
@@ -7745,6 +7779,7 @@ pub fn run() {
             shell_cpf9r_program_parity_status,
             shell_cpf10r_program_parity_status,
             shell_cpf11r_program_parity_status,
+            shell_cpf12r_program_parity_status,
             shell_cpf7r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,

@@ -2395,6 +2395,7 @@ dependencies = [
  "lertiva-core",
  "lertiva-extensions",
  "lertiva-integration-bootstrap",
+ "lertiva-mobile",
  "lertiva-net",
  "lertiva-sync",
  "serde",

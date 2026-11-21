@@ -8,6 +8,7 @@ cd "${ROOT}"
 node scripts/verify-cpf0-ship-lock.mjs
 node scripts/verify-cpf2-osr-view-coalesce.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
+node scripts/verify-cpf4-shell-parity.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

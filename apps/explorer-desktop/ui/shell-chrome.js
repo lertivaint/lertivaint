@@ -154,8 +154,33 @@ function bindTabsStripDnD() {
   });
 }
 
+/** CPF-4 — Chrome adres çubuğu: odakta şema sonrası gövdeyi seç (https:// hariç). */
+export function highlightOmniboxUrlForEdit(input) {
+  if (!input) return;
+  const raw = (input.value ?? "").trim();
+  if (
+    !raw ||
+    raw.toLowerCase().includes("newtab.lertivaint") ||
+    raw.toLowerCase().includes("lertivault.xyz")
+  ) {
+    return;
+  }
+  const value = input.value;
+  const schemeSep = value.indexOf("://");
+  if (schemeSep >= 0) {
+    const start = schemeSep + 3;
+    if (start < value.length) {
+      input.setSelectionRange(start, value.length);
+      return;
+    }
+  }
+  input.select();
+}
+
 export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
   if (!input || !list) return;
+
+  input.addEventListener("focus", () => highlightOmniboxUrlForEdit(input));
 
   const hide = () => {
     list.classList.add("hidden");

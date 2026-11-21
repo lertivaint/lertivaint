@@ -52,15 +52,17 @@ fn entity_suggestions(q: &str, settings: &ShellSettings) -> Vec<OmniboxSuggestio
 
 fn lens_suggestion(q: &str, settings: &ShellSettings) -> Option<OmniboxSuggestion> {
     let ql = q.to_ascii_lowercase();
-    let lens_query = if ql.is_empty() || ql.starts_with("lens") || ql.contains("image") || ql.contains("görsel") {
-        if ql.starts_with("lens") {
-            q.trim_start_matches("lens").trim()
+    let lens_query =
+        if ql.is_empty() || ql.starts_with("lens") || ql.contains("image") || ql.contains("görsel")
+        {
+            if ql.starts_with("lens") {
+                q.trim_start_matches("lens").trim()
+            } else {
+                q.trim()
+            }
         } else {
-            q.trim()
-        }
-    } else {
-        return None;
-    };
+            return None;
+        };
     let search = if lens_query.is_empty() {
         "search by image"
     } else {
@@ -237,9 +239,15 @@ mod tests {
             ..Default::default()
         };
         let out = build_suggestions_cpf4_omnibox_advanced(&[], &[], "pizza", 12, &settings);
-        assert!(out.items.iter().any(|i| i.source == OmniboxSuggestionSource::RichSearch));
+        assert!(out
+            .items
+            .iter()
+            .any(|i| i.source == OmniboxSuggestionSource::RichSearch));
         let lens = build_suggestions_cpf4_omnibox_advanced(&[], &[], "lens pizza", 12, &settings);
-        assert!(lens.items.iter().any(|i| i.source == OmniboxSuggestionSource::Lens));
+        assert!(lens
+            .items
+            .iter()
+            .any(|i| i.source == OmniboxSuggestionSource::Lens));
     }
 
     #[test]

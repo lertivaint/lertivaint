@@ -995,6 +995,20 @@ struct ShellDownloadsBookmarksAdvancedStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellCoreFeltW22Status {
+    contract: String,
+    core_four_felt_ready: bool,
+    golden_eight_percent: u8,
+    golden_eight_stamp_ready: bool,
+    mac_core_four_signoff_ready: bool,
+    omnibox_live_search_ready: bool,
+    tab_overflow_thumbnail_ready: bool,
+    a11y_platform_matrix_ready: bool,
+    product_polish_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -4053,6 +4067,22 @@ fn shell_downloads_bookmarks_advanced_status() -> ShellDownloadsBookmarksAdvance
         download_shelf_depth_ready: st.download_shelf_depth_ready,
         bookmark_bar_depth_ready: st.bookmark_bar_depth_ready,
         cpf4_3_4_bundle_ready: st.cpf4_3_4_bundle_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_core_felt_w22_status() -> ShellCoreFeltW22Status {
+    let st = lertiva_shell::cpf4_core_felt_w22_status();
+    ShellCoreFeltW22Status {
+        contract: st.contract,
+        core_four_felt_ready: st.core_four_felt_ready,
+        golden_eight_percent: st.golden_eight_percent,
+        golden_eight_stamp_ready: st.golden_eight_stamp_ready,
+        mac_core_four_signoff_ready: st.mac_core_four_signoff_ready,
+        omnibox_live_search_ready: st.omnibox_live_search_ready,
+        tab_overflow_thumbnail_ready: st.tab_overflow_thumbnail_ready,
+        a11y_platform_matrix_ready: st.a11y_platform_matrix_ready,
+        product_polish_ready: st.product_polish_ready,
     }
 }
 
@@ -8285,6 +8315,7 @@ pub fn run() {
             shell_settings_advanced_status,
             shell_multi_window_advanced_status,
             shell_downloads_bookmarks_advanced_status,
+            shell_core_felt_w22_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,

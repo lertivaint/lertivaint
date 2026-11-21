@@ -1,8 +1,8 @@
 //! CPF-4 Chrome %100 W17 — persist + oturum telemetry (kill→restore golden, Mac opsiyonel smoke).
 
 use crate::cpf4r3_session::{
-    arm_session_watchdog, cpf4r3_session_telemetry, mark_clean_session_end, SESSION_CRASH_PRIOR_DIRTY_EVENT,
-    SESSION_DIRTY_STAMP,
+    arm_session_watchdog, cpf4r3_session_telemetry, mark_clean_session_end,
+    SESSION_CRASH_PRIOR_DIRTY_EVENT, SESSION_DIRTY_STAMP,
 };
 use crate::{config_base_dir, IntegrationHub, ShellState, DEFAULT_PROFILE_ID};
 use serde::Serialize;
@@ -90,10 +90,7 @@ fn run_kill_restore_roundtrip_once() -> bool {
         Ok(g) => g,
         Err(_) => return false,
     };
-    let scratch = std::env::temp_dir().join(format!(
-        "lertiva-w17-kill-{}",
-        std::process::id()
-    ));
+    let scratch = std::env::temp_dir().join(format!("lertiva-w17-kill-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let _ = fs::create_dir_all(&scratch);
 
@@ -188,7 +185,7 @@ fn session_advanced_w17_js_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/ui/index.html"
     ));
-  JS.contains("syncChromeShellChrome100W17Markers")
+    JS.contains("syncChromeShellChrome100W17Markers")
         && JS.contains("cpf4ShellChromeSessionAdvancedParityPercent")
         && JS.contains("initSessionRestoreRestoreCta")
         && JS.contains(CPF4_SHELL_CHROME_100_W17_CONTRACT)
@@ -222,13 +219,15 @@ pub fn cpf4_shell_chrome_100_w17_ready() -> bool {
 pub fn cpf4_session_advanced_status() -> Cpf4SessionAdvancedStatus {
     let roundtrip = kill_restore_roundtrip_verified();
     #[cfg(target_os = "macos")]
-    let mac_ready =
-        cpf4_session_kill_restore_smoke_stamp_valid() || roundtrip;
+    let mac_ready = cpf4_session_kill_restore_smoke_stamp_valid() || roundtrip;
     #[cfg(not(target_os = "macos"))]
     let mac_ready = roundtrip;
 
     Cpf4SessionAdvancedStatus {
-        contract: format!("{}+{}", CPF4_SESSION_ADVANCED_PARITY_STAMP, SESSION_KILL_RESTORE_EVENT),
+        contract: format!(
+            "{}+{}",
+            CPF4_SESSION_ADVANCED_PARITY_STAMP, SESSION_KILL_RESTORE_EVENT
+        ),
         kill_restore_roundtrip_ready: roundtrip,
         kill_telemetry_ready: crate::cpf4r3_competitor_contract_ready(),
         persist_reload_golden_ready: roundtrip,

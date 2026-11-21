@@ -194,13 +194,24 @@ node scripts/shell-downloads-bookmarks-field-audit.mjs
 
 Reel indirme/bookmark parity: HTML `data-cpf4-shell-chrome-downloads-bookmarks-advanced-parity-percent` = **100**.
 
-**Reel → program-complete zincir (W21 sonrası):**
+**W22 kapanış (core-four felt + golden 8 + ürün cilası):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave22.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w22_gate
+node scripts/verify-cpf4r0-golden-eight.mjs
+node scripts/cpf4-shell-core-four-mac-signoff.mjs   # Mac operatör
+```
+
+Reel core-four: HTML `data-cpf4-shell-core-four-parity-percent` (sekme/omnibox/persist/a11y W15–W18 advanced ortalaması). W22 ürün: omnibox canlı arama, sekme overflow ipucu, a11y platform matrisi (VoiceOver/NVDA/Orca/Narrator).
+
+**Reel → program-complete zincir (W22 sonrası):**
 
 ```bash
 node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave21 (W1–21)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave22 (W1–22)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` W22 kapısına bağlıdır.
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

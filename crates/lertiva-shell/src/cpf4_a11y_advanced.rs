@@ -86,8 +86,10 @@ pub fn voiceover_keyboard_tour_ready() -> bool {
 
 pub fn side_panel_a11y_bundle_ready() -> bool {
     let root = repo_root();
-    let chrome = std::fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).ok();
-    let verify = std::fs::read_to_string(root.join("scripts/verify-shell-chrome-p36-a11y-wave.mjs")).ok();
+    let chrome =
+        std::fs::read_to_string(root.join("apps/explorer-desktop/ui/shell-chrome.js")).ok();
+    let verify =
+        std::fs::read_to_string(root.join("scripts/verify-shell-chrome-p36-a11y-wave.mjs")).ok();
     let Some(chrome) = chrome else {
         return false;
     };
@@ -138,7 +140,7 @@ fn a11y_advanced_w18_js_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/ui/index.html"
     ));
-      JS.contains("syncChromeShellChrome100W18Markers")
+    JS.contains("syncChromeShellChrome100W18Markers")
         && JS.contains("cpf4ShellChromeA11yAdvancedParityPercent")
         && JS.contains("initChromeA11yAuditStatus")
         && JS.contains(CPF4_SHELL_CHROME_100_W18_CONTRACT)

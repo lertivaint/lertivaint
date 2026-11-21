@@ -66,4 +66,8 @@ if [[ "${LERTIVAINT_SHELL_CPF4R5_RUBRIC_OK:-}" == "cpf4r5-rubric-v1" ]]; then
   echo "[cpf4r0] cpf4r5_daily_rubric=ok (operator >=74 on dmg)"
 fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
+if LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP=1 node "${ROOT}/scripts/verify-cpf4r0-golden-eight.mjs"; then
+  echo "[cpf4r0] golden_eight=ok"
+fi
+export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
 echo "[cpf4r0] ok"

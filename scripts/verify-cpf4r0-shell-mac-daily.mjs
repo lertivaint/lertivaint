@@ -76,6 +76,10 @@ if (!fs.existsSync(checklist)) {
 }
 
 const macSmoke = path.join(root, "scripts/mac-explorer-shell-daily-driver-smoke.sh");
+const goldenEight = path.join(root, "scripts/verify-cpf4r0-golden-eight.mjs");
+if (!fs.existsSync(goldenEight)) {
+  errors.push("scripts/verify-cpf4r0-golden-eight.mjs missing");
+}
 if (!fs.existsSync(macSmoke)) {
   errors.push("scripts/mac-explorer-shell-daily-driver-smoke.sh missing");
 }
@@ -93,4 +97,5 @@ if (errors.length) {
 
 execSync("cargo test -p lertiva-shell cpf4r0_", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf4-shell-parity.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf4r0-golden-eight.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf4r0-shell-mac-daily: ok");

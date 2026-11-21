@@ -1,0 +1,15 @@
+{
+  "contract": "cpf4r0-golden-eight-v1",
+  "golden_eight_automation_percent": 88,
+  "golden_eight_stamp": "cpf4r0-golden-eight-v1",
+  "automated_flows": [
+    "ntp",
+    "nav_https",
+    "tab_new_close",
+    "persist_reload",
+    "omnibox_nav",
+    "history_back_forward",
+    "download_shelf"
+  ],
+  "operator_flows": ["multi_window"]
+}

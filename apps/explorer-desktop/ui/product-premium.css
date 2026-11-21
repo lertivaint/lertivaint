@@ -1457,6 +1457,25 @@ html[data-product-shell="premium-v2"] .chrome-tab-hover-preview-url {
   word-break: break-all;
 }
 
+html[data-product-shell="premium-v2"] .chrome-tab-overflow-hint {
+  align-self: center;
+  margin: 0 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.55);
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-overflow-hint.hidden {
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] #chrome-a11y-platform-matrix .chrome-a11y-platform-row {
+  display: block;
+}
+
 html[data-product-shell="premium-v2"] .tab.grouped.group-blue {
   border-left: 3px solid #5b8def;
 }

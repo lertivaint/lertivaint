@@ -458,8 +458,7 @@ fn multi_window_golden_w10_css_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/ui/product-premium.css"
     ));
-    CSS.contains(".chrome-multi-window-golden-roster")
-        && CSS.contains(".chrome-window-golden-flow")
+    CSS.contains(".chrome-multi-window-golden-roster") && CSS.contains(".chrome-window-golden-flow")
 }
 
 fn multi_window_golden_w10_js_ready() -> bool {
@@ -719,7 +718,7 @@ pub fn cpf4_shell_chrome_100_w14_ready() -> bool {
 }
 
 pub fn cpf4_shell_chrome_100_real_program_ready() -> bool {
-    crate::cpf4_downloads_bookmarks_advanced::cpf4_shell_chrome_100_w21_ready()
+    crate::cpf4_core_felt_w22::cpf4_shell_chrome_100_w22_ready()
 }
 
 #[cfg(test)]
@@ -829,6 +828,11 @@ mod tests {
 
     #[test]
     fn cpf4_shell_chrome_100_w21_gate() {
+        assert!(crate::cpf4_downloads_bookmarks_advanced::cpf4_shell_chrome_100_w21_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w22_gate() {
         assert!(cpf4_shell_chrome_100_real_program_ready());
     }
 

@@ -6,9 +6,17 @@ mod closed_tabs;
 mod cpf10r7_signoff;
 mod cpf11r7_signoff;
 mod cpf12r7_signoff;
+mod cpf4_a11y_advanced;
 mod cpf4_bookmark_dnd;
+mod cpf4_core_felt_w22;
 mod cpf4_download_shelf;
+mod cpf4_downloads_bookmarks_advanced;
+mod cpf4_multi_window_advanced;
+mod cpf4_omnibox_advanced;
+mod cpf4_session_advanced;
+mod cpf4_settings_advanced;
 mod cpf4_shell_chrome_100;
+mod cpf4_tab_advanced;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
@@ -17,13 +25,6 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
-mod cpf4_tab_advanced;
-mod cpf4_omnibox_advanced;
-mod cpf4_session_advanced;
-mod cpf4_a11y_advanced;
-mod cpf4_settings_advanced;
-mod cpf4_multi_window_advanced;
-mod cpf4_downloads_bookmarks_advanced;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -87,79 +88,86 @@ pub use cpf12r7_signoff::{
     cpf12r7_competitor_contract_ready, cpf12r7_program_status, Cpf12R7ProgramStatus,
     CPF12R7_SIGNOFF_CONTRACT, CPF12R_PROGRAM_LAST_WAVE, CPF12R_PROGRAM_PHASES,
 };
+pub use cpf4_a11y_advanced::{
+    cpf4_a11y_advanced_status, cpf4_shell_chrome_100_w18_ready, wcag_shell_audit_static_ready,
+    Cpf4A11yAdvancedStatus, CPF4_A11Y_ADVANCED_PARITY_STAMP, CPF4_A11Y_WCAG_CONTRACT,
+    CPF4_SHELL_CHROME_100_W18_CONTRACT,
+};
 pub use cpf4_bookmark_dnd::{
     cpf4_bookmark_dnd_contract_ready, cpf4_bookmark_dnd_status, Cpf4BookmarkDndStatus,
     CPF4_BOOKMARK_FOLDER_DND_CONTRACT,
+};
+pub use cpf4_core_felt_w22::{
+    cpf4_core_felt_w22_status, cpf4_shell_chrome_100_w22_ready, cpf4r0_golden_eight_percent,
+    cpf4r0_golden_eight_stamp_valid, Cpf4CoreFeltW22Status, CHROME_A11Y_PLATFORM_MATRIX_STAMP,
+    CHROME_OMNIBOX_LIVE_SEARCH_STAMP, CHROME_TAB_OVERFLOW_THUMBNAIL_STAMP,
+    CPF4_CORE_FOUR_FELT_STAMP, CPF4_CORE_FOUR_MAC_SIGNOFF_STAMP, CPF4_GOLDEN_EIGHT_STAMP,
+    CPF4_SHELL_CHROME_100_W22_CONTRACT,
 };
 pub use cpf4_download_shelf::{
     cpf4_download_shelf_contract_ready, cpf4_download_shelf_status, Cpf4DownloadShelfStatus,
     CPF4_DOWNLOAD_SHELF_CONTRACT,
 };
-pub use cpf4_shell_chrome_100::{
-    cpf4_shell_chrome_100_program_ready, cpf4_shell_chrome_100_w1_ready,
-    cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready, cpf4_shell_chrome_100_w4_ready,
-    cpf4_shell_chrome_100_w5_ready, cpf4_shell_chrome_100_w6_ready, cpf4_shell_chrome_100_w7_ready,
-    cpf4_shell_chrome_100_w8_ready, cpf4_shell_chrome_100_w9_ready, cpf4_shell_chrome_100_w10_ready,
-    cpf4_shell_chrome_100_w11_ready, cpf4_shell_chrome_100_w12_ready,
-    cpf4_shell_chrome_100_w13_ready, cpf4_shell_chrome_100_w14_ready,
-    cpf4_shell_chrome_100_real_program_ready,
-};
-pub use cpf4_tab_advanced::{
-    cpf4_shell_chrome_100_w15_ready, location_suggests_tab_audio, TabWindowTransfer,
-    CPF4_SHELL_CHROME_100_W15_CONTRACT, CPF4_TAB_ADVANCED_PARITY_STAMP,
-};
-pub use cpf4_omnibox_advanced::{
-    build_suggestions_cpf4_omnibox_advanced, cpf4_omnibox_advanced_status,
-    cpf4_shell_chrome_100_w16_ready, omnibox_sync_history_depth, Cpf4OmniboxAdvancedStatus,
-    CPF4_SHELL_CHROME_100_W16_CONTRACT, CPF4_OMNIBOX_ADVANCED_STAMP,
-};
-pub use cpf4_session_advanced::{
-    cpf4_session_advanced_status, cpf4_session_kill_restore_smoke_stamp_valid,
-    cpf4_shell_chrome_100_w17_ready, kill_restore_roundtrip_verified,
-    Cpf4SessionAdvancedStatus, CPF4_SESSION_KILL_RESTORE_GOLDEN, CPF4_SESSION_KILL_RESTORE_STAMP,
-    CPF4_SHELL_CHROME_100_W17_CONTRACT, CPF4_SESSION_ADVANCED_PARITY_STAMP,
-};
-pub use cpf4_a11y_advanced::{
-    cpf4_a11y_advanced_status, cpf4_shell_chrome_100_w18_ready, wcag_shell_audit_static_ready,
-    Cpf4A11yAdvancedStatus, CPF4_A11Y_WCAG_CONTRACT, CPF4_SHELL_CHROME_100_W18_CONTRACT,
-    CPF4_A11Y_ADVANCED_PARITY_STAMP,
-};
-pub use cpf4_settings_advanced::{
-    cpf4_settings_advanced_status, cpf4_shell_chrome_100_w19_ready,
-    chrome_appearance_scale_ready, chrome_settings_tree_manifest_ready,
-    chrome_sync_scale_settings_ready, Cpf4SettingsAdvancedStatus,
-    CPF4_SETTINGS_DEPTH_CONTRACT, CPF4_SHELL_CHROME_100_W19_CONTRACT,
-    CPF4_SETTINGS_ADVANCED_PARITY_STAMP,
+pub use cpf4_downloads_bookmarks_advanced::{
+    chrome_bookmark_bar_depth_ready, chrome_download_shelf_depth_ready,
+    cpf4_downloads_bookmarks_advanced_status, cpf4_shell_chrome_100_w21_ready,
+    Cpf4DownloadsBookmarksAdvancedStatus, CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP,
+    CPF4_DOWNLOADS_BOOKMARKS_DEPTH_CONTRACT, CPF4_SHELL_CHROME_100_W21_CONTRACT,
 };
 pub use cpf4_multi_window_advanced::{
     chrome_tab_between_windows_ready, chrome_window_preview_ready,
     cpf4_multi_window_advanced_status, cpf4_shell_chrome_100_w20_ready,
-    Cpf4MultiWindowAdvancedStatus, CPF4_MULTI_WINDOW_DEPTH_CONTRACT,
-    CPF4_SHELL_CHROME_100_W20_CONTRACT, CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP,
+    Cpf4MultiWindowAdvancedStatus, CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP,
+    CPF4_MULTI_WINDOW_DEPTH_CONTRACT, CPF4_SHELL_CHROME_100_W20_CONTRACT,
 };
-pub use cpf4_downloads_bookmarks_advanced::{
-    chrome_bookmark_bar_depth_ready, chrome_download_shelf_depth_ready,
-    cpf4_downloads_bookmarks_advanced_status, cpf4_shell_chrome_100_w21_ready,
-    Cpf4DownloadsBookmarksAdvancedStatus, CPF4_DOWNLOADS_BOOKMARKS_DEPTH_CONTRACT,
-    CPF4_SHELL_CHROME_100_W21_CONTRACT, CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP,
+pub use cpf4_omnibox_advanced::{
+    build_suggestions_cpf4_omnibox_advanced, cpf4_omnibox_advanced_status,
+    cpf4_shell_chrome_100_w16_ready, omnibox_sync_history_depth, Cpf4OmniboxAdvancedStatus,
+    CPF4_OMNIBOX_ADVANCED_STAMP, CPF4_SHELL_CHROME_100_W16_CONTRACT,
+};
+pub use cpf4_session_advanced::{
+    cpf4_session_advanced_status, cpf4_session_kill_restore_smoke_stamp_valid,
+    cpf4_shell_chrome_100_w17_ready, kill_restore_roundtrip_verified, Cpf4SessionAdvancedStatus,
+    CPF4_SESSION_ADVANCED_PARITY_STAMP, CPF4_SESSION_KILL_RESTORE_GOLDEN,
+    CPF4_SESSION_KILL_RESTORE_STAMP, CPF4_SHELL_CHROME_100_W17_CONTRACT,
+};
+pub use cpf4_settings_advanced::{
+    chrome_appearance_scale_ready, chrome_settings_tree_manifest_ready,
+    chrome_sync_scale_settings_ready, cpf4_settings_advanced_status,
+    cpf4_shell_chrome_100_w19_ready, Cpf4SettingsAdvancedStatus,
+    CPF4_SETTINGS_ADVANCED_PARITY_STAMP, CPF4_SETTINGS_DEPTH_CONTRACT,
+    CPF4_SHELL_CHROME_100_W19_CONTRACT,
 };
 pub use cpf4_shell_chrome_100::{
-    CPF4_SHELL_CHROME_100_FIELD_POLISH,
-    CPF4_SHELL_CHROME_100_MULTI_WINDOW, CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
-    CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT, CPF4_SHELL_CHROME_100_PROFILES_HUB,
-    CPF4_SHELL_CHROME_100_PROGRAM_STAMP, CPF4_SHELL_CHROME_100_RUBRIC_TARGET,
-    CPF4_SHELL_CHROME_100_SESSION_OPERATOR, CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER,
-    CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK, CPF4_SHELL_CHROME_100_W1_CONTRACT,
+    cpf4_shell_chrome_100_program_ready, cpf4_shell_chrome_100_real_program_ready,
+    cpf4_shell_chrome_100_w10_ready, cpf4_shell_chrome_100_w11_ready,
+    cpf4_shell_chrome_100_w12_ready, cpf4_shell_chrome_100_w13_ready,
+    cpf4_shell_chrome_100_w14_ready, cpf4_shell_chrome_100_w1_ready,
+    cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready, cpf4_shell_chrome_100_w4_ready,
+    cpf4_shell_chrome_100_w5_ready, cpf4_shell_chrome_100_w6_ready, cpf4_shell_chrome_100_w7_ready,
+    cpf4_shell_chrome_100_w8_ready, cpf4_shell_chrome_100_w9_ready,
+};
+pub use cpf4_shell_chrome_100::{
+    CPF4_SHELL_CHROME_100_EDGE_CASES, CPF4_SHELL_CHROME_100_FIELD_POLISH,
+    CPF4_SHELL_CHROME_100_MULTI_WINDOW, CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN,
+    CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS, CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT,
+    CPF4_SHELL_CHROME_100_PROFILES_HUB, CPF4_SHELL_CHROME_100_PROGRAM_STAMP,
+    CPF4_SHELL_CHROME_100_REAL_PROGRAM_STAMP, CPF4_SHELL_CHROME_100_RUBRIC_TARGET,
+    CPF4_SHELL_CHROME_100_SESSION_OPERATOR, CPF4_SHELL_CHROME_100_SETTINGS_DEPTH,
+    CPF4_SHELL_CHROME_100_SHELL_MOTION, CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER,
+    CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK, CPF4_SHELL_CHROME_100_UI_DEPTH,
+    CPF4_SHELL_CHROME_100_W10_CONTRACT, CPF4_SHELL_CHROME_100_W11_CONTRACT,
+    CPF4_SHELL_CHROME_100_W12_CONTRACT, CPF4_SHELL_CHROME_100_W13_CONTRACT,
+    CPF4_SHELL_CHROME_100_W14_CONTRACT, CPF4_SHELL_CHROME_100_W1_CONTRACT,
     CPF4_SHELL_CHROME_100_W2_CONTRACT, CPF4_SHELL_CHROME_100_W3_CONTRACT,
     CPF4_SHELL_CHROME_100_W4_CONTRACT, CPF4_SHELL_CHROME_100_W5_CONTRACT,
     CPF4_SHELL_CHROME_100_W6_CONTRACT, CPF4_SHELL_CHROME_100_W7_CONTRACT,
     CPF4_SHELL_CHROME_100_W8_CONTRACT, CPF4_SHELL_CHROME_100_W9_CONTRACT,
-    CPF4_SHELL_CHROME_100_W10_CONTRACT, CPF4_SHELL_CHROME_100_W11_CONTRACT,
-    CPF4_SHELL_CHROME_100_SETTINGS_DEPTH, CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN,
-    CPF4_SHELL_CHROME_100_SHELL_MOTION, CPF4_SHELL_CHROME_100_W12_CONTRACT,
-    CPF4_SHELL_CHROME_100_EDGE_CASES,     CPF4_SHELL_CHROME_100_W13_CONTRACT,
-    CPF4_SHELL_CHROME_100_UI_DEPTH, CPF4_SHELL_CHROME_100_W14_CONTRACT,
-    CPF4_SHELL_CHROME_100_REAL_PROGRAM_STAMP, TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+    TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+};
+pub use cpf4_tab_advanced::{
+    cpf4_shell_chrome_100_w15_ready, location_suggests_tab_audio, TabWindowTransfer,
+    CPF4_SHELL_CHROME_100_W15_CONTRACT, CPF4_TAB_ADVANCED_PARITY_STAMP,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,

@@ -195,7 +195,6 @@ pub fn cpf4r3_competitor_contract_ready() -> bool {
 mod tests {
     use super::*;
     use crate::SHELL_TEST_ENV_LOCK;
-    use std::env;
 
     fn test_scratch_dir(name: &str) -> PathBuf {
         let base =

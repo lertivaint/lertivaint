@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.91-cpf5r3-security-panel` — CPF-5R-3 site izinleri). CPF-5R-3: `verify-cpf5r3-security-panel.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.92-cpf5r4-sdl-release` — CPF-5R-4 SDL gate). CPF-5R-4: `verify-cpf5r4-sdl-release.mjs`.
 
 ## Publish → Applications
 

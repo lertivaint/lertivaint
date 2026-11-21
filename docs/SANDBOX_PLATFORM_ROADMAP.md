@@ -19,3 +19,5 @@ Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub
 **CPF-5R-2:** Windows `windows-stub-gate` yol haritası + `RendererHost::site_per_process_status`; dalga `0.0.90-cpf5r2-windows-sandbox` · `verify-cpf5r2-windows-sandbox.mjs`.
 
 **CPF-5R-3:** Site izinleri paneli (3 tür) + `shell_site_permissions_panel`; dalga `0.0.91-cpf5r3-security-panel` · `verify-cpf5r3-security-panel.mjs`.
+
+**CPF-5R-4:** SDL üretim gate (`sdl_production_gate` / E8); dalga `0.0.92-cpf5r4-sdl-release` · `verify-cpf5r4-sdl-release.mjs`.

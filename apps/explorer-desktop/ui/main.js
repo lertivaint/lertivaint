@@ -57,6 +57,8 @@ export const CPF5R1_MACOS_SANDBOX_CONTRACT = "cpf5r1-macos-v1";
 export const CPF5R2_WINDOWS_SANDBOX_CONTRACT = "cpf5r2-windows-v1";
 /** CPF-5R-3 site izinleri güvenlik paneli — verify-cpf5r3-security-panel.mjs */
 export const CPF5R3_SECURITY_PANEL_CONTRACT = "cpf5r3-security-v1";
+/** CPF-5R-4 SDL üretim gate — verify-cpf5r4-sdl-release.mjs */
+export const CPF5R4_SDL_RELEASE_CONTRACT = "cpf5r4-sdl-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4875,6 +4877,14 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf5PermissionKindCount = String(
         sandbox.permission_kind_count ?? 3,
       );
+      document.documentElement.dataset.cpf5r4SdlContract =
+        sandbox.cpf5r4_sdl_contract ?? CPF5R4_SDL_RELEASE_CONTRACT;
+      document.documentElement.dataset.cpf5SdlProductionReady = sandbox.sdl_production_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf5SdlThreatReview = sandbox.sdl_threat_review_recorded
+        ? "1"
+        : "0";
     } catch (sandboxErr) {
       console.warn("bootstrapShellSession sandbox", sandboxErr);
     }

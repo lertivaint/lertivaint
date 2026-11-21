@@ -148,11 +148,8 @@ mod tests {
     fn cpf4r6_competitor_contract_gate() {
         let _g = crate::SHELL_TEST_ENV_LOCK.lock().expect("env lock");
         let td = std::env::temp_dir().join(format!("cpf4r6-gate-{}", std::process::id()));
-        std::env::set_var("XDG_CONFIG_HOME", &td);
-        std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = crate::ShellTestEnvScratch::new(&td);
         assert!(cpf4r6_competitor_contract_ready());
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = std::fs::remove_dir_all(td);
     }
 
@@ -160,11 +157,8 @@ mod tests {
     fn cpf4r6_secondary_persist_isolated_path() {
         let _g = crate::SHELL_TEST_ENV_LOCK.lock().expect("env lock");
         let td = std::env::temp_dir().join(format!("cpf4r6-persist-{}", std::process::id()));
-        std::env::set_var("XDG_CONFIG_HOME", &td);
-        std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = crate::ShellTestEnvScratch::new(&td);
         assert!(cpf4r6_secondary_persist_paths_differ());
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = std::fs::remove_dir_all(td);
     }
 }

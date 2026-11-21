@@ -2270,18 +2270,68 @@ pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::
 pub(crate) fn with_isolated_shell_test_env(f: impl FnOnce()) {
     let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
     let td = std::env::temp_dir().join(format!("shell-test-env-{}", std::process::id()));
-    std::env::set_var("XDG_CONFIG_HOME", &td);
-    std::env::remove_var("HOME");
-    std::env::remove_var("LERTIVAINT_SHELL_STATE");
+    let _env = ShellTestEnvScratch::new(&td);
     f();
-    std::env::remove_var("XDG_CONFIG_HOME");
     let _ = std::fs::remove_dir_all(td);
+}
+
+/// Scratch XDG (+ cleared HOME/state); drops restore prior env.
+#[cfg(test)]
+pub(crate) struct ShellTestEnvScratch {
+    xdg: Option<String>,
+    home: Option<String>,
+    shell_state: Option<String>,
+}
+
+#[cfg(test)]
+impl ShellTestEnvScratch {
+    pub fn new(scratch: &std::path::Path) -> Self {
+        let guard = Self {
+            xdg: std::env::var("XDG_CONFIG_HOME").ok(),
+            home: std::env::var("HOME").ok(),
+            shell_state: std::env::var("LERTIVAINT_SHELL_STATE").ok(),
+        };
+        std::env::set_var("XDG_CONFIG_HOME", scratch);
+        std::env::remove_var("HOME");
+        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        guard
+    }
+}
+
+#[cfg(test)]
+impl Drop for ShellTestEnvScratch {
+    fn drop(&mut self) {
+        match self.xdg.take() {
+            Some(v) => std::env::set_var("XDG_CONFIG_HOME", v),
+            None => std::env::remove_var("XDG_CONFIG_HOME"),
+        }
+        match self.home.take() {
+            Some(v) => std::env::set_var("HOME", v),
+            None => std::env::remove_var("HOME"),
+        }
+        match self.shell_state.take() {
+            Some(v) => std::env::set_var("LERTIVAINT_SHELL_STATE", v),
+            None => std::env::remove_var("LERTIVAINT_SHELL_STATE"),
+        }
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::SHELL_TEST_ENV_LOCK as ENV_LOCK;
+
+    fn settings_fieldset_bounds(html: &str, fieldset_id: &str) -> (usize, usize) {
+        let needle = format!(r#"id="{fieldset_id}""#);
+        let group_start = html
+            .find(&needle)
+            .unwrap_or_else(|| panic!("missing fieldset {needle}"));
+        let group_end = html[group_start..]
+            .find("</fieldset>")
+            .expect("fieldset end")
+            + group_start;
+        (group_start, group_end)
+    }
 
     #[test]
     fn smoke_open_example_com() {
@@ -2625,9 +2675,7 @@ mod tests {
         let _g = ENV_LOCK.lock().unwrap();
         let base = std::env::temp_dir().join(format!("lertiva-s19-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
-        std::env::set_var("XDG_CONFIG_HOME", &base);
-        std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = ShellTestEnvScratch::new(&base);
         std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
 
         let work_id = format!("work-{}", std::process::id());
@@ -2658,7 +2706,6 @@ mod tests {
         let reload_b = ShellState::load_persisted_for_profile(IntegrationHub::new(), &work_id);
         assert_eq!(reload_b.tabs.len(), 2);
 
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = fs::remove_dir_all(&base);
     }
 
@@ -4858,13 +4905,13 @@ mod tests {
         assert!(html.contains("shell-settings-body"));
         assert!(html.contains("shell-settings-panel"));
         let body_start = html.find("shell-settings-body").expect("body");
-        let profile = html.find("shell-settings-profile-group").expect("profile");
-        let profile_end = html[profile..].find("</fieldset>").expect("fe") + profile;
+        let (_profile, profile_end) = settings_fieldset_bounds(&html, "shell-settings-profile-group");
         let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
-        let actions = html.find("shell-settings-actions-group").expect("actions");
+        let (actions, _) = settings_fieldset_bounds(&html, "shell-settings-actions-group");
         assert!(actions > body_close);
-        let appearance = html.find("shell-settings-appearance-group").expect("app");
-        assert!(appearance > body_start && appearance < body_close);
+        let (appearance, appearance_end) =
+            settings_fieldset_bounds(&html, "shell-settings-appearance-group");
+        assert!(appearance > body_start && appearance_end < body_close);
         let css =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/styles.css")).expect("css");
         assert!(css.contains("overflow-y: auto"));
@@ -4910,8 +4957,7 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-appearance-group"));
-        let group_start = html.find("shell-settings-appearance-group").expect("group");
-        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-appearance-group");
         let homepage_pos = html.find("settings-homepage").expect("homepage");
         assert!(homepage_pos > group_start && homepage_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4924,10 +4970,9 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-profile-group"));
-        let group_start = html.find("shell-settings-profile-group").expect("group");
-        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
-        let profile_pos = html.find("settings-profile").expect("profile");
-        let startup_pos = html.find("settings-startup-mode").expect("startup");
+        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-profile-group");
+        let profile_pos = html.find(r#"id="settings-profile""#).expect("profile");
+        let startup_pos = html.find(r#"id="settings-startup-mode""#).expect("startup");
         assert!(profile_pos > group_start && profile_pos < group_end);
         assert!(startup_pos > group_start && startup_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4940,8 +4985,7 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-downloads-group"));
-        let group_start = html.find("shell-settings-downloads-group").expect("group");
-        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
+        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-downloads-group");
         for needle in [
             "settings-download-dir",
             "settings-download-failed-enter-retries",
@@ -4958,12 +5002,8 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
-        let group_start = html.find("shell-settings-shortcuts-group").expect("group");
+        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-shortcuts-group");
         let home_pos = html.find("settings-home-keyboard-shortcut").expect("home");
-        let group_end = html[group_start..]
-            .find("</fieldset>")
-            .expect("fieldset end")
-            + group_start;
         assert!(home_pos > group_start && home_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S71"));
@@ -5722,8 +5762,7 @@ mod tests {
         #[cfg(not(target_os = "windows"))]
         {
             let xdg = std::env::temp_dir().join(format!("lertiva-xdg-{}", std::process::id()));
-            std::env::set_var("XDG_CONFIG_HOME", &xdg);
-            std::env::remove_var("HOME");
+            let _env = ShellTestEnvScratch::new(&xdg);
             let path = persist_path_for_profile(DEFAULT_PROFILE_ID).expect("persist path");
             assert_eq!(
                 path,
@@ -5732,7 +5771,6 @@ mod tests {
                     .join("default")
                     .join("shell-state.json")
             );
-            std::env::remove_var("XDG_CONFIG_HOME");
         }
     }
 

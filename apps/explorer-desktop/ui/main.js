@@ -115,6 +115,8 @@ export const CPF10_DISTRIBUTION_CONTRACT = "cpf10-distribution-v1";
 export const CPF11R7_SIGNOFF_CONTRACT = "cpf11r7-signoff-v1";
 /** CPF-11 Lertiva sözleşmesi — verify-cpf11-lertiva-integration.mjs */
 export const CPF11_LERTIVA_CONTRACT = "cpf11-lertiva-v1";
+/** CPF-12R-7 mobil program kapanışı — verify-cpf12r7-program-signoff.mjs */
+export const CPF12R7_SIGNOFF_CONTRACT = "cpf12r7-signoff-v1";
 /** CPF-12 mobil sözleşmesi — verify-cpf12-mobile.mjs */
 export const CPF12_MOBILE_CONTRACT = "cpf12-mobile-v1";
 
@@ -5355,6 +5357,29 @@ async function bootstrapShellSession() {
         : "0";
     } catch (mobErr) {
       console.warn("bootstrapShellSession mobile", mobErr);
+    }
+    try {
+      const cpf12program = await invoke("shell_cpf12r_program_parity_status");
+      document.documentElement.dataset.cpf12r7SignoffContract =
+        cpf12program.cpf12r7_signoff_contract ?? CPF12R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf12rProgramReady = cpf12program.cpf12r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf12rPhaseCount = String(
+        cpf12program.cpf12r_phase_count ?? 1,
+      );
+      document.documentElement.dataset.cpf12rProgramLastWave =
+        cpf12program.cpf12r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf12MobileProgramReady = cpf12program.cpf12_mobile_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.c12MobileCompetitorReady =
+        cpf12program.c12_mobile_competitor_ready ? "1" : "0";
+      document.documentElement.dataset.cpf12r0ShipReady = cpf12program.cpf12r0_ship_ready
+        ? "1"
+        : "0";
+    } catch (cpf12programErr) {
+      console.warn("bootstrapShellSession cpf12r program", cpf12programErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

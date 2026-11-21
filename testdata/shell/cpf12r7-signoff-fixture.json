@@ -1,0 +1,8 @@
+{
+  "contract": "cpf12r7-signoff-v1",
+  "aggregates_r0": true,
+  "program_parity_gate": true,
+  "mobile_surface": true,
+  "cpf12_mobile": true,
+  "c12_mobile_competitor": true
+}

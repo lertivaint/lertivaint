@@ -1711,8 +1711,9 @@ export async function refreshSettingsPanel() {
       try {
         const sb = await invoke("shell_sandbox_parity_status");
         const seatbelt = sb.macos_seatbelt_profile_ready ? "seatbelt-profile" : "seatbelt-off";
+        const winStub = sb.windows_stub_roadmap_ready ? "windows-stub" : "windows-off";
         lines.push(
-          `CPF-5 ${sb.platform_phase} · ${sb.linux_seccomp_profile} · ${seatbelt} · helper=${sb.cef_subprocess_helper_ready ? "1" : "0"} · perms=${sb.site_permission_override_count}`,
+          `CPF-5 ${sb.platform_phase} · ${sb.linux_seccomp_profile} · ${winStub} · sites=${sb.active_site_slots ?? 0} · ${seatbelt} · helper=${sb.cef_subprocess_helper_ready ? "1" : "0"} · perms=${sb.site_permission_override_count}`,
         );
         document.documentElement.dataset.cpf5r0SettingsSurface = "1";
         if (engineStatus) {

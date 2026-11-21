@@ -44,6 +44,14 @@ impl ProcessSupervisor {
     }
 }
 
+/// CPF-5R-2 — site-per-process hedef mimarisi kapısı (unit test ile hizalı).
+pub fn site_per_process_model_ready() -> bool {
+    let mut sup = ProcessSupervisor::new();
+    let a = sup.ensure_renderer_for_site(&SiteKey::from_host("cpf5r2-a.test"));
+    let b = sup.ensure_renderer_for_site(&SiteKey::from_host("cpf5r2-b.test"));
+    a != b && sup.process_count() == 2
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -65,5 +73,10 @@ mod tests {
         let p2 = sup.ensure_renderer_for_site(&k);
         assert_eq!(p1, p2);
         assert_eq!(sup.process_count(), 1);
+    }
+
+    #[test]
+    fn cpf5r2_site_per_process_model_gate() {
+        assert!(super::site_per_process_model_ready());
     }
 }

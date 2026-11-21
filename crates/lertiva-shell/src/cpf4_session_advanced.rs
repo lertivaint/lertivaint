@@ -141,9 +141,15 @@ pub fn kill_restore_roundtrip_verified() -> bool {
     if let Some(ok) = KILL_RESTORE_ROUNDTRIP.get() {
         return *ok;
     }
-    let _g = crate::SHELL_TEST_ENV_LOCK
-        .lock()
-        .expect("shell test env lock");
+    let _g = if crate::shell_test_env_lock_nested() {
+        None
+    } else {
+        Some(
+            crate::SHELL_TEST_ENV_LOCK
+                .lock()
+                .expect("shell test env lock"),
+        )
+    };
     if let Some(ok) = KILL_RESTORE_ROUNDTRIP.get() {
         return *ok;
     }

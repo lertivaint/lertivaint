@@ -2265,14 +2265,32 @@ impl From<tab_strip::TabStripError> for ShellError {
 /// Serialize env-mutating shell gates (W17 kill→restore + unit tests).
 pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+#[cfg(test)]
+thread_local! {
+    static SHELL_TEST_ENV_LOCK_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+}
+
+/// `with_isolated_shell_test_env` aynı thread’de kilidi zaten tutuyor (W17 nested gate).
+#[cfg(test)]
+pub(crate) fn shell_test_env_lock_nested() -> bool {
+    SHELL_TEST_ENV_LOCK_DEPTH.with(|d| d.get() > 0)
+}
+
+#[cfg(not(test))]
+pub(crate) fn shell_test_env_lock_nested() -> bool {
+    false
+}
+
 /// Program gate tests — izole XDG + `LERTIVAINT_SHELL_STATE` yok (cpf4r4/cpf4r6 persist).
 #[cfg(test)]
 pub(crate) fn with_isolated_shell_test_env(f: impl FnOnce()) {
     let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
+    SHELL_TEST_ENV_LOCK_DEPTH.with(|d| d.set(d.get() + 1));
     let td = std::env::temp_dir().join(format!("shell-test-env-{}", std::process::id()));
     let _env = ShellTestEnvScratch::new(&td);
     f();
     let _ = std::fs::remove_dir_all(td);
+    SHELL_TEST_ENV_LOCK_DEPTH.with(|d| d.set(d.get().saturating_sub(1)));
 }
 
 /// Scratch XDG (+ cleared HOME/state); drops restore prior env.
@@ -4905,7 +4923,8 @@ mod tests {
         assert!(html.contains("shell-settings-body"));
         assert!(html.contains("shell-settings-panel"));
         let body_start = html.find("shell-settings-body").expect("body");
-        let (_profile, profile_end) = settings_fieldset_bounds(&html, "shell-settings-profile-group");
+        let (_profile, profile_end) =
+            settings_fieldset_bounds(&html, "shell-settings-profile-group");
         let body_close = html[profile_end..].find("</div>").expect("close") + profile_end;
         let (actions, _) = settings_fieldset_bounds(&html, "shell-settings-actions-group");
         assert!(actions > body_close);
@@ -4957,7 +4976,8 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-appearance-group"));
-        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-appearance-group");
+        let (group_start, group_end) =
+            settings_fieldset_bounds(&html, "shell-settings-appearance-group");
         let homepage_pos = html.find("settings-homepage").expect("homepage");
         assert!(homepage_pos > group_start && homepage_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
@@ -4970,7 +4990,8 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-profile-group"));
-        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-profile-group");
+        let (group_start, group_end) =
+            settings_fieldset_bounds(&html, "shell-settings-profile-group");
         let profile_pos = html.find(r#"id="settings-profile""#).expect("profile");
         let startup_pos = html.find(r#"id="settings-startup-mode""#).expect("startup");
         assert!(profile_pos > group_start && profile_pos < group_end);
@@ -4985,7 +5006,8 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-downloads-group"));
-        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-downloads-group");
+        let (group_start, group_end) =
+            settings_fieldset_bounds(&html, "shell-settings-downloads-group");
         for needle in [
             "settings-download-dir",
             "settings-download-failed-enter-retries",
@@ -5002,7 +5024,8 @@ mod tests {
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
-        let (group_start, group_end) = settings_fieldset_bounds(&html, "shell-settings-shortcuts-group");
+        let (group_start, group_end) =
+            settings_fieldset_bounds(&html, "shell-settings-shortcuts-group");
         let home_pos = html.find("settings-home-keyboard-shortcut").expect("home");
         assert!(home_pos > group_start && home_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");

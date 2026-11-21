@@ -977,6 +977,15 @@ struct ShellSettingsAdvancedStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellMultiWindowAdvancedStatus {
+    contract: String,
+    tab_between_windows_ready: bool,
+    window_preview_ready: bool,
+    w6_w10_bundle_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -3470,27 +3479,94 @@ struct ShellDetachTabToWindowResult {
 }
 
 #[tauri::command]
-fn shell_detach_tab_to_new_window(
-    app: AppHandle,
-    state: State<AppState>,
+fn detach_tab_transfer_from_window(
+    state: &AppState,
+    source_label: &str,
     tab_id: u32,
-) -> Result<ShellDetachTabToWindowResult, String> {
-    let transfer = {
+) -> Result<lertiva_shell::TabWindowTransfer, String> {
+    if lertiva_shell::is_secondary_window_label(source_label) {
+        state.with_shell_mut(source_label, |shell| {
+            let transfer = shell
+                .detach_tab_for_new_window(tab_id)
+                .map_err(|e| e.to_string())?;
+            shell.persist_if_enabled_for_window(source_label);
+            Ok(transfer)
+        })
+    } else {
         let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
         let transfer = shell
             .detach_tab_for_new_window(tab_id)
             .map_err(|e| e.to_string())?;
         shell.persist_if_enabled();
-        transfer
-    };
-    let secondary_label = shell_open_secondary_window(app, state)?;
-    state.with_shell_mut(&secondary_label, |shell| {
+        Ok(transfer)
+    }
+}
+
+fn adopt_tab_transfer_to_window(
+    state: &AppState,
+    target_label: &str,
+    transfer: lertiva_shell::TabWindowTransfer,
+) -> Result<(), String> {
+    if lertiva_shell::is_secondary_window_label(target_label) {
+        state.with_shell_mut(target_label, |shell| {
+            shell
+                .adopt_tab_from_transfer(transfer)
+                .map_err(|e| e.to_string())?;
+            shell.persist_if_enabled_for_window(target_label);
+            Ok(())
+        })
+    } else if target_label == lertiva_shell::PRIMARY_WINDOW_LABEL {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
         shell
             .adopt_tab_from_transfer(transfer)
             .map_err(|e| e.to_string())?;
-        shell.persist_if_enabled_for_window(&secondary_label);
+        shell.persist_if_enabled();
         Ok(())
-    })?;
+    } else {
+        Err(format!("unknown target window: {target_label}"))
+    }
+}
+
+#[tauri::command]
+fn shell_detach_tab_to_window(
+    window: WebviewWindow,
+    app: AppHandle,
+    state: State<AppState>,
+    tab_id: u32,
+    target_window_label: String,
+) -> Result<ShellDetachTabToWindowResult, String> {
+    let source_label = window.label().to_string();
+    if source_label == target_window_label {
+        return Err("cannot move tab to the same window".to_string());
+    }
+    if lertiva_shell::is_secondary_window_label(&target_window_label)
+        && app.get_webview_window(&target_window_label).is_none()
+    {
+        let opened = shell_open_secondary_window(app.clone(), state.clone())?;
+        if opened != target_window_label {
+            return Err(format!(
+                "target window {target_window_label} is not open (opened {opened})"
+            ));
+        }
+    }
+    let transfer = detach_tab_transfer_from_window(&state, &source_label, tab_id)?;
+    adopt_tab_transfer_to_window(&state, &target_window_label, transfer)?;
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(ShellDetachTabToWindowResult {
+        secondary_window_label: target_window_label,
+        shell: shell_chrome(&shell),
+    })
+}
+
+#[tauri::command]
+fn shell_detach_tab_to_new_window(
+    app: AppHandle,
+    state: State<AppState>,
+    tab_id: u32,
+) -> Result<ShellDetachTabToWindowResult, String> {
+    let transfer = detach_tab_transfer_from_window(&state, lertiva_shell::PRIMARY_WINDOW_LABEL, tab_id)?;
+    let secondary_label = shell_open_secondary_window(app, state)?;
+    adopt_tab_transfer_to_window(&state, &secondary_label, transfer)?;
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(ShellDetachTabToWindowResult {
         secondary_window_label: secondary_label,
@@ -3946,6 +4022,17 @@ fn shell_settings_advanced_status() -> ShellSettingsAdvancedStatus {
         appearance_chrome_scale_ready: st.appearance_chrome_scale_ready,
         settings_tree_manifest_ready: st.settings_tree_manifest_ready,
         w5_w9_bundle_ready: st.w5_w9_bundle_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_multi_window_advanced_status() -> ShellMultiWindowAdvancedStatus {
+    let st = lertiva_shell::cpf4_multi_window_advanced_status();
+    ShellMultiWindowAdvancedStatus {
+        contract: st.contract,
+        tab_between_windows_ready: st.tab_between_windows_ready,
+        window_preview_ready: st.window_preview_ready,
+        w6_w10_bundle_ready: st.w6_w10_bundle_ready,
     }
 }
 
@@ -8176,6 +8263,7 @@ pub fn run() {
             shell_session_advanced_status,
             shell_a11y_advanced_status,
             shell_settings_advanced_status,
+            shell_multi_window_advanced_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,
@@ -8280,6 +8368,7 @@ pub fn run() {
             shell_toggle_pin_tab,
             shell_reorder_tab,
             shell_detach_tab_to_new_window,
+            shell_detach_tab_to_window,
             shell_toggle_tab_audio_mute,
             shell_reopen_closed_tab,
             ui_locale,

@@ -206,6 +206,57 @@ html[data-product-shell="premium-v2"] .chrome-multi-window-golden-roster {
   color: #3c4043;
 }
 
+html[data-product-shell="premium-v2"] .chrome-window-roster-targets {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-roster-target {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px dashed rgb(218 220 224 / 0.95);
+  background: rgb(255 255 255 / 0.7);
+  font-size: 0.76rem;
+  cursor: grab;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-roster-target.chrome-window-roster-target-active {
+  border-color: #1a73e8;
+  background: rgb(232 240 254 / 0.95);
+}
+
+html[data-product-shell="premium-v2"] .chrome-multi-window-depth-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-hover-preview {
+  position: fixed;
+  z-index: 12000;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(32 33 36 / 0.94);
+  color: #e8eaed;
+  font-size: 0.78rem;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-hover-preview-title {
+  display: block;
+  font-weight: 600;
+}
+
 html[data-product-shell="premium-v2"] .chrome-window-roster-heading {
   margin: 0 0 4px;
   font-size: 0.72rem;

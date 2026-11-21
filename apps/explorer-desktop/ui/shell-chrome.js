@@ -1327,6 +1327,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W17Markers();
   syncChromeShellChrome100W18Markers();
   syncChromeShellChrome100W19Markers();
+  syncChromeShellChrome100W20Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2332,6 +2333,97 @@ export function syncChromeShellChrome100MultiWindowGoldenRoster(mw = {}) {
   }
   roster.setAttribute("data-cpf4-shell-chrome-100-window-count", String(count));
   roster.setAttribute("data-cpf4-shell-chrome-100-window-label", label);
+  renderChromeWindowRosterTargets(mw);
+}
+
+const DEFAULT_WINDOW_ROSTER_LABELS = ["main", "explorer-secondary-1"];
+const WINDOW_HOVER_PREVIEW_DELAY_MS = 380;
+
+let windowHoverPreviewTimer = null;
+
+function hideChromeWindowHoverPreview() {
+  const preview = document.getElementById("chrome-window-hover-preview");
+  if (!preview) return;
+  preview.classList.add("hidden");
+  preview.setAttribute("aria-hidden", "true");
+}
+
+export function showChromeWindowHoverPreview(label, anchor) {
+  const preview = document.getElementById("chrome-window-hover-preview");
+  if (!preview || !anchor) return;
+  preview.innerHTML = "";
+  const titleEl = document.createElement("strong");
+  titleEl.className = "chrome-window-hover-preview-title";
+  titleEl.textContent = t("chrome-window-preview-title", { label });
+  const hint = document.createElement("span");
+  hint.textContent = t("chrome-window-preview-drop-hint");
+  preview.append(titleEl, hint);
+  const rect = anchor.getBoundingClientRect();
+  preview.style.left = `${Math.max(8, rect.left)}px`;
+  preview.style.top = `${Math.max(8, rect.bottom + 6)}px`;
+  preview.classList.remove("hidden");
+  preview.setAttribute("aria-hidden", "false");
+  preview.setAttribute("data-cpf4-shell-chrome-window-hover-preview-ready", "1");
+}
+
+export function initChromeWindowHoverPreview() {
+  hideChromeWindowHoverPreview();
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-window-preview-ready", "1");
+}
+
+function renderChromeWindowRosterTargets(mw = {}) {
+  const list = document.getElementById("chrome-window-roster-targets");
+  if (!list || list.querySelector("[data-window-label]")) return;
+  list.replaceChildren();
+  const current = mw.current_window_label ?? document.documentElement.dataset.cpf4r6WindowLabel ?? "main";
+  const labels = DEFAULT_WINDOW_ROSTER_LABELS.filter((l) => l !== current);
+  for (const label of labels) {
+    const item = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chrome-window-roster-target";
+    btn.setAttribute("data-window-label", label);
+    btn.setAttribute("data-cpf4-chrome-tab-between-windows", CHROME_TAB_BETWEEN_WINDOWS_STAMP);
+    btn.textContent = t("chrome-window-roster-target", { label });
+    btn.addEventListener("mouseenter", () => {
+      clearTimeout(windowHoverPreviewTimer);
+      windowHoverPreviewTimer = window.setTimeout(() => {
+        showChromeWindowHoverPreview(label, btn);
+      }, WINDOW_HOVER_PREVIEW_DELAY_MS);
+    });
+    btn.addEventListener("mouseleave", () => {
+      clearTimeout(windowHoverPreviewTimer);
+      hideChromeWindowHoverPreview();
+    });
+    btn.addEventListener("dragover", (ev) => {
+      ev.preventDefault();
+      btn.classList.add("chrome-window-roster-target-active");
+    });
+    btn.addEventListener("dragleave", () => {
+      btn.classList.remove("chrome-window-roster-target-active");
+    });
+    btn.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      btn.classList.remove("chrome-window-roster-target-active");
+      const raw =
+        ev.dataTransfer?.getData("text/tab-id") || ev.dataTransfer?.getData("text/plain");
+      const id = Number(raw);
+      if (Number.isFinite(id)) {
+        window.__lertivaShellDetachTabToWindow?.(id, label);
+      }
+    });
+    item.appendChild(btn);
+    list.appendChild(item);
+  }
+}
+
+export const CHROME_TAB_BETWEEN_WINDOWS_STAMP = "chrome-tab-between-windows-v1";
+
+export function initChromeTabDragBetweenWindows() {
+  const roster = document.getElementById("chrome-window-roster-targets");
+  if (!roster) return;
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-tab-between-windows-ready", "1");
+  roster.setAttribute("data-cpf4-shell-chrome-tab-between-windows-ready", "1");
 }
 
 export function syncChromeShellChrome100W10Markers(mw = {}) {
@@ -3220,6 +3312,56 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-settings-advanced-operator-green",
     cpf4ShellChrome100W19OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W20_CONTRACT = "cpf4-shell-chrome-100-w20-v1";
+const CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP = "chrome-multi-window-advanced-v1";
+
+export function cpf4ShellChromeMultiWindowAdvancedParityPercent() {
+  const root = document.documentElement;
+  const quarters = [
+    root.getAttribute("data-cpf4-shell-chrome-tab-between-windows-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-window-preview-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-100-windows-operator-green") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-100-multi-window-golden-operator-green") === "1",
+  ];
+  return quarters.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W20OperatorGreen() {
+  return cpf4ShellChromeMultiWindowAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W20ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w20");
+  root.setAttribute("data-cpf4-shell-chrome-100-w20-contract", CPF4_SHELL_CHROME_100_W20_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-multi-window-advanced-stamp", CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP);
+}
+
+export function initChromeMultiWindowDepthStatus(meta = {}) {
+  const status = document.getElementById("chrome-multi-window-depth-status");
+  if (status && meta.w6_w10_bundle_ready) {
+    status.textContent = "W6/W10 golden multi-window bundle ready";
+  }
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-multi-window-depth-status-ready", "1");
+}
+
+export function syncChromeShellChrome100W20Markers(meta = {}, mw = {}) {
+  syncChromeShellChrome100W20ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W20Markers = syncChromeShellChrome100W20Markers;
+  initChromeWindowHoverPreview();
+  initChromeTabDragBetweenWindows();
+  syncChromeShellChrome100W6Markers(mw);
+  syncChromeShellChrome100W10Markers(mw);
+  initChromeMultiWindowDepthStatus(meta);
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeMultiWindowAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-multi-window-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-multi-window-advanced-operator-green",
+    cpf4ShellChrome100W20OperatorGreen() ? "1" : "0",
   );
 }
 

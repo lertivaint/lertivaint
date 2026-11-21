@@ -719,7 +719,7 @@ pub fn cpf4_shell_chrome_100_w14_ready() -> bool {
 }
 
 pub fn cpf4_shell_chrome_100_real_program_ready() -> bool {
-    crate::cpf4_settings_advanced::cpf4_shell_chrome_100_w19_ready()
+    crate::cpf4_multi_window_advanced::cpf4_shell_chrome_100_w20_ready()
 }
 
 #[cfg(test)]
@@ -819,6 +819,11 @@ mod tests {
 
     #[test]
     fn cpf4_shell_chrome_100_w19_gate() {
+        assert!(crate::cpf4_settings_advanced::cpf4_shell_chrome_100_w19_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w20_gate() {
         assert!(cpf4_shell_chrome_100_real_program_ready());
     }
 

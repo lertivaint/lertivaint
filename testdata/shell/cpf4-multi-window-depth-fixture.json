@@ -1,0 +1,7 @@
+{
+  "contract": "cpf4-multi-window-depth-v1",
+  "tab_between_windows_ready": true,
+  "window_preview_ready": true,
+  "w6_w10_golden_regression_ready": true,
+  "roster_target_min": 2
+}

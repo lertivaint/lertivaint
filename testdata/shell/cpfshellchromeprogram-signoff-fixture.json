@@ -1,0 +1,7 @@
+{
+  "contract": "cpfshellchromeprogram-signoff-v1",
+  "cpf_c2_program": true,
+  "shell_chrome_program_complete": true,
+  "chrome_p50_merge_surface": true,
+  "program_parity_gate": true
+}

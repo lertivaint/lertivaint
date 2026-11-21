@@ -30,7 +30,7 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
-const WAVE = "0.0.122-cpfc2program-program-signoff";
+const WAVE = "0.0.123-cpfshellchromeprogram-program-signoff";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
               c9_web_compat_competitor_ready: true,
               cpf6r_program_ready: true,
               cpf6r_phase_count: 5,
-              cpf6r_program_last_wave: "0.0.122-cpfc2program-program-signoff",
+              cpf6r_program_last_wave: "0.0.123-cpfshellchromeprogram-program-signoff",
             };
           }
           if (cmd === "shell_web_compat_parity_status") {

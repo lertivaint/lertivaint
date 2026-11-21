@@ -123,6 +123,8 @@ export const CPF12_MOBILE_CONTRACT = "cpf12-mobile-v1";
 export const CPFPROGRAMR7_SIGNOFF_CONTRACT = "cpfprogramr7-signoff-v1";
 /** CPF-C2-PROGRAM kabuk kapanışı — verify-cpfc2program-program-signoff.mjs */
 export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
+/** CPF-SHELL-CHROME-PROGRAM (4.7) — verify-cpfshellchromeprogram-program-signoff.mjs */
+export const CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT = "cpfshellchromeprogram-signoff-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -5417,6 +5419,20 @@ async function bootstrapShellSession() {
         cpfc2program.real_competitor_r7_program_ready ? "1" : "0";
     } catch (cpfc2Err) {
       console.warn("bootstrapShellSession cpf C2 program", cpfc2Err);
+    }
+    try {
+      const chromeProgram = await invoke("shell_cpf_shell_chrome_program_parity_status");
+      document.documentElement.dataset.cpfshellchromeprogramSignoffContract =
+        chromeProgram.cpfshellchromeprogram_signoff_contract ??
+        CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpfShellChromeProgramReady =
+        chromeProgram.cpf_shell_chrome_program_ready ? "1" : "0";
+      document.documentElement.dataset.cpfShellChromeProgramLastWave =
+        chromeProgram.cpf_shell_chrome_program_last_wave ?? "";
+      document.documentElement.dataset.shellChromeProgramCompleteReady =
+        chromeProgram.shell_chrome_program_complete_ready ? "1" : "0";
+    } catch (chromeProgramErr) {
+      console.warn("bootstrapShellSession shell chrome program", chromeProgramErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

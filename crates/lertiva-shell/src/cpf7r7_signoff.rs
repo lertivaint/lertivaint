@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 pub const CPF7R7_SIGNOFF_CONTRACT: &str = "cpf7r7-signoff-v1";
 pub const CPF7R_PROGRAM_PHASES: usize = 4;
-pub const CPF7R_PROGRAM_LAST_WAVE: &str = "0.0.122-cpfc2program-program-signoff";
+pub const CPF7R_PROGRAM_LAST_WAVE: &str = "0.0.123-cpfshellchromeprogram-program-signoff";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]

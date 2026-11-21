@@ -13,7 +13,7 @@
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
 | **Sabitler (CPF-3 bütçe)** | repo ✓ | `verify-cpf3-fluidity-budget.mjs` |
-| **Hissedilen** | **~%60–68** | R-0 ✓ + R-1 repo (scroll ölçüm R-2) |
+| **Hissedilen** | **~%68–75** | R-0 field ✓ + R-1/R-2 repo (60s scroll field R-2) |
 | **Hedef** | Intel Hz ≥12 smoke; arm64 ≥55 Hz | **CPF-3R-0…R-* |
 
 ---
@@ -24,7 +24,7 @@
 |-------|------|--------|
 | **R-0** | Hz + jank smoke kilidi | `verify-cpf3-fluidity-100-r0.mjs` ✓ · Intel field (Big Sur x86_64, bundled `paint_tick=ok`, 2560×1440) 
 | **R-1** | Paint burst / wheel coalesce üretim | `verify-cpf3-fluidity-100-r1.mjs` ✓ (repo) |
-| **R-2** | Intel scroll jank ölçüm | (hedef) |
+| **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ (repo) |
 | **R-3** | arm64 Hz / compositor present | (hedef) |
 | **R-10** | Program-complete | (hedef) |
 
@@ -46,3 +46,12 @@ node scripts/verify-cpf3-fluidity-100-r1.mjs
 ```
 
 **Kontrat:** `cpf3-fluidity-paint-coalesce-v1` — `OSR_WHEEL_COALESCE_MS` (16), `OSR_REFRESH_PAINT_BURST_*` (56×16 ms), `scheduleOsrPaintAfterInput` + `startOsrRefreshPaintBurst` varsayılan; `shell_osr_fluidity_status.production_coalesce_ready`.
+
+## R-2 — Intel scroll jank
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r2.mjs
+bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
+```
+
+**Kontrat:** `cpf3-fluidity-scroll-jank-v1` — wheel `paint_tick` > **33 ms** → `shell_osr_scroll_jank_sample`; 60 s pencerede `scroll_jank_count_60s` ≤ **24** (`scroll_jank_within_budget`).

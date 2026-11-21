@@ -32,5 +32,6 @@ if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
 fi
 
 node "${ROOT}/scripts/verify-cpf3-fluidity-100-r1.mjs"
+node "${ROOT}/scripts/verify-cpf3-fluidity-100-r2.mjs"
 
 echo "OK: fluidity Hz/jank signoff (CPF-3R-0)"

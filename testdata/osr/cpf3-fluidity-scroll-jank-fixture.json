@@ -1,0 +1,7 @@
+{
+  "contract": "cpf3-fluidity-scroll-jank-v1",
+  "jank_frame_budget_ms": 33,
+  "measurement_window_secs": 60,
+  "intel_max_jank_events": 24,
+  "depends_on": "cpf3-fluidity-paint-coalesce-v1"
+}

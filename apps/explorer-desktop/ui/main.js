@@ -1159,6 +1159,17 @@ function startNavPendingPaintPump() {
   }, 50);
 }
 
+async function reportWheelScrollJankSample(durationMs) {
+  if (durationMs == null || durationMs <= OSR_JANK_FRAME_BUDGET_MS) {
+    return;
+  }
+  try {
+    await invoke("shell_osr_scroll_jank_sample", { durationMs });
+  } catch (err) {
+    console.warn("reportWheelScrollJankSample", err);
+  }
+}
+
 function scheduleOsrPaintAfterInput() {
   const now = performance.now();
   if (now - osrWheelPaintGateMs < OSR_WHEEL_COALESCE_MS) {
@@ -1176,6 +1187,7 @@ function scheduleOsrPaintAfterInput() {
         if (render) {
           await applyRenderPreview(render);
         }
+        await reportWheelScrollJankSample(lastOsrPaintTickDurationMs);
       } catch (err) {
         console.warn("scheduleOsrPaintAfterInput", err);
       }
@@ -1744,6 +1756,8 @@ const OSR_WHEEL_COALESCE_MS = 16;
 /** CPF-3R-1 — refresh_tab burst after navigate commit. */
 const OSR_REFRESH_PAINT_BURST_TICKS = 56;
 const OSR_REFRESH_PAINT_BURST_INTERVAL_MS = 16;
+/** CPF-3R-2 — wheel paint slower than this counts as scroll jank (60 s window). */
+const OSR_JANK_FRAME_BUDGET_MS = 33;
 const OSR_LIVE_FAST_INTERVAL_MS = 50;
 
 function osrLiveIntervalMs() {

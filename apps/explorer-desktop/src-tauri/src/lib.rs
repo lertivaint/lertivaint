@@ -19,9 +19,44 @@ pub(crate) const OSR_REFRESH_PAINT_BURST_TICKS: u32 =
 pub(crate) const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 =
     lertiva_core::perf_budget::OSR_REFRESH_PAINT_BURST_INTERVAL_MS;
 pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coalesce-v1";
+pub const CPF3_FLUIDITY_SCROLL_JANK_CONTRACT: &str = "cpf3-fluidity-scroll-jank-v1";
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
+const OSR_SCROLL_JANK_WINDOW_SECS: f64 = 60.0;
+static OSR_SCROLL_JANK_EVENTS: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+pub(crate) const OSR_JANK_FRAME_BUDGET_MS: u32 = lertiva_core::perf_budget::OSR_JANK_FRAME_BUDGET_MS;
+pub(crate) const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 =
+    lertiva_core::perf_budget::OSR_INTEL_SCROLL_JANK_MAX_PER_MIN;
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
 pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
+
+fn retain_osr_scroll_jank_events(now: std::time::Instant) {
+    if let Ok(mut events) = OSR_SCROLL_JANK_EVENTS.lock() {
+        events.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_SCROLL_JANK_WINDOW_SECS);
+    }
+}
+
+fn osr_scroll_jank_count() -> usize {
+    let now = std::time::Instant::now();
+    OSR_SCROLL_JANK_EVENTS
+        .lock()
+        .ok()
+        .map(|mut events| {
+            retain_osr_scroll_jank_events(now);
+            events.len()
+        })
+        .unwrap_or(0)
+}
+
+fn record_osr_scroll_jank_sample(duration_ms: u32) {
+    if duration_ms <= OSR_JANK_FRAME_BUDGET_MS {
+        return;
+    }
+    let now = std::time::Instant::now();
+    if let Ok(mut events) = OSR_SCROLL_JANK_EVENTS.lock() {
+        retain_osr_scroll_jank_events(now);
+        events.push(now);
+    }
+}
 
 fn record_osr_paint_tick_sample() {
     let now = std::time::Instant::now();
@@ -939,6 +974,11 @@ struct OsrFluidityStatus {
     refresh_paint_burst_ticks: u32,
     refresh_paint_burst_interval_ms: u32,
     production_coalesce_ready: bool,
+    scroll_jank_contract: String,
+    jank_frame_budget_ms: u32,
+    scroll_jank_count_60s: usize,
+    intel_scroll_jank_max: u32,
+    scroll_jank_within_budget: bool,
     shell_fix_wave: String,
 }
 
@@ -4684,6 +4724,7 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
     let production_coalesce_ready = OSR_WHEEL_COALESCE_MS == 16
         && OSR_REFRESH_PAINT_BURST_TICKS == 56
         && OSR_REFRESH_PAINT_BURST_INTERVAL_MS == 16;
+    let scroll_jank_count = osr_scroll_jank_count();
     OsrFluidityStatus {
         contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
         hz_estimate: osr_paint_tick_hz_estimate(),
@@ -4695,8 +4736,19 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         refresh_paint_burst_ticks: OSR_REFRESH_PAINT_BURST_TICKS,
         refresh_paint_burst_interval_ms: OSR_REFRESH_PAINT_BURST_INTERVAL_MS,
         production_coalesce_ready,
+        scroll_jank_contract: CPF3_FLUIDITY_SCROLL_JANK_CONTRACT.to_string(),
+        jank_frame_budget_ms: OSR_JANK_FRAME_BUDGET_MS,
+        scroll_jank_count_60s: scroll_jank_count,
+        intel_scroll_jank_max: OSR_INTEL_SCROLL_JANK_MAX_PER_MIN,
+        scroll_jank_within_budget: scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
     }
+}
+
+#[tauri::command]
+fn shell_osr_scroll_jank_sample(duration_ms: u32) -> Result<(), String> {
+    record_osr_scroll_jank_sample(duration_ms);
+    Ok(())
 }
 
 /// UD1.5 — OSR canvas girdisi (normalize koordinatlar).
@@ -8400,6 +8452,7 @@ pub fn run() {
             shell_osr_device_scale,
             osr_paint_tick,
             shell_osr_fluidity_status,
+            shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
             shell_omnibox_advanced_status,
@@ -8769,6 +8822,20 @@ mod ui_locale_tests {
 
     #[test]
     #[test]
+    fn cpf3_scroll_jank_counts_over_budget_only() {
+        if let Ok(mut events) = super::OSR_SCROLL_JANK_EVENTS.lock() {
+            events.clear();
+        }
+        super::record_osr_scroll_jank_sample(20);
+        assert_eq!(super::osr_scroll_jank_count(), 0);
+        super::record_osr_scroll_jank_sample(40);
+        assert_eq!(super::osr_scroll_jank_count(), 1);
+        if let Ok(mut events) = super::OSR_SCROLL_JANK_EVENTS.lock() {
+            events.clear();
+        }
+    }
+
+    #[test]
     fn cpf3_fluidity_paint_coalesce_contract() {
         assert_eq!(
             super::CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT,
@@ -8779,6 +8846,12 @@ mod ui_locale_tests {
         let st = super::shell_osr_fluidity_status();
         assert!(st.production_coalesce_ready);
         assert_eq!(st.wheel_coalesce_ms, 16);
+        assert_eq!(
+            st.scroll_jank_contract,
+            super::CPF3_FLUIDITY_SCROLL_JANK_CONTRACT
+        );
+        assert_eq!(st.jank_frame_budget_ms, 33);
+        assert_eq!(st.intel_scroll_jank_max, 24);
     }
 
     #[test]

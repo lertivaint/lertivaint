@@ -12,6 +12,10 @@ const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
+const wave = "0.0.94-cpf6r0-web-compat-catalog";
+if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
+  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
+}
 const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",

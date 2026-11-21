@@ -17,6 +17,7 @@ mod cpf5r2_windows_sandbox;
 mod cpf5r3_security_panel;
 mod cpf5r4_sdl_release;
 mod cpf5r7_signoff;
+mod cpf6r0_web_compat;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -100,6 +101,10 @@ pub use cpf5r4_sdl_release::{
 pub use cpf5r7_signoff::{
     cpf5r7_competitor_contract_ready, cpf5r7_program_status, Cpf5R7ProgramStatus,
     CPF5R7_SIGNOFF_CONTRACT, CPF5R_PROGRAM_LAST_WAVE, CPF5R_PROGRAM_PHASES,
+};
+pub use cpf6r0_web_compat::{
+    cpf6r0_competitor_contract_ready, cpf6r0_web_compat_status, Cpf6R0WebCompatStatus,
+    CPF6R0_WEB_COMPAT_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

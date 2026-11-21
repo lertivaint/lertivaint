@@ -31,6 +31,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-5R-4 SDL üretim (`cpf5r4` / `sdl_production_gate`) | ✓ | `verify-cpf5r4-sdl-release.mjs` |
 | CPF-5R-7 program kapanış (`shell_cpf5r_program_parity_status`) | ✓ | `verify-cpf5r7-program-signoff.mjs` |
 | CPF-6 web compat (`shell_web_compat_parity_status`) | ✓ | `verify-cpf6-web-compat.mjs` |
+| CPF-6R-0 fixture kataloğu (`cpf6r0`) | ✓ | `verify-cpf6r0-web-compat-catalog.mjs` |
 | CPF-7 extensions MV3 (`shell_extensions_parity_status`) | ✓ | `verify-cpf7-extensions-mv3.mjs` |
 | CPF-8 DevTools (`shell_devtools_parity_status`) | ✓ | `verify-cpf8-devtools.mjs` |
 | CPF-9 Sync/PWA (`shell_sync_pwa_parity_status`) | ✓ | `verify-cpf9-sync-pwa.mjs` |
@@ -38,4 +39,4 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-11 Lertiva (`shell_lertiva_parity_status`) | ✓ | `verify-cpf11-lertiva-integration.mjs` |
 | CPF-12 mobil (`shell_mobile_parity_status`) | ✓ | `verify-cpf12-mobile.mjs` |
 
-**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs` + `node scripts/verify-cpf4r1-omnibox.mjs` + `node scripts/verify-cpf4r2-tabs.mjs` + `node scripts/verify-cpf4r3-session.mjs` + `node scripts/verify-cpf4r4-profiles.mjs` + `node scripts/verify-cpf4r5-ui.mjs` + `node scripts/verify-cpf4r6-windows.mjs` + `node scripts/verify-cpf4r7-program-signoff.mjs` + `node scripts/verify-cpf5r0-sandbox-platform.mjs` + `node scripts/verify-cpf5r1-macos-sandbox.mjs` + `node scripts/verify-cpf5r2-windows-sandbox.mjs` + `node scripts/verify-cpf5r3-security-panel.mjs` + `node scripts/verify-cpf5r4-sdl-release.mjs` + `node scripts/verify-cpf5r7-program-signoff.mjs`
+**Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs` + `node scripts/verify-cpf4r0-shell-mac-daily.mjs` + `node scripts/verify-cpf4r1-omnibox.mjs` + `node scripts/verify-cpf4r2-tabs.mjs` + `node scripts/verify-cpf4r3-session.mjs` + `node scripts/verify-cpf4r4-profiles.mjs` + `node scripts/verify-cpf4r5-ui.mjs` + `node scripts/verify-cpf4r6-windows.mjs` + `node scripts/verify-cpf4r7-program-signoff.mjs` + `node scripts/verify-cpf5r0-sandbox-platform.mjs` + `node scripts/verify-cpf5r1-macos-sandbox.mjs` + `node scripts/verify-cpf5r2-windows-sandbox.mjs` + `node scripts/verify-cpf5r3-security-panel.mjs` + `node scripts/verify-cpf5r4-sdl-release.mjs` + `node scripts/verify-cpf5r7-program-signoff.mjs` + `node scripts/verify-cpf6r0-web-compat-catalog.mjs`

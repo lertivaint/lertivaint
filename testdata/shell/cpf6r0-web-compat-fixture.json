@@ -1,0 +1,7 @@
+{
+  "contract": "cpf6r0-catalog-v1",
+  "fixture_catalog_min": true,
+  "c9_fixture_floor": true,
+  "golden_live_subset": true,
+  "settings_engine_surface": true
+}

@@ -270,9 +270,10 @@ pub(crate) const SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signo
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
 pub(crate) const SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT: &str = "cpfshellchromeprogram-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.123-cpfshellchromeprogram-program-signoff";
+pub(crate) const SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT: &str = "cpfshellprogramkapanis-signoff-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.124-cpfshellprogramkapanis-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.123-cpfshellchromeprogram-program-signoff";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.124-cpfshellprogramkapanis-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1114,6 +1115,19 @@ struct ShellCpfShellChromeProgramParityStatus {
     chrome_p50_merge_ready: bool,
     cpf_shell_chrome_program_ready: bool,
     cpf_shell_chrome_program_last_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpfShellProgramKapanisParityStatus {
+    shell_fix_wave: String,
+    cpfshellprogramkapanis_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    cpf_shell_chrome_program_ready: bool,
+    shell_competitor_parity_kapanis_ready: bool,
+    ship_lock_program_stack_ready: bool,
+    cpf_shell_program_kapanis_ready: bool,
+    cpf_shell_program_kapanis_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -4010,6 +4024,22 @@ fn shell_cpf_shell_chrome_program_parity_status() -> ShellCpfShellChromeProgramP
         chrome_p50_merge_ready: st.chrome_p50_merge_ready,
         cpf_shell_chrome_program_ready: st.cpf_shell_chrome_program_ready,
         cpf_shell_chrome_program_last_wave: st.cpf_shell_chrome_program_last_wave,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf_shell_program_kapanis_parity_status() -> ShellCpfShellProgramKapanisParityStatus {
+    let st = lertiva_shell::cpfshellprogramkapanis_program_status();
+    ShellCpfShellProgramKapanisParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpfshellprogramkapanis_signoff_contract: SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT
+            .to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        cpf_shell_chrome_program_ready: st.cpf_shell_chrome_program_ready,
+        shell_competitor_parity_kapanis_ready: st.shell_competitor_parity_kapanis_ready,
+        ship_lock_program_stack_ready: st.ship_lock_program_stack_ready,
+        cpf_shell_program_kapanis_ready: st.cpf_shell_program_kapanis_ready,
+        cpf_shell_program_kapanis_last_wave: st.cpf_shell_program_kapanis_last_wave,
     }
 }
 
@@ -7892,6 +7922,7 @@ pub fn run() {
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,
+            shell_cpf_shell_program_kapanis_parity_status,
             shell_cpf7r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,

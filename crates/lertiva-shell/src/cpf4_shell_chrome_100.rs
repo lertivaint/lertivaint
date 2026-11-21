@@ -231,6 +231,54 @@ pub fn cpf4_shell_chrome_100_w5_ready() -> bool {
         && crate::cpf4r4_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W6_CONTRACT: &str = "cpf4-shell-chrome-100-w6-v1";
+pub const CPF4_SHELL_CHROME_100_MULTI_WINDOW: &str = "secondary-chrome-v1";
+
+fn plan_w6_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave6.mjs") && DOC.contains("W6")
+}
+
+fn windows_w6_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-window-context-pill")
+        && CSS.contains(".chrome.chrome-shell-secondary-window")
+}
+
+fn windows_w6_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("syncChromeShellChrome100W6Markers")
+        && JS.contains("cpf4ShellChrome100W6OperatorGreen")
+        && JS.contains(CPF4_SHELL_CHROME_100_W6_CONTRACT)
+        && JS.contains("syncChromeShellChrome100SecondaryWindowChrome")
+        && MAIN.contains("syncChromeShellChrome100W6Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w6_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W6_CONTRACT,
+        CPF4_SHELL_CHROME_100_MULTI_WINDOW,
+    );
+    cpf4_shell_chrome_100_w5_ready()
+        && plan_w6_documented()
+        && windows_w6_css_ready()
+        && windows_w6_js_ready()
+        && crate::cpf4r6_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -258,5 +306,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w5_gate() {
         assert!(cpf4_shell_chrome_100_w5_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w6_gate() {
+        assert!(cpf4_shell_chrome_100_w6_ready());
     }
 }

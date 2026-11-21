@@ -1253,6 +1253,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W3Markers();
   syncChromeShellChrome100W4ContractMarkers();
   syncChromeShellChrome100W5ContractMarkers();
+  syncChromeShellChrome100W6ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1789,6 +1790,89 @@ export function syncChromeShellChrome100W5Markers(prof = {}) {
   root.setAttribute("data-cpf4-shell-chrome-100-profiles-operator-green", green ? "1" : "0");
 }
 
+const CPF4_SHELL_CHROME_100_W6_CONTRACT = "cpf4-shell-chrome-100-w6-v1";
+const CPF4_SHELL_CHROME_100_MULTI_WINDOW = "secondary-chrome-v1";
+
+/** CPF-4 Chrome %100 W6 — çoklu pencere operatör rubriği. */
+export function cpf4ShellChrome100W6OperatorGreen(mw) {
+  if (!mw) return false;
+  return (
+    mw.secondary_window_spawn_ready === true &&
+    mw.secondary_persist_isolated_ready === true &&
+    mw.keyboard_new_window_shortcut_ready === true
+  );
+}
+
+function syncChromeShellChrome100W6ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w6");
+  root.setAttribute("data-cpf4-shell-chrome-100-w6-contract", CPF4_SHELL_CHROME_100_W6_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-multi-window", CPF4_SHELL_CHROME_100_MULTI_WINDOW);
+}
+
+export function syncChromeShellChrome100NewWindowOverflowItem() {
+  const item = document.querySelector('[data-shell-action="openNewWindow"]');
+  if (!item) return;
+  item.setAttribute("data-cpf4-shell-chrome-100-new-window", "1");
+  const chord =
+    document.documentElement.getAttribute("data-cpf4-shell-chrome-100-new-window-chord") ??
+    "Ctrl+Shift+N";
+  item.setAttribute("title", chord);
+}
+
+/** CPF-4 Chrome %100 W6 — ikincil pencere chrome görseli. */
+export function syncChromeShellChrome100SecondaryWindowChrome() {
+  const root = document.documentElement;
+  const label = root.dataset.cpf4r6WindowLabel ?? "main";
+  const isSecondary =
+    root.dataset.cpf4r6SecondaryWindow === "1" ||
+    String(label).startsWith("explorer-secondary-");
+  root.setAttribute("data-cpf4-shell-chrome-100-secondary-window", isSecondary ? "1" : "0");
+  root.setAttribute("data-cpf4-shell-chrome-100-window-label", String(label));
+  document.querySelector(".chrome")?.classList.toggle("chrome-shell-secondary-window", isSecondary);
+  let pill = document.getElementById("chrome-window-context-pill");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "chrome-window-context-pill";
+    pill.className = "chrome-window-context-pill hidden";
+    pill.setAttribute("role", "status");
+    document.querySelector(".chrome")?.prepend(pill);
+  }
+  pill.classList.toggle("hidden", !isSecondary);
+  if (isSecondary) {
+    pill.textContent = t("chrome-secondary-window-label", { label });
+    pill.setAttribute("data-cpf4-shell-chrome-100-w6", "1");
+  } else {
+    pill.removeAttribute("data-cpf4-shell-chrome-100-w6");
+  }
+}
+
+export function syncChromeShellChrome100W6Markers(mw = {}) {
+  syncChromeShellChrome100W6ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W6Markers = syncChromeShellChrome100W6Markers;
+  if (mw.new_window_chord) {
+    document.documentElement.setAttribute(
+      "data-cpf4-shell-chrome-100-new-window-chord",
+      String(mw.new_window_chord),
+    );
+  }
+  syncChromeShellChrome100NewWindowOverflowItem();
+  syncChromeShellChrome100SecondaryWindowChrome();
+  if (
+    mw.secondary_window_spawn_ready === undefined &&
+    mw.secondary_persist_isolated_ready === undefined &&
+    mw.keyboard_new_window_shortcut_ready === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W6OperatorGreen(mw);
+  root.setAttribute("data-cpf4-shell-chrome-100-windows-operator-green", green ? "1" : "0");
+  if (mw.window_count != null) {
+    root.setAttribute("data-cpf4-shell-chrome-100-window-count", String(mw.window_count));
+  }
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -1868,6 +1952,8 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W3Markers();
   syncChromeShellChrome100W4ContractMarkers();
   syncChromeShellChrome100W5ContractMarkers();
+  syncChromeShellChrome100W6ContractMarkers();
+  syncChromeShellChrome100NewWindowOverflowItem();
   initOmniboxChrome100W3Bindings();
   initSettingsSearchFilter();
 }

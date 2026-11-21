@@ -81,6 +81,30 @@ html[data-product-shell="premium-v2"] #shell-settings-body fieldset[data-setting
   opacity: 0.35;
 }
 
+/* CPF-4 Chrome 100 W6 — çoklu pencere */
+html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab-strip {
+  background: rgb(210 227 252 / 0.96);
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-context-pill {
+  margin: 0 12px 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #174ea6;
+  background: rgb(232 240 254 / 0.95);
+  border: 1px solid rgb(26 115 232 / 0.22);
+}
+
+html[data-product-shell="premium-v2"] .chrome-window-context-pill.hidden {
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] [data-shell-action="openNewWindow"][data-cpf4-shell-chrome-100-new-window="1"] {
+  font-weight: 500;
+}
+
 html[data-product-shell="premium-v2"] .chrome {
   padding: 6px 0 0;
   backdrop-filter: none;

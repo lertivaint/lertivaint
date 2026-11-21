@@ -189,7 +189,7 @@ echo "IPC mock navigate →"
 set +e
 export RENDERER_BIN MOCK_NAV_LINE
 MOCK_OUT="$(
-  env LERTIVAINT_PAINT_BACKEND=mock node <<'NODE'
+  env LERTIVAINT_PAINT_BACKEND=mock node <<'MOCK_NODE'
 const { spawn } = require("child_process");
 const bin = process.env.RENDERER_BIN;
 const nav = process.env.MOCK_NAV_LINE;
@@ -219,7 +219,7 @@ child.on("close", (code) => {
   }
   process.exit(out.includes("navigation_committed") ? 0 : code ?? 1);
 });
-NODE
+MOCK_NODE
 )"
 MOCK_RC=$?
 set -e
@@ -243,7 +243,7 @@ else
 fi
 export NAV_LINE SMOKE_TIMEOUT_SEC SMOKE_HELPER_POLL_MS ROOT
 SMOKE_OUT="$(
-  node <<'NODE'
+  node <<'CEF_SMOKE_NODE'
 const { spawn, execSync, execFileSync } = require("child_process");
 const path = require("path");
 const bin = process.env.RENDERER_BIN;
@@ -437,7 +437,7 @@ child.on("close", (code) => {
   const ok = navCommitted && !cefError && paintOk;
   process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
 });
-NODE
+CEF_SMOKE_NODE
 )"
 RC=$?
 set -e
@@ -550,12 +550,9 @@ bundled_smoke_shm_path() {
 
 if [[ -n "${SMOKE_OUT:-}" ]]; then
   SMOKE_LOG="${TMPDIR:-/tmp}/lertivaint-bundled-smoke-$$.log"
-  printf '%s' "${SMOKE_OUT}" | node --input-type=module -e "
-import { shrinkOsrBase64InText } from '${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs';
-let data = '';
-process.stdin.on('data', (chunk) => { data += chunk; });
-process.stdin.on('end', () => { process.stdout.write(shrinkOsrBase64InText(data)); });
-" >"${SMOKE_LOG}"
+  printf '%s' "${SMOKE_OUT}" \
+    | node "${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs" shrink \
+    >"${SMOKE_LOG}"
 fi
 bundled_smoke_load_ipc_meta
 bundled_smoke_coerce_paint_tick

@@ -11,6 +11,13 @@ function mustInclude(path, needle, label) {
   }
 }
 
+function mustNotInclude(path, needle, label) {
+  const text = readFileSync(path, "utf8");
+  if (text.includes(needle)) {
+    errors.push(`${path}: forbidden ${label}`);
+  }
+}
+
 mustInclude(
   "crates/lertiva-core/src/osr_shm.rs",
   "product_shm_byte_budget",
@@ -39,6 +46,21 @@ mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",
   "smoke_contract",
   "Mac CEF helper smoke entry",
+);
+mustInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  'bundled-smoke-chain-nav-from-out.mjs" shrink',
+  "bash 3.2 shrink via mjs stdin (no inline node -e)",
+);
+mustNotInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "<<'NODE'",
+  "duplicate NODE heredoc tag (macOS bash 3.2)",
+);
+mustNotInclude(
+  "scripts/mac-explorer-bundled-renderer-smoke.sh",
+  "node --input-type=module -e",
+  "inline module -e (bash $(chunk) / quoting)",
 );
 mustInclude(
   "scripts/mac-explorer-bundled-renderer-smoke.sh",

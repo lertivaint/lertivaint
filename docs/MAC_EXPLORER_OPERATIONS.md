@@ -100,6 +100,7 @@ bash scripts/mac-explorer-osr-platform-roster-smoke.sh "/Applications/Lertivaint
 node scripts/verify-cpf2-osr-100-program-complete.mjs
 bash scripts/mac-explorer-osr-program-complete-smoke.sh "/Applications/Lertivaint Explorer.app"
 node scripts/verify-cpf3-fluidity-100-r0.mjs
+node scripts/verify-cpf3-fluidity-100-r1.mjs
 bash scripts/mac-explorer-osr-fluidity-hz-jank-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 

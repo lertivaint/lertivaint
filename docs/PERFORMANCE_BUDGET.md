@@ -25,5 +25,7 @@ Regresyon: Faz 3.5’te benchmark + telemetry.
 | `osr_paint_tick` örnekleme penceresi | 2 s | `OSR_FLUIDITY_WINDOW_SECS` |
 | Smoke alt sınır `paint_tick_hz_estimate` | ≥ **12 Hz** (IPC maliyeti dahil) | `OSR_FLUIDITY_INTEL_MIN_HZ` |
 | Nav/loading hızlı pump | 50 ms | `OSR_LIVE_FAST_INTERVAL_MS` |
+| Wheel paint coalesce | **16 ms** | `OSR_WHEEL_COALESCE_MS` (CPF-3R-1) |
+| Refresh paint burst | **56×16 ms** | `OSR_REFRESH_PAINT_BURST_*` |
 
-Doğrulama: `node scripts/verify-cpf3-fluidity-budget.mjs` · operatör: `invoke shell_osr_fluidity_status` veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.
+Doğrulama: `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `verify-cpf3-fluidity-100-r1.mjs` · operatör: `invoke shell_osr_fluidity_status` veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.

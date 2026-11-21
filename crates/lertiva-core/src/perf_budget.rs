@@ -11,3 +11,10 @@ pub const MAIN_THREAD_FRAME_BUDGET_MS: u32 = 16;
 
 /// OSR frame submit → present (ms) at 60 Hz — B5 product gate (documented; not enforced in-process yet).
 pub const OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS: u32 = 33;
+
+/// Wheel / scroll paint coalesce (CPF-3R-1); aligns with `main.js` `OSR_WHEEL_COALESCE_MS`.
+pub const OSR_WHEEL_COALESCE_MS: u32 = 16;
+
+/// Cmd+R / refresh_tab burst (CPF-3R-1).
+pub const OSR_REFRESH_PAINT_BURST_TICKS: u32 = 56;
+pub const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 = 16;

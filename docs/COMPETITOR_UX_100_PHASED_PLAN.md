@@ -139,7 +139,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 **Kapanış:**
 
 - `verify-b5-osr-product.mjs` + arm64 `LERTIVAINT_SMOKE_ASSERT_COMPOSITOR_CAPABLE=1`
-- Intel: `verify-osr-intel-fluidity-budget.mjs` + `verify-cpf3-fluidity-100-r0.mjs` — Hz + frame time eşiği
+- Intel: `verify-osr-intel-fluidity-budget.mjs` + `verify-cpf3-fluidity-100-r0.mjs` + `verify-cpf3-fluidity-100-r1.mjs` — Hz, frame time, wheel coalesce
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik
 
 **Bağımlılık:** CPF-2 (viewport stabil).

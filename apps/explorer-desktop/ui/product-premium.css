@@ -159,6 +159,38 @@ html[data-product-shell="premium-v2"] .shell-settings-profile-path {
   word-break: break-all;
 }
 
+html[data-product-shell="premium-v2"] .shell-settings-sync-group {
+  border-top: 1px solid rgb(218 220 224 / 0.9);
+  padding-top: 10px;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-sync-status {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-chrome-scale {
+  width: 100%;
+}
+
+html[data-product-shell="premium-v2"] .shell-settings-chrome-scale-output {
+  font-size: 0.78rem;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"] .chrome-settings-depth-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #1a73e8;
+}
+
+html[data-cpf4-shell-chrome-settings-tree-ready="1"] .chrome-settings-depth-chip {
+  color: #188038;
+}
+
 /* CPF-4 Chrome 100 W6 — çoklu pencere */
 html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab-strip {
   background: rgb(210 227 252 / 0.96);

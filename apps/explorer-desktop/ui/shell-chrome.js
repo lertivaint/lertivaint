@@ -1326,6 +1326,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W16Markers();
   syncChromeShellChrome100W17Markers();
   syncChromeShellChrome100W18Markers();
+  syncChromeShellChrome100W19Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -3069,6 +3070,156 @@ export function syncChromeShellChrome100W18Markers(meta = {}) {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-a11y-advanced-operator-green",
     cpf4ShellChrome100W18OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W19_CONTRACT = "cpf4-shell-chrome-100-w19-v1";
+const CPF4_SETTINGS_ADVANCED_PARITY_STAMP = "chrome-settings-advanced-v1";
+export const CHROME_SYNC_SCALE_STAMP = "chrome-sync-scale-v1";
+export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest-v1";
+export const CHROME_SETTINGS_TREE_IDS = [
+  "appearance",
+  "shortcuts",
+  "downloads",
+  "engine",
+  "privacy",
+  "sync",
+  "languages",
+  "system",
+  "profile",
+];
+
+/** CPF-4 Chrome %100 W19 — Chrome ölçeği sync denetimleri (yerel-first opt-in). */
+export function initChromeSettingsSyncChromeScale(meta = {}) {
+  const status = document.getElementById("chrome-settings-sync-status");
+  const group = document.getElementById("shell-settings-sync-group");
+  if (!group || group.dataset.cpf4ChromeSyncBound === "1") return;
+  group.dataset.cpf4ChromeSyncBound = "1";
+  const ready =
+    meta.chrome_sync_scale_ready === undefined
+      ? Boolean(document.getElementById("settings-sync-bookmarks"))
+      : Boolean(meta.chrome_sync_scale_ready);
+  group.setAttribute("data-cpf4-chrome-sync-scale", ready ? CHROME_SYNC_SCALE_STAMP : "pending");
+  if (status && ready) {
+    status.textContent = "Chrome-scale sync controls ready (local-first)";
+  }
+  const root = document.documentElement;
+  root.dataset.cpf4ChromeSyncScaleReady = ready ? "1" : "0";
+}
+
+/** CPF-4 Chrome %100 W19 — görünüm (UI scale + tema). */
+export function initChromeSettingsAppearanceDepth(meta = {}) {
+  const scale = document.getElementById("settings-chrome-ui-scale");
+  const out = document.getElementById("settings-chrome-ui-scale-value");
+  const theme = document.getElementById("settings-chrome-theme");
+  if (!scale || scale.dataset.cpf4ChromeAppearanceBound === "1") return;
+  scale.dataset.cpf4ChromeAppearanceBound = "1";
+  const syncOut = () => {
+    if (out) out.textContent = `${scale.value}%`;
+    document.documentElement.style.setProperty("--shell-chrome-ui-scale", `${Number(scale.value) / 100}`);
+  };
+  scale.addEventListener("input", syncOut);
+  syncOut();
+  theme?.addEventListener("change", () => {
+    document.documentElement.dataset.shellChromeTheme = theme.value;
+  });
+  const ready =
+    meta.appearance_chrome_scale_ready === undefined
+      ? Boolean(document.getElementById("settings-chrome-ui-scale"))
+      : Boolean(meta.appearance_chrome_scale_ready);
+  document.documentElement.dataset.cpf4ChromeAppearanceScaleReady = ready ? "1" : "0";
+}
+
+/** CPF-4 Chrome %100 W19 — tam ayar ağacı (kategori ↔ fieldset). */
+export function initChromeSettingsAdvancedTree(meta = {}) {
+  const manifestEl = document.getElementById("shell-settings-tree-manifest");
+  if (!manifestEl || manifestEl.dataset.cpf4SettingsTreeBound === "1") return;
+  manifestEl.dataset.cpf4SettingsTreeBound = "1";
+  let categories = CHROME_SETTINGS_TREE_IDS;
+  try {
+    const parsed = JSON.parse(manifestEl.textContent ?? "[]");
+    if (Array.isArray(parsed) && parsed.length >= CHROME_SETTINGS_TREE_IDS.length) {
+      categories = parsed;
+    }
+  } catch {
+    /* keep default */
+  }
+  let matched = 0;
+  for (const id of categories) {
+    const fs = document.getElementById(`shell-settings-${id}-group`);
+    const nav = document.querySelector(`[data-settings-category="${id}"]`);
+    if (fs && nav) matched += 1;
+  }
+  const treeFlag =
+    meta.settings_tree_manifest_ready === undefined
+      ? matched >= CHROME_SETTINGS_TREE_IDS.length
+      : Boolean(meta.settings_tree_manifest_ready);
+  const treeReady = matched >= CHROME_SETTINGS_TREE_IDS.length && treeFlag;
+  const root = document.documentElement;
+  root.setAttribute(
+    "data-cpf4-shell-chrome-settings-tree-ready",
+    treeReady ? "1" : "0",
+  );
+  root.dataset.cpf4SettingsTreeManifest = CHROME_SETTINGS_TREE_MANIFEST_STAMP;
+  root.dataset.cpf4SettingsTreeCategoryCount = String(matched);
+  initSettingsCategoryNav();
+}
+
+export function initChromeSettingsDepthStatus(meta = {}) {
+  const status = document.getElementById("chrome-settings-depth-status");
+  const chip = document.getElementById("chrome-settings-depth-chip");
+  if (status && meta.w5_w9_bundle_ready) {
+    status.textContent = "W5/W9 settings hub + profile path ready";
+  }
+  if (chip && meta.settings_tree_manifest_ready) {
+    chip.classList.remove("visually-hidden");
+    chip.removeAttribute("aria-hidden");
+    chip.setAttribute("data-cpf4-shell-chrome-settings-depth-chip-ready", "1");
+  }
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-settings-depth-status-ready", "1");
+}
+
+export function cpf4ShellChromeSettingsAdvancedParityPercent() {
+  const root = document.documentElement;
+  const w5 =
+    root.getAttribute("data-cpf4-shell-chrome-100-profiles-operator-green") === "1" ||
+    root.getAttribute("data-cpf4-shell-chrome-100-settings-search") === "1";
+  const w9 = root.getAttribute("data-cpf4-shell-chrome-100-settings-depth-operator-green") === "1";
+  const quarters = [
+    root.dataset.cpf4ChromeSyncScaleReady === "1",
+    root.dataset.cpf4ChromeAppearanceScaleReady === "1",
+    root.getAttribute("data-cpf4-shell-chrome-settings-tree-ready") === "1",
+    w5 && w9,
+  ];
+  return quarters.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W19OperatorGreen() {
+  return cpf4ShellChromeSettingsAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W19ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w19");
+  root.setAttribute("data-cpf4-shell-chrome-100-w19-contract", CPF4_SHELL_CHROME_100_W19_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-settings-advanced-stamp", CPF4_SETTINGS_ADVANCED_PARITY_STAMP);
+}
+
+export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
+  syncChromeShellChrome100W19ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W19Markers = syncChromeShellChrome100W19Markers;
+  initChromeSettingsSyncChromeScale(meta);
+  initChromeSettingsAppearanceDepth(meta);
+  initChromeSettingsAdvancedTree(meta);
+  initChromeSettingsDepthStatus(meta);
+  syncChromeShellChrome100W5Markers(prof);
+  syncChromeShellChrome100W9Markers(prof);
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeSettingsAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-settings-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-settings-advanced-operator-green",
+    cpf4ShellChrome100W19OperatorGreen() ? "1" : "0",
   );
 }
 

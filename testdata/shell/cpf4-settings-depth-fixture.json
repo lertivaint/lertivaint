@@ -1,0 +1,7 @@
+{
+  "contract": "cpf4-settings-depth-v1",
+  "chrome_sync_scale_ready": true,
+  "appearance_chrome_scale_ready": true,
+  "settings_tree_category_min": 9,
+  "w5_w9_regression_ready": true
+}

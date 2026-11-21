@@ -739,6 +739,68 @@ function buildBookmarkFolderMenu(folderBtn, folderId, label) {
   });
 }
 
+function bindBookmarkChipDnD(wrap, bm, index) {
+  if (bm.kind === "folder") {
+    wrap.addEventListener("dragenter", (ev) => {
+      if (!ev.dataTransfer?.types.includes("application/x-lertiva-bookmark-bar")) return;
+      ev.preventDefault();
+      wrap.classList.add("bookmark-drop-target");
+    });
+    wrap.addEventListener("dragleave", () => wrap.classList.remove("bookmark-drop-target"));
+    wrap.addEventListener("dragover", (ev) => {
+      if (!ev.dataTransfer?.types.includes("application/x-lertiva-bookmark-bar")) return;
+      ev.preventDefault();
+    });
+    wrap.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      wrap.classList.remove("bookmark-drop-target");
+      const from = Number(ev.dataTransfer?.getData("text/bookmark-bar-index"));
+      if (!Number.isFinite(from) || from < 0) return;
+      window.__lertivaShellMoveBookmarkToFolder?.(from, bm.id);
+    });
+    return;
+  }
+  wrap.draggable = true;
+  wrap.dataset.bookmarkBarIndex = String(index);
+  wrap.addEventListener("dragstart", (ev) => {
+    ev.dataTransfer?.setData("text/bookmark-bar-index", String(index));
+    ev.dataTransfer?.setData("application/x-lertiva-bookmark-bar", "1");
+    ev.dataTransfer?.setData("text/plain", bm.title || bm.url || "");
+  });
+  wrap.addEventListener("dragenter", (ev) => {
+    if (!ev.dataTransfer?.types.includes("application/x-lertiva-bookmark-bar")) return;
+    ev.preventDefault();
+    wrap.classList.add("bookmark-drop-target");
+  });
+  wrap.addEventListener("dragleave", () => wrap.classList.remove("bookmark-drop-target"));
+  wrap.addEventListener("dragover", (ev) => {
+    if (!ev.dataTransfer?.types.includes("application/x-lertiva-bookmark-bar")) return;
+    ev.preventDefault();
+  });
+  wrap.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    wrap.classList.remove("bookmark-drop-target");
+    const from = Number(ev.dataTransfer?.getData("text/bookmark-bar-index"));
+    const to = Number(wrap.dataset.bookmarkBarIndex ?? index);
+    if (!Number.isFinite(from) || from === to) return;
+    window.__lertivaShellReorderBookmarkBar?.(from, to);
+  });
+}
+
+let bookmarkBarDnDBound = false;
+
+export function initBookmarkBarDnD() {
+  const bar = document.getElementById("bookmark-bar");
+  if (!bar || bookmarkBarDnDBound) return;
+  bookmarkBarDnDBound = true;
+  bar.addEventListener("dragover", (ev) => {
+    if (ev.dataTransfer?.types.includes("application/x-lertiva-bookmark-bar")) {
+      ev.preventDefault();
+    }
+  });
+  document.documentElement.dataset.cpf4BookmarkFolderDndReady = "1";
+}
+
 function buildBookmarkChip(bm, index) {
   const wrap = document.createElement("div");
   wrap.className = "bookmark-chip-wrap";
@@ -758,6 +820,7 @@ function buildBookmarkChip(bm, index) {
       ev.stopPropagation();
       window.__lertivaShellRemoveBookmark?.(index);
     });
+    bindBookmarkChipDnD(wrap, bm, index);
     wrap.append(btn, close);
     return wrap;
   }
@@ -789,6 +852,7 @@ function buildBookmarkChip(bm, index) {
     window.__lertivaShellRemoveBookmark?.(index);
   });
 
+  bindBookmarkChipDnD(wrap, bm, index);
   wrap.append(btn, close);
   return wrap;
 }
@@ -807,6 +871,7 @@ export function syncBookmarkStarButton(shell) {
 }
 
 export function renderBookmarkBar(shell) {
+  initBookmarkBarDnD();
   const bar = document.getElementById("bookmark-bar");
   if (!bar) return;
   const visible = shell?.settings?.bookmark_bar_visible !== false;

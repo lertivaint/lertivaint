@@ -8,7 +8,7 @@ import { execSync } from "node:child_process";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 
-const wave = "0.0.109-cpf4r5-daily-rubric";
+const wave = "0.0.110-cpf4-bookmark-folder-dnd";
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",

@@ -296,6 +296,76 @@ impl BookmarkStore {
         }
     }
 
+    pub fn reorder_bar_root(&mut self, from_index: usize, to_index: usize) -> Result<(), ShellError> {
+        if from_index == to_index {
+            return Ok(());
+        }
+        let root_ids: Vec<u32> = self
+            .root_children()
+            .into_iter()
+            .map(|n| n.node_id())
+            .collect();
+        let from_id = *root_ids.get(from_index).ok_or(ShellError::BookmarkNotFound)?;
+        let to_id = *root_ids.get(to_index).ok_or(ShellError::BookmarkNotFound)?;
+        let from_pos = self.node_index(from_id).ok_or(ShellError::BookmarkNotFound)?;
+        let to_pos = self.node_index(to_id).ok_or(ShellError::BookmarkNotFound)?;
+        self.nodes.swap(from_pos, to_pos);
+        Ok(())
+    }
+
+    fn is_descendant_of(&self, ancestor_id: u32, node_id: u32) -> bool {
+        let mut stack = vec![ancestor_id];
+        while let Some(id) = stack.pop() {
+            for child in self
+                .nodes
+                .iter()
+                .filter(|n| n.parent_id() == Some(id))
+            {
+                let cid = child.node_id();
+                if cid == node_id {
+                    return true;
+                }
+                stack.push(cid);
+            }
+        }
+        false
+    }
+
+    pub fn reparent_node(&mut self, node_id: u32, new_parent: Option<u32>) -> Result<(), ShellError> {
+        if let Some(pid) = new_parent {
+            if pid == node_id {
+                return Err(ShellError::BookmarkIsFolder);
+            }
+            if self.is_descendant_of(node_id, pid) {
+                return Err(ShellError::BookmarkIsFolder);
+            }
+            self.validate_parent(Some(pid))?;
+        }
+        let pos = self
+            .node_index(node_id)
+            .ok_or(ShellError::BookmarkNotFound)?;
+        match &mut self.nodes[pos] {
+            BookmarkNode::Url { parent_id, .. } | BookmarkNode::Folder { parent_id, .. } => {
+                *parent_id = new_parent;
+            }
+        }
+        Ok(())
+    }
+
+    pub fn move_bar_index_into_folder(
+        &mut self,
+        bar_index: usize,
+        folder_id: u32,
+    ) -> Result<(), ShellError> {
+        let root = self.root_children();
+        let node = root.get(bar_index).ok_or(ShellError::BookmarkNotFound)?;
+        let node_id = node.node_id();
+        if matches!(node, BookmarkNode::Folder { id, .. } if *id == folder_id) {
+            return Err(ShellError::BookmarkIsFolder);
+        }
+        self.reparent_node(node_id, Some(folder_id))
+    }
+
     fn remove_subtree(&mut self, id: u32) {
         let child_ids: Vec<u32> = self
             .nodes
@@ -338,6 +408,25 @@ impl BookmarkNode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn s13_bookmark_bar_reorder_and_reparent() {
+        let mut store = BookmarkStore::default();
+        let folder = store.create_folder(None, "F").unwrap();
+        store
+            .add_url_active(None, "https://a.test/".into(), "A".into())
+            .unwrap();
+        store
+            .add_url_active(None, "https://b.test/".into(), "B".into())
+            .unwrap();
+        store.move_bar_index_into_folder(2, folder).unwrap();
+        assert_eq!(store.bar_status().item_count, 2);
+        let kids = store.folder_children(folder).unwrap();
+        assert_eq!(kids.len(), 1);
+        assert_eq!(kids[0].title, "B");
+        store.reorder_bar_root(0, 1).unwrap();
+        assert_eq!(store.bar_status().items[0].title, "A");
+    }
 
     #[test]
     fn s13_folder_children_and_remove() {

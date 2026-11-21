@@ -1537,12 +1537,8 @@ export async function refreshHistoryPanel() {
   }
 }
 
-export async function refreshSitePermissionsPanel() {
-  const rowsEl = document.getElementById("site-permissions-rows");
-  const originEl = document.getElementById("site-permissions-origin");
-  if (!rowsEl || !window.__TAURI__?.core) return;
-  const { invoke } = window.__TAURI__.core;
-  const panel = await invoke("shell_site_permissions_panel");
+function renderSitePermissionRows(rowsEl, originEl, panel) {
+  if (!rowsEl || !originEl) return;
   originEl.textContent = panel?.active_origin ?? t("site-permissions-no-origin");
   rowsEl.replaceChildren();
   for (const row of panel?.rows ?? []) {
@@ -1569,8 +1565,66 @@ export async function refreshSitePermissionsPanel() {
     line.append(label, select);
     rowsEl.appendChild(line);
   }
+}
+
+export async function refreshSitePermissionsPanel() {
+  if (!window.__TAURI__?.core) return;
+  const { invoke } = window.__TAURI__.core;
+  const panel = await invoke("shell_site_permissions_panel");
+  const surfaces = [
+    {
+      rows: "site-permissions-rows",
+      origin: "site-permissions-origin",
+    },
+    {
+      rows: "settings-site-permissions-rows",
+      origin: "settings-site-permissions-origin",
+    },
+  ];
+  for (const surface of surfaces) {
+    renderSitePermissionRows(
+      document.getElementById(surface.rows),
+      document.getElementById(surface.origin),
+      panel,
+    );
+  }
   document.documentElement.dataset.cpf5r3PermissionsSurface = "1";
   document.documentElement.dataset.cpf5PermissionPanelRows = String(panel?.rows?.length ?? 0);
+  document.documentElement.dataset.cpf4r4SettingsHubUnified = document.getElementById(
+    "settings-site-permissions-rows",
+  )
+    ? "1"
+    : "0";
+}
+
+function normalizeSettingsSearchText(value) {
+  return String(value ?? "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "");
+}
+
+export function applySettingsSearchFilter(query) {
+  const q = normalizeSettingsSearchText(query.trim());
+  const fieldsets = document.querySelectorAll("#shell-settings-body > fieldset");
+  for (const fieldset of fieldsets) {
+    if (!q) {
+      fieldset.hidden = false;
+      continue;
+    }
+    const keywords = fieldset.getAttribute("data-settings-keywords") ?? "";
+    const blob = normalizeSettingsSearchText(`${keywords}\n${fieldset.textContent ?? ""}`);
+    fieldset.hidden = !blob.includes(q);
+  }
+  document.documentElement.dataset.cpf4r4SettingsSearchActive = q ? "1" : "0";
+}
+
+export function initSettingsSearchFilter() {
+  const input = document.getElementById("settings-search-input");
+  if (!input || input.dataset.cpf4r4SearchBound === "1") return;
+  input.dataset.cpf4r4SearchBound = "1";
+  input.addEventListener("input", () => applySettingsSearchFilter(input.value));
+  document.documentElement.dataset.cpf4r4SettingsSearchReady = "1";
 }
 
 export async function refreshSettingsPanel() {
@@ -1891,7 +1945,11 @@ export function initChromeSidePanels({
   };
   const openShellSettings = async () => {
     toggleSidePanel("shell-settings-panel", true);
+    const search = document.getElementById("settings-search-input");
+    if (search) search.value = "";
+    applySettingsSearchFilter("");
     await onSettingsRefresh?.();
+    await onPermissionsRefresh?.();
   };
 
   document.getElementById("history-panel-toggle")?.addEventListener("click", () => openHistory());
@@ -1924,6 +1982,7 @@ export function initChromeSidePanels({
     onHistoryRefresh?.(),
   );
 
+  initSettingsSearchFilter();
   initChromeSidePanelA11y();
   initChromeOverflowMenu();
 }

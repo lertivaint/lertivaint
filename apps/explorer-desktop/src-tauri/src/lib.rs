@@ -251,9 +251,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.107-cpf4r3-session-telemetry";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.108-cpf4r4-settings-hub";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.107-cpf4r3-session-telemetry";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.108-cpf4r4-settings-hub";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -937,6 +937,8 @@ struct ShellProfilesParityStatus {
     startup_mode_persistence_ready: bool,
     profile_switch_reload_ready: bool,
     toolbar_profile_badge_ready: bool,
+    settings_search_ready: bool,
+    settings_security_hub_ready: bool,
     active_profile_id: String,
     profile_count: usize,
     startup_mode: String,
@@ -1094,6 +1096,7 @@ struct ShellSandboxParityStatus {
     sdl_bounty_sla_acknowledged: bool,
     sdl_production_ready: bool,
     site_permission_override_count: usize,
+    settings_hub_embed_ready: bool,
     tab_count: usize,
 }
 
@@ -3458,6 +3461,7 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         sdl_bounty_sla_acknowledged: r4.sdl_bounty_sla_acknowledged,
         sdl_production_ready: r4.sdl_production_ready,
         site_permission_override_count: perms.override_count,
+        settings_hub_embed_ready: r3.settings_hub_embed_ready,
         tab_count: shell.tabs.len(),
     })
 }
@@ -3567,6 +3571,8 @@ fn shell_profiles_parity_status(
         startup_mode_persistence_ready: st.startup_mode_persistence_ready,
         profile_switch_reload_ready: st.profile_switch_reload_ready,
         toolbar_profile_badge_ready: st.toolbar_profile_badge_ready,
+        settings_search_ready: st.settings_search_ready,
+        settings_security_hub_ready: st.settings_security_hub_ready,
         active_profile_id: st.active_profile_id,
         profile_count: st.profile_count,
         startup_mode: st.startup_mode,

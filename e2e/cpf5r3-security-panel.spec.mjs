@@ -60,6 +60,7 @@ test.beforeEach(async ({ page }) => {
               site_permission_catalog_ready: true,
               permission_kind_count: 3,
               site_permission_override_count: 0,
+              settings_hub_embed_ready: true,
               tab_count: 1,
             };
           }

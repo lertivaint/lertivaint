@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.107-cpf4r3-session-telemetry";
+const wave = "0.0.108-cpf4r4-settings-hub";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -59,6 +59,12 @@ if (!shellChrome.includes("shell_site_permissions_panel")) {
 
 if (!indexHtml.includes("site-permissions-panel")) {
   errors.push("index.html: site-permissions-panel missing");
+}
+if (!indexHtml.includes("settings-site-permissions-rows")) {
+  errors.push("index.html: settings hub permissions embed missing");
+}
+if (!mainJs.includes("cpf5SettingsHubEmbedReady")) {
+  errors.push("main.js: cpf5SettingsHubEmbedReady missing");
 }
 
 if (!fs.existsSync(path.join(root, "e2e/cpf5r3-security-panel.spec.mjs"))) {

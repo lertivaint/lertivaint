@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.107-cpf4r3-session-telemetry" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.107-cpf4r3-session-telemetry" />
+    <link rel="stylesheet" href="styles.css?v=0.0.108-cpf4r4-settings-hub" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.108-cpf4r4-settings-hub" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -533,8 +533,27 @@
             ×
           </button>
         </div>
+        <div class="shell-settings-search-wrap" data-cpf4r4-settings-search="1">
+          <label class="shell-settings-field shell-settings-search-field" for="settings-search-input">
+            <span data-i18n="shell-settings-search-label">Search settings</span>
+            <input
+              type="search"
+              id="settings-search-input"
+              class="shell-settings-input"
+              data-settings-keywords="search find filter ara"
+              autocomplete="off"
+              data-i18n="shell-settings-search-placeholder"
+              data-i18n-attr="placeholder"
+              placeholder="Search settings"
+            />
+          </label>
+        </div>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
-        <fieldset id="shell-settings-appearance-group" class="shell-settings-appearance-group">
+        <fieldset
+          id="shell-settings-appearance-group"
+          class="shell-settings-appearance-group"
+          data-settings-keywords="appearance zoom homepage search engine bookmark"
+        >
           <legend data-i18n="shell-settings-appearance-heading">Appearance</legend>
           <label class="shell-settings-field">
             <span data-i18n="shell-settings-default-zoom">Default zoom</span>
@@ -572,7 +591,11 @@
             <span data-i18n="shell-settings-remember-site-zoom">Remember zoom for each site</span>
           </label>
         </fieldset>
-        <fieldset id="shell-settings-shortcuts-group" class="shell-settings-shortcuts-group">
+        <fieldset
+          id="shell-settings-shortcuts-group"
+          class="shell-settings-shortcuts-group"
+          data-settings-keywords="keyboard shortcuts hotkeys kısayol"
+        >
           <legend data-i18n="shell-settings-shortcuts-heading">Keyboard shortcuts</legend>
         <label class="shell-settings-field shell-settings-check">
           <input id="settings-home-keyboard-shortcut" type="checkbox" checked />
@@ -647,7 +670,11 @@
           >
         </label>
         </fieldset>
-        <fieldset id="shell-settings-downloads-group" class="shell-settings-downloads-group">
+        <fieldset
+          id="shell-settings-downloads-group"
+          class="shell-settings-downloads-group"
+          data-settings-keywords="downloads indirme directory save"
+        >
           <legend data-i18n="shell-settings-downloads-heading">Downloads</legend>
           <label class="shell-settings-field shell-settings-check">
             <input id="settings-ask-where-save" type="checkbox" />
@@ -672,7 +699,11 @@
             >
           </label>
         </fieldset>
-        <fieldset id="shell-settings-engine-group" class="shell-settings-engine-group">
+        <fieldset
+          id="shell-settings-engine-group"
+          class="shell-settings-engine-group"
+          data-settings-keywords="engine security smoke cef"
+        >
           <legend data-i18n="shell-settings-engine-heading">Engine &amp; security</legend>
           <p
             id="settings-engine-status"
@@ -685,7 +716,27 @@
           </p>
           <ul id="settings-engine-smoke" class="settings-engine-smoke" role="list"></ul>
         </fieldset>
-        <fieldset id="shell-settings-profile-group" class="shell-settings-profile-group">
+        <fieldset
+          id="shell-settings-privacy-group"
+          class="shell-settings-privacy-group"
+          data-settings-keywords="privacy security permissions site izin güvenlik cookies"
+        >
+          <legend data-i18n="shell-settings-privacy-heading">Privacy &amp; security</legend>
+          <p class="shell-settings-field-label" data-i18n="shell-settings-site-permissions-embed-label">
+            Site permissions (active tab)
+          </p>
+          <span id="settings-site-permissions-origin" class="site-permissions-origin"></span>
+          <div
+            id="settings-site-permissions-rows"
+            class="site-permissions-rows"
+            data-cpf4r4-settings-hub-embed="1"
+          ></div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-profile-group"
+          class="shell-settings-profile-group"
+          data-settings-keywords="profile startup başlangıç profil"
+        >
           <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
           <label class="shell-settings-field">
             <span data-i18n="shell-settings-profile">Profile</span>
@@ -1143,15 +1194,15 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.107-cpf4r3-session-telemetry"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.107-cpf4r3-session-telemetry"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.107-cpf4r3-session-telemetry"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.107-cpf4r3-session-telemetry"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.107-cpf4r3-session-telemetry"></script>
-    <script type="module" src="main.js?v=0.0.107-cpf4r3-session-telemetry"></script>
+    <script src="shell-actions-registry.js?v=0.0.108-cpf4r4-settings-hub"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.108-cpf4r4-settings-hub"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.108-cpf4r4-settings-hub"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.108-cpf4r4-settings-hub"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.108-cpf4r4-settings-hub"></script>
+    <script type="module" src="main.js?v=0.0.108-cpf4r4-settings-hub"></script>
     <script>
       (function () {
-        const WAVE = "0.0.107-cpf4r3-session-telemetry";
+        const WAVE = "0.0.108-cpf4r4-settings-hub";
         const maxMs = 45000;
         const t0 = Date.now();
         function tick() {

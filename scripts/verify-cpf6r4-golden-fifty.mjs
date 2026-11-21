@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.107-cpf4r3-session-telemetry";
+const wave = "0.0.108-cpf4r4-settings-hub";
 const target = 50;
 
 const lib = fs.readFileSync(

@@ -5,5 +5,7 @@
   "per_profile_shell_state": true,
   "startup_mode_in_settings": true,
   "profile_switch_reload": true,
-  "toolbar_profile_badge": true
+  "toolbar_profile_badge": true,
+  "settings_search_filter": true,
+  "settings_security_hub_unified": true
 }

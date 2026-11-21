@@ -3,5 +3,6 @@
   "site_permission_catalog": true,
   "shell_site_permissions_ipc": true,
   "security_panel_ui": true,
-  "settings_keyboard_shortcut": true
+  "settings_keyboard_shortcut": true,
+  "settings_hub_embed": true
 }

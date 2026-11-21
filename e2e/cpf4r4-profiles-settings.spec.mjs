@@ -51,6 +51,8 @@ test.beforeEach(async ({ page }) => {
               startup_mode_persistence_ready: true,
               profile_switch_reload_ready: true,
               toolbar_profile_badge_ready: true,
+              settings_search_ready: true,
+              settings_security_hub_ready: true,
               active_profile_id: "default",
               profile_count: 1,
               startup_mode: "restore_last_session",
@@ -58,6 +60,12 @@ test.beforeEach(async ({ page }) => {
           }
           if (cmd === "shell_profiles_status") {
             return shell.shell_profiles;
+          }
+          if (cmd === "shell_site_permissions_panel") {
+            return {
+              active_origin: "https://example.com",
+              rows: [{ kind: "cookies", decision: "default" }],
+            };
           }
           if (cmd === "shell_chrome_parity_status") {
             return {
@@ -123,4 +131,16 @@ test("CPF-4R-4 profile badge and startup settings", async ({ page }) => {
   await expect(startup).toBeVisible({ timeout: 10_000 });
   await expect(startup).toHaveValue("restore_last_session");
   await expect(page.locator("#settings-profile")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r4-settings-search-ready", "1");
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r4-settings-hub-ready", "1");
+});
+
+test("CPF-4R-4 settings search filters to site permissions hub", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#shell-profile-badge").click();
+  await expect(page.locator("#settings-search-input")).toBeVisible({ timeout: 10_000 });
+  await page.locator("#settings-search-input").fill("permission");
+  await expect(page.locator("#shell-settings-privacy-group")).toBeVisible();
+  await expect(page.locator("#shell-settings-profile-group")).toBeHidden();
+  await expect(page.locator("#settings-site-permissions-rows")).toBeVisible();
 });

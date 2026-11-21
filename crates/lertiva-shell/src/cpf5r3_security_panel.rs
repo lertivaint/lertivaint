@@ -13,6 +13,7 @@ pub struct Cpf5R3SecurityPanelFixture {
     pub shell_site_permissions_ipc: bool,
     pub security_panel_ui: bool,
     pub settings_keyboard_shortcut: bool,
+    pub settings_hub_embed: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -23,6 +24,7 @@ pub struct Cpf5R3SecurityPanelStatus {
     pub shell_site_permissions_ipc_ready: bool,
     pub security_panel_ui_ready: bool,
     pub settings_keyboard_shortcut_ready: bool,
+    pub settings_hub_embed_ready: bool,
     pub permission_kind_count: usize,
 }
 
@@ -41,6 +43,16 @@ fn security_panel_ui_documented() -> bool {
     ));
     HTML_SNIPPET.contains("site-permissions-panel")
         && HTML_SNIPPET.contains("settings-site-permissions-keyboard-shortcut")
+        && HTML_SNIPPET.contains("settings-site-permissions-rows")
+}
+
+fn settings_hub_embed_documented() -> bool {
+    const HTML_SNIPPET: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    HTML_SNIPPET.contains("data-cpf4r4-settings-hub-embed")
+        && HTML_SNIPPET.contains("shell-settings-privacy-group")
 }
 
 pub fn cpf5r3_security_panel_fixture() -> Option<Cpf5R3SecurityPanelFixture> {
@@ -67,6 +79,8 @@ pub fn cpf5r3_security_panel_status() -> Cpf5R3SecurityPanelStatus {
         security_panel_ui_ready: ready(|f| f.security_panel_ui) && security_panel_ui_documented(),
         settings_keyboard_shortcut_ready: ready(|f| f.settings_keyboard_shortcut)
             && security_panel_ui_documented(),
+        settings_hub_embed_ready: ready(|f| f.settings_hub_embed)
+            && settings_hub_embed_documented(),
         permission_kind_count: SITE_PERMISSION_KIND_COUNT,
     }
 }
@@ -78,6 +92,7 @@ pub fn cpf5r3_competitor_contract_ready() -> bool {
         && st.shell_site_permissions_ipc_ready
         && st.security_panel_ui_ready
         && st.settings_keyboard_shortcut_ready
+        && st.settings_hub_embed_ready
 }
 
 #[cfg(test)]

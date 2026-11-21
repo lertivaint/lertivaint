@@ -21,7 +21,7 @@ const shellChrome = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.107-cpf4r3-session-telemetry";
+const wave = "0.0.108-cpf4r4-settings-hub";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

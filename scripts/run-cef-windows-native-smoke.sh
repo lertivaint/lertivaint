@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+echo "[cef-windows-native] CPF-1R-8 golden alt küme"
+node scripts/cef-motor-windows-golden-smoke.mjs
 echo "[cef-windows-native] B3 mock smoke"
 bash scripts/run-cef-production-smoke.sh
 

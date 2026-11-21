@@ -1,0 +1,5 @@
+{
+  "contract": "cpf1-motor-windows-golden-v1",
+  "min_urls": 10,
+  "source": "testdata/web-compat/cpf6-golden-live-urls.json"
+}

@@ -391,7 +391,8 @@ Ek regresyon:
 4. **R-5 (repo ✓):** `mac-explorer-cef-big-sur-stability-smoke.sh` + `verify-cpf1-cef-motor-100-r5.mjs` (3 günlük operatör notu açık).
 5. **R-6 (repo ✓):** `cef-motor-memory-soak-smoke.mjs` + `verify-cpf1-cef-motor-100-r6.mjs`.
 6. **R-7 (repo ✓):** `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs`.
-7. **R-8/R-9:** Win/Linux CEF parity.
+7. **R-8 (repo ✓):** `cef-motor-windows-golden-smoke.mjs` + `verify-cpf1-cef-motor-100-r8.mjs`.
+8. **R-9:** Linux x86_64 CEF smoke.
 5. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
 
 CPF-1R-1 (50 URL bundled golden) Mac’te kapalı; bkz. [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).

@@ -16,6 +16,7 @@ omnibox-entity-bookmark = Bookmark
 omnibox-entity-search = Search
 session-restore-banner = Your last session ended unexpectedly. Saved tabs were restored.
 shell-settings-search-empty = No settings match your search.
+chrome-secondary-window-label = Secondary window · { $label }
 session-restore-banner-tabs =
     { $count ->
         [one] Your last session ended unexpectedly. { $count } tab was restored.

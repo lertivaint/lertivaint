@@ -28,6 +28,8 @@ import {
   applyChromeShellChrome100W4SessionBanner,
   syncChromeShellChrome100W4Markers,
   syncChromeShellChrome100W5Markers,
+  syncChromeShellChrome100W6Markers,
+  syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
@@ -199,6 +201,7 @@ async function shellWindowLabel() {
   } else {
     delete document.documentElement.dataset.cpf4r6SecondaryWindow;
   }
+  syncChromeShellChrome100SecondaryWindowChrome();
   return cachedShellWindowLabel;
 }
 
@@ -5003,6 +5006,13 @@ async function bootstrapShellSession() {
       } else {
         delete document.documentElement.dataset.cpf4r6SecondaryWindow;
       }
+      syncChromeShellChrome100W6Markers({
+        secondary_window_spawn_ready: Boolean(mw.secondary_window_spawn_ready),
+        secondary_persist_isolated_ready: Boolean(mw.secondary_persist_isolated_ready),
+        keyboard_new_window_shortcut_ready: Boolean(mw.keyboard_new_window_shortcut_ready),
+        new_window_chord: mw.new_window_chord ?? "Ctrl+Shift+N",
+        window_count: mw.window_count ?? 1,
+      });
     } catch (mwErr) {
       console.warn("bootstrapShellSession multi-window parity", mwErr);
     }

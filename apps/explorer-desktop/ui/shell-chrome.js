@@ -306,6 +306,7 @@ export function initShellChrome({
   navErrorEl = navError;
   reorderTabHandler = onReorderTab;
   bindTabsStripDnD();
+  window.__lertivaSyncShellChromeView = renderShellChrome;
 
   window.__lertivaShellActivateTab = onActivate;
   window.__lertivaShellCloseTab = onClose;
@@ -1082,6 +1083,15 @@ export function renderShellChrome(shell) {
     btn.addEventListener("dragstart", (ev) => {
       ev.dataTransfer?.setData("text/tab-id", String(tab.id));
       ev.dataTransfer?.setData("text/plain", String(tab.id));
+      btn.classList.add("tab-dragging");
+      tabsEl?.classList.add("tab-strip-reorder-active");
+    });
+    btn.addEventListener("dragend", () => {
+      btn.classList.remove("tab-dragging");
+      tabsEl?.classList.remove("tab-strip-reorder-active");
+      tabsEl?.querySelectorAll(".tab-drop-target").forEach((el) => {
+        el.classList.remove("tab-drop-target");
+      });
     });
     btn.addEventListener("dragenter", (ev) => {
       ev.preventDefault();
@@ -1106,6 +1116,7 @@ export function renderShellChrome(shell) {
     });
     tabsEl.appendChild(btn);
   }
+  syncChromeShellChrome100W2Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1487,6 +1498,23 @@ function markCpf4r5TabStripPolish(el) {
   if (!el) return;
   el.dataset.cpf4r5TabCloseHover = "1";
   el.dataset.cpf4r5ActiveTabSurface = CPF4R5_ACTIVE_TAB_SURFACE;
+  el.setAttribute("data-cpf4-shell-chrome-100-w2", "1");
+  el.setAttribute("data-cpf4-shell-chrome-100-tab-close-hover", CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER);
+  el.setAttribute(
+    "data-cpf4-shell-chrome-100-tab-reorder-feedback",
+    CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK,
+  );
+}
+
+export function syncChromeShellChrome100W2Markers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w2");
+  root.setAttribute("data-cpf4-shell-chrome-100-w2-contract", CPF4_SHELL_CHROME_100_W2_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-tab-close-hover", CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-tab-reorder-feedback",
+    CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK,
+  );
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
@@ -1529,6 +1557,9 @@ export function syncChromeSidePanelWaveMarkers() {
 }
 
 const CPF4_SHELL_CHROME_100_W1_CONTRACT = "cpf4-shell-chrome-100-w1-v1";
+const CPF4_SHELL_CHROME_100_W2_CONTRACT = "cpf4-shell-chrome-100-w2-v1";
+const CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER = "reveal-v1";
+const CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK = "drag-target-v1";
 const TOOLBAR_TRAILING_DESKTOP_MIN_PX = 1024;
 
 export function syncToolbarTrailingChromeLayout() {
@@ -1554,12 +1585,18 @@ function initToolbarTrailingChromeLayout() {
   }
 }
 
+function bootChromeShellChrome100Markers() {
+  initToolbarTrailingChromeLayout();
+  const strip = document.querySelector(".tab-strip");
+  markCpf4r5TabStripPolish(strip);
+  syncChromeShellChrome100W2Markers();
+}
+
 if (typeof document !== "undefined") {
-  const bootTrailingLayout = () => initToolbarTrailingChromeLayout();
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootTrailingLayout);
+    document.addEventListener("DOMContentLoaded", bootChromeShellChrome100Markers);
   } else {
-    bootTrailingLayout();
+    bootChromeShellChrome100Markers();
   }
 }
 

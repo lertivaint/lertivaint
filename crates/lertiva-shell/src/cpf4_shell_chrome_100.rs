@@ -45,6 +45,51 @@ pub fn cpf4_shell_chrome_100_w1_ready() -> bool {
     plan_documented() && trailing_desktop_css_ready() && trailing_sync_js_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W2_CONTRACT: &str = "cpf4-shell-chrome-100-w2-v1";
+pub const CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER: &str = "reveal-v1";
+pub const CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK: &str = "drag-target-v1";
+
+fn plan_w2_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave2.mjs") && DOC.contains("W2")
+}
+
+fn tab_strip_w2_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".tab.tab-dragging")
+        && CSS.contains(".tab-strip-reorder-active")
+        && CSS.contains(".tab.active .tab-close")
+}
+
+fn tab_strip_w2_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    JS.contains("syncChromeShellChrome100W2Markers")
+        && JS.contains("tab-dragging")
+        && JS.contains(CPF4_SHELL_CHROME_100_W2_CONTRACT)
+        && JS.contains(CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK)
+}
+
+pub fn cpf4_shell_chrome_100_w2_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W2_CONTRACT,
+        CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER,
+        CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK,
+    );
+    cpf4_shell_chrome_100_w1_ready()
+        && plan_w2_documented()
+        && tab_strip_w2_css_ready()
+        && tab_strip_w2_js_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -52,5 +97,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w1_gate() {
         assert!(cpf4_shell_chrome_100_w1_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w2_gate() {
+        assert!(cpf4_shell_chrome_100_w2_ready());
     }
 }

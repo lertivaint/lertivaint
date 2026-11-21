@@ -30,6 +30,8 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
+const WAVE = "0.0.115-cpf7r7-program-signoff";
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
     window.__TAURI__ = {
@@ -44,9 +46,11 @@ test.beforeEach(async ({ page }) => {
               cpf7r1_runtime_host_ready: true,
               cpf7r2_sideload_ready: true,
               cpf7r3_golden_green_ready: true,
+              cpf7_extensions_mv3_ready: true,
+              c10_extensions_competitor_ready: true,
               cpf7r_program_ready: true,
               cpf7r_phase_count: 4,
-              cpf7r_program_last_wave: "0.0.103-cpf7r3-golden-green",
+              cpf7r_program_last_wave: "0.0.115-cpf7r7-program-signoff",
             };
           }
           if (cmd === "shell_extensions_parity_status") {
@@ -69,8 +73,7 @@ test("CPF-7R-7 program signoff markers", async ({ page }) => {
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf7r-program-ready", "1");
   await expect(page.locator("html")).toHaveAttribute("data-cpf7r-phase-count", "4");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-cpf7r-program-last-wave",
-    "0.0.103-cpf7r3-golden-green",
-  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf7r-program-last-wave", WAVE);
+  await expect(page.locator("html")).toHaveAttribute("data-cpf7-extensions-mv3-ready", "1");
+  await expect(page.locator("html")).toHaveAttribute("data-c10-extensions-competitor-ready", "1");
 });

@@ -143,6 +143,9 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - arm64: `verify-cpf3-fluidity-100-r3.mjs` — compositor present Hz ≥55
 - Program: `verify-cpf3-fluidity-100-program-complete.mjs` + `verify-b5-osr-product.mjs`
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik
+- **CPF-3 program-complete:** Intel field ✓ (R-10 smoke)
+
+**Sıradaki Intel daily:** CPF-4 — `mac-explorer-cpf4-intel-field-signoff-smoke.sh`
 
 **Bağımlılık:** CPF-2 (viewport stabil).
 

@@ -13,7 +13,7 @@
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
 | **Sabitler (CPF-3 bütçe)** | repo ✓ | `verify-cpf3-fluidity-budget.mjs` |
-| **Hissedilen** | **~%78–82** | R-0…R-3 field/repo ✓ (Intel; R-3 arm64 waiver) |
+| **Hissedilen** | **~%82+** | R-0…R-10 Intel field ✓ (arm64 Hz field waiver) |
 | **Hedef** | Intel Hz ≥12 smoke; arm64 ≥55 Hz | **CPF-3R-0…R-* |
 
 ---
@@ -26,7 +26,7 @@
 | **R-1** | Paint burst / wheel coalesce üretim | `verify-cpf3-fluidity-100-r1.mjs` ✓ (repo) |
 | **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
 | **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
-| **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ (repo) |
+| **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
 

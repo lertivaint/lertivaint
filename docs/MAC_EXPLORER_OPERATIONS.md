@@ -117,7 +117,17 @@ node scripts/verify-cpf3-fluidity-100-program-complete.mjs   # CPF-3 bağımlıl
 bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-CPF-5 sandbox zinciri: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (sıradaki faz).
+## CPF-5 sandbox (Intel günlük sürücü, CPF-4 sonrası)
+
+```bash
+git pull origin main   # #1062+ (kill-restore env lock deadlock düzeltmesi)
+bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
+
+Sonraki faz: CPF-6 web uyumluluk — `verify-cpf6-web-compat.mjs` … `verify-cpf6r7-program-signoff.mjs`.
 
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
 

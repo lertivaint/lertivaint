@@ -145,7 +145,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik
 - **CPF-3 program-complete:** Intel field ✓ (R-10 smoke)
 
-**Sıradaki Intel daily:** CPF-4 — `mac-explorer-cpf4-intel-field-signoff-smoke.sh`
+**Sıradaki Intel daily:** CPF-4 (`mac-explorer-cpf4-intel-field-signoff-smoke.sh`, `main` #1062+) → CPF-5 (`mac-explorer-cpf5-intel-field-signoff-smoke.sh`)
 
 **Bağımlılık:** CPF-2 (viewport stabil).
 
@@ -196,7 +196,7 @@ Ek regresyon:
 **Hissedilen bandı doğrulama (operatör, ~%80–84 hedefi):**
 
 - [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) golden 8 akış + `data-cpf4r5-daily-rubric-percent` ≥ 74
-- `./scripts/mac-explorer-shell-daily-driver-smoke.sh "/Applications/Lertivaint Explorer.app"`
+- `bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (repo + daily golden; `verify-cpf4r7` kill-restore deadlock #1062)
 
 **Bağımlılık:** CPF-1 (render güvenilir).
 
@@ -222,6 +222,8 @@ Ek regresyon:
 | 5.5 | Release SDL otomasyonu | B8 |
 
 **Kapanış:** `verify-c4-sandbox-competitor.mjs` + `verify-b4-sandbox-linux-parity.mjs` + macOS sandbox smoke (yeni); threat model v3 imzalı.
+
+**Intel daily (CPF-4 sonrası):** `bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"`
 
 **Bağımlılık:** CPF-1; CPF-4 (izin UI).
 

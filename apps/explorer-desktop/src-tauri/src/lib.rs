@@ -145,6 +145,8 @@ pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
 pub(crate) const SHELL_CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 /// CPF-4R-1 omnibox R5; `verify-cpf4r1-omnibox.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R1_OMNIBOX_CONTRACT: &str = "cpf4r1-omnibox-v1";
+/// CPF-4R-2 sekme şeridi + grup; `verify-cpf4r2-tabs.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R2_TABS_CONTRACT: &str = "cpf4r2-tabs-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -161,9 +163,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.81-cpf4r1-omnibox";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.82-cpf4r2-tabs";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.81-cpf4r1-omnibox";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.82-cpf4r2-tabs";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -801,6 +803,20 @@ struct ShellOmniboxParityStatus {
     sample_secure_mode: String,
     sample_insecure_mode: String,
     sample_search_mode: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellTabGroupParityStatus {
+    shell_fix_wave: String,
+    cpf4r2_tabs_contract: String,
+    group_color_strip_ready: bool,
+    group_collapse_ready: bool,
+    pinned_strip_ready: bool,
+    middle_click_close_ready: bool,
+    horizontal_wheel_ready: bool,
+    middle_click_button: u8,
+    group_colors: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -3048,6 +3064,25 @@ fn shell_omnibox_parity_status() -> ShellOmniboxParityStatus {
             "lertiva search",
         ))
         .into(),
+    }
+}
+
+#[tauri::command]
+fn shell_tab_group_parity_status() -> ShellTabGroupParityStatus {
+    let st = lertiva_shell::cpf4r2_tabs_status();
+    ShellTabGroupParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4r2_tabs_contract: SHELL_CPF4R2_TABS_CONTRACT.to_string(),
+        group_color_strip_ready: st.group_color_strip_ready,
+        group_collapse_ready: st.group_collapse_ready,
+        pinned_strip_ready: st.pinned_strip_ready,
+        middle_click_close_ready: st.middle_click_close_ready,
+        horizontal_wheel_ready: st.horizontal_wheel_ready,
+        middle_click_button: lertiva_shell::MIDDLE_CLICK_CLOSE_BUTTON,
+        group_colors: lertiva_shell::group_color_palette()
+            .iter()
+            .map(|c| (*c).to_string())
+            .collect(),
     }
 }
 
@@ -6792,6 +6827,7 @@ pub fn run() {
             shell_osr_fluidity_status,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
+            shell_tab_group_parity_status,
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
             shell_extensions_parity_status,
@@ -7123,6 +7159,12 @@ mod ui_locale_tests {
     fn cpf4r1_omnibox_contract() {
         assert_eq!(super::SHELL_CPF4R1_OMNIBOX_CONTRACT, "cpf4r1-omnibox-v1");
         assert!(lertiva_shell::cpf4r1_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r2_tabs_contract() {
+        assert_eq!(super::SHELL_CPF4R2_TABS_CONTRACT, "cpf4r2-tabs-v1");
+        assert!(lertiva_shell::cpf4r2_competitor_contract_ready());
     }
 
     #[test]

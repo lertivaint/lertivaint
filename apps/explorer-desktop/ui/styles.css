@@ -114,8 +114,16 @@ body {
 .tabs {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tabs.has-pinned-strip {
+  padding-left: 4px;
+  border-left: 2px solid rgb(148 163 184 / 0.35);
 }
 
 .tab {
@@ -499,6 +507,72 @@ body {
 
 .tab.group-purple {
   border-left-color: #a78bfa;
+}
+
+.tab-group-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 140px;
+  padding: 6px 10px;
+  margin-right: 2px;
+  border: 1px solid rgb(148 163 184 / 0.25);
+  border-radius: 12px;
+  background: rgb(30 35 50 / 0.9);
+  color: var(--text);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.tab-group-chip.collapsed .tab-group-chip-label {
+  opacity: 0.75;
+}
+
+.tab-group-chip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.tab-group-chip.group-blue .tab-group-chip-dot,
+.tab-group-color-dot.group-blue {
+  background: #5b8def;
+}
+
+.tab-group-chip.group-pink .tab-group-chip-dot,
+.tab-group-color-dot.group-pink {
+  background: #e879a8;
+}
+
+.tab-group-chip.group-green .tab-group-chip-dot,
+.tab-group-color-dot.group-green {
+  background: #4ade80;
+}
+
+.tab-group-chip.group-orange .tab-group-chip-dot,
+.tab-group-color-dot.group-orange {
+  background: #fb923c;
+}
+
+.tab-group-chip.group-purple .tab-group-chip-dot,
+.tab-group-color-dot.group-purple {
+  background: #a78bfa;
+}
+
+.tab-group-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-group-color-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  margin-right: 2px;
 }
 
 .settings-engine-status {

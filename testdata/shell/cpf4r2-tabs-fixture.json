@@ -1,0 +1,8 @@
+{
+  "contract": "cpf4r2-tabs-v1",
+  "group_color_strip": true,
+  "group_collapse_toggle": true,
+  "pinned_strip_compact": true,
+  "middle_click_close": true,
+  "tab_strip_horizontal_wheel": true
+}

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   bundledSmokeIpcPass,
   ntpCefSkippedNavOk,
+  cpf1MotorMultiTabNavOk,
   chainNavOkFromSmokeText,
   chainMatchOkFromSmokeText,
   lvosChainOkFromSmokeText,
@@ -71,6 +72,33 @@ const ntpSkip = JSON.stringify({
 });
 assert.equal(ntpCefSkippedNavOk(ntpSkip), true, "NTP cef-skipped passes without frame");
 assert.equal(bundledSmokeIpcPass(ntpSkip), true, "bundled ipc pass includes NTP skip");
+
+const multiTab = `${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    tab_id: 1,
+    url: "https://example.com/",
+    paint_backend: "mock",
+    frame_width: 800,
+    frame_height: 600,
+    osr_byte_len: 1920000,
+  },
+})}\n${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    tab_id: 2,
+    url: "https://httpbin.org/html",
+    paint_backend: "mock",
+    frame_width: 800,
+    frame_height: 600,
+    osr_byte_len: 1920000,
+  },
+})}`;
+assert.equal(cpf1MotorMultiTabNavOk(multiTab), true, "multi-tab two urls committed");
 
 assert.equal(
   previewThumbnailFullFrame(oldFirstMatchTrap),

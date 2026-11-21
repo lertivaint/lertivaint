@@ -258,6 +258,24 @@ export function bundledSmokeIpcPass(text, env = process.env) {
   return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
 }
 
+/** CPF-1R-4 — iki sekme, farklı URL, her ikisinde navigation_committed. */
+export function cpf1MotorMultiTabNavOk(text, tabIds = [1, 2]) {
+  const urlByTab = new Map();
+  for (const line of text.split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const tid = Number((line.match(/"tab_id"\s*:\s*(\d+)/) || [])[1]);
+    if (!tid) continue;
+    const url = (line.match(/"url"\s*:\s*"([^"]+)"/) || [])[1];
+    if (url) urlByTab.set(tid, url);
+  }
+  if (!tabIds.every((id) => urlByTab.has(id))) {
+    return false;
+  }
+  const u1 = urlByTab.get(tabIds[0]);
+  const u2 = urlByTab.get(tabIds[1]);
+  return Boolean(u1 && u2 && u1 !== u2);
+}
+
 /** Son SHM satırından frame_* ve osr_byte_len uyumu (wave8 chain match). */
 export function chainMatchOkFromSmokeText(text) {
   const fw = Number(smokeFieldFromText(text, "frame_width")) || 0;

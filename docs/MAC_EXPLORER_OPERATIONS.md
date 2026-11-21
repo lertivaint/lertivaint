@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.97-cpf6r3-wpt-subset` — CPF-6R-3 WPT alt küme CI). CPF-6R-3: `verify-cpf6r3-wpt-subset.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.98-cpf6r4-golden-fifty` — CPF-6R-4 golden canlı 50). CPF-6R-4: `verify-cpf6r4-golden-fifty.mjs`.
 
 ## Publish → Applications
 

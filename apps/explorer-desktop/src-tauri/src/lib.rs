@@ -181,6 +181,8 @@ pub(crate) const SHELL_CPF6R1_GOLDEN_SMOKE_CONTRACT: &str = "cpf6r1-golden-smoke
 pub(crate) const SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT: &str = "cpf6r2-breakage-v1";
 /// CPF-6R-3 WPT alt küme; `verify-cpf6r3-wpt-subset.mjs` ile hizalı.
 pub(crate) const SHELL_CPF6R3_WPT_SUBSET_CONTRACT: &str = "cpf6r3-wpt-subset-v1";
+/// CPF-6R-4 golden canlı 50; `verify-cpf6r4-golden-fifty.mjs` ile hizalı.
+pub(crate) const SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT: &str = "cpf6r4-golden-fifty-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
@@ -193,9 +195,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.97-cpf6r3-wpt-subset";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.98-cpf6r4-golden-fifty";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.97-cpf6r3-wpt-subset";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.98-cpf6r4-golden-fifty";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1006,6 +1008,7 @@ struct ShellWebCompatParityStatus {
     cpf6r1_golden_smoke_contract: String,
     cpf6r2_breakage_report_contract: String,
     cpf6r3_wpt_subset_contract: String,
+    cpf6r4_golden_fifty_contract: String,
     fixture_catalog_ready: bool,
     c9_fixture_floor_ready: bool,
     golden_live_subset_ready: bool,
@@ -1019,6 +1022,7 @@ struct ShellWebCompatParityStatus {
     wpt_subset_ci_ready: bool,
     settings_wpt_subset_surface_ready: bool,
     wpt_subset_count: usize,
+    golden_fifty_catalog_ready: bool,
     golden_live_url_count: usize,
     golden_smoke_url_count: usize,
     fixture_count: usize,
@@ -3180,6 +3184,7 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
     let r1 = lertiva_shell::cpf6r1_golden_smoke_status();
     let r2 = lertiva_shell::cpf6r2_breakage_report_status();
     let r3 = lertiva_shell::cpf6r3_wpt_subset_status();
+    let r4 = lertiva_shell::cpf6r4_golden_fifty_status();
     ShellWebCompatParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         web_compat_cpf6_contract: SHELL_WEB_COMPAT_CPF6_CONTRACT.to_string(),
@@ -3187,6 +3192,7 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
         cpf6r1_golden_smoke_contract: SHELL_CPF6R1_GOLDEN_SMOKE_CONTRACT.to_string(),
         cpf6r2_breakage_report_contract: SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT.to_string(),
         cpf6r3_wpt_subset_contract: SHELL_CPF6R3_WPT_SUBSET_CONTRACT.to_string(),
+        cpf6r4_golden_fifty_contract: SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT.to_string(),
         fixture_catalog_ready: r0.fixture_catalog_ready,
         c9_fixture_floor_ready: r0.c9_fixture_floor_ready,
         golden_live_subset_ready: r0.golden_live_subset_ready,
@@ -3200,13 +3206,14 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
         wpt_subset_ci_ready: r3.ci_workflow_hook_ready,
         settings_wpt_subset_surface_ready: r3.settings_wpt_surface_ready,
         wpt_subset_count: r3.wpt_subset_count,
-        golden_live_url_count: r0.golden_live_url_count,
+        golden_fifty_catalog_ready: r4.golden_fifty_catalog_ready,
+        golden_live_url_count: r4.golden_live_url_count,
         golden_smoke_url_count: r1.golden_smoke_url_count,
         fixture_count: gate.fixture_count,
         fixture_category_count: lertiva_core::web_compat::distinct_fixture_categories(),
         fixture_min_count: lertiva_core::web_compat::FIXTURE_MIN_COUNT,
         c9_fixture_min: lertiva_core::web_compat::C9_COMPETITOR_FIXTURE_MIN,
-        golden_live_target: lertiva_core::web_compat::CPF6_GOLDEN_LIVE_TARGET,
+        golden_live_target: r4.golden_live_target,
         golden_live_urls: cpf6_golden_live_urls(),
         fixtures_valid: gate.fixtures_valid,
         production_gate_ready: gate.production_ready,
@@ -7673,6 +7680,15 @@ mod ui_locale_tests {
             "cpf6r3-wpt-subset-v1"
         );
         assert!(lertiva_shell::cpf6r3_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf6r4_golden_fifty_contract() {
+        assert_eq!(
+            super::SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT,
+            "cpf6r4-golden-fifty-v1"
+        );
+        assert!(lertiva_shell::cpf6r4_competitor_contract_ready());
     }
 
     #[test]

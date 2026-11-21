@@ -1742,8 +1742,12 @@ export async function refreshSettingsPanel() {
         const wptBit = wcParity.settings_wpt_subset_surface_ready
           ? `wpt=${wcParity.wpt_subset_count ?? 0}`
           : "wpt=0";
+        const target = wcParity.golden_live_target ?? 50;
+        const goldenBit = wcParity.golden_fifty_catalog_ready
+          ? `golden=${wcParity.golden_live_url_count ?? 0}/${target}`
+          : `golden=${wcParity.golden_live_url_count ?? 0}`;
         lines.push(
-          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · golden=${wcParity.golden_live_url_count ?? 0} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit} · ${wptBit}`,
+          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · ${goldenBit} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit} · ${wptBit}`,
         );
         document.documentElement.dataset.cpf6r0SettingsSurface = "1";
         document.documentElement.dataset.cpf6r1SettingsSurface = "1";
@@ -1752,6 +1756,9 @@ export async function refreshSettingsPanel() {
         }
         if (wcParity.settings_wpt_subset_surface_ready) {
           document.documentElement.dataset.cpf6r3SettingsSurface = "1";
+        }
+        if (wcParity.golden_fifty_catalog_ready) {
+          document.documentElement.dataset.cpf6r4SettingsSurface = "1";
         }
       } catch {
         /* pre-cpf6 builds */

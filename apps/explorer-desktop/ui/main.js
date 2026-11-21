@@ -71,6 +71,8 @@ export const CPF6R1_GOLDEN_SMOKE_CONTRACT = "cpf6r1-golden-smoke-v1";
 export const CPF6R2_BREAKAGE_REPORT_CONTRACT = "cpf6r2-breakage-v1";
 /** CPF-6R-3 WPT alt küme — verify-cpf6r3-wpt-subset.mjs */
 export const CPF6R3_WPT_SUBSET_CONTRACT = "cpf6r3-wpt-subset-v1";
+/** CPF-6R-4 golden canlı 50 — verify-cpf6r4-golden-fifty.mjs */
+export const CPF6R4_GOLDEN_FIFTY_CONTRACT = "cpf6r4-golden-fifty-v1";
 export const CPF6_BREAKAGE_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=web-compat-regression.yml";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4952,6 +4954,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf6WptSubsetReady =
         wc.wpt_subset_manifest_ready && wc.wpt_subset_ci_ready ? "1" : "0";
       document.documentElement.dataset.cpf6WptSubsetCount = String(wc.wpt_subset_count ?? 0);
+      document.documentElement.dataset.cpf6r4GoldenFiftyContract =
+        wc.cpf6r4_golden_fifty_contract ?? CPF6R4_GOLDEN_FIFTY_CONTRACT;
+      document.documentElement.dataset.cpf6GoldenFiftyReady = wc.golden_fifty_catalog_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6GoldenLiveTarget = String(wc.golden_live_target ?? 50);
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);
     }

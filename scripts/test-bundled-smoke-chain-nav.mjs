@@ -95,6 +95,17 @@ assert.equal(
 );
 assert.equal(bundledSmokeIpcPass(shrinkOsrBase64InText(hugeOut), { LERTIVAINT_PAINT_BACKEND: "cef-embed" }), true);
 
+const shrinkCli = execFileSync(
+  "node",
+  [join(dirname(fileURLToPath(import.meta.url)), "bundled-smoke-chain-nav-from-out.mjs"), "shrink"],
+  { input: hugeOut, encoding: "utf8" },
+);
+assert.ok(
+  shrinkCli.includes('"osr_preview_bgra_base64":""'),
+  "shrink mode stdin strips preview base64",
+);
+assert.equal(smokeFieldFromText(shrinkCli, "osr_full_shm_path"), "/tmp/lertivaint-osr-1.bgra");
+
 const logDir = mkdtempSync(join(tmpdir(), "bundled-smoke-"));
 const logPath = join(logDir, "out.log");
 writeFileSync(logPath, hugeOut);

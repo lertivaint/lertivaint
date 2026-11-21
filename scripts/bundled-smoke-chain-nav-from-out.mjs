@@ -349,6 +349,11 @@ function main() {
     process.stdout.write(String(value));
     return;
   }
+  if (mode === "shrink") {
+    const text = readFileSync(0, "utf8");
+    process.stdout.write(shrinkOsrBase64InText(text));
+    return;
+  }
   if (mode === "preview" || mode === "pass") {
     const path = process.argv[3];
     if (!path) {

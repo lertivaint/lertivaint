@@ -38,6 +38,8 @@ export const CPF4R1_OMNIBOX_CONTRACT = "cpf4r1-omnibox-v1";
 export const CPF4R2_TABS_CONTRACT = "cpf4r2-tabs-v1";
 /** CPF-4R-3 oturum geri yükleme — verify-cpf4r3-session.mjs */
 export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
+/** CPF-4R-4 profil + ayar derinliği — verify-cpf4r4-profiles.mjs */
+export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4759,6 +4761,21 @@ async function bootstrapShellSession() {
       initSessionRestoreBanner(Boolean(sess.restore_prompt_active));
     } catch (sessErr) {
       console.warn("bootstrapShellSession session restore", sessErr);
+    }
+    try {
+      const prof = await invoke("shell_profiles_parity_status");
+      document.documentElement.dataset.cpf4r4ProfilesContract =
+        prof.cpf4r4_profiles_contract ?? CPF4R4_PROFILES_CONTRACT;
+      document.documentElement.dataset.cpf4r4ProfileIsolationReady =
+        prof.profile_directory_isolation_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r4StartupModeReady = prof.startup_mode_persistence_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r4ActiveProfile =
+        prof.active_profile_id ?? "default";
+      document.documentElement.dataset.cpf4r4StartupMode = prof.startup_mode ?? "restore_last_session";
+    } catch (profErr) {
+      console.warn("bootstrapShellSession profiles parity", profErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

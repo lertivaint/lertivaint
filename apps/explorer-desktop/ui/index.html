@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.83-cpf4r3-session" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.83-cpf4r3-session" />
+    <link rel="stylesheet" href="styles.css?v=0.0.84-cpf4r4-profiles" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.84-cpf4r4-profiles" />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -157,6 +157,18 @@
               aria-label="Yer imi ekle"
             >
               ☆
+            </button>
+            <button
+              type="button"
+              id="shell-profile-badge"
+              class="chrome-action shell-profile-badge"
+              data-cpf4r4-profile-badge="1"
+              data-i18n="shell-profile-badge"
+              data-i18n-attr="title"
+              title="Profil"
+              aria-label="Aktif profil"
+            >
+              <span id="shell-profile-badge-label">default</span>
             </button>
             <button
               type="button"
@@ -1121,15 +1133,15 @@
         </div>
       </form>
     </dialog>
-    <script src="shell-actions-registry.js?v=0.0.83-cpf4r3-session"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.83-cpf4r3-session"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.83-cpf4r3-session"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.83-cpf4r3-session"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.83-cpf4r3-session"></script>
-    <script type="module" src="main.js?v=0.0.83-cpf4r3-session"></script>
+    <script src="shell-actions-registry.js?v=0.0.84-cpf4r4-profiles"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.84-cpf4r4-profiles"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.84-cpf4r4-profiles"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.84-cpf4r4-profiles"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.84-cpf4r4-profiles"></script>
+    <script type="module" src="main.js?v=0.0.84-cpf4r4-profiles"></script>
     <script>
       (function () {
-        const WAVE = "0.0.83-cpf4r3-session";
+        const WAVE = "0.0.84-cpf4r4-profiles";
         const maxMs = 45000;
         const t0 = Date.now();
         function tick() {

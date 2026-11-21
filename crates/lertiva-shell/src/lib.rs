@@ -7,6 +7,7 @@ mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
 mod cpf4r3_session;
+mod cpf4r4_profiles;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -48,6 +49,10 @@ pub use cpf4r2_tabs::{
 pub use cpf4r3_session::{
     arm_session_watchdog, cpf4r3_competitor_contract_ready, cpf4r3_session_status,
     mark_clean_session_end, session_dirty_armed, Cpf4R3SessionStatus, CPF4R3_SESSION_CONTRACT,
+};
+pub use cpf4r4_profiles::{
+    cpf4r4_competitor_contract_ready, cpf4r4_profiles_status, profile_persist_relative_suffix,
+    Cpf4R4ProfilesStatus, CPF4R4_PROFILES_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

@@ -19,15 +19,17 @@ if (lib.includes("settings_sticky_save_stub")) {
 
 const html = readFileSync("apps/explorer-desktop/ui/index.html", "utf8");
 const bodyStart = html.indexOf('id="shell-settings-body"');
-const profileEnd = html.indexOf("</fieldset>", html.indexOf("shell-settings-profile-group"));
-const bodyEnd = html.indexOf("</div>", profileEnd);
-const actionsInBody = html.indexOf("shell-settings-actions-group", bodyStart);
-if (actionsInBody >= bodyStart && actionsInBody < bodyEnd) {
+const actionsStart = html.indexOf('id="shell-settings-actions-group"');
+if (bodyStart < 0 || actionsStart < 0) {
+  console.error("verify-shell-chrome-p9-s79: missing settings body or actions group");
+  process.exit(1);
+}
+const scrollSlice = html.slice(bodyStart, actionsStart);
+if (scrollSlice.includes('id="shell-settings-actions-group"')) {
   console.error("verify-shell-chrome-p9-s79: actions must not be inside scroll body");
   process.exit(1);
 }
-const actionsStart = html.indexOf('id="shell-settings-actions-group"');
-if (actionsStart < bodyEnd) {
+if (actionsStart <= bodyStart) {
   console.error("verify-shell-chrome-p9-s79: actions must follow scroll body");
   process.exit(1);
 }

@@ -52,6 +52,9 @@ if (!html.includes("id=\"shell-fluidity-diag-toolbar\"")) {
 if (!boot.includes("__lertivaOpenFluidityDiag")) {
   errors.push("shell-fluidity-diag-boot.js: open overlay");
 }
+if (!html.includes("id=\"shell-fluidity-diag-overflow\"")) {
+  errors.push("index.html: overflow Hz entry");
+}
 if (!lib.includes("fn shell_export_osr_fluidity_status_json")) {
   errors.push("lib.rs: shell_export_osr_fluidity_status_json");
 }

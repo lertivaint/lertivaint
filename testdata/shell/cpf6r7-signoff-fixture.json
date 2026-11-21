@@ -2,5 +2,7 @@
   "contract": "cpf6r7-signoff-v1",
   "aggregates_r0_through_r4": true,
   "program_parity_gate": true,
-  "web_compat_golden_surface": true
+  "web_compat_golden_surface": true,
+  "cpf6_web_compat": true,
+  "c9_web_compat_competitor": true
 }

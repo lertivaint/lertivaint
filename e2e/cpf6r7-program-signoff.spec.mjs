@@ -30,6 +30,8 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
+const WAVE = "0.0.114-cpf6r7-program-signoff";
+
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
     window.__TAURI__ = {
@@ -45,9 +47,11 @@ test.beforeEach(async ({ page }) => {
               cpf6r2_breakage_report_ready: true,
               cpf6r3_wpt_subset_ready: true,
               cpf6r4_golden_fifty_ready: true,
+              cpf6_web_compat_ready: true,
+              c9_web_compat_competitor_ready: true,
               cpf6r_program_ready: true,
               cpf6r_phase_count: 5,
-              cpf6r_program_last_wave: "0.0.98-cpf6r4-golden-fifty",
+              cpf6r_program_last_wave: "0.0.114-cpf6r7-program-signoff",
             };
           }
           if (cmd === "shell_web_compat_parity_status") {
@@ -70,8 +74,7 @@ test("CPF-6R-7 program signoff markers", async ({ page }) => {
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf6r-program-ready", "1");
   await expect(page.locator("html")).toHaveAttribute("data-cpf6r-phase-count", "5");
-  await expect(page.locator("html")).toHaveAttribute(
-    "data-cpf6r-program-last-wave",
-    "0.0.98-cpf6r4-golden-fifty",
-  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf6r-program-last-wave", WAVE);
+  await expect(page.locator("html")).toHaveAttribute("data-cpf6-web-compat-ready", "1");
+  await expect(page.locator("html")).toHaveAttribute("data-c9-web-compat-competitor-ready", "1");
 });

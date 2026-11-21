@@ -27,7 +27,7 @@
 | **R-4** | Intel LVOS = görünen piksel | `mac-explorer-osr-intel-lvos-signoff-smoke.sh` + `verify-cpf2-osr-100-r4.mjs` ✓ (repo) |
 | **R-5** | arm64 compositor zorunlu | `mac-explorer-osr-arm64-compositor-smoke.sh` + `verify-cpf2-osr-100-r5.mjs` ✓ (repo) |
 | **R-6** | Çoklu sekme LVOS | `mac-explorer-osr-multi-tab-lvos-smoke.sh` + `verify-cpf2-osr-100-r6.mjs` ✓ (repo) |
-| **R-7** | Windows OSR beta | `run-osr-windows-beta-smoke.sh` |
+| **R-7** | Windows OSR beta | `mac-explorer-osr-windows-beta-smoke.sh` + `verify-cpf2-osr-100-r7.mjs` ✓ (repo) |
 | **R-8** | Linux wired e2e | `run-osr-e2e-wired-smoke.sh` |
 | **R-9** | Üç platform roster | PF04 genişletme (hedef) |
 | **R-10** | Program-complete | `verify-cpf2-osr-100-program-complete.mjs` (hedef) |
@@ -102,3 +102,14 @@ node scripts/verify-cpf2-osr-100-r6.mjs
 ```
 
 **Kontrat:** `cpf2-osr-multi-tab-lvos-v1` — CPF-1 `cpf1-motor-multi-tab-v1` + `cpf2OsrMultiTabLvosOk` (sekme başına ayrı `lertivaint-osr-{tab}.bgra`).
+
+---
+
+## R-7 — Windows OSR beta (R3w)
+
+```bash
+bash scripts/mac-explorer-osr-windows-beta-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r7.mjs
+```
+
+**Kontrat:** `cpf2-osr-windows-beta-v1` — `lertiva-core::osr_windows` + `run-osr-e2e-wired-smoke.sh`; saha `LERTIVAINT_WINDOWS_D3D12_EXTERNAL_TEXTURE=1` (Windows).

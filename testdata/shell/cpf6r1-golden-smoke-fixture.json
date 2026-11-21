@@ -1,0 +1,7 @@
+{
+  "contract": "cpf6r1-golden-smoke-v1",
+  "golden_smoke_script": true,
+  "anchor_urls_present": true,
+  "settings_golden_smoke_links": true,
+  "min_golden_url_count": true
+}

@@ -1735,18 +1735,20 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf5 builds */
       }
+      let wcParity = null;
       try {
-        const wc = await invoke("shell_web_compat_parity_status");
+        wcParity = await invoke("shell_web_compat_parity_status");
         lines.push(
-          `CPF-6 fixtures=${wc.fixture_count ?? 0} · cats=${wc.fixture_category_count ?? 0} · golden=${wc.golden_live_url_count ?? 0}`,
+          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · golden=${wcParity.golden_live_url_count ?? 0} · smoke=${wcParity.golden_smoke_url_count ?? 0}`,
         );
         document.documentElement.dataset.cpf6r0SettingsSurface = "1";
+        document.documentElement.dataset.cpf6r1SettingsSurface = "1";
       } catch {
         /* pre-cpf6 builds */
       }
       engineStatus.textContent = lines.join(" · ");
       engineSmoke.replaceChildren();
-      for (const url of eng.smoke_urls ?? []) {
+      const appendSmokeLink = (url) => {
         const li = document.createElement("li");
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1755,6 +1757,19 @@ export async function refreshSettingsPanel() {
         btn.addEventListener("click", () => window.__lertivaShellNavigateUrl?.(url));
         li.append(btn);
         engineSmoke.appendChild(li);
+      };
+      const smokeSeen = new Set();
+      for (const url of eng.smoke_urls ?? []) {
+        if (!url || smokeSeen.has(url)) continue;
+        smokeSeen.add(url);
+        appendSmokeLink(url);
+      }
+      if (wcParity?.settings_golden_smoke_links_ready) {
+        for (const url of wcParity.golden_live_urls ?? []) {
+          if (!url || smokeSeen.has(url)) continue;
+          smokeSeen.add(url);
+          appendSmokeLink(url);
+        }
       }
     } catch (err) {
       engineStatus.textContent = String(err);

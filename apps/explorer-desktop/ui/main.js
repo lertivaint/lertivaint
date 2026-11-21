@@ -65,6 +65,8 @@ export const CPF5R4_SDL_RELEASE_CONTRACT = "cpf5r4-sdl-v1";
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 /** CPF-6R-0 fixture kataloğu — verify-cpf6r0-web-compat-catalog.mjs */
 export const CPF6R0_WEB_COMPAT_CONTRACT = "cpf6r0-catalog-v1";
+/** CPF-6R-1 golden canlı smoke — verify-cpf6r1-golden-smoke.mjs */
+export const CPF6R1_GOLDEN_SMOKE_CONTRACT = "cpf6r1-golden-smoke-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
@@ -4921,6 +4923,17 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf6GoldenLiveUrlCount = String(
         wc.golden_live_url_count ?? 0,
+      );
+      document.documentElement.dataset.cpf6r1GoldenSmokeContract =
+        wc.cpf6r1_golden_smoke_contract ?? CPF6R1_GOLDEN_SMOKE_CONTRACT;
+      document.documentElement.dataset.cpf6GoldenSmokeScriptReady = wc.golden_smoke_script_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6GoldenSmokeAnchorReady = wc.golden_smoke_anchor_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6GoldenSmokeUrlCount = String(
+        wc.golden_smoke_url_count ?? 0,
       );
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);

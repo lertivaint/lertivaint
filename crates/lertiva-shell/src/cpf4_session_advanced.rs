@@ -134,18 +134,6 @@ fn run_kill_restore_roundtrip_body() -> bool {
     ok
 }
 
-fn run_kill_restore_roundtrip_once() -> bool {
-    use crate::SHELL_TEST_ENV_LOCK;
-    use std::sync::TryLockError;
-
-    // `with_isolated_shell_test_env` already holds this mutex; nested `.lock()` deadlocks.
-    match SHELL_TEST_ENV_LOCK.try_lock() {
-        Ok(_g) => run_kill_restore_roundtrip_body(),
-        Err(TryLockError::WouldBlock) => run_kill_restore_roundtrip_body(),
-        Err(TryLockError::Poisoned(_)) => false,
-    }
-}
-
 static KILL_RESTORE_ROUNDTRIP: OnceLock<bool> = OnceLock::new();
 
 /// Kill simülasyonu: persist → kirli bayrak → yeniden yükleme (Mac golden `persist_reload` + `persist_kill_restore`).
@@ -153,7 +141,13 @@ pub fn kill_restore_roundtrip_verified() -> bool {
     if let Some(ok) = KILL_RESTORE_ROUNDTRIP.get() {
         return *ok;
     }
-    let ok = run_kill_restore_roundtrip_once();
+    let _g = crate::SHELL_TEST_ENV_LOCK
+        .lock()
+        .expect("shell test env lock");
+    if let Some(ok) = KILL_RESTORE_ROUNDTRIP.get() {
+        return *ok;
+    }
+    let ok = run_kill_restore_roundtrip_body();
     if ok {
         let _ = KILL_RESTORE_ROUNDTRIP.set(true);
     }

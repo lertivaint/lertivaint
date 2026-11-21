@@ -46,10 +46,13 @@ if (errors.length) {
   process.exit(1);
 }
 
-execSync("cargo test -p lertiva-shell cpf4_shell_chrome_100_w2 --quiet", {
-  stdio: "inherit",
-  cwd: root,
-});
+execSync(
+  "cargo test -p lertiva-shell --quiet -- cpf4_shell_chrome_100::tests::cpf4_shell_chrome_100_w2_gate --exact",
+  {
+    stdio: "inherit",
+    cwd: root,
+  }
+);
 
 try {
   execSync("node scripts/verify-cpf4-shell-chrome-100-wave1.mjs", { stdio: "inherit", cwd: root });

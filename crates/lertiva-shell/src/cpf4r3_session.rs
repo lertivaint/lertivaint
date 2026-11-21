@@ -256,14 +256,12 @@ mod tests {
     fn cpf4r3_watchdog_profile_path_under_xdg() {
         let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
         let td = test_scratch_dir("xdg");
-        env::set_var("XDG_CONFIG_HOME", &td);
-        env::remove_var("HOME");
+        let _env = crate::ShellTestEnvScratch::new(&td);
         let arm = arm_session_watchdog(DEFAULT_PROFILE_ID);
         assert!(!arm.prior_unclean_shutdown);
         assert!(session_dirty_armed(DEFAULT_PROFILE_ID));
         mark_clean_session_end(DEFAULT_PROFILE_ID);
         assert!(!session_dirty_armed(DEFAULT_PROFILE_ID));
-        env::remove_var("XDG_CONFIG_HOME");
         let _ = fs::remove_dir_all(td);
     }
 }

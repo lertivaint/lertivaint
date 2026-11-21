@@ -179,13 +179,10 @@ mod tests {
     fn cpf4r4_persist_paths_isolated() {
         let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
         let td = test_scratch_dir("xdg");
-        std::env::set_var("XDG_CONFIG_HOME", &td);
-        std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = crate::ShellTestEnvScratch::new(&td);
         assert!(profile_directory_isolation_ok());
         let suffix = profile_persist_relative_suffix("work").expect("work path");
         assert!(suffix.contains("profiles/work/shell-state.json"));
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = fs::remove_dir_all(td);
     }
 
@@ -193,11 +190,8 @@ mod tests {
     fn cpf4r4_competitor_contract_gate() {
         let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
         let td = test_scratch_dir("gate");
-        std::env::set_var("XDG_CONFIG_HOME", &td);
-        std::env::remove_var("HOME");
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = crate::ShellTestEnvScratch::new(&td);
         assert!(cpf4r4_competitor_contract_ready());
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = fs::remove_dir_all(td);
     }
 }

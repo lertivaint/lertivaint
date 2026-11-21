@@ -5,7 +5,10 @@ import path from "node:path";
 
 const root = process.cwd();
 
-execSync("cargo test -p lertiva-shell", { stdio: "inherit", cwd: root });
+execSync("cargo test -p lertiva-shell -- --test-threads=1", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 const html = readFileSync(
   path.join(root, "apps/explorer-desktop/ui/index.html"),

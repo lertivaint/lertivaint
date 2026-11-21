@@ -189,10 +189,8 @@ mod tests {
         let _g = SHELL_TEST_ENV_LOCK.lock().unwrap();
         let dir = std::env::temp_dir().join(format!("lertiva-prof-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
-        std::env::remove_var("LERTIVAINT_SHELL_STATE");
+        let _env = crate::ShellTestEnvScratch::new(&dir);
         std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
-        std::env::set_var("XDG_CONFIG_HOME", &dir);
-        std::env::remove_var("HOME");
         let mut reg = ShellProfileRegistry::load_or_create().unwrap();
         assert_eq!(reg.active_profile_id, DEFAULT_PROFILE_ID);
         let work = reg.create_profile("Work").unwrap();
@@ -200,7 +198,6 @@ mod tests {
         assert!(reg.profile_exists("work"));
         reg.set_active("work").unwrap();
         assert_eq!(reg.active_profile_id, "work");
-        std::env::remove_var("XDG_CONFIG_HOME");
         let _ = fs::remove_dir_all(&dir);
     }
 }

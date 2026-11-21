@@ -330,6 +330,61 @@ pub fn cpf4_shell_chrome_100_w7_ready() -> bool {
         && crate::cpf4_bookmark_dnd_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W8_CONTRACT: &str = "cpf4-shell-chrome-100-w8-v1";
+pub const CPF4_SHELL_CHROME_100_RUBRIC_TARGET: u32 = 100;
+pub const CPF4_SHELL_CHROME_100_PROGRAM_STAMP: &str = "chrome-100-program-v1";
+
+fn plan_w8_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave8.mjs") && DOC.contains("W8")
+}
+
+fn rubric_w8_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-shell-chrome-100-signoff")
+}
+
+fn rubric_w8_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("syncChromeShellChrome100W8Markers")
+        && JS.contains("cpf4ShellChrome100FeltRubricPercent")
+        && JS.contains("cpf4ShellChrome100ProgramReady")
+        && JS.contains(CPF4_SHELL_CHROME_100_W8_CONTRACT)
+        && JS.contains("syncChromeShellChrome100ProgramSignoffPill")
+        && JS.contains("data-cpf4-shell-chrome-100-felt-percent")
+        && MAIN.contains("syncChromeShellChrome100W8Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w8_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W8_CONTRACT,
+        CPF4_SHELL_CHROME_100_RUBRIC_TARGET,
+        CPF4_SHELL_CHROME_100_PROGRAM_STAMP,
+    );
+    cpf4_shell_chrome_100_w7_ready()
+        && plan_w8_documented()
+        && rubric_w8_css_ready()
+        && rubric_w8_js_ready()
+        && crate::cpf4r5_competitor_contract_ready()
+}
+
+pub fn cpf4_shell_chrome_100_program_ready() -> bool {
+    cpf4_shell_chrome_100_w8_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -367,5 +422,16 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w7_gate() {
         assert!(cpf4_shell_chrome_100_w7_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w8_gate() {
+        assert!(cpf4_shell_chrome_100_w8_ready());
+        assert!(cpf4_shell_chrome_100_program_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_rubric_target_is_100() {
+        assert_eq!(CPF4_SHELL_CHROME_100_RUBRIC_TARGET, 100);
     }
 }

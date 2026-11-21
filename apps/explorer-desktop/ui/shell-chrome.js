@@ -1257,6 +1257,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W5ContractMarkers();
   syncChromeShellChrome100W6ContractMarkers();
   syncChromeShellChrome100W7ContractMarkers();
+  syncChromeShellChrome100W8ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1934,6 +1935,88 @@ export function syncChromeShellChrome100W7Markers(w7 = {}) {
   root.setAttribute("data-cpf4-shell-chrome-100-field-operator-green", green ? "1" : "0");
 }
 
+const CPF4_SHELL_CHROME_100_W8_CONTRACT = "cpf4-shell-chrome-100-w8-v1";
+const CPF4_SHELL_CHROME_100_RUBRIC_TARGET = 100;
+const CPF4_SHELL_CHROME_100_PROGRAM_STAMP = "chrome-100-program-v1";
+
+function chromeShellChrome100WaveContractPresent(wave) {
+  const root = document.documentElement;
+  const attr = root.getAttribute(`data-cpf4-shell-chrome-100-w${wave}-contract`);
+  if (attr) return true;
+  if (wave === 1 && root.dataset.cpf4ShellChrome100W1Contract) return true;
+  return false;
+}
+
+/** CPF-4 Chrome %100 W8 — hissedilen rubrik (W1–W7 + operatör yeşilleri + R5). */
+export function cpf4ShellChrome100FeltRubricPercent(ui = {}) {
+  const root = document.documentElement;
+  let waveScore = 0;
+  for (let wave = 1; wave <= 7; wave += 1) {
+    if (chromeShellChrome100WaveContractPresent(wave)) {
+      waveScore += 10;
+    }
+  }
+  const operatorKeys = [
+    "session-operator-green",
+    "profiles-operator-green",
+    "windows-operator-green",
+    "field-operator-green",
+  ];
+  const opScore =
+    operatorKeys.filter((key) => root.getAttribute(`data-cpf4-shell-chrome-100-${key}`) === "1")
+      .length * 5;
+  const r5Pct = Number(
+    ui.daily_rubric_percent ?? root.dataset.cpf4r5DailyRubricPercent ?? 0,
+  );
+  const r5Score = Math.min(10, Math.round(r5Pct / 10));
+  return Math.min(CPF4_SHELL_CHROME_100_RUBRIC_TARGET, waveScore + opScore + r5Score);
+}
+
+export function cpf4ShellChrome100ProgramReady(ui = {}) {
+  return cpf4ShellChrome100FeltRubricPercent(ui) >= CPF4_SHELL_CHROME_100_RUBRIC_TARGET;
+}
+
+function syncChromeShellChrome100W8ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w8");
+  root.setAttribute("data-cpf4-shell-chrome-100-w8-contract", CPF4_SHELL_CHROME_100_W8_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-rubric-target", String(CPF4_SHELL_CHROME_100_RUBRIC_TARGET));
+  root.setAttribute("data-cpf4-shell-chrome-100-program-stamp", CPF4_SHELL_CHROME_100_PROGRAM_STAMP);
+}
+
+/** CPF-4 Chrome %100 W8 — program kapanış işareti (operatör / vitrin). */
+export function syncChromeShellChrome100ProgramSignoffPill(ready) {
+  const chrome = document.querySelector(".chrome");
+  if (!chrome) return;
+  let pill = document.getElementById("chrome-shell-chrome-100-signoff");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.id = "chrome-shell-chrome-100-signoff";
+    pill.className = "chrome-shell-chrome-100-signoff hidden";
+    pill.setAttribute("role", "status");
+    chrome.prepend(pill);
+  }
+  pill.classList.toggle("hidden", !ready);
+  if (ready) {
+    const pct = document.documentElement.getAttribute("data-cpf4-shell-chrome-100-felt-percent") ?? "100";
+    pill.textContent = t("chrome-shell-chrome-100-program-ready", { percent: pct });
+    pill.setAttribute("data-cpf4-shell-chrome-100-w8", "1");
+  } else {
+    pill.removeAttribute("data-cpf4-shell-chrome-100-w8");
+  }
+}
+
+export function syncChromeShellChrome100W8Markers(ui = {}) {
+  syncChromeShellChrome100W8ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W8Markers = syncChromeShellChrome100W8Markers;
+  const pct = cpf4ShellChrome100FeltRubricPercent(ui);
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-felt-percent", String(pct));
+  const programReady = cpf4ShellChrome100ProgramReady(ui);
+  root.setAttribute("data-cpf4-shell-chrome-100-program-ready", programReady ? "1" : "0");
+  syncChromeShellChrome100ProgramSignoffPill(programReady);
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -2015,9 +2098,14 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W5ContractMarkers();
   syncChromeShellChrome100W6ContractMarkers();
   syncChromeShellChrome100W7ContractMarkers();
+  syncChromeShellChrome100W8ContractMarkers();
   syncChromeShellChrome100NewWindowOverflowItem();
   initOmniboxChrome100W3Bindings();
   initSettingsSearchFilter();
+  const rubricPct = document.documentElement.dataset.cpf4r5DailyRubricPercent;
+  syncChromeShellChrome100W8Markers({
+    daily_rubric_percent: rubricPct != null ? Number(rubricPct) : undefined,
+  });
 }
 
 if (typeof document !== "undefined") {

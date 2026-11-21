@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** CPF-4R-0 golden 8 — kontrat + otomasyon yüzdesi (Mac stamp isteğe bağlı). */
+/** CPF-4R-0 golden 8 — kontrat + otomasyon yüzdesi (Mac full stamp = 8/8). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,6 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const STAMP = "cpf4r0-golden-eight-v1";
+const MULTI_STAMP = "cpf4r6-resmoke-v1";
 const errors = [];
 
 const fixturePath = path.join(root, "testdata/shell/cpf4r0-golden-eight-fixture.json");
@@ -40,19 +41,37 @@ for (const script of [
   "verify-cpf4r1-omnibox.mjs",
   "verify-cpf4r2-tabs.mjs",
   "verify-cpf4-download-shelf.mjs",
+  "verify-cpf4r6-windows.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);
   }
 }
 
+function multiWindowGoldenReady() {
+  if (process.env.LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK === MULTI_STAMP) {
+    return true;
+  }
+  const stampPath = path.join(
+    process.env.HOME ?? "",
+    "Library/Application Support/lertivaint/shell-multi-window-golden.ok",
+  );
+  if (fs.existsSync(stampPath) && fs.readFileSync(stampPath, "utf8").trim() === MULTI_STAMP) {
+    return true;
+  }
+  return false;
+}
+
+const fullEight = multiWindowGoldenReady();
+
 if (process.env.LERTIVAINT_CPF4R0_GOLDEN_EIGHT_OK === STAMP) {
   console.log("verify-cpf4r0-golden-eight: stamp env ok");
-} else if (process.platform === "darwin" && process.env.LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP === "1") {
-  const stampDir = path.join(
-    process.env.HOME ?? "",
-    "Library/Application Support/lertivaint",
-  );
+} else if (
+  process.platform === "darwin" &&
+  process.env.LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP === "1" &&
+  fullEight
+) {
+  const stampDir = path.join(process.env.HOME ?? "", "Library/Application Support/lertivaint");
   fs.mkdirSync(stampDir, { recursive: true });
   fs.writeFileSync(path.join(stampDir, "shell-golden-eight.ok"), `${STAMP}\n`);
   process.env.LERTIVAINT_CPF4R0_GOLDEN_EIGHT_OK = STAMP;
@@ -73,4 +92,5 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`verify-cpf4r0-golden-eight: ok (${fixture.golden_eight_automation_percent}% automation)`);
+const pct = fullEight || process.env.LERTIVAINT_CPF4R0_GOLDEN_EIGHT_OK === STAMP ? 100 : fixture.golden_eight_automation_percent;
+console.log(`verify-cpf4r0-golden-eight: ok (${pct}% flows; full_eight=${fullEight})`);

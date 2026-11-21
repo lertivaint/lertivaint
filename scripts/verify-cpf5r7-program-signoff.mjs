@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** CPF-5R-7 — CPF-5R-0…4 program kapanış kapısı. */
+/** CPF-5R-7 — CPF-5R-0…4 + CPF-5/C4 sandbox program kapanış kapısı. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.112-cpf4r7-program-signoff";
+const wave = "0.0.113-cpf5r7-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -31,6 +31,11 @@ if (!lib.includes('SHELL_CPF5R7_SIGNOFF_CONTRACT: &str = "cpf5r7-signoff-v1"')) 
 if (!lib.includes("shell_cpf5r_program_parity_status")) {
   errors.push("lib.rs: shell_cpf5r_program_parity_status missing");
 }
+for (const field of ["cpf5_sandbox_security_ready", "c4_sandbox_competitor_ready"]) {
+  if (!lib.includes(field)) {
+    errors.push(`lib.rs: ShellCpf5rProgramParityStatus missing ${field}`);
+  }
+}
 
 if (!mainJs.includes('CPF5R7_SIGNOFF_CONTRACT = "cpf5r7-signoff-v1"')) {
   errors.push("main.js: CPF5R7_SIGNOFF_CONTRACT missing");
@@ -41,6 +46,11 @@ if (!mainJs.includes("shell_cpf5r_program_parity_status")) {
 if (!mainJs.includes("dataset.cpf5rProgramReady")) {
   errors.push("main.js: cpf5rProgramReady marker missing");
 }
+for (const marker of ["dataset.cpf5SandboxSecurityReady", "dataset.c4SandboxCompetitorReady"]) {
+  if (!mainJs.includes(marker)) {
+    errors.push(`main.js: missing ${marker}`);
+  }
+}
 
 if (!signoffRs.includes("cpf5r7_competitor_contract_ready")) {
   errors.push("cpf5r7_signoff.rs: gate missing");
@@ -48,18 +58,50 @@ if (!signoffRs.includes("cpf5r7_competitor_contract_ready")) {
 if (!signoffRs.includes("CPF5R_PROGRAM_PHASES")) {
   errors.push("cpf5r7_signoff.rs: CPF5R_PROGRAM_PHASES missing");
 }
+if (!signoffRs.includes("cpf5_sandbox_security")) {
+  errors.push("cpf5r7_signoff.rs: cpf5_sandbox_security gate missing");
+}
+if (!signoffRs.includes("c4_sandbox_competitor")) {
+  errors.push("cpf5r7_signoff.rs: c4_sandbox_competitor gate missing");
+}
+if (!signoffRs.includes(wave)) {
+  errors.push(`cpf5r7_signoff.rs: CPF5R_PROGRAM_LAST_WAVE must be ${wave}`);
+}
 
-if (!fs.existsSync(path.join(root, "testdata/shell/cpf5r7-signoff-fixture.json"))) {
+const fixture = path.join(root, "testdata/shell/cpf5r7-signoff-fixture.json");
+if (!fs.existsSync(fixture)) {
   errors.push("cpf5r7 fixture missing");
+} else {
+  const fx = JSON.parse(fs.readFileSync(fixture, "utf8"));
+  for (const key of ["cpf5_sandbox_security", "c4_sandbox_competitor"]) {
+    if (!fx[key]) errors.push(`cpf5r7-signoff-fixture.json: ${key} must be true`);
+  }
 }
-if (!fs.existsSync(path.join(root, "e2e/cpf5r7-program-signoff.spec.mjs"))) {
+
+const e2e = path.join(root, "e2e/cpf5r7-program-signoff.spec.mjs");
+if (!fs.existsSync(e2e)) {
   errors.push("cpf5r7 e2e missing");
+} else {
+  const e2eSrc = fs.readFileSync(e2e, "utf8");
+  for (const needle of [
+    "cpf5_sandbox_security_ready",
+    "c4_sandbox_competitor_ready",
+    wave,
+    "data-cpf5-sandbox-security-ready",
+  ]) {
+    if (!e2eSrc.includes(needle)) {
+      errors.push(`e2e/cpf5r7-program-signoff.spec.mjs: missing ${needle}`);
+    }
+  }
 }
+
 if (!fs.readFileSync(path.join(root, "docs/SHELL_COMPETITOR_PARITY.md"), "utf8").includes("CPF-5R-7")) {
   errors.push("SHELL_COMPETITOR_PARITY.md: CPF-5R-7 row missing");
 }
 
 for (const script of [
+  "verify-cpf5-sandbox-security.mjs",
+  "verify-c4-sandbox-competitor.mjs",
   "verify-cpf5r0-sandbox-platform.mjs",
   "verify-cpf5r1-macos-sandbox.mjs",
   "verify-cpf5r2-windows-sandbox.mjs",
@@ -78,6 +120,8 @@ if (errors.length) {
 }
 
 execSync("cargo test -p lertiva-shell cpf5r7_", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf5-sandbox-security.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-c4-sandbox-competitor.mjs", { stdio: "inherit", cwd: root });
 
 let runPlaywright = false;
 try {

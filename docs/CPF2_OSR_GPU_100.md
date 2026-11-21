@@ -23,7 +23,7 @@
 | **R-0** | P100 dört madde repo kilidi | `verify-cpf2-osr-100-r0.mjs` ✓ (repo) |
 | **R-1** | Viewport IPC coalesce | `verify-cpf2-osr-100-r1.mjs` ✓ (repo) |
 | **R-2** | Son kare + loading ghost (wave 8) | `mac-explorer-osr-resize-ghost-smoke.sh` + `verify-cpf2-osr-100-r2.mjs` ✓ (repo) |
-| **R-3** | DPR stres (harici ekran) | `verify-cpf2-osr-100-r3.mjs` (hedef) |
+| **R-3** | DPR stres (1x / 2x / lvos-primary) | `mac-explorer-osr-dpr-stress-smoke.sh` + `verify-cpf2-osr-100-r3.mjs` ✓ (repo) |
 | **R-4** | Intel LVOS = görünen piksel | matris + rubric (hedef) |
 | **R-5** | arm64 compositor zorunlu | `verify-explorer-osr-compositor-gate.mjs` |
 | **R-6** | Çoklu sekme LVOS | motor R-4 ile hizalı (hedef) |
@@ -58,3 +58,14 @@ node scripts/verify-cpf2-osr-100-r2.mjs
 ```
 
 **Kontrat:** `cpf2-osr-resize-ghost-v1` — `keepOsrFrame` + P100 `CHAIN_MATCH` + `NON_BLANK_FRAME`.
+
+---
+
+## R-3 — DPR / viewport stres
+
+```bash
+bash scripts/mac-explorer-osr-dpr-stress-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r3.mjs
+```
+
+**Kontrat:** `cpf2-osr-dpr-stress-v1` — `watchOsrDprChanges` + `bundled-dpr-viewport-assert.mjs` (≥3 senaryo).

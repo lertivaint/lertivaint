@@ -1,0 +1,9 @@
+{
+  "contract": "cpf2-osr-dpr-stress-v1",
+  "min_scenarios": 3,
+  "scenarios": [
+    { "id": "retina-2x", "osr_device_scale": 2, "osr_view_width_dip": 1280, "osr_view_height_dip": 720 },
+    { "id": "non-retina-1x", "osr_device_scale": 1, "osr_view_width_dip": 1440, "osr_view_height_dip": 900 },
+    { "id": "lvos-primary-downscale", "osr_device_scale": 2, "osr_view_width_dip": 1280, "osr_view_height_dip": 720, "lvos_w": 1200, "lvos_h": 598 }
+  ]
+}

@@ -53,6 +53,9 @@ const required = [
   path.join(root, "scripts/verify-cpf2-osr-100-r2.mjs"),
   path.join(root, "scripts/mac-explorer-osr-resize-ghost-smoke.sh"),
   path.join(root, "testdata/osr/cpf2-osr-resize-ghost-fixture.json"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r3.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-dpr-stress-smoke.sh"),
+  path.join(root, "testdata/osr/cpf2-osr-dpr-stress-fixture.json"),
 ];
 
 const errors = [];

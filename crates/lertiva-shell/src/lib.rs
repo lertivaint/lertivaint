@@ -5,6 +5,7 @@ mod browsing_history;
 mod closed_tabs;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
+mod cpf4r2_tabs;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -37,6 +38,11 @@ pub use cpf4r1_omnibox::{
     build_suggestions_cpf4r1, classify_omnibox_input, cpf4r1_competitor_contract_ready,
     cpf4r1_omnibox_status, omnibox_input_mode_name, Cpf4R1OmniboxStatus,
     CPF4R1_OMNIBOX_CONTRACT, OmniboxInputMode,
+};
+pub use cpf4r2_tabs::{
+    cpf4r2_competitor_contract_ready, cpf4r2_tabs_status, group_color_palette,
+    visible_strip_tab_count, Cpf4R2TabsStatus, CPF4R2_TABS_CONTRACT,
+    MIDDLE_CLICK_CLOSE_BUTTON, PIN_STRIP_HIDE_CLOSE,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

@@ -2,7 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
-const GROUP_COLORS: &[&str] = &["blue", "pink", "green", "orange", "purple"];
+pub const GROUP_COLORS: &[&str] = &["blue", "pink", "green", "orange", "purple"];
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

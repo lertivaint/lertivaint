@@ -46,7 +46,11 @@ function tabStripTitle(tab, tabList = []) {
   return tab.title || tab.location || t("newtab-title");
 }
 
+/** CPF-4R-2 — orta tık sekme kapat (Chrome `auxclick` button 1). */
+export const CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON = 1;
+
 function tabFaviconGlyph(tab) {
+  if (tab.pinned) return "📌";
   if (isProductNewtabLocation(tab.location)) return "◆";
   const host = String(tab.location ?? "").replace(/^https?:\/\//i, "").split("/")[0];
   if (!host) return "⌁";
@@ -137,9 +141,47 @@ export function prepareShellChromeView(shell) {
   };
 }
 
+function bindTabStripHorizontalWheel(el) {
+  if (!el || el.dataset.cpf4r2WheelBound === "1") return;
+  el.dataset.cpf4r2WheelBound = "1";
+  el.addEventListener(
+    "wheel",
+    (ev) => {
+      if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX)) return;
+      if (el.scrollWidth <= el.clientWidth) return;
+      ev.preventDefault();
+      el.scrollLeft += ev.deltaY;
+    },
+    { passive: false },
+  );
+}
+
+function appendTabGroupChip(container, group) {
+  const color = group.color ?? "blue";
+  const chip = document.createElement("button");
+  chip.type = "button";
+  chip.className = `tab-group-chip group-${color}${group.collapsed ? " collapsed" : ""}`;
+  chip.dataset.groupId = String(group.id);
+  chip.setAttribute("aria-label", group.label ?? t("tab-group-default"));
+  chip.title = group.label ?? t("tab-group-default");
+  const dot = document.createElement("span");
+  dot.className = "tab-group-chip-dot";
+  dot.setAttribute("aria-hidden", "true");
+  const label = document.createElement("span");
+  label.className = "tab-group-chip-label";
+  label.textContent = group.label ?? t("tab-group-default");
+  chip.append(dot, label);
+  chip.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    window.__lertivaToggleTabGroupCollapsed?.(group.id);
+  });
+  container.appendChild(chip);
+}
+
 function bindTabsStripDnD() {
   if (!tabsEl || tabsStripDnDBound) return;
   tabsStripDnDBound = true;
+  bindTabStripHorizontalWheel(tabsEl);
   tabsEl.addEventListener("dragover", (ev) => ev.preventDefault());
   tabsEl.addEventListener("drop", (ev) => {
     if (ev.target !== tabsEl) return;
@@ -253,6 +295,7 @@ export function initShellChrome({
   onZoomOut,
   onZoomReset,
   onReorderTab,
+  onToggleTabGroupCollapsed,
 }) {
   tabsEl = tabs;
   navErrorEl = navError;
@@ -261,6 +304,7 @@ export function initShellChrome({
 
   window.__lertivaShellActivateTab = onActivate;
   window.__lertivaShellCloseTab = onClose;
+  window.__lertivaToggleTabGroupCollapsed = onToggleTabGroupCollapsed;
 
   const refreshBtn = document.getElementById("refresh-tab");
   refreshBtn?.addEventListener("click", () => onRefresh());
@@ -858,8 +902,26 @@ export function renderShellChrome(shell) {
   renderDownloadShelf(prepared?.downloads);
 
   tabsEl.replaceChildren();
+  const rawGroups = prepared?.tab_groups?.groups ?? [];
+  const groupById = new Map(rawGroups.map((g) => [Number(g.id), g]));
+  const seenGroupChips = new Set();
+  const hasPinned = tabList.some((row) => row.pinned);
+  tabsEl.classList.toggle("has-pinned-strip", hasPinned);
+  tabsEl.dataset.cpf4r2PinStrip = hasPinned ? "1" : "0";
+  bindTabStripHorizontalWheel(tabsEl);
 
   for (const tab of tabList) {
+    const gid = tab.group_id != null ? Number(tab.group_id) : null;
+    if (gid != null && Number.isFinite(gid) && !seenGroupChips.has(gid)) {
+      seenGroupChips.add(gid);
+      const fromServer = groupById.get(gid);
+      appendTabGroupChip(tabsEl, {
+        id: gid,
+        label: fromServer?.label ?? tab.group_label ?? t("tab-group-default"),
+        color: fromServer?.color ?? tab.group_color ?? "blue",
+        collapsed: Boolean(fromServer?.collapsed ?? tab.group_collapsed),
+      });
+    }
     const btn = document.createElement("button");
     btn.type = "button";
     const groupClass =
@@ -895,8 +957,21 @@ export function renderShellChrome(shell) {
       window.__lertivaShellCloseTab?.(tab.id);
     });
 
+    if (tab.group_color) {
+      const dot = document.createElement("span");
+      dot.className = `tab-group-color-dot group-${tab.group_color}`;
+      dot.setAttribute("aria-hidden", "true");
+      btn.prepend(dot);
+    }
+
     btn.append(favicon, label, close);
     btn.addEventListener("click", () => window.__lertivaShellActivateTab?.(tab.id));
+    btn.addEventListener("auxclick", (ev) => {
+      if (ev.button !== CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      window.__lertivaShellCloseTab?.(tab.id);
+    });
     btn.addEventListener("dragstart", (ev) => {
       ev.dataTransfer?.setData("text/tab-id", String(tab.id));
       ev.dataTransfer?.setData("text/plain", String(tab.id));

@@ -4,6 +4,7 @@ mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
 mod cpf4_bookmark_dnd;
+mod cpf4_download_shelf;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
@@ -56,6 +57,10 @@ pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
 pub use cpf4_bookmark_dnd::{
     cpf4_bookmark_dnd_contract_ready, cpf4_bookmark_dnd_status, Cpf4BookmarkDndStatus,
     CPF4_BOOKMARK_FOLDER_DND_CONTRACT,
+};
+pub use cpf4_download_shelf::{
+    cpf4_download_shelf_contract_ready, cpf4_download_shelf_status, Cpf4DownloadShelfStatus,
+    CPF4_DOWNLOAD_SHELF_CONTRACT,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
@@ -1148,6 +1153,7 @@ impl ShellState {
             state: DownloadState::Queued,
             path: None,
             bytes_written: 0,
+            total_bytes: None,
             error: None,
             tab_id,
         };
@@ -1166,6 +1172,45 @@ impl ShellState {
         Ok(())
     }
 
+    pub fn update_download_progress(
+        &mut self,
+        id: u32,
+        bytes_written: u64,
+        total_bytes: Option<u64>,
+    ) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if item.state == DownloadState::Cancelled {
+            return Ok(());
+        }
+        item.bytes_written = bytes_written;
+        if let Some(total) = total_bytes.filter(|t| *t > 0) {
+            item.total_bytes = Some(total);
+        }
+        Ok(())
+    }
+
+    /// CPF-4.4 — kuyruk veya devam eden indirmeyi iptal et.
+    pub fn cancel_download(&mut self, id: u32) -> Result<(), ShellError> {
+        let item = self
+            .downloads
+            .iter_mut()
+            .find(|d| d.id == id)
+            .ok_or(ShellError::DownloadNotFound)?;
+        if !matches!(
+            item.state,
+            DownloadState::Queued | DownloadState::InProgress
+        ) {
+            return Err(ShellError::DownloadNotCancellable);
+        }
+        item.state = DownloadState::Cancelled;
+        item.error = Some("cancelled".into());
+        Ok(())
+    }
+
     pub fn mark_download_complete(
         &mut self,
         id: u32,
@@ -1177,6 +1222,10 @@ impl ShellState {
             .iter_mut()
             .find(|d| d.id == id)
             .ok_or(ShellError::DownloadNotFound)?;
+        if item.state == DownloadState::Cancelled {
+            let _ = std::fs::remove_file(&path);
+            return Ok(item.clone());
+        }
         item.state = DownloadState::Complete;
         item.path = Some(path);
         item.bytes_written = bytes_written;
@@ -1190,6 +1239,9 @@ impl ShellState {
             .iter_mut()
             .find(|d| d.id == id)
             .ok_or(ShellError::DownloadNotFound)?;
+        if item.state == DownloadState::Cancelled {
+            return Ok(());
+        }
         item.state = DownloadState::Failed;
         item.error = Some(message.to_string());
         Ok(())
@@ -1997,6 +2049,8 @@ pub enum ShellError {
     DownloadNotOpenable,
     #[error("download is not retryable")]
     DownloadNotRetryable,
+    #[error("download cannot be cancelled")]
+    DownloadNotCancellable,
     #[error("cannot reorder across pin boundary")]
     InvalidTabReorder,
     #[error("no recently closed tabs")]

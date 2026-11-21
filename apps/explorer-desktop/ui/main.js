@@ -42,6 +42,8 @@ export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
 export const CPF4R3_SESSION_TELEMETRY_CONTRACT = "cpf4r3-telemetry-v1";
 /** CPF-4.3 yer imi klasör DnD — verify-cpf4-bookmark-folder-dnd.mjs */
 export const CPF4_BOOKMARK_FOLDER_DND_CONTRACT = "cpf4-3-bookmark-dnd-v1";
+/** CPF-4.4 indirme rafı — verify-cpf4-download-shelf.mjs */
+export const CPF4_DOWNLOAD_SHELF_CONTRACT = "cpf4-4-download-shelf-v1";
 /** CPF-4R-4 profil + ayar derinliği — verify-cpf4r4-profiles.mjs */
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
@@ -4890,6 +4892,19 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession profiles parity", profErr);
     }
     try {
+      const dl = await invoke("shell_download_shelf_parity_status");
+      document.documentElement.dataset.cpf4DownloadShelfContract =
+        dl.cpf4_download_shelf_contract ?? CPF4_DOWNLOAD_SHELF_CONTRACT;
+      document.documentElement.dataset.cpf4DownloadProgressReady = dl.progress_bar_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4DownloadCancelReady = dl.cancel_in_flight_ready
+        ? "1"
+        : "0";
+    } catch (dlErr) {
+      console.warn("bootstrapShellSession download shelf", dlErr);
+    }
+    try {
       const bnd = await invoke("shell_bookmark_dnd_parity_status");
       document.documentElement.dataset.cpf4BookmarkDndContract =
         bnd.cpf4_bookmark_dnd_contract ?? CPF4_BOOKMARK_FOLDER_DND_CONTRACT;
@@ -5605,6 +5620,16 @@ window.__lertivaShellRenameBookmark = async (index, currentTitle) => {
 window.__lertivaShellRemoveDownload = async (id) => {
   try {
     const shell = await invoke("shell_remove_download", { id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellCancelDownload = async (id) => {
+  try {
+    const shell = await invoke("shell_cancel_download", { id });
     renderShellChrome(shell);
     clearNavError();
   } catch (err) {

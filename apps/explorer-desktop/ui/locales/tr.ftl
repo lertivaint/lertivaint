@@ -131,6 +131,7 @@ download-clear-failed = Başarısızları temizle
 download-clear-pending = Bekleyenleri temizle
 download-retry = İndirmeyi yeniden dene
 download-dismiss = İndirmeyi listeden kaldır
+download-cancel = İndirmeyi iptal et
 download-clear-all = Tümünü temizle
 download-show-in-folder = Klasörde göster
 download-copy-path = Dosya yolunu kopyala

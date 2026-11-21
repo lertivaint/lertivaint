@@ -25,7 +25,7 @@ const cpf4r1Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.110-cpf4-bookmark-folder-dnd";
+const wave = "0.0.111-cpf4-download-shelf";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

@@ -9,6 +9,7 @@ pub enum DownloadState {
     InProgress,
     Complete,
     Failed,
+    Cancelled,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -22,6 +23,8 @@ pub struct DownloadItem {
     pub path: Option<String>,
     #[serde(default)]
     pub bytes_written: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub total_bytes: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error: Option<String>,
     #[serde(default)]
@@ -89,6 +92,7 @@ mod tests {
             state: DownloadState::Complete,
             path: Some("/tmp/a.bin".into()),
             bytes_written: 10,
+            total_bytes: Some(10),
             error: None,
             tab_id: 1,
         };

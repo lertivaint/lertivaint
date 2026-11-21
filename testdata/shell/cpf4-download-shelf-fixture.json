@@ -1,0 +1,7 @@
+{
+  "contract": "cpf4-4-download-shelf-v1",
+  "progress_bar": true,
+  "open_complete": true,
+  "cancel_in_flight": true,
+  "shell_download_ipc": true
+}

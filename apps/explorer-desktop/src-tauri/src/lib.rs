@@ -193,6 +193,7 @@ pub(crate) const SHELL_CPF4R2_TABS_CONTRACT: &str = "cpf4r2-tabs-v1";
 pub(crate) const SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
 /// CPF-4.3 yer imi klasör DnD; `verify-cpf4-bookmark-folder-dnd.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4_BOOKMARK_DND_CONTRACT: &str = "cpf4-3-bookmark-dnd-v1";
+pub(crate) const SHELL_CPF4_DOWNLOAD_SHELF_CONTRACT: &str = "cpf4-4-download-shelf-v1";
 /// CPF-4R-4 profil + ayar derinliği; `verify-cpf4r4-profiles.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1";
 /// CPF-4R-5 Chrome UI ince cilası; `verify-cpf4r5-ui.mjs` ile hizalı.
@@ -253,9 +254,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.110-cpf4-bookmark-folder-dnd";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.111-cpf4-download-shelf";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.110-cpf4-bookmark-folder-dnd";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.111-cpf4-download-shelf";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -523,7 +524,9 @@ fn execute_download_fetch(
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| format!("download dir: {e}"))?;
     }
-    match fetch_url_to_path(url, &path) {
+    match fetch_url_to_path(url, &path, |written, total| {
+        let _ = shell.update_download_progress(download_id, written, total);
+    }) {
         Ok(bytes) => {
             shell
                 .mark_download_complete(download_id, path.display().to_string(), bytes)
@@ -536,7 +539,11 @@ fn execute_download_fetch(
     Ok(())
 }
 
-fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
+fn fetch_url_to_path(
+    url: &str,
+    dest: &std::path::Path,
+    mut on_progress: impl FnMut(u64, Option<u64>),
+) -> Result<u64, String> {
     let response = ureq::get(url)
         .call()
         .map_err(|e| format!("download request failed: {e}"))?;
@@ -544,6 +551,11 @@ fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
     if !(200..300).contains(&status) {
         return Err(format!("download http status {status}"));
     }
+    let total_bytes = response
+        .header("Content-Length")
+        .and_then(|v| v.parse::<u64>().ok())
+        .filter(|t| *t > 0);
+    on_progress(0, total_bytes);
     let mut reader = response.into_reader();
     let mut file = std::fs::File::create(dest).map_err(|e| format!("create download file: {e}"))?;
     let mut total: u64 = 0;
@@ -555,6 +567,7 @@ fn fetch_url_to_path(url: &str, dest: &std::path::Path) -> Result<u64, String> {
         }
         std::io::Write::write_all(&mut file, &buf[..n]).map_err(|e| e.to_string())?;
         total += n as u64;
+        on_progress(total, total_bytes);
     }
     Ok(total)
 }
@@ -3062,6 +3075,38 @@ fn shell_retry_download(state: State<AppState>, id: u32) -> Result<ShellChromeVi
 fn shell_remove_download(state: State<AppState>, id: u32) -> Result<ShellChromeView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.remove_download(id).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDownloadShelfParityStatus {
+    shell_fix_wave: String,
+    cpf4_download_shelf_contract: String,
+    progress_bar_ready: bool,
+    open_complete_ready: bool,
+    cancel_in_flight_ready: bool,
+    shell_download_ipc_ready: bool,
+}
+
+#[tauri::command]
+fn shell_download_shelf_parity_status() -> ShellDownloadShelfParityStatus {
+    let st = lertiva_shell::cpf4_download_shelf_status();
+    ShellDownloadShelfParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4_download_shelf_contract: SHELL_CPF4_DOWNLOAD_SHELF_CONTRACT.to_string(),
+        progress_bar_ready: st.progress_bar_ready,
+        open_complete_ready: st.open_complete_ready,
+        cancel_in_flight_ready: st.cancel_in_flight_ready,
+        shell_download_ipc_ready: st.shell_download_ipc_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_cancel_download(state: State<AppState>, id: u32) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.cancel_download(id).map_err(|e| e.to_string())?;
     shell.persist_if_enabled();
     Ok(shell_chrome(&shell))
 }
@@ -7610,6 +7655,8 @@ pub fn run() {
             shell_toggle_tab_group_collapsed,
             shell_rename_tab_group,
             shell_download_active_tab,
+            shell_download_shelf_parity_status,
+            shell_cancel_download,
             shell_remove_download,
             shell_clear_completed_downloads,
             shell_clear_failed_downloads,

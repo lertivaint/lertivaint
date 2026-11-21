@@ -39,6 +39,13 @@
       >Settings</span
     >
     <div
+      id="chrome-multi-window-depth-status"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      data-cpf4-multi-window-depth-status="1"
+    ></div>
+    <div
       id="session-restore-banner"
       class="session-restore-banner hidden"
       role="status"
@@ -301,6 +308,12 @@
                 data-cpf4-shell-chrome-100-golden-flow="multi_window"
                 role="status"
               ></span>
+              <ul
+                id="chrome-window-roster-targets"
+                class="chrome-window-roster-targets"
+                role="list"
+                data-cpf4-chrome-tab-between-windows="1"
+              ></ul>
             </div>
             <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="createBookmarkFolder">
               <span class="chrome-overflow-icon" aria-hidden="true">📁+</span>
@@ -1588,6 +1601,13 @@
       />
       <ul id="chrome-tab-search-results" class="chrome-tab-search-results" role="listbox"></ul>
     </div>
+    <div
+      id="chrome-window-hover-preview"
+      class="chrome-window-hover-preview hidden"
+      role="tooltip"
+      aria-hidden="true"
+      data-cpf4-shell-chrome-window-hover-preview="1"
+    ></div>
     <div
       id="chrome-tab-hover-preview"
       class="chrome-tab-hover-preview hidden"

@@ -22,6 +22,7 @@ mod cpf4_omnibox_advanced;
 mod cpf4_session_advanced;
 mod cpf4_a11y_advanced;
 mod cpf4_settings_advanced;
+mod cpf4_multi_window_advanced;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -128,6 +129,12 @@ pub use cpf4_settings_advanced::{
     chrome_sync_scale_settings_ready, Cpf4SettingsAdvancedStatus,
     CPF4_SETTINGS_DEPTH_CONTRACT, CPF4_SHELL_CHROME_100_W19_CONTRACT,
     CPF4_SETTINGS_ADVANCED_PARITY_STAMP,
+};
+pub use cpf4_multi_window_advanced::{
+    chrome_tab_between_windows_ready, chrome_window_preview_ready,
+    cpf4_multi_window_advanced_status, cpf4_shell_chrome_100_w20_ready,
+    Cpf4MultiWindowAdvancedStatus, CPF4_MULTI_WINDOW_DEPTH_CONTRACT,
+    CPF4_SHELL_CHROME_100_W20_CONTRACT, CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP,
 };
 pub use cpf4_shell_chrome_100::{
     CPF4_SHELL_CHROME_100_FIELD_POLISH,
@@ -5623,8 +5630,12 @@ mod tests {
             "CPF-4 Chrome %100 W18 a11y advanced parity"
         );
         assert!(
+            crate::cpf4_settings_advanced::cpf4_shell_chrome_100_w19_ready(),
+            "CPF-4 Chrome %100 W19 settings advanced parity"
+        );
+        assert!(
             cpf4_shell_chrome_100_real_program_ready(),
-            "CPF-4 Chrome %100 W19 settings advanced parity + reel program"
+            "CPF-4 Chrome %100 W20 multi-window advanced parity + reel program"
         );
     }
 

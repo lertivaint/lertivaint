@@ -5073,6 +5073,7 @@ async function bootstrapShellSession() {
     } catch (uiErr) {
       console.warn("bootstrapShellSession ui parity", uiErr);
     }
+    let mwBridge = {};
     try {
       const mw = await invoke("shell_multi_window_parity_status");
       document.documentElement.dataset.cpf4r6WindowsContract =
@@ -5122,8 +5123,27 @@ async function bootstrapShellSession() {
         current_window_label: mw.current_window_label ?? "main",
         secondary_persist_relpath: mw.secondary_persist_relpath ?? "",
       });
+      mwBridge = {
+        secondary_window_spawn_ready: Boolean(mw.secondary_window_spawn_ready),
+        secondary_persist_isolated_ready: Boolean(mw.secondary_persist_isolated_ready),
+        keyboard_new_window_shortcut_ready: Boolean(mw.keyboard_new_window_shortcut_ready),
+        labeled_secondary_windows_ready: Boolean(mw.labeled_secondary_windows_ready),
+        secondary_fresh_tab_session_ready: Boolean(mw.secondary_fresh_tab_session_ready),
+        max_window_cap_enforced_ready: Boolean(mw.max_window_cap_enforced_ready),
+        primary_window_label_ready: Boolean(mw.primary_window_label_ready),
+        window_count: mw.window_count ?? 1,
+        max_window_cap: mw.max_window_cap ?? 8,
+        current_window_label: mw.current_window_label ?? "main",
+        secondary_persist_relpath: mw.secondary_persist_relpath ?? "",
+      };
     } catch (mwErr) {
       console.warn("bootstrapShellSession multi-window parity", mwErr);
+    }
+    try {
+      const mwAdv = await invoke("shell_multi_window_advanced_status");
+      window.__lertivaSyncChromeShellChrome100W20Markers?.(mwAdv, mwBridge);
+    } catch (mwAdvErr) {
+      console.warn("bootstrapShellSession multi-window advanced", mwAdvErr);
     }
     syncChromeShellChrome100W8Markers({
       daily_rubric_percent:
@@ -6205,6 +6225,28 @@ window.__lertivaShellDetachTabToNewWindow = async (tabId) => {
   if (!Number.isFinite(id)) return;
   try {
     const result = await invoke("shell_detach_tab_to_new_window", { tabId: id });
+    if (result?.shell) {
+      renderShellChrome(result.shell);
+    }
+    if (result?.secondary_window_label) {
+      document.documentElement.dataset.cpf4ShellChrome100LastDetachWindow =
+        result.secondary_window_label;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellDetachTabToWindow = async (tabId, targetWindowLabel) => {
+  const id = Number(tabId);
+  const label = String(targetWindowLabel ?? "").trim();
+  if (!Number.isFinite(id) || !label) return;
+  try {
+    const result = await invoke("shell_detach_tab_to_window", {
+      tabId: id,
+      targetWindowLabel: label,
+    });
     if (result?.shell) {
       renderShellChrome(result.shell);
     }

@@ -1,0 +1,8 @@
+{
+  "contract": "cpf10r7-signoff-v1",
+  "aggregates_r0": true,
+  "program_parity_gate": true,
+  "distribution_surface": true,
+  "cpf10_distribution": true,
+  "c7_distribution_competitor": true
+}

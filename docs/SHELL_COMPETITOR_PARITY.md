@@ -50,6 +50,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-8 DevTools (`shell_devtools_parity_status`) | ✓ | `verify-cpf8-devtools.mjs` |
 | CPF-9R-7 program kapanışı (`shell_cpf9r_program_parity_status`) | ✓ | `verify-cpf9r7-program-signoff.mjs` |
 | CPF-9 Sync/PWA (`shell_sync_pwa_parity_status`) | ✓ | `verify-cpf9-sync-pwa.mjs` |
+| CPF-10R-7 program kapanışı (`shell_cpf10r_program_parity_status`) | ✓ | `verify-cpf10r7-program-signoff.mjs` |
 | CPF-10 dağıtım (`shell_distribution_parity_status`) | ✓ | `verify-cpf10-distribution.mjs` |
 | CPF-11 Lertiva (`shell_lertiva_parity_status`) | ✓ | `verify-cpf11-lertiva-integration.mjs` |
 | CPF-12 mobil (`shell_mobile_parity_status`) | ✓ | `verify-cpf12-mobile.mjs` |

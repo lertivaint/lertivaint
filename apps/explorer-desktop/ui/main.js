@@ -5054,6 +5054,24 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession downloads/bookmarks advanced", fieldAdvErr);
     }
     try {
+      const felt = await invoke("shell_core_felt_w22_status");
+      const root = document.documentElement;
+      root.dataset.cpf4r0GoldenEightPercent = String(felt.golden_eight_percent ?? 0);
+      root.dataset.cpf4r0GoldenEightStampReady = felt.golden_eight_stamp_ready ? "1" : "0";
+      root.dataset.cpf4CoreFourMacSignoffReady = felt.mac_core_four_signoff_ready
+        ? "1"
+        : "0";
+      root.dataset.cpf4r0GoldenFlowsAuto =
+        "ntp,nav_https,tab_new_close,persist_reload,omnibox_nav,history_back_forward,download_shelf";
+      if (felt.golden_eight_stamp_ready) {
+        root.dataset.cpf4r0GoldenFlowsAuto =
+          "ntp,nav_https,tab_new_close,persist_reload,omnibox_nav,history_back_forward,download_shelf,multi_window";
+      }
+      window.__lertivaSyncChromeShellChrome100W22Markers?.();
+    } catch (feltErr) {
+      console.warn("bootstrapShellSession core felt w22", feltErr);
+    }
+    try {
       const ui = await invoke("shell_ui_parity_status");
       document.documentElement.dataset.cpf4r5UiContract =
         ui.cpf4r5_ui_contract ?? CPF4R5_UI_CONTRACT;

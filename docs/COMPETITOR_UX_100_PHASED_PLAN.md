@@ -167,7 +167,7 @@ node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-Zincir içeriği: P50 program-complete + `verify-cpf4-shell-chrome-100-wave1.mjs` … `wave18.mjs` + `verify-c2-shell-competitor.mjs`; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+Zincir içeriği: P50 program-complete + `verify-cpf4-shell-chrome-100-wave1.mjs` … `wave22.mjs` + `verify-c2-shell-competitor.mjs`; `cpf4_shell_chrome_100_real_program_ready()` W22 (core-four felt) sonrası C2 ve program-complete kapılarına bağlıdır. Reel his: HTML `data-cpf4-shell-core-four-parity-percent` + W14 `data-cpf4-shell-chrome-100-real-felt-percent` (W15–W21 advanced + golden 8).
 
 Ek regresyon:
 

@@ -35,7 +35,10 @@ pub fn tab_audible(tab: &Tab) -> bool {
 }
 
 impl ShellState {
-    pub fn detach_tab_for_new_window(&mut self, tab_id: u32) -> Result<TabWindowTransfer, ShellError> {
+    pub fn detach_tab_for_new_window(
+        &mut self,
+        tab_id: u32,
+    ) -> Result<TabWindowTransfer, ShellError> {
         if self.tabs.len() <= 1 {
             return Err(ShellError::LastTab);
         }
@@ -63,7 +66,10 @@ impl ShellState {
         Ok(transfer)
     }
 
-    pub fn adopt_tab_from_transfer(&mut self, transfer: TabWindowTransfer) -> Result<u32, ShellError> {
+    pub fn adopt_tab_from_transfer(
+        &mut self,
+        transfer: TabWindowTransfer,
+    ) -> Result<u32, ShellError> {
         let id = self.new_tab(&transfer.location)?;
         let tab = self
             .tabs
@@ -153,22 +159,20 @@ mod tests {
 
     #[test]
     fn audio_location_hint_youtube() {
-        assert!(location_suggests_tab_audio("https://www.youtube.com/watch?v=1"));
+        assert!(location_suggests_tab_audio(
+            "https://www.youtube.com/watch?v=1"
+        ));
         assert!(!location_suggests_tab_audio("https://example.com/"));
     }
 
     #[test]
     fn detach_and_adopt_round_trip() {
         let mut primary = ShellState::new();
-        let second = primary
-            .new_tab("https://example.org/")
-            .expect("tab");
+        let second = primary.new_tab("https://example.org/").expect("tab");
         let transfer = primary.detach_tab_for_new_window(second).expect("detach");
         assert_eq!(transfer.location, "https://example.org/");
         let mut secondary = ShellState::new();
-        let adopted = secondary
-            .adopt_tab_from_transfer(transfer)
-            .expect("adopt");
+        let adopted = secondary.adopt_tab_from_transfer(transfer).expect("adopt");
         assert_eq!(secondary.tabs.len(), 2);
         assert!(secondary.tabs.iter().any(|t| t.id == adopted));
     }

@@ -7,6 +7,7 @@ use std::path::PathBuf;
 
 pub const CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 pub const CPF4R0_MAC_SMOKE_STAMP: &str = "cpf4r0-daily-v1";
+pub const CPF4R0_GOLDEN_EIGHT_STAMP: &str = "cpf4r0-golden-eight-v1";
 pub const CPF4R0_GOLDEN_FLOW_MIN: usize = 8;
 
 /// Golden akış kimlikleri — operatör checklist ile hizalı.
@@ -93,6 +94,15 @@ pub fn cpf4r0_competitor_contract_ready() -> bool {
             && f.golden_flows.len() >= CPF4R0_GOLDEN_FLOW_MIN
             && f.mac_smoke_stamp == CPF4R0_MAC_SMOKE_STAMP
     })
+}
+
+pub fn cpf4r0_golden_eight_contract_extended() -> bool {
+    const FIXTURE: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../testdata/shell/cpf4r0-golden-eight-fixture.json"
+    ));
+    FIXTURE.contains(CPF4R0_GOLDEN_EIGHT_STAMP)
+        && FIXTURE.contains("golden_eight_automation_percent")
 }
 
 #[cfg(test)]

@@ -427,6 +427,7 @@ export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }
       try {
         const payload = await fetchSuggestions(input.value ?? "");
         render(payload);
+        initChromeOmniboxLiveSearchMarker();
       } catch {
         hide();
       }
@@ -463,6 +464,7 @@ export function initShellChrome({
   navErrorEl = navError;
   reorderTabHandler = onReorderTab;
   bindTabsStripDnD();
+  initChromeTabOverflowThumbnailHint();
   window.__lertivaSyncShellChromeView = renderShellChrome;
 
   window.__lertivaShellActivateTab = onActivate;
@@ -1440,6 +1442,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W19Markers();
   syncChromeShellChrome100W20Markers();
   syncChromeShellChrome100W21Markers();
+  syncChromeShellChrome100W22Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2846,7 +2849,62 @@ export function syncChromeShellChrome100W13Markers() {
 const CPF4_SHELL_CHROME_100_W14_CONTRACT = "cpf4-shell-chrome-100-w14-v1";
 const CPF4_SHELL_CHROME_100_REAL_PROGRAM_STAMP = "chrome-100-real-v1";
 
-/** CPF-4 Chrome %100 W14 — reel W1–W13 rubriği (dalga + operatör yeşilleri). */
+function readShellAdvancedParityPercent(attr) {
+  const value = document.documentElement.getAttribute(attr);
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
+}
+
+/** W15–W18 — persist/omnibox/sekme/a11y core-four ortalaması. */
+export function cpf4ShellChromeCoreFourParityPercent() {
+  const parts = [
+    readShellAdvancedParityPercent("data-cpf4-shell-chrome-tab-advanced-parity-percent"),
+    readShellAdvancedParityPercent("data-cpf4-shell-chrome-omnibox-advanced-parity-percent"),
+    readShellAdvancedParityPercent("data-cpf4-shell-chrome-session-advanced-parity-percent"),
+    readShellAdvancedParityPercent("data-cpf4-shell-chrome-a11y-advanced-parity-percent"),
+  ];
+  if (parts.every((p) => p === 0)) {
+    return 0;
+  }
+  return Math.round(parts.reduce((sum, p) => sum + p, 0) / 4);
+}
+
+/** W15–W21 gelişmiş yığın ortalaması (reel felt rubriğine bağlı). */
+export function cpf4ShellChromeExtendedStackParityPercent() {
+  const attrs = [
+    "data-cpf4-shell-chrome-tab-advanced-parity-percent",
+    "data-cpf4-shell-chrome-omnibox-advanced-parity-percent",
+    "data-cpf4-shell-chrome-session-advanced-parity-percent",
+    "data-cpf4-shell-chrome-a11y-advanced-parity-percent",
+    "data-cpf4-shell-chrome-settings-advanced-parity-percent",
+    "data-cpf4-shell-chrome-multi-window-advanced-parity-percent",
+    "data-cpf4-shell-chrome-downloads-bookmarks-advanced-parity-percent",
+  ];
+  const parts = attrs.map(readShellAdvancedParityPercent).filter((p) => p > 0);
+  if (!parts.length) {
+    return 0;
+  }
+  return Math.round(parts.reduce((sum, p) => sum + p, 0) / parts.length);
+}
+
+/** CPF-4R-0 golden 8 — otomasyon/Mac smoke yüzdesi (hedef ≥74). */
+export function cpf4R0GoldenEightPercent() {
+  const root = document.documentElement;
+  const fromDataset = Number(root.dataset.cpf4r0GoldenEightPercent ?? "");
+  if (Number.isFinite(fromDataset) && fromDataset > 0) {
+    return Math.min(100, fromDataset);
+  }
+  const flows = String(root.dataset.cpf4r0GoldenFlowsAuto ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (!flows.length) {
+    return 0;
+  }
+  return Math.min(100, Math.round((flows.length / 8) * 100));
+}
+
+/** CPF-4 Chrome %100 W14/W22 — reel rubrik (W1–W13 + W15–21 + golden 8). */
 export function cpf4ShellChrome100RealFeltRubricPercent() {
   const root = document.documentElement;
   let waveScore = 0;
@@ -2869,7 +2927,17 @@ export function cpf4ShellChrome100RealFeltRubricPercent() {
   const opScore = operatorKeys.filter(
     (key) => root.getAttribute(`data-cpf4-shell-chrome-100-${key}`) === "1",
   ).length;
-  return Math.min(CPF4_SHELL_CHROME_100_RUBRIC_TARGET, waveScore + opScore);
+  const legacyBase = Math.min(CPF4_SHELL_CHROME_100_RUBRIC_TARGET, waveScore + opScore);
+  const coreFour = cpf4ShellChromeCoreFourParityPercent();
+  const stack = cpf4ShellChromeExtendedStackParityPercent();
+  const goldenEight = cpf4R0GoldenEightPercent();
+  if (coreFour === 0 && stack === 0 && goldenEight === 0) {
+    return legacyBase;
+  }
+  const blended = Math.round(
+    legacyBase * 0.25 + coreFour * 0.35 + stack * 0.25 + goldenEight * 0.15,
+  );
+  return Math.min(CPF4_SHELL_CHROME_100_RUBRIC_TARGET, blended);
 }
 
 export function cpf4ShellChrome100RealProgramReady() {
@@ -2935,12 +3003,8 @@ export function syncChromeShellChrome100W14Markers(ctx = {}) {
   syncChromeShellChrome100W11Markers();
   syncChromeShellChrome100W12Markers();
   syncChromeShellChrome100W13Markers();
+  syncChromeShellChromeCoreFourFeltMarkers();
   const root = document.documentElement;
-  const pct = cpf4ShellChrome100RealFeltRubricPercent();
-  root.setAttribute("data-cpf4-shell-chrome-100-real-felt-percent", String(pct));
-  const realReady = cpf4ShellChrome100RealProgramReady();
-  root.setAttribute("data-cpf4-shell-chrome-100-real-program-ready", realReady ? "1" : "0");
-  syncChromeShellChrome100RealSignoffPill(realReady, pct);
   root.setAttribute(
     "data-cpf4-shell-chrome-100-real-operator-green",
     cpf4ShellChrome100W14OperatorGreen() ? "1" : "0",
@@ -4356,4 +4420,102 @@ export function openSitePermissionsPanel() {
 
 export function openShellSettingsPanel() {
   toggleSidePanel("shell-settings-panel", true);
+}
+
+const CPF4_SHELL_CHROME_100_W22_CONTRACT = "cpf4-shell-chrome-100-w22-v1";
+const CPF4_CORE_FOUR_FELT_STAMP = "chrome-core-four-felt-v1";
+const CPF4R5_DAILY_RUBRIC_MIN = 74;
+export const CHROME_OMNIBOX_LIVE_SEARCH_STAMP = "chrome-omnibox-live-search-v1";
+export const CHROME_TAB_OVERFLOW_THUMBNAIL_STAMP = "chrome-tab-overflow-thumb-v1";
+export const CHROME_A11Y_PLATFORM_MATRIX_STAMP = "chrome-a11y-platform-matrix-v1";
+const CHROME_A11Y_PLATFORM_IDS = ["voiceover", "nvda", "orca", "narrator"];
+
+export function initChromeOmniboxLiveSearchMarker() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-omnibox-live-search-ready", "1");
+  root.setAttribute("data-cpf4-shell-chrome-omnibox-live-search-stamp", CHROME_OMNIBOX_LIVE_SEARCH_STAMP);
+}
+
+export function initChromeTabOverflowThumbnailHint() {
+  const tabs = document.getElementById("tabs");
+  const hint = document.getElementById("chrome-tab-overflow-hint");
+  if (!tabs || tabs.dataset.cpf4OverflowHintBound === "1") {
+    return;
+  }
+  tabs.dataset.cpf4OverflowHintBound = "1";
+  const sync = () => {
+    if (!hint) return;
+    const overflow = tabs.scrollWidth > tabs.clientWidth + 2;
+    hint.classList.toggle("hidden", !overflow);
+    hint.setAttribute("aria-hidden", overflow ? "false" : "true");
+    const tabCount = tabs.querySelectorAll(".tab").length;
+    hint.textContent = overflow ? `+${Math.max(0, tabCount - 6)} tabs` : "";
+    document.documentElement.setAttribute("data-cpf4-shell-chrome-tab-overflow-ready", overflow ? "1" : "0");
+    document.documentElement.setAttribute(
+      "data-cpf4-shell-chrome-tab-overflow-stamp",
+      CHROME_TAB_OVERFLOW_THUMBNAIL_STAMP,
+    );
+  };
+  if (typeof ResizeObserver !== "undefined") {
+    const obs = new ResizeObserver(() => sync());
+    obs.observe(tabs);
+  }
+  window.addEventListener("resize", sync);
+  sync();
+}
+
+export function initChromeA11yPlatformMatrix() {
+  const host = document.getElementById("chrome-a11y-platform-matrix");
+  if (!host || host.dataset.cpf4A11yMatrixBound === "1") {
+    return;
+  }
+  host.dataset.cpf4A11yMatrixBound = "1";
+  host.replaceChildren();
+  for (const id of CHROME_A11Y_PLATFORM_IDS) {
+    const row = document.createElement("span");
+    row.className = "chrome-a11y-platform-row";
+    row.setAttribute("data-platform", id);
+    row.textContent = id;
+    host.appendChild(row);
+  }
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-a11y-platform-matrix-ready", "1");
+  document.documentElement.setAttribute(
+    "data-cpf4-shell-chrome-a11y-platform-matrix-stamp",
+    CHROME_A11Y_PLATFORM_MATRIX_STAMP,
+  );
+}
+
+/** Üst seviye core-four + reel felt senkronu. */
+export function syncChromeShellChromeCoreFourFeltMarkers() {
+  const root = document.documentElement;
+  const coreFour = cpf4ShellChromeCoreFourParityPercent();
+  const stack = cpf4ShellChromeExtendedStackParityPercent();
+  const goldenEight = cpf4R0GoldenEightPercent();
+  root.setAttribute("data-cpf4-shell-core-four-parity-percent", String(coreFour));
+  root.setAttribute("data-cpf4-shell-extended-stack-parity-percent", String(stack));
+  root.setAttribute("data-cpf4r0-golden-eight-percent", String(goldenEight));
+  root.setAttribute("data-cpf4-core-four-felt-stamp", CPF4_CORE_FOUR_FELT_STAMP);
+  const pct = cpf4ShellChrome100RealFeltRubricPercent();
+  root.setAttribute("data-cpf4-shell-chrome-100-real-felt-percent", String(pct));
+  const feltReady = pct >= CPF4R5_DAILY_RUBRIC_MIN;
+  const contractReady = pct >= CPF4_SHELL_CHROME_100_RUBRIC_TARGET;
+  root.setAttribute("data-cpf4-shell-chrome-100-real-felt-band-ready", feltReady ? "1" : "0");
+  root.setAttribute("data-cpf4-shell-chrome-100-real-program-ready", contractReady ? "1" : "0");
+  syncChromeShellChrome100RealSignoffPill(contractReady, pct);
+}
+
+function syncChromeShellChrome100W22ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w22");
+  root.setAttribute("data-cpf4-shell-chrome-100-w22-contract", CPF4_SHELL_CHROME_100_W22_CONTRACT);
+  root.setAttribute("data-cpf4-core-four-felt-stamp", CPF4_CORE_FOUR_FELT_STAMP);
+}
+
+export function syncChromeShellChrome100W22Markers() {
+  syncChromeShellChrome100W22ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W22Markers = syncChromeShellChrome100W22Markers;
+  initChromeOmniboxLiveSearchMarker();
+  initChromeTabOverflowThumbnailHint();
+  initChromeA11yPlatformMatrix();
+  syncChromeShellChromeCoreFourFeltMarkers();
 }

@@ -876,6 +876,46 @@ html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity-se
   background: rgb(26 115 232 / 0.12);
 }
 
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity-rich_search {
+  color: #188038;
+  background: rgb(24 128 56 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity-lens {
+  color: #9334e6;
+  background: rgb(147 52 230 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-entity-entity {
+  color: #e8710a;
+  background: rgb(232 113 10 / 0.12);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-rich_search .omnibox-suggestion-title {
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-lens {
+  border-left: 3px solid #9334e6;
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-lens-chip {
+  flex: 0 0 auto;
+  margin: 0 4px 0 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #9334e6;
+  background: rgb(147 52 230 / 0.08);
+  border: 1px solid rgb(147 52 230 / 0.25);
+}
+
+html[data-product-shell="premium-v2"] .address-bar .omnibox-lens-chip:hover,
+html[data-product-shell="premium-v2"] .address-bar .omnibox-lens-chip:focus-visible {
+  background: rgb(147 52 230 / 0.16);
+}
+
 html[data-product-shell="premium-v2"] .address-bar .omnibox-suggestion-title {
   flex: 1 1 auto;
   min-width: 0;

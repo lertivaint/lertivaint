@@ -18,6 +18,7 @@ mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
 mod cpf4_tab_advanced;
+mod cpf4_omnibox_advanced;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -101,6 +102,11 @@ pub use cpf4_shell_chrome_100::{
 pub use cpf4_tab_advanced::{
     cpf4_shell_chrome_100_w15_ready, location_suggests_tab_audio, TabWindowTransfer,
     CPF4_SHELL_CHROME_100_W15_CONTRACT, CPF4_TAB_ADVANCED_PARITY_STAMP,
+};
+pub use cpf4_omnibox_advanced::{
+    build_suggestions_cpf4_omnibox_advanced, cpf4_omnibox_advanced_status,
+    cpf4_shell_chrome_100_w16_ready, omnibox_sync_history_depth, Cpf4OmniboxAdvancedStatus,
+    CPF4_SHELL_CHROME_100_W16_CONTRACT, CPF4_OMNIBOX_ADVANCED_STAMP,
 };
 pub use cpf4_shell_chrome_100::{
     CPF4_SHELL_CHROME_100_FIELD_POLISH,
@@ -985,7 +991,7 @@ impl ShellState {
             .into_iter()
             .map(|b| (b.url, b.title))
             .collect();
-        cpf4r1_omnibox::build_suggestions_cpf4r1(
+        cpf4_omnibox_advanced::build_suggestions_cpf4_omnibox_advanced(
             &self.omnibox_history,
             &bookmarks,
             query,
@@ -5582,6 +5588,10 @@ mod tests {
         assert!(
             crate::cpf4_shell_chrome_100_w15_ready(),
             "CPF-4 Chrome %100 W15 tab advanced parity"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w16_ready(),
+            "CPF-4 Chrome %100 W16 omnibox advanced parity"
         );
         assert!(
             crate::cpf4_shell_chrome_100_real_program_ready(),

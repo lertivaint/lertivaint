@@ -938,6 +938,15 @@ struct ShellOmniboxParityStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellOmniboxAdvancedStatus {
+    contract: String,
+    sync_history_depth: usize,
+    rich_search_ready: bool,
+    lens_entity_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -3860,6 +3869,17 @@ fn shell_omnibox_parity_status() -> ShellOmniboxParityStatus {
             lertiva_shell::classify_omnibox_input("lertiva search"),
         )
         .into(),
+    }
+}
+
+#[tauri::command]
+fn shell_omnibox_advanced_status() -> ShellOmniboxAdvancedStatus {
+    let st = lertiva_shell::cpf4_omnibox_advanced_status();
+    ShellOmniboxAdvancedStatus {
+        contract: st.contract,
+        sync_history_depth: st.sync_history_depth,
+        rich_search_ready: st.rich_search_ready,
+        lens_entity_ready: st.lens_entity_ready,
     }
 }
 
@@ -8086,6 +8106,7 @@ pub fn run() {
             shell_osr_fluidity_status,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
+            shell_omnibox_advanced_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,

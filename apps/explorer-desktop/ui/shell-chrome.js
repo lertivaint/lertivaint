@@ -225,6 +225,12 @@ export function omniboxSuggestionEntityLabel(source) {
       return t("omnibox-entity-bookmark");
     case "search":
       return t("omnibox-entity-search");
+    case "rich_search":
+      return t("omnibox-entity-rich-search");
+    case "entity":
+      return t("omnibox-entity-entity");
+    case "lens":
+      return t("omnibox-entity-lens");
     default:
       return t("omnibox-entity-history");
   }
@@ -1317,6 +1323,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W13ContractMarkers();
   syncChromeShellChrome100W14ContractMarkers();
   syncChromeShellChrome100W15Markers({ tabs: tabList });
+  syncChromeShellChrome100W16Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2857,6 +2864,63 @@ export function syncChromeShellChrome100W15Markers(ctx = {}) {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-tabs-advanced-operator-green",
     cpf4ShellChrome100W15OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W16_CONTRACT = "cpf4-shell-chrome-100-w16-v1";
+const CPF4_OMNIBOX_ADVANCED_PARITY_STAMP = "chrome-omnibox-advanced-v1";
+
+export function initOmniboxLensChip() {
+  const chip = document.getElementById("omnibox-lens-chip");
+  const input = document.getElementById("omnibox");
+  if (!chip || chip.dataset.cpf4LensChipBound === "1") return;
+  chip.dataset.cpf4LensChipBound = "1";
+  chip.addEventListener("click", () => {
+    if (!input) return;
+    input.focus();
+    const cur = String(input.value ?? "");
+    const next = cur.toLowerCase().startsWith("lens") ? cur : `lens ${cur}`.trimEnd();
+    input.value = next.endsWith(" ") ? next : `${next} `;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  chip.setAttribute("data-cpf4-shell-chrome-omnibox-lens-chip-ready", "1");
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-omnibox-lens-chip-ready", "1");
+}
+
+/** CPF-4 Chrome %100 W16 — omnibox gelişmiş parity (zengin arama, entity/lens, geçmiş derinliği). */
+export function cpf4ShellChromeOmniboxAdvancedParityPercent() {
+  const root = document.documentElement;
+  const depth = Number(root.dataset.cpf4OmniboxSyncHistoryDepth ?? "0");
+  const checks = [
+    root.getAttribute("data-cpf4-shell-chrome-omnibox-lens-chip-ready") === "1",
+    root.dataset.cpf4OmniboxRichSearchReady === "1",
+    root.dataset.cpf4OmniboxLensEntityReady === "1",
+    depth >= 512,
+  ];
+  return checks.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W16OperatorGreen() {
+  return cpf4ShellChromeOmniboxAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W16ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w16");
+  root.setAttribute("data-cpf4-shell-chrome-100-w16-contract", CPF4_SHELL_CHROME_100_W16_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-omnibox-advanced-stamp", CPF4_OMNIBOX_ADVANCED_PARITY_STAMP);
+}
+
+export function syncChromeShellChrome100W16Markers() {
+  syncChromeShellChrome100W16ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W16Markers = syncChromeShellChrome100W16Markers;
+  initOmniboxLensChip();
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeOmniboxAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-omnibox-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-omnibox-advanced-operator-green",
+    cpf4ShellChrome100W16OperatorGreen() ? "1" : "0",
   );
 }
 

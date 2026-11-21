@@ -4625,7 +4625,7 @@ initOmniboxSuggestions({
   list: document.getElementById("omnibox-suggestions"),
   onPick: (url) => navigate(url),
   fetchSuggestions: (query) =>
-    invoke("shell_omnibox_suggestions", { query, limit: 8 }),
+    invoke("shell_omnibox_suggestions", { query, limit: 12 }),
 });
 
 omnibox?.addEventListener("input", () => {
@@ -4859,6 +4859,16 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4r1ChipModesReady = ob.chip_modes_ready ? "1" : "0";
     } catch (obErr) {
       console.warn("bootstrapShellSession omnibox parity", obErr);
+    }
+    try {
+      const obAdv = await invoke("shell_omnibox_advanced_status");
+      const root = document.documentElement;
+      root.dataset.cpf4OmniboxSyncHistoryDepth = String(obAdv.sync_history_depth ?? 0);
+      root.dataset.cpf4OmniboxRichSearchReady = obAdv.rich_search_ready ? "1" : "0";
+      root.dataset.cpf4OmniboxLensEntityReady = obAdv.lens_entity_ready ? "1" : "0";
+      window.__lertivaSyncChromeShellChrome100W16Markers?.();
+    } catch (obAdvErr) {
+      console.warn("bootstrapShellSession omnibox advanced", obAdvErr);
     }
     try {
       const tabsParity = await invoke("shell_tab_group_parity_status");

@@ -187,6 +187,8 @@ pub(crate) const SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT: &str = "cpf6r4-golden-fifty
 pub(crate) const SHELL_CPF6R7_SIGNOFF_CONTRACT: &str = "cpf6r7-signoff-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
+/// CPF-7R-0 referans golden kataloğu; `verify-cpf7r0-reference-catalog.mjs` ile hizalı.
+pub(crate) const SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT: &str = "cpf7r0-catalog-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
@@ -197,9 +199,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.99-cpf6r7-program-signoff";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.100-cpf7r0-reference-catalog";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.99-cpf6r7-program-signoff";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.100-cpf7r0-reference-catalog";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1059,10 +1061,15 @@ struct ShellWebCompatParityStatus {
 struct ShellExtensionsParityStatus {
     shell_fix_wave: String,
     extensions_cpf7_contract: String,
+    cpf7r0_catalog_contract: String,
     enterprise_api: String,
     mvp_api_count: usize,
     reference_golden_count: usize,
+    reference_golden_target: usize,
     reference_golden_ids: Vec<String>,
+    reference_golden_five_ready: bool,
+    mv3_mvp_api_floor_ready: bool,
+    settings_engine_surface_ready: bool,
     builtin_policy_list_loaded: bool,
     signature_valid: bool,
     store_disabled: bool,
@@ -3180,13 +3187,19 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     let gate = lertiva_extensions::evaluate_extensions_production_gate();
     let host = lertiva_extensions::extension_runtime_host_status();
     let golden_ids = lertiva_extensions::cpf7_reference_golden_ids();
+    let r0 = lertiva_shell::cpf7r0_reference_catalog_status();
     ShellExtensionsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         extensions_cpf7_contract: SHELL_EXTENSIONS_CPF7_CONTRACT.to_string(),
+        cpf7r0_catalog_contract: SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT.to_string(),
         enterprise_api: gate.enterprise_api.clone(),
-        mvp_api_count: lertiva_extensions::MVP_API_IDS.len(),
-        reference_golden_count: golden_ids.len(),
+        mvp_api_count: r0.mvp_api_count,
+        reference_golden_count: r0.reference_golden_count,
+        reference_golden_target: r0.reference_golden_target,
         reference_golden_ids: golden_ids,
+        reference_golden_five_ready: r0.reference_golden_five_ready,
+        mv3_mvp_api_floor_ready: r0.mv3_mvp_api_floor_ready,
+        settings_engine_surface_ready: r0.settings_engine_surface_ready,
         builtin_policy_list_loaded: gate.builtin_policy_list_loaded,
         signature_valid: gate.signature_valid,
         store_disabled: gate.store_disabled,
@@ -7739,6 +7752,15 @@ mod ui_locale_tests {
     #[test]
     fn cpf7_extensions_parity_contract() {
         assert_eq!(super::SHELL_EXTENSIONS_CPF7_CONTRACT, "cpf7-extensions-v1");
+    }
+
+    #[test]
+    fn cpf7r0_reference_catalog_contract() {
+        assert_eq!(
+            super::SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT,
+            "cpf7r0-catalog-v1"
+        );
+        assert!(lertiva_shell::cpf7r0_competitor_contract_ready());
     }
 
     #[test]

@@ -11,4 +11,6 @@ Chrome Web Store **değil**; MV3 alt küme (`runtime`, `storage`, `tabs`) = öl�
 
 **CPF-7:** `shell_extensions_parity_status` + 5 referans manifest id (`testdata/extensions/cpf7-reference-golden.json`).
 
-**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`
+**CPF-7R-0:** referans golden beşli + MV3 MVP API tabanı (`cpf7r0-catalog-v1`, settings motor satırı).
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7r0-reference-catalog.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`

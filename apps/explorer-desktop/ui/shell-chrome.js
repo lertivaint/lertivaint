@@ -1763,6 +1763,24 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf6 builds */
       }
+      try {
+        const extParity = await invoke("shell_extensions_parity_status");
+        const goldenTarget = extParity.reference_golden_target ?? 5;
+        const goldenBit = extParity.reference_golden_five_ready
+          ? `golden=${extParity.reference_golden_count ?? 0}/${goldenTarget}`
+          : `golden=${extParity.reference_golden_count ?? 0}`;
+        const mvpBit = extParity.mv3_mvp_api_floor_ready
+          ? `mvp=${extParity.mvp_api_count ?? 0}`
+          : "mvp=0";
+        lines.push(
+          `CPF-7 ${goldenBit} · ${mvpBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
+        );
+        if (extParity.settings_engine_surface_ready) {
+          document.documentElement.dataset.cpf7r0SettingsSurface = "1";
+        }
+      } catch {
+        /* pre-cpf7r0 builds */
+      }
       engineStatus.textContent = lines.join(" · ");
       engineSmoke.replaceChildren();
       const appendSmokeLink = (url) => {

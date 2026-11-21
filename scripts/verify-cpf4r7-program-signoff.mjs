@@ -25,7 +25,7 @@ const signoffRs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.99-cpf6r7-program-signoff";
+const wave = "0.0.100-cpf7r0-reference-catalog";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

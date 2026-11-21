@@ -92,9 +92,15 @@ pub fn evaluate_macos_osr_r3_gate() -> MacosOsrR3Gate {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::Mutex;
+    use crate::test_util::ENV_LOCK;
 
-    static ENV_LOCK: Mutex<()> = Mutex::new(());
+    const MACOS_R3_ENV_KEYS: &[&str] = &[
+        "LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE",
+        "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE",
+        "LERTIVAINT_OSR_SHM",
+        "LERTIVAINT_OSR_GPU",
+        "LERTIVAINT_OSR_FD",
+    ];
 
     #[test]
     fn b5_macos_r3_matrix_documents_profile() {
@@ -105,13 +111,18 @@ mod tests {
 
     #[test]
     fn macos_r3_deferred_off_darwin_when_env_unset() {
-        let gate = evaluate_macos_osr_r3_gate();
-        if macos_r3_applicable() {
-            assert!(!gate.r3_production_ready);
-        } else {
+        if !macos_r3_applicable() {
+            let gate = evaluate_macos_osr_r3_gate();
             assert!(!gate.applicable);
             assert!(!gate.r3_production_ready);
+            return;
         }
+        let _g = ENV_LOCK.lock().expect("env lock");
+        for key in MACOS_R3_ENV_KEYS {
+            std::env::remove_var(key);
+        }
+        let gate = evaluate_macos_osr_r3_gate();
+        assert!(!gate.r3_production_ready);
     }
 
     #[test]
@@ -120,20 +131,12 @@ mod tests {
             return;
         }
         let _g = ENV_LOCK.lock().expect("env lock");
-        for key in [
-            "LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE",
-            "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE",
-            "LERTIVAINT_OSR_SHM",
-        ] {
+        for key in MACOS_R3_ENV_KEYS {
             std::env::set_var(key, "1");
         }
         let gate = evaluate_macos_osr_r3_gate();
         assert!(gate.r3_production_ready);
-        for key in [
-            "LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE",
-            "LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE",
-            "LERTIVAINT_OSR_SHM",
-        ] {
+        for key in MACOS_R3_ENV_KEYS {
             std::env::remove_var(key);
         }
     }

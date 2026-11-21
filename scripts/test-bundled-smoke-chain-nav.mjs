@@ -8,6 +8,8 @@ import {
   bundledSmokeIpcPass,
   ntpCefSkippedNavOk,
   cpf1MotorMultiTabNavOk,
+  cpf1MotorHelperBudgetOk,
+  smokeHelperCountsFromText,
   chainNavOkFromSmokeText,
   chainMatchOkFromSmokeText,
   lvosChainOkFromSmokeText,
@@ -294,5 +296,14 @@ const dprOut = execFileSync(
   { encoding: "utf8", env: process.env },
 ).trim();
 assert.equal(dprOut, "1", "DPR lvos-primary accepts 1200×598 vs 1280×720@2 hint");
+
+const helperMeta =
+  "line1\nSMOKE_META helper_count=1 paint_tick=ok\nline2\nSMOKE_META helper_count=2 paint_tick=ok\n";
+assert.deepEqual(smokeHelperCountsFromText(helperMeta), [1, 2]);
+assert.equal(cpf1MotorHelperBudgetOk(helperMeta), true);
+assert.equal(
+  cpf1MotorHelperBudgetOk("SMOKE_META helper_count=0\nSMOKE_META helper_count=5\n"),
+  false,
+);
 
 console.log("test-bundled-smoke-chain-nav: ok");

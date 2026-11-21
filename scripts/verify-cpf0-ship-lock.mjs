@@ -30,6 +30,9 @@ const required = [
   path.join(root, "scripts/mac-explorer-cef-big-sur-stability-smoke.sh"),
   path.join(root, "scripts/mac-explorer-preflight-big-sur-skip.sh"),
   path.join(root, "testdata/cef/cpf1-motor-big-sur-stability-fixture.json"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r6.mjs"),
+  path.join(root, "scripts/cef-motor-memory-soak-smoke.mjs"),
+  path.join(root, "testdata/cef/cpf1-motor-memory-soak-fixture.json"),
 ];
 
 const errors = [];

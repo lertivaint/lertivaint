@@ -1,0 +1,6 @@
+{
+  "contract": "cpf1-motor-memory-soak-v1",
+  "helper_max_delta": 2,
+  "golden_nav_target": 50,
+  "golden_nav_quick_default": 5
+}

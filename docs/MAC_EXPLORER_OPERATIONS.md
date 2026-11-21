@@ -54,6 +54,15 @@ bash scripts/mac-explorer-cef-big-sur-stability-smoke.sh "/Applications/Lertivai
 
 Intel Big Sur (Playwright waiver): `bash scripts/mac-explorer-preflight-big-sur-skip.sh`
 
+8. Motor bellek / helper tavanı (CPF-1R-6):
+
+```bash
+bash scripts/mac-explorer-cef-motor-memory-soak-smoke.sh "/Applications/Lertivaint Explorer.app"
+LERTIVAINT_CPF1_GOLDEN_NAV_LIMIT=50 bash scripts/mac-explorer-cef-motor-memory-soak-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Zombie helper: `bash scripts/mac-explorer-reset-shell-state.sh`
+
 ## Vitrin canlı sürüm
 
 ```bash

@@ -37,6 +37,7 @@ import {
   syncChromeShellChrome100W12Markers,
   syncChromeShellChrome100W13Markers,
   syncChromeShellChrome100W14Markers,
+  openChromeTabSearch,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -6145,6 +6146,36 @@ async function shellActionOpenNewWindow() {
 window.__lertivaRegisterShellAction?.("openNewWindow", shellActionOpenNewWindow);
 window.__lertivaShellOpenSecondaryWindow = shellActionOpenNewWindow;
 
+window.__lertivaShellDetachTabToNewWindow = async (tabId) => {
+  const id = Number(tabId);
+  if (!Number.isFinite(id)) return;
+  try {
+    const result = await invoke("shell_detach_tab_to_new_window", { tabId: id });
+    if (result?.shell) {
+      renderShellChrome(result.shell);
+    }
+    if (result?.secondary_window_label) {
+      document.documentElement.dataset.cpf4ShellChrome100LastDetachWindow =
+        result.secondary_window_label;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellToggleTabAudioMute = async (tabId) => {
+  const id = Number(tabId);
+  if (!Number.isFinite(id)) return;
+  try {
+    const shell = await invoke("shell_toggle_tab_audio_mute", { tabId: id });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 window.__lertivaShellTabContextAction = async (action, tabId) => {
   const id = Number(tabId);
   if (!Number.isFinite(id)) return;
@@ -6173,6 +6204,10 @@ window.__lertivaShellTabContextAction = async (action, tabId) => {
     if (action === "reload") {
       await runNavigate(() => invoke("activate_tab", { tabId: id }));
       await runNavigate(() => invoke("refresh_tab")).finally(() => startOsrRefreshPaintBurst());
+      return;
+    }
+    if (action === "moveToNewWindow") {
+      await window.__lertivaShellDetachTabToNewWindow?.(id);
     }
   } catch (err) {
     showNavError(String(err));
@@ -6190,6 +6225,13 @@ document.addEventListener("keydown", (ev) => {
     if (!chromeMultiWindowKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     shellActionOpenNewWindow().catch((err) => showNavError(String(err)));
+    return;
+  }
+  if (mod && shift && ev.key.toLowerCase() === "a") {
+    ev.preventDefault();
+    invoke("shell_snapshot")
+      .then((snap) => openChromeTabSearch(snap?.tabs ?? []))
+      .catch(() => openChromeTabSearch([]));
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "t") {

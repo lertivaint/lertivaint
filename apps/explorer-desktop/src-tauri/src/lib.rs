@@ -3423,6 +3423,54 @@ fn shell_reorder_tab(
     Ok(shell_chrome(&shell))
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDetachTabToWindowResult {
+    secondary_window_label: String,
+    shell: ShellChromeView,
+}
+
+#[tauri::command]
+fn shell_detach_tab_to_new_window(
+    app: AppHandle,
+    state: State<AppState>,
+    tab_id: u32,
+) -> Result<ShellDetachTabToWindowResult, String> {
+    let transfer = {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let transfer = shell
+            .detach_tab_for_new_window(tab_id)
+            .map_err(|e| e.to_string())?;
+        shell.persist_if_enabled();
+        transfer
+    };
+    let secondary_label = shell_open_secondary_window(app, state)?;
+    state.with_shell_mut(&secondary_label, |shell| {
+        shell
+            .adopt_tab_from_transfer(transfer)
+            .map_err(|e| e.to_string())?;
+        shell.persist_if_enabled_for_window(&secondary_label);
+        Ok(())
+    })?;
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(ShellDetachTabToWindowResult {
+        secondary_window_label: secondary_label,
+        shell: shell_chrome(&shell),
+    })
+}
+
+#[tauri::command]
+fn shell_toggle_tab_audio_mute(
+    state: State<AppState>,
+    tab_id: Option<u32>,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let id = tab_id.unwrap_or(shell.active_tab_id);
+    shell.toggle_tab_audio_mute(id).map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
 #[tauri::command]
 fn shell_omnibox_suggestions(
     state: State<AppState>,
@@ -8141,6 +8189,8 @@ pub fn run() {
             shell_omnibox_suggestions,
             shell_toggle_pin_tab,
             shell_reorder_tab,
+            shell_detach_tab_to_new_window,
+            shell_toggle_tab_audio_mute,
             shell_reopen_closed_tab,
             ui_locale,
             updater_config,

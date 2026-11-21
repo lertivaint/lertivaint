@@ -102,6 +102,7 @@ pub fn entry_to_tab(id: u32, entry: &ClosedTabEntry) -> Result<Tab, ClosedTabErr
         find_in_page: crate::TabFindInPage::default(),
         group_id: entry.group_id,
         pinned: entry.pinned,
+        audio_muted: false,
     })
 }
 
@@ -130,6 +131,7 @@ mod tests {
             find_in_page: TabFindInPage::default(),
             group_id: Some(3),
             pinned: false,
+            audio_muted: false,
         }
     }
 

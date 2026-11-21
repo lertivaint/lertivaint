@@ -79,6 +79,7 @@ mod tests {
             find_in_page: Default::default(),
             group_id: None,
             pinned,
+            audio_muted: false,
         }
     }
 

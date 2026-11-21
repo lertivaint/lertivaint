@@ -78,6 +78,26 @@
         >
           +
         </button>
+        <button
+          type="button"
+          class="chrome-tab-search-toggle"
+          id="chrome-tab-search-toggle"
+          data-i18n="tab-search-toggle"
+          data-i18n-attr="aria-label"
+          aria-label="Sekmelerde ara"
+          aria-haspopup="dialog"
+          aria-controls="chrome-tab-search"
+        >
+          <span aria-hidden="true">⌕</span>
+        </button>
+        <div
+          id="chrome-tab-drag-new-window"
+          class="chrome-tab-drag-new-window"
+          role="region"
+          data-i18n="tab-drag-new-window-label"
+          data-i18n-attr="aria-label"
+          aria-label="Yeni pencereye sürükle"
+        ></div>
       </div>
       <form id="nav-form" class="omnibox-row" aria-labelledby="omnibox-label">
         <div class="toolbar-primary-row">
@@ -1370,7 +1390,45 @@
       >
         Close other tabs
       </button>
+      <button
+        type="button"
+        role="menuitem"
+        class="chrome-tab-context-item"
+        data-tab-context-action="moveToNewWindow"
+        data-i18n="tab-context-move-window"
+      >
+        Move to new window
+      </button>
     </div>
+    <div
+      id="chrome-tab-search"
+      class="chrome-tab-search hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="chrome-tab-search-heading"
+      data-cpf4-shell-chrome-100-tab-search="1"
+    >
+      <p id="chrome-tab-search-heading" class="chrome-tab-search-heading" data-i18n="tab-search-heading">
+        Search tabs
+      </p>
+      <input
+        type="search"
+        id="chrome-tab-search-input"
+        class="chrome-tab-search-input"
+        autocomplete="off"
+        spellcheck="false"
+        data-i18n="tab-search-placeholder"
+        data-i18n-attr="placeholder"
+        placeholder="Sekmelerde ara"
+      />
+      <ul id="chrome-tab-search-results" class="chrome-tab-search-results" role="listbox"></ul>
+    </div>
+    <div
+      id="chrome-tab-hover-preview"
+      class="chrome-tab-hover-preview hidden"
+      role="tooltip"
+      data-cpf4-shell-chrome-100-tab-hover-preview="1"
+    ></div>
     <script src="shell-actions-registry.js?v=0.0.128-cpfshellb2programkapanis-program-signoff"></script>
     <script src="chrome-omnibox-boot.js?v=0.0.128-cpfshellb2programkapanis-program-signoff"></script>
     <script src="chrome-toolbar-boot.js?v=0.0.128-cpfshellb2programkapanis-program-signoff"></script>

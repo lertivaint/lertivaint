@@ -17,6 +17,7 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
+mod cpf4_tab_advanced;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -96,6 +97,12 @@ pub use cpf4_shell_chrome_100::{
     cpf4_shell_chrome_100_w11_ready, cpf4_shell_chrome_100_w12_ready,
     cpf4_shell_chrome_100_w13_ready, cpf4_shell_chrome_100_w14_ready,
     cpf4_shell_chrome_100_real_program_ready,
+};
+pub use cpf4_tab_advanced::{
+    cpf4_shell_chrome_100_w15_ready, location_suggests_tab_audio, TabWindowTransfer,
+    CPF4_SHELL_CHROME_100_W15_CONTRACT, CPF4_TAB_ADVANCED_PARITY_STAMP,
+};
+pub use cpf4_shell_chrome_100::{
     CPF4_SHELL_CHROME_100_FIELD_POLISH,
     CPF4_SHELL_CHROME_100_MULTI_WINDOW, CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
     CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT, CPF4_SHELL_CHROME_100_PROFILES_HUB,
@@ -455,6 +462,7 @@ pub struct Tab {
     pub find_in_page: TabFindInPage,
     pub group_id: Option<u32>,
     pub pinned: bool,
+    pub audio_muted: bool,
 }
 
 impl Tab {
@@ -520,6 +528,7 @@ impl Default for ShellState {
             find_in_page: TabFindInPage::default(),
             group_id: None,
             pinned: false,
+            audio_muted: false,
         };
         Self {
             tabs: vec![tab],
@@ -707,6 +716,7 @@ impl ShellState {
             find_in_page: TabFindInPage::default(),
             group_id: None,
             pinned: false,
+            audio_muted: false,
         };
         self.tabs = vec![tab];
         self.active_tab_id = 1;
@@ -748,6 +758,7 @@ impl ShellState {
             find_in_page: TabFindInPage::default(),
             group_id,
             pinned: false,
+            audio_muted: false,
         });
         self.active_tab_id = id;
         Ok(id)
@@ -1187,6 +1198,8 @@ impl ShellState {
             group_color,
             group_collapsed,
             pinned: tab.pinned,
+            audible: cpf4_tab_advanced::tab_audible(tab),
+            audio_muted: tab.audio_muted,
         }
     }
 
@@ -1742,6 +1755,9 @@ pub struct TabSummary {
     pub group_color: Option<String>,
     pub group_collapsed: Option<bool>,
     pub pinned: bool,
+    pub audible: bool,
+    #[serde(default)]
+    pub audio_muted: bool,
 }
 
 const PERSIST_VERSION: u32 = 39;
@@ -1943,6 +1959,7 @@ impl ShellPersistFile {
                 find_in_page: TabFindInPage::default(),
                 group_id: if self.version >= 3 { p.group_id } else { None },
                 pinned: if self.version >= 6 { p.pinned } else { false },
+                audio_muted: false,
             });
         }
         if tabs.is_empty() {
@@ -5561,6 +5578,10 @@ mod tests {
         assert!(
             crate::cpf4_shell_chrome_100_w14_ready(),
             "CPF-4 Chrome %100 W14 real program signoff"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w15_ready(),
+            "CPF-4 Chrome %100 W15 tab advanced parity"
         );
         assert!(
             crate::cpf4_shell_chrome_100_real_program_ready(),

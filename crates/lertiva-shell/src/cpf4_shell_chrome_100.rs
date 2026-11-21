@@ -497,6 +497,64 @@ pub fn cpf4_shell_chrome_100_w10_ready() -> bool {
         && crate::cpf4r6_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W11_CONTRACT: &str = "cpf4-shell-chrome-100-w11-v1";
+pub const CPF4_SHELL_CHROME_100_SHELL_MOTION: &str = "chrome-context-motion-v1";
+
+fn plan_w11_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave11.mjs") && DOC.contains("W11")
+}
+
+fn context_motion_w11_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-tab-context-menu")
+        && CSS.contains("chrome-shell-menu-in")
+        && CSS.contains("prefers-reduced-motion: reduce")
+}
+
+fn context_motion_w11_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    JS.contains("syncChromeShellChrome100W11Markers")
+        && JS.contains("cpf4ShellChrome100W11OperatorGreen")
+        && JS.contains("initChromeTabContextMenu")
+        && JS.contains("openChromeTabContextMenu")
+        && JS.contains(CPF4_SHELL_CHROME_100_W11_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-context-motion-operator-green")
+        && MAIN.contains("syncChromeShellChrome100W11Markers")
+        && MAIN.contains("__lertivaShellTabContextAction")
+        && HTML.contains("chrome-tab-context-menu")
+        && HTML.contains("data-tab-context-action=\"closeOthers\"")
+}
+
+pub fn cpf4_shell_chrome_100_w11_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W11_CONTRACT,
+        CPF4_SHELL_CHROME_100_SHELL_MOTION,
+    );
+    cpf4_shell_chrome_100_w10_ready()
+        && plan_w11_documented()
+        && context_motion_w11_css_ready()
+        && context_motion_w11_js_ready()
+        && crate::cpf4r5_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -550,6 +608,11 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w10_gate() {
         assert!(cpf4_shell_chrome_100_w10_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w11_gate() {
+        assert!(cpf4_shell_chrome_100_w11_ready());
     }
 
     #[test]

@@ -16,6 +16,7 @@
 | **W8** | Rubrik kalibrasyon 100 + program kapanış | kapanış | `verify-cpf4-shell-chrome-100-wave8.mjs` |
 | **W9** | Ayar kategori derinliği + profil yolu + güvenlik hub | +4–5% (reel) | `verify-cpf4-shell-chrome-100-wave9.mjs` |
 | **W10** | Çoklu pencere golden resmoke roster | +4–6% (reel) | `verify-cpf4-shell-chrome-100-wave10.mjs` |
+| **W11** | Sekme bağlam menüsü + motion cilası | +3–4% (reel) | `verify-cpf4-shell-chrome-100-wave11.mjs` |
 
 **W1 kapanış:**
 
@@ -85,6 +86,13 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w9
 ```bash
 node scripts/verify-cpf4-shell-chrome-100-wave10.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w10
+```
+
+**W11 kapanış (bağlam menü + motion):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave11.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w11
 ```
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

@@ -792,6 +792,16 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   max-height: min(70vh, 32rem);
 }
 
+.shell-settings-search-wrap {
+  flex-shrink: 0;
+  padding: 0 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--border-subtle, #3b4258);
+}
+
+.shell-settings-search-field {
+  width: 100%;
+}
+
 .shell-settings-body {
   overflow-y: auto;
   min-height: 0;

@@ -116,7 +116,7 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
 mustInclude(
   "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.107-cpf4r3-session-telemetry",
+  "0.0.108-cpf4r4-settings-hub",
   "shell wave",
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "hudPaintPath", "no duplicate paintPath const");

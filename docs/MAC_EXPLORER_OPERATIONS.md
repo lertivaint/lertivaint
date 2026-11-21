@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.107-cpf4r3-session-telemetry` — CPF-4R-3 oturum telemetri). CPF-4R-3: `verify-cpf4r3-session.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.108-cpf4r4-settings-hub` — CPF-4R-4 ayar hub). CPF-4R-4: `verify-cpf4r4-profiles.mjs`, CPF-5R-3 gömülü izinler: `verify-cpf5r3-security-panel.mjs`.
 
 ## Publish → Applications
 

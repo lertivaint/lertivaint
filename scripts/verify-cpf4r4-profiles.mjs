@@ -29,7 +29,7 @@ const cpf4r4Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.107-cpf4r3-session-telemetry";
+const wave = "0.0.108-cpf4r4-settings-hub";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }
@@ -61,15 +61,36 @@ if (!indexHtml.includes('id="settings-startup-mode"')) {
 if (!indexHtml.includes('id="settings-profile"')) {
   errors.push("index.html: settings-profile missing");
 }
+if (!indexHtml.includes('id="settings-search-input"')) {
+  errors.push("index.html: settings-search-input missing");
+}
+if (!indexHtml.includes("settings-site-permissions-rows")) {
+  errors.push("index.html: settings hub embed missing");
+}
 
-for (const needle of ["updateShellProfileBadge", "shell-profile-badge"]) {
+for (const needle of [
+  "updateShellProfileBadge",
+  "shell-profile-badge",
+  "applySettingsSearchFilter",
+  "initSettingsSearchFilter",
+  "settings-site-permissions-rows",
+]) {
   if (!shellChrome.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);
   }
 }
 
+for (const needle of ["cpf4r4SettingsSearchReady", "cpf4r4SettingsHubReady"]) {
+  if (!mainJs.includes(needle)) {
+    errors.push(`main.js: missing ${needle}`);
+  }
+}
+
 if (!cpf4r4Rs.includes("cpf4r4_competitor_contract_ready")) {
   errors.push("cpf4r4_profiles.rs: cpf4r4_competitor_contract_ready missing");
+}
+if (!cpf4r4Rs.includes("settings_search_ready")) {
+  errors.push("cpf4r4_profiles.rs: settings search gate missing");
 }
 
 const fixture = path.join(root, "testdata/shell/cpf4r4-profiles-fixture.json");

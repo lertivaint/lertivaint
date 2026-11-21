@@ -17,6 +17,8 @@ pub struct Cpf4R4ProfilesFixture {
     pub startup_mode_in_settings: bool,
     pub profile_switch_reload: bool,
     pub toolbar_profile_badge: bool,
+    pub settings_search_filter: bool,
+    pub settings_security_hub_unified: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -29,6 +31,8 @@ pub struct Cpf4R4ProfilesStatus {
     pub startup_mode_persistence_ready: bool,
     pub profile_switch_reload_ready: bool,
     pub toolbar_profile_badge_ready: bool,
+    pub settings_search_ready: bool,
+    pub settings_security_hub_ready: bool,
     pub active_profile_id: String,
     pub profile_count: usize,
     pub startup_mode: String,
@@ -54,6 +58,28 @@ pub fn profile_persist_relative_suffix(profile_id: &str) -> Option<String> {
             .collect::<Vec<_>>()
             .join("/")
     })
+}
+
+fn settings_search_ui_documented() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    HTML.contains("settings-search-input") && HTML.contains("shell-settings-search-wrap")
+}
+
+fn settings_security_hub_unified_documented() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    const CHROME: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    HTML.contains("settings-site-permissions-rows")
+        && HTML.contains("shell-settings-privacy-group")
+        && CHROME.contains("applySettingsSearchFilter")
 }
 
 pub fn profile_directory_isolation_ok() -> bool {
@@ -99,6 +125,10 @@ pub fn cpf4r4_profiles_status(
         startup_mode_persistence_ready: ready(|f| f.startup_mode_in_settings),
         profile_switch_reload_ready: ready(|f| f.profile_switch_reload),
         toolbar_profile_badge_ready: ready(|f| f.toolbar_profile_badge),
+        settings_search_ready: ready(|f| f.settings_search_filter)
+            && settings_search_ui_documented(),
+        settings_security_hub_ready: ready(|f| f.settings_security_hub_unified)
+            && settings_security_hub_unified_documented(),
         active_profile_id: shell.profile_id.clone(),
         profile_count: registry.profiles.len(),
         startup_mode: startup_mode_name(shell.shell_settings().startup_mode).into(),
@@ -116,6 +146,8 @@ pub fn cpf4r4_competitor_contract_ready() -> bool {
         && st.startup_mode_persistence_ready
         && st.profile_switch_reload_ready
         && st.toolbar_profile_badge_ready
+        && st.settings_search_ready
+        && st.settings_security_hub_ready
 }
 
 #[cfg(test)]

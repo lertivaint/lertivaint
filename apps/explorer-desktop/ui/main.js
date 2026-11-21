@@ -4876,6 +4876,12 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf4r4ActiveProfile =
         prof.active_profile_id ?? "default";
+      document.documentElement.dataset.cpf4r4SettingsSearchReady = prof.settings_search_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r4SettingsHubReady = prof.settings_security_hub_ready
+        ? "1"
+        : "0";
       document.documentElement.dataset.cpf4r4StartupMode = prof.startup_mode ?? "restore_last_session";
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);
@@ -4969,6 +4975,8 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf5PermissionKindCount = String(
         sandbox.permission_kind_count ?? 3,
       );
+      document.documentElement.dataset.cpf5SettingsHubEmbedReady =
+        sandbox.settings_hub_embed_ready ? "1" : "0";
       document.documentElement.dataset.cpf5r4SdlContract =
         sandbox.cpf5r4_sdl_contract ?? CPF5R4_SDL_RELEASE_CONTRACT;
       document.documentElement.dataset.cpf5SdlProductionReady = sandbox.sdl_production_ready

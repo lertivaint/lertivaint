@@ -182,6 +182,55 @@ pub fn cpf4_shell_chrome_100_w4_ready() -> bool {
         && crate::cpf4r3_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W5_CONTRACT: &str = "cpf4-shell-chrome-100-w5-v1";
+pub const CPF4_SHELL_CHROME_100_PROFILES_HUB: &str = "settings-search-v1";
+
+fn plan_w5_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave5.mjs") && DOC.contains("W5")
+}
+
+fn profiles_w5_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".shell-settings-search-empty")
+        && CSS.contains("#settings-search-input")
+        && CSS.contains(".shell-profile-badge.shell-profile-badge-named")
+}
+
+fn profiles_w5_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("syncChromeShellChrome100W5Markers")
+        && JS.contains("cpf4ShellChrome100W5OperatorGreen")
+        && JS.contains(CPF4_SHELL_CHROME_100_W5_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-settings-search")
+        && MAIN.contains("syncChromeShellChrome100W5Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w5_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W5_CONTRACT,
+        CPF4_SHELL_CHROME_100_PROFILES_HUB,
+    );
+    cpf4_shell_chrome_100_w4_ready()
+        && plan_w5_documented()
+        && profiles_w5_css_ready()
+        && profiles_w5_js_ready()
+        && crate::cpf4r4_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -204,5 +253,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w4_gate() {
         assert!(cpf4_shell_chrome_100_w4_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w5_gate() {
+        assert!(cpf4_shell_chrome_100_w5_ready());
     }
 }

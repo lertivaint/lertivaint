@@ -15,6 +15,7 @@ omnibox-entity-history = Geçmiş
 omnibox-entity-bookmark = Yer imi
 omnibox-entity-search = Arama
 session-restore-banner = Önceki oturum beklenmedik şekilde kapandı. Kayıtlı sekmeleriniz geri yüklendi.
+shell-settings-search-empty = Aramanızla eşleşen ayar bulunamadı.
 session-restore-banner-tabs =
     { $count ->
         [one] Önceki oturum beklenmedik şekilde kapandı. { $count } sekme geri yüklendi.

@@ -1122,6 +1122,7 @@ function updateShellProfileBadge(shellProfiles) {
   label.textContent = activeId;
   badge.dataset.activeProfileId = activeId;
   document.documentElement.dataset.cpf4r4ToolbarBadge = "1";
+  syncChromeShellChrome100ProfileBadge(badge, activeId);
 }
 
 export function renderShellChrome(shell) {
@@ -1251,6 +1252,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();
   syncChromeShellChrome100W4ContractMarkers();
+  syncChromeShellChrome100W5ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1669,7 +1671,9 @@ export function syncChromeShellChrome100W3Markers() {
 }
 
 const CPF4_SHELL_CHROME_100_W4_CONTRACT = "cpf4-shell-chrome-100-w4-v1";
+const CPF4_SHELL_CHROME_100_W5_CONTRACT = "cpf4-shell-chrome-100-w5-v1";
 const CPF4_SHELL_CHROME_100_SESSION_OPERATOR = "telemetry-v1";
+const CPF4_SHELL_CHROME_100_PROFILES_HUB = "settings-search-v1";
 
 /** CPF-4 Chrome %100 W4 — operatör rubriği: telemetry + dirty armed + restore prompt hazır. */
 export function cpf4ShellChrome100W4OperatorGreen(sess) {
@@ -1742,6 +1746,47 @@ export function syncChromeShellChrome100W4Markers(sess = {}) {
   const root = document.documentElement;
   const green = cpf4ShellChrome100W4OperatorGreen(sess);
   root.setAttribute("data-cpf4-shell-chrome-100-session-operator-green", green ? "1" : "0");
+}
+
+/** CPF-4 Chrome %100 W5 — profil rozeti (Chrome chip). */
+export function syncChromeShellChrome100ProfileBadge(badge, profileId) {
+  if (!badge) return;
+  const id = String(profileId ?? "default");
+  badge.setAttribute("data-cpf4-shell-chrome-100-profile", id);
+  badge.classList.toggle("shell-profile-badge-default", id === "default");
+  badge.classList.toggle("shell-profile-badge-named", id !== "default");
+}
+
+/** CPF-4 Chrome %100 W5 — profil/ayar operatör rubriği. */
+export function cpf4ShellChrome100W5OperatorGreen(prof) {
+  if (!prof) return false;
+  return (
+    prof.settings_search_ready === true &&
+    prof.profile_directory_isolation_ready === true &&
+    prof.settings_security_hub_ready === true
+  );
+}
+
+function syncChromeShellChrome100W5ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w5");
+  root.setAttribute("data-cpf4-shell-chrome-100-w5-contract", CPF4_SHELL_CHROME_100_W5_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-profiles-hub", CPF4_SHELL_CHROME_100_PROFILES_HUB);
+}
+
+export function syncChromeShellChrome100W5Markers(prof = {}) {
+  syncChromeShellChrome100W5ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W5Markers = syncChromeShellChrome100W5Markers;
+  if (
+    prof.settings_search_ready === undefined &&
+    prof.profile_directory_isolation_ready === undefined &&
+    prof.settings_security_hub_ready === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W5OperatorGreen(prof);
+  root.setAttribute("data-cpf4-shell-chrome-100-profiles-operator-green", green ? "1" : "0");
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
@@ -1822,7 +1867,9 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();
   syncChromeShellChrome100W4ContractMarkers();
+  syncChromeShellChrome100W5ContractMarkers();
   initOmniboxChrome100W3Bindings();
+  initSettingsSearchFilter();
 }
 
 if (typeof document !== "undefined") {
@@ -1996,25 +2043,54 @@ function normalizeSettingsSearchText(value) {
     .replace(/\p{M}/gu, "");
 }
 
+function ensureSettingsSearchChrome100EmptyState() {
+  const body = document.getElementById("shell-settings-body");
+  if (!body || document.getElementById("settings-search-empty")) return;
+  const empty = document.createElement("p");
+  empty.id = "settings-search-empty";
+  empty.className = "shell-settings-search-empty hidden";
+  empty.setAttribute("role", "status");
+  body.parentElement?.insertBefore(empty, body.nextSibling);
+}
+
 export function applySettingsSearchFilter(query) {
+  ensureSettingsSearchChrome100EmptyState();
   const q = normalizeSettingsSearchText(query.trim());
   const fieldsets = document.querySelectorAll("#shell-settings-body > fieldset");
+  let visible = 0;
   for (const fieldset of fieldsets) {
     if (!q) {
       fieldset.hidden = false;
+      fieldset.setAttribute("data-settings-search-visible", "1");
+      visible += 1;
       continue;
     }
     const keywords = fieldset.getAttribute("data-settings-keywords") ?? "";
     const blob = normalizeSettingsSearchText(`${keywords}\n${fieldset.textContent ?? ""}`);
-    fieldset.hidden = !blob.includes(q);
+    const match = blob.includes(q);
+    fieldset.hidden = !match;
+    fieldset.setAttribute("data-settings-search-visible", match ? "1" : "0");
+    if (match) visible += 1;
   }
-  document.documentElement.dataset.cpf4r4SettingsSearchActive = q ? "1" : "0";
+  const root = document.documentElement;
+  root.dataset.cpf4r4SettingsSearchActive = q ? "1" : "0";
+  root.setAttribute("data-cpf4-shell-chrome-100-settings-visible-sections", String(visible));
+  root.setAttribute("data-cpf4-shell-chrome-100-settings-search-active", q ? "1" : "0");
+  const empty = document.getElementById("settings-search-empty");
+  if (empty) {
+    const showEmpty = Boolean(q) && visible === 0;
+    empty.classList.toggle("hidden", !showEmpty);
+    empty.textContent = showEmpty ? t("shell-settings-search-empty") : "";
+    empty.toggleAttribute("data-cpf4-shell-chrome-100-w5", showEmpty);
+  }
 }
 
 export function initSettingsSearchFilter() {
   const input = document.getElementById("settings-search-input");
   if (!input || input.dataset.cpf4r4SearchBound === "1") return;
   input.dataset.cpf4r4SearchBound = "1";
+  ensureSettingsSearchChrome100EmptyState();
+  input.setAttribute("data-cpf4-shell-chrome-100-settings-search", "1");
   input.addEventListener("input", () => applySettingsSearchFilter(input.value));
   document.documentElement.dataset.cpf4r4SettingsSearchReady = "1";
 }

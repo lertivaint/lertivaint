@@ -1,0 +1,56 @@
+//! CPF-4 kabuk Chrome %100 — dalga planı ve W1 masaüstü panel toggle a11y.
+
+pub const CPF4_SHELL_CHROME_100_W1_CONTRACT: &str = "cpf4-shell-chrome-100-w1-v1";
+pub const TOOLBAR_TRAILING_DESKTOP_MIN_PX: u32 = 1024;
+
+#[allow(dead_code)]
+pub const CPF4_SHELL_CHROME_100_PLAN_REL: &str = "docs/CPF4_SHELL_CHROME_100.md";
+
+fn plan_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("CPF-4 kabuk — Chrome günlük sürücü %100 planı")
+        && DOC.contains("verify-cpf4-shell-chrome-100-wave1.mjs")
+}
+
+fn trailing_desktop_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains("@media (min-width: 1024px)")
+        && CSS.contains(".toolbar-actions-proxy")
+        && CSS.contains("display: flex !important")
+}
+
+fn trailing_sync_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    JS.contains("syncToolbarTrailingChromeLayout")
+        && JS.contains("cpf4ShellChrome100TrailingDesktop")
+        && JS.contains("TOOLBAR_TRAILING_DESKTOP_MIN_PX")
+        && JS.contains("1024")
+}
+
+pub fn cpf4_shell_chrome_100_w1_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W1_CONTRACT,
+        CPF4_SHELL_CHROME_100_PLAN_REL,
+        TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+    );
+    plan_documented() && trailing_desktop_css_ready() && trailing_sync_js_ready()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cpf4_shell_chrome_100_w1_gate() {
+        assert!(cpf4_shell_chrome_100_w1_ready());
+    }
+}

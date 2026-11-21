@@ -8,6 +8,7 @@ mod cpf11r7_signoff;
 mod cpf12r7_signoff;
 mod cpf4_bookmark_dnd;
 mod cpf4_download_shelf;
+mod cpf4_shell_chrome_100;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
@@ -86,6 +87,10 @@ pub use cpf4_bookmark_dnd::{
 pub use cpf4_download_shelf::{
     cpf4_download_shelf_contract_ready, cpf4_download_shelf_status, Cpf4DownloadShelfStatus,
     CPF4_DOWNLOAD_SHELF_CONTRACT,
+};
+pub use cpf4_shell_chrome_100::{
+    cpf4_shell_chrome_100_w1_ready, CPF4_SHELL_CHROME_100_W1_CONTRACT,
+    TOOLBAR_TRAILING_DESKTOP_MIN_PX,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
@@ -5480,6 +5485,10 @@ mod tests {
             panic!("expected web");
         };
         assert_eq!(url.host, "example.org");
+        assert!(
+            crate::cpf4_shell_chrome_100_w1_ready(),
+            "CPF-4 Chrome %100 W1 trailing toggles"
+        );
     }
 
     #[test]

@@ -170,6 +170,17 @@ html[data-product-shell="premium-v2"] .toolbar-actions-proxy {
   display: none !important;
 }
 
+/* CPF-4 Chrome 100 W1 — masaüstünde geçmiş/izin/ayar toggle (dar ekranda overflow) */
+@media (min-width: 1024px) {
+  html[data-product-shell="premium-v2"] .toolbar-actions-proxy {
+    display: flex !important;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+}
+
 html[data-product-shell="premium-v2"] .toolbar-primary-row {
   gap: 6px;
 }

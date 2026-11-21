@@ -1,0 +1,25 @@
+# CPF-4 kabuk — Chrome günlük sürücü %100 planı
+
+**Hedef:** Operatör rubriği (`SHELL_DAILY_DRIVER_CHECKLIST.md`) ve CPF-4R kapılarının ötesinde, Chrome masaüstü ile **hissedilen %100** hizalama.
+
+**Ölçek:** `data-cpf4-shell-chrome-100-wave` + `scripts/verify-cpf4-shell-chrome-100-waveN.mjs` + reel rubrik (≥74 → ≥90 → 100).
+
+| Dalga | Odak | Hissedilen kazanç | Verify |
+|-------|------|-------------------|--------|
+| **W1** | a11y: masaüstünde panel toggle görünür; overflow dar ekranda | +4–6% (a11y) | `verify-cpf4-shell-chrome-100-wave1.mjs` |
+| W2 | Sekme strip micro-UX (hover ×, reorder hissi) | +3–4% | (planlanıyor) |
+| W3 | Omnibox öneri / path highlight | +4–5% | (planlanıyor) |
+| W4 | Persist / crash restore operatör yeşili | +3–4% | (planlanıyor) |
+| W5 | Profil / ayar derinliği + arama | +5–8% | (planlanıyor) |
+| W6 | Çoklu pencere günlük sürücü resmoke | +4–6% | (planlanıyor) |
+| W7 | İndirme / bookmark saha cilası | +2–3% | (planlanıyor) |
+| W8 | Rubrik kalibrasyon 100 + program kapanış | kapanış | (planlanıyor) |
+
+**W1 kapanış:**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave1.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w1
+```
+
+**İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

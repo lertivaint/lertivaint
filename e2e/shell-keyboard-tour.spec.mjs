@@ -77,6 +77,7 @@ function navigateView() {
 }
 
 test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript((shell) => {
     window.__keyboardTourInvokeLog = [];
     window.__TAURI__ = {

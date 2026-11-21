@@ -139,7 +139,8 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 ## CPF-4 — Kabuk: sekme, omnibox, persist (%58 → %100)
 
 **Referans:** Chrome günlük sürücü (R5).  
-**Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).
+**Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).  
+**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (W1…W8).
 
 | # | İş | Rakip karşılığı |
 |---|-----|-----------------|

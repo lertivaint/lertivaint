@@ -8,6 +8,7 @@ import {
   bundledSmokeIpcPass,
   ntpCefSkippedNavOk,
   cpf1MotorMultiTabNavOk,
+  cpf2OsrMultiTabLvosOk,
   cpf1MotorHelperBudgetOk,
   smokeHelperCountsFromText,
   chainNavOkFromSmokeText,
@@ -101,6 +102,56 @@ const multiTab = `${JSON.stringify({
   },
 })}`;
 assert.equal(cpf1MotorMultiTabNavOk(multiTab), true, "multi-tab two urls committed");
+
+const lvosDir = mkdtempSync(join(tmpdir(), "cpf2-lvos-"));
+const p1 = join(lvosDir, "lertivaint-osr-1.bgra");
+const p2 = join(lvosDir, "lertivaint-osr-2.bgra");
+writeFileSync(
+  p1,
+  (() => {
+    const header = Buffer.alloc(13);
+    header.write("LVOS", 0, 4, "ascii");
+    header.writeUInt8(1, 4);
+    header.writeUInt32LE(800, 5);
+    header.writeUInt32LE(600, 9);
+    return Buffer.concat([header, Buffer.alloc(800 * 600 * 4, 0)]);
+  })(),
+);
+writeFileSync(
+  p2,
+  (() => {
+    const header = Buffer.alloc(13);
+    header.write("LVOS", 0, 4, "ascii");
+    header.writeUInt8(1, 4);
+    header.writeUInt32LE(640, 5);
+    header.writeUInt32LE(480, 9);
+    return Buffer.concat([header, Buffer.alloc(640 * 480 * 4, 0)]);
+  })(),
+);
+const multiTabLvos = `${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    tab_id: 1,
+    url: "https://example.com/",
+    frame_width: 800,
+    frame_height: 600,
+    osr_full_shm_path: p1,
+  },
+})}\n${JSON.stringify({
+  version: 1,
+  from: "renderer",
+  payload: {
+    type: "navigation_committed",
+    tab_id: 2,
+    url: "https://httpbin.org/html",
+    frame_width: 640,
+    frame_height: 480,
+    osr_full_shm_path: p2,
+  },
+})}`;
+assert.equal(cpf2OsrMultiTabLvosOk(multiTabLvos), true, "cpf2 multi-tab per-tab lvos");
 
 assert.equal(
   previewThumbnailFullFrame(oldFirstMatchTrap),

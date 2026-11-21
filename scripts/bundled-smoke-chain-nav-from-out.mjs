@@ -296,6 +296,34 @@ export function cpf1MotorMultiTabNavOk(text, tabIds = [1, 2]) {
   return Boolean(u1 && u2 && u1 !== u2);
 }
 
+/** CPF-2R-6 — sekme başına ayrı LVOS dosyası; disk boyutu = o commit frame. */
+export function cpf2OsrMultiTabLvosOk(text, tabIds = [1, 2]) {
+  if (!cpf1MotorMultiTabNavOk(text, tabIds)) {
+    return false;
+  }
+  const pathsByTab = new Map();
+  for (const line of shrinkOsrBase64InText(text).split("\n")) {
+    if (!line.includes("navigation_committed")) continue;
+    const tid = Number((line.match(/"tab_id"\s*:\s*(\d+)/) || [])[1]);
+    if (!tabIds.includes(tid)) continue;
+    const shmPath = pickJsonField(line, "osr_full_shm_path");
+    if (shmPath === undefined || shmPath === null || String(shmPath).length === 0) {
+      continue;
+    }
+    const fw = Number(pickJsonField(line, "frame_width")) || 0;
+    const fh = Number(pickJsonField(line, "frame_height")) || 0;
+    const lvos = readLvosHeaderFromPath(String(shmPath));
+    if (!lvos || lvos.w !== fw || lvos.h !== fh || fw < 400 || fh < 300) {
+      return false;
+    }
+    pathsByTab.set(tid, String(shmPath));
+  }
+  if (!tabIds.every((id) => pathsByTab.has(id))) {
+    return false;
+  }
+  return new Set(pathsByTab.values()).size === tabIds.length;
+}
+
 /** Son SHM satırından frame_* ve osr_byte_len uyumu (wave8 chain match). */
 export function chainMatchOkFromSmokeText(text) {
   const fw = Number(smokeFieldFromText(text, "frame_width")) || 0;

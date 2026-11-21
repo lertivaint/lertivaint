@@ -26,7 +26,7 @@
 | **R-3** | DPR stres (1x / 2x / lvos-primary) | `mac-explorer-osr-dpr-stress-smoke.sh` + `verify-cpf2-osr-100-r3.mjs` ✓ (repo) |
 | **R-4** | Intel LVOS = görünen piksel | `mac-explorer-osr-intel-lvos-signoff-smoke.sh` + `verify-cpf2-osr-100-r4.mjs` ✓ (repo) |
 | **R-5** | arm64 compositor zorunlu | `mac-explorer-osr-arm64-compositor-smoke.sh` + `verify-cpf2-osr-100-r5.mjs` ✓ (repo) |
-| **R-6** | Çoklu sekme LVOS | motor R-4 ile hizalı (hedef) |
+| **R-6** | Çoklu sekme LVOS | `mac-explorer-osr-multi-tab-lvos-smoke.sh` + `verify-cpf2-osr-100-r6.mjs` ✓ (repo) |
 | **R-7** | Windows OSR beta | `run-osr-windows-beta-smoke.sh` |
 | **R-8** | Linux wired e2e | `run-osr-e2e-wired-smoke.sh` |
 | **R-9** | Üç platform roster | PF04 genişletme (hedef) |
@@ -91,3 +91,14 @@ node scripts/verify-cpf2-osr-100-r5.mjs
 ```
 
 **Kontrat:** `cpf2-osr-arm64-compositor-v1` — `apple_silicon_compositor` matris; `verify-explorer-osr-compositor-gate.mjs`; arm64’te GUI `surface_visible` zorunlu; x86_64’te Intel waiver (R-4).
+
+---
+
+## R-6 — çoklu sekme LVOS
+
+```bash
+bash scripts/mac-explorer-osr-multi-tab-lvos-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r6.mjs
+```
+
+**Kontrat:** `cpf2-osr-multi-tab-lvos-v1` — CPF-1 `cpf1-motor-multi-tab-v1` + `cpf2OsrMultiTabLvosOk` (sekme başına ayrı `lertivaint-osr-{tab}.bgra`).

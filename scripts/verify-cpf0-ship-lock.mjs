@@ -62,6 +62,9 @@ const required = [
   path.join(root, "scripts/verify-cpf2-osr-100-r5.mjs"),
   path.join(root, "scripts/mac-explorer-osr-arm64-compositor-smoke.sh"),
   path.join(root, "testdata/osr/cpf2-osr-arm64-compositor-fixture.json"),
+  path.join(root, "scripts/verify-cpf2-osr-100-r6.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-multi-tab-lvos-smoke.sh"),
+  path.join(root, "testdata/osr/cpf2-osr-multi-tab-lvos-fixture.json"),
 ];
 
 const errors = [];

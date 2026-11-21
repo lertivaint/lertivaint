@@ -26,6 +26,7 @@ for (const needle of [
   "initChromeTabOverflowThumbnailHint",
   "initChromeA11yPlatformMatrix",
   "chrome-core-four-felt-v1",
+  "queueMicrotask(bootChromeShellChrome100Markers)",
 ]) {
   if (!jsBody.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

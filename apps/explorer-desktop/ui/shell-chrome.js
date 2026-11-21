@@ -3700,10 +3700,14 @@ function bootChromeShellChrome100Markers() {
 }
 
 if (typeof document !== "undefined") {
+  const scheduleBootChromeShellChrome100Markers = () => {
+    // Modül gövdesi bitmeden (ör. CPF4_CORE_FOUR_FELT_STAMP) boot çağrılırsa TDZ hatası oluşur.
+    queueMicrotask(bootChromeShellChrome100Markers);
+  };
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", bootChromeShellChrome100Markers);
+    document.addEventListener("DOMContentLoaded", scheduleBootChromeShellChrome100Markers);
   } else {
-    bootChromeShellChrome100Markers();
+    scheduleBootChromeShellChrome100Markers();
   }
 }
 

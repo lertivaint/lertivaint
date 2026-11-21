@@ -33,7 +33,7 @@ CPF-0 Ship kilidi ──► CPF-1 Motor ──► CPF-2 OSR ──► CPF-3 Akı
 | CPF tamamlanınca | Tahmini ürün bandı (Intel Mac günlük) |
 |------------------|----------------------------------------|
 | CPF-0…3 | ~%78–82 (motor + OSR + his) |
-| + CPF-4 | ~%85 |
+| + CPF-4 (sözleşme kapalı, W14) | ~%88–90 ürün bandı; **kabuk his** ~%80–84 |
 | + CPF-5…6 | ~%88–90 |
 | + CPF-7…9 | ~%93–95 |
 | + CPF-10…12 | ~%98–100 (mobil ayrı ürün çizgisi) |
@@ -136,11 +136,18 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 ---
 
-## CPF-4 — Kabuk: sekme, omnibox, persist (%58 → %100)
+## CPF-4 — Kabuk: sekme, omnibox, persist, a11y
+
+**Durum (`main`, W14 + program-complete zinciri):**
+
+| Ölçek | Chrome’a göre | Kanıt |
+|-------|---------------|--------|
+| **Sözleşme** | **%100** (tanımlı MVP) | C2 + CPF-4R-0…R7 + Chrome W1–W14 kapıları |
+| **Hissedilen (kabuk alt kümesi)** | **~%80–84** | Mac golden 8 akış + tam Chrome ayar/omnibox/pencere yüzeyi dışı |
 
 **Referans:** Chrome günlük sürücü (R5).  
-**Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).  
-**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (W1…W8).
+**Tanım %100 (sözleşme):** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + C2 genişletilmiş UX listesi + reel signoff.  
+**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (**W1…W14**; program kapanışı W8, reel kapanış **W14**).
 
 | # | İş | Rakip karşılığı |
 |---|-----|-----------------|
@@ -149,14 +156,30 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 | 4.3 | Yer imi çubuğu klasör + DnD | Firefox bar |
 | 4.4 | İndirme rafı: ilerleme, aç, iptal | Chrome downloads |
 | 4.5 | Klavye kısayolları + ayarlar paneli | Chrome/FF |
-| 4.6 | Session restore tam (çökme sonrası) | Chrome |
-| 4.7 | Premium UI ship = repo (P40–P50 wave metadata canlı) | `verify-shell-chrome-program-complete.mjs` |
+| 4.6 | Session restore + telemetri (çökme sonrası) | Chrome |
+| 4.7 | Premium UI ship (P40–P50 wave metadata) | Chrome shell ship |
+| 4.8 | Reel derinlik **W9–W14** (ayar kategori, golden çoklu pencere, bağlam menü, edge toast, cpf4r5 UI, operatör signoff) | Chrome daily micro-UX |
 
-**Kapanış:**
+**Kapanış (sözleşme %100):**
 
-- `verify-c2-shell-competitor.mjs` + `verify-b2-shell-e2e.mjs`
-- `node scripts/verify-real-competitor-ux.mjs` genişletilmiş checklist (R5 maddeleri)
+```bash
+node scripts/verify-shell-chrome-program-complete.mjs
+cargo test -p lertiva-shell c2_shell_competitor_gate
+```
+
+Zincir içeriği: P50 program-complete + `verify-cpf4-shell-chrome-100-wave1.mjs` … `wave14.mjs` + `verify-c2-shell-competitor.mjs`; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+
+Ek regresyon:
+
+- `node scripts/verify-c2-shell-competitor.mjs` + `node scripts/verify-b2-shell-e2e.mjs`
+- `node scripts/verify-real-competitor-ux.mjs` (R5 checklist)
+- `node scripts/verify-cpf4r0-shell-mac-daily.mjs` … `verify-cpf4r7-program-signoff.mjs` (CPF-4R program)
 - E2E tur snapshot yeşil
+
+**Hissedilen bandı doğrulama (operatör, ~%80–84 hedefi):**
+
+- [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) golden 8 akış + `data-cpf4r5-daily-rubric-percent` ≥ 74
+- `./scripts/mac-explorer-shell-daily-driver-smoke.sh "/Applications/Lertivaint Explorer.app"`
 
 **Bağımlılık:** CPF-1 (render güvenilir).
 
@@ -327,7 +350,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 | Motor — sayfa render | ~72% | 0, 1 | golden URL + P100 |
 | OSR zinciri | ~70% / ~85% | 0, 2, 3 | osr matrix + fluidity budget |
 | Akıcılık | ~48% | 3 | b5 + intel fluidity |
-| Kabuk | ~58% | 0, 4 | c2 + b2 + real-competitor-ux |
+| Kabuk | ~%80–84 (his) · sözleşme **%100** | 0, 4 | `verify-shell-chrome-program-complete.mjs` + c2 + b2 + `verify-real-competitor-ux.mjs` + cpf4r0…r7 |
 | Güvenlik / sandbox | ~38% | 5 | c4 + b4 + mac smoke |
 | Web uyumluluk (ürün) | ~45% | 6 | c9 + b9 + golden 50 |
 | Uzantılar | ~12% | 7 | c10 + b10 |

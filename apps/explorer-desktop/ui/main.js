@@ -39,6 +39,7 @@ export const CPF4R1_OMNIBOX_CONTRACT = "cpf4r1-omnibox-v1";
 export const CPF4R2_TABS_CONTRACT = "cpf4r2-tabs-v1";
 /** CPF-4R-3 oturum geri yükleme — verify-cpf4r3-session.mjs */
 export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
+export const CPF4R3_SESSION_TELEMETRY_CONTRACT = "cpf4r3-telemetry-v1";
 /** CPF-4R-4 profil + ayar derinliği — verify-cpf4r4-profiles.mjs */
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
@@ -4770,7 +4771,11 @@ function initSessionRestoreBanner(restorePromptActive) {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
-    void invoke("shell_session_clean_shutdown").catch(() => {});
+    void invoke("shell_session_clean_shutdown")
+      .then(() => {
+        document.documentElement.dataset.cpf4r3SessionEventFlush = "flush-clean-v1";
+      })
+      .catch(() => {});
   });
 }
 
@@ -4842,6 +4847,20 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4r3SessionDirtyArmed = sess.session_dirty_armed
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf4r3SessionTelemetryContract =
+        sess.session_telemetry_contract ?? CPF4R3_SESSION_TELEMETRY_CONTRACT;
+      document.documentElement.dataset.cpf4r3SessionTelemetryReady = sess.session_telemetry_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r3SessionEventRestore =
+        sess.session_event_restore ?? "restore-boot-v1";
+      document.documentElement.dataset.cpf4r3SessionEventCrash =
+        sess.session_event_crash ?? "crash-clean-prior-v1";
+      document.documentElement.dataset.cpf4r3SessionEventFlush =
+        sess.session_event_flush ?? "flush-pending-v1";
+      document.documentElement.dataset.cpf4r3SessionTelemetryTabs = String(
+        sess.session_telemetry_tab_count ?? 0,
+      );
       initSessionRestoreBanner(Boolean(sess.restore_prompt_active));
     } catch (sessErr) {
       console.warn("bootstrapShellSession session restore", sessErr);

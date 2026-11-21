@@ -69,7 +69,8 @@ pub use cpf4r2_tabs::{
 };
 pub use cpf4r3_session::{
     arm_session_watchdog, cpf4r3_competitor_contract_ready, cpf4r3_session_status,
-    mark_clean_session_end, session_dirty_armed, Cpf4R3SessionStatus, CPF4R3_SESSION_CONTRACT,
+    cpf4r3_session_telemetry, mark_clean_session_end, session_dirty_armed, Cpf4R3SessionStatus,
+    Cpf4R3SessionTelemetry, CPF4R3_SESSION_CONTRACT, CPF4R3_SESSION_TELEMETRY_CONTRACT,
 };
 pub use cpf4r4_profiles::{
     cpf4r4_competitor_contract_ready, cpf4r4_profiles_status, profile_persist_relative_suffix,

@@ -20,7 +20,8 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 | 1 | `ntp` | Yeni sekme / `PRODUCT_NEWTAB_HOME` dolu dashboard | ☐ |
 | 2 | `nav_https` | `https://example.com/` içerik alanında render | ☐ |
 | 3 | `tab_new_close` | Cmd+T yeni sekme, Cmd+W kapat, en az 2 sekme strip | ☐ |
-| 4 | `persist_reload` | Uygulama yeniden başlat → sekmeler/URL geri | ☐ |
+| 4 | `persist_reload` | Uygulama yeniden başlat → sekmeler/URL geri; `data-cpf4r3-session-event-restore=restore-boot-v1` | ☐ |
+| 4b | `session_telemetry` | Kill sonrası boot: `event-crash=crash-prior-dirty-v1`; normal çıkış: `event-flush=flush-clean-v1` (`verify-cpf4r3-session.mjs`) | ☐ |
 | 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ☐ |
 | 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ☐ |
 | 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ☐ |

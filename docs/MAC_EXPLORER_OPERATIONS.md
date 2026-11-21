@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.106-cpf4r6-multi-window-resmoke` — CPF-4R-6 çoklu pencere resmoke). CPF-4R-6: `verify-cpf4r6-windows.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.107-cpf4r3-session-telemetry` — CPF-4R-3 oturum telemetri). CPF-4R-3: `verify-cpf4r3-session.mjs`.
 
 ## Publish → Applications
 

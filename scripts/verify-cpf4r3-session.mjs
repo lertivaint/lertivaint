@@ -25,7 +25,7 @@ const cpf4r3Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.106-cpf4r6-multi-window-resmoke";
+const wave = "0.0.107-cpf4r3-session-telemetry";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }
@@ -49,9 +49,24 @@ for (const needle of [
   "shell_session_restore_parity_status",
   "shell_session_clean_shutdown",
   "initSessionRestoreBanner",
+  "cpf4r3SessionEventRestore",
+  "cpf4r3SessionEventCrash",
+  "cpf4r3SessionEventFlush",
+  "CPF4R3_SESSION_TELEMETRY_CONTRACT",
 ]) {
   if (!mainJs.includes(needle)) {
     errors.push(`main.js: missing ${needle}`);
+  }
+}
+
+for (const needle of [
+  "cpf4r3_session_telemetry",
+  "session_telemetry_ready",
+  "SESSION_RESTORE_EVENT",
+  "SESSION_FLUSH_CLEAN_EVENT",
+]) {
+  if (!cpf4r3Rs.includes(needle)) {
+    errors.push(`cpf4r3_session.rs: missing ${needle}`);
   }
 }
 

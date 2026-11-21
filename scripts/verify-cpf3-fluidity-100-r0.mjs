@@ -53,15 +53,22 @@ if (errors.length) {
   process.exit(1);
 }
 
+console.log("verify-cpf3-fluidity-100-r0: running sub-checks (stdout shown below)…");
+if (process.platform === "darwin") {
+  console.log(
+    "verify-cpf3-fluidity-100-r0: first darwin run may compile explorer-desktop (several minutes); not hung.",
+  );
+}
+
 for (const cmd of [
   "node scripts/verify-osr-intel-fluidity-budget.mjs",
   "node scripts/osr-fluidity-hz-jank-mock-smoke.mjs",
 ]) {
+  console.log(`verify-cpf3-fluidity-100-r0: → ${cmd}`);
   try {
-    execSync(cmd, { cwd: root, stdio: "pipe" });
-  } catch (e) {
+    execSync(cmd, { cwd: root, stdio: "inherit" });
+  } catch {
     console.error(`verify-cpf3-fluidity-100-r0: FAIL — ${cmd}`);
-    console.error(String(e.stderr || e.stdout || e));
     process.exit(1);
   }
 }

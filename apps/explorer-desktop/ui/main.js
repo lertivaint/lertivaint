@@ -136,6 +136,9 @@ export const CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT =
 export const CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT = "cpfshellc2programkapanis-signoff-v1";
 /** CPF-SHELL-B2-PROGRAM-KAPANIS — verify-cpfshellb2programkapanis-program-signoff.mjs */
 export const CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT = "cpfshellb2programkapanis-signoff-v1";
+/** CPF-SHELL-PROGRAM-STACK-KAPANIS — verify-cpfshellprogramstackkapanis-program-signoff.mjs */
+export const CPFSHELLPROGRAMSTACKKAPANIS_SIGNOFF_CONTRACT =
+  "cpfshellprogramstackkapanis-signoff-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -5519,6 +5522,22 @@ async function bootstrapShellSession() {
         b2Kapanis.competitor_ux_plan_kapanis_ready ? "1" : "0";
     } catch (b2KapanisErr) {
       console.warn("bootstrapShellSession shell B2 program kapanis", b2KapanisErr);
+    }
+    try {
+      const stackKapanis = await invoke("shell_cpf_shell_program_stack_kapanis_parity_status");
+      document.documentElement.dataset.cpfshellprogramstackkapanisSignoffContract =
+        stackKapanis.cpfshellprogramstackkapanis_signoff_contract ??
+        CPFSHELLPROGRAMSTACKKAPANIS_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpfShellProgramStackKapanisReady =
+        stackKapanis.cpf_shell_program_stack_kapanis_ready ? "1" : "0";
+      document.documentElement.dataset.cpfShellProgramStackKapanisLastWave =
+        stackKapanis.cpf_shell_program_stack_kapanis_last_wave ?? "";
+      document.documentElement.dataset.shellChromeProgramCompleteStackReady =
+        stackKapanis.shell_chrome_program_complete_ready ? "1" : "0";
+      document.documentElement.dataset.shipLockProgramStackKapanisReady =
+        stackKapanis.ship_lock_program_stack_ready ? "1" : "0";
+    } catch (stackKapanisErr) {
+      console.warn("bootstrapShellSession shell program stack kapanis", stackKapanisErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

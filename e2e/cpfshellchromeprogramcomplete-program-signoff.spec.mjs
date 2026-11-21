@@ -30,7 +30,7 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
-const WAVE = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const WAVE = "0.0.129-cpfshellprogramstackkapanis-program-signoff";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
@@ -47,7 +47,7 @@ test.beforeEach(async ({ page }) => {
               verify_shell_chrome_program_complete_ready: true,
               cpf_shell_chrome_program_complete_ready: true,
               cpf_shell_chrome_program_complete_last_wave:
-                "0.0.128-cpfshellb2programkapanis-program-signoff",
+                "0.0.129-cpfshellprogramstackkapanis-program-signoff",
             };
           }
           if (cmd === "shell_cpf_shell_program_kapanis_parity_status") {
@@ -55,7 +55,7 @@ test.beforeEach(async ({ page }) => {
               cpfshellprogramkapanis_signoff_contract: "cpfshellprogramkapanis-signoff-v1",
               cpf_shell_program_kapanis_ready: true,
               cpf_shell_program_kapanis_last_wave:
-                "0.0.128-cpfshellb2programkapanis-program-signoff",
+                "0.0.129-cpfshellprogramstackkapanis-program-signoff",
             };
           }
           if (cmd === "shell_cpf_shell_chrome_program_parity_status") {
@@ -64,7 +64,7 @@ test.beforeEach(async ({ page }) => {
               cpf_shell_chrome_program_ready: true,
               shell_chrome_program_complete_ready: true,
               cpf_shell_chrome_program_last_wave:
-                "0.0.128-cpfshellb2programkapanis-program-signoff",
+                "0.0.129-cpfshellprogramstackkapanis-program-signoff",
             };
           }
           if (cmd === "shell_snapshot") return shell;

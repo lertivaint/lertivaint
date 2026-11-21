@@ -43,6 +43,7 @@ mod cpfshellc2programkapanis_signoff;
 mod cpfshellchromeprogram_signoff;
 mod cpfshellchromeprogramcomplete_signoff;
 mod cpfshellprogramkapanis_signoff;
+mod cpfshellprogramstackkapanis_signoff;
 mod cpfshellrealcompetitorprogram_signoff;
 mod downloads;
 mod find;
@@ -238,6 +239,11 @@ pub use cpfshellprogramkapanis_signoff::{
     cpfshellprogramkapanis_competitor_contract_ready, cpfshellprogramkapanis_program_status,
     CpfShellProgramKapanisStatus, CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT,
     CPF_SHELL_PROGRAM_KAPANIS_LAST_WAVE,
+};
+pub use cpfshellprogramstackkapanis_signoff::{
+    cpfshellprogramstackkapanis_competitor_contract_ready,
+    cpfshellprogramstackkapanis_program_status, CpfShellProgramStackKapanisStatus,
+    CPFSHELLPROGRAMSTACKKAPANIS_SIGNOFF_CONTRACT, CPF_SHELL_PROGRAM_STACK_KAPANIS_LAST_WAVE,
 };
 pub use cpfshellrealcompetitorprogram_signoff::{
     cpfshellrealcompetitorprogram_competitor_contract_ready,

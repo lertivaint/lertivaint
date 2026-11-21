@@ -44,7 +44,7 @@ test.beforeEach(async ({ page }) => {
               competitor_ux_plan_kapanis_ready: true,
               cpf_shell_b2_program_kapanis_ready: true,
               cpf_shell_b2_program_kapanis_last_wave:
-                "0.0.128-cpfshellb2programkapanis-program-signoff",
+                "0.0.129-cpfshellprogramstackkapanis-program-signoff",
             };
           }
           if (cmd === "shell_cpf_shell_c2_program_kapanis_parity_status") {
@@ -68,7 +68,7 @@ test("CPF-SHELL-B2-PROGRAM-KAPANIS markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf-shell-b2-program-kapanis-ready", "1");
   await expect(page.locator("html")).toHaveAttribute(
     "data-cpf-shell-b2-program-kapanis-last-wave",
-    "0.0.128-cpfshellb2programkapanis-program-signoff",
+    "0.0.129-cpfshellprogramstackkapanis-program-signoff",
   );
   await expect(page.locator("html")).toHaveAttribute("data-b2-shell-e2e-ready", "1");
   await expect(page.locator("html")).toHaveAttribute("data-competitor-ux-plan-kapanis-ready", "1");

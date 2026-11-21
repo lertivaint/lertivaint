@@ -163,12 +163,18 @@ child.stderr.on("data", (c) => {
 });
 child.stdin.write(`${nav}\n`);
 
+let killEscalation = null;
 const failTimer = setTimeout(() => {
-  if (!child.killed) child.kill("SIGTERM");
+  if (child.killed) return;
+  child.kill("SIGTERM");
+  killEscalation = setTimeout(() => {
+    if (!child.killed) child.kill("SIGKILL");
+  }, 5000);
 }, secs * 1000);
 
 child.on("close", (code) => {
   clearTimeout(failTimer);
+  if (killEscalation) clearTimeout(killEscalation);
   clearInterval(helperPoll);
   clearInterval(paintPump);
   helperMax = Math.max(helperMax, countCefHelpers());

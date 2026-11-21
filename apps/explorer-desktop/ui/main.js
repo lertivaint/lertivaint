@@ -5113,6 +5113,11 @@ async function bootstrapShellSession() {
       );
       document.documentElement.dataset.cpf6rProgramLastWave =
         cpf6program.cpf6r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf6WebCompatReady = cpf6program.cpf6_web_compat_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.c9WebCompatCompetitorReady =
+        cpf6program.c9_web_compat_competitor_ready ? "1" : "0";
     } catch (cpf6programErr) {
       console.warn("bootstrapShellSession cpf6r program", cpf6programErr);
     }

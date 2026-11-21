@@ -145,9 +145,11 @@ pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.73-cpf6-web-compat";
+/// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
+pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.74-cpf7-extensions-mv3";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.73-cpf6-web-compat";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.74-cpf7-extensions-mv3";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -815,6 +817,23 @@ struct ShellWebCompatParityStatus {
     golden_live_urls: Vec<String>,
     fixtures_valid: bool,
     production_gate_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellExtensionsParityStatus {
+    shell_fix_wave: String,
+    extensions_cpf7_contract: String,
+    enterprise_api: String,
+    mvp_api_count: usize,
+    reference_golden_count: usize,
+    reference_golden_ids: Vec<String>,
+    builtin_policy_list_loaded: bool,
+    signature_valid: bool,
+    store_disabled: bool,
+    sideload_acknowledged: bool,
+    mv3_api_subset_ready: bool,
+    runtime_host_ready: bool,
 }
 
 fn cpf6_golden_live_urls() -> Vec<String> {
@@ -2692,6 +2711,27 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
+    let gate = lertiva_extensions::evaluate_extensions_production_gate();
+    let host = lertiva_extensions::extension_runtime_host_status();
+    let golden_ids = lertiva_extensions::cpf7_reference_golden_ids();
+    ShellExtensionsParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        extensions_cpf7_contract: SHELL_EXTENSIONS_CPF7_CONTRACT.to_string(),
+        enterprise_api: gate.enterprise_api.clone(),
+        mvp_api_count: lertiva_extensions::MVP_API_IDS.len(),
+        reference_golden_count: golden_ids.len(),
+        reference_golden_ids: golden_ids,
+        builtin_policy_list_loaded: gate.builtin_policy_list_loaded,
+        signature_valid: gate.signature_valid,
+        store_disabled: gate.store_disabled,
+        sideload_acknowledged: gate.sideload_acknowledged,
+        mv3_api_subset_ready: lertiva_extensions::cpf7_mv3_api_subset_ready(),
+        runtime_host_ready: host.host_ready,
+    }
 }
 
 #[tauri::command]
@@ -6468,6 +6508,7 @@ pub fn run() {
             shell_chrome_parity_status,
             shell_sandbox_parity_status,
             shell_web_compat_parity_status,
+            shell_extensions_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6788,8 +6829,13 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf6_web_compat_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf6"));
         assert_eq!(super::SHELL_WEB_COMPAT_CPF6_CONTRACT, "cpf6-web-compat-v1");
         assert!(!super::cpf6_golden_live_urls().is_empty());
+    }
+
+    #[test]
+    fn cpf7_extensions_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf7"));
+        assert_eq!(super::SHELL_EXTENSIONS_CPF7_CONTRACT, "cpf7-extensions-v1");
     }
 }

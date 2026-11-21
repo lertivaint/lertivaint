@@ -23,9 +23,6 @@ const webCompatRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.73-cpf6-web-compat"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.73-cpf6-web-compat");
-}
 if (!lib.includes('SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1"')) {
   errors.push("lib.rs: SHELL_WEB_COMPAT_CPF6_CONTRACT missing");
 }

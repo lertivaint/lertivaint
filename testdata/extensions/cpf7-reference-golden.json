@@ -1,0 +1,10 @@
+{
+  "comment": "CPF-7 plan referans uzantı golden listesi — 5 manifest id (2 builtin + 3 hedef stub)",
+  "extension_ids": [
+    "lertivaint.mvp-smoke",
+    "lertivaint.policy-list",
+    "reference.ublock-lite-stub",
+    "reference.json-formatter-stub",
+    "reference.darkreader-lite-stub"
+  ]
+}

@@ -9,4 +9,6 @@ Chrome Web Store **değil**; MV3 alt küme (`runtime`, `storage`, `tabs`) = öl�
 | `tabs` (read-only active) | sekme sorgu | ✓ |
 | policy-list sideload | enterprise | ✓ |
 
-**Kapanış:** `verify-c10-extensions-competitor.mjs` + `c10_extensions_competitor_gate`
+**CPF-7:** `shell_extensions_parity_status` + 5 referans manifest id (`testdata/extensions/cpf7-reference-golden.json`).
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`

@@ -35,6 +35,16 @@ if (!lib.includes('SHELL_CPF4R1_OMNIBOX_CONTRACT: &str = "cpf4r1-omnibox-v1"')) 
 if (!lib.includes("shell_omnibox_parity_status")) {
   errors.push("lib.rs: shell_omnibox_parity_status command missing");
 }
+if (lib.includes("#[tauri::command]\n#[tauri::command]\nfn shell_omnibox_parity_status")) {
+  errors.push("lib.rs: duplicate #[tauri::command] on shell_omnibox_parity_status");
+}
+const goldenSmoke = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-golden-url-smoke.sh"),
+  "utf8",
+);
+if (goldenSmoke.includes("mapfile -t URLS")) {
+  errors.push("mac-explorer-golden-url-smoke.sh: mapfile breaks macOS bash 3.2");
+}
 
 if (!mainJs.includes('CPF4R1_OMNIBOX_CONTRACT = "cpf4r1-omnibox-v1"')) {
   errors.push("main.js: CPF4R1_OMNIBOX_CONTRACT missing");
@@ -88,8 +98,20 @@ if (errors.length) {
 execSync("cargo test -p lertiva-shell cpf4r1_", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf4r0-shell-mac-daily.mjs", { stdio: "inherit", cwd: root });
 
-const skipPlaywright = process.env.SKIP_EXPLORER_PLAYWRIGHT === "1";
-if (!skipPlaywright && fs.existsSync("playwright.config.mjs")) {
+let runPlaywright = false;
+try {
+  execSync("bash scripts/playwright-smoke-available.sh", {
+    stdio: "pipe",
+    cwd: root,
+  });
+  runPlaywright = fs.existsSync(path.join(root, "playwright.config.mjs"));
+} catch {
+  console.warn("verify-cpf4r1-omnibox: Playwright atlandı (Big Sur / SKIP / npx)");
+}
+if (runPlaywright) {
+  if (process.env.CI) {
+    execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
+  }
   execSync(
     "npx playwright test e2e/cpf4r1-omnibox-chip.spec.mjs --config playwright.config.mjs",
     { stdio: "inherit", cwd: root, env: { ...process.env, CI: process.env.CI || "1" } },

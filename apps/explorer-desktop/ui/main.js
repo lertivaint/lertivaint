@@ -30,6 +30,8 @@ document.documentElement.dataset.shellMainModuleActive = "1";
 
 /** CPF-4 R5 klavye + oturum sözleşmesi — verify-cpf4-shell-parity.mjs */
 export const CPF4_CHROME_KEYBOARD_CONTRACT = "cpf4-r5-v1";
+/** CPF-4R-0 Mac günlük sürücü golden akış — verify-cpf4r0-shell-mac-daily.mjs */
+export const CPF4R0_DAILY_CONTRACT = "cpf4r0-daily-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4667,6 +4669,23 @@ async function bootstrapShellSession() {
         CPF4_CHROME_KEYBOARD_CONTRACT;
     } catch (restoreErr) {
       console.warn("bootstrapShellSession restore", restoreErr);
+    }
+    try {
+      const chrome = await invoke("shell_chrome_parity_status");
+      document.documentElement.dataset.cpf4ChromeParityContract =
+        chrome.chrome_parity_contract ?? CPF4_CHROME_KEYBOARD_CONTRACT;
+      document.documentElement.dataset.cpf4r0DailyContract =
+        chrome.cpf4r0_daily_contract ?? CPF4R0_DAILY_CONTRACT;
+      document.documentElement.dataset.cpf4r0GoldenFlows = (
+        chrome.daily_driver_golden_flows ?? []
+      ).join(",");
+      document.documentElement.dataset.cpf4r0DailyContractReady =
+        chrome.daily_driver_contract_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r0MacDailyReady = chrome.daily_driver_mac_ready
+        ? "1"
+        : "0";
+    } catch (chromeErr) {
+      console.warn("bootstrapShellSession chrome parity", chromeErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

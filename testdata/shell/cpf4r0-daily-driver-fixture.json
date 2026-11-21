@@ -1,0 +1,14 @@
+{
+  "contract": "cpf4r0-daily-v1",
+  "golden_flows": [
+    "ntp",
+    "nav_https",
+    "tab_new_close",
+    "persist_reload",
+    "omnibox_nav",
+    "history_back_forward",
+    "download_shelf"
+  ],
+  "golden_flow_min": 7,
+  "mac_smoke_stamp": "cpf4r0-daily-v1"
+}

@@ -1,0 +1,38 @@
+# Kabuk günlük sürücü operatör checklist (CPF-4R-0)
+
+**Dalga:** `0.0.80-cpf4r0-shell-daily`  
+**Kontrat:** `cpf4r0-daily-v1`  
+**IPC:** `shell_chrome_parity_status` → `daily_driver_mac_ready` (stamp veya `LERTIVAINT_SHELL_DAILY_SMOKE_OK`)
+
+## Otomatik kapı (Mac)
+
+```bash
+./scripts/mac-sync-main-for-vitrin.sh
+bash scripts/mac-explorer-shell-daily-driver-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.ok` içeriği `cpf4r0-daily-v1`.
+
+## Golden akışlar (7)
+
+| # | Kimlik | Operatör adımı | Geçti |
+|---|--------|---------------|-------|
+| 1 | `ntp` | Yeni sekme / `PRODUCT_NEWTAB_HOME` dolu dashboard | ☐ |
+| 2 | `nav_https` | `https://example.com/` içerik alanında render | ☐ |
+| 3 | `tab_new_close` | Cmd+T yeni sekme, Cmd+W kapat, en az 2 sekme strip | ☐ |
+| 4 | `persist_reload` | Uygulama yeniden başlat → sekmeler/URL geri | ☐ |
+| 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ☐ |
+| 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ☐ |
+| 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ☐ |
+
+## Rubrik (reel % kalibrasyon)
+
+Her madde 0–10; ortalama ×10 = kabuk reel günlük sürücü yüzdesi (CPF-4R-0 hedefi ≥74).
+
+## CI
+
+```bash
+node scripts/verify-cpf4r0-shell-mac-daily.mjs
+```
+
+Linux CI: kontrat + test; Mac smoke operatör / Mac runner.

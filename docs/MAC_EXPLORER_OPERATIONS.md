@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.79-cpf12-mobile` — CPF Chrome parity program dalgası). CPF-12: `shell_mobile_parity_status` + `verify-c12-mobile-competitor.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.80-cpf4r0-shell-daily` — CPF-4R-0 günlük sürücü). CPF-4R-0: `verify-cpf4r0-shell-mac-daily.mjs` + `mac-explorer-shell-daily-driver-smoke.sh`.
 
 ## Publish → Applications
 

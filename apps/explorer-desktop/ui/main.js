@@ -34,6 +34,7 @@ import {
   syncChromeShellChrome100W9Markers,
   syncChromeShellChrome100W10Markers,
   syncChromeShellChrome100W11Markers,
+  syncChromeShellChrome100W12Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -4604,6 +4605,7 @@ async function navigate(raw) {
 
 window.__lertivaApplyNavigateView = (view) => applyNavigateView(view);
 window.__lertivaShellNavigateUrl = (url) => navigate(url);
+window.__lertivaShowNavError = showNavError;
 
 window.addEventListener("message", (ev) => {
   if (ev.data?.type === "lertivaint-navigate" && ev.data.url) {
@@ -5073,6 +5075,7 @@ async function bootstrapShellSession() {
           : undefined,
     });
     syncChromeShellChrome100W11Markers();
+    syncChromeShellChrome100W12Markers();
     try {
       const program = await invoke("shell_cpf4r_program_parity_status");
       document.documentElement.dataset.cpf4r7SignoffContract =

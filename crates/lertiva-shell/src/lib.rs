@@ -93,7 +93,7 @@ pub use cpf4_shell_chrome_100::{
     cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready, cpf4_shell_chrome_100_w4_ready,
     cpf4_shell_chrome_100_w5_ready, cpf4_shell_chrome_100_w6_ready, cpf4_shell_chrome_100_w7_ready,
     cpf4_shell_chrome_100_w8_ready, cpf4_shell_chrome_100_w9_ready, cpf4_shell_chrome_100_w10_ready,
-    cpf4_shell_chrome_100_w11_ready,
+    cpf4_shell_chrome_100_w11_ready, cpf4_shell_chrome_100_w12_ready,
     CPF4_SHELL_CHROME_100_FIELD_POLISH,
     CPF4_SHELL_CHROME_100_MULTI_WINDOW, CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
     CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT, CPF4_SHELL_CHROME_100_PROFILES_HUB,
@@ -106,7 +106,8 @@ pub use cpf4_shell_chrome_100::{
     CPF4_SHELL_CHROME_100_W8_CONTRACT, CPF4_SHELL_CHROME_100_W9_CONTRACT,
     CPF4_SHELL_CHROME_100_W10_CONTRACT, CPF4_SHELL_CHROME_100_W11_CONTRACT,
     CPF4_SHELL_CHROME_100_SETTINGS_DEPTH, CPF4_SHELL_CHROME_100_MULTI_WINDOW_GOLDEN,
-    CPF4_SHELL_CHROME_100_SHELL_MOTION, TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+    CPF4_SHELL_CHROME_100_SHELL_MOTION, CPF4_SHELL_CHROME_100_W12_CONTRACT,
+    CPF4_SHELL_CHROME_100_EDGE_CASES, TOOLBAR_TRAILING_DESKTOP_MIN_PX,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,

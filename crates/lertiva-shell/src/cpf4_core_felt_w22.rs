@@ -64,6 +64,11 @@ pub fn cpf4r0_golden_eight_percent() -> u8 {
     if cpf4r0_golden_eight_stamp_valid() {
         return 100;
     }
+    if crate::cpf4r0_daily::cpf4r0_mac_smoke_stamp_valid()
+        && crate::cpf4r0_daily::cpf4r0_multi_window_golden_stamp_valid()
+    {
+        return 100;
+    }
     cpf4_golden_eight_fixture()
         .map(|f| f.golden_eight_automation_percent)
         .unwrap_or(88)

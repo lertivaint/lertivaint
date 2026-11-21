@@ -53,10 +53,7 @@ if (process.platform === "darwin") {
       execSync(`bash scripts/mac-explorer-shell-daily-driver-smoke.sh "${app}"`, {
         cwd: root,
         stdio: "inherit",
-        env: {
-          ...process.env,
-          LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP: "1",
-        },
+        env: { ...process.env },
       });
     } catch {
       errors.push("mac-explorer-shell-daily-driver-smoke.sh");

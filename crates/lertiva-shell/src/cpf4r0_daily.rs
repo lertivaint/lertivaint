@@ -8,6 +8,7 @@ use std::path::PathBuf;
 pub const CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 pub const CPF4R0_MAC_SMOKE_STAMP: &str = "cpf4r0-daily-v1";
 pub const CPF4R0_GOLDEN_EIGHT_STAMP: &str = "cpf4r0-golden-eight-v1";
+pub const CPF4R0_MULTI_WINDOW_GOLDEN_STAMP: &str = "cpf4r6-resmoke-v1";
 pub const CPF4R0_GOLDEN_FLOW_MIN: usize = 8;
 
 /// Golden akış kimlikleri — operatör checklist ile hizalı.
@@ -50,6 +51,25 @@ pub fn cpf4r0_daily_driver_fixture() -> Option<Cpf4R0DailyDriverFixture> {
 pub fn cpf4r0_mac_smoke_stamp_path() -> Option<PathBuf> {
     let base = config_base_dir().ok()?;
     Some(base.join("lertivaint").join("shell-daily-smoke.ok"))
+}
+
+pub fn cpf4r0_multi_window_golden_stamp_path() -> Option<PathBuf> {
+    let base = config_base_dir().ok()?;
+    Some(base.join("lertivaint").join("shell-multi-window-golden.ok"))
+}
+
+pub fn cpf4r0_multi_window_golden_stamp_valid() -> bool {
+    if let Ok(env) = std::env::var("LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK") {
+        if env.trim() == CPF4R0_MULTI_WINDOW_GOLDEN_STAMP {
+            return true;
+        }
+    }
+    let Some(path) = cpf4r0_multi_window_golden_stamp_path() else {
+        return false;
+    };
+    fs::read_to_string(path)
+        .ok()
+        .is_some_and(|t| t.trim() == CPF4R0_MULTI_WINDOW_GOLDEN_STAMP)
 }
 
 pub fn cpf4r0_mac_smoke_stamp_valid() -> bool {

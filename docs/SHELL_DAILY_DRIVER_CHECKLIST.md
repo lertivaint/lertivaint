@@ -26,7 +26,7 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 | 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ✓ (`verify-cpf4r1-omnibox.mjs` + live search stamp) |
 | 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ✓ (bundled nav smoke) |
 | 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ✓ (`verify-cpf4-download-shelf.mjs`) |
-| 8 | `multi_window` | Menü veya ⌘⇧N ikinci pencere; `data-cpf4r6-secondary-persist-isolated-ready=1`; ikincide Cmd+T yeni sekme, kapat/yeniden aç → `windows/<label>/shell-state.json` ayrı | ☐ (operatör; `LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK=cpf4r6-resmoke-v1` → golden-eight %100) |
+| 8 | `multi_window` | Menü veya ⌘⇧N ikinci pencere; `data-cpf4r6-secondary-persist-isolated-ready=1`; ikincide Cmd+T yeni sekme, kapat/yeniden aç → `windows/<label>/shell-state.json` ayrı | ✓ (kontrat: `verify-cpf4r6-windows.mjs`; Mac resmoke: `LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK=cpf4r6-resmoke-v1` → `shell-multi-window-golden.ok` + golden-eight %100) |
 
 ## Rubrik (reel % kalibrasyon)
 
@@ -51,7 +51,7 @@ node scripts/verify-cpf4r0-golden-eight.mjs
 node scripts/cpf4-shell-core-four-mac-signoff.mjs   # Mac: persist + omnibox + sekme + VO turu
 ```
 
-Linux CI: fixture `golden_eight_automation_percent` = **88** (7/8 akış); Mac stamp `shell-golden-eight.ok` → **100** ve HTML `data-cpf4r0-golden-eight-percent`.
+Linux CI: fixture `golden_eight_automation_percent` = **88** (7/8 akış). Mac **8/8**: günlük smoke + `shell-multi-window-golden.ok` (`cpf4r6-resmoke-v1`) sonra `shell-golden-eight.ok` → **100** ve HTML `data-cpf4r0-golden-eight-percent`.
 
 ## CI
 

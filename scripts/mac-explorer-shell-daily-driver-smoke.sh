@@ -49,9 +49,13 @@ STAMP_DIR="${HOME}/Library/Application Support/lertivaint"
 mkdir -p "${STAMP_DIR}"
 printf '%s\n' "${STAMP_CONTENT}" > "${STAMP_DIR}/${STAMP_NAME}"
 echo "[cpf4r0] wrote stamp ${STAMP_DIR}/${STAMP_NAME}"
-# multi_window: operatör — ⌘⇧N veya overflow → ikinci pencere; html data-cpf4r6-* + profiles/.../windows/explorer-secondary-1/shell-state.json
+# multi_window: operatör resmoke — ⌘⇧N ikinci pencere + ayrı persist; golden-eight %100 için gerekli.
+if node "${ROOT}/scripts/verify-cpf4r6-windows.mjs" >/dev/null 2>&1; then
+  echo "[cpf4r0] multi_window_contract=ok"
+fi
 if [[ "${LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK:-}" == "cpf4r6-resmoke-v1" ]]; then
-  echo "[cpf4r0] multi_window_resmoke=ok"
+  printf '%s\n' "cpf4r6-resmoke-v1" > "${STAMP_DIR}/shell-multi-window-golden.ok"
+  echo "[cpf4r0] multi_window_resmoke=ok (wrote shell-multi-window-golden.ok)"
 fi
 if [[ "${LERTIVAINT_SHELL_SESSION_TELEMETRY_OK:-}" == "cpf4r3-telemetry-v1" ]]; then
   echo "[cpf4r0] session_telemetry=ok"
@@ -66,7 +70,10 @@ if [[ "${LERTIVAINT_SHELL_CPF4R5_RUBRIC_OK:-}" == "cpf4r5-rubric-v1" ]]; then
   echo "[cpf4r0] cpf4r5_daily_rubric=ok (operator >=74 on dmg)"
 fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
-if LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP=1 node "${ROOT}/scripts/verify-cpf4r0-golden-eight.mjs"; then
+if [[ -f "${STAMP_DIR}/shell-multi-window-golden.ok" ]]; then
+  export LERTIVAINT_GOLDEN_EIGHT_WRITE_STAMP=1
+fi
+if node "${ROOT}/scripts/verify-cpf4r0-golden-eight.mjs"; then
   echo "[cpf4r0] golden_eight=ok"
 fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"

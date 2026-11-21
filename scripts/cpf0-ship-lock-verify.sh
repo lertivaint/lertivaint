@@ -19,6 +19,7 @@ node scripts/verify-cpf4r6-windows.mjs
 node scripts/verify-cpf4r7-program-signoff.mjs
 node scripts/verify-cpf5-sandbox-security.mjs
 node scripts/verify-cpf5r0-sandbox-platform.mjs
+node scripts/verify-cpf5r1-macos-sandbox.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf8-devtools.mjs

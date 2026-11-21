@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.88-cpf5r0-sandbox-platform` — CPF-5R-0 sandbox platform matrisi). CPF-5R-0: `verify-cpf5r0-sandbox-platform.mjs` + ayarlar motor satırı.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.89-cpf5r1-macos-sandbox` — CPF-5R-1 macOS helper + seatbelt). CPF-5R-1: `verify-cpf5r1-macos-sandbox.mjs` + ayarlar güvenlik satırı.
 
 ## Publish → Applications
 

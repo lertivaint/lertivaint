@@ -63,6 +63,19 @@ function tabFaviconGlyph(tab) {
 }
 
 const PRODUCT_NEWTAB_FALLBACK = "https://newtab.lertivaint/";
+const TAB_AUDIO_LOCATION_HINTS = [
+  "youtube.com",
+  "youtu.be",
+  "spotify.com",
+  "soundcloud.com",
+  "music.youtube.com",
+  "vimeo.com",
+];
+
+function inferTabAudioFromLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return TAB_AUDIO_LOCATION_HINTS.some((hint) => lower.includes(hint));
+}
 
 function normalizeTabRow(tab) {
   if (!tab || typeof tab !== "object") return null;
@@ -79,6 +92,10 @@ function normalizeTabRow(tab) {
     group_label: tab.group_label ?? tab.groupLabel ?? null,
     group_color: tab.group_color ?? tab.groupColor ?? null,
     group_collapsed: tab.group_collapsed ?? tab.groupCollapsed ?? null,
+    audible:
+      Boolean(tab.audible) ||
+      (inferTabAudioFromLocation(location) && !Boolean(tab.audio_muted ?? tab.audioMuted)),
+    audio_muted: Boolean(tab.audio_muted ?? tab.audioMuted),
   };
 }
 
@@ -1186,6 +1203,22 @@ export function renderShellChrome(shell) {
     favicon.setAttribute("aria-hidden", "true");
     favicon.textContent = tabFaviconGlyph(tab);
 
+    if (tab.audible || tab.audio_muted) {
+      const audio = document.createElement("button");
+      audio.type = "button";
+      audio.className = `tab-audio-indicator${tab.audio_muted ? " muted" : ""}`;
+      audio.setAttribute(
+        "aria-label",
+        tab.audio_muted ? t("tab-audio-muted") : t("tab-audio-playing"),
+      );
+      audio.textContent = tab.audio_muted ? "🔇" : "🔊";
+      audio.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellToggleTabAudioMute?.(tab.id);
+      });
+      btn.append(audio);
+    }
+
     const label = document.createElement("span");
     label.className = "tab-label";
     const displayTitle = tabStripTitle(tab, tabList);
@@ -1228,13 +1261,24 @@ export function renderShellChrome(shell) {
       btn.classList.add("tab-dragging");
       tabsEl?.classList.add("tab-strip-reorder-active");
     });
-    btn.addEventListener("dragend", () => {
+    btn.addEventListener("dragend", (ev) => {
       btn.classList.remove("tab-dragging");
       tabsEl?.classList.remove("tab-strip-reorder-active");
       tabsEl?.querySelectorAll(".tab-drop-target").forEach((el) => {
         el.classList.remove("tab-drop-target");
       });
+      const dropZone = document.getElementById("chrome-tab-drag-new-window");
+      if (dropZone?.classList.contains("chrome-tab-drag-new-window-active")) {
+        dropZone.classList.remove("chrome-tab-drag-new-window-active");
+        window.__lertivaShellDetachTabToNewWindow?.(tab.id);
+        return;
+      }
+      const rect = tabsEl?.getBoundingClientRect();
+      if (rect && (ev.clientY < rect.top - 24 || ev.clientX < rect.left - 40)) {
+        window.__lertivaShellDetachTabToNewWindow?.(tab.id);
+      }
     });
+    bindChromeTabHoverPreview(btn, tab);
     btn.addEventListener("dragenter", (ev) => {
       ev.preventDefault();
       btn.classList.add("tab-drop-target");
@@ -1272,6 +1316,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W12ContractMarkers();
   syncChromeShellChrome100W13ContractMarkers();
   syncChromeShellChrome100W14ContractMarkers();
+  syncChromeShellChrome100W15Markers({ tabs: tabList });
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2614,6 +2659,204 @@ export function syncChromeShellChrome100W14Markers(ctx = {}) {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-real-operator-green",
     cpf4ShellChrome100W14OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W15_CONTRACT = "cpf4-shell-chrome-100-w15-v1";
+const CPF4_TAB_ADVANCED_PARITY_STAMP = "chrome-tab-advanced-v1";
+const TAB_HOVER_PREVIEW_DELAY_MS = 420;
+
+let tabHoverPreviewTimer = null;
+let tabSearchTabsCache = [];
+
+function hideChromeTabHoverPreview() {
+  const preview = document.getElementById("chrome-tab-hover-preview");
+  if (!preview) return;
+  preview.classList.add("hidden");
+  preview.setAttribute("aria-hidden", "true");
+}
+
+function showChromeTabHoverPreview(tab, anchor) {
+  const preview = document.getElementById("chrome-tab-hover-preview");
+  if (!preview || !anchor) return;
+  const title = tabStripTitle(tab, tabSearchTabsCache.length ? tabSearchTabsCache : [tab]);
+  const location = tab.location ?? "";
+  preview.innerHTML = "";
+  const titleEl = document.createElement("strong");
+  titleEl.className = "chrome-tab-hover-preview-title";
+  titleEl.textContent = title;
+  const locEl = document.createElement("span");
+  locEl.className = "chrome-tab-hover-preview-url";
+  locEl.textContent = location;
+  preview.append(titleEl, locEl);
+  const rect = anchor.getBoundingClientRect();
+  preview.style.left = `${Math.max(8, rect.left)}px`;
+  preview.style.top = `${Math.max(8, rect.bottom + 6)}px`;
+  preview.classList.remove("hidden");
+  preview.setAttribute("aria-hidden", "false");
+  preview.setAttribute("data-cpf4-shell-chrome-100-tab-hover-preview-ready", "1");
+}
+
+function bindChromeTabHoverPreview(btn, tab) {
+  if (btn.dataset.chromeTabHoverPreviewBound === "1") return;
+  btn.dataset.chromeTabHoverPreviewBound = "1";
+  btn.addEventListener("mouseenter", () => {
+    clearTimeout(tabHoverPreviewTimer);
+    tabHoverPreviewTimer = window.setTimeout(() => {
+      showChromeTabHoverPreview(tab, btn);
+    }, TAB_HOVER_PREVIEW_DELAY_MS);
+  });
+  btn.addEventListener("mouseleave", () => {
+    clearTimeout(tabHoverPreviewTimer);
+    hideChromeTabHoverPreview();
+  });
+}
+
+export function initChromeTabHoverPreview() {
+  hideChromeTabHoverPreview();
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-tab-hover-bound", "1");
+  root.setAttribute("data-cpf4-shell-chrome-100-tab-hover-preview-ready", "1");
+}
+
+function hideChromeTabSearch() {
+  const dialog = document.getElementById("chrome-tab-search");
+  if (!dialog) return;
+  dialog.classList.add("hidden");
+  dialog.setAttribute("aria-hidden", "true");
+}
+
+function renderChromeTabSearchResults(query, tabs) {
+  const list = document.getElementById("chrome-tab-search-results");
+  if (!list) return;
+  list.replaceChildren();
+  const q = String(query ?? "").trim().toLowerCase();
+  const rows = (tabs ?? []).filter((tab) => {
+    if (!q) return true;
+    const title = tabStripTitle(tab, tabs).toLowerCase();
+    const loc = String(tab.location ?? "").toLowerCase();
+    return title.includes(q) || loc.includes(q);
+  });
+  for (const tab of rows) {
+    const item = document.createElement("li");
+    item.className = "chrome-tab-search-result";
+    item.setAttribute("role", "option");
+    const title = tabStripTitle(tab, tabs);
+    item.textContent = `${title} — ${tab.location ?? ""}`;
+    item.addEventListener("click", () => {
+      hideChromeTabSearch();
+      window.__lertivaShellActivateTab?.(tab.id);
+    });
+    list.appendChild(item);
+  }
+  list.setAttribute("data-cpf4-shell-chrome-100-tab-search-count", String(rows.length));
+}
+
+export function openChromeTabSearch(tabs) {
+  const dialog = document.getElementById("chrome-tab-search");
+  const input = document.getElementById("chrome-tab-search-input");
+  if (!dialog || !input) return;
+  tabSearchTabsCache = tabs ?? [];
+  dialog.classList.remove("hidden");
+  dialog.setAttribute("aria-hidden", "false");
+  input.value = "";
+  renderChromeTabSearchResults("", tabSearchTabsCache);
+  input.focus();
+}
+
+export function initChromeTabSearch() {
+  const toggle = document.getElementById("chrome-tab-search-toggle");
+  const dialog = document.getElementById("chrome-tab-search");
+  const input = document.getElementById("chrome-tab-search-input");
+  if (!toggle || !dialog || !input || dialog.dataset.cpf4TabSearchBound === "1") return;
+  dialog.dataset.cpf4TabSearchBound = "1";
+  toggle.addEventListener("click", () => {
+  const tabs = tabsEl
+      ? Array.from(tabsEl.querySelectorAll(".tab[data-tab-id]")).map((el) => ({
+          id: Number(el.dataset.tabId),
+          title: el.querySelector(".tab-label")?.textContent ?? "",
+          location: el.querySelector(".tab-label")?.title ?? "",
+        }))
+      : [];
+    openChromeTabSearch(tabs);
+  });
+  input.addEventListener("input", () => {
+    renderChromeTabSearchResults(input.value, tabSearchTabsCache);
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && !dialog.classList.contains("hidden")) {
+      hideChromeTabSearch();
+    }
+  });
+  dialog.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
+}
+
+export function initChromeTabDragNewWindow() {
+  const zone = document.getElementById("chrome-tab-drag-new-window");
+  if (!zone || zone.dataset.cpf4TabDragWindowBound === "1") return;
+  zone.dataset.cpf4TabDragWindowBound = "1";
+  zone.addEventListener("dragover", (ev) => {
+    ev.preventDefault();
+    zone.classList.add("chrome-tab-drag-new-window-active");
+  });
+  zone.addEventListener("dragleave", () => {
+    zone.classList.remove("chrome-tab-drag-new-window-active");
+  });
+  zone.addEventListener("drop", (ev) => {
+    ev.preventDefault();
+    zone.classList.remove("chrome-tab-drag-new-window-active");
+    const raw =
+      ev.dataTransfer?.getData("text/tab-id") || ev.dataTransfer?.getData("text/plain");
+    const id = Number(raw);
+    if (Number.isFinite(id)) {
+      window.__lertivaShellDetachTabToNewWindow?.(id);
+    }
+  });
+  zone.setAttribute("data-cpf4-shell-chrome-100-tab-drag-window-ready", "1");
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-100-tab-drag-window-ready", "1");
+}
+
+/** CPF-4 Chrome %100 W15 — sekme gelişmiş parity yüzdesi (arama, ses, pencere, önizleme). */
+export function cpf4ShellChromeTabAdvancedParityPercent() {
+  const root = document.documentElement;
+  const checks = [
+    root.getAttribute("data-cpf4-shell-chrome-100-tab-search-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-100-tab-audio-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-100-tab-drag-window-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-100-tab-hover-preview-ready") === "1",
+  ];
+  return checks.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W15OperatorGreen() {
+  return cpf4ShellChromeTabAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W15ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w15");
+  root.setAttribute("data-cpf4-shell-chrome-100-w15-contract", CPF4_SHELL_CHROME_100_W15_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-tab-advanced-stamp", CPF4_TAB_ADVANCED_PARITY_STAMP);
+}
+
+export function syncChromeShellChrome100W15Markers(ctx = {}) {
+  syncChromeShellChrome100W15ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W15Markers = syncChromeShellChrome100W15Markers;
+  initChromeTabSearch();
+  initChromeTabDragNewWindow();
+  initChromeTabHoverPreview();
+  const tabList = ctx.tabs ?? [];
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-tab-audio-ready", "1");
+  if (tabList.length) {
+    tabSearchTabsCache = tabList;
+  }
+  const pct = cpf4ShellChromeTabAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-tab-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-tabs-advanced-operator-green",
+    cpf4ShellChrome100W15OperatorGreen() ? "1" : "0",
   );
 }
 

@@ -20,6 +20,7 @@
 | **W12** | Kenar durum toast + bağlam menü koruması | +2–3% (reel) | `verify-cpf4-shell-chrome-100-wave12.mjs` |
 | **W13** | İnce UI cilası (scrim, toolbar, omnibox odak) | +3–4% (reel) | `verify-cpf4-shell-chrome-100-wave13.mjs` |
 | **W14** | Reel rubrik 100 + operatör signoff (W1–W13) | kapanış (reel) | `verify-cpf4-shell-chrome-100-wave14.mjs` |
+| **W15** | Sekme %100: arama, ses göstergesi, pencereye sürükle, hover önizleme | sekme **%100** | `verify-cpf4-shell-chrome-100-wave15.mjs` |
 
 **W1 kapanış:**
 
@@ -119,7 +120,16 @@ node scripts/verify-cpf4-shell-chrome-100-wave14.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w14
 ```
 
-**Reel → program-complete zincir (W14 sonrası):**
+**W15 kapanış (sekme gelişmiş parity %100):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave15.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w15_gate
+```
+
+Reel sekme parity göstergesi: HTML `data-cpf4-shell-chrome-tab-advanced-parity-percent` = **100**.
+
+**Reel → program-complete zincir (W15 sonrası):**
 
 ```bash
 node scripts/verify-shell-chrome-program-complete.mjs

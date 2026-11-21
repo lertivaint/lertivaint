@@ -30,7 +30,7 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
-const WAVE = "0.0.127-cpfshellc2programkapanis-program-signoff";
+const WAVE = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
@@ -45,14 +45,14 @@ test.beforeEach(async ({ page }) => {
               shell_competitor_parity_kapanis_ready: true,
               ship_lock_program_stack_ready: true,
               cpf_shell_program_kapanis_ready: true,
-              cpf_shell_program_kapanis_last_wave: "0.0.127-cpfshellc2programkapanis-program-signoff",
+              cpf_shell_program_kapanis_last_wave: "0.0.128-cpfshellb2programkapanis-program-signoff",
             };
           }
           if (cmd === "shell_cpf_shell_chrome_program_parity_status") {
             return {
               cpfshellchromeprogram_signoff_contract: "cpfshellchromeprogram-signoff-v1",
               cpf_shell_chrome_program_ready: true,
-              cpf_shell_chrome_program_last_wave: "0.0.127-cpfshellc2programkapanis-program-signoff",
+              cpf_shell_chrome_program_last_wave: "0.0.128-cpfshellb2programkapanis-program-signoff",
             };
           }
           if (cmd === "shell_snapshot") return shell;

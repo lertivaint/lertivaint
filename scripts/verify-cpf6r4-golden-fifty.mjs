@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.127-cpfshellc2programkapanis-program-signoff";
+const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 const target = 50;
 
 const lib = fs.readFileSync(

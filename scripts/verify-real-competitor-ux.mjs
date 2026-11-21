@@ -214,6 +214,32 @@ if (parity && !parity.includes("CPF-SHELL-C2-PROGRAM-KAPANIS")) {
   errors.push("R7 shell C2 program kapanış: parity missing CPF-SHELL-C2-PROGRAM-KAPANIS");
 }
 
+// --- R7 shell B2 program kapanış ---
+if (mainJs) {
+  for (const needle of [
+    "CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT",
+    "shell_cpf_shell_b2_program_kapanis_parity_status",
+    "dataset.cpfShellB2ProgramKapanisReady",
+  ]) {
+    if (!mainJs.includes(needle)) {
+      errors.push(`R7 shell B2 program kapanış: main.js missing ${needle}`);
+    }
+  }
+}
+if (lib) {
+  for (const needle of [
+    "shell_cpf_shell_b2_program_kapanis_parity_status",
+    "SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT",
+  ]) {
+    if (!lib.includes(needle)) {
+      errors.push(`R7 shell B2 program kapanış: lib.rs missing ${needle}`);
+    }
+  }
+}
+if (parity && !parity.includes("CPF-SHELL-B2-PROGRAM-KAPANIS")) {
+  errors.push("R7 shell B2 program kapanış: parity missing CPF-SHELL-B2-PROGRAM-KAPANIS");
+}
+
 if (errors.length) {
   console.error("verify-real-competitor-ux: FAIL");
   for (const e of errors) console.error(`  - ${e}`);
@@ -248,7 +274,11 @@ execSync("cargo test -p lertiva-shell cpfshellc2programkapanis_program_gate --qu
   stdio: "inherit",
   cwd: root,
 });
+execSync("cargo test -p lertiva-shell cpfshellb2programkapanis_program_gate --quiet", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(
-  "verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist + R7 program master + R7 shell program stack + R7 shell C2 program kapanış)",
+  "verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist + R7 program master + R7 shell program stack + R7 shell C2 program kapanış + R7 shell B2 program kapanış)",
 );

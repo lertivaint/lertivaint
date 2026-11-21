@@ -10,4 +10,6 @@ Motor = **CEF/Chromium**; ölçek C = ≥100 kategorili fixture + release regres
 
 **CPF-6:** Explorer `shell_web_compat_parity_status` + `testdata/web-compat/cpf6-golden-live-urls.json` (Mac bundled smoke alt küme).
 
+**CPF-6R-1:** `scripts/mac-explorer-golden-url-smoke.sh` + ayarlar motor smoke kısayolları (`verify-cpf6r1-golden-smoke.mjs`).
+
 **Kapanış:** `verify-c9-web-compat-competitor.mjs` + `node scripts/verify-cpf6-web-compat.mjs`

@@ -4957,6 +4957,7 @@ async function bootstrapShellSession() {
     } catch (a11yAdvErr) {
       console.warn("bootstrapShellSession a11y advanced", a11yAdvErr);
     }
+    let settingsProfBridge = {};
     try {
       const prof = await invoke("shell_profiles_parity_status");
       document.documentElement.dataset.cpf4r4ProfilesContract =
@@ -4991,8 +4992,21 @@ async function bootstrapShellSession() {
         settings_security_hub_ready: Boolean(prof.settings_security_hub_ready),
         active_profile_persist_relpath: prof.active_profile_persist_relpath ?? undefined,
       });
+      settingsProfBridge = {
+        settings_search_ready: Boolean(prof.settings_search_ready),
+        profile_directory_isolation_ready: Boolean(prof.profile_directory_isolation_ready),
+        startup_mode_persistence_ready: Boolean(prof.startup_mode_persistence_ready),
+        settings_security_hub_ready: Boolean(prof.settings_security_hub_ready),
+        active_profile_persist_relpath: prof.active_profile_persist_relpath ?? undefined,
+      };
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);
+    }
+    try {
+      const settingsAdv = await invoke("shell_settings_advanced_status");
+      window.__lertivaSyncChromeShellChrome100W19Markers?.(settingsAdv, settingsProfBridge);
+    } catch (settingsAdvErr) {
+      console.warn("bootstrapShellSession settings advanced", settingsAdvErr);
     }
     let chrome100W7Parity = {};
     try {

@@ -24,6 +24,7 @@
 | **W16** | Omnibox %100: zengin arama, entity/lens, senkron geçmiş derinliği (512) | omnibox **%100** | `verify-cpf4-shell-chrome-100-wave16.mjs` |
 | **W17** | Persist/telemetry %100: kill→restore golden, CTA, crash telemetri | persist **%100** | `verify-cpf4-shell-chrome-100-wave17.mjs` |
 | **W18** | a11y %100: WCAG AA audit, VoiceOver tour, yan panel bundle, focus-visible haritası | a11y **%100** | `verify-cpf4-shell-chrome-100-wave18.mjs` |
+| **W19** | Profil/ayar %100: Chrome ölçeği sync, görünüm (UI scale/tema), tam ayar ağacı (W5/W9) | ayar derinliği **%100** | `verify-cpf4-shell-chrome-100-wave19.mjs` |
 
 **W1 kapanış:**
 
@@ -161,13 +162,23 @@ node scripts/shell-wcag-voiceover-audit.mjs
 
 Reel a11y parity: HTML `data-cpf4-shell-chrome-a11y-advanced-parity-percent` = **100**.
 
-**Reel → program-complete zincir (W18 sonrası):**
+**W19 kapanış (profil/ayar gelişmiş parity %100):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave19.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w19_gate
+node scripts/shell-settings-chrome-depth-audit.mjs
+```
+
+Reel ayar parity: HTML `data-cpf4-shell-chrome-settings-advanced-parity-percent` = **100**.
+
+**Reel → program-complete zincir (W19 sonrası):**
 
 ```bash
 node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave18 (W1–18)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave19 (W1–19)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

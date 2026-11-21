@@ -26,6 +26,19 @@
       >WCAG AA</span
     >
     <div
+      id="chrome-settings-depth-status"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      data-cpf4-settings-depth-status="1"
+    ></div>
+    <span
+      id="chrome-settings-depth-chip"
+      class="chrome-settings-depth-chip visually-hidden"
+      aria-hidden="true"
+      >Settings</span
+    >
+    <div
       id="session-restore-banner"
       class="session-restore-banner hidden"
       role="status"
@@ -681,6 +694,33 @@
           <button
             type="button"
             class="shell-settings-category-btn"
+            data-settings-category="sync"
+            data-settings-category-target="shell-settings-sync-group"
+            data-i18n="shell-settings-category-sync"
+          >
+            Sync
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="languages"
+            data-settings-category-target="shell-settings-languages-group"
+            data-i18n="shell-settings-category-languages"
+          >
+            Languages
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="system"
+            data-settings-category-target="shell-settings-system-group"
+            data-i18n="shell-settings-category-system"
+          >
+            System
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
             data-settings-category="profile"
             data-settings-category-target="shell-settings-profile-group"
             data-i18n="shell-settings-category-profile"
@@ -688,6 +728,9 @@
             Profile
           </button>
         </nav>
+        <script type="application/json" id="shell-settings-tree-manifest" data-cpf4-settings-tree-manifest="1">
+          ["appearance","shortcuts","downloads","engine","privacy","sync","languages","system","profile"]
+        </script>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
         <fieldset
           id="shell-settings-appearance-group"
@@ -730,6 +773,30 @@
           <label class="shell-settings-field shell-settings-check">
             <input id="settings-remember-site-zoom" type="checkbox" checked />
             <span data-i18n="shell-settings-remember-site-zoom">Remember zoom for each site</span>
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-chrome-ui-scale">Browser interface scale</span>
+            <input
+              id="settings-chrome-ui-scale"
+              type="range"
+              class="shell-settings-input shell-settings-chrome-scale"
+              min="67"
+              max="200"
+              step="1"
+              value="100"
+              data-cpf4-chrome-ui-scale="1"
+            />
+            <output id="settings-chrome-ui-scale-value" class="shell-settings-chrome-scale-output" for="settings-chrome-ui-scale"
+              >100%</output
+            >
+          </label>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-chrome-theme">Theme</span>
+            <select id="settings-chrome-theme" class="shell-settings-input" data-cpf4-chrome-appearance-theme="1">
+              <option value="system" data-i18n="shell-settings-theme-system">Match system</option>
+              <option value="light" data-i18n="shell-settings-theme-light">Light</option>
+              <option value="dark" data-i18n="shell-settings-theme-dark">Dark</option>
+            </select>
           </label>
         </fieldset>
         <fieldset
@@ -899,6 +966,71 @@
             class="site-permissions-rows"
             data-cpf4r4-settings-hub-embed="1"
           ></div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-sync-group"
+          class="shell-settings-sync-group"
+          data-settings-category="sync"
+          data-settings-keywords="sync chrome bookmarks passwords tabs settings encryption"
+          data-cpf4-chrome-sync-scale="1"
+        >
+          <legend data-i18n="shell-settings-sync-heading">Sync and profile services</legend>
+          <p id="chrome-settings-sync-status" class="shell-settings-sync-status" role="status" aria-live="polite"></p>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-sync-bookmarks" type="checkbox" data-cpf4-chrome-sync-toggle="bookmarks" />
+            <span data-i18n="shell-settings-sync-bookmarks">Sync bookmarks</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-sync-settings" type="checkbox" data-cpf4-chrome-sync-toggle="settings" />
+            <span data-i18n="shell-settings-sync-settings">Sync browser settings</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-sync-open-tabs" type="checkbox" data-cpf4-chrome-sync-toggle="open_tabs" />
+            <span data-i18n="shell-settings-sync-open-tabs">Sync open tabs</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-sync-passwords" type="checkbox" disabled data-cpf4-chrome-sync-toggle="passwords" />
+            <span data-i18n="shell-settings-sync-passwords">Passwords (coming soon)</span>
+          </label>
+          <p class="shell-settings-field-hint" data-i18n="shell-settings-sync-local-first-hint">
+            Cloud sync remains opt-in; defaults stay local-first.
+          </p>
+        </fieldset>
+        <fieldset
+          id="shell-settings-languages-group"
+          class="shell-settings-languages-group"
+          data-settings-category="languages"
+          data-settings-keywords="languages locale spell dili"
+        >
+          <legend data-i18n="shell-settings-languages-heading">Languages</legend>
+          <label class="shell-settings-field">
+            <span data-i18n="shell-settings-ui-language">Interface language</span>
+            <select id="settings-ui-language" class="shell-settings-input">
+              <option value="system" data-i18n="shell-settings-language-system">Match system</option>
+              <option value="en">English</option>
+              <option value="tr">Türkçe</option>
+            </select>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-spellcheck" type="checkbox" checked />
+            <span data-i18n="shell-settings-spellcheck">Use spell checking</span>
+          </label>
+        </fieldset>
+        <fieldset
+          id="shell-settings-system-group"
+          class="shell-settings-system-group"
+          data-settings-category="system"
+          data-settings-keywords="system hardware gpu startup background"
+        >
+          <legend data-i18n="shell-settings-system-heading">System</legend>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-continue-background" type="checkbox" checked />
+            <span data-i18n="shell-settings-continue-background">Continue running in background</span>
+          </label>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-hardware-accel" type="checkbox" checked />
+            <span data-i18n="shell-settings-hardware-accel">Use hardware acceleration when available</span>
+          </label>
         </fieldset>
         <fieldset
           id="shell-settings-profile-group"

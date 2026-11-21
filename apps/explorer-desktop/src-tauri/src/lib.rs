@@ -967,6 +967,16 @@ struct ShellA11yAdvancedStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellSettingsAdvancedStatus {
+    contract: String,
+    chrome_sync_scale_ready: bool,
+    appearance_chrome_scale_ready: bool,
+    settings_tree_manifest_ready: bool,
+    w5_w9_bundle_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -3924,6 +3934,18 @@ fn shell_a11y_advanced_status() -> ShellA11yAdvancedStatus {
         voiceover_tour_ready: st.voiceover_tour_ready,
         side_panel_a11y_ready: st.side_panel_a11y_ready,
         focus_visible_map_ready: st.focus_visible_map_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_settings_advanced_status() -> ShellSettingsAdvancedStatus {
+    let st = lertiva_shell::cpf4_settings_advanced_status();
+    ShellSettingsAdvancedStatus {
+        contract: st.contract,
+        chrome_sync_scale_ready: st.chrome_sync_scale_ready,
+        appearance_chrome_scale_ready: st.appearance_chrome_scale_ready,
+        settings_tree_manifest_ready: st.settings_tree_manifest_ready,
+        w5_w9_bundle_ready: st.w5_w9_bundle_ready,
     }
 }
 
@@ -8153,6 +8175,7 @@ pub fn run() {
             shell_omnibox_advanced_status,
             shell_session_advanced_status,
             shell_a11y_advanced_status,
+            shell_settings_advanced_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,

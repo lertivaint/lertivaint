@@ -24,6 +24,8 @@ Regresyon: Faz 3.5’te benchmark + telemetry.
 | Kabuk canlı döngü (aktif sekme) | **16 ms** (~60 Hz istek) | `main.js` `OSR_LIVE_ACTIVE_MS` |
 | `osr_paint_tick` örnekleme penceresi | 2 s | `OSR_FLUIDITY_WINDOW_SECS` |
 | Smoke alt sınır `paint_tick_hz_estimate` | ≥ **12 Hz** (IPC maliyeti dahil) | `OSR_FLUIDITY_INTEL_MIN_HZ` |
+| His “mid” (CPF-3R-5) | ≥ **30 Hz** | `OSR_FLUIDITY_INTEL_FELT_MID_HZ` |
+| His “aspirational” (CPF-3R-5) | ≥ **45 Hz** | `OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ` |
 | Nav/loading hızlı pump | 50 ms | `OSR_LIVE_FAST_INTERVAL_MS` |
 | Wheel paint coalesce | **16 ms** | `OSR_WHEEL_COALESCE_MS` (CPF-3R-1) |
 | Refresh paint burst | **56×16 ms** | `OSR_REFRESH_PAINT_BURST_*` |

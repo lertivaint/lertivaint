@@ -63,6 +63,8 @@ export const CPF5R3_SECURITY_PANEL_CONTRACT = "cpf5r3-security-v1";
 export const CPF5R4_SDL_RELEASE_CONTRACT = "cpf5r4-sdl-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
+/** CPF-6R-0 fixture kataloğu — verify-cpf6r0-web-compat-catalog.mjs */
+export const CPF6R0_WEB_COMPAT_CONTRACT = "cpf6r0-catalog-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
@@ -4909,6 +4911,17 @@ async function bootstrapShellSession() {
       const wc = await invoke("shell_web_compat_parity_status");
       document.documentElement.dataset.cpf6FixtureCount = String(wc.fixture_count ?? 0);
       document.documentElement.dataset.cpf6WebCompatContract = CPF6_WEB_COMPAT_CONTRACT;
+      document.documentElement.dataset.cpf6r0CatalogContract =
+        wc.cpf6r0_catalog_contract ?? CPF6R0_WEB_COMPAT_CONTRACT;
+      document.documentElement.dataset.cpf6FixtureCatalogReady = wc.fixture_catalog_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6C9FixtureFloorReady = wc.c9_fixture_floor_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6GoldenLiveUrlCount = String(
+        wc.golden_live_url_count ?? 0,
+      );
     } catch (wcErr) {
       console.warn("bootstrapShellSession web-compat", wcErr);
     }

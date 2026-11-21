@@ -24,6 +24,7 @@ node scripts/verify-cpf5r2-windows-sandbox.mjs
 node scripts/verify-cpf5r3-security-panel.mjs
 node scripts/verify-cpf5r4-sdl-release.mjs
 node scripts/verify-cpf5r7-program-signoff.mjs
+node scripts/verify-cpf6r0-web-compat-catalog.mjs
 node scripts/verify-cpf6-web-compat.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf8-devtools.mjs

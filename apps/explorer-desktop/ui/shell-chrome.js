@@ -1735,6 +1735,15 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf5 builds */
       }
+      try {
+        const wc = await invoke("shell_web_compat_parity_status");
+        lines.push(
+          `CPF-6 fixtures=${wc.fixture_count ?? 0} · cats=${wc.fixture_category_count ?? 0} · golden=${wc.golden_live_url_count ?? 0}`,
+        );
+        document.documentElement.dataset.cpf6r0SettingsSurface = "1";
+      } catch {
+        /* pre-cpf6 builds */
+      }
       engineStatus.textContent = lines.join(" · ");
       engineSmoke.replaceChildren();
       for (const url of eng.smoke_urls ?? []) {

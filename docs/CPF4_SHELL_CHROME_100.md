@@ -71,4 +71,10 @@ node scripts/verify-cpf4-shell-chrome-100-wave8.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w8
 ```
 
+## W8 sonrası — gerçek Chrome %100
+
+W1–W8 **iç kapı**; reel günlük sürücü hissi ~**74–78%**. **%100** için W9–W14:
+
+→ [CPF4_SHELL_CHROME_100_REAL.md](CPF4_SHELL_CHROME_100_REAL.md) (profil derinliği, Mac multi-window, menü/animasyon, edge case, operatör kapanış)
+
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

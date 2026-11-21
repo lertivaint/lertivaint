@@ -46,6 +46,11 @@ function tabStripTitle(tab, tabList = []) {
   return tab.title || tab.location || t("newtab-title");
 }
 
+/** CPF-4R-5 — sekme kapat hover + yan panel scrim + araç çubuğu yoğunluğu. */
+export const CPF4R5_SIDE_PANEL_SCRIM_ID = "chrome-side-panel-scrim";
+export const CPF4R5_TOOLBAR_DENSITY = "compact-v1";
+export const CPF4R5_ACTIVE_TAB_SURFACE = "elevated-v1";
+
 /** CPF-4R-2 — orta tık sekme kapat (Chrome `auxclick` button 1). */
 export const CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON = 1;
 
@@ -919,6 +924,7 @@ export function renderShellChrome(shell) {
   const hasPinned = tabList.some((row) => row.pinned);
   tabsEl.classList.toggle("has-pinned-strip", hasPinned);
   tabsEl.dataset.cpf4r2PinStrip = hasPinned ? "1" : "0";
+  markCpf4r5TabStripPolish(tabsEl);
   bindTabStripHorizontalWheel(tabsEl);
 
   for (const tab of tabList) {
@@ -1369,6 +1375,30 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
   }
 }
 
+function syncChromeSidePanelScrim(openPanelId) {
+  const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
+  if (!scrim) return;
+  const open = Boolean(openPanelId);
+  scrim.classList.toggle("hidden", !open);
+  scrim.setAttribute("aria-hidden", open ? "false" : "true");
+  document.documentElement.dataset.cpf4r5SidePanelScrim = open ? "1" : "0";
+}
+
+function bindChromeSidePanelScrim() {
+  const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
+  if (!scrim || scrim.dataset.cpf4r5Bound === "1") return;
+  scrim.dataset.cpf4r5Bound = "1";
+  scrim.addEventListener("click", () => {
+    dismissOpenChromeSidePanel();
+  });
+}
+
+function markCpf4r5TabStripPolish(el) {
+  if (!el) return;
+  el.dataset.cpf4r5TabCloseHover = "1";
+  el.dataset.cpf4r5ActiveTabSurface = CPF4R5_ACTIVE_TAB_SURFACE;
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -1382,6 +1412,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelInert(openPanelId);
   syncChromeSidePanelA11yTheme(openPanelId);
   syncChromeSidePanelOpenFlag(openPanelId);
+  syncChromeSidePanelScrim(openPanelId);
   syncChromeSidePanelAnnouncer(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
@@ -1408,11 +1439,15 @@ export function syncChromeSidePanelWaveMarkers() {
 }
 
 export function initChromeSidePanelA11y() {
+  bindChromeSidePanelScrim();
+  document.documentElement.dataset.cpf4r5ToolbarDensity = CPF4R5_TOOLBAR_DENSITY;
+  window.__lertivaDismissChromeSidePanel = dismissOpenChromeSidePanel;
   syncChromeSidePanelA11y(null);
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
 }
 
 function toggleSidePanel(id, open) {
+  bindChromeSidePanelScrim();
   const el = document.getElementById(id);
   if (!el) return;
   const show = open ?? el.classList.contains("hidden");

@@ -40,6 +40,8 @@ export const CPF4R2_TABS_CONTRACT = "cpf4r2-tabs-v1";
 export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
 /** CPF-4R-4 profil + ayar derinliği — verify-cpf4r4-profiles.mjs */
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
+/** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
+export const CPF4R5_UI_CONTRACT = "cpf4r5-ui-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4776,6 +4778,21 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4r4StartupMode = prof.startup_mode ?? "restore_last_session";
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);
+    }
+    try {
+      const ui = await invoke("shell_ui_parity_status");
+      document.documentElement.dataset.cpf4r5UiContract =
+        ui.cpf4r5_ui_contract ?? CPF4R5_UI_CONTRACT;
+      document.documentElement.dataset.cpf4r5TabCloseHoverReady =
+        ui.tab_close_hover_reveal_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r5SidePanelScrimReady =
+        ui.side_panel_backdrop_scrim_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r5ToolbarDensity =
+        ui.toolbar_density_token ?? "compact-v1";
+      document.documentElement.dataset.cpf4r5OmniboxFocusSelectReady =
+        ui.omnibox_focus_select_url_ready ? "1" : "0";
+    } catch (uiErr) {
+      console.warn("bootstrapShellSession ui parity", uiErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

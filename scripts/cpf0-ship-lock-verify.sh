@@ -10,6 +10,7 @@ node scripts/verify-cpf2-osr-view-coalesce.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
 node scripts/verify-cpf4-shell-parity.mjs
 node scripts/verify-cpf5-sandbox-security.mjs
+node scripts/verify-cpf6-web-compat.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

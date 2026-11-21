@@ -16,5 +16,6 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Firefox / Chrome günlük sürücü B2 turu | ✓ | `verify-b2-shell-e2e.mjs` |
 | CPF-4 R5 kabuk dalga (`shell_chrome_parity_status`) | ✓ | `verify-cpf4-shell-parity.mjs` |
 | CPF-5 sandbox (`shell_sandbox_parity_status`) | ✓ | `verify-cpf5-sandbox-security.mjs` |
+| CPF-6 web compat (`shell_web_compat_parity_status`) | ✓ | `verify-cpf6-web-compat.mjs` |
 
 **Kapanış:** `cargo test -p lertiva-shell c2_shell_competitor_gate` + `verify-c2-shell-competitor.mjs` + `verify-shell-chrome-program-complete.mjs` + `node scripts/verify-cpf4-shell-parity.mjs`

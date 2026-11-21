@@ -10,11 +10,22 @@ if [[ ! -x "${SMOKE}" ]]; then
   exit 2
 fi
 
-URLS=(
-  "https://example.com/"
-  "https://www.google.com/"
-  "https://lertivault.xyz/"
-)
+GOLDEN_JSON="${ROOT}/testdata/web-compat/cpf6-golden-live-urls.json"
+if [[ -f "${GOLDEN_JSON}" ]]; then
+  mapfile -t URLS < <(
+    node -e "
+      const u = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).urls;
+      if (!Array.isArray(u) || !u.length) process.exit(1);
+      u.forEach((x) => console.log(x));
+    " "${GOLDEN_JSON}"
+  )
+else
+  URLS=(
+    "https://example.com/"
+    "https://www.google.com/"
+    "https://lertivault.xyz/"
+  )
+fi
 
 echo "[golden-url-smoke] app=${APP}"
 fail=0

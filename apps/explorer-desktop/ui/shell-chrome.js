@@ -776,15 +776,42 @@ export function renderBookmarkBar(shell) {
   }
 }
 
+/** CPF-4R-1 — URL benzeri girdi (Chrome adres çubuğu). */
+export function omniboxLooksLikeUrl(raw) {
+  const t = (raw ?? "").trim();
+  if (!t) return false;
+  if (t.includes("://") || t.startsWith("lertiva://")) return true;
+  return !t.includes(" ") && !t.includes("\t") && t.includes(".");
+}
+
+/** CPF-4R-1 — chip modu: newtab | secure | insecure | search */
+export function omniboxChipModeFromInput(raw) {
+  const t = (raw ?? "").trim();
+  if (
+    !t ||
+    t.toLowerCase().includes("newtab.lertivaint") ||
+    t.toLowerCase().includes("lertivault.xyz")
+  ) {
+    return "newtab";
+  }
+  if (omniboxLooksLikeUrl(t)) {
+    try {
+      const href = t.includes("://") ? t : `https://${t}`;
+      const u = new URL(href);
+      if (u.protocol === "https:") return "secure";
+      if (u.protocol === "http:") return "insecure";
+    } catch {
+      /* fall through */
+    }
+  }
+  return "search";
+}
+
 export function updateOmniboxPageInfo(location) {
   const chip = document.getElementById("omnibox-page-info");
   if (!chip) return;
-  const raw = (location ?? "").trim();
-  const isNewTab =
-    !raw ||
-    raw.toLowerCase().includes("newtab.lertivaint") ||
-    raw.toLowerCase().includes("lertivault.xyz");
-  if (isNewTab) {
+  const mode = omniboxChipModeFromInput(location);
+  if (mode === "newtab") {
     chip.className = "omnibox-page-info omnibox-page-info-newtab";
     chip.textContent = "⌕";
     chip.setAttribute("title", t("omnibox-newtab"));
@@ -792,19 +819,19 @@ export function updateOmniboxPageInfo(location) {
     chip.removeAttribute("aria-hidden");
     return;
   }
-  let secure = false;
-  try {
-    const href = raw.includes("://") ? raw : `https://${raw}`;
-    const u = new URL(href);
-    secure = u.protocol === "https:";
-  } catch {
-    secure = false;
-  }
-  if (secure) {
+  if (mode === "secure") {
     chip.className = "omnibox-page-info omnibox-page-info-secure";
     chip.textContent = "🔒";
     chip.setAttribute("title", t("omnibox-secure"));
     chip.setAttribute("aria-label", t("omnibox-secure"));
+    chip.removeAttribute("aria-hidden");
+    return;
+  }
+  if (mode === "insecure") {
+    chip.className = "omnibox-page-info omnibox-page-info-insecure";
+    chip.textContent = "⚠";
+    chip.setAttribute("title", t("omnibox-insecure"));
+    chip.setAttribute("aria-label", t("omnibox-insecure"));
     chip.removeAttribute("aria-hidden");
     return;
   }

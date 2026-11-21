@@ -9,6 +9,8 @@ const MAX_ENTRIES: usize = 128;
 pub enum OmniboxSuggestionSource {
     History,
     Bookmark,
+    /// CPF-4R-1 — arama motoru satırı (typed search).
+    Search,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]

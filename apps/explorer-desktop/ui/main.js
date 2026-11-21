@@ -32,6 +32,8 @@ document.documentElement.dataset.shellMainModuleActive = "1";
 export const CPF4_CHROME_KEYBOARD_CONTRACT = "cpf4-r5-v1";
 /** CPF-4R-0 Mac günlük sürücü golden akış — verify-cpf4r0-shell-mac-daily.mjs */
 export const CPF4R0_DAILY_CONTRACT = "cpf4r0-daily-v1";
+/** CPF-4R-1 omnibox R5 — verify-cpf4r1-omnibox.mjs */
+export const CPF4R1_OMNIBOX_CONTRACT = "cpf4r1-omnibox-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4686,6 +4688,15 @@ async function bootstrapShellSession() {
         : "0";
     } catch (chromeErr) {
       console.warn("bootstrapShellSession chrome parity", chromeErr);
+    }
+    try {
+      const ob = await invoke("shell_omnibox_parity_status");
+      document.documentElement.dataset.cpf4r1OmniboxContract =
+        ob.cpf4r1_omnibox_contract ?? CPF4R1_OMNIBOX_CONTRACT;
+      document.documentElement.dataset.cpf4r1RankingReady = ob.ranking_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r1ChipModesReady = ob.chip_modes_ready ? "1" : "0";
+    } catch (obErr) {
+      console.warn("bootstrapShellSession omnibox parity", obErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

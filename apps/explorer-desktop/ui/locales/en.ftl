@@ -8,6 +8,7 @@ chrome-overflow-menu-toggle = Browser menu
 chrome-overflow-menu-label = Browser menu
 product-channel-premium = Premium
 omnibox-secure = Secure connection (HTTPS)
+omnibox-insecure = Not secure (HTTP)
 omnibox-search = Search or address
 omnibox-newtab = New tab page
 bookmark-bar-empty = Click the star to bookmark, or drag links here.

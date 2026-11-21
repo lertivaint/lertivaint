@@ -8,6 +8,7 @@ chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü
 product-channel-premium = Premium
 omnibox-secure = Güvenli bağlantı (HTTPS)
+omnibox-insecure = Güvenli değil (HTTP)
 omnibox-search = Arama veya adres
 omnibox-newtab = Yeni sekme sayfası
 bookmark-bar-empty = Yer imi eklemek için yıldıza tıklayın veya sürükleyip bırakın.

@@ -1,0 +1,6 @@
+{
+  "contract": "cpf4r1-omnibox-v1",
+  "ranking_bookmark_before_history": true,
+  "search_suggestion_enabled": true,
+  "insecure_http_chip": true
+}

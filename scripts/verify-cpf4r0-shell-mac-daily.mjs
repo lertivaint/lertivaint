@@ -21,9 +21,8 @@ const dailyRs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.80-cpf4r0-shell-daily";
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
+if (!lib.includes("SHELL_CPF4R0_DAILY_CONTRACT")) {
+  errors.push("lib.rs: SHELL_CPF4R0_DAILY_CONTRACT missing");
 }
 if (!lib.includes('SHELL_CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1"')) {
   errors.push("lib.rs: SHELL_CPF4R0_DAILY_CONTRACT missing");

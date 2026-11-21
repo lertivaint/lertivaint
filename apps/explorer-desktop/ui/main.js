@@ -4979,6 +4979,12 @@ async function bootstrapShellSession() {
       );
       document.documentElement.dataset.cpf4rProgramLastWave =
         program.cpf4r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf43BookmarkDndReady =
+        program.cpf4_3_bookmark_dnd_ready ? "1" : "0";
+      document.documentElement.dataset.cpf44DownloadShelfReady =
+        program.cpf4_4_download_shelf_ready ? "1" : "0";
+      document.documentElement.dataset.realCompetitorR5Ready =
+        program.real_competitor_r5_ready ? "1" : "0";
     } catch (programErr) {
       console.warn("bootstrapShellSession cpf4r program parity", programErr);
     }

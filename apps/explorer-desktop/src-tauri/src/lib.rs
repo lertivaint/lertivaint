@@ -22,6 +22,9 @@ pub(crate) const OSR_REFRESH_PAINT_BURST_INTERVAL_MS: u32 =
 pub const CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT: &str = "cpf3-fluidity-paint-coalesce-v1";
 pub const CPF3_FLUIDITY_SCROLL_JANK_CONTRACT: &str = "cpf3-fluidity-scroll-jank-v1";
 pub const CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT: &str = "cpf3-fluidity-arm64-present-v1";
+pub const CPF3_FLUIDITY_ARM64_CHROME_CONTRACT: &str = "cpf3-fluidity-arm64-chrome-60-v1";
+pub const CPF3_FLUIDITY_INTEL_ARM64_FIELD_WAIVER_CONTRACT: &str =
+    "cpf3-fluidity-intel-arm64-field-waiver-v1";
 pub const CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT: &str = "cpf3-fluidity-competitor-rubric-v1";
 pub const CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT: &str = "cpf3-fluidity-intel-felt-tier-v1";
 pub const CPF3_FLUIDITY_SPA_SCROLL_GOLDEN_CONTRACT: &str = "cpf3-fluidity-spa-scroll-golden-v1";
@@ -45,6 +48,9 @@ pub(crate) const OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ: f64 =
 /// Apple Silicon compositor present smoke floor (CPF-3R-3).
 pub(crate) const OSR_FLUIDITY_ARM64_MIN_HZ: f64 =
     lertiva_core::perf_budget::OSR_FLUIDITY_ARM64_MIN_HZ;
+/// Apple Silicon compositor Chrome parity target (CPF-3R-6).
+pub(crate) const OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ: f64 =
+    lertiva_core::perf_budget::OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ;
 
 fn prune_osr_scroll_jank_events(events: &mut Vec<std::time::Instant>, now: std::time::Instant) {
     events.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_SCROLL_JANK_WINDOW_SECS);
@@ -971,7 +977,8 @@ fn gui_smoke_pass(chain_one_to_one: bool, hud_chain_ready: bool, surface_visible
 }
 
 fn explorer_smoke_matrix_fields() -> (String, String) {
-    let arch = std::env::consts::ARCH.to_string();
+    let arch = std::env::var("LERTIVAINT_SMOKE_CPU_ARCH")
+        .unwrap_or_else(|_| std::env::consts::ARCH.to_string());
     let profile = std::env::var("LERTIVAINT_SMOKE_MATRIX_PROFILE").unwrap_or_else(|_| {
         if arch == "aarch64" {
             "apple_silicon_compositor".into()
@@ -1078,6 +1085,11 @@ struct OsrFluidityStatus {
     compositor_present_hz_estimate: f64,
     compositor_present_sample_count: usize,
     arm64_present_hz_within_budget: bool,
+    arm64_chrome_contract: String,
+    arm64_chrome_target_hz: f64,
+    arm64_chrome_hz_within_budget: bool,
+    intel_arm64_present_field_waiver: bool,
+    intel_arm64_present_field_waiver_contract: String,
     shell_fix_wave: String,
 }
 
@@ -4879,7 +4891,9 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         })
         .unwrap_or(0);
     let arm64_present_hz_within_budget = compositor_hz >= OSR_FLUIDITY_ARM64_MIN_HZ;
+    let arm64_chrome_hz_within_budget = compositor_hz >= OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ;
     let (arch, matrix_profile) = explorer_smoke_matrix_fields();
+    let intel_arm64_present_field_waiver = arch == "x86_64";
     let paint_hz = osr_paint_tick_hz_estimate();
     let scroll_jank_within_budget =
         scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize;
@@ -4925,6 +4939,15 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         compositor_present_hz_estimate: compositor_hz,
         compositor_present_sample_count,
         arm64_present_hz_within_budget: arm64_present_hz_within_budget,
+        arm64_chrome_contract: CPF3_FLUIDITY_ARM64_CHROME_CONTRACT.to_string(),
+        arm64_chrome_target_hz: OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ,
+        arm64_chrome_hz_within_budget,
+        intel_arm64_present_field_waiver,
+        intel_arm64_present_field_waiver_contract: if intel_arm64_present_field_waiver {
+            CPF3_FLUIDITY_INTEL_ARM64_FIELD_WAIVER_CONTRACT.to_string()
+        } else {
+            String::new()
+        },
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
     }
 }
@@ -9099,6 +9122,49 @@ mod ui_locale_tests {
         if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
             samples.clear();
         }
+    }
+
+    #[test]
+    fn cpf3_arm64_compositor_chrome_60_hz_budget_met() {
+        if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
+            samples.clear();
+            let now = std::time::Instant::now();
+            for _ in 0..125 {
+                samples.push(now);
+            }
+        }
+        let hz = super::osr_compositor_present_hz_estimate();
+        assert!(
+            hz >= super::OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ,
+            "compositor hz {hz} < chrome target {}",
+            super::OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ
+        );
+        let st = super::shell_osr_fluidity_status();
+        assert_eq!(
+            st.arm64_chrome_contract,
+            super::CPF3_FLUIDITY_ARM64_CHROME_CONTRACT
+        );
+        assert!(st.arm64_chrome_hz_within_budget);
+        if let Ok(mut samples) = super::OSR_COMPOSITOR_PRESENT_SAMPLES.lock() {
+            samples.clear();
+        }
+    }
+
+    #[test]
+    fn cpf3_intel_arm64_present_field_waiver_on_x86_64() {
+        std::env::set_var("LERTIVAINT_SMOKE_CPU_ARCH", "x86_64");
+        std::env::set_var(
+            "LERTIVAINT_SMOKE_MATRIX_PROFILE",
+            "intel_big_sur_embedded",
+        );
+        let st = super::shell_osr_fluidity_status();
+        assert!(st.intel_arm64_present_field_waiver);
+        assert_eq!(
+            st.intel_arm64_present_field_waiver_contract,
+            super::CPF3_FLUIDITY_INTEL_ARM64_FIELD_WAIVER_CONTRACT
+        );
+        std::env::remove_var("LERTIVAINT_SMOKE_CPU_ARCH");
+        std::env::remove_var("LERTIVAINT_SMOKE_MATRIX_PROFILE");
     }
 
     #[test]

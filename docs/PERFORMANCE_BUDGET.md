@@ -37,8 +37,9 @@ Regresyon: Faz 3.5’te benchmark + telemetry.
 |--------|-------|-----|
 | `compositor_present` örnekleme penceresi | 2 s | `OSR_FLUIDITY_WINDOW_SECS` |
 | Smoke alt sınır `compositor_present_hz_estimate` | ≥ **55 Hz** | `OSR_FLUIDITY_ARM64_MIN_HZ` |
+| Chrome vitrin hedefi | ≥ **60 Hz** | `OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ` |
 
-Doğrulama: `node scripts/verify-cpf3-fluidity-100-r3.mjs` · operatör: `shell_osr_fluidity_status` (`arm64_present_hz_within_budget`).
+Doğrulama: `node scripts/verify-cpf3-fluidity-100-r3.mjs` · operatör: `shell_osr_fluidity_status` (`arm64_present_hz_within_budget`). R-6: `verify-cpf3-fluidity-100-r6.mjs` · `arm64_chrome_hz_within_budget`; Intel x86_64: `intel_arm64_present_field_waiver`.
 
 Doğrulama (Intel): `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `verify-cpf3-fluidity-100-r1.mjs` · R-2: `verify-cpf3-fluidity-100-r2.mjs` · operatör: `invoke shell_osr_fluidity_status` (`scroll_jank_*`) veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.
 

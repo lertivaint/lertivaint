@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.76-cpf9-sync-pwa` ve sonrası). CPF-9: `shell_sync_pwa_parity_status` + `verify-c13-sync-competitor.mjs` (yerel-first, PWA panel).
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.77-cpf10-distribution` ve sonrası). CPF-10: `shell_distribution_parity_status` + `verify-c7-distribution-competitor.mjs` (lertivault.xyz updater vitrin).
 
 ## Publish → Applications
 

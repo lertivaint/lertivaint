@@ -40,6 +40,8 @@ export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
+/** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
+export const CPF10_DISTRIBUTION_CONTRACT = "cpf10-distribution-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -4706,6 +4708,17 @@ async function bootstrapShellSession() {
         : "0";
     } catch (syncErr) {
       console.warn("bootstrapShellSession sync-pwa", syncErr);
+    }
+    try {
+      const dist = await invoke("shell_distribution_parity_status");
+      document.documentElement.dataset.cpf10DistributionContract =
+        CPF10_DISTRIBUTION_CONTRACT;
+      document.documentElement.dataset.cpf10VitrinOrigin = dist.prod_origin ?? "";
+      document.documentElement.dataset.cpf10DistributionReady = dist.distribution_contract_ready
+        ? "1"
+        : "0";
+    } catch (distErr) {
+      console.warn("bootstrapShellSession distribution", distErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

@@ -4,6 +4,47 @@ use serde::Serialize;
 
 const DEFAULT_CHANNEL: &str = "stable";
 
+const CPF10_UPDATER_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/distribution/cpf10-updater-fixture.json");
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Cpf10UpdaterFixture {
+    pub prod_channel: String,
+    pub prod_origin: String,
+    pub updater_manifest_path: String,
+    pub release_workflow: String,
+}
+
+pub fn cpf10_updater_fixture() -> Option<Cpf10UpdaterFixture> {
+    let v: serde_json::Value = serde_json::from_str(CPF10_UPDATER_FIXTURE_JSON).ok()?;
+    Some(Cpf10UpdaterFixture {
+        prod_channel: v.get("prod_channel")?.as_str()?.to_string(),
+        prod_origin: v.get("prod_origin")?.as_str()?.to_string(),
+        updater_manifest_path: v.get("updater_manifest_path")?.as_str()?.to_string(),
+        release_workflow: v.get("release_workflow")?.as_str()?.to_string(),
+    })
+}
+
+pub fn cpf10_prod_origin_matches_vitrin() -> bool {
+    cpf10_updater_fixture().is_some_and(|f| {
+        f.prod_origin.eq_ignore_ascii_case("https://lertivault.xyz")
+            && !f.updater_manifest_path.is_empty()
+    })
+}
+
+pub fn cpf10_release_matrix_documented() -> bool {
+    let doc = include_str!("../../../docs/DISTRIBUTION_PRODUCT_B7.md");
+    doc.contains("desktop-macos")
+        && doc.contains("desktop-windows")
+        && doc.contains("desktop-linux")
+}
+
+pub fn cpf10_distribution_contract_ready() -> bool {
+    cpf10_prod_origin_matches_vitrin()
+        && cpf10_release_matrix_documented()
+        && channel_stable_compatible(DEFAULT_CHANNEL)
+}
+
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub struct DistributionProductionGate {
@@ -101,5 +142,13 @@ mod tests {
         let doc = include_str!("../../../docs/DISTRIBUTION_PRODUCT_B7.md");
         assert!(doc.contains("desktop-linux"));
         assert!(doc.contains("workflow_dispatch"));
+    }
+
+    #[test]
+    fn cpf10_updater_fixture_parses() {
+        let fx = cpf10_updater_fixture().expect("fixture");
+        assert_eq!(fx.prod_channel, "stable");
+        assert!(cpf10_prod_origin_matches_vitrin());
+        assert!(cpf10_distribution_contract_ready());
     }
 }

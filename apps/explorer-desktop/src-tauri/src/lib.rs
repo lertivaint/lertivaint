@@ -151,9 +151,11 @@ pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
 pub(crate) const SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.76-cpf9-sync-pwa";
+/// CPF-10 dağıtım sözleşmesi; `verify-cpf10-distribution.mjs` ile hizalı.
+pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.77-cpf10-distribution";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.76-cpf9-sync-pwa";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.77-cpf10-distribution";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -854,6 +856,24 @@ struct ShellDevToolsParityStatus {
     inspect_fixture_selector: String,
     defaults_secure_when_off: bool,
     inspector_url: Option<String>,
+    production_gate_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDistributionParityStatus {
+    shell_fix_wave: String,
+    distribution_cpf10_contract: String,
+    app_version: String,
+    release_channel: String,
+    channel_stable_compatible: bool,
+    prod_origin: String,
+    updater_manifest_path: String,
+    updater_pubkey_synced: bool,
+    release_matrix_documented: bool,
+    vitrin_origin_ready: bool,
+    updater_runtime_configured: bool,
+    distribution_contract_ready: bool,
     production_gate_ready: bool,
 }
 
@@ -2752,6 +2772,35 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_distribution_parity_status() -> ShellDistributionParityStatus {
+    let gate = lertiva_core::distribution::evaluate_distribution_production_gate();
+    let fixture = lertiva_core::distribution::cpf10_updater_fixture().unwrap_or(
+        lertiva_core::distribution::Cpf10UpdaterFixture {
+            prod_channel: "stable".into(),
+            prod_origin: "https://lertivault.xyz".into(),
+            updater_manifest_path: "/releases/updater.json".into(),
+            release_workflow: "release.yml".into(),
+        },
+    );
+    ShellDistributionParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        distribution_cpf10_contract: SHELL_DISTRIBUTION_CPF10_CONTRACT.to_string(),
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        release_channel: gate.release_channel.clone(),
+        channel_stable_compatible: gate.channel_stable_compatible,
+        prod_origin: fixture.prod_origin,
+        updater_manifest_path: fixture.updater_manifest_path,
+        updater_pubkey_synced: updater_pubkey_matches_embedded_tauri_conf(),
+        release_matrix_documented: lertiva_core::distribution::cpf10_release_matrix_documented(),
+        vitrin_origin_ready: lertiva_core::distribution::cpf10_prod_origin_matches_vitrin(),
+        updater_runtime_configured: gate.updater_prod_enabled,
+        distribution_contract_ready: lertiva_core::distribution::cpf10_distribution_contract_ready(
+        ),
+        production_gate_ready: gate.production_ready,
+    }
 }
 
 #[tauri::command]
@@ -6610,6 +6659,7 @@ pub fn run() {
             shell_extensions_parity_status,
             shell_devtools_parity_status,
             shell_sync_pwa_parity_status,
+            shell_distribution_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6946,7 +6996,15 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf9_sync_pwa_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf9"));
         assert_eq!(super::SHELL_SYNC_CPF9_CONTRACT, "cpf9-sync-pwa-v1");
+    }
+
+    #[test]
+    fn cpf10_distribution_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf10"));
+        assert_eq!(
+            super::SHELL_DISTRIBUTION_CPF10_CONTRACT,
+            "cpf10-distribution-v1"
+        );
     }
 }

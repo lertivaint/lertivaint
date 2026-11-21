@@ -119,4 +119,13 @@ node scripts/verify-cpf4-shell-chrome-100-wave14.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w14
 ```
 
+**Reel → program-complete zincir (W14 sonrası):**
+
+```bash
+node scripts/verify-shell-chrome-program-complete.mjs
+cargo test -p lertiva-shell c2_shell_competitor_gate
+```
+
+`verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave14 (W1–14)** + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

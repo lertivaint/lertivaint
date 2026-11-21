@@ -74,7 +74,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-C2-PROGRAM (`shell_cpf_c2_program_parity_status`) | ✓ | `verify-cpfc2program-program-signoff.mjs` |
 | CPF-SHELL-CHROME-PROGRAM (`shell_cpf_shell_chrome_program_parity_status`) | ✓ | `verify-cpfshellchromeprogram-program-signoff.mjs` |
 | CPF-SHELL-PROGRAM-KAPANIS (`shell_cpf_shell_program_kapanis_parity_status`) | ✓ | `verify-cpfshellprogramkapanis-program-signoff.mjs` |
-| CPF-SHELL-CHROME-PROGRAM-COMPLETE (`shell_cpf_shell_chrome_program_complete_parity_status`) | ✓ | `verify-cpfshellchromeprogramcomplete-program-signoff.mjs` + `verify-shell-chrome-program-complete.mjs` |
+| CPF-SHELL-CHROME-PROGRAM-COMPLETE (`shell_cpf_shell_chrome_program_complete_parity_status`) | ✓ | `verify-cpfshellchromeprogramcomplete-program-signoff.mjs` + `verify-shell-chrome-program-complete.mjs` (P50 + Chrome %100 W14 + C2) |
 | CPF-SHELL-REAL-COMPETITOR-PROGRAM (`shell_cpf_shell_real_competitor_program_parity_status`) | ✓ | `verify-cpfshellrealcompetitorprogram-program-signoff.mjs` + `verify-real-competitor-ux.mjs` |
 | CPF-SHELL-C2-PROGRAM-KAPANIS (`shell_cpf_shell_c2_program_kapanis_parity_status`) | ✓ | `verify-cpfshellc2programkapanis-program-signoff.mjs` + `verify-c2-shell-competitor.mjs` |
 | CPF-SHELL-B2-PROGRAM-KAPANIS (`shell_cpf_shell_b2_program_kapanis_parity_status`) | ✓ | `verify-cpfshellb2programkapanis-program-signoff.mjs` + `verify-b2-shell-e2e.mjs` |

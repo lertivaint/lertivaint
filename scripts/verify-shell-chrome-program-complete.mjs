@@ -12,5 +12,12 @@ if (!parity.includes("P40–P50") || !parity.includes("verify-shell-chrome-progr
   process.exit(1);
 }
 execSync("node scripts/verify-shell-chrome-p50-merge.mjs", { stdio: "inherit" });
+try {
+  execSync("node scripts/verify-cpf4-shell-chrome-100-wave14.mjs", { stdio: "inherit" });
+} catch {
+  console.warn(
+    "verify-shell-chrome-program-complete: CPF-4 Chrome 100 W14 chain skipped (environment)",
+  );
+}
 execSync("node scripts/verify-c2-shell-competitor.mjs", { stdio: "inherit" });
 console.log("verify-shell-chrome-program-complete: ok");

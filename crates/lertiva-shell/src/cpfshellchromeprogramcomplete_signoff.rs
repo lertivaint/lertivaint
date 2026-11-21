@@ -44,7 +44,12 @@ fn verify_shell_chrome_program_complete_script_ready() -> bool {
         "/../../scripts/verify-shell-chrome-program-complete.mjs"
     ));
     SCRIPT.contains("verify-shell-chrome-p50-merge.mjs")
+        && SCRIPT.contains("verify-cpf4-shell-chrome-100-wave14.mjs")
         && SCRIPT.contains("verify-c2-shell-competitor.mjs")
+}
+
+fn chrome_100_real_program_gate_ready() -> bool {
+    crate::cpf4_shell_chrome_100_real_program_ready()
 }
 
 fn shell_chrome_program_complete_parity_documented() -> bool {
@@ -83,7 +88,8 @@ pub fn cpfshellchromeprogramcomplete_program_status() -> CpfShellChromeProgramCo
         ready(|f| f.verify_shell_chrome_program_complete)
             && verify_shell_chrome_program_complete_script_ready()
             && shell_chrome_program_complete_parity_documented()
-            && ship_lock_program_complete_documented();
+            && ship_lock_program_complete_documented()
+            && chrome_100_real_program_gate_ready();
 
     let program_parity_gate_ready = ready(|f| f.program_parity_gate)
         && cpf_shell_program_kapanis_ready

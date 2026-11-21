@@ -5538,6 +5538,34 @@ mod tests {
             crate::cpf4_shell_chrome_100_w8_ready(),
             "CPF-4 Chrome %100 W8 felt rubric program signoff"
         );
+        assert!(
+            crate::cpf4_shell_chrome_100_w9_ready(),
+            "CPF-4 Chrome %100 W9 settings depth"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w10_ready(),
+            "CPF-4 Chrome %100 W10 multi-window golden"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w11_ready(),
+            "CPF-4 Chrome %100 W11 tab context motion"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w12_ready(),
+            "CPF-4 Chrome %100 W12 edge toast"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w13_ready(),
+            "CPF-4 Chrome %100 W13 UI depth"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w14_ready(),
+            "CPF-4 Chrome %100 W14 real program signoff"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_real_program_ready(),
+            "CPF-4 Chrome %100 reel program"
+        );
     }
 
     #[test]

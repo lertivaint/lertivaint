@@ -11,6 +11,7 @@ lertiva-bridge = { path = "../lertiva-bridge" }
 lertiva-core = { path = "../lertiva-core" }
 lertiva-extensions = { path = "../lertiva-extensions" }
 lertiva-net = { path = "../lertiva-net" }
+lertiva-sync = { path = "../lertiva-sync" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }

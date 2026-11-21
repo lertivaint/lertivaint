@@ -1,0 +1,8 @@
+{
+  "contract": "cpf9r7-signoff-v1",
+  "aggregates_r0": true,
+  "program_parity_gate": true,
+  "sync_pwa_surface": true,
+  "cpf9_sync_pwa": true,
+  "c13_sync_competitor": true
+}

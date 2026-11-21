@@ -16,6 +16,7 @@ node scripts/verify-cpf8-devtools.mjs
 node scripts/verify-cpf9-sync-pwa.mjs
 node scripts/verify-cpf10-distribution.mjs
 node scripts/verify-cpf11-lertiva-integration.mjs
+node scripts/verify-cpf12-mobile.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

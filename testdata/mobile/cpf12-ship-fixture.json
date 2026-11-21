@@ -1,0 +1,6 @@
+{
+  "mvp_platform": "android",
+  "parity_min_done_ratio": 0.8,
+  "competitor_scope_min_rows": 8,
+  "ship_workflow": "mobile-ship-gate.yml"
+}

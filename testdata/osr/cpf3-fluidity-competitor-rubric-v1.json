@@ -2,6 +2,7 @@
   "contract": "cpf3-fluidity-competitor-rubric-v1",
   "chrome_reference_hz": 60,
   "intel_min_hz_contract_felt_percent": 54,
+  "arm64_58hz_compositor_felt_percent": 86,
   "submit_to_present_budget_ms": 33,
   "rubric_scenario_count": 3,
   "scenarios": [

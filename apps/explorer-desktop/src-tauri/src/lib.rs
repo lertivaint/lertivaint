@@ -9062,7 +9062,16 @@ mod ui_locale_tests {
             true,
             true,
         );
-        assert!(arm >= 90 && arm <= 98, "arm64 felt {arm}");
+        // (58/60)×55 + (30/60)×25 + jank 15 + coalesce 5 ≈ 86 (R-3 alt sınır üstü, tam 60 Hz değil)
+        assert_eq!(arm, 86, "arm64 58Hz compositor sample");
+        let arm_top = super::cpf3_felt_fluidity_estimate_percent(
+            "apple_silicon_compositor",
+            60.0,
+            60.0,
+            true,
+            true,
+        );
+        assert_eq!(arm_top, 98, "arm64 ceiling at 60/60 Hz");
         let st = super::shell_osr_fluidity_status();
         assert_eq!(
             st.baseline_contract,

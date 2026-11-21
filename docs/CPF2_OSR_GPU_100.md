@@ -25,7 +25,7 @@
 | **R-2** | Son kare + loading ghost (wave 8) | `mac-explorer-osr-resize-ghost-smoke.sh` + `verify-cpf2-osr-100-r2.mjs` ✓ (repo) |
 | **R-3** | DPR stres (1x / 2x / lvos-primary) | `mac-explorer-osr-dpr-stress-smoke.sh` + `verify-cpf2-osr-100-r3.mjs` ✓ (repo) |
 | **R-4** | Intel LVOS = görünen piksel | `mac-explorer-osr-intel-lvos-signoff-smoke.sh` + `verify-cpf2-osr-100-r4.mjs` ✓ (repo) |
-| **R-5** | arm64 compositor zorunlu | `verify-explorer-osr-compositor-gate.mjs` |
+| **R-5** | arm64 compositor zorunlu | `mac-explorer-osr-arm64-compositor-smoke.sh` + `verify-cpf2-osr-100-r5.mjs` ✓ (repo) |
 | **R-6** | Çoklu sekme LVOS | motor R-4 ile hizalı (hedef) |
 | **R-7** | Windows OSR beta | `run-osr-windows-beta-smoke.sh` |
 | **R-8** | Linux wired e2e | `run-osr-e2e-wired-smoke.sh` |
@@ -80,3 +80,14 @@ node scripts/verify-cpf2-osr-100-r4.mjs
 ```
 
 **Kontrat:** `cpf2-osr-intel-lvos-v1` — `intel_big_sur_embedded` matris; compositor kapalı; P100 wave6–8 CPU kapıları; HUD `chain-1:1` operatör rubric (3 ekran görüntüsü).
+
+---
+
+## R-5 — arm64 compositor + surface-visible
+
+```bash
+bash scripts/mac-explorer-osr-arm64-compositor-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf2-osr-100-r5.mjs
+```
+
+**Kontrat:** `cpf2-osr-arm64-compositor-v1` — `apple_silicon_compositor` matris; `verify-explorer-osr-compositor-gate.mjs`; arm64’te GUI `surface_visible` zorunlu; x86_64’te Intel waiver (R-4).

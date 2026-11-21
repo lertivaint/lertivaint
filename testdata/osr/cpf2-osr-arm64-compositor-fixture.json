@@ -1,0 +1,7 @@
+{
+  "contract": "cpf2-osr-arm64-compositor-v1",
+  "matrix_profile": "apple_silicon_compositor",
+  "compositor_capable": true,
+  "require_surface_visible": true,
+  "require_gui_smoke_arm64": true
+}

@@ -111,6 +111,8 @@ export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 export const CPF10R7_SIGNOFF_CONTRACT = "cpf10r7-signoff-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
 export const CPF10_DISTRIBUTION_CONTRACT = "cpf10-distribution-v1";
+/** CPF-11R-7 Lertiva program kapanışı — verify-cpf11r7-program-signoff.mjs */
+export const CPF11R7_SIGNOFF_CONTRACT = "cpf11r7-signoff-v1";
 /** CPF-11 Lertiva sözleşmesi — verify-cpf11-lertiva-integration.mjs */
 export const CPF11_LERTIVA_CONTRACT = "cpf11-lertiva-v1";
 /** CPF-12 mobil sözleşmesi — verify-cpf12-mobile.mjs */
@@ -5321,6 +5323,28 @@ async function bootstrapShellSession() {
         : "0";
     } catch (lvErr) {
       console.warn("bootstrapShellSession lertiva", lvErr);
+    }
+    try {
+      const cpf11program = await invoke("shell_cpf11r_program_parity_status");
+      document.documentElement.dataset.cpf11r7SignoffContract =
+        cpf11program.cpf11r7_signoff_contract ?? CPF11R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf11rProgramReady = cpf11program.cpf11r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf11rPhaseCount = String(
+        cpf11program.cpf11r_phase_count ?? 1,
+      );
+      document.documentElement.dataset.cpf11rProgramLastWave =
+        cpf11program.cpf11r_program_last_wave ?? "";
+      document.documentElement.dataset.cpf11LertivaIntegrationReady = cpf11program.cpf11_lertiva_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.c6LertivaCompetitorReady =
+        cpf11program.c6_lertiva_competitor_ready ? "1" : "0";
+      document.documentElement.dataset.cpf11r0ZipArcPageReady =
+        cpf11program.cpf11r0_zip_arc_page_ready ? "1" : "0";
+    } catch (cpf11programErr) {
+      console.warn("bootstrapShellSession cpf11r program", cpf11programErr);
     }
     try {
       const mob = await invoke("shell_mobile_parity_status");

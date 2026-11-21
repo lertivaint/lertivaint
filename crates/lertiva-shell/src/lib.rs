@@ -34,6 +34,7 @@ mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
 mod cpf9r7_signoff;
 mod cpf10r7_signoff;
+mod cpf11r7_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -187,6 +188,10 @@ pub use cpf9r7_signoff::{
 pub use cpf10r7_signoff::{
     cpf10r7_competitor_contract_ready, cpf10r7_program_status, Cpf10R7ProgramStatus,
     CPF10R7_SIGNOFF_CONTRACT, CPF10R_PROGRAM_LAST_WAVE, CPF10R_PROGRAM_PHASES,
+};
+pub use cpf11r7_signoff::{
+    cpf11r7_competitor_contract_ready, cpf11r7_program_status, Cpf11R7ProgramStatus,
+    CPF11R7_SIGNOFF_CONTRACT, CPF11R_PROGRAM_LAST_WAVE, CPF11R_PROGRAM_PHASES,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

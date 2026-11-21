@@ -141,6 +141,8 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 **Referans:** Chrome günlük sürücü (R5).  
 **Tanım %100:** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + **hissedilen** kalite (C2 genişletilmiş UX listesi).
 
+**Reel günlük sürücü (~68–78% bugün):** kontrat (C2 + `verify-cpf4`) tamam; Mac CEF + çok pencere + çökme restore + ayar derinliği eksik. Yürütme fazları: [SHELL_CPF4_TO_100_PHASED_PLAN.md](SHELL_CPF4_TO_100_PHASED_PLAN.md) (**CPF-4R-0 … 4R-6**).
+
 | # | İş | Rakip karşılığı |
 |---|-----|-----------------|
 | 4.1 | Omnibox öneri, güvenli/kilit, URL highlight | Chrome omnibox |

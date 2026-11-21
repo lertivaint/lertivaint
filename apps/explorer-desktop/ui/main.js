@@ -79,6 +79,8 @@ export const CPF6_BREAKAGE_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=web-compat-regression.yml";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
+/** CPF-7R-0 referans golden kataloğu — verify-cpf7r0-reference-catalog.mjs */
+export const CPF7R0_REFERENCE_CATALOG_CONTRACT = "cpf7r0-catalog-v1";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
@@ -4983,10 +4985,22 @@ async function bootstrapShellSession() {
     try {
       const ext = await invoke("shell_extensions_parity_status");
       document.documentElement.dataset.cpf7ExtensionsContract = CPF7_EXTENSIONS_CONTRACT;
+      document.documentElement.dataset.cpf7r0CatalogContract =
+        ext.cpf7r0_catalog_contract ?? CPF7R0_REFERENCE_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);
       document.documentElement.dataset.cpf7ReferenceGoldenCount = String(
         ext.reference_golden_count ?? 0,
       );
+      document.documentElement.dataset.cpf7ReferenceGoldenTarget = String(
+        ext.reference_golden_target ?? 5,
+      );
+      document.documentElement.dataset.cpf7ReferenceGoldenFiveReady = ext.reference_golden_five_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7Mv3MvpApiFloorReady = ext.mv3_mvp_api_floor_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7Mv3ApiSubsetReady = ext.mv3_api_subset_ready ? "1" : "0";
     } catch (extErr) {
       console.warn("bootstrapShellSession extensions", extErr);
     }

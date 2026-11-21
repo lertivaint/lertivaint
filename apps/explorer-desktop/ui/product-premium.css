@@ -680,8 +680,12 @@ html[data-product-shell="premium-v2"] .download-progress-indeterminate::after {
 }
 
 html[data-product-shell="premium-v2"] .download-progress-active::after {
-  width: 66%;
+  width: var(--download-progress, 66%);
   animation: download-pulse 1.4s ease-in-out infinite;
+}
+
+html[data-product-shell="premium-v2"] .download-progress-percent.download-progress-active::after {
+  animation: none;
 }
 
 @keyframes download-indeterminate {

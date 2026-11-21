@@ -11,6 +11,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Yenile | ✓ | `refresh_active` |
 | Yer imi sil / yeniden ad | S1 ✓ | `remove_bookmark` / `rename_bookmark` |
 | CPF-4.3 yer imi klasör DnD | ✓ | `verify-cpf4-bookmark-folder-dnd.mjs` |
+| CPF-4.4 indirme rafı (ilerleme/iptal) | ✓ | `verify-cpf4-download-shelf.mjs` |
 | a11y tablist | ✓ | `verify-e2-shell` |
 | Klavye `:focus-visible` | ✓ | `verify-e2-shell` |
 | Chrome kabuk dalga işaretleri P40–P50 | ✓ | `CHROME_SHELL_WAVES_PROGRAM_WAVE_ID` + tur snapshot |

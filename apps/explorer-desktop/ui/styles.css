@@ -441,6 +441,15 @@ body {
   color: #d4dae6;
 }
 
+.download-cancel {
+  border: none;
+  background: transparent;
+  color: #e8a87c;
+  cursor: pointer;
+  font-size: 0.75rem;
+  padding: 0 4px;
+}
+
 .download-dismiss {
   border: none;
   background: transparent;

@@ -419,6 +419,8 @@ function downloadStateLabel(state) {
       return "✓";
     case "failed":
       return "!";
+    case "cancelled":
+      return "⊘";
     default:
       return "?";
   }
@@ -616,17 +618,36 @@ export function renderDownloadShelf(downloads) {
     }
     if (item.state === "in_progress" || item.state === "queued") {
       const prog = document.createElement("div");
-      prog.className = "download-progress";
+      prog.className = "download-progress download-progress-percent";
       prog.setAttribute("role", "progressbar");
       prog.setAttribute("aria-valuemin", "0");
       prog.setAttribute("aria-valuemax", "100");
-      if (item.bytes_written > 0) {
+      const total = item.total_bytes ?? item.totalBytes ?? 0;
+      let pct = 0;
+      if (total > 0 && item.bytes_written > 0) {
+        pct = Math.min(100, Math.round((item.bytes_written / total) * 100));
         prog.classList.add("download-progress-active");
-        prog.setAttribute("aria-valuenow", "66");
+        prog.style.setProperty("--download-progress", `${pct}%`);
+        prog.setAttribute("aria-valuenow", String(pct));
+      } else if (item.bytes_written > 0) {
+        prog.classList.add("download-progress-active");
+        prog.style.setProperty("--download-progress", "33%");
+        prog.setAttribute("aria-valuenow", "33");
       } else {
         prog.classList.add("download-progress-indeterminate");
         prog.setAttribute("aria-valuenow", "0");
       }
+      const cancel = document.createElement("button");
+      cancel.type = "button";
+      cancel.className = "download-cancel";
+      cancel.textContent = "■";
+      cancel.title = t("download-cancel");
+      cancel.setAttribute("aria-label", t("download-cancel"));
+      cancel.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        window.__lertivaShellCancelDownload?.(item.id);
+      });
+      actions.appendChild(cancel);
       row.append(label, prog, actions);
     } else {
       row.append(label, actions);

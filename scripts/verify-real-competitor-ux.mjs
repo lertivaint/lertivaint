@@ -110,6 +110,7 @@ if (lib) {
     "shell_omnibox_parity_status",
     "shell_tab_group_parity_status",
     "shell_download_active_tab",
+    "shell_cancel_download",
     "shell_remove_download",
   ]) {
     if (!lib.includes(needle)) {

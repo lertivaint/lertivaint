@@ -131,6 +131,7 @@ download-clear-failed = Clear failed
 download-clear-pending = Clear pending
 download-retry = Retry download
 download-dismiss = Remove download from list
+download-cancel = Cancel download
 download-clear-all = Clear all
 download-show-in-folder = Show in folder
 download-copy-path = Copy file path

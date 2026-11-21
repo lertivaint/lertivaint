@@ -119,6 +119,8 @@ for (const cmd of [
   "shell_toggle_tab_group_collapsed",
   "shell_rename_tab_group",
   "shell_download_active_tab",
+  "shell_download_shelf_parity_status",
+  "shell_cancel_download",
   "shell_remove_download",
   "shell_omnibox_suggestions",
   "shell_toggle_pin_tab",

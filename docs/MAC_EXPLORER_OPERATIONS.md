@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.110-cpf4-bookmark-folder-dnd` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.111-cpf4-download-shelf` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
 
 ## Publish → Applications
 

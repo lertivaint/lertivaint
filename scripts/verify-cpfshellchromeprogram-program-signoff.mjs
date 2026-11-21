@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { libRsConstValue } from "./rust-lib-const-value.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -30,8 +31,10 @@ if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }
 if (
-  !lib.includes(
-    'SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT: &str = "cpfshellchromeprogram-signoff-v1"',
+  !libRsConstValue(
+    lib,
+    "SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT",
+    "cpfshellchromeprogram-signoff-v1",
   )
 ) {
   errors.push("lib.rs: SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT missing");

@@ -6,6 +6,7 @@
 
 ```bash
 git checkout main && git pull origin main
+# Aynı satıra `# yorum` yazmayın — git `#` sonrasını ref sanır.
 ./scripts/mac-sync-main-for-vitrin.sh
 bash scripts/mac-vitrin-publish-cef-auto.sh
 bash scripts/mac-explorer-install-to-applications.sh   # veya dmg içinden sürükle

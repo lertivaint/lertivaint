@@ -205,8 +205,14 @@ child.stdout.on("data", (c) => { out += c; });
 child.stderr.on("data", (c) => { err += c; });
 child.stdin.write(`${nav}\n`);
 child.stdin.end();
+function shrinkOsrBase64InText(text) {
+  return String(text).replace(
+    /"osr_preview_bgra_base64"\s*:\s*"[^"]*"/g,
+    '"osr_preview_bgra_base64":""'
+  );
+}
 child.on("close", (code) => {
-  process.stdout.write(out);
+  process.stdout.write(shrinkOsrBase64InText(out));
   if (!out.includes("navigation_committed") && err.trim()) {
     process.stdout.write("--- mock stderr ---\n");
     process.stdout.write(err);
@@ -403,7 +409,13 @@ child.on("close", (code) => {
       /* closed */
     }
   }
-  process.stdout.write(out);
+  function shrinkOsrBase64InText(text) {
+    return String(text).replace(
+      /"osr_preview_bgra_base64"\s*:\s*"[^"]*"/g,
+      '"osr_preview_bgra_base64":""'
+    );
+  }
+  process.stdout.write(shrinkOsrBase64InText(out));
   const cefError =
     /cef_initialize failed|cef-embed-error|bgra8_error/.test(out);
   if (err.trim()) {
@@ -538,7 +550,12 @@ bundled_smoke_shm_path() {
 
 if [[ -n "${SMOKE_OUT:-}" ]]; then
   SMOKE_LOG="${TMPDIR:-/tmp}/lertivaint-bundled-smoke-$$.log"
-  printf '%s' "${SMOKE_OUT}" > "${SMOKE_LOG}"
+  printf '%s' "${SMOKE_OUT}" | node --input-type=module -e "
+import { shrinkOsrBase64InText } from '${ROOT}/scripts/bundled-smoke-chain-nav-from-out.mjs';
+let data = '';
+process.stdin.on('data', (chunk) => { data += chunk; });
+process.stdin.on('end', () => { process.stdout.write(shrinkOsrBase64InText(data)); });
+" >"${SMOKE_LOG}"
 fi
 bundled_smoke_load_ipc_meta
 bundled_smoke_coerce_paint_tick
@@ -546,15 +563,6 @@ bundled_smoke_coerce_paint_tick
 if [[ "$RC" -ne 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke_chain_ok "${SMOKE_LOG}"; then
   echo "OK: chain_nav kanıtı — renderer çıkış kodu ${RC} yoksayılıyor (standalone IPC)"
   RC=0
-fi
-if [[ -n "${SMOKE_OUT}" ]]; then
-  if [[ "${RC}" -eq 0 ]]; then
-    echo "${SMOKE_OUT}" | tail -n 8
-  else
-    echo "--- smoke tam çıktı (hata) ---"
-    echo "${SMOKE_OUT}"
-    echo "--- smoke sonu ---"
-  fi
 fi
 
 SMOKE_ASSERT_ANY=0
@@ -575,6 +583,24 @@ if [[ "${SMOKE_ASSERT_ANY}" -eq 0 ]] && [[ -n "${SMOKE_LOG}" ]] && bundled_smoke
   echo "OK: bundled CEF IPC pass (navigation_committed + tam çerçeve)"
   rm -f "${SMOKE_LOG}"
   exit 0
+fi
+
+if [[ -n "${SMOKE_OUT}" ]]; then
+  if [[ "${RC}" -eq 0 ]]; then
+    if [[ -f "${SMOKE_LOG:-}" ]]; then
+      tail -n 8 "${SMOKE_LOG}"
+    else
+      printf '%s' "${SMOKE_OUT}" | tail -n 8
+    fi
+  else
+    echo "--- smoke tam çıktı (hata) ---"
+    if [[ -f "${SMOKE_LOG:-}" ]]; then
+      cat "${SMOKE_LOG}"
+    else
+      echo "${SMOKE_OUT}"
+    fi
+    echo "--- smoke sonu ---"
+  fi
 fi
 
 if [[ "$RC" -eq 0 ]]; then

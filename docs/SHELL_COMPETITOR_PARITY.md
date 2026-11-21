@@ -15,6 +15,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-4 Chrome %100 W1 (masaüstü panel toggle) | ✓ | `verify-cpf4-shell-chrome-100-wave1.mjs` |
 | CPF-4 Chrome %100 W2 (sekme strip micro-UX) | ✓ | `verify-cpf4-shell-chrome-100-wave2.mjs` |
 | CPF-4 Chrome %100 W3 (omnibox öneri / path) | ✓ | `verify-cpf4-shell-chrome-100-wave3.mjs` |
+| CPF-4 Chrome %100 W4 (persist / restore operatör) | ✓ | `verify-cpf4-shell-chrome-100-wave4.mjs` |
 | a11y tablist | ✓ | `verify-e2-shell` |
 | Klavye `:focus-visible` | ✓ | `verify-e2-shell` |
 | Chrome kabuk dalga işaretleri P40–P50 | ✓ | `CHROME_SHELL_WAVES_PROGRAM_WAVE_ID` + tur snapshot |

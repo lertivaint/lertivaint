@@ -135,6 +135,53 @@ pub fn cpf4_shell_chrome_100_w3_ready() -> bool {
         && omnibox_w3_js_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W4_CONTRACT: &str = "cpf4-shell-chrome-100-w4-v1";
+pub const CPF4_SHELL_CHROME_100_SESSION_OPERATOR: &str = "telemetry-v1";
+
+fn plan_w4_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave4.mjs") && DOC.contains("W4")
+}
+
+fn session_w4_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains("data-cpf4-shell-chrome-100-w4-banner")
+        && CSS.contains("data-cpf4-shell-chrome-100-session-operator-green")
+}
+
+fn session_w4_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("applyChromeShellChrome100W4SessionBanner")
+        && JS.contains("cpf4ShellChrome100W4OperatorGreen")
+        && JS.contains(CPF4_SHELL_CHROME_100_W4_CONTRACT)
+        && MAIN.contains("syncChromeShellChrome100W4Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w4_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W4_CONTRACT,
+        CPF4_SHELL_CHROME_100_SESSION_OPERATOR,
+    );
+    cpf4_shell_chrome_100_w3_ready()
+        && plan_w4_documented()
+        && session_w4_css_ready()
+        && session_w4_js_ready()
+        && crate::cpf4r3_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -152,5 +199,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w3_gate() {
         assert!(cpf4_shell_chrome_100_w3_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w4_gate() {
+        assert!(cpf4_shell_chrome_100_w4_ready());
     }
 }

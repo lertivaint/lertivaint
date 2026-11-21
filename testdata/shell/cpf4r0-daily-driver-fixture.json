@@ -7,8 +7,9 @@
     "persist_reload",
     "omnibox_nav",
     "history_back_forward",
-    "download_shelf"
+    "download_shelf",
+    "multi_window"
   ],
-  "golden_flow_min": 7,
+  "golden_flow_min": 8,
   "mac_smoke_stamp": "cpf4r0-daily-v1"
 }

@@ -10,6 +10,7 @@ mod cpf4r3_session;
 mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
+mod cpf4r7_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -65,6 +66,10 @@ pub use cpf4r6_windows::{
     cpf4r6_competitor_contract_ready, cpf4r6_windows_status, is_secondary_window_label,
     next_secondary_window_label, Cpf4R6WindowsStatus, CPF4R6_MAX_SHELL_WINDOWS,
     CPF4R6_WINDOWS_CONTRACT, NEW_WINDOW_CHORD, PRIMARY_WINDOW_LABEL, SECONDARY_WINDOW_LABEL_PREFIX,
+};
+pub use cpf4r7_signoff::{
+    cpf4r7_competitor_contract_ready, cpf4r7_program_status, Cpf4R7ProgramStatus,
+    CPF4R7_SIGNOFF_CONTRACT, CPF4R_PROGRAM_LAST_WAVE, CPF4R_PROGRAM_PHASES,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

@@ -45,6 +45,8 @@ export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 export const CPF4R5_UI_CONTRACT = "cpf4r5-ui-v1";
 /** CPF-4R-6 çoklu pencere — verify-cpf4r6-windows.mjs */
 export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
+/** CPF-4R-7 program kapanışı — verify-cpf4r7-program-signoff.mjs */
+export const CPF4R7_SIGNOFF_CONTRACT = "cpf4r7-signoff-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4814,6 +4816,21 @@ async function bootstrapShellSession() {
       }
     } catch (mwErr) {
       console.warn("bootstrapShellSession multi-window parity", mwErr);
+    }
+    try {
+      const program = await invoke("shell_cpf4r_program_parity_status");
+      document.documentElement.dataset.cpf4r7SignoffContract =
+        program.cpf4r7_signoff_contract ?? CPF4R7_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf4rProgramReady = program.cpf4r_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4rPhaseCount = String(
+        program.cpf4r_phase_count ?? 7,
+      );
+      document.documentElement.dataset.cpf4rProgramLastWave =
+        program.cpf4r_program_last_wave ?? "";
+    } catch (programErr) {
+      console.warn("bootstrapShellSession cpf4r program parity", programErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

@@ -7,7 +7,7 @@ use std::path::PathBuf;
 
 pub const CPF4R0_DAILY_CONTRACT: &str = "cpf4r0-daily-v1";
 pub const CPF4R0_MAC_SMOKE_STAMP: &str = "cpf4r0-daily-v1";
-pub const CPF4R0_GOLDEN_FLOW_MIN: usize = 7;
+pub const CPF4R0_GOLDEN_FLOW_MIN: usize = 8;
 
 /// Golden akış kimlikleri — operatör checklist ile hizalı.
 pub const CPF4R0_GOLDEN_FLOWS: &[&str] = &[
@@ -18,6 +18,7 @@ pub const CPF4R0_GOLDEN_FLOWS: &[&str] = &[
     "omnibox_nav",
     "history_back_forward",
     "download_shelf",
+    "multi_window",
 ];
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]

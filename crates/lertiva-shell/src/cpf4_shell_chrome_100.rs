@@ -555,6 +555,61 @@ pub fn cpf4_shell_chrome_100_w11_ready() -> bool {
         && crate::cpf4r5_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W12_CONTRACT: &str = "cpf4-shell-chrome-100-w12-v1";
+pub const CPF4_SHELL_CHROME_100_EDGE_CASES: &str = "shell-edge-v1";
+
+fn plan_w12_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave12.mjs") && DOC.contains("W12")
+}
+
+fn edge_w12_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".nav-error.chrome-shell-edge-toast")
+        && CSS.contains("chrome-tab-context-item-disabled")
+}
+
+fn edge_w12_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    JS.contains("syncChromeShellChrome100W12Markers")
+        && JS.contains("cpf4ShellChrome100W12OperatorGreen")
+        && JS.contains("classifyChromeShellEdgeErrorKind")
+        && JS.contains("syncChromeShellChrome100TabContextEdgeGuards")
+        && JS.contains(CPF4_SHELL_CHROME_100_W12_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-edge-operator-green")
+        && MAIN.contains("syncChromeShellChrome100W12Markers")
+        && HTML.contains("data-cpf4-shell-chrome-100-edge-toast")
+}
+
+pub fn cpf4_shell_chrome_100_w12_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W12_CONTRACT,
+        CPF4_SHELL_CHROME_100_EDGE_CASES,
+    );
+    cpf4_shell_chrome_100_w11_ready()
+        && plan_w12_documented()
+        && edge_w12_css_ready()
+        && edge_w12_js_ready()
+        && crate::cpf4r2_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -613,6 +668,11 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w11_gate() {
         assert!(cpf4_shell_chrome_100_w11_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w12_gate() {
+        assert!(cpf4_shell_chrome_100_w12_ready());
     }
 
     #[test]

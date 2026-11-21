@@ -1212,7 +1212,7 @@ export function renderShellChrome(shell) {
     btn.addEventListener("contextmenu", (ev) => {
       ev.preventDefault();
       ev.stopPropagation();
-      openChromeTabContextMenu(tab.id, ev.clientX, ev.clientY, tab.pinned);
+      openChromeTabContextMenu(tab.id, ev.clientX, ev.clientY, tab.pinned, tabList.length);
     });
     btn.addEventListener("auxclick", (ev) => {
       if (ev.button !== CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON) return;
@@ -1256,6 +1256,7 @@ export function renderShellChrome(shell) {
     });
     tabsEl.appendChild(btn);
   }
+  syncChromeShellChrome100TabContextEdgeGuards(tabList.length);
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();
   syncChromeShellChrome100W4ContractMarkers();
@@ -1266,9 +1267,36 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W9ContractMarkers();
   syncChromeShellChrome100W10ContractMarkers();
   syncChromeShellChrome100W11ContractMarkers();
+  syncChromeShellChrome100W12ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
+
+export function classifyChromeShellEdgeErrorKind(message) {
+  const lower = String(message ?? "").toLowerCase();
+  if (lower.includes("maximum tab count") || lower.includes("tablimitreached")) {
+    return "tab_limit";
+  }
+  if (
+    lower.includes("insecure top-level") ||
+    (lower.includes("insecure") && lower.includes("navigation"))
+  ) {
+    return "insecure";
+  }
+  if (lower.includes("empty url") || lower.includes("emptyurl")) {
+    return "empty_url";
+  }
+  if (lower.includes("tab not found")) {
+    return "tab_not_found";
+  }
+  if (lower.includes("cannot close the last tab") || lower.includes("lasttab")) {
+    return "last_tab";
+  }
+  if (lower.includes("zaman aşımı") || lower.includes("timed out")) {
+    return "timeout";
+  }
+  return "generic";
+}
 
 export function formatNavErrorMessage(message) {
   const raw = String(message ?? "").trim();
@@ -1300,12 +1328,24 @@ export function formatNavErrorMessage(message) {
 
 export function showNavError(message) {
   if (!navErrorEl) return;
+  const kind = classifyChromeShellEdgeErrorKind(message);
   navErrorEl.textContent = formatNavErrorMessage(message);
   navErrorEl.classList.remove("hidden");
+  navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-kind", kind);
+  navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-active", "1");
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-edge-kind", kind);
+  root.setAttribute("data-cpf4-shell-chrome-100-edge-active", "1");
 }
 
 export function clearNavError() {
-  navErrorEl?.classList.add("hidden");
+  if (!navErrorEl) return;
+  navErrorEl.classList.add("hidden");
+  navErrorEl.removeAttribute("data-cpf4-shell-chrome-100-edge-active");
+  navErrorEl.removeAttribute("data-cpf4-shell-chrome-100-edge-kind");
+  const root = document.documentElement;
+  root.removeAttribute("data-cpf4-shell-chrome-100-edge-active");
+  root.removeAttribute("data-cpf4-shell-chrome-100-edge-kind");
 }
 
 const PERM_KIND_LABEL = {
@@ -2266,11 +2306,31 @@ function hideChromeTabContextMenu() {
   tabContextTabId = null;
 }
 
-export function openChromeTabContextMenu(tabId, clientX, clientY, pinned) {
+export function syncChromeShellChrome100TabContextEdgeGuards(tabCount) {
+  const menu = document.getElementById("chrome-tab-context-menu");
+  if (!menu) return;
+  const onlyTab = tabCount <= 1;
+  menu.setAttribute("data-cpf4-shell-chrome-100-edge-guards", "1");
+  menu.setAttribute("data-cpf4-shell-chrome-100-tab-count", String(tabCount));
+  for (const action of ["close", "closeOthers"]) {
+    const item = menu.querySelector(`[data-tab-context-action="${action}"]`);
+    if (!item) continue;
+    const disabled = onlyTab;
+    item.toggleAttribute("disabled", disabled);
+    item.setAttribute("aria-disabled", disabled ? "true" : "false");
+    item.classList.toggle("chrome-tab-context-item-disabled", disabled);
+    item.setAttribute("data-cpf4-shell-chrome-100-edge-disabled", disabled ? "1" : "0");
+  }
+}
+
+export function openChromeTabContextMenu(tabId, clientX, clientY, pinned, tabCount) {
   const menu = document.getElementById("chrome-tab-context-menu");
   if (!menu) return;
   tabContextTabId = tabId;
   tabContextPinned = Boolean(pinned);
+  syncChromeShellChrome100TabContextEdgeGuards(
+    tabCount ?? document.querySelectorAll("#tabs .tab").length ?? 1,
+  );
   menu.dataset.tabContextTabId = String(tabId);
   menu.style.left = `${Math.max(8, clientX)}px`;
   menu.style.top = `${Math.max(8, clientY)}px`;
@@ -2292,6 +2352,9 @@ export function initChromeTabContextMenu() {
   for (const item of menu.querySelectorAll("[data-tab-context-action]")) {
     item.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      if (item.hasAttribute("disabled") || item.getAttribute("aria-disabled") === "true") {
+        return;
+      }
       const action = item.getAttribute("data-tab-context-action");
       const tabId = tabContextTabId;
       hideChromeTabContextMenu();
@@ -2350,6 +2413,46 @@ export function syncChromeShellChrome100W11Markers() {
   const root = document.documentElement;
   const green = cpf4ShellChrome100W11OperatorGreen();
   root.setAttribute("data-cpf4-shell-chrome-100-context-motion-operator-green", green ? "1" : "0");
+}
+
+const CPF4_SHELL_CHROME_100_W12_CONTRACT = "cpf4-shell-chrome-100-w12-v1";
+const CPF4_SHELL_CHROME_100_EDGE_CASES = "shell-edge-v1";
+
+/** CPF-4 Chrome %100 W12 — kenar durum toast + bağlam menü koruması. */
+export function syncChromeShellChrome100EdgeToastChrome() {
+  const err = document.getElementById("nav-error");
+  if (!err) return;
+  err.classList.add("chrome-shell-edge-toast");
+  err.setAttribute("data-cpf4-shell-chrome-100-edge-toast", "1");
+}
+
+/** CPF-4 Chrome %100 W12 — kenar durum operatör yeşili. */
+export function cpf4ShellChrome100W12OperatorGreen() {
+  const err = document.getElementById("nav-error");
+  const menu = document.getElementById("chrome-tab-context-menu");
+  return (
+    Boolean(err?.getAttribute("data-cpf4-shell-chrome-100-edge-toast")) &&
+    menu?.getAttribute("data-cpf4-shell-chrome-100-edge-guards") === "1"
+  );
+}
+
+function syncChromeShellChrome100W12ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w12");
+  root.setAttribute("data-cpf4-shell-chrome-100-w12-contract", CPF4_SHELL_CHROME_100_W12_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-edge-cases", CPF4_SHELL_CHROME_100_EDGE_CASES);
+}
+
+export function syncChromeShellChrome100W12Markers() {
+  syncChromeShellChrome100W12ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W12Markers = syncChromeShellChrome100W12Markers;
+  syncChromeShellChrome100EdgeToastChrome();
+  syncChromeShellChrome100TabContextEdgeGuards(
+    document.querySelectorAll("#tabs .tab").length || 1,
+  );
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W12OperatorGreen();
+  root.setAttribute("data-cpf4-shell-chrome-100-edge-operator-green", green ? "1" : "0");
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
@@ -2446,6 +2549,7 @@ function bootChromeShellChrome100Markers() {
     daily_rubric_percent: rubricPct != null ? Number(rubricPct) : undefined,
   });
   syncChromeShellChrome100W11Markers();
+  syncChromeShellChrome100W12Markers();
 }
 
 if (typeof document !== "undefined") {

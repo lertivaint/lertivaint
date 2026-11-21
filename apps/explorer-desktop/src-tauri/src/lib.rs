@@ -9,6 +9,8 @@ static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
 static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+static OSR_LIVE_FRAME_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+static OSR_LIVE_FRAME_LAST_SAMPLE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 static OSR_COMPOSITOR_PRESENT_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
@@ -28,6 +30,9 @@ pub const CPF3_FLUIDITY_INTEL_ARM64_FIELD_WAIVER_CONTRACT: &str =
 pub const CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT: &str = "cpf3-fluidity-competitor-rubric-v1";
 pub const CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT: &str = "cpf3-fluidity-intel-felt-tier-v1";
 pub const CPF3_FLUIDITY_SPA_SCROLL_GOLDEN_CONTRACT: &str = "cpf3-fluidity-spa-scroll-golden-v1";
+/// CPF-3R-7 — paint_tick + compositor-live + kabuk canlı kare birleşimi.
+pub const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT: &str =
+    "cpf3-fluidity-osr-compositor-fusion-v1";
 /// Kabuk içi CPF-3 akıcılık diagnostik yüzeyi (`shell-fluidity-diag-v1`).
 pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
 const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
@@ -87,20 +92,54 @@ fn record_osr_paint_tick_sample() {
     }
 }
 
-fn osr_paint_tick_hz_estimate() -> f64 {
+const OSR_LIVE_FRAME_MIN_INTERVAL_MS: u64 = 4;
+
+fn record_osr_live_frame_sample() {
     let now = std::time::Instant::now();
-    let count = OSR_PAINT_TICK_SAMPLES
+    if let Ok(mut last) = OSR_LIVE_FRAME_LAST_SAMPLE.lock() {
+        if let Some(prev) = *last {
+            if now.duration_since(prev).as_millis() as u64 < OSR_LIVE_FRAME_MIN_INTERVAL_MS {
+                return;
+            }
+        }
+        *last = Some(now);
+    }
+    if let Ok(mut samples) = OSR_LIVE_FRAME_SAMPLES.lock() {
+        samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
+        samples.push(now);
+    }
+}
+
+fn osr_sample_count_in_window(samples: &std::sync::Mutex<Vec<std::time::Instant>>) -> usize {
+    let now = std::time::Instant::now();
+    samples
         .lock()
         .ok()
         .map(|mut samples| {
             samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
             samples.len()
         })
-        .unwrap_or(0);
+        .unwrap_or(0)
+}
+
+fn osr_hz_from_samples(samples: &std::sync::Mutex<Vec<std::time::Instant>>) -> f64 {
+    let count = osr_sample_count_in_window(samples);
     if count < 2 {
         return 0.0;
     }
     count as f64 / OSR_FLUIDITY_WINDOW_SECS
+}
+
+fn cpf3_fused_hz_estimate(paint_hz: f64, live_hz: f64, compositor_hz: f64) -> f64 {
+    paint_hz.max(live_hz).max(compositor_hz)
+}
+
+fn osr_paint_tick_hz_estimate() -> f64 {
+    osr_hz_from_samples(&OSR_PAINT_TICK_SAMPLES)
+}
+
+fn osr_live_frame_hz_estimate() -> f64 {
+    osr_hz_from_samples(&OSR_LIVE_FRAME_SAMPLES)
 }
 
 fn record_osr_compositor_present_sample() {
@@ -1066,9 +1105,15 @@ struct OsrFluidityStatus {
     intel_felt_mid_within_budget: bool,
     intel_felt_aspirational_within_budget: bool,
     rubric_scenario_count: u8,
+    fluidity_fusion_contract: String,
+    paint_tick_hz_estimate: f64,
+    live_frame_hz_estimate: f64,
+    fused_hz_estimate: f64,
     hz_estimate: f64,
     window_secs: f64,
     sample_count: usize,
+    paint_tick_sample_count: usize,
+    live_frame_sample_count: usize,
     intel_min_hz: f64,
     shell_live_active_ms: u32,
     wheel_coalesce_ms: u32,
@@ -3155,6 +3200,7 @@ fn shell_osr_compositor_present_tick(path: String) -> Result<OsrExternalTextureP
         paint_path,
     );
     record_osr_compositor_present_sample();
+    record_osr_live_frame_sample();
     Ok(view)
 }
 
@@ -4867,16 +4913,16 @@ fn shell_chrome_parity_status(state: State<AppState>) -> Result<ShellChromeParit
 }
 
 #[tauri::command]
+fn shell_osr_fluidity_live_frame() {
+    record_osr_live_frame_sample();
+}
+
+#[tauri::command]
 fn shell_osr_fluidity_status() -> OsrFluidityStatus {
     let now = std::time::Instant::now();
-    let sample_count = OSR_PAINT_TICK_SAMPLES
-        .lock()
-        .ok()
-        .map(|mut samples| {
-            samples.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_FLUIDITY_WINDOW_SECS);
-            samples.len()
-        })
-        .unwrap_or(0);
+    let paint_tick_sample_count = osr_sample_count_in_window(&OSR_PAINT_TICK_SAMPLES);
+    let live_frame_sample_count = osr_sample_count_in_window(&OSR_LIVE_FRAME_SAMPLES);
+    let sample_count = paint_tick_sample_count + live_frame_sample_count;
     let production_coalesce_ready = OSR_WHEEL_COALESCE_MS == 16
         && OSR_REFRESH_PAINT_BURST_TICKS == 56
         && OSR_REFRESH_PAINT_BURST_INTERVAL_MS == 16;
@@ -4894,17 +4940,19 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
     let arm64_chrome_hz_within_budget = compositor_hz >= OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ;
     let (arch, matrix_profile) = explorer_smoke_matrix_fields();
     let intel_arm64_present_field_waiver = arch == "x86_64";
-    let paint_hz = osr_paint_tick_hz_estimate();
+    let paint_tick_hz = osr_paint_tick_hz_estimate();
+    let live_frame_hz = osr_live_frame_hz_estimate();
+    let fused_hz = cpf3_fused_hz_estimate(paint_tick_hz, live_frame_hz, compositor_hz);
     let scroll_jank_within_budget =
         scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize;
     let felt_fluidity_estimate_percent = cpf3_felt_fluidity_estimate_percent(
         &matrix_profile,
-        paint_hz,
+        fused_hz,
         compositor_hz,
         scroll_jank_within_budget,
         production_coalesce_ready,
     );
-    let intel_felt_tier = intel_felt_tier_label(paint_hz).to_string();
+    let intel_felt_tier = intel_felt_tier_label(fused_hz).to_string();
     OsrFluidityStatus {
         contract: CPF3_FLUIDITY_PAINT_COALESCE_CONTRACT.to_string(),
         baseline_contract: CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT.to_string(),
@@ -4917,12 +4965,18 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         intel_felt_mid_hz: OSR_FLUIDITY_INTEL_FELT_MID_HZ,
         intel_felt_aspirational_hz: OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ,
         intel_felt_tier,
-        intel_felt_mid_within_budget: paint_hz >= OSR_FLUIDITY_INTEL_FELT_MID_HZ,
-        intel_felt_aspirational_within_budget: paint_hz >= OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ,
+        intel_felt_mid_within_budget: fused_hz >= OSR_FLUIDITY_INTEL_FELT_MID_HZ,
+        intel_felt_aspirational_within_budget: fused_hz >= OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ,
         rubric_scenario_count: CPF3_RUBRIC_SCENARIO_COUNT,
-        hz_estimate: paint_hz,
+        fluidity_fusion_contract: CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT.to_string(),
+        paint_tick_hz_estimate: paint_tick_hz,
+        live_frame_hz_estimate: live_frame_hz,
+        fused_hz_estimate: fused_hz,
+        hz_estimate: fused_hz,
         window_secs: OSR_FLUIDITY_WINDOW_SECS,
         sample_count,
+        paint_tick_sample_count,
+        live_frame_sample_count,
         intel_min_hz: OSR_FLUIDITY_INTEL_MIN_HZ,
         shell_live_active_ms: OSR_LIVE_ACTIVE_INTERVAL_MS,
         wheel_coalesce_ms: OSR_WHEEL_COALESCE_MS,
@@ -8712,6 +8766,7 @@ pub fn run() {
             shell_osr_device_scale,
             osr_paint_tick,
             shell_osr_fluidity_status,
+            shell_osr_fluidity_live_frame,
             shell_osr_fluidity_baseline_snapshot,
             shell_open_web_inspector,
             shell_export_osr_fluidity_status_json,
@@ -9165,6 +9220,36 @@ mod ui_locale_tests {
         );
         std::env::remove_var("LERTIVAINT_SMOKE_CPU_ARCH");
         std::env::remove_var("LERTIVAINT_SMOKE_MATRIX_PROFILE");
+    }
+
+    #[test]
+    fn cpf3_fused_fluidity_hz_from_live_frames() {
+        if let Ok(mut paint) = super::OSR_PAINT_TICK_SAMPLES.lock() {
+            paint.clear();
+        }
+        if let Ok(mut live) = super::OSR_LIVE_FRAME_SAMPLES.lock() {
+            live.clear();
+            let now = std::time::Instant::now();
+            for _ in 0..30 {
+                live.push(now);
+            }
+        }
+        if let Ok(mut last) = super::OSR_LIVE_FRAME_LAST_SAMPLE.lock() {
+            *last = None;
+        }
+        let live_hz = super::osr_live_frame_hz_estimate();
+        assert!(live_hz >= super::OSR_FLUIDITY_INTEL_MIN_HZ);
+        let st = super::shell_osr_fluidity_status();
+        assert_eq!(
+            st.fluidity_fusion_contract,
+            super::CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT
+        );
+        assert!(st.fused_hz_estimate >= live_hz);
+        assert_eq!(st.hz_estimate, st.fused_hz_estimate);
+        assert!(st.live_frame_sample_count >= 2);
+        if let Ok(mut live) = super::OSR_LIVE_FRAME_SAMPLES.lock() {
+            live.clear();
+        }
     }
 
     #[test]

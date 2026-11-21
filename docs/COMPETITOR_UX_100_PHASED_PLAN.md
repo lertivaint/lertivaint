@@ -145,6 +145,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - Rakip his tabanı: `verify-cpf3-fluidity-100-r4.mjs` — rubric + `felt_fluidity_estimate_percent`
 - Intel Hz katmanı: `verify-cpf3-fluidity-100-r5.mjs` — `intel_felt_tier` + SPA scroll golden
 - arm64 Chrome 60 Hz: `verify-cpf3-fluidity-100-r6.mjs` — `arm64_chrome_hz_within_budget` + Intel `intel_arm64_present_field_waiver`
+- Fused Hz (compositor-live): `verify-cpf3-fluidity-100-r7.mjs` — `fused_hz_estimate` + `live_frame_hz_estimate`
 - arm64: `verify-cpf3-fluidity-100-r3.mjs` — compositor present Hz ≥55
 - Program: `verify-cpf3-fluidity-100-program-complete.mjs` + `verify-b5-osr-product.mjs`
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik

@@ -42,7 +42,7 @@
 | **R-4** | Çoklu sekme: renderer/LVOS eşlemesi, sekme başına nav | +4% | `mac-explorer-bundled-renderer-multi-tab-smoke.sh` + `verify-cpf1-cef-motor-100-r4.mjs` ✓ (repo) |
 | **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-big-sur-stability-smoke.sh` + `verify-cpf1-cef-motor-100-r5.mjs` ✓ (repo) |
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` + `verify-cpf1-cef-motor-100-r6.mjs` ✓ (repo) |
-| **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` (yeni) |
+| **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs` ✓ (repo) |
 | **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` |
 | **R-9** | **Linux** x86_64 CEF smoke + CI matrix satırı | +3% | B3 linux + `verify-cpf1-cef-motor-100-r9.mjs` |
 | **R-10** | Program kapanış: felt rubrik **%100**, üç platform roster | kapanış | `verify-cpf1-cef-motor-100-program-complete.mjs` |
@@ -170,6 +170,12 @@ LERTIVAINT_CPF1_GOLDEN_NAV_LIMIT=50 bash scripts/mac-explorer-cef-motor-memory-s
 ---
 
 ## R-7 — uzun oturum
+
+```bash
+node scripts/verify-cpf1-cef-motor-100-r7.mjs
+node scripts/cef-motor-long-session-smoke.mjs
+bash scripts/mac-explorer-cef-motor-long-session-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
 
 | # | İş | Çıktı |
 |---|-----|--------|

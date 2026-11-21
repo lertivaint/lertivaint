@@ -33,6 +33,9 @@ const required = [
   path.join(root, "scripts/verify-cpf1-cef-motor-100-r6.mjs"),
   path.join(root, "scripts/cef-motor-memory-soak-smoke.mjs"),
   path.join(root, "testdata/cef/cpf1-motor-memory-soak-fixture.json"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r7.mjs"),
+  path.join(root, "scripts/cef-motor-long-session-smoke.mjs"),
+  path.join(root, "testdata/cef/cpf1-motor-long-session-fixture.json"),
 ];
 
 const errors = [];

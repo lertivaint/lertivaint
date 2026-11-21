@@ -63,6 +63,13 @@ LERTIVAINT_CPF1_GOLDEN_NAV_LIMIT=50 bash scripts/mac-explorer-cef-motor-memory-s
 
 Zombie helper: `bash scripts/mac-explorer-reset-shell-state.sh`
 
+9. Motor uzun oturum (CPF-1R-7, 4×50 golden → stamp):
+
+```bash
+bash scripts/mac-explorer-cef-motor-long-session-smoke.sh "/Applications/Lertivaint Explorer.app"
+cat ~/Library/Application\ Support/lertivaint/cef-motor-long-session.ok
+```
+
 ## Vitrin canlı sürüm
 
 ```bash

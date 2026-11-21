@@ -21,9 +21,6 @@ const devtoolsRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.75-cpf8-devtools"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.75-cpf8-devtools");
-}
 if (!lib.includes('SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1"')) {
   errors.push("lib.rs: SHELL_DEVTOOLS_CPF8_CONTRACT missing");
 }

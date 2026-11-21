@@ -6,6 +6,9 @@ use std::sync::Mutex;
 
 pub const READING_LIST_SCHEMA: &str = "lertivaint-reading-list-v1";
 
+const CPF9_ROUNDTRIP_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/sync/cpf9-roundtrip-fixture.json");
+
 const ENV_PWA: &str = "LERTIVAINT_PWA";
 const ENV_PWA_ACK: &str = "LERTIVAINT_PWA_ACK";
 const ENV_SYNC_CLOUD: &str = "LERTIVAINT_SYNC_CLOUD";
@@ -237,6 +240,45 @@ pub fn import_reading_list(json: &str, merge: bool) -> Result<usize, SyncExportE
 }
 
 /// B13 — iki profil simülasyonu: A export → B import (local-first).
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Cpf9RoundtripFixture {
+    pub profile_a: String,
+    pub profile_b: String,
+    pub expected_imported: usize,
+    pub expected_on_b: usize,
+}
+
+pub fn cpf9_roundtrip_fixture() -> Option<Cpf9RoundtripFixture> {
+    let v: serde_json::Value = serde_json::from_str(CPF9_ROUNDTRIP_FIXTURE_JSON).ok()?;
+    Some(Cpf9RoundtripFixture {
+        profile_a: v.get("profile_a")?.as_str()?.to_string(),
+        profile_b: v.get("profile_b")?.as_str()?.to_string(),
+        expected_imported: v.get("expected_imported")?.as_u64()? as usize,
+        expected_on_b: v.get("expected_on_b")?.as_u64()? as usize,
+    })
+}
+
+/// CPF-9 — bulut kapalıyken varsayılan yerel-first (Chrome hesap sync beklentisi ile uyumlu MVP).
+pub fn cpf9_local_first_default() -> bool {
+    !cloud_sync_enabled() && local_only_default()
+}
+
+/// Yan etkisiz kapı (IPC/bootstrap); gerçek round-trip `simulate_two_profile_sync` testte doğrulanır.
+pub fn cpf9_two_device_roundtrip_ready() -> bool {
+    let fx = match cpf9_roundtrip_fixture() {
+        Some(f) => f,
+        None => return false,
+    };
+    !fx.profile_a.is_empty()
+        && !fx.profile_b.is_empty()
+        && fx.profile_a != fx.profile_b
+        && fx.expected_imported == fx.expected_on_b
+        && fx.expected_imported >= 1
+        && export_reading_list(&fx.profile_a).is_ok()
+        && auth_stub_documented()
+        && offline_shell_ready()
+}
+
 pub fn simulate_two_profile_sync(
     profile_a: &str,
     _profile_b: &str,
@@ -439,6 +481,23 @@ mod tests {
         let (imported, on_b) = simulate_two_profile_sync("device-a", "device-b").unwrap();
         assert_eq!(imported, 2);
         assert_eq!(on_b, 2);
+        clear_reading_list();
+    }
+
+    #[test]
+    fn cpf9_roundtrip_fixture_parses() {
+        let _guard = READING_LIST_TEST_LOCK
+            .lock()
+            .expect("reading list test lock");
+        clear_reading_list();
+        let fx = cpf9_roundtrip_fixture().expect("fixture");
+        assert_eq!(fx.expected_imported, 2);
+        assert!(cpf9_local_first_default());
+        assert!(cpf9_two_device_roundtrip_ready());
+        let (imported, on_b) =
+            simulate_two_profile_sync(&fx.profile_a, &fx.profile_b).expect("round-trip");
+        assert_eq!(imported, fx.expected_imported);
+        assert_eq!(on_b, fx.expected_on_b);
         clear_reading_list();
     }
 }

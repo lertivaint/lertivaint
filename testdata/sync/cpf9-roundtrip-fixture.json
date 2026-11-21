@@ -1,0 +1,6 @@
+{
+  "profile_a": "cpf9-device-a",
+  "profile_b": "cpf9-device-b",
+  "expected_imported": 2,
+  "expected_on_b": 2
+}

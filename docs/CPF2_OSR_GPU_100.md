@@ -11,7 +11,7 @@
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
 | **Sözleşme (C5 + P100)** | **%100** | `verify-c5-osr-competitor.mjs`, `verify-osr-p100-parity-signoff.mjs` |
-| **Hissedilen (CPF-2/3)** | **~72–85%** | Intel CPU-OSR; resize/DPR/jank; Win/Linux saha |
+| **Hissedilen (CPF-2/3)** | **~88–92%** Intel · arm64 hedef **~94–98%** | Intel CPU-OSR saha ✓ (2025-11); resize/DPR/jank; Win/Linux saha |
 | **Hedef** | **%94–98** his (Mac) | **CPF-2R-0…R-10** + **CPF-3R-* |
 
 ---

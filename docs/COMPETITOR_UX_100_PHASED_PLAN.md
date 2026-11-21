@@ -32,10 +32,10 @@ CPF-0 Ship kilidi ──► CPF-1 Motor ──► CPF-2 OSR ──► CPF-3 Akı
 
 | CPF tamamlanınca | Tahmini ürün bandı (Intel Mac günlük) |
 |------------------|----------------------------------------|
-| CPF-0…3 | ~%78–82 (motor + OSR + his) |
-| + CPF-4 (sözleşme kapalı, W14) | ~%88–90 ürün bandı; **kabuk his** ~%80–84 |
-| + CPF-5…6 | ~%88–90 |
-| + CPF-7…9 | ~%93–95 |
+| CPF-0…3 | **Kontrat %100** · his **~%88–90** (OSR P100 + CPF-3 fluidity saha ✓) |
+| + CPF-4 (sözleşme kapalı, W14) | **~%88–92** ürün; **kabuk his** ~%78–84 eski gömülü UI / Applications gerideyse |
+| + CPF-5…6 | **~%90–92** (kontrat %100; sandbox + web saha) |
+| + CPF-7…9 | **~%93–95** (CPF-7 kontrat + Intel verify ✓; DevTools/Sync saha ayrı) |
 | + CPF-10…12 | ~%98–100 (mobil ayrı ürün çizgisi) |
 
 ---
@@ -95,7 +95,7 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 ---
 
-## CPF-2 — OSR zinciri: çözünürlük + son kare (%70 Intel → %100)
+## CPF-2 — OSR zinciri: çözünürlük + son kare (kontrat %100 · Intel his ~88–92%)
 
 **Dalga planı:** [CPF2_OSR_GPU_100.md](CPF2_OSR_GPU_100.md) (**CPF-2R-0** P100 ✓, **R-1** coalesce ✓, **R-2** ghost ✓ repo).
 
@@ -116,11 +116,13 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - `verify-explorer-osr-compositor-gate.mjs` (arm64)
 - Canlı: pencere resize + DPR değişimi manuel checklist (3 senaryo) — [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md)
 
+**Intel saha (Big Sur x86_64, 2025-11):** `mac-explorer-osr-parity-matrix.sh` — `p100_asserts: full_shm=1 lvos=1 dpr=1 chain=1 blank=1`, bundled 2560×1440 `paint_tick=ok`. Profil `intel_big_sur_embedded` (CPU-OSR; arm64 GUI OSR smoke atlanır). Hissedilen Chrome zinciri **~%88–92** (Metal compositor yolu yok).
+
 **Bağımlılık:** CPF-0, CPF-1 (kısmen paralel 2.1).
 
 ---
 
-## CPF-3 — Akıcılık: scroll, 60 Hz, GPU (%48 Intel → %100)
+## CPF-3 — Akıcılık: scroll, 60 Hz, GPU (kontrat %100 · Intel his ~85–90%)
 
 **Referans:** Chrome scroll birleştirme + vsync present.  
 **Tanım %100:**
@@ -143,9 +145,11 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 - arm64: `verify-cpf3-fluidity-100-r3.mjs` — compositor present Hz ≥55
 - Program: `verify-cpf3-fluidity-100-program-complete.mjs` + `verify-b5-osr-product.mjs`
 - Operatör: 60 s scroll kaydı, jank sayısı ≤ eşik
-- **CPF-3 program-complete:** Intel field ✓ (R-10 smoke)
+- **CPF-3 program-complete:** Intel field ✓ (R-10 smoke; `cpf3-fluidity-scroll-jank-v1`, `jank_budget_ms=33`, `max_60s=24`)
 
-**Sıradaki Intel daily:** CPF-4 (`mac-explorer-cpf4-intel-field-signoff-smoke.sh`, `main` #1062+) → CPF-5 (`mac-explorer-cpf5-intel-field-signoff-smoke.sh`)
+**Intel saha (2025-11):** `mac-explorer-osr-scroll-jank-smoke.sh` + `verify-cpf3-fluidity-100-program-complete.mjs` — tam zincir OK.
+
+**Sıradaki Intel daily:** [MAC_EXPLORER_OPERATIONS.md](MAC_EXPLORER_OPERATIONS.md) — önce **Applications = vitrin** (`runtime-probe` yeşil), sonra CPF-8 DevTools saha.
 
 **Bağımlılık:** CPF-2 (viewport stabil).
 
@@ -246,7 +250,7 @@ Ek regresyon:
 
 ---
 
-## CPF-7 — Uzantılar MV3 (%12 → %100)
+## CPF-7 — Uzantılar MV3 (kontrat %100 · his ~75–85%)
 
 **Tanım %100:** [EXTENSIONS_COMPETITOR_PARITY.md](EXTENSIONS_COMPETITOR_PARITY.md) — hedef MV3 alt kümesi **tam çalışır** (sideload + güncelleme politikası); kurumsal politika listesi.
 
@@ -258,7 +262,9 @@ Ek regresyon:
 | 7.4 | 5 referans uzantı (uBlock-lite, JSON formatter, …) yeşil | golden |
 | 7.5 | Store **opsiyonel** — %100 tanımı sideload + policy ile kapanır | doc |
 
-**Kapanış:** `verify-c10-extensions-competitor.mjs` + `verify-b10-extensions-mvp.mjs` + 5 golden.
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `verify-b10-extensions-mvp.mjs` + 5 golden + `verify-cpf7-extensions-mv3.mjs` … `verify-cpf7r7-program-signoff.mjs`.
+
+**Intel saha (2025-11):** tüm `verify-cpf7r*` OK; Playwright atlandı (Big Sur waiver). Golden manifest sync **5/5**.
 
 **Bağımlılık:** CPF-1, CPF-5 (izinler).
 
@@ -366,14 +372,14 @@ Ek regresyon:
 
 | Boyut (Chrome %100) | Güncel (gerçekçi) | CPF fazları | %100 kapanış verify |
 |---------------------|-------------------|-------------|---------------------|
-| Motor (CEF) | ~%82–88 (his) · sözleşme **%100** | 0, 1 | [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md) R-0…R-10 + golden 50 + `verify-c3` |
-| OSR zinciri | ~70% / ~85% | 0, 2, 3 | osr matrix + fluidity budget |
-| Akıcılık | ~48% | 3 | b5 + intel fluidity |
-| Kabuk | ~%80–84 (his) · sözleşme **%100** | 0, 4 | `verify-shell-chrome-program-complete.mjs` + c2 + b2 + `verify-real-competitor-ux.mjs` + cpf4r0…r7 |
-| Güvenlik / sandbox | ~38% | 5 | c4 + b4 + mac smoke |
-| Web uyumluluk (ürün) | ~45% | 6 | c9 + b9 + golden 50 |
-| Uzantılar | ~12% | 7 | c10 + b10 |
-| DevTools | ~18% | 8 | c11 + b11 |
+| Motor (CEF) | ~%85–90 (his) · sözleşme **%100** | 0, 1 | [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md) R-0…R-10 + golden 50 + `verify-c3` |
+| OSR zinciri | kontrat **%100** · Intel his **~%88–92** | 0, 2, 3 | osr matrix + fluidity budget |
+| Akıcılık | kontrat **%100** · Intel his **~%85–90** | 3 | b5 + intel fluidity |
+| Kabuk | ~%78–84 (his, eski .app uyarısı) · sözleşme **%100** | 0, 4 | `verify-shell-chrome-program-complete.mjs` + c2 + b2 + `verify-real-competitor-ux.mjs` + cpf4r0…r7 |
+| Güvenlik / sandbox | kontrat **%100** · his ~%70–80 | 5 | c4 + b4 + mac smoke |
+| Web uyumluluk (ürün) | kontrat **%100** · his ~%70–85 | 6 | c9 + b9 + golden 50 |
+| Uzantılar | kontrat **%100** · his **~%75–85** | 7 | c10 + b10 + `verify-cpf7r*` |
+| DevTools | kontrat **%100** (repo) · his ~%40–60 | 8 | c11 + b11 + `verify-cpf8*` |
 | Sync / PWA | ~15% | 9, 11 | c13 + b13 |
 | Dağıtım | ~55% | 0, 10 | c7 + b7 + live vitrin |
 | Lertiva | ~50% | 11 | c6 + b6 |
@@ -389,6 +395,17 @@ Ek regresyon:
 2. Merge öncesi: `npm run check` + faz verify komutları.
 3. Mac operatör: CPF-0…3 sonrası **günlük sürücü** kullanımı (en az 3 gün) — bulgu → sonraki faz backlog.
 4. Yüzde iddiası yalnızca **bu dosyadaki kapanış kriterleri** ile güncellenir (`COMPETITIVE_ANALYSIS.md` “gerçek kullanıcı” sütunu).
+
+### Intel Mac saha özeti (operatör, 2025-11)
+
+| Ölçüm | Sonuç | Kabuk notu |
+|-------|--------|------------|
+| CPF-7 uzantılar | `verify-cpf7r7-program-signoff` OK | Playwright atlandı |
+| OSR P100 matris | 5/5 assert, bundled nav OK | GUI OSR smoke x86 skip (arm64 zorunlu) |
+| CPF-3 fluidity | program-complete OK, scroll jank kontrat OK | `shell_osr_fluidity_status` Web Inspector |
+| `runtime-probe` | CEF smoke yeşil; **wave / main.js cache eksik** olabilir | Publish → Applications + `shell_runtime_diag` |
+
+Platform eşitliği: Intel **CPU-OSR** profili; arm64 compositor ≥55 Hz ve GUI OSR ayrı saha. Win/Linux roster repo ✓, saha runner ayrı.
 
 ---
 

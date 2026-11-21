@@ -44,6 +44,9 @@ const multiSh = fs.readFileSync(
 if (!multiSh.includes("cpf1-motor-multi-tab-v1")) {
   errors.push("multi-tab smoke: contract stamp");
 }
+if (!multiSh.includes('LERTIVAINT_OSR_SHM_DIR="${LERTIVAINT_OSR_SHM_DIR:-${PRODUCT_OSR_SHM_DIR}}"')) {
+  errors.push("multi-tab smoke: default LERTIVAINT_OSR_SHM_DIR (set -u safe)");
+}
 
 const rendererRs = fs.readFileSync(path.join(root, "crates/lertiva-renderer/src/lib.rs"), "utf8");
 if (!rendererRs.includes("cpf1_motor_r4_multi_tab_nav_committed")) {

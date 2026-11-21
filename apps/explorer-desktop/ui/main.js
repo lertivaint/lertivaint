@@ -81,6 +81,8 @@ export const CPF6_BREAKAGE_REPORT_URL =
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 /** CPF-7R-0 referans golden kataloğu — verify-cpf7r0-reference-catalog.mjs */
 export const CPF7R0_REFERENCE_CATALOG_CONTRACT = "cpf7r0-catalog-v1";
+/** CPF-7R-1 MVP runtime host smoke — verify-cpf7r1-runtime-host-smoke.mjs */
+export const CPF7R1_RUNTIME_HOST_CONTRACT = "cpf7r1-runtime-host-v1";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
@@ -5001,6 +5003,18 @@ async function bootstrapShellSession() {
         ? "1"
         : "0";
       document.documentElement.dataset.cpf7Mv3ApiSubsetReady = ext.mv3_api_subset_ready ? "1" : "0";
+      document.documentElement.dataset.cpf7r1RuntimeHostContract =
+        ext.cpf7r1_runtime_host_contract ?? CPF7R1_RUNTIME_HOST_CONTRACT;
+      document.documentElement.dataset.cpf7MvpSmokeScriptReady = ext.mvp_smoke_script_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7RuntimeHostIpcReady = ext.runtime_host_ipc_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7SideloadAckFlowReady = ext.sideload_ack_flow_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7RuntimeHostReady = ext.runtime_host_ready ? "1" : "0";
     } catch (extErr) {
       console.warn("bootstrapShellSession extensions", extErr);
     }

@@ -29,7 +29,7 @@ const cpf4r4Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.100-cpf7r0-reference-catalog";
+const wave = "0.0.101-cpf7r1-runtime-host-smoke";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

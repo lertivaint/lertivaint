@@ -13,4 +13,6 @@ Chrome Web Store **değil**; MV3 alt küme (`runtime`, `storage`, `tabs`) = öl�
 
 **CPF-7R-0:** referans golden beşli + MV3 MVP API tabanı (`cpf7r0-catalog-v1`, settings motor satırı).
 
-**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7r0-reference-catalog.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`
+**CPF-7R-1:** `run-extensions-product-smoke.sh` (B10) + `extension_runtime_host_status` / sideload ack IPC (`cpf7r1-runtime-host-v1`).
+
+**Kapanış:** `verify-c10-extensions-competitor.mjs` + `node scripts/verify-cpf7r0-reference-catalog.mjs` + `node scripts/verify-cpf7r1-runtime-host-smoke.mjs` + `node scripts/verify-cpf7-extensions-mv3.mjs` + `c10_extensions_competitor_gate`

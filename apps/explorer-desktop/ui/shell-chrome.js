@@ -1772,11 +1772,16 @@ export async function refreshSettingsPanel() {
         const mvpBit = extParity.mv3_mvp_api_floor_ready
           ? `mvp=${extParity.mvp_api_count ?? 0}`
           : "mvp=0";
+        const smokeBit = extParity.mvp_smoke_script_ready ? "smoke=1" : "smoke=0";
+        const ipcBit = extParity.runtime_host_ipc_ready ? "ipc=1" : "ipc=0";
         lines.push(
-          `CPF-7 ${goldenBit} · ${mvpBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
+          `CPF-7 ${goldenBit} · ${mvpBit} · ${smokeBit} · ${ipcBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
         );
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
+        }
+        if (extParity.settings_host_surface_ready) {
+          document.documentElement.dataset.cpf7r1SettingsSurface = "1";
         }
       } catch {
         /* pre-cpf7r0 builds */

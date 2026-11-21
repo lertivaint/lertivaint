@@ -189,6 +189,8 @@ pub(crate) const SHELL_CPF6R7_SIGNOFF_CONTRACT: &str = "cpf6r7-signoff-v1";
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 /// CPF-7R-0 referans golden kataloğu; `verify-cpf7r0-reference-catalog.mjs` ile hizalı.
 pub(crate) const SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT: &str = "cpf7r0-catalog-v1";
+/// CPF-7R-1 MVP runtime host smoke; `verify-cpf7r1-runtime-host-smoke.mjs` ile hizalı.
+pub(crate) const SHELL_CPF7R1_RUNTIME_HOST_CONTRACT: &str = "cpf7r1-runtime-host-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
@@ -199,9 +201,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.100-cpf7r0-reference-catalog";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.101-cpf7r1-runtime-host-smoke";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.100-cpf7r0-reference-catalog";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.101-cpf7r1-runtime-host-smoke";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1062,6 +1064,7 @@ struct ShellExtensionsParityStatus {
     shell_fix_wave: String,
     extensions_cpf7_contract: String,
     cpf7r0_catalog_contract: String,
+    cpf7r1_runtime_host_contract: String,
     enterprise_api: String,
     mvp_api_count: usize,
     reference_golden_count: usize,
@@ -1070,6 +1073,10 @@ struct ShellExtensionsParityStatus {
     reference_golden_five_ready: bool,
     mv3_mvp_api_floor_ready: bool,
     settings_engine_surface_ready: bool,
+    mvp_smoke_script_ready: bool,
+    runtime_host_ipc_ready: bool,
+    settings_host_surface_ready: bool,
+    sideload_ack_flow_ready: bool,
     builtin_policy_list_loaded: bool,
     signature_valid: bool,
     store_disabled: bool,
@@ -3188,10 +3195,12 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     let host = lertiva_extensions::extension_runtime_host_status();
     let golden_ids = lertiva_extensions::cpf7_reference_golden_ids();
     let r0 = lertiva_shell::cpf7r0_reference_catalog_status();
+    let r1 = lertiva_shell::cpf7r1_runtime_host_status();
     ShellExtensionsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         extensions_cpf7_contract: SHELL_EXTENSIONS_CPF7_CONTRACT.to_string(),
         cpf7r0_catalog_contract: SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT.to_string(),
+        cpf7r1_runtime_host_contract: SHELL_CPF7R1_RUNTIME_HOST_CONTRACT.to_string(),
         enterprise_api: gate.enterprise_api.clone(),
         mvp_api_count: r0.mvp_api_count,
         reference_golden_count: r0.reference_golden_count,
@@ -3200,6 +3209,10 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
         reference_golden_five_ready: r0.reference_golden_five_ready,
         mv3_mvp_api_floor_ready: r0.mv3_mvp_api_floor_ready,
         settings_engine_surface_ready: r0.settings_engine_surface_ready,
+        mvp_smoke_script_ready: r1.mvp_smoke_script_ready,
+        runtime_host_ipc_ready: r1.runtime_host_ipc_ready,
+        settings_host_surface_ready: r1.settings_host_surface_ready,
+        sideload_ack_flow_ready: r1.sideload_ack_flow_ready,
         builtin_policy_list_loaded: gate.builtin_policy_list_loaded,
         signature_valid: gate.signature_valid,
         store_disabled: gate.store_disabled,
@@ -7761,6 +7774,15 @@ mod ui_locale_tests {
             "cpf7r0-catalog-v1"
         );
         assert!(lertiva_shell::cpf7r0_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf7r1_runtime_host_contract() {
+        assert_eq!(
+            super::SHELL_CPF7R1_RUNTIME_HOST_CONTRACT,
+            "cpf7r1-runtime-host-v1"
+        );
+        assert!(lertiva_shell::cpf7r1_competitor_contract_ready());
     }
 
     #[test]

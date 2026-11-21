@@ -155,6 +155,39 @@ if (parity && !parity.includes("CPF-PROGRAM-R-7")) {
   errors.push("R7 program master: SHELL_COMPETITOR_PARITY missing CPF-PROGRAM-R-7");
 }
 
+// --- R7 shell program stack (program-complete + real competitor program) ---
+if (mainJs) {
+  for (const needle of [
+    "CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT",
+    "shell_cpf_shell_chrome_program_complete_parity_status",
+    "CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT",
+    "shell_cpf_shell_real_competitor_program_parity_status",
+    "dataset.cpfShellRealCompetitorProgramReady",
+  ]) {
+    if (!mainJs.includes(needle)) {
+      errors.push(`R7 shell program stack: main.js missing ${needle}`);
+    }
+  }
+}
+if (lib) {
+  for (const needle of [
+    "shell_cpf_shell_chrome_program_complete_parity_status",
+    "SHELL_CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT",
+    "shell_cpf_shell_real_competitor_program_parity_status",
+    "SHELL_CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT",
+  ]) {
+    if (!lib.includes(needle)) {
+      errors.push(`R7 shell program stack: lib.rs missing ${needle}`);
+    }
+  }
+}
+if (parity && !parity.includes("CPF-SHELL-CHROME-PROGRAM-COMPLETE")) {
+  errors.push("R7 shell program stack: parity missing CPF-SHELL-CHROME-PROGRAM-COMPLETE");
+}
+if (parity && !parity.includes("CPF-SHELL-REAL-COMPETITOR-PROGRAM")) {
+  errors.push("R7 shell program stack: parity missing CPF-SHELL-REAL-COMPETITOR-PROGRAM");
+}
+
 if (errors.length) {
   console.error("verify-real-competitor-ux: FAIL");
   for (const e of errors) console.error(`  - ${e}`);
@@ -177,7 +210,15 @@ execSync("cargo test -p lertiva-shell cpfprogramr7_program_gate --quiet", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("cargo test -p lertiva-shell cpfshellchromeprogramcomplete_program_gate --quiet", {
+  stdio: "inherit",
+  cwd: root,
+});
+execSync("cargo test -p lertiva-shell cpfshellrealcompetitorprogram_program_gate --quiet", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(
-  "verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist + R7 program master)",
+  "verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist + R7 program master + R7 shell program stack)",
 );

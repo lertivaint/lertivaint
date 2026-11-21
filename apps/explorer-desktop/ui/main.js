@@ -129,6 +129,9 @@ export const CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT = "cpfshellprogramkapanis-s
 /** CPF-SHELL-CHROME-PROGRAM-COMPLETE — verify-cpfshellchromeprogramcomplete-program-signoff.mjs */
 export const CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT =
   "cpfshellchromeprogramcomplete-signoff-v1";
+/** CPF-SHELL-REAL-COMPETITOR-PROGRAM — verify-cpfshellrealcompetitorprogram-program-signoff.mjs */
+export const CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT =
+  "cpfshellrealcompetitorprogram-signoff-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -5464,6 +5467,22 @@ async function bootstrapShellSession() {
         programComplete.verify_shell_chrome_program_complete_ready ? "1" : "0";
     } catch (programCompleteErr) {
       console.warn("bootstrapShellSession shell chrome program complete", programCompleteErr);
+    }
+    try {
+      const realCompetitor = await invoke("shell_cpf_shell_real_competitor_program_parity_status");
+      document.documentElement.dataset.cpfshellrealcompetitorprogramSignoffContract =
+        realCompetitor.cpfshellrealcompetitorprogram_signoff_contract ??
+        CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpfShellRealCompetitorProgramReady =
+        realCompetitor.cpf_shell_real_competitor_program_ready ? "1" : "0";
+      document.documentElement.dataset.cpfShellRealCompetitorProgramLastWave =
+        realCompetitor.cpf_shell_real_competitor_program_last_wave ?? "";
+      document.documentElement.dataset.verifyRealCompetitorUxReady =
+        realCompetitor.verify_real_competitor_ux_ready ? "1" : "0";
+      document.documentElement.dataset.shellProgramStackShipLockReady =
+        realCompetitor.shell_program_stack_ship_lock_ready ? "1" : "0";
+    } catch (realCompetitorErr) {
+      console.warn("bootstrapShellSession shell real competitor program", realCompetitorErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

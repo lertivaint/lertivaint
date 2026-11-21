@@ -796,6 +796,7 @@ export function renderDownloadShelf(downloads) {
     row.appendChild(dismiss);
     shelf.appendChild(row);
   }
+  syncChromeShellChrome100DownloadShelfFieldChrome();
 }
 
 export function renderZoomIndicator(shell) {
@@ -1046,6 +1047,7 @@ export function renderBookmarkBar(shell) {
   for (let i = 0; i < items.length; i += 1) {
     bar.appendChild(buildBookmarkChip(items[i], items[i].bar_index ?? i));
   }
+  syncChromeShellChrome100BookmarkBarFieldChrome();
 }
 
 /** CPF-4R-1 — URL benzeri girdi (Chrome adres çubuğu). */
@@ -1254,6 +1256,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W4ContractMarkers();
   syncChromeShellChrome100W5ContractMarkers();
   syncChromeShellChrome100W6ContractMarkers();
+  syncChromeShellChrome100W7ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1873,6 +1876,64 @@ export function syncChromeShellChrome100W6Markers(mw = {}) {
   }
 }
 
+const CPF4_SHELL_CHROME_100_W7_CONTRACT = "cpf4-shell-chrome-100-w7-v1";
+const CPF4_SHELL_CHROME_100_FIELD_POLISH = "downloads-bookmarks-v1";
+
+/** CPF-4 Chrome %100 W7 — indirme rafı + bookmark saha operatör yeşili. */
+export function cpf4ShellChrome100W7OperatorGreen(w7) {
+  if (!w7) return false;
+  return (
+    w7.progress_bar_ready === true &&
+    w7.cancel_in_flight_ready === true &&
+    w7.bar_reorder_ready === true &&
+    w7.drop_into_folder_ready === true
+  );
+}
+
+function syncChromeShellChrome100W7ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w7");
+  root.setAttribute("data-cpf4-shell-chrome-100-w7-contract", CPF4_SHELL_CHROME_100_W7_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-field-polish", CPF4_SHELL_CHROME_100_FIELD_POLISH);
+}
+
+/** CPF-4 Chrome %100 W7 — indirme rafı görsel cilası. */
+export function syncChromeShellChrome100DownloadShelfFieldChrome() {
+  const shelf = document.getElementById("download-shelf");
+  const toolbar = document.getElementById("download-shelf-toolbar");
+  shelf?.setAttribute("data-cpf4-shell-chrome-100-w7", "1");
+  shelf?.classList.add("chrome-download-shelf-polish");
+  toolbar?.setAttribute("data-cpf4-shell-chrome-100-download-shelf", "1");
+  toolbar?.classList.add("chrome-download-shelf-toolbar-polish");
+}
+
+/** CPF-4 Chrome %100 W7 — yer imi çubuğu klasör DnD cilası. */
+export function syncChromeShellChrome100BookmarkBarFieldChrome() {
+  const bar = document.getElementById("bookmark-bar");
+  if (!bar) return;
+  bar.setAttribute("data-cpf4-shell-chrome-100-w7", "1");
+  bar.setAttribute("data-cpf4-shell-chrome-100-bookmark-dnd", "1");
+  bar.classList.add("chrome-bookmark-field-polish");
+}
+
+export function syncChromeShellChrome100W7Markers(w7 = {}) {
+  syncChromeShellChrome100W7ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W7Markers = syncChromeShellChrome100W7Markers;
+  syncChromeShellChrome100DownloadShelfFieldChrome();
+  syncChromeShellChrome100BookmarkBarFieldChrome();
+  if (
+    w7.progress_bar_ready === undefined &&
+    w7.cancel_in_flight_ready === undefined &&
+    w7.bar_reorder_ready === undefined &&
+    w7.drop_into_folder_ready === undefined
+  ) {
+    return;
+  }
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W7OperatorGreen(w7);
+  root.setAttribute("data-cpf4-shell-chrome-100-field-operator-green", green ? "1" : "0");
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -1953,6 +2014,7 @@ function bootChromeShellChrome100Markers() {
   syncChromeShellChrome100W4ContractMarkers();
   syncChromeShellChrome100W5ContractMarkers();
   syncChromeShellChrome100W6ContractMarkers();
+  syncChromeShellChrome100W7ContractMarkers();
   syncChromeShellChrome100NewWindowOverflowItem();
   initOmniboxChrome100W3Bindings();
   initSettingsSearchFilter();

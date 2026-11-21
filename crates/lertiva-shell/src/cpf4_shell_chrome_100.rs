@@ -279,6 +279,57 @@ pub fn cpf4_shell_chrome_100_w6_ready() -> bool {
         && crate::cpf4r6_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W7_CONTRACT: &str = "cpf4-shell-chrome-100-w7-v1";
+pub const CPF4_SHELL_CHROME_100_FIELD_POLISH: &str = "downloads-bookmarks-v1";
+
+fn plan_w7_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave7.mjs") && DOC.contains("W7")
+}
+
+fn field_w7_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-download-shelf-polish")
+        && CSS.contains(".chrome-bookmark-field-polish")
+        && CSS.contains(".bookmark-drop-target")
+}
+
+fn field_w7_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("syncChromeShellChrome100W7Markers")
+        && JS.contains("cpf4ShellChrome100W7OperatorGreen")
+        && JS.contains(CPF4_SHELL_CHROME_100_W7_CONTRACT)
+        && JS.contains("syncChromeShellChrome100DownloadShelfFieldChrome")
+        && JS.contains("syncChromeShellChrome100BookmarkBarFieldChrome")
+        && MAIN.contains("syncChromeShellChrome100W7Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w7_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W7_CONTRACT,
+        CPF4_SHELL_CHROME_100_FIELD_POLISH,
+    );
+    cpf4_shell_chrome_100_w6_ready()
+        && plan_w7_documented()
+        && field_w7_css_ready()
+        && field_w7_js_ready()
+        && crate::cpf4_download_shelf_contract_ready()
+        && crate::cpf4_bookmark_dnd_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -311,5 +362,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w6_gate() {
         assert!(cpf4_shell_chrome_100_w6_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w7_gate() {
+        assert!(cpf4_shell_chrome_100_w7_ready());
     }
 }

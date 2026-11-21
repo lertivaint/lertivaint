@@ -12,7 +12,7 @@
 | **W4** | Persist / crash restore operatör yeşili | +3–4% | `verify-cpf4-shell-chrome-100-wave4.mjs` |
 | **W5** | Profil / ayar derinliği + arama | +5–8% | `verify-cpf4-shell-chrome-100-wave5.mjs` |
 | **W6** | Çoklu pencere günlük sürücü resmoke | +4–6% | `verify-cpf4-shell-chrome-100-wave6.mjs` |
-| W7 | İndirme / bookmark saha cilası | +2–3% | (planlanıyor) |
+| **W7** | İndirme / bookmark saha cilası | +2–3% | `verify-cpf4-shell-chrome-100-wave7.mjs` |
 | W8 | Rubrik kalibrasyon 100 + program kapanış | kapanış | (planlanıyor) |
 
 **W1 kapanış:**
@@ -55,6 +55,13 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w5
 ```bash
 node scripts/verify-cpf4-shell-chrome-100-wave6.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w6
+```
+
+**W7 kapanış:**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave7.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w7
 ```
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

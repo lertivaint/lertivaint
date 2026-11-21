@@ -105,6 +105,45 @@ html[data-product-shell="premium-v2"] [data-shell-action="openNewWindow"][data-c
   font-weight: 500;
 }
 
+html[data-product-shell="premium-v2"] #download-shelf-toolbar.chrome-download-shelf-toolbar-polish {
+  margin: 0 12px 4px;
+  padding: 6px 10px;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid rgb(26 115 232 / 0.14);
+  border-bottom: none;
+  background: rgb(232 240 254 / 0.55);
+}
+
+html[data-product-shell="premium-v2"] #download-shelf.chrome-download-shelf-polish {
+  margin: 0 12px 8px;
+  padding: 4px 6px 8px;
+  border-radius: 0 0 10px 10px;
+  border: 1px solid rgb(26 115 232 / 0.14);
+  border-top: 1px dashed rgb(148 163 184 / 0.35);
+  background: rgb(248 250 252 / 0.98);
+  max-height: 168px;
+  overflow-y: auto;
+}
+
+html[data-product-shell="premium-v2"] #download-shelf.chrome-download-shelf-polish .download-progress-percent {
+  min-width: 72px;
+}
+
+html[data-product-shell="premium-v2"] .bookmark-bar.chrome-bookmark-field-polish {
+  margin: 0 12px 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid rgb(26 115 232 / 0.12);
+  background: rgb(232 240 254 / 0.35);
+}
+
+html[data-product-shell="premium-v2"] .bookmark-bar.chrome-bookmark-field-polish .bookmark-drop-target {
+  outline: 2px dashed rgb(26 115 232 / 0.55);
+  outline-offset: 2px;
+  border-radius: 6px;
+  background: rgb(232 240 254 / 0.85);
+}
+
 html[data-product-shell="premium-v2"] .chrome {
   padding: 6px 0 0;
   backdrop-filter: none;

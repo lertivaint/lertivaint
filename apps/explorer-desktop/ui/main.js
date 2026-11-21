@@ -29,6 +29,7 @@ import {
   syncChromeShellChrome100W4Markers,
   syncChromeShellChrome100W5Markers,
   syncChromeShellChrome100W6Markers,
+  syncChromeShellChrome100W7Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -4933,6 +4934,7 @@ async function bootstrapShellSession() {
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);
     }
+    let chrome100W7Parity = {};
     try {
       const dl = await invoke("shell_download_shelf_parity_status");
       document.documentElement.dataset.cpf4DownloadShelfContract =
@@ -4943,6 +4945,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4DownloadCancelReady = dl.cancel_in_flight_ready
         ? "1"
         : "0";
+      chrome100W7Parity = {
+        ...chrome100W7Parity,
+        progress_bar_ready: Boolean(dl.progress_bar_ready),
+        cancel_in_flight_ready: Boolean(dl.cancel_in_flight_ready),
+        open_complete_ready: Boolean(dl.open_complete_ready),
+      };
     } catch (dlErr) {
       console.warn("bootstrapShellSession download shelf", dlErr);
     }
@@ -4956,9 +4964,15 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf4BookmarkFolderDropReady = bnd.drop_into_folder_ready
         ? "1"
         : "0";
+      chrome100W7Parity = {
+        ...chrome100W7Parity,
+        bar_reorder_ready: Boolean(bnd.bar_reorder_ready),
+        drop_into_folder_ready: Boolean(bnd.drop_into_folder_ready),
+      };
     } catch (bndErr) {
       console.warn("bootstrapShellSession bookmark dnd", bndErr);
     }
+    syncChromeShellChrome100W7Markers(chrome100W7Parity);
     try {
       const ui = await invoke("shell_ui_parity_status");
       document.documentElement.dataset.cpf4r5UiContract =

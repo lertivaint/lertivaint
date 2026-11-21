@@ -3029,7 +3029,6 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
 }
 
 #[tauri::command]
-#[tauri::command]
 fn shell_omnibox_parity_status() -> ShellOmniboxParityStatus {
     let st = lertiva_shell::cpf4r1_omnibox_status();
     ShellOmniboxParityStatus {

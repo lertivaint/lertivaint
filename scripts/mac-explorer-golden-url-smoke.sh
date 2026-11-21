@@ -12,13 +12,21 @@ fi
 
 GOLDEN_JSON="${ROOT}/testdata/web-compat/cpf6-golden-live-urls.json"
 if [[ -f "${GOLDEN_JSON}" ]]; then
-  mapfile -t URLS < <(
+  URLS=()
+  # macOS varsayılan bash 3.2 — mapfile yok; while-read ile doldur.
+  while IFS= read -r _url; do
+    [[ -n "${_url}" ]] && URLS+=("${_url}")
+  done < <(
     node -e "
       const u = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).urls;
       if (!Array.isArray(u) || !u.length) process.exit(1);
       u.forEach((x) => console.log(x));
     " "${GOLDEN_JSON}"
   )
+  if [[ "${#URLS[@]}" -eq 0 ]]; then
+    echo "[golden-url-smoke] HATA: fixture URL listesi boş"
+    exit 1
+  fi
 else
   URLS=(
     "https://example.com/"

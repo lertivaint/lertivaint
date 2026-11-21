@@ -165,6 +165,8 @@ pub(crate) const SHELL_CPF5R0_SANDBOX_CONTRACT: &str = "cpf5r0-platform-v1";
 pub(crate) const SHELL_CPF5R1_MACOS_CONTRACT: &str = "cpf5r1-macos-v1";
 /// CPF-5R-2 Windows stub + site-per-process; `verify-cpf5r2-windows-sandbox.mjs` ile hizalı.
 pub(crate) const SHELL_CPF5R2_WINDOWS_CONTRACT: &str = "cpf5r2-windows-v1";
+/// CPF-5R-3 site izinleri güvenlik paneli; `verify-cpf5r3-security-panel.mjs` ile hizalı.
+pub(crate) const SHELL_CPF5R3_SECURITY_CONTRACT: &str = "cpf5r3-security-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
@@ -179,9 +181,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.90-cpf5r2-windows-sandbox";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.91-cpf5r3-security-panel";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.90-cpf5r2-windows-sandbox";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.91-cpf5r3-security-panel";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -938,6 +940,7 @@ struct ShellSandboxParityStatus {
     cpf5r0_platform_contract: String,
     cpf5r1_macos_contract: String,
     cpf5r2_windows_contract: String,
+    cpf5r3_security_contract: String,
     platform_phase: String,
     linux_seccomp_profile: String,
     sandbox_enforcement_enabled: bool,
@@ -953,6 +956,8 @@ struct ShellSandboxParityStatus {
     windows_stub_roadmap_ready: bool,
     site_per_process_enforced: bool,
     active_site_slots: usize,
+    site_permission_catalog_ready: bool,
+    permission_kind_count: usize,
     site_permission_override_count: usize,
     tab_count: usize,
 }
@@ -3140,6 +3145,7 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
     let r0 = lertiva_shell::cpf5r0_sandbox_status();
     let r1 = lertiva_shell::cpf5r1_macos_sandbox_status();
     let r2 = lertiva_shell::cpf5r2_windows_sandbox_status();
+    let r3 = lertiva_shell::cpf5r3_security_panel_status();
     let site_pp = renderer.site_per_process_status();
     Ok(ShellSandboxParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -3147,6 +3153,7 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         cpf5r0_platform_contract: SHELL_CPF5R0_SANDBOX_CONTRACT.to_string(),
         cpf5r1_macos_contract: SHELL_CPF5R1_MACOS_CONTRACT.to_string(),
         cpf5r2_windows_contract: SHELL_CPF5R2_WINDOWS_CONTRACT.to_string(),
+        cpf5r3_security_contract: SHELL_CPF5R3_SECURITY_CONTRACT.to_string(),
         platform_phase: platform_sandbox_phase_label(phase).to_string(),
         linux_seccomp_profile: lertiva_core::sandbox::linux_seccomp_profile_label().to_string(),
         sandbox_enforcement_enabled: lertiva_core::sandbox::sandbox_enforcement_enabled(),
@@ -3162,6 +3169,8 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         windows_stub_roadmap_ready: r2.windows_stub_roadmap_ready,
         site_per_process_enforced: site_pp.enforced,
         active_site_slots: site_pp.active_site_slots,
+        site_permission_catalog_ready: r3.site_permission_catalog_ready,
+        permission_kind_count: r3.permission_kind_count,
         site_permission_override_count: perms.override_count,
         tab_count: shell.tabs.len(),
     })
@@ -7503,6 +7512,12 @@ mod ui_locale_tests {
     fn cpf5r2_windows_sandbox_contract() {
         assert_eq!(super::SHELL_CPF5R2_WINDOWS_CONTRACT, "cpf5r2-windows-v1");
         assert!(lertiva_shell::cpf5r2_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf5r3_security_panel_contract() {
+        assert_eq!(super::SHELL_CPF5R3_SECURITY_CONTRACT, "cpf5r3-security-v1");
+        assert!(lertiva_shell::cpf5r3_competitor_contract_ready());
     }
 
     #[test]

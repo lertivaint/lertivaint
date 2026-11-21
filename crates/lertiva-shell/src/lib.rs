@@ -14,6 +14,7 @@ mod cpf4r7_signoff;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
+mod cpf5r3_security_panel;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -85,6 +86,10 @@ pub use cpf5r1_macos_sandbox::{
 pub use cpf5r2_windows_sandbox::{
     cpf5r2_competitor_contract_ready, cpf5r2_windows_sandbox_status, Cpf5R2WindowsSandboxStatus,
     CPF5R2_WINDOWS_SANDBOX_CONTRACT,
+};
+pub use cpf5r3_security_panel::{
+    cpf5r3_competitor_contract_ready, cpf5r3_security_panel_status, Cpf5R3SecurityPanelStatus,
+    CPF5R3_SECURITY_PANEL_CONTRACT,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

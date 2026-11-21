@@ -47,6 +47,9 @@ pub struct SitePermissionsStore {
     pub entries: Vec<SitePermissionEntry>,
 }
 
+/// Chrome-parity izin türü sayısı (CPF-5R-3 güvenlik paneli).
+pub const SITE_PERMISSION_KIND_COUNT: usize = 3;
+
 const ALL_KINDS: [SitePermissionKind; 3] = [
     SitePermissionKind::Cookies,
     SitePermissionKind::Javascript,
@@ -72,6 +75,14 @@ pub fn origin_from_url(raw: &str) -> Option<String> {
         lertiva_net::Scheme::Https => "https",
     };
     Some(format!("{scheme}://{}", u.host))
+}
+
+/// S14 katalog kapısı — her origin için üç izin satırı.
+pub fn site_permission_catalog_ready() -> bool {
+    ALL_KINDS.len() == SITE_PERMISSION_KIND_COUNT
+        && ALL_KINDS.contains(&SitePermissionKind::Cookies)
+        && ALL_KINDS.contains(&SitePermissionKind::Javascript)
+        && ALL_KINDS.contains(&SitePermissionKind::Notifications)
 }
 
 impl SitePermissionsStore {
@@ -158,5 +169,10 @@ mod tests {
         let panel = store.panel_for_origin(Some("https://news.example"));
         assert_eq!(panel.rows.len(), 3);
         assert_eq!(panel.override_count, 1);
+    }
+
+    #[test]
+    fn cpf5r3_permission_catalog_has_three_kinds() {
+        assert!(super::site_permission_catalog_ready());
     }
 }

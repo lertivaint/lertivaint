@@ -55,6 +55,8 @@ export const CPF5R0_SANDBOX_CONTRACT = "cpf5r0-platform-v1";
 export const CPF5R1_MACOS_SANDBOX_CONTRACT = "cpf5r1-macos-v1";
 /** CPF-5R-2 Windows stub + site-per-process — verify-cpf5r2-windows-sandbox.mjs */
 export const CPF5R2_WINDOWS_SANDBOX_CONTRACT = "cpf5r2-windows-v1";
+/** CPF-5R-3 site izinleri güvenlik paneli — verify-cpf5r3-security-panel.mjs */
+export const CPF5R3_SECURITY_PANEL_CONTRACT = "cpf5r3-security-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
 export const CPF6_WEB_COMPAT_CONTRACT = "cpf6-web-compat-v1";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
@@ -4865,6 +4867,13 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf5ActiveSiteSlots = String(
         sandbox.active_site_slots ?? 0,
+      );
+      document.documentElement.dataset.cpf5r3SecurityContract =
+        sandbox.cpf5r3_security_contract ?? CPF5R3_SECURITY_PANEL_CONTRACT;
+      document.documentElement.dataset.cpf5PermissionCatalogReady =
+        sandbox.site_permission_catalog_ready ? "1" : "0";
+      document.documentElement.dataset.cpf5PermissionKindCount = String(
+        sandbox.permission_kind_count ?? 3,
       );
     } catch (sandboxErr) {
       console.warn("bootstrapShellSession sandbox", sandboxErr);

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.90-cpf5r2-windows-sandbox` — CPF-5R-2 Windows stub + site slots). CPF-5R-2: `verify-cpf5r2-windows-sandbox.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.91-cpf5r3-security-panel` — CPF-5R-3 site izinleri). CPF-5R-3: `verify-cpf5r3-security-panel.mjs`.
 
 ## Publish → Applications
 

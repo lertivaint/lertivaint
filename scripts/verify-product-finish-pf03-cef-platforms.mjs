@@ -16,4 +16,5 @@ if (matrix.includes("| (plan) |")) {
 
 execSync("bash scripts/run-cef-macos-native-smoke.sh", { stdio: "inherit" });
 execSync("bash scripts/run-cef-windows-native-smoke.sh", { stdio: "inherit" });
+execSync("bash scripts/run-cef-linux-native-smoke.sh", { stdio: "inherit" });
 console.log("verify-product-finish-pf03-cef-platforms: ok");

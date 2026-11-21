@@ -44,7 +44,7 @@
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` + `verify-cpf1-cef-motor-100-r6.mjs` ✓ (repo) |
 | **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs` ✓ (repo) |
 | **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` ✓ (repo) |
-| **R-9** | **Linux** x86_64 CEF smoke + CI matrix satırı | +3% | B3 linux + `verify-cpf1-cef-motor-100-r9.mjs` |
+| **R-9** | **Linux** x86_64 CEF smoke + CI matrix satırı | +3% | `verify-b3-cef-linux-smoke.mjs` + `verify-cpf1-cef-motor-100-r9.mjs` ✓ (repo) |
 | **R-10** | Program kapanış: felt rubrik **%100**, üç platform roster | kapanış | `verify-cpf1-cef-motor-100-program-complete.mjs` |
 
 **Kümülatif his (tahmini):** ~84 (R-1 sonrası) → **%96–98** (R-9) → **%100** (R-10 operatör signoff).
@@ -203,11 +203,17 @@ bash scripts/run-cef-windows-native-smoke.sh
 
 ## R-9 — Linux parity
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r9.mjs
+node scripts/verify-b3-cef-linux-smoke.mjs
+bash scripts/run-cef-linux-native-smoke.sh
+```
+
 | # | İş | Verify |
 |---|-----|--------|
 | 9.1 | Linux x86_64 `third_party/cef` smoke | `verify-b3-cef-linux-smoke.mjs` |
-| 9.2 | CI: rust-matrix linux + headless IPC (mock) | mevcut kapı |
-| 9.3 | Explorer Linux hedefi: bundled renderer mock + isteğe bağlı native | |
+| 9.2 | CI: rust-matrix linux + headless IPC (mock) | `.github/workflows/rust-matrix.yml` |
+| 9.3 | Explorer Linux hedefi: bundled renderer mock + isteğe bağlı native | `cef-motor-linux-golden-smoke.mjs` |
 
 ---
 

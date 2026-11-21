@@ -22,6 +22,7 @@ mod cpf6r1_golden_smoke;
 mod cpf6r2_breakage_report;
 mod cpf6r3_wpt_subset;
 mod cpf6r4_golden_fifty;
+mod cpf6r7_signoff;
 mod downloads;
 mod find;
 mod omnibox_history;
@@ -125,6 +126,10 @@ pub use cpf6r3_wpt_subset::{
 pub use cpf6r4_golden_fifty::{
     cpf6r4_competitor_contract_ready, cpf6r4_golden_fifty_status, Cpf6R4GoldenFiftyStatus,
     CPF6R4_GOLDEN_FIFTY_CONTRACT,
+};
+pub use cpf6r7_signoff::{
+    cpf6r7_competitor_contract_ready, cpf6r7_program_status, Cpf6R7ProgramStatus,
+    CPF6R7_SIGNOFF_CONTRACT, CPF6R_PROGRAM_LAST_WAVE, CPF6R_PROGRAM_PHASES,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;

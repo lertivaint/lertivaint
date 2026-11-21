@@ -18,4 +18,6 @@ Motor = **CEF/Chromium**; ölçek C = ≥100 kategorili fixture + release regres
 
 **CPF-6R-4:** `cpf6-golden-live-urls.json` tam 50 URL; `scripts/sync-cpf6-golden-live-50.mjs` (`verify-cpf6r4-golden-fifty.mjs`).
 
+**CPF-6R-7:** CPF-6R-0…4 program kapanışı (`shell_cpf6r_program_parity_status`, `verify-cpf6r7-program-signoff.mjs`).
+
 **Kapanış:** `verify-c9-web-compat-competitor.mjs` + `node scripts/verify-cpf6-web-compat.mjs`

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.98-cpf6r4-golden-fifty` — CPF-6R-4 golden canlı 50). CPF-6R-4: `verify-cpf6r4-golden-fifty.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.99-cpf6r7-program-signoff` — CPF-6R-7 web compat program kapanışı). CPF-6R-7: `verify-cpf6r7-program-signoff.mjs`.
 
 ## Publish → Applications
 

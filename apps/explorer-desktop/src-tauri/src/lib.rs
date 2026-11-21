@@ -183,6 +183,8 @@ pub(crate) const SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT: &str = "cpf6r2-breakage-
 pub(crate) const SHELL_CPF6R3_WPT_SUBSET_CONTRACT: &str = "cpf6r3-wpt-subset-v1";
 /// CPF-6R-4 golden canlı 50; `verify-cpf6r4-golden-fifty.mjs` ile hizalı.
 pub(crate) const SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT: &str = "cpf6r4-golden-fifty-v1";
+/// CPF-6R-7 program kapanışı; `verify-cpf6r7-program-signoff.mjs` ile hizalı.
+pub(crate) const SHELL_CPF6R7_SIGNOFF_CONTRACT: &str = "cpf6r7-signoff-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
@@ -195,9 +197,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.98-cpf6r4-golden-fifty";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.99-cpf6r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.98-cpf6r4-golden-fifty";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.99-cpf6r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -893,6 +895,23 @@ struct ShellUiParityStatus {
     toolbar_density_token: String,
     active_tab_surface_token: String,
     side_panel_scrim_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf6rProgramParityStatus {
+    shell_fix_wave: String,
+    cpf6r7_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    aggregates_r0_through_r4_ready: bool,
+    cpf6r0_catalog_ready: bool,
+    cpf6r1_golden_smoke_ready: bool,
+    cpf6r2_breakage_report_ready: bool,
+    cpf6r3_wpt_subset_ready: bool,
+    cpf6r4_golden_fifty_ready: bool,
+    cpf6r_program_ready: bool,
+    cpf6r_phase_count: usize,
+    cpf6r_program_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -3408,6 +3427,25 @@ fn shell_multi_window_parity_status(
         primary_window_label: st.primary_window_label,
         max_window_cap: st.max_window_cap,
         new_window_chord: st.new_window_chord,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf6r_program_parity_status() -> ShellCpf6rProgramParityStatus {
+    let st = lertiva_shell::cpf6r7_program_status();
+    ShellCpf6rProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf6r7_signoff_contract: SHELL_CPF6R7_SIGNOFF_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        aggregates_r0_through_r4_ready: st.aggregates_r0_through_r4_ready,
+        cpf6r0_catalog_ready: st.cpf6r0_catalog_ready,
+        cpf6r1_golden_smoke_ready: st.cpf6r1_golden_smoke_ready,
+        cpf6r2_breakage_report_ready: st.cpf6r2_breakage_report_ready,
+        cpf6r3_wpt_subset_ready: st.cpf6r3_wpt_subset_ready,
+        cpf6r4_golden_fifty_ready: st.cpf6r4_golden_fifty_ready,
+        cpf6r_program_ready: st.cpf6r_program_ready,
+        cpf6r_phase_count: st.cpf6r_phase_count,
+        cpf6r_program_last_wave: st.cpf6r_program_last_wave,
     }
 }
 
@@ -7224,6 +7262,7 @@ pub fn run() {
             shell_multi_window_parity_status,
             shell_cpf4r_program_parity_status,
             shell_cpf5r_program_parity_status,
+            shell_cpf6r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
@@ -7689,6 +7728,12 @@ mod ui_locale_tests {
             "cpf6r4-golden-fifty-v1"
         );
         assert!(lertiva_shell::cpf6r4_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf6r7_program_signoff_contract() {
+        assert_eq!(super::SHELL_CPF6R7_SIGNOFF_CONTRACT, "cpf6r7-signoff-v1");
+        assert!(lertiva_shell::cpf6r7_competitor_contract_ready());
     }
 
     #[test]

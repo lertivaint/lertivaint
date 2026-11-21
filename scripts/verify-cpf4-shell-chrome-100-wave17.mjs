@@ -83,11 +83,22 @@ try {
   errors.push("session-kill-restore-smoke.mjs");
 }
 
-if (process.env.PLAYWRIGHT_SKIP !== "1") {
+let runPlaywright = false;
+try {
+  execSync("bash scripts/playwright-smoke-available.sh", { stdio: "pipe", cwd: root });
+  runPlaywright = fs.existsSync(path.join(root, "playwright.config.mjs"));
+} catch {
+  console.warn("verify-cpf4-shell-chrome-100-wave17: Playwright atlandı");
+}
+if (runPlaywright) {
   try {
+    if (process.env.CI) {
+      execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
+    }
     execSync("npx playwright test e2e/cpf4-shell-chrome-100-w17.spec.mjs --config playwright.config.mjs", {
       cwd: root,
       stdio: "inherit",
+      env: { ...process.env, CI: process.env.CI || "1" },
     });
   } catch {
     errors.push("playwright cpf4-shell-chrome-100-w17.spec.mjs");

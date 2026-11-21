@@ -85,14 +85,17 @@
   }
 
   function wireToolbar() {
-    const btn = document.getElementById("shell-fluidity-diag-toolbar");
-    if (!btn || btn.dataset.wired === "1") return;
-    btn.dataset.wired = "1";
-    btn.addEventListener("click", (ev) => {
-      ev.preventDefault();
-      ev.stopPropagation();
-      openOverlay();
-    });
+    const wire = (btn) => {
+      if (!btn || btn.dataset.wired === "1") return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openOverlay();
+      });
+    };
+    wire(document.getElementById("shell-fluidity-diag-toolbar"));
+    wire(document.getElementById("shell-fluidity-diag-overflow"));
   }
 
   document.documentElement.dataset.shellFluidityDiagContract = CONTRACT;

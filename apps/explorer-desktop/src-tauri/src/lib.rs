@@ -4978,11 +4978,8 @@ fn shell_open_web_inspector(app: AppHandle) -> Result<(), String> {
     let win = app
         .get_webview_window("main")
         .ok_or_else(|| "main window missing".to_string())?;
-    win.open_devtools().map_err(|e| {
-        format!(
-            "open_devtools failed ({e}) — Hz panelinden «Durum» kullanın veya shell_export_osr_fluidity_status_json"
-        )
-    })
+    win.open_devtools();
+    Ok(())
 }
 
 #[tauri::command]

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# main merge öncesi de çalışır — gömülü UI işaretleri (WebKit önbellek teşhisi).
+# Gömülü kabuk UI işaretleri — runtime-probe ile aynı iğneler (0.0.128 dalga).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -19,14 +19,21 @@ if [[ ! -x "${BIN}" ]]; then
   exit 3
 fi
 
+SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || true)"
+
 echo "=== mac-explorer-quick-strings ==="
 echo "app: ${APP}"
+echo "kaynak wave: ${SRC_WAVE:-?}  ui_query: ${UI_QUERY:-?}"
 echo ""
+
+STR_TMP="$(mktemp)"
+strings "${BIN}" >"${STR_TMP}" || true
 
 probe() {
   local label="$1"
   local needle="$2"
-  if strings "${BIN}" 2>/dev/null | grep -Fq "${needle}"; then
+  if grep -Fq "${needle}" "${STR_TMP}"; then
     echo "  OK   ${label}"
     return 0
   fi
@@ -35,23 +42,24 @@ probe() {
 }
 
 FAIL=0
-probe "wave 0.0.26-shell-boot-order" "0.0.26-shell-boot-order" || FAIL=1
-probe "i18n defer (i18nReady)" "const i18nReady = initI18n()" || FAIL=1
-probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
-probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
-probe "main.js cache (0.0.27+)" "main.js?v=0.0.27-wk-cache-bust" || echo "  (beklenen: 0.0.26 yayınında yok — #828 merge + yeniden publish)"
-if strings "${BIN}" 2>/dev/null | grep -Fq 'await initI18n()' && \
-   ! strings "${BIN}" 2>/dev/null | grep -Fq 'const i18nReady = initI18n()'; then
-  echo "  UYARI: eski main.js (üst düzey await initI18n)"
+probe "wave" "${SRC_WAVE:-missing}" || FAIL=1
+if [[ -n "${UI_QUERY}" ]]; then
+  probe "main.js cache" "main.js?v=${UI_QUERY}" || FAIL=1
+else
+  echo "  EKSIK main.js cache (UI query okunamadı)"
   FAIL=1
 fi
+probe "boot flag" "shellBootComplete" || FAIL=1
+probe "i18n defer" "const i18nReady = initI18n()" || FAIL=1
+probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
+probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
+
+rm -f "${STR_TMP}"
 
 echo ""
-echo "ui/index.html pakette yoksa NORMAL (vitrin el paketi — UI ikilide gömülü)."
-echo ""
 if [[ "${FAIL}" -ne 0 ]]; then
-  echo "SONUÇ: Eski gömülü kabuk — yeniden publish + Applications kurulumu."
+  echo "SONUÇ: Eski veya eksik gömülü UI — bash scripts/mac-vitrin-publish-cef-auto.sh && bash scripts/mac-explorer-apply-local-build.sh"
   exit 2
 fi
-echo "SONUÇ: 0.0.26 kabuk işaretleri tamam. Hâlâ tek sekme: #828 (0.0.27) + Applications'tan çalıştır."
+echo "SONUÇ: beklenen UI işaretleri tamam (CPF-3 Hz dahil)."
 exit 0

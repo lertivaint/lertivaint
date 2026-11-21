@@ -69,13 +69,13 @@ pub fn cpf10r7_program_status() -> Cpf10R7ProgramStatus {
         .unwrap_or_else(|| CPF10R7_SIGNOFF_CONTRACT.to_string());
     let ready = |flag: fn(&Cpf10R7SignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf10r0_distribution_ready = ready(|f| f.aggregates_r0) && cpf10r0_distribution_gate();
-    let cpf10_distribution_ready = ready(|f| f.cpf10_distribution) && cpf10_distribution_documented();
+    let cpf10_distribution_ready =
+        ready(|f| f.cpf10_distribution) && cpf10_distribution_documented();
     let c7_distribution_competitor_ready =
         ready(|f| f.c7_distribution_competitor) && c7_distribution_competitor_documented();
     let aggregates_r0_ready = cpf10r0_distribution_ready && CPF10R_PROGRAM_PHASES == 1;
-    let cpf10r_program_ready = cpf10r0_distribution_ready
-        && cpf10_distribution_ready
-        && c7_distribution_competitor_ready;
+    let cpf10r_program_ready =
+        cpf10r0_distribution_ready && cpf10_distribution_ready && c7_distribution_competitor_ready;
     Cpf10R7ProgramStatus {
         contract,
         program_parity_gate_ready: ready(|f| f.program_parity_gate),

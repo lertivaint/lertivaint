@@ -239,8 +239,10 @@ mod tests {
 
     #[test]
     fn cpf4r3_session_telemetry_events() {
-        let mut shell = ShellState::default();
-        shell.session_unclean_shutdown = true;
+        let mut shell = ShellState {
+            session_unclean_shutdown: true,
+            ..Default::default()
+        };
         let t = cpf4r3_session_telemetry(&shell);
         assert_eq!(t.telemetry_contract, CPF4R3_SESSION_TELEMETRY_CONTRACT);
         assert_eq!(t.restore_event, SESSION_RESTORE_EVENT);

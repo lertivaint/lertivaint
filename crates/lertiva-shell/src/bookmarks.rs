@@ -296,7 +296,11 @@ impl BookmarkStore {
         }
     }
 
-    pub fn reorder_bar_root(&mut self, from_index: usize, to_index: usize) -> Result<(), ShellError> {
+    pub fn reorder_bar_root(
+        &mut self,
+        from_index: usize,
+        to_index: usize,
+    ) -> Result<(), ShellError> {
         if from_index == to_index {
             return Ok(());
         }
@@ -305,9 +309,13 @@ impl BookmarkStore {
             .into_iter()
             .map(|n| n.node_id())
             .collect();
-        let from_id = *root_ids.get(from_index).ok_or(ShellError::BookmarkNotFound)?;
+        let from_id = *root_ids
+            .get(from_index)
+            .ok_or(ShellError::BookmarkNotFound)?;
         let to_id = *root_ids.get(to_index).ok_or(ShellError::BookmarkNotFound)?;
-        let from_pos = self.node_index(from_id).ok_or(ShellError::BookmarkNotFound)?;
+        let from_pos = self
+            .node_index(from_id)
+            .ok_or(ShellError::BookmarkNotFound)?;
         let to_pos = self.node_index(to_id).ok_or(ShellError::BookmarkNotFound)?;
         self.nodes.swap(from_pos, to_pos);
         Ok(())
@@ -316,11 +324,7 @@ impl BookmarkStore {
     fn is_descendant_of(&self, ancestor_id: u32, node_id: u32) -> bool {
         let mut stack = vec![ancestor_id];
         while let Some(id) = stack.pop() {
-            for child in self
-                .nodes
-                .iter()
-                .filter(|n| n.parent_id() == Some(id))
-            {
+            for child in self.nodes.iter().filter(|n| n.parent_id() == Some(id)) {
                 let cid = child.node_id();
                 if cid == node_id {
                     return true;
@@ -331,7 +335,11 @@ impl BookmarkStore {
         false
     }
 
-    pub fn reparent_node(&mut self, node_id: u32, new_parent: Option<u32>) -> Result<(), ShellError> {
+    pub fn reparent_node(
+        &mut self,
+        node_id: u32,
+        new_parent: Option<u32>,
+    ) -> Result<(), ShellError> {
         if let Some(pid) = new_parent {
             if pid == node_id {
                 return Err(ShellError::BookmarkIsFolder);

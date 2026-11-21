@@ -56,8 +56,7 @@ fn c10_extensions_competitor_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-c10-extensions-competitor.mjs"
     ));
-    SCRIPT.contains("verify-b10-extensions-mvp.mjs")
-        && SCRIPT.contains("c10_")
+    SCRIPT.contains("verify-b10-extensions-mvp.mjs") && SCRIPT.contains("c10_")
 }
 
 pub fn cpf7r7_program_status() -> Cpf7R7ProgramStatus {

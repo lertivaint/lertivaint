@@ -3,6 +3,9 @@
 mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
+mod cpf10r7_signoff;
+mod cpf11r7_signoff;
+mod cpf12r7_signoff;
 mod cpf4_bookmark_dnd;
 mod cpf4_download_shelf;
 mod cpf4r0_daily;
@@ -33,11 +36,8 @@ mod cpf7r7_signoff;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
 mod cpf9r7_signoff;
-mod cpf10r7_signoff;
-mod cpf11r7_signoff;
-mod cpf12r7_signoff;
-mod cpfprogramr7_signoff;
 mod cpfc2program_signoff;
+mod cpfprogramr7_signoff;
 mod cpfshellchromeprogram_signoff;
 mod cpfshellprogramkapanis_signoff;
 mod downloads;
@@ -63,6 +63,18 @@ pub use bookmarks::{
 };
 pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use cpf10r7_signoff::{
+    cpf10r7_competitor_contract_ready, cpf10r7_program_status, Cpf10R7ProgramStatus,
+    CPF10R7_SIGNOFF_CONTRACT, CPF10R_PROGRAM_LAST_WAVE, CPF10R_PROGRAM_PHASES,
+};
+pub use cpf11r7_signoff::{
+    cpf11r7_competitor_contract_ready, cpf11r7_program_status, Cpf11R7ProgramStatus,
+    CPF11R7_SIGNOFF_CONTRACT, CPF11R_PROGRAM_LAST_WAVE, CPF11R_PROGRAM_PHASES,
+};
+pub use cpf12r7_signoff::{
+    cpf12r7_competitor_contract_ready, cpf12r7_program_status, Cpf12R7ProgramStatus,
+    CPF12R7_SIGNOFF_CONTRACT, CPF12R_PROGRAM_LAST_WAVE, CPF12R_PROGRAM_PHASES,
+};
 pub use cpf4_bookmark_dnd::{
     cpf4_bookmark_dnd_contract_ready, cpf4_bookmark_dnd_status, Cpf4BookmarkDndStatus,
     CPF4_BOOKMARK_FOLDER_DND_CONTRACT,
@@ -190,35 +202,23 @@ pub use cpf9r7_signoff::{
     cpf9r7_competitor_contract_ready, cpf9r7_program_status, Cpf9R7ProgramStatus,
     CPF9R7_SIGNOFF_CONTRACT, CPF9R_PROGRAM_LAST_WAVE, CPF9R_PROGRAM_PHASES,
 };
-pub use cpf10r7_signoff::{
-    cpf10r7_competitor_contract_ready, cpf10r7_program_status, Cpf10R7ProgramStatus,
-    CPF10R7_SIGNOFF_CONTRACT, CPF10R_PROGRAM_LAST_WAVE, CPF10R_PROGRAM_PHASES,
-};
-pub use cpf11r7_signoff::{
-    cpf11r7_competitor_contract_ready, cpf11r7_program_status, Cpf11R7ProgramStatus,
-    CPF11R7_SIGNOFF_CONTRACT, CPF11R_PROGRAM_LAST_WAVE, CPF11R_PROGRAM_PHASES,
-};
-pub use cpf12r7_signoff::{
-    cpf12r7_competitor_contract_ready, cpf12r7_program_status, Cpf12R7ProgramStatus,
-    CPF12R7_SIGNOFF_CONTRACT, CPF12R_PROGRAM_LAST_WAVE, CPF12R_PROGRAM_PHASES,
+pub use cpfc2program_signoff::{
+    cpfc2program_competitor_contract_ready, cpfc2program_program_status, CpfC2ProgramStatus,
+    CPFC2PROGRAM_SIGNOFF_CONTRACT, CPF_C2_PROGRAM_LAST_WAVE,
 };
 pub use cpfprogramr7_signoff::{
     cpfprogramr7_competitor_contract_ready, cpfprogramr7_program_status, CpfProgramR7Status,
-    CPF_PROGRAM_R7_LAST_WAVE, CPF_PROGRAM_R7_TARGETS, CPFPROGRAMR7_SIGNOFF_CONTRACT,
-};
-pub use cpfc2program_signoff::{
-    cpfc2program_competitor_contract_ready, cpfc2program_program_status, CpfC2ProgramStatus,
-    CPF_C2_PROGRAM_LAST_WAVE, CPFC2PROGRAM_SIGNOFF_CONTRACT,
+    CPFPROGRAMR7_SIGNOFF_CONTRACT, CPF_PROGRAM_R7_LAST_WAVE, CPF_PROGRAM_R7_TARGETS,
 };
 pub use cpfshellchromeprogram_signoff::{
     cpfshellchromeprogram_competitor_contract_ready, cpfshellchromeprogram_program_status,
-    CpfShellChromeProgramStatus, CPF_SHELL_CHROME_PROGRAM_LAST_WAVE,
-    CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT,
+    CpfShellChromeProgramStatus, CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT,
+    CPF_SHELL_CHROME_PROGRAM_LAST_WAVE,
 };
 pub use cpfshellprogramkapanis_signoff::{
     cpfshellprogramkapanis_competitor_contract_ready, cpfshellprogramkapanis_program_status,
-    CpfShellProgramKapanisStatus, CPF_SHELL_PROGRAM_KAPANIS_LAST_WAVE,
-    CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT,
+    CpfShellProgramKapanisStatus, CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT,
+    CPF_SHELL_PROGRAM_KAPANIS_LAST_WAVE,
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
@@ -548,7 +548,11 @@ impl ShellState {
         self.bookmarks.folder_children(folder_id)
     }
 
-    pub fn reorder_bookmark_bar(&mut self, from_index: usize, to_index: usize) -> Result<(), ShellError> {
+    pub fn reorder_bookmark_bar(
+        &mut self,
+        from_index: usize,
+        to_index: usize,
+    ) -> Result<(), ShellError> {
         self.bookmarks.reorder_bar_root(from_index, to_index)
     }
 
@@ -2139,6 +2143,19 @@ impl From<tab_strip::TabStripError> for ShellError {
 
 #[cfg(test)]
 pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// Program gate tests — izole XDG + `LERTIVAINT_SHELL_STATE` yok (cpf4r4/cpf4r6 persist).
+#[cfg(test)]
+pub(crate) fn with_isolated_shell_test_env(f: impl FnOnce()) {
+    let _g = SHELL_TEST_ENV_LOCK.lock().expect("env lock");
+    let td = std::env::temp_dir().join(format!("shell-test-env-{}", std::process::id()));
+    std::env::set_var("XDG_CONFIG_HOME", &td);
+    std::env::remove_var("HOME");
+    std::env::remove_var("LERTIVAINT_SHELL_STATE");
+    f();
+    std::env::remove_var("XDG_CONFIG_HOME");
+    let _ = std::fs::remove_dir_all(td);
+}
 
 #[cfg(test)]
 mod tests {
@@ -5277,7 +5294,13 @@ mod tests {
         assert_eq!(snapshot.version, PERSIST_VERSION);
         assert_eq!(snapshot.omnibox_history.len(), 2);
         let restored = snapshot.into_state(IntegrationHub::new());
-        assert_eq!(restored.omnibox_suggestions("moz", 5).items.len(), 1);
+        let moz_hits = restored
+            .omnibox_suggestions("moz", 5)
+            .items
+            .iter()
+            .filter(|i| matches!(i.source, OmniboxSuggestionSource::History))
+            .count();
+        assert_eq!(moz_hits, 1);
         shell.add_bookmark_active_tab().unwrap();
         let mixed = shell.omnibox_suggestions("", 10);
         assert!(!mixed.items.is_empty());

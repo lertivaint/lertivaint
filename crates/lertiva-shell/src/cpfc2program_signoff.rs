@@ -42,8 +42,7 @@ fn c2_shell_competitor_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-c2-shell-competitor.mjs"
     ));
-    SCRIPT.contains("verify-b2-shell-e2e.mjs")
-        && SCRIPT.contains("c2_shell_competitor_gate")
+    SCRIPT.contains("verify-b2-shell-e2e.mjs") && SCRIPT.contains("c2_shell_competitor_gate")
 }
 
 fn real_competitor_r7_program_documented() -> bool {
@@ -51,8 +50,7 @@ fn real_competitor_r7_program_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-real-competitor-ux.mjs"
     ));
-    SCRIPT.contains("R7 program master")
-        && SCRIPT.contains("cpfprogramr7_program_gate")
+    SCRIPT.contains("R7 program master") && SCRIPT.contains("cpfprogramr7_program_gate")
 }
 
 fn shell_competitor_kapanis_documented() -> bool {
@@ -77,10 +75,10 @@ pub fn cpfc2program_program_status() -> CpfC2ProgramStatus {
         ready(|f| f.cpf_program_r7_master) && crate::cpfprogramr7_competitor_contract_ready();
     let c2_shell_competitor_ready =
         ready(|f| f.c2_shell_competitor_gate) && c2_shell_competitor_documented();
-    let real_competitor_r7_program_ready = ready(|f| f.real_competitor_r7_program)
-        && real_competitor_r7_program_documented();
-    let shell_competitor_kapanis_ready = ready(|f| f.shell_competitor_kapanis)
-        && shell_competitor_kapanis_documented();
+    let real_competitor_r7_program_ready =
+        ready(|f| f.real_competitor_r7_program) && real_competitor_r7_program_documented();
+    let shell_competitor_kapanis_ready =
+        ready(|f| f.shell_competitor_kapanis) && shell_competitor_kapanis_documented();
 
     let program_parity_gate_ready = ready(|f| f.program_parity_gate)
         && cpf_program_r7_ready
@@ -124,10 +122,12 @@ mod tests {
 
     #[test]
     fn cpfc2program_program_gate() {
-        let st = cpfc2program_program_status();
-        assert!(cpfc2program_competitor_contract_ready());
-        assert!(st.cpf_c2_program_ready);
-        assert!(st.cpf_program_r7_ready);
-        assert!(st.c2_shell_competitor_ready);
+        crate::with_isolated_shell_test_env(|| {
+            let st = cpfc2program_program_status();
+            assert!(cpfc2program_competitor_contract_ready());
+            assert!(st.cpf_c2_program_ready);
+            assert!(st.cpf_program_r7_ready);
+            assert!(st.c2_shell_competitor_ready);
+        });
     }
 }

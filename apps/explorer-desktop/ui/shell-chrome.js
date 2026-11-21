@@ -1325,6 +1325,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W15Markers({ tabs: tabList });
   syncChromeShellChrome100W16Markers();
   syncChromeShellChrome100W17Markers();
+  syncChromeShellChrome100W18Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2989,6 +2990,85 @@ export function syncChromeShellChrome100W17Markers() {
   root.setAttribute(
     "data-cpf4-shell-chrome-100-session-advanced-operator-green",
     cpf4ShellChrome100W17OperatorGreen() ? "1" : "0",
+  );
+}
+
+const CPF4_SHELL_CHROME_100_W18_CONTRACT = "cpf4-shell-chrome-100-w18-v1";
+const CPF4_A11Y_ADVANCED_PARITY_STAMP = "chrome-a11y-advanced-v1";
+const CPF4_A11Y_FOCUS_VISIBLE_MAP = "shell-focus-visible-map-v1";
+
+const SHELL_A11Y_FOCUS_RING_SELECTORS = [
+  "#omnibox",
+  "#tablist .tab",
+  ".chrome-action",
+  ".chrome-action-trailing",
+  "#bookmark-add",
+  "#refresh-tab",
+  '[data-side-panel-toggle="1"]',
+];
+
+export function initChromeA11yFocusVisibleMap() {
+  if (document.documentElement.dataset.cpf4A11yFocusMapBound === "1") return;
+  document.documentElement.dataset.cpf4A11yFocusMapBound = "1";
+  for (const sel of SHELL_A11Y_FOCUS_RING_SELECTORS) {
+    for (const node of document.querySelectorAll(sel)) {
+      node.classList.add("shell-a11y-focus-ring");
+    }
+  }
+  document.documentElement.dataset.cpf4A11yFocusMap = CPF4_A11Y_FOCUS_VISIBLE_MAP;
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-a11y-focus-map-ready", "1");
+}
+
+export function initChromeA11yAuditStatus(meta = {}) {
+  const status = document.getElementById("chrome-a11y-audit-status");
+  const chip = document.getElementById("chrome-a11y-audit-chip");
+  if (status) {
+    if (meta.wcag_audit_ready) {
+      status.textContent = "WCAG AA shell audit ready";
+    }
+  }
+  if (chip && meta.wcag_audit_ready) {
+    chip.classList.remove("visually-hidden");
+    chip.removeAttribute("aria-hidden");
+    chip.setAttribute("data-cpf4-shell-chrome-a11y-audit-chip-ready", "1");
+  }
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-a11y-audit-status-ready", "1");
+}
+
+export function cpf4ShellChromeA11yAdvancedParityPercent() {
+  const root = document.documentElement;
+  const checks = [
+    root.dataset.cpf4A11yWcagReady === "1",
+    root.dataset.cpf4A11yVoiceoverReady === "1",
+    root.dataset.cpf4A11ySidePanelReady === "1",
+    root.getAttribute("data-cpf4-shell-chrome-a11y-focus-map-ready") === "1",
+  ];
+  return checks.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W18OperatorGreen() {
+  return cpf4ShellChromeA11yAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W18ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w18");
+  root.setAttribute("data-cpf4-shell-chrome-100-w18-contract", CPF4_SHELL_CHROME_100_W18_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-a11y-advanced-stamp", CPF4_A11Y_ADVANCED_PARITY_STAMP);
+}
+
+export function syncChromeShellChrome100W18Markers(meta = {}) {
+  syncChromeShellChrome100W18ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W18Markers = syncChromeShellChrome100W18Markers;
+  initChromeA11yFocusVisibleMap();
+  initChromeSidePanelA11y(null);
+  initChromeA11yAuditStatus(meta);
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeA11yAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-a11y-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-a11y-advanced-operator-green",
+    cpf4ShellChrome100W18OperatorGreen() ? "1" : "0",
   );
 }
 

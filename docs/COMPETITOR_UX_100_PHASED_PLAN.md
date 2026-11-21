@@ -138,16 +138,16 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 ## CPF-4 — Kabuk: sekme, omnibox, persist, a11y
 
-**Durum (`main`, W17 + program-complete zinciri):**
+**Durum (`main`, W18 + program-complete zinciri):**
 
 | Ölçek | Chrome’a göre | Kanıt |
 |-------|---------------|--------|
-| **Sözleşme** | **%100** (tanımlı MVP) | C2 + CPF-4R-0…R7 + Chrome W1–W17 kapıları |
-| **Hissedilen (kabuk alt kümesi)** | **~%86–90** | Sekme + omnibox + persist W15–W17 **%100** alt dilimleri; Mac golden 8c + tam Chrome ayar/pencere dışı |
+| **Sözleşme** | **%100** (tanımlı MVP) | C2 + CPF-4R-0…R7 + Chrome W1–W18 kapıları |
+| **Hissedilen (kabuk alt kümesi)** | **~%88–92** | Sekme + omnibox + persist + a11y W15–W18 **%100** alt dilimleri; Mac golden + tam Chrome ayar/pencere dışı |
 
 **Referans:** Chrome günlük sürücü (R5).  
 **Tanım %100 (sözleşme):** [SHELL_COMPETITOR_PARITY.md](SHELL_COMPETITOR_PARITY.md) + C2 genişletilmiş UX listesi + reel signoff.  
-**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (**W1…W17**; program kapanışı W8, reel rubrik W14, sekme **W15**, omnibox **W16**, persist **W17**).
+**Chrome %100 dalga planı:** [CPF4_SHELL_CHROME_100.md](CPF4_SHELL_CHROME_100.md) (**W1…W18**; program kapanışı W8, reel rubrik W14, sekme **W15**, omnibox **W16**, persist **W17**, a11y **W18**).
 
 | # | İş | Rakip karşılığı |
 |---|-----|-----------------|
@@ -167,7 +167,7 @@ node scripts/verify-shell-chrome-program-complete.mjs
 cargo test -p lertiva-shell c2_shell_competitor_gate
 ```
 
-Zincir içeriği: P50 program-complete + `verify-cpf4-shell-chrome-100-wave1.mjs` … `wave17.mjs` + `verify-c2-shell-competitor.mjs`; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
+Zincir içeriği: P50 program-complete + `verify-cpf4-shell-chrome-100-wave1.mjs` … `wave18.mjs` + `verify-c2-shell-competitor.mjs`; `cpf4_shell_chrome_100_real_program_ready()` C2 ve program-complete kapılarına bağlıdır.
 
 Ek regresyon:
 

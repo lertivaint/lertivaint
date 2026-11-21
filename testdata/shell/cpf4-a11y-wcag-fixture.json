@@ -1,0 +1,8 @@
+{
+  "contract": "cpf4-a11y-wcag-v1",
+  "wcag_level": "AA",
+  "voiceover_tour_ready": true,
+  "focus_visible_map_ready": true,
+  "side_panel_a11y_wave_ready": true,
+  "axe_smoke_min_checks": 5
+}

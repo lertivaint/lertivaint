@@ -43,6 +43,10 @@ const required = [
   path.join(root, "scripts/verify-b3-cef-linux-smoke.mjs"),
   path.join(root, "scripts/run-cef-linux-native-smoke.sh"),
   path.join(root, "testdata/cef/cpf1-motor-linux-golden-fixture.json"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-program-complete.mjs"),
+  path.join(root, "testdata/cef/cpf1-motor-program-complete-fixture.json"),
+  path.join(root, "crates/lertiva-bridge/src/cpf1_motor_signoff.rs"),
+  path.join(root, "e2e/cpf1-motor-program-complete.spec.mjs"),
 ];
 
 const errors = [];

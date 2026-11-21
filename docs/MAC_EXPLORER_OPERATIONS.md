@@ -70,6 +70,19 @@ bash scripts/mac-explorer-cef-motor-long-session-smoke.sh "/Applications/Lertiva
 cat ~/Library/Application\ Support/lertivaint/cef-motor-long-session.ok
 ```
 
+10. Motor program kapanış (CPF-1R-10, R-2…R-9 + C3 repo zinciri):
+
+```bash
+node scripts/verify-cpf1-cef-motor-100-program-complete.mjs
+```
+
+11. Platform parity mock (CPF-1R-8/R-9, Mac operatör):
+
+```bash
+bash scripts/run-cef-windows-native-smoke.sh
+bash scripts/run-cef-linux-native-smoke.sh
+```
+
 ## Vitrin canlı sürüm
 
 ```bash

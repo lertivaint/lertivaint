@@ -1,0 +1,9 @@
+{
+  "contract": "cpf1-motor-program-complete-v1",
+  "aggregates_r2_through_r9": true,
+  "program_complete_gate": true,
+  "c3_cef_competitor": true,
+  "golden_percent": 100,
+  "platform_parity_percent": 100,
+  "stability_percent": 100
+}

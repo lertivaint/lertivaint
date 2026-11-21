@@ -121,6 +121,8 @@ export const CPF8R7_SIGNOFF_CONTRACT = "cpf8r7-signoff-v1";
 export const CPF9R7_SIGNOFF_CONTRACT = "cpf9r7-signoff-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
+/** CPF-1 motor program kapanışı — verify-cpf1-cef-motor-100-program-complete.mjs */
+export const CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT = "cpf1-motor-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
 export const CPF10R7_SIGNOFF_CONTRACT = "cpf10r7-signoff-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
@@ -5490,6 +5492,31 @@ async function bootstrapShellSession() {
         : "0";
     } catch (cpf9programErr) {
       console.warn("bootstrapShellSession cpf9r program", cpf9programErr);
+    }
+    try {
+      const cpf1motor = await invoke("shell_cpf1_motor_program_parity_status");
+      document.documentElement.dataset.cpf1MotorProgramCompleteContract =
+        cpf1motor.cpf1_motor_program_complete_contract ?? CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT;
+      document.documentElement.dataset.cpf1MotorProgramReady = cpf1motor.cpf1_motor_program_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf1MotorPhaseCount = String(
+        cpf1motor.cpf1_motor_phase_count ?? 9,
+      );
+      document.documentElement.dataset.cpf1CefMotorGoldenPercent = String(
+        cpf1motor.golden_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf1CefMotorPlatformParityPercent = String(
+        cpf1motor.platform_parity_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf1CefMotorStabilityPercent = String(
+        cpf1motor.stability_percent ?? 0,
+      );
+      document.documentElement.dataset.c3CefCompetitorReady = cpf1motor.c3_cef_competitor_ready
+        ? "1"
+        : "0";
+    } catch (cpf1motorErr) {
+      console.warn("bootstrapShellSession cpf1 motor program", cpf1motorErr);
     }
     try {
       const dist = await invoke("shell_distribution_parity_status");

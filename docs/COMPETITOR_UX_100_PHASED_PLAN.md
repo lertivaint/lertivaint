@@ -393,7 +393,7 @@ Ek regresyon:
 6. **R-7 (repo ✓):** `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs`.
 7. **R-8 (repo ✓):** `cef-motor-windows-golden-smoke.mjs` + `verify-cpf1-cef-motor-100-r8.mjs`.
 8. **R-9 (repo ✓):** `verify-b3-cef-linux-smoke.mjs` + `verify-cpf1-cef-motor-100-r9.mjs`.
-9. **R-10:** program kapanış verify.
+9. **R-10 (repo ✓):** `verify-cpf1-cef-motor-100-program-complete.mjs` + `cef_motor_competitor_gate`.
 5. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
 
 CPF-1R-1 (50 URL bundled golden) Mac’te kapalı; bkz. [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).

@@ -1,0 +1,6 @@
+{
+  "prod_channel": "stable",
+  "prod_origin": "https://lertivault.xyz",
+  "updater_manifest_path": "/releases/updater.json",
+  "release_workflow": "release.yml"
+}

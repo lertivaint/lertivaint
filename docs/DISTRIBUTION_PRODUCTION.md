@@ -25,5 +25,6 @@ Bkz. [SIGNED_RELEASE.md](SIGNED_RELEASE.md): `WINDOWS_*`, `APPLE_*`, `UPDATER_SI
 ## Doğrulama
 
 ```bash
+node scripts/verify-cpf10-distribution.mjs
 node scripts/verify-e7-distribution.mjs
 ```

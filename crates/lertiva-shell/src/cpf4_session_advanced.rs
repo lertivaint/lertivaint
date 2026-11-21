@@ -83,13 +83,7 @@ impl Drop for KillRestoreEnvGuard {
     }
 }
 
-fn run_kill_restore_roundtrip_once() -> bool {
-    use crate::SHELL_TEST_ENV_LOCK;
-
-    let _g = match SHELL_TEST_ENV_LOCK.lock() {
-        Ok(g) => g,
-        Err(_) => return false,
-    };
+fn run_kill_restore_roundtrip_body() -> bool {
     let scratch = std::env::temp_dir().join(format!("lertiva-w17-kill-{}", std::process::id()));
     let _ = fs::remove_dir_all(&scratch);
     let _ = fs::create_dir_all(&scratch);
@@ -138,6 +132,18 @@ fn run_kill_restore_roundtrip_once() -> bool {
     mark_clean_session_end(DEFAULT_PROFILE_ID);
     let _ = fs::remove_dir_all(&scratch);
     ok
+}
+
+fn run_kill_restore_roundtrip_once() -> bool {
+    use crate::SHELL_TEST_ENV_LOCK;
+    use std::sync::TryLockError;
+
+    // `with_isolated_shell_test_env` already holds this mutex; nested `.lock()` deadlocks.
+    match SHELL_TEST_ENV_LOCK.try_lock() {
+        Ok(_g) => run_kill_restore_roundtrip_body(),
+        Err(TryLockError::WouldBlock) => run_kill_restore_roundtrip_body(),
+        Err(TryLockError::Poisoned(_)) => false,
+    }
 }
 
 static KILL_RESTORE_ROUNDTRIP: OnceLock<bool> = OnceLock::new();

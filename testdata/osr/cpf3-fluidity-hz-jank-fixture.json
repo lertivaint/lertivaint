@@ -1,0 +1,8 @@
+{
+  "contract": "cpf3-fluidity-hz-jank-v1",
+  "intel_min_hz": 12,
+  "window_secs": 2,
+  "submit_to_present_budget_ms": 33,
+  "shell_live_active_ms": 16,
+  "bundled_paint_tick": "ok"
+}

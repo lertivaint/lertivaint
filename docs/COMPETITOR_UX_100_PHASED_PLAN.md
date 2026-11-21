@@ -401,6 +401,8 @@ Ek regresyon:
 | Ölçüm | Sonuç | Kabuk notu |
 |-------|--------|------------|
 | CPF-7 uzantılar | `verify-cpf7r7-program-signoff` OK | Playwright atlandı |
+| CPF-8 DevTools | `verify-cpf8r7-program-signoff` OK (repo) | Playwright atlandı; kabuk opt-in saha |
+| v0.0.33 publish | CEF bundled smoke OK | `runtime-probe` pack/ yerine Applications + UI query parse (#1065) |
 | OSR P100 matris | 5/5 assert, bundled nav OK | GUI OSR smoke x86 skip (arm64 zorunlu) |
 | CPF-3 fluidity | program-complete OK, scroll jank kontrat OK | `shell_osr_fluidity_status` Web Inspector |
 | `runtime-probe` | CEF smoke yeşil; **wave / main.js cache eksik** olabilir | Publish → Applications + `shell_runtime_diag` |

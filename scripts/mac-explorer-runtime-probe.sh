@@ -11,7 +11,8 @@ fi
 
 CARGO_VER="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
 SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
-UI_QUERY="$(grep 'SHELL_UI_MAIN_CACHE_QUERY:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || true)"
+PROBE_APP="${1:-/Applications/Lertivaint Explorer.app}"
 BUNDLE_ID="com.lertivaint.explorer"
 
 find_binary() {
@@ -35,8 +36,16 @@ find_binary() {
   printf '%s\n' "${candidates[0]}"
 }
 
-BIN="$(find_binary || true)"
+BIN=""
+if [[ -n "${PROBE_APP}" && -x "${PROBE_APP}/Contents/MacOS/explorer-desktop" ]]; then
+  BIN="${PROBE_APP}/Contents/MacOS/explorer-desktop"
+elif [[ -x "/Applications/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop" ]]; then
+  BIN="/Applications/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop"
+else
+  BIN="$(find_binary || true)"
+fi
 echo "=== mac-explorer-runtime-probe ==="
+echo "probe_app: ${PROBE_APP}"
 echo "kaynak: v${CARGO_VER}  wave=${SRC_WAVE:-?}  ui_query=${UI_QUERY:-?}"
 
 if [[ -z "${BIN}" ]]; then
@@ -61,7 +70,12 @@ check_marker() {
 
 FAIL=0
 check_marker "wave" "${SRC_WAVE:-missing}" || FAIL=1
-check_marker "main.js cache" "main.js?v=${UI_QUERY:-missing}" || FAIL=1
+if [[ -z "${UI_QUERY}" ]]; then
+  echo "  EKSIK  main.js cache: (lib.rs SHELL_UI_MAIN_CACHE_QUERY okunamadı)"
+  FAIL=1
+else
+  check_marker "main.js cache" "main.js?v=${UI_QUERY}" || FAIL=1
+fi
 check_marker "boot flag (JS)" "shellBootComplete" || FAIL=1
 check_marker "i18n defer" "const i18nReady = initI18n()" || FAIL=1
 

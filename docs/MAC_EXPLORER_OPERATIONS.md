@@ -17,7 +17,7 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 Motor/OSR bundled smoke’ları CEF stage ile geçebilir; kabuk hâlâ **eski gömülü UI** olabilir (`runtime-probe` → `EKSIK wave` / `main.js?v=missing`).
 
 ```bash
-bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"   # pack/ değil; arg zorunlu önerilir
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 

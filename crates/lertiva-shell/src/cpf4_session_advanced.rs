@@ -47,9 +47,44 @@ pub fn cpf4_session_kill_restore_smoke_stamp_valid() -> bool {
         .is_some_and(|t| t.trim() == CPF4_SESSION_KILL_RESTORE_STAMP)
 }
 
+fn restore_env_var(key: &str, saved: Option<String>) {
+    match saved {
+        Some(v) => std::env::set_var(key, v),
+        None => std::env::remove_var(key),
+    }
+}
+
+/// W17 kill→restore testi scratch config kullanır; çıkışta HOME dahil ortamı geri yükler (W18+ gate kırılmasın).
+struct KillRestoreEnvGuard {
+    xdg_config_home: Option<String>,
+    shell_state: Option<String>,
+    home: Option<String>,
+}
+
+impl KillRestoreEnvGuard {
+    fn engage(scratch: &std::path::Path, state_path: &std::path::Path) -> Self {
+        let guard = Self {
+            xdg_config_home: std::env::var("XDG_CONFIG_HOME").ok(),
+            shell_state: std::env::var("LERTIVAINT_SHELL_STATE").ok(),
+            home: std::env::var("HOME").ok(),
+        };
+        std::env::set_var("XDG_CONFIG_HOME", scratch);
+        std::env::set_var("LERTIVAINT_SHELL_STATE", state_path);
+        std::env::remove_var("HOME");
+        guard
+    }
+}
+
+impl Drop for KillRestoreEnvGuard {
+    fn drop(&mut self) {
+        restore_env_var("XDG_CONFIG_HOME", self.xdg_config_home.take());
+        restore_env_var("LERTIVAINT_SHELL_STATE", self.shell_state.take());
+        restore_env_var("HOME", self.home.take());
+    }
+}
+
 fn run_kill_restore_roundtrip_once() -> bool {
     use crate::SHELL_TEST_ENV_LOCK;
-    use std::env;
 
     let _g = match SHELL_TEST_ENV_LOCK.lock() {
         Ok(g) => g,
@@ -63,21 +98,15 @@ fn run_kill_restore_roundtrip_once() -> bool {
     let _ = fs::create_dir_all(&scratch);
 
     let state_path = scratch.join("shell-state.json");
-    env::set_var("XDG_CONFIG_HOME", &scratch);
-    env::set_var("LERTIVAINT_SHELL_STATE", &state_path);
-    env::remove_var("HOME");
+    let _env_guard = KillRestoreEnvGuard::engage(&scratch, &state_path);
 
     let hub = IntegrationHub::new();
     let mut shell = ShellState::new();
     if shell.navigate_active("https://example.com/").is_err() {
-        env::remove_var("XDG_CONFIG_HOME");
-        env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = fs::remove_dir_all(&scratch);
         return false;
     }
     if shell.new_tab("https://example.org/").is_err() {
-        env::remove_var("XDG_CONFIG_HOME");
-        env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = fs::remove_dir_all(&scratch);
         return false;
     }
@@ -85,22 +114,16 @@ fn run_kill_restore_roundtrip_once() -> bool {
 
     let arm0 = arm_session_watchdog(DEFAULT_PROFILE_ID);
     if arm0.prior_unclean_shutdown {
-        env::remove_var("XDG_CONFIG_HOME");
-        env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = fs::remove_dir_all(&scratch);
         return false;
     }
 
     let dirty = scratch.join("lertivaint").join("shell-session-dirty");
     if !dirty.is_file() {
-        env::remove_var("XDG_CONFIG_HOME");
-        env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = fs::remove_dir_all(&scratch);
         return false;
     }
     if fs::read_to_string(&dirty).ok().as_deref() != Some(SESSION_DIRTY_STAMP) {
-        env::remove_var("XDG_CONFIG_HOME");
-        env::remove_var("LERTIVAINT_SHELL_STATE");
         let _ = fs::remove_dir_all(&scratch);
         return false;
     }
@@ -116,8 +139,6 @@ fn run_kill_restore_roundtrip_once() -> bool {
             .any(|t| t.display_location().contains("example.org"));
 
     mark_clean_session_end(DEFAULT_PROFILE_ID);
-    env::remove_var("XDG_CONFIG_HOME");
-    env::remove_var("LERTIVAINT_SHELL_STATE");
     let _ = fs::remove_dir_all(&scratch);
     ok
 }

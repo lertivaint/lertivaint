@@ -957,6 +957,16 @@ struct ShellSessionAdvancedStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellA11yAdvancedStatus {
+    contract: String,
+    wcag_audit_ready: bool,
+    voiceover_tour_ready: bool,
+    side_panel_a11y_ready: bool,
+    focus_visible_map_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -3902,6 +3912,18 @@ fn shell_session_advanced_status() -> ShellSessionAdvancedStatus {
         kill_telemetry_ready: st.kill_telemetry_ready,
         persist_reload_golden_ready: st.persist_reload_golden_ready,
         mac_kill_restore_smoke_ready: st.mac_kill_restore_smoke_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_a11y_advanced_status() -> ShellA11yAdvancedStatus {
+    let st = lertiva_shell::cpf4_a11y_advanced_status();
+    ShellA11yAdvancedStatus {
+        contract: st.contract,
+        wcag_audit_ready: st.wcag_audit_ready,
+        voiceover_tour_ready: st.voiceover_tour_ready,
+        side_panel_a11y_ready: st.side_panel_a11y_ready,
+        focus_visible_map_ready: st.focus_visible_map_ready,
     }
 }
 
@@ -8130,6 +8152,7 @@ pub fn run() {
             shell_omnibox_parity_status,
             shell_omnibox_advanced_status,
             shell_session_advanced_status,
+            shell_a11y_advanced_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,

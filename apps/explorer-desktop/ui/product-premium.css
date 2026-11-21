@@ -332,6 +332,23 @@ html[data-product-shell="premium-v2"] .tab-strip[data-cpf4-shell-chrome-100-ui-p
   box-shadow: 0 1px 0 rgb(255 255 255 / 0.85) inset;
 }
 
+html[data-product-shell="premium-v2"] .shell-a11y-focus-ring:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 2px;
+}
+
+html[data-product-shell="premium-v2"] .chrome-a11y-audit-chip {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #188038;
+}
+
+html[data-cpf4-shell-chrome-a11y-wcag-ready="1"] .chrome-a11y-audit-chip {
+  color: #188038;
+}
+
 html[data-product-shell="premium-v2"] .chrome-action:focus-visible,
 html[data-product-shell="premium-v2"] .chrome-action-trailing:focus-visible {
   outline: 2px solid #1a73e8;

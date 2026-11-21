@@ -4942,6 +4942,22 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession session advanced", sessAdvErr);
     }
     try {
+      const a11yAdv = await invoke("shell_a11y_advanced_status");
+      const root = document.documentElement;
+      root.dataset.cpf4A11yWcagReady = a11yAdv.wcag_audit_ready ? "1" : "0";
+      root.dataset.cpf4A11yVoiceoverReady = a11yAdv.voiceover_tour_ready ? "1" : "0";
+      root.dataset.cpf4A11ySidePanelReady = a11yAdv.side_panel_a11y_ready ? "1" : "0";
+      root.dataset.cpf4A11yFocusMapReady = a11yAdv.focus_visible_map_ready ? "1" : "0";
+      if (a11yAdv.wcag_audit_ready) {
+        root.setAttribute("data-cpf4-shell-chrome-a11y-wcag-ready", "1");
+      }
+      window.__lertivaSyncChromeShellChrome100W18Markers?.({
+        wcag_audit_ready: Boolean(a11yAdv.wcag_audit_ready),
+      });
+    } catch (a11yAdvErr) {
+      console.warn("bootstrapShellSession a11y advanced", a11yAdvErr);
+    }
+    try {
       const prof = await invoke("shell_profiles_parity_status");
       document.documentElement.dataset.cpf4r4ProfilesContract =
         prof.cpf4r4_profiles_contract ?? CPF4R4_PROFILES_CONTRACT;

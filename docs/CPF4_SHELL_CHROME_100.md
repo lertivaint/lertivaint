@@ -19,6 +19,7 @@
 | **W11** | Sekme bağlam menüsü + motion cilası | +3–4% (reel) | `verify-cpf4-shell-chrome-100-wave11.mjs` |
 | **W12** | Kenar durum toast + bağlam menü koruması | +2–3% (reel) | `verify-cpf4-shell-chrome-100-wave12.mjs` |
 | **W13** | İnce UI cilası (scrim, toolbar, omnibox odak) | +3–4% (reel) | `verify-cpf4-shell-chrome-100-wave13.mjs` |
+| **W14** | Reel rubrik 100 + operatör signoff (W1–W13) | kapanış (reel) | `verify-cpf4-shell-chrome-100-wave14.mjs` |
 
 **W1 kapanış:**
 
@@ -109,6 +110,13 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w12
 ```bash
 node scripts/verify-cpf4-shell-chrome-100-wave13.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w13
+```
+
+**W14 kapanış (reel program signoff):**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave14.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w14
 ```
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

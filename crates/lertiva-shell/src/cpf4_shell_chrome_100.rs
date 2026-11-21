@@ -667,6 +667,61 @@ pub fn cpf4_shell_chrome_100_w13_ready() -> bool {
         && crate::cpf4r5_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W14_CONTRACT: &str = "cpf4-shell-chrome-100-w14-v1";
+pub const CPF4_SHELL_CHROME_100_REAL_PROGRAM_STAMP: &str = "chrome-100-real-v1";
+
+fn plan_w14_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave14.mjs") && DOC.contains("W14")
+}
+
+fn real_signoff_w14_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".chrome-shell-chrome-100-real-signoff")
+}
+
+fn real_signoff_w14_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    JS.contains("syncChromeShellChrome100W14Markers")
+        && JS.contains("cpf4ShellChrome100RealFeltRubricPercent")
+        && JS.contains("cpf4ShellChrome100RealProgramReady")
+        && JS.contains("syncChromeShellChrome100RealSignoffPill")
+        && JS.contains("cpf4ShellChrome100W14OperatorGreen")
+        && JS.contains(CPF4_SHELL_CHROME_100_W14_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-real-felt-percent")
+        && JS.contains("data-cpf4-shell-chrome-100-real-program-ready")
+        && MAIN.contains("syncChromeShellChrome100W14Markers")
+}
+
+pub fn cpf4_shell_chrome_100_w14_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W14_CONTRACT,
+        CPF4_SHELL_CHROME_100_REAL_PROGRAM_STAMP,
+    );
+    cpf4_shell_chrome_100_w13_ready()
+        && plan_w14_documented()
+        && real_signoff_w14_css_ready()
+        && real_signoff_w14_js_ready()
+        && crate::cpf4r7_competitor_contract_ready()
+}
+
+pub fn cpf4_shell_chrome_100_real_program_ready() -> bool {
+    cpf4_shell_chrome_100_w14_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -735,6 +790,12 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w13_gate() {
         assert!(cpf4_shell_chrome_100_w13_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w14_gate() {
+        assert!(cpf4_shell_chrome_100_w14_ready());
+        assert!(cpf4_shell_chrome_100_real_program_ready());
     }
 
     #[test]

@@ -36,6 +36,7 @@ import {
   syncChromeShellChrome100W11Markers,
   syncChromeShellChrome100W12Markers,
   syncChromeShellChrome100W13Markers,
+  syncChromeShellChrome100W14Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -5078,6 +5079,14 @@ async function bootstrapShellSession() {
     syncChromeShellChrome100W11Markers();
     syncChromeShellChrome100W12Markers();
     syncChromeShellChrome100W13Markers();
+    syncChromeShellChrome100W14Markers({
+      ui: {
+        daily_rubric_percent:
+          document.documentElement.dataset.cpf4r5DailyRubricPercent != null
+            ? Number(document.documentElement.dataset.cpf4r5DailyRubricPercent)
+            : undefined,
+      },
+    });
     try {
       const program = await invoke("shell_cpf4r_program_parity_status");
       document.documentElement.dataset.cpf4r7SignoffContract =

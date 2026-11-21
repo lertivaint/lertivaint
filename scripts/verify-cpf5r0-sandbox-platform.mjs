@@ -25,7 +25,7 @@ const cpf5r0Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.96-cpf6r2-breakage-report";
+const wave = "0.0.97-cpf6r3-wpt-subset";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

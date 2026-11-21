@@ -1,0 +1,13 @@
+{
+  "comment": "CPF-6R-3 WPT alt küme manifesti — tam WPT koşusu değil; CI + release planı için path listesi.",
+  "tests": [
+    { "id": "css1-color", "path": "css/CSS1/color", "tier": "smoke" },
+    { "id": "css2-selectors", "path": "css/CSS2.1/selectors", "tier": "smoke" },
+    { "id": "dom-th", "path": "dom/nodes/Node-textContent", "tier": "smoke" },
+    { "id": "html5-canvas", "path": "html/canvas/element", "tier": "smoke" },
+    { "id": "xhr-basic", "path": "xhr/XMLHttpRequest", "tier": "smoke" },
+    { "id": "fetch-basic", "path": "fetch/api/basic", "tier": "weekly" },
+    { "id": "storage-local", "path": "storage/domstorage/local-storage", "tier": "weekly" },
+    { "id": "workers-dedicated", "path": "workers/dedicated-worker", "tier": "weekly" }
+  ]
+}

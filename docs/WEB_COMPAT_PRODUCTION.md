@@ -14,7 +14,7 @@ CEF motoru üzerinden hedeflenen **smoke fixture** kataloğu ve release blocker 
 node scripts/verify-e9-web-compat.mjs
 ```
 
-Workflow: `.github/workflows/web-compat.yml` (PR + `main`). WPT tam koşusu **ağır job** olarak bilinçli olarak kapsam dışı; alt küme = fixture + `cargo test web_compat`.
+Workflow: `.github/workflows/web-compat.yml` (PR + `main`). WPT tam koşusu **ağır job** olarak bilinçli olarak kapsam dışı; alt küme = fixture + `cargo test web_compat` + CPF-6R-3 manifest job `wpt-subset-gate` (`verify-cpf6-wpt-subset.mjs`).
 
 ## Release blocker
 

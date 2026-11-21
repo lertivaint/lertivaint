@@ -1739,13 +1739,19 @@ export async function refreshSettingsPanel() {
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const reportBit = wcParity.settings_breakage_report_surface_ready ? "report=1" : "report=0";
+        const wptBit = wcParity.settings_wpt_subset_surface_ready
+          ? `wpt=${wcParity.wpt_subset_count ?? 0}`
+          : "wpt=0";
         lines.push(
-          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · golden=${wcParity.golden_live_url_count ?? 0} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit}`,
+          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · golden=${wcParity.golden_live_url_count ?? 0} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit} · ${wptBit}`,
         );
         document.documentElement.dataset.cpf6r0SettingsSurface = "1";
         document.documentElement.dataset.cpf6r1SettingsSurface = "1";
         if (wcParity.settings_breakage_report_surface_ready) {
           document.documentElement.dataset.cpf6r2SettingsSurface = "1";
+        }
+        if (wcParity.settings_wpt_subset_surface_ready) {
+          document.documentElement.dataset.cpf6r3SettingsSurface = "1";
         }
       } catch {
         /* pre-cpf6 builds */

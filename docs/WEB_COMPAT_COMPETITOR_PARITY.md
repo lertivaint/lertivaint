@@ -14,4 +14,6 @@ Motor = **CEF/Chromium**; ölçek C = ≥100 kategorili fixture + release regres
 
 **CPF-6R-2:** GitHub `web-compat-regression` issue şablonu + `docs/WEB_COMPAT_BREAKAGE_REPORT.md` (`verify-cpf6r2-breakage-report.mjs`).
 
+**CPF-6R-3:** `testdata/web-compat/cpf6-wpt-subset.json` + `web-compat.yml` `wpt-subset-gate` (`verify-cpf6r3-wpt-subset.mjs`).
+
 **Kapanış:** `verify-c9-web-compat-competitor.mjs` + `node scripts/verify-cpf6-web-compat.mjs`

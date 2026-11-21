@@ -42,6 +42,8 @@ CPF-0 Ship kilidi ──► CPF-1 Motor ──► CPF-2 OSR ──► CPF-3 Akı
 
 ## CPF-0 — Ship kilidi (önkoşul)
 
+**Detay dalga planı (motor his):** [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md) **CPF-1R-0…R-10**.
+
 **Boyutlar:** Motor, OSR, dağıtım (kısmi)  
 **Güncel → hedef:** ship tutarsızlığı → **tek dalga = Applications = vitrin = manifest**
 
@@ -64,10 +66,18 @@ node scripts/verify-live-vitrin-releases.mjs --quick
 
 ---
 
-## CPF-1 — Motor: sayfa render (%72 → %100)
+## CPF-1 — Motor: sayfa render (sözleşme %100 · his ~82–88% → %100)
 
 **Referans:** Chrome tab süreç + anında ilk kare.  
-**Tanım %100:** Her sekmede HTTPS/HTTP; NTP; SPA; iframe; güvenilir `navigation_committed`; örnek `example.com` + 10 golden URL operatör listesi.
+**Dalga planı:** [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md) (**CPF-1R-1** golden bundled Mac ✓; sıradaki **R-2…R-10**: Big Sur, bellek, uzun oturum, Win/Linux).
+
+| Ölçek | Chrome’a göre | Kanıt |
+|-------|---------------|--------|
+| **Sözleşme** | **%100** | C3 + CPF-0 + B3/PF03 |
+| **Hissedilen** | **~82–88%** (önce ~75–85%) | 50/50 golden bundled + CEF IPC; ship dalgası |
+| **Hedef** | **%100** his | CPF-1R-2…R-10 kapanışları |
+
+**Tanım %100:** Her sekmede HTTPS/HTTP; NTP; SPA; iframe; güvenilir `navigation_committed`; golden 50 URL + üç platform smoke roster.
 
 | # | İş | Kod / alan |
 |---|-----|------------|
@@ -347,7 +357,7 @@ Ek regresyon:
 
 | Boyut (Chrome %100) | Güncel (gerçekçi) | CPF fazları | %100 kapanış verify |
 |---------------------|-------------------|-------------|---------------------|
-| Motor — sayfa render | ~72% | 0, 1 | golden URL + P100 |
+| Motor (CEF) | ~%82–88 (his) · sözleşme **%100** | 0, 1 | [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md) R-0…R-10 + golden 50 + `verify-c3` |
 | OSR zinciri | ~70% / ~85% | 0, 2, 3 | osr matrix + fluidity budget |
 | Akıcılık | ~48% | 3 | b5 + intel fluidity |
 | Kabuk | ~%80–84 (his) · sözleşme **%100** | 0, 4 | `verify-shell-chrome-program-complete.mjs` + c2 + b2 + `verify-real-competitor-ux.mjs` + cpf4r0…r7 |
@@ -373,10 +383,13 @@ Ek regresyon:
 
 ---
 
-## Hemen sonraki iş (CPF-0 + CPF-1 başlangıç)
+## Hemen sonraki iş (CPF-1 motor his → %100)
 
-1. Ship: `mac-vitrin-publish-cef-auto.sh` ile `0.0.67` dalgası Applications’a.
-2. Kod: ilk açılış `example.com` / NTP race — `lertiva-bridge` + shell bootstrap (mevcut PR’lar birleştir).
-3. Golden URL script iskeleti + 3 URL (example, google, vitrin).
+1. **R-2:** Soğuk açılış 10× `navigation_committed` — `mac-explorer-launch-trace.sh` + `verify-cpf1-cef-motor-100-r2.mjs`.
+2. **R-3:** NTP `cef-skipped` helper assert — bundled smoke gürültü düzeltmesi.
+3. **R-5/R-6:** Big Sur 3 günlük operatör + bellek soak script iskeleti.
+4. **R-8/R-9:** Win/Linux golden alt küme smoke roster.
+
+CPF-1R-1 (50 URL bundled golden) Mac’te kapalı; bkz. [CPF1_CEF_MOTOR_100.md](CPF1_CEF_MOTOR_100.md).
 
 **İlgili belgeler:** [REAL_COMPETITOR_MASTER_WAVES.md](REAL_COMPETITOR_MASTER_WAVES.md) · [PRODUCT_PREMIUM_COMPETITOR_PLAN.md](PRODUCT_PREMIUM_COMPETITOR_PLAN.md) · [CODE_GAPS_FAZ_PLAN.md](CODE_GAPS_FAZ_PLAN.md) · [EXPLORER_OSR_COMPETITOR_PARITY.md](EXPLORER_OSR_COMPETITOR_PARITY.md)

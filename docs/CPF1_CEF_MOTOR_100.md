@@ -40,7 +40,7 @@
 | **R-2** | Soğuk açılış / ilk `navigation_committed` (Finder, race yok) | +3–4% | `mac-explorer-cold-boot-bundled-smoke.sh` + `verify-cpf1-cef-motor-100-r2.mjs` |
 | **R-3** | NTP `shell-ntp:cef-skipped` kontratı + helper assert gevşetme | +1–2% | `verify-cpf1-cef-motor-100-r3.mjs` ✓ (repo) |
 | **R-4** | Çoklu sekme: renderer/LVOS eşlemesi, sekme başına nav | +4% | `mac-explorer-bundled-renderer-multi-tab-smoke.sh` + `verify-cpf1-cef-motor-100-r4.mjs` ✓ (repo) |
-| **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-icu-status` + `verify-cpf1-cef-motor-100-r5.mjs` |
+| **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-big-sur-stability-smoke.sh` + `verify-cpf1-cef-motor-100-r5.mjs` ✓ (repo) |
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` (yeni) |
 | **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` (yeni) |
 | **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` |
@@ -135,11 +135,18 @@ cargo test -p lertiva-renderer cpf1_motor_r4_multi_tab_nav_committed
 
 ## R-5 — Big Sur günlük stabilite
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r5.mjs
+bash scripts/mac-explorer-preflight-big-sur-skip.sh
+bash scripts/mac-explorer-cef-icu-status.sh "/Applications/Lertivaint Explorer.app/Contents/Resources/macos-beta-cef-resources"
+bash scripts/mac-explorer-cef-big-sur-stability-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
 | # | İş | Not |
 |---|-----|-----|
 | 5.1 | Helper.app + GPU helper stage’de | `stage-macos-cef-helper-app.sh` |
-| 5.2 | `DYLD_FRAMEWORK_PATH` üretimde yok | bundled smoke yorumu |
-| 5.3 | Intel Big Sur: minimum OS smoke waiver CI’da ayrı etiket | `mac-explorer-preflight-big-sur-skip` |
+| 5.2 | `DYLD_FRAMEWORK_PATH` üretimde yok | bundled smoke yorumu + `cpf1_motor_r5_bundled_child_no_dyld_framework_inject` |
+| 5.3 | Intel Big Sur: minimum OS smoke waiver CI’da ayrı etiket | `mac-explorer-preflight-big-sur-skip.sh` |
 
 **Operatör:** 3 ardışık gün, en az 2 saat/gün kullanım, crash veya siyah ekran = 0.
 

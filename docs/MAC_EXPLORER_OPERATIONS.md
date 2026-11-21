@@ -46,6 +46,14 @@ bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint E
 LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
+7. Motor Big Sur stabilite (CPF-1R-5, ICU + Helper + bundled nav):
+
+```bash
+bash scripts/mac-explorer-cef-big-sur-stability-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Intel Big Sur (Playwright waiver): `bash scripts/mac-explorer-preflight-big-sur-skip.sh`
+
 ## Vitrin canlı sürüm
 
 ```bash

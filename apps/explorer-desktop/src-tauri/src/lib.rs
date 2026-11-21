@@ -155,6 +155,8 @@ pub(crate) const SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1";
 pub(crate) const SHELL_CPF4R5_UI_CONTRACT: &str = "cpf4r5-ui-v1";
 /// CPF-4R-6 çoklu pencere; `verify-cpf4r6-windows.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R6_WINDOWS_CONTRACT: &str = "cpf4r6-windows-v1";
+/// CPF-4R-7 program kapanışı; `verify-cpf4r7-program-signoff.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4R7_SIGNOFF_CONTRACT: &str = "cpf4r7-signoff-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
@@ -171,9 +173,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.86-cpf4r6-multi-window";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.87-cpf4r7-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.86-cpf4r6-multi-window";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.87-cpf4r7-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -869,6 +871,25 @@ struct ShellUiParityStatus {
     toolbar_density_token: String,
     active_tab_surface_token: String,
     side_panel_scrim_id: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf4rProgramParityStatus {
+    shell_fix_wave: String,
+    cpf4r7_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    aggregates_r0_through_r6_ready: bool,
+    cpf4r0_daily_ready: bool,
+    cpf4r1_omnibox_ready: bool,
+    cpf4r2_tabs_ready: bool,
+    cpf4r3_session_ready: bool,
+    cpf4r4_profiles_ready: bool,
+    cpf4r5_ui_ready: bool,
+    cpf4r6_windows_ready: bool,
+    cpf4r_program_ready: bool,
+    cpf4r_phase_count: usize,
+    cpf4r_program_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -3254,6 +3275,27 @@ fn shell_multi_window_parity_status(
         primary_window_label: st.primary_window_label,
         max_window_cap: st.max_window_cap,
         new_window_chord: st.new_window_chord,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf4r_program_parity_status() -> ShellCpf4rProgramParityStatus {
+    let st = lertiva_shell::cpf4r7_program_status();
+    ShellCpf4rProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4r7_signoff_contract: SHELL_CPF4R7_SIGNOFF_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        aggregates_r0_through_r6_ready: st.aggregates_r0_through_r6_ready,
+        cpf4r0_daily_ready: st.cpf4r0_daily_ready,
+        cpf4r1_omnibox_ready: st.cpf4r1_omnibox_ready,
+        cpf4r2_tabs_ready: st.cpf4r2_tabs_ready,
+        cpf4r3_session_ready: st.cpf4r3_session_ready,
+        cpf4r4_profiles_ready: st.cpf4r4_profiles_ready,
+        cpf4r5_ui_ready: st.cpf4r5_ui_ready,
+        cpf4r6_windows_ready: st.cpf4r6_windows_ready,
+        cpf4r_program_ready: st.cpf4r_program_ready,
+        cpf4r_phase_count: st.cpf4r_phase_count,
+        cpf4r_program_last_wave: st.cpf4r_program_last_wave,
     }
 }
 
@@ -7028,6 +7070,7 @@ pub fn run() {
             shell_profiles_parity_status,
             shell_ui_parity_status,
             shell_multi_window_parity_status,
+            shell_cpf4r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
@@ -7398,6 +7441,12 @@ mod ui_locale_tests {
     fn cpf4r6_windows_contract() {
         assert_eq!(super::SHELL_CPF4R6_WINDOWS_CONTRACT, "cpf4r6-windows-v1");
         assert!(lertiva_shell::cpf4r6_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r7_program_signoff_contract() {
+        assert_eq!(super::SHELL_CPF4R7_SIGNOFF_CONTRACT, "cpf4r7-signoff-v1");
+        assert!(lertiva_shell::cpf4r7_competitor_contract_ready());
     }
 
     #[test]

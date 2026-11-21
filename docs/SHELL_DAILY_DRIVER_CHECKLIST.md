@@ -13,7 +13,7 @@ bash scripts/mac-explorer-shell-daily-driver-smoke.sh "/Applications/Lertivaint 
 
 Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.ok` içeriği `cpf4r0-daily-v1`.
 
-## Golden akışlar (7)
+## Golden akışlar (8)
 
 | # | Kimlik | Operatör adımı | Geçti |
 |---|--------|---------------|-------|
@@ -24,6 +24,7 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 | 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ☐ |
 | 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ☐ |
 | 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ☐ |
+| 8 | `multi_window` | Menü veya ⌘⇧N ile ikinci pencere; `data-cpf4r6-*` işaretleri | ☐ |
 
 ## Rubrik (reel % kalibrasyon)
 

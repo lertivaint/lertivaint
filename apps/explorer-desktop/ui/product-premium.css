@@ -496,6 +496,51 @@ html[data-product-shell="premium-v2"] .bookmark-bar.chrome-bookmark-field-polish
   background: rgb(232 240 254 / 0.85);
 }
 
+html[data-product-shell="premium-v2"] .download-shelf-summary {
+  margin-left: 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(71 85 105);
+  flex: 1 1 auto;
+}
+
+html[data-product-shell="premium-v2"] #download-shelf .download-row-meta {
+  display: block;
+  font-size: 0.72rem;
+  color: rgb(100 116 139);
+  margin-top: 2px;
+  grid-column: 1 / -1;
+}
+
+html[data-product-shell="premium-v2"] #download-shelf.chrome-download-shelf-polish .download-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+html[data-product-shell="premium-v2"] .chrome-bookmark-folder-chevron {
+  margin-left: 4px;
+  font-size: 0.65rem;
+  opacity: 0.85;
+}
+
+html[data-product-shell="premium-v2"] .chrome-bookmarks-all {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgb(26 115 232 / 0.2);
+  background: rgb(241 245 249);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(15 23 42);
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"] .bookmark-bar.chrome-bookmark-field-polish .chrome-bookmarks-all {
+  align-self: center;
+}
+
 html[data-product-shell="premium-v2"] .chrome-shell-chrome-100-signoff {
   margin: 0 12px 4px;
   padding: 4px 10px;

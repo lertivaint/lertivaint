@@ -5048,6 +5048,12 @@ async function bootstrapShellSession() {
     }
     syncChromeShellChrome100W7Markers(chrome100W7Parity);
     try {
+      const fieldAdv = await invoke("shell_downloads_bookmarks_advanced_status");
+      window.__lertivaSyncChromeShellChrome100W21Markers?.(fieldAdv, chrome100W7Parity);
+    } catch (fieldAdvErr) {
+      console.warn("bootstrapShellSession downloads/bookmarks advanced", fieldAdvErr);
+    }
+    try {
       const ui = await invoke("shell_ui_parity_status");
       document.documentElement.dataset.cpf4r5UiContract =
         ui.cpf4r5_ui_contract ?? CPF4R5_UI_CONTRACT;

@@ -986,6 +986,15 @@ struct ShellMultiWindowAdvancedStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellDownloadsBookmarksAdvancedStatus {
+    contract: String,
+    download_shelf_depth_ready: bool,
+    bookmark_bar_depth_ready: bool,
+    cpf4_3_4_bundle_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellTabGroupParityStatus {
     shell_fix_wave: String,
     cpf4r2_tabs_contract: String,
@@ -4033,6 +4042,17 @@ fn shell_multi_window_advanced_status() -> ShellMultiWindowAdvancedStatus {
         tab_between_windows_ready: st.tab_between_windows_ready,
         window_preview_ready: st.window_preview_ready,
         w6_w10_bundle_ready: st.w6_w10_bundle_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_downloads_bookmarks_advanced_status() -> ShellDownloadsBookmarksAdvancedStatus {
+    let st = lertiva_shell::cpf4_downloads_bookmarks_advanced_status();
+    ShellDownloadsBookmarksAdvancedStatus {
+        contract: st.contract,
+        download_shelf_depth_ready: st.download_shelf_depth_ready,
+        bookmark_bar_depth_ready: st.bookmark_bar_depth_ready,
+        cpf4_3_4_bundle_ready: st.cpf4_3_4_bundle_ready,
     }
 }
 
@@ -8264,6 +8284,7 @@ pub fn run() {
             shell_a11y_advanced_status,
             shell_settings_advanced_status,
             shell_multi_window_advanced_status,
+            shell_downloads_bookmarks_advanced_status,
             shell_tab_group_parity_status,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,

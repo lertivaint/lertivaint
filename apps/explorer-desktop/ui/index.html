@@ -46,6 +46,13 @@
       data-cpf4-multi-window-depth-status="1"
     ></div>
     <div
+      id="chrome-downloads-bookmarks-depth-status"
+      class="visually-hidden"
+      role="status"
+      aria-live="polite"
+      data-cpf4-downloads-bookmarks-depth-status="1"
+    ></div>
+    <div
       id="session-restore-banner"
       class="session-restore-banner hidden"
       role="status"
@@ -476,6 +483,7 @@
         data-i18n="bookmark-bar-label"
         data-i18n-attr="aria-label"
         aria-label="Yer imleri"
+        data-cpf4-chrome-bookmarks-all-slot="1"
       ></div>
       <div
         id="download-shelf-toolbar"
@@ -486,6 +494,12 @@
         aria-label="Downloads"
       >
         <span class="download-shelf-title" data-i18n="download-shelf-label">Downloads</span>
+        <span
+          id="download-shelf-summary"
+          class="download-shelf-summary"
+          aria-live="polite"
+          data-cpf4-download-shelf-summary="1"
+        ></span>
         <span class="download-shelf-actions">
           <button
             type="button"

@@ -648,6 +648,99 @@ export function focusDownloadShelf() {
   window.__keyboardTourInvokeLog?.push("focus_download_shelf");
 }
 
+/** CPF-4 Chrome %100 W21 — Chrome indirme rafı byte formatı. */
+export function formatChromeDownloadBytes(bytes) {
+  const n = Number(bytes);
+  if (!Number.isFinite(n) || n < 0) return "—";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function chromeDownloadRowMetaText(item) {
+  const written = item.bytes_written ?? item.bytesWritten ?? 0;
+  const total = item.total_bytes ?? item.totalBytes ?? 0;
+  if (item.state === "complete") {
+    const size = total > 0 ? total : written;
+    return size > 0 ? formatChromeDownloadBytes(size) : "";
+  }
+  if (item.state === "failed") {
+    return item.error ? String(item.error) : t("download-failed-label");
+  }
+  if (item.state === "queued") {
+    return t("download-queued-label");
+  }
+  if (total > 0) {
+    return `${formatChromeDownloadBytes(written)} / ${formatChromeDownloadBytes(total)}`;
+  }
+  if (written > 0) {
+    return formatChromeDownloadBytes(written);
+  }
+  return "";
+}
+
+export const CHROME_DOWNLOAD_SHELF_DEPTH_STAMP = "chrome-download-shelf-depth-v1";
+
+export function syncChromeDownloadShelfToolbarSummary(downloads) {
+  const summary = document.getElementById("download-shelf-summary");
+  if (!summary) return;
+  const items = downloads?.items ?? [];
+  const active = items.filter(
+    (d) => d.state === "queued" || d.state === "in_progress",
+  ).length;
+  const completed = items.filter((d) => d.state === "complete").length;
+  if (items.length === 0) {
+    summary.textContent = "";
+    summary.setAttribute("data-cpf4-shell-chrome-download-shelf-summary-empty", "1");
+    return;
+  }
+  summary.removeAttribute("data-cpf4-shell-chrome-download-shelf-summary-empty");
+  summary.textContent = t("download-shelf-summary", {
+    active,
+    completed,
+    total: items.length,
+  });
+  summary.setAttribute("data-cpf4-chrome-download-shelf-depth", CHROME_DOWNLOAD_SHELF_DEPTH_STAMP);
+}
+
+export function initChromeDownloadShelfDepth() {
+  const toolbar = document.getElementById("download-shelf-toolbar");
+  const shelf = document.getElementById("download-shelf");
+  toolbar?.setAttribute("data-cpf4-chrome-download-shelf-depth", CHROME_DOWNLOAD_SHELF_DEPTH_STAMP);
+  shelf?.setAttribute("data-cpf4-chrome-download-shelf-depth", CHROME_DOWNLOAD_SHELF_DEPTH_STAMP);
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-download-shelf-depth-ready", "1");
+}
+
+export function ensureChromeBookmarksAllButton(bar) {
+  if (!bar) return;
+  let btn = document.getElementById("chrome-bookmarks-all");
+  if (!btn) {
+    btn = document.createElement("button");
+    btn.type = "button";
+    btn.id = "chrome-bookmarks-all";
+    btn.className = "chrome-bookmarks-all";
+    btn.textContent = t("chrome-bookmarks-all-label");
+    btn.setAttribute("aria-label", t("chrome-bookmarks-all-label"));
+    btn.addEventListener("click", () => {
+      document.getElementById("shell-settings-toggle")?.click();
+      window.setTimeout(() => {
+        document
+          .querySelector('[data-settings-category="appearance"]')
+          ?.scrollIntoView({ block: "nearest" });
+      }, 0);
+    });
+  }
+  if (btn.parentElement !== bar) {
+    bar.appendChild(btn);
+  }
+}
+
+export function initChromeBookmarkBarDepth() {
+  const bar = document.getElementById("bookmark-bar");
+  ensureChromeBookmarksAllButton(bar);
+  document.documentElement.setAttribute("data-cpf4-shell-chrome-bookmark-bar-depth-ready", "1");
+}
+
 export function renderDownloadShelf(downloads) {
   const shelf = document.getElementById("download-shelf");
   const toolbar = document.getElementById("download-shelf-toolbar");
@@ -682,6 +775,7 @@ export function renderDownloadShelf(downloads) {
     badge.textContent = active > 0 ? String(active) : "";
     badge.classList.toggle("hidden", active === 0);
   }
+  syncChromeDownloadShelfToolbarSummary(downloads);
   shelf.replaceChildren();
   for (const item of items) {
     const row = document.createElement("div");
@@ -699,6 +793,13 @@ export function renderDownloadShelf(downloads) {
     }
     label.textContent = `${downloadStateLabel(item.state)} ${item.filename}`;
     label.title = item.path || item.url;
+    const meta = document.createElement("span");
+    meta.className = "download-row-meta";
+    meta.setAttribute("data-cpf4-chrome-download-shelf-depth", CHROME_DOWNLOAD_SHELF_DEPTH_STAMP);
+    const metaText = chromeDownloadRowMetaText(item);
+    if (metaText) {
+      meta.textContent = metaText;
+    }
     if (item.state === "complete") {
       const open = () => window.__lertivaShellOpenDownload?.(item.id);
       const reveal = () => window.__lertivaShellShowDownloadInFolder?.(item.id);
@@ -806,9 +907,9 @@ export function renderDownloadShelf(downloads) {
         window.__lertivaShellCancelDownload?.(item.id);
       });
       actions.appendChild(cancel);
-      row.append(label, prog, actions);
+      row.append(label, meta, prog, actions);
     } else {
-      row.append(label, actions);
+      row.append(label, meta, actions);
     }
     const dismiss = document.createElement("button");
     dismiss.type = "button";
@@ -822,6 +923,7 @@ export function renderDownloadShelf(downloads) {
     shelf.appendChild(row);
   }
   syncChromeShellChrome100DownloadShelfFieldChrome();
+  initChromeDownloadShelfDepth();
 }
 
 export function renderZoomIndicator(shell) {
@@ -873,7 +975,15 @@ export function updateHomeButton(shell) {
 function buildBookmarkFolderMenu(folderBtn, folderId, label) {
   folderBtn.type = "button";
   folderBtn.className = "bookmark-chip bookmark-folder";
-  folderBtn.textContent = `${label} ▾`;
+  folderBtn.replaceChildren();
+  const title = document.createElement("span");
+  title.className = "bookmark-folder-label";
+  title.textContent = label;
+  const chevron = document.createElement("span");
+  chevron.className = "chrome-bookmark-folder-chevron";
+  chevron.setAttribute("aria-hidden", "true");
+  chevron.textContent = "▾";
+  folderBtn.append(title, chevron);
   folderBtn.addEventListener("click", async (ev) => {
     ev.stopPropagation();
     if (!window.__TAURI__?.core) return;
@@ -1073,6 +1183,7 @@ export function renderBookmarkBar(shell) {
     bar.appendChild(buildBookmarkChip(items[i], items[i].bar_index ?? i));
   }
   syncChromeShellChrome100BookmarkBarFieldChrome();
+  initChromeBookmarkBarDepth();
 }
 
 /** CPF-4R-1 — URL benzeri girdi (Chrome adres çubuğu). */
@@ -1328,6 +1439,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W18Markers();
   syncChromeShellChrome100W19Markers();
   syncChromeShellChrome100W20Markers();
+  syncChromeShellChrome100W21Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -2054,6 +2166,65 @@ export function syncChromeShellChrome100W7Markers(w7 = {}) {
   const root = document.documentElement;
   const green = cpf4ShellChrome100W7OperatorGreen(w7);
   root.setAttribute("data-cpf4-shell-chrome-100-field-operator-green", green ? "1" : "0");
+}
+
+const CPF4_SHELL_CHROME_100_W21_CONTRACT = "cpf4-shell-chrome-100-w21-v1";
+const CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP = "chrome-downloads-bookmarks-advanced-v1";
+
+export function cpf4ShellChromeDownloadsBookmarksAdvancedParityPercent() {
+  const root = document.documentElement;
+  const quarters = [
+    root.getAttribute("data-cpf4-shell-chrome-download-shelf-depth-ready") === "1",
+    root.getAttribute("data-cpf4-shell-chrome-bookmark-bar-depth-ready") === "1",
+    root.dataset.cpf4DownloadProgressReady === "1" && root.dataset.cpf4DownloadCancelReady === "1",
+    root.dataset.cpf4BookmarkBarReorderReady === "1" &&
+      root.dataset.cpf4BookmarkFolderDropReady === "1",
+  ];
+  return quarters.filter(Boolean).length * 25;
+}
+
+export function cpf4ShellChrome100W21OperatorGreen() {
+  return cpf4ShellChromeDownloadsBookmarksAdvancedParityPercent() >= 100;
+}
+
+function syncChromeShellChrome100W21ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w21");
+  root.setAttribute("data-cpf4-shell-chrome-100-w21-contract", CPF4_SHELL_CHROME_100_W21_CONTRACT);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-downloads-bookmarks-advanced-stamp",
+    CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP,
+  );
+}
+
+export function initChromeDownloadsBookmarksDepthStatus(meta = {}) {
+  const status = document.getElementById("chrome-downloads-bookmarks-depth-status");
+  if (status && meta.cpf4_3_4_bundle_ready) {
+    status.textContent = "CPF-4.3/4.4 downloads + bookmarks bundle ready";
+  }
+  document.documentElement.setAttribute(
+    "data-cpf4-shell-chrome-downloads-bookmarks-depth-status-ready",
+    "1",
+  );
+}
+
+export function syncChromeShellChrome100W21Markers(meta = {}, w7 = {}) {
+  syncChromeShellChrome100W21ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W21Markers = syncChromeShellChrome100W21Markers;
+  initChromeDownloadShelfDepth();
+  initChromeBookmarkBarDepth();
+  syncChromeShellChrome100W7Markers(w7);
+  initChromeDownloadsBookmarksDepthStatus(meta);
+  const root = document.documentElement;
+  const pct = cpf4ShellChromeDownloadsBookmarksAdvancedParityPercent();
+  root.setAttribute("data-cpf4-shell-chrome-downloads-bookmarks-advanced-parity-percent", String(pct));
+  root.setAttribute(
+    "data-cpf4-shell-chrome-downloads-bookmarks-advanced-operator-green",
+    cpf4ShellChrome100W21OperatorGreen() ? "1" : "0",
+  );
+  if (cpf4ShellChrome100W21OperatorGreen()) {
+    root.setAttribute("data-cpf4-shell-chrome-100-field-operator-green", "1");
+  }
 }
 
 const CPF4_SHELL_CHROME_100_W8_CONTRACT = "cpf4-shell-chrome-100-w8-v1";

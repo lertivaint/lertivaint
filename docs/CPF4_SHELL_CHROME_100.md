@@ -8,7 +8,7 @@
 |-------|------|-------------------|--------|
 | **W1** | a11y: masaüstünde panel toggle görünür; overflow dar ekranda | +4–6% (a11y) | `verify-cpf4-shell-chrome-100-wave1.mjs` |
 | **W2** | Sekme strip micro-UX (hover ×, reorder hissi, grup çizgisi) | +3–4% | `verify-cpf4-shell-chrome-100-wave2.mjs` |
-| W3 | Omnibox öneri / path highlight | +4–5% | (planlanıyor) |
+| **W3** | Omnibox öneri / path highlight / entity chip | +4–5% | `verify-cpf4-shell-chrome-100-wave3.mjs` |
 | W4 | Persist / crash restore operatör yeşili | +3–4% | (planlanıyor) |
 | W5 | Profil / ayar derinliği + arama | +5–8% | (planlanıyor) |
 | W6 | Çoklu pencere günlük sürücü resmoke | +4–6% | (planlanıyor) |
@@ -27,6 +27,13 @@ cargo test -p lertiva-shell cpf4_shell_chrome_100_w1
 ```bash
 node scripts/verify-cpf4-shell-chrome-100-wave2.mjs
 cargo test -p lertiva-shell cpf4_shell_chrome_100_w2
+```
+
+**W3 kapanış:**
+
+```bash
+node scripts/verify-cpf4-shell-chrome-100-wave3.mjs
+cargo test -p lertiva-shell cpf4_shell_chrome_100_w3
 ```
 
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

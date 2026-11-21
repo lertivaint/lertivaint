@@ -201,6 +201,119 @@ function bindTabsStripDnD() {
   });
 }
 
+/** CPF-4 Chrome %100 W3 — öneri satırı kaynak etiketi */
+export function omniboxSuggestionEntityLabel(source) {
+  switch (String(source ?? "").toLowerCase()) {
+    case "bookmark":
+      return t("omnibox-entity-bookmark");
+    case "search":
+      return t("omnibox-entity-search");
+    default:
+      return t("omnibox-entity-history");
+  }
+}
+
+function appendOmniboxQueryHighlight(parent, text, query) {
+  const body = String(text ?? "");
+  const q = String(query ?? "").trim();
+  parent.replaceChildren();
+  if (!q || q.length < 2) {
+    parent.textContent = body;
+    return;
+  }
+  const lower = body.toLowerCase();
+  const qi = lower.indexOf(q.toLowerCase());
+  if (qi < 0) {
+    parent.textContent = body;
+    return;
+  }
+  parent.append(
+    document.createTextNode(body.slice(0, qi)),
+    Object.assign(document.createElement("mark"), {
+      className: "omnibox-suggestion-match",
+      textContent: body.slice(qi, qi + q.length),
+    }),
+    document.createTextNode(body.slice(qi + q.length)),
+  );
+}
+
+/** CPF-4 Chrome %100 W3 — öneri URL satırında origin / path ayrımı */
+export function fillOmniboxSuggestionUrlDisplay(el, url, query) {
+  if (!el) return;
+  el.replaceChildren();
+  const raw = String(url ?? "");
+  try {
+    const href = raw.includes("://") ? raw : `https://${raw}`;
+    const u = new URL(href);
+    const origin = document.createElement("span");
+    origin.className = "omnibox-url-origin";
+    origin.textContent = u.host;
+    const path = document.createElement("span");
+    path.className = "omnibox-url-path";
+    const pathText = `${u.pathname}${u.search}${u.hash}`;
+    if (pathText && pathText !== "/") {
+      appendOmniboxQueryHighlight(path, pathText, query);
+    } else {
+      path.textContent = "/";
+    }
+    el.append(origin, path);
+  } catch {
+    appendOmniboxQueryHighlight(el, raw, query);
+  }
+}
+
+/** CPF-4 Chrome %100 W3 — adres çubuğu path segmenti (data-attribute) */
+export function syncOmniboxPathHighlightState(input) {
+  const bar = input?.closest?.(".address-bar");
+  if (!bar || !input) return;
+  const raw = String(input.value ?? "").trim();
+  if (!raw || !omniboxLooksLikeUrl(raw)) {
+    bar.removeAttribute("data-cpf4-shell-chrome-100-omnibox-path");
+    bar.classList.remove("omnibox-path-highlight-active");
+    return;
+  }
+  try {
+    const href = raw.includes("://") ? raw : `https://${raw}`;
+    const u = new URL(href);
+    const pathSegment = `${u.pathname}${u.search}${u.hash}`;
+    if (!pathSegment || pathSegment === "/") {
+      bar.removeAttribute("data-cpf4-shell-chrome-100-omnibox-path");
+      bar.classList.remove("omnibox-path-highlight-active");
+      return;
+    }
+    bar.setAttribute("data-cpf4-shell-chrome-100-omnibox-path", pathSegment);
+    bar.classList.add("omnibox-path-highlight-active");
+  } catch {
+    bar.removeAttribute("data-cpf4-shell-chrome-100-omnibox-path");
+    bar.classList.remove("omnibox-path-highlight-active");
+  }
+}
+
+/** CPF-4 Chrome %100 W3 — arama satırı / URL satırı modu */
+export function syncOmniboxSearchRowMode(input) {
+  const row = input?.closest?.(".omnibox-row") ?? input?.closest?.("#nav-form");
+  const bar = input?.closest?.(".address-bar");
+  if (!input) return;
+  const mode = omniboxChipModeFromInput(input.value);
+  row?.setAttribute("data-cpf4-shell-chrome-100-omnibox-mode", mode);
+  bar?.classList.toggle("omnibox-mode-search", mode === "search");
+}
+
+export function syncOmniboxChrome100W3(input) {
+  syncOmniboxPathHighlightState(input);
+  syncOmniboxSearchRowMode(input);
+}
+
+function initOmniboxChrome100W3Bindings() {
+  const input = document.getElementById("omnibox");
+  if (!input || input.dataset.cpf4ShellChrome100W3Bound === "1") return;
+  input.dataset.cpf4ShellChrome100W3Bound = "1";
+  const refresh = () => syncOmniboxChrome100W3(input);
+  input.addEventListener("input", refresh);
+  input.addEventListener("change", refresh);
+  refresh();
+}
+
 /** CPF-4 — Chrome adres çubuğu: odakta şema sonrası gövdeyi seç (https:// hariç). */
 export function highlightOmniboxUrlForEdit(input) {
   if (!input) return;
@@ -224,47 +337,63 @@ export function highlightOmniboxUrlForEdit(input) {
   input.select();
 }
 
+function hideOmniboxSuggestions(input, list) {
+  if (!input || !list) return;
+  list.classList.add("hidden");
+  list.replaceChildren();
+  input.setAttribute("aria-expanded", "false");
+}
+
+/** CPF-4 Chrome %100 W3 — öneri listesi render (Playwright / smoke). */
+export function renderOmniboxSuggestionItems(input, list, payload, onPick) {
+  if (!input || !list) return;
+  list.replaceChildren();
+  const items = payload?.items ?? [];
+  if (!items.length) {
+    hideOmniboxSuggestions(input, list);
+    return;
+  }
+  const query = input.value ?? "";
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    const li = document.createElement("li");
+    li.className = `omnibox-suggestion omnibox-suggestion-${item.source}`;
+    li.setAttribute("role", "option");
+    li.dataset.url = item.url;
+    const entity = document.createElement("span");
+    entity.className = `omnibox-suggestion-entity omnibox-suggestion-entity-${item.source}`;
+    entity.textContent = omniboxSuggestionEntityLabel(item.source);
+    const title = document.createElement("span");
+    title.className = "omnibox-suggestion-title";
+    appendOmniboxQueryHighlight(title, item.title || item.url, query);
+    const url = document.createElement("span");
+    url.className = "omnibox-suggestion-url";
+    fillOmniboxSuggestionUrlDisplay(url, item.url, query);
+    li.append(entity, title, url);
+    li.addEventListener("mousedown", (ev) => {
+      ev.preventDefault();
+      onPick?.(item.url);
+      hideOmniboxSuggestions(input, list);
+    });
+    list.appendChild(li);
+  }
+  list.classList.remove("hidden");
+  input.setAttribute("aria-expanded", "true");
+}
+
 export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }) {
   if (!input || !list) return;
+  window.__lertivaRenderOmniboxSuggestionItems = (payload) =>
+    renderOmniboxSuggestionItems(input, list, payload, onPick);
 
-  input.addEventListener("focus", () => highlightOmniboxUrlForEdit(input));
+  input.addEventListener("focus", () => {
+    highlightOmniboxUrlForEdit(input);
+    syncOmniboxChrome100W3(input);
+  });
 
-  const hide = () => {
-    list.classList.add("hidden");
-    list.replaceChildren();
-    input.setAttribute("aria-expanded", "false");
-  };
+  const hide = () => hideOmniboxSuggestions(input, list);
 
-  const render = (payload) => {
-    list.replaceChildren();
-    const items = payload?.items ?? [];
-    if (!items.length) {
-      hide();
-      return;
-    }
-    for (let i = 0; i < items.length; i += 1) {
-      const item = items[i];
-      const li = document.createElement("li");
-      li.className = `omnibox-suggestion omnibox-suggestion-${item.source}`;
-      li.setAttribute("role", "option");
-      li.dataset.url = item.url;
-      const title = document.createElement("span");
-      title.className = "omnibox-suggestion-title";
-      title.textContent = item.title || item.url;
-      const url = document.createElement("span");
-      url.className = "omnibox-suggestion-url";
-      url.textContent = item.url;
-      li.append(title, url);
-      li.addEventListener("mousedown", (ev) => {
-        ev.preventDefault();
-        onPick?.(item.url);
-        hide();
-      });
-      list.appendChild(li);
-    }
-    list.classList.remove("hidden");
-    input.setAttribute("aria-expanded", "true");
-  };
+  const render = (payload) => renderOmniboxSuggestionItems(input, list, payload, onPick);
 
   let debounce = 0;
   const refresh = () => {
@@ -279,7 +408,10 @@ export function initOmniboxSuggestions({ input, list, onPick, fetchSuggestions }
     }, 120);
   };
 
-  input.addEventListener("input", refresh);
+  input.addEventListener("input", () => {
+    refresh();
+    syncOmniboxChrome100W3(input);
+  });
   input.addEventListener("focus", refresh);
   input.addEventListener("blur", () => window.setTimeout(hide, 150));
   input.addEventListener("keydown", (ev) => {
@@ -1117,6 +1249,7 @@ export function renderShellChrome(shell) {
     tabsEl.appendChild(btn);
   }
   syncChromeShellChrome100W2Markers();
+  syncChromeShellChrome100W3Markers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1508,12 +1641,29 @@ function markCpf4r5TabStripPolish(el) {
 
 export function syncChromeShellChrome100W2Markers() {
   const root = document.documentElement;
-  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w2");
+  const wave = root.getAttribute("data-cpf4-shell-chrome-100-wave");
+  if (wave !== "w3") {
+    root.setAttribute("data-cpf4-shell-chrome-100-wave", "w2");
+  }
   root.setAttribute("data-cpf4-shell-chrome-100-w2-contract", CPF4_SHELL_CHROME_100_W2_CONTRACT);
   root.setAttribute("data-cpf4-shell-chrome-100-tab-close-hover", CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER);
   root.setAttribute(
     "data-cpf4-shell-chrome-100-tab-reorder-feedback",
     CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK,
+  );
+}
+
+export function syncChromeShellChrome100W3Markers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w3");
+  root.setAttribute("data-cpf4-shell-chrome-100-w3-contract", CPF4_SHELL_CHROME_100_W3_CONTRACT);
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-omnibox-path-highlight",
+    CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT,
+  );
+  root.setAttribute(
+    "data-cpf4-shell-chrome-100-omnibox-entity-chips",
+    CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
   );
 }
 
@@ -1558,8 +1708,11 @@ export function syncChromeSidePanelWaveMarkers() {
 
 const CPF4_SHELL_CHROME_100_W1_CONTRACT = "cpf4-shell-chrome-100-w1-v1";
 const CPF4_SHELL_CHROME_100_W2_CONTRACT = "cpf4-shell-chrome-100-w2-v1";
+const CPF4_SHELL_CHROME_100_W3_CONTRACT = "cpf4-shell-chrome-100-w3-v1";
 const CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER = "reveal-v1";
 const CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK = "drag-target-v1";
+const CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT = "segment-v1";
+const CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS = "source-v1";
 const TOOLBAR_TRAILING_DESKTOP_MIN_PX = 1024;
 
 export function syncToolbarTrailingChromeLayout() {
@@ -1590,6 +1743,8 @@ function bootChromeShellChrome100Markers() {
   const strip = document.querySelector(".tab-strip");
   markCpf4r5TabStripPolish(strip);
   syncChromeShellChrome100W2Markers();
+  syncChromeShellChrome100W3Markers();
+  initOmniboxChrome100W3Bindings();
 }
 
 if (typeof document !== "undefined") {

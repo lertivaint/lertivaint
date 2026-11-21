@@ -90,6 +90,51 @@ pub fn cpf4_shell_chrome_100_w2_ready() -> bool {
         && tab_strip_w2_js_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W3_CONTRACT: &str = "cpf4-shell-chrome-100-w3-v1";
+pub const CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT: &str = "segment-v1";
+pub const CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS: &str = "source-v1";
+
+fn plan_w3_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave3.mjs") && DOC.contains("W3")
+}
+
+fn omnibox_w3_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains(".omnibox-suggestion-entity")
+        && CSS.contains(".omnibox-url-path")
+        && CSS.contains(".omnibox-path-highlight-active")
+}
+
+fn omnibox_w3_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    JS.contains("syncChromeShellChrome100W3Markers")
+        && JS.contains("fillOmniboxSuggestionUrlDisplay")
+        && JS.contains(CPF4_SHELL_CHROME_100_W3_CONTRACT)
+        && JS.contains("syncOmniboxPathHighlightState")
+}
+
+pub fn cpf4_shell_chrome_100_w3_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W3_CONTRACT,
+        CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT,
+        CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
+    );
+    cpf4_shell_chrome_100_w2_ready()
+        && plan_w3_documented()
+        && omnibox_w3_css_ready()
+        && omnibox_w3_js_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -102,5 +147,10 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w2_gate() {
         assert!(cpf4_shell_chrome_100_w2_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w3_gate() {
+        assert!(cpf4_shell_chrome_100_w3_ready());
     }
 }

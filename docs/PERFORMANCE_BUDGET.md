@@ -39,3 +39,13 @@ Regresyon: Faz 3.5’te benchmark + telemetry.
 Doğrulama: `node scripts/verify-cpf3-fluidity-100-r3.mjs` · operatör: `shell_osr_fluidity_status` (`arm64_present_hz_within_budget`).
 
 Doğrulama (Intel): `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `verify-cpf3-fluidity-100-r1.mjs` · R-2: `verify-cpf3-fluidity-100-r2.mjs` · operatör: `invoke shell_osr_fluidity_status` (`scroll_jank_*`) veya `explorer-osr-smoke-result.json` içinde `paint_tick_hz_estimate`.
+
+## CPF-3R-4 — Rakip rubriği (competitor-rubric)
+
+| Metrik | Hedef | Kanıt |
+|--------|-------|--------|
+| Chrome referans Hz | **60** | `shell_osr_fluidity_status.chrome_reference_hz` |
+| Hissedilen skor | profil tavanı (Intel **92**, arm64 **98**, düşük uç **85**) | `felt_fluidity_estimate_percent` |
+| Baseline snapshot | 3 senaryo ID | `shell_osr_fluidity_baseline_snapshot` |
+
+Fixture: `testdata/osr/cpf3-fluidity-competitor-rubric-v1.json` · `verify-cpf3-fluidity-100-r4.mjs`

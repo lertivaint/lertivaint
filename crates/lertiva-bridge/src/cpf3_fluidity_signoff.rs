@@ -151,6 +151,7 @@ mod tests {
             ("r1", "verify-cpf3-fluidity-100-r1.mjs"),
             ("r2", "verify-cpf3-fluidity-100-r2.mjs"),
             ("r3", "verify-cpf3-fluidity-100-r3.mjs"),
+            ("r4", "verify-cpf3-fluidity-100-r4.mjs"),
         ] {
             assert!(
                 root.join(format!("scripts/{script}")).is_file(),

@@ -26,9 +26,21 @@
 | **R-1** | Paint burst / wheel coalesce üretim | `verify-cpf3-fluidity-100-r1.mjs` ✓ (repo) |
 | **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
 | **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
+| **R-4** | Rakip rubriği + baseline telemetri | `verify-cpf3-fluidity-100-r4.mjs` ✓ · `mac-explorer-osr-fluidity-competitor-baseline-smoke.sh` |
 | **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
+
+## R-4 — rakip rubriği (hissetilen ölçüm tabanı)
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r4.mjs
+bash scripts/mac-explorer-osr-fluidity-competitor-baseline-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Kontrat:** `cpf3-fluidity-competitor-rubric-v1` — 3 senaryo (`light_static`, `spa_scroll`, `resize_dpr`); `shell_osr_fluidity_status` / `shell_osr_fluidity_baseline_snapshot` alanları: `felt_fluidity_estimate_percent`, `matrix_profile`, `chrome_reference_hz` (60), `submit_to_present_budget_ms` (33).
+
+Operatör artefaktı: `~/Library/Application Support/lertivaint/cpf3-fluidity-competitor-baseline.json`.
 
 ## R-0 — Hz + jank smoke
 

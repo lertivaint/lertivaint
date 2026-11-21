@@ -1804,6 +1804,18 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf7r0 builds */
       }
+      try {
+        const dtParity = await invoke("shell_devtools_parity_status");
+        const portBit = `port=${dtParity.default_port ?? 9222}`;
+        const inspectBit = dtParity.inspect_fixture_catalog_ready ? "inspect=1" : "inspect=0";
+        const secureBit = dtParity.secure_defaults_floor_ready ? "secure=1" : "secure=0";
+        lines.push(`CPF-8 ${portBit} · ${inspectBit} · ${secureBit}`);
+        if (dtParity.settings_engine_surface_ready) {
+          document.documentElement.dataset.cpf8r0SettingsSurface = "1";
+        }
+      } catch {
+        /* pre-cpf8r0 builds */
+      }
       engineStatus.textContent = lines.join(" · ");
       engineSmoke.replaceChildren();
       const appendSmokeLink = (url) => {

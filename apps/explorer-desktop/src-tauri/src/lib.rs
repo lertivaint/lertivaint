@@ -199,6 +199,8 @@ pub(crate) const SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT: &str = "cpf7r3-golden-green
 pub(crate) const SHELL_CPF7R7_SIGNOFF_CONTRACT: &str = "cpf7r7-signoff-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
+/// CPF-8R-0 inspect fixture kataloğu; `verify-cpf8r0-devtools-catalog.mjs` ile hizalı.
+pub(crate) const SHELL_CPF8R0_DEVTOOLS_CATALOG_CONTRACT: &str = "cpf8r0-catalog-v1";
 /// CPF-9 Sync/PWA sözleşmesi; `verify-cpf9-sync-pwa.mjs` ile hizalı.
 pub(crate) const SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1";
 /// CPF-10 dağıtım sözleşmesi; `verify-cpf10-distribution.mjs` ile hizalı.
@@ -207,9 +209,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.104-cpf7r7-program-signoff";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.105-cpf8r0-devtools-catalog";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.104-cpf7r7-program-signoff";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.105-cpf8r0-devtools-catalog";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1123,6 +1125,11 @@ struct ShellExtensionsParityStatus {
 struct ShellDevToolsParityStatus {
     shell_fix_wave: String,
     devtools_cpf8_contract: String,
+    cpf8r0_catalog_contract: String,
+    inspect_fixture_catalog_ready: bool,
+    secure_defaults_floor_ready: bool,
+    c11_fixture_floor_ready: bool,
+    settings_engine_surface_ready: bool,
     default_port: u16,
     enabled: bool,
     localhost_only: bool,
@@ -3199,23 +3206,22 @@ fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
 fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
     let gate = lertiva_core::devtools::evaluate_devtools_production_gate();
     let status = lertiva_core::devtools::devtools_status();
-    let fixture = lertiva_core::devtools::cpf8_inspect_fixture().unwrap_or(
-        lertiva_core::devtools::Cpf8InspectFixture {
-            url: "https://example.com/".into(),
-            selector: "h1".into(),
-            expected_title_substring: "Example".into(),
-        },
-    );
+    let r0 = lertiva_shell::cpf8r0_devtools_catalog_status();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         devtools_cpf8_contract: SHELL_DEVTOOLS_CPF8_CONTRACT.to_string(),
-        default_port: lertiva_core::devtools::DEFAULT_DEVTOOLS_PORT,
+        cpf8r0_catalog_contract: SHELL_CPF8R0_DEVTOOLS_CATALOG_CONTRACT.to_string(),
+        inspect_fixture_catalog_ready: r0.inspect_fixture_catalog_ready,
+        secure_defaults_floor_ready: r0.secure_defaults_floor_ready,
+        c11_fixture_floor_ready: r0.c11_fixture_floor_ready,
+        settings_engine_surface_ready: r0.settings_engine_surface_ready,
+        default_port: r0.default_devtools_port,
         enabled: gate.enabled,
         localhost_only: gate.localhost_only,
         ui_acknowledged: gate.ui_acknowledged,
         strict_enabled: gate.strict_enabled,
-        inspect_fixture_url: fixture.url,
-        inspect_fixture_selector: fixture.selector,
+        inspect_fixture_url: r0.inspect_fixture_url,
+        inspect_fixture_selector: r0.inspect_fixture_selector,
         defaults_secure_when_off: lertiva_core::devtools::cpf8_defaults_secure_when_off(),
         inspector_url: status.inspector_url,
         production_gate_ready: gate.production_ready,
@@ -7874,6 +7880,15 @@ mod ui_locale_tests {
     #[test]
     fn cpf8_devtools_parity_contract() {
         assert_eq!(super::SHELL_DEVTOOLS_CPF8_CONTRACT, "cpf8-devtools-v1");
+    }
+
+    #[test]
+    fn cpf8r0_devtools_catalog_contract() {
+        assert_eq!(
+            super::SHELL_CPF8R0_DEVTOOLS_CATALOG_CONTRACT,
+            "cpf8r0-catalog-v1"
+        );
+        assert!(lertiva_shell::cpf8r0_competitor_contract_ready());
     }
 
     #[test]

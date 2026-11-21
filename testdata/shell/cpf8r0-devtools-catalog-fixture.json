@@ -1,0 +1,7 @@
+{
+  "contract": "cpf8r0-catalog-v1",
+  "inspect_fixture_catalog": true,
+  "secure_defaults_floor": true,
+  "c11_fixture_floor": true,
+  "settings_engine_surface": true
+}

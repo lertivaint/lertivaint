@@ -37,6 +37,7 @@ node scripts/verify-cpf7r2-sideload-signature.mjs
 node scripts/verify-cpf7r3-golden-green.mjs
 node scripts/verify-cpf7r7-program-signoff.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
+node scripts/verify-cpf8r0-devtools-catalog.mjs
 node scripts/verify-cpf8-devtools.mjs
 node scripts/verify-cpf9-sync-pwa.mjs
 node scripts/verify-cpf10-distribution.mjs

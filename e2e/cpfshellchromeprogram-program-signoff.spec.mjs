@@ -30,7 +30,7 @@ const BASE_SHELL = {
   shell_profiles: { active_profile_id: "default", profiles: [{ id: "default", label: "Default" }] },
 };
 
-const WAVE = "0.0.126-cpfshellrealcompetitorprogram-program-signoff";
+const WAVE = "0.0.127-cpfshellc2programkapanis-program-signoff";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
               shell_chrome_program_complete_ready: true,
               chrome_p50_merge_ready: true,
               cpf_shell_chrome_program_ready: true,
-              cpf_shell_chrome_program_last_wave: "0.0.126-cpfshellrealcompetitorprogram-program-signoff",
+              cpf_shell_chrome_program_last_wave: "0.0.127-cpfshellc2programkapanis-program-signoff",
             };
           }
           if (cmd === "shell_snapshot") return shell;

@@ -1,0 +1,6 @@
+{
+  "contract": "cpf2-osr-multi-tab-lvos-v1",
+  "motor_contract": "cpf1-motor-multi-tab-v1",
+  "tab_ids": [1, 2],
+  "min_tabs": 2
+}

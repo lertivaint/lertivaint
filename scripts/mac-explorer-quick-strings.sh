@@ -37,6 +37,8 @@ probe() {
 FAIL=0
 probe "wave 0.0.26-shell-boot-order" "0.0.26-shell-boot-order" || FAIL=1
 probe "i18n defer (i18nReady)" "const i18nReady = initI18n()" || FAIL=1
+probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
+probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
 probe "main.js cache (0.0.27+)" "main.js?v=0.0.27-wk-cache-bust" || echo "  (beklenen: 0.0.26 yayınında yok — #828 merge + yeniden publish)"
 if strings "${BIN}" 2>/dev/null | grep -Fq 'await initI18n()' && \
    ! strings "${BIN}" 2>/dev/null | grep -Fq 'const i18nReady = initI18n()'; then

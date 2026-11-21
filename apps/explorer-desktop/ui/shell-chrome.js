@@ -4244,12 +4244,6 @@ export function initShellFluidityDiagSurface() {
     }
   });
 
-  document.addEventListener("keydown", (ev) => {
-    if (ev.defaultPrevented) return;
-    if (!ev.altKey || !ev.metaKey || ev.key.toLowerCase() !== "i") return;
-    ev.preventDefault();
-    invoke("shell_open_web_inspector").catch(() => {});
-  });
 }
 
 export function initChromeSidePanels({

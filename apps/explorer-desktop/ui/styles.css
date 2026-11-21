@@ -688,6 +688,53 @@ body {
   margin: 0;
 }
 
+.shell-fluidity-diag-toolbar {
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 2rem;
+  letter-spacing: 0.02em;
+}
+
+.shell-fluidity-diag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.shell-fluidity-diag-overlay.hidden {
+  display: none;
+}
+
+.shell-fluidity-diag-overlay-card {
+  width: min(640px, 100%);
+  max-height: min(80vh, 560px);
+  overflow: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--chrome-border);
+  background: var(--chrome-elevated);
+  padding: 12px 14px;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+}
+
+.shell-fluidity-diag-overlay-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.shell-fluidity-diag-overlay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
 .shell-settings-field-label {
   font-size: 0.82rem;
   color: #9aa3b5;

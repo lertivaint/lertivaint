@@ -3,6 +3,7 @@
 mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
+mod cpf4_bookmark_dnd;
 mod cpf4r0_daily;
 mod cpf4r1_omnibox;
 mod cpf4r2_tabs;
@@ -52,6 +53,10 @@ pub use bookmarks::{
 };
 pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use cpf4_bookmark_dnd::{
+    cpf4_bookmark_dnd_contract_ready, cpf4_bookmark_dnd_status, Cpf4BookmarkDndStatus,
+    CPF4_BOOKMARK_FOLDER_DND_CONTRACT,
+};
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
     Cpf4R0DailyDriverStatus, CPF4R0_DAILY_CONTRACT, CPF4R0_GOLDEN_FLOWS, CPF4R0_GOLDEN_FLOW_MIN,
@@ -489,6 +494,19 @@ impl ShellState {
         folder_id: u32,
     ) -> Result<Vec<BookmarkFolderChild>, ShellError> {
         self.bookmarks.folder_children(folder_id)
+    }
+
+    pub fn reorder_bookmark_bar(&mut self, from_index: usize, to_index: usize) -> Result<(), ShellError> {
+        self.bookmarks.reorder_bar_root(from_index, to_index)
+    }
+
+    pub fn move_bookmark_bar_into_folder(
+        &mut self,
+        bar_index: usize,
+        folder_id: u32,
+    ) -> Result<(), ShellError> {
+        self.bookmarks
+            .move_bar_index_into_folder(bar_index, folder_id)
     }
 
     pub fn navigate_bookmark(&mut self, index: usize) -> Result<u32, ShellError> {

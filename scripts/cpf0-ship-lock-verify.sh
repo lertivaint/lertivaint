@@ -16,6 +16,7 @@ node scripts/verify-cpf4r3-session.mjs
 node scripts/verify-cpf4r4-profiles.mjs
 node scripts/verify-cpf4r5-ui.mjs
 node scripts/verify-cpf4r6-windows.mjs
+node scripts/verify-cpf4-bookmark-folder-dnd.mjs
 node scripts/verify-cpf4r7-program-signoff.mjs
 node scripts/verify-cpf5-sandbox-security.mjs
 node scripts/verify-cpf5r0-sandbox-platform.mjs

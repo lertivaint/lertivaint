@@ -731,6 +731,12 @@ body {
   background: rgba(255, 255, 255, 0.08);
 }
 
+.bookmark-chip-wrap.bookmark-drop-target {
+  outline: 2px solid var(--focus-ring, #8ab4ff);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .bookmark-folder-row:disabled {
   opacity: 0.6;
   cursor: default;

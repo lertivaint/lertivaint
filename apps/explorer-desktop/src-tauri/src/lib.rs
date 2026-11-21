@@ -191,6 +191,8 @@ pub(crate) const SHELL_CPF4R1_OMNIBOX_CONTRACT: &str = "cpf4r1-omnibox-v1";
 pub(crate) const SHELL_CPF4R2_TABS_CONTRACT: &str = "cpf4r2-tabs-v1";
 /// CPF-4R-3 oturum geri yükleme; `verify-cpf4r3-session.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1";
+/// CPF-4.3 yer imi klasör DnD; `verify-cpf4-bookmark-folder-dnd.mjs` ile hizalı.
+pub(crate) const SHELL_CPF4_BOOKMARK_DND_CONTRACT: &str = "cpf4-3-bookmark-dnd-v1";
 /// CPF-4R-4 profil + ayar derinliği; `verify-cpf4r4-profiles.mjs` ile hizalı.
 pub(crate) const SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1";
 /// CPF-4R-5 Chrome UI ince cilası; `verify-cpf4r5-ui.mjs` ile hizalı.
@@ -251,9 +253,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.109-cpf4r5-daily-rubric";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.110-cpf4-bookmark-folder-dnd";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.109-cpf4r5-daily-rubric";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.110-cpf4-bookmark-folder-dnd";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -2750,6 +2752,56 @@ fn shell_bookmark_folder_children(
     shell
         .bookmark_folder_children(folder_id)
         .map_err(|e| e.to_string())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellBookmarkDndParityStatus {
+    shell_fix_wave: String,
+    cpf4_bookmark_dnd_contract: String,
+    bar_reorder_ready: bool,
+    drop_into_folder_ready: bool,
+    shell_bookmark_dnd_ipc_ready: bool,
+}
+
+#[tauri::command]
+fn shell_bookmark_dnd_parity_status() -> ShellBookmarkDndParityStatus {
+    let st = lertiva_shell::cpf4_bookmark_dnd_status();
+    ShellBookmarkDndParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4_bookmark_dnd_contract: SHELL_CPF4_BOOKMARK_DND_CONTRACT.to_string(),
+        bar_reorder_ready: st.bar_reorder_ready,
+        drop_into_folder_ready: st.drop_into_folder_ready,
+        shell_bookmark_dnd_ipc_ready: st.shell_bookmark_dnd_ipc_ready,
+    }
+}
+
+#[tauri::command]
+fn shell_reorder_bookmark_bar(
+    state: State<AppState>,
+    from_index: usize,
+    to_index: usize,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .reorder_bookmark_bar(from_index, to_index)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
+#[tauri::command]
+fn shell_move_bookmark_to_folder(
+    state: State<AppState>,
+    bar_index: usize,
+    folder_id: u32,
+) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .move_bookmark_bar_into_folder(bar_index, folder_id)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
 }
 
 #[tauri::command]
@@ -7534,6 +7586,9 @@ pub fn run() {
             shell_rename_bookmark,
             shell_create_bookmark_folder,
             shell_bookmark_folder_children,
+            shell_bookmark_dnd_parity_status,
+            shell_reorder_bookmark_bar,
+            shell_move_bookmark_to_folder,
             shell_open_bookmark_by_id,
             shell_browsing_history,
             shell_clear_browsing_history,

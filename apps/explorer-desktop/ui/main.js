@@ -40,6 +40,8 @@ export const CPF4R2_TABS_CONTRACT = "cpf4r2-tabs-v1";
 /** CPF-4R-3 oturum geri yükleme — verify-cpf4r3-session.mjs */
 export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
 export const CPF4R3_SESSION_TELEMETRY_CONTRACT = "cpf4r3-telemetry-v1";
+/** CPF-4.3 yer imi klasör DnD — verify-cpf4-bookmark-folder-dnd.mjs */
+export const CPF4_BOOKMARK_FOLDER_DND_CONTRACT = "cpf4-3-bookmark-dnd-v1";
 /** CPF-4R-4 profil + ayar derinliği — verify-cpf4r4-profiles.mjs */
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
@@ -4888,6 +4890,19 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession profiles parity", profErr);
     }
     try {
+      const bnd = await invoke("shell_bookmark_dnd_parity_status");
+      document.documentElement.dataset.cpf4BookmarkDndContract =
+        bnd.cpf4_bookmark_dnd_contract ?? CPF4_BOOKMARK_FOLDER_DND_CONTRACT;
+      document.documentElement.dataset.cpf4BookmarkBarReorderReady = bnd.bar_reorder_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4BookmarkFolderDropReady = bnd.drop_into_folder_ready
+        ? "1"
+        : "0";
+    } catch (bndErr) {
+      console.warn("bootstrapShellSession bookmark dnd", bndErr);
+    }
+    try {
       const ui = await invoke("shell_ui_parity_status");
       document.documentElement.dataset.cpf4r5UiContract =
         ui.cpf4r5_ui_contract ?? CPF4R5_UI_CONTRACT;
@@ -5542,6 +5557,32 @@ window.__lertivaShellOpenBookmarkById = (id) =>
 window.__lertivaShellRemoveBookmark = async (index) => {
   try {
     const shell = await invoke("shell_remove_bookmark", { index });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellReorderBookmarkBar = async (fromIndex, toIndex) => {
+  try {
+    const shell = await invoke("shell_reorder_bookmark_bar", {
+      fromIndex,
+      toIndex,
+    });
+    renderShellChrome(shell);
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellMoveBookmarkToFolder = async (barIndex, folderId) => {
+  try {
+    const shell = await invoke("shell_move_bookmark_to_folder", {
+      barIndex,
+      folderId,
+    });
     renderShellChrome(shell);
     clearNavError();
   } catch (err) {

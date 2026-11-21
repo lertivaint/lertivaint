@@ -29,7 +29,7 @@ const cpf4r6Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.109-cpf4r5-daily-rubric";
+const wave = "0.0.110-cpf4-bookmark-folder-dnd";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

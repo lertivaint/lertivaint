@@ -43,7 +43,7 @@
 | **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-big-sur-stability-smoke.sh` + `verify-cpf1-cef-motor-100-r5.mjs` ✓ (repo) |
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` + `verify-cpf1-cef-motor-100-r6.mjs` ✓ (repo) |
 | **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` + `verify-cpf1-cef-motor-100-r7.mjs` ✓ (repo) |
-| **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` |
+| **R-8** | **Windows** CEF native smoke = Mac golden alt küme | +3–4% | `run-cef-windows-native-smoke.sh` + `verify-cpf1-cef-motor-100-r8.mjs` ✓ (repo) |
 | **R-9** | **Linux** x86_64 CEF smoke + CI matrix satırı | +3% | B3 linux + `verify-cpf1-cef-motor-100-r9.mjs` |
 | **R-10** | Program kapanış: felt rubrik **%100**, üç platform roster | kapanış | `verify-cpf1-cef-motor-100-program-complete.mjs` |
 
@@ -187,9 +187,15 @@ bash scripts/mac-explorer-cef-motor-long-session-smoke.sh "/Applications/Lertiva
 
 ## R-8 — Windows parity
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r8.mjs
+node scripts/cef-motor-windows-golden-smoke.mjs
+bash scripts/run-cef-windows-native-smoke.sh
+```
+
 | # | İş | Verify |
 |---|-----|--------|
-| 8.1 | `run-cef-windows-native-smoke.sh` golden alt küme (≥10 URL) | PF03 |
+| 8.1 | `run-cef-windows-native-smoke.sh` golden alt küme (≥10 URL) | `cef-motor-windows-golden-smoke.mjs` |
 | 8.2 | Explorer Win build path (Tauri) nav committed | B3 genişletme |
 | 8.3 | Pin: [CEF_BINARY_MATRIX.md](CEF_BINARY_MATRIX.md) Win satırı | |
 

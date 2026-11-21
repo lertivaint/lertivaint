@@ -2,6 +2,7 @@ import { initI18n, t } from "./i18n.js";
 import {
   initShellChrome,
   initChromeSidePanels,
+  initShellFluidityDiagSurface,
   initChromeOverflowMenu,
   refreshHistoryPanel,
   refreshSitePermissionsPanel,
@@ -5992,6 +5993,7 @@ initChromeSidePanels({
   onPermissionsRefresh: () => refreshSitePermissionsPanel(),
   onSettingsRefresh: () => refreshSettingsPanel(),
 });
+initShellFluidityDiagSurface();
 initChromeOverflowMenu();
 initBookmarkFolderDialog();
 initTabGroupDialog();

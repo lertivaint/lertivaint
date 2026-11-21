@@ -25,6 +25,8 @@ pub const CPF3_FLUIDITY_ARM64_PRESENT_CONTRACT: &str = "cpf3-fluidity-arm64-pres
 pub const CPF3_FLUIDITY_COMPETITOR_RUBRIC_CONTRACT: &str = "cpf3-fluidity-competitor-rubric-v1";
 pub const CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT: &str = "cpf3-fluidity-intel-felt-tier-v1";
 pub const CPF3_FLUIDITY_SPA_SCROLL_GOLDEN_CONTRACT: &str = "cpf3-fluidity-spa-scroll-golden-v1";
+/// Kabuk içi CPF-3 akıcılık diagnostik yüzeyi (`shell-fluidity-diag-v1`).
+pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
 const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
 const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
@@ -4944,6 +4946,16 @@ fn shell_osr_fluidity_baseline_snapshot() -> OsrFluidityBaselineSnapshot {
     }
 }
 
+/// Tauri kabuk webview geliştirici konsolu (Safari Geliştir menüsü gerekmez).
+#[tauri::command]
+fn shell_open_web_inspector(app: AppHandle) -> Result<(), String> {
+    let win = app
+        .get_webview_window("main")
+        .ok_or_else(|| "main window missing".to_string())?;
+    win.open_devtools();
+    Ok(())
+}
+
 #[tauri::command]
 fn shell_osr_scroll_jank_sample(duration_ms: u32) -> Result<(), String> {
     record_osr_scroll_jank_sample(duration_ms);
@@ -8652,6 +8664,7 @@ pub fn run() {
             osr_paint_tick,
             shell_osr_fluidity_status,
             shell_osr_fluidity_baseline_snapshot,
+            shell_open_web_inspector,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
@@ -9133,6 +9146,14 @@ mod ui_locale_tests {
         );
         assert_eq!(st.intel_felt_mid_hz, 30.0);
         assert_eq!(st.intel_felt_aspirational_hz, 45.0);
+    }
+
+    #[test]
+    fn shell_fluidity_diag_surface_contract() {
+        assert_eq!(
+            super::SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT,
+            "shell-fluidity-diag-v1"
+        );
     }
 
     #[test]

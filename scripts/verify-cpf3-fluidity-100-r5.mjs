@@ -31,6 +31,7 @@ if (errors.length) {
 for (const cmd of [
   "node scripts/verify-cpf3-fluidity-100-r4.mjs",
   "node scripts/verify-cpf3-fluidity-intel-felt-tier.mjs",
+  "node scripts/verify-shell-fluidity-diag-surface.mjs",
   "node scripts/osr-fluidity-spa-scroll-golden-mock-smoke.mjs",
 ]) {
   console.log(`verify-cpf3-fluidity-100-r5: → ${cmd}`);

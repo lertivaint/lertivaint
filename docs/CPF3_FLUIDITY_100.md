@@ -52,7 +52,7 @@ bash scripts/mac-explorer-osr-spa-scroll-golden-smoke.sh "/Applications/Lertivai
 
 **Kontrat:** `cpf3-fluidity-intel-felt-tier-v1` — kontrat **12 Hz**, his **mid 30** / **aspirational 45**; `intel_felt_tier` (`contract` | `mid` | `aspirational`). SPA: `cpf3-fluidity-spa-scroll-golden-v1` → `https://developer.mozilla.org/` 60s scroll + jank bütçesi.
 
-Console yalnızca Explorer **Web Inspector** içinde (`invoke` zsh’de çalışmaz).
+**Kabuk diagnostik:** Explorer → **⋮ Ayarlar** (`⌃,`) → **Motor ve güvenlik** → **Akıcılık durumu** / **Geliştirici konsolu** (`⌥⌘I`). Safari Geliştir menüsü isteğe bağlıdır (`shell-fluidity-diag-v1`).
 
 ## R-0 — Hz + jank smoke
 

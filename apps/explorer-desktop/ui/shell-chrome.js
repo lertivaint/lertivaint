@@ -4203,6 +4203,55 @@ export async function refreshSettingsPanel() {
   }
 }
 
+let shellFluidityDiagWired = false;
+
+/** CPF-3 kabuk içi akıcılık diagnostik (Safari Web Inspector gerekmez). */
+export function initShellFluidityDiagSurface() {
+  if (shellFluidityDiagWired) return;
+  const surface = document.getElementById("shell-fluidity-diag-surface");
+  if (!surface) return;
+  shellFluidityDiagWired = true;
+
+  const out = document.getElementById("shell-fluidity-diag-output");
+  const showJson = (title, data) => {
+    if (!out) return;
+    out.textContent = `${title}\n${JSON.stringify(data, null, 2)}`;
+  };
+
+  document.getElementById("shell-fluidity-diag-refresh")?.addEventListener("click", async () => {
+    try {
+      const st = await invoke("shell_osr_fluidity_status");
+      showJson(t("shell-fluidity-diag-status-title"), st);
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
+  document.getElementById("shell-fluidity-diag-baseline")?.addEventListener("click", async () => {
+    try {
+      const snap = await invoke("shell_osr_fluidity_baseline_snapshot");
+      showJson(t("shell-fluidity-diag-baseline-title"), snap);
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
+  document.getElementById("shell-fluidity-diag-inspector")?.addEventListener("click", async () => {
+    try {
+      await invoke("shell_open_web_inspector");
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.defaultPrevented) return;
+    if (!ev.altKey || !ev.metaKey || ev.key.toLowerCase() !== "i") return;
+    ev.preventDefault();
+    invoke("shell_open_web_inspector").catch(() => {});
+  });
+}
+
 export function initChromeSidePanels({
   onHistoryRefresh,
   onPermissionsRefresh,

@@ -29,10 +29,8 @@ pub(crate) const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 =
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
 pub(crate) const OSR_FLUIDITY_INTEL_MIN_HZ: f64 = 12.0;
 
-fn retain_osr_scroll_jank_events(now: std::time::Instant) {
-    if let Ok(mut events) = OSR_SCROLL_JANK_EVENTS.lock() {
-        events.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_SCROLL_JANK_WINDOW_SECS);
-    }
+fn prune_osr_scroll_jank_events(events: &mut Vec<std::time::Instant>, now: std::time::Instant) {
+    events.retain(|t| now.duration_since(*t).as_secs_f64() <= OSR_SCROLL_JANK_WINDOW_SECS);
 }
 
 fn osr_scroll_jank_count() -> usize {
@@ -41,7 +39,7 @@ fn osr_scroll_jank_count() -> usize {
         .lock()
         .ok()
         .map(|mut events| {
-            retain_osr_scroll_jank_events(now);
+            prune_osr_scroll_jank_events(&mut events, now);
             events.len()
         })
         .unwrap_or(0)
@@ -53,7 +51,7 @@ fn record_osr_scroll_jank_sample(duration_ms: u32) {
     }
     let now = std::time::Instant::now();
     if let Ok(mut events) = OSR_SCROLL_JANK_EVENTS.lock() {
-        retain_osr_scroll_jank_events(now);
+        prune_osr_scroll_jank_events(&mut events, now);
         events.push(now);
     }
 }
@@ -8820,7 +8818,6 @@ mod ui_locale_tests {
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
     }
 
-    #[test]
     #[test]
     fn cpf3_scroll_jank_counts_over_budget_only() {
         if let Ok(mut events) = super::OSR_SCROLL_JANK_EVENTS.lock() {

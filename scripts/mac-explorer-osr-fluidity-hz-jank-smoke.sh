@@ -8,10 +8,12 @@ APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-osr-fluidity-hz-jank-smoke ==="
 echo "contract: cpf3-fluidity-hz-jank-v1"
+echo "note: bundled smoke can take 2–8 min; cargo compile longer on first run."
 
 node "${ROOT}/scripts/osr-fluidity-hz-jank-mock-smoke.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
+  echo "bundled: starting mac-explorer-bundled-renderer-smoke (${APP})…"
   export LERTIVAINT_SMOKE_ASSERT_PAINT_TICK=1
   set +e
   BUNDLE_OUT="$(bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" "${APP}" 2>&1)"

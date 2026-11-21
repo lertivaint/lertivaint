@@ -52,7 +52,7 @@ test.beforeEach(async ({ page }) => {
               real_competitor_r5_ready: true,
               cpf4r_program_ready: true,
               cpf4r_phase_count: 7,
-              cpf4r_program_last_wave: "0.0.114-cpf6r7-program-signoff",
+              cpf4r_program_last_wave: "0.0.115-cpf7r7-program-signoff",
             };
           }
           if (cmd === "shell_snapshot") return shell;
@@ -82,7 +82,7 @@ test("CPF-4R-7 program signoff markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf4r-phase-count", "7");
   await expect(page.locator("html")).toHaveAttribute(
     "data-cpf4r-program-last-wave",
-    "0.0.114-cpf6r7-program-signoff",
+    "0.0.115-cpf7r7-program-signoff",
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf43-bookmark-dnd-ready", "1");
   await expect(page.locator("html")).toHaveAttribute("data-cpf44-download-shelf-ready", "1");

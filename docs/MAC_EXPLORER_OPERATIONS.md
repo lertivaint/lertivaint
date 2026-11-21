@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.114-cpf6r7-program-signoff` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.115-cpf7r7-program-signoff` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
 
 ## Publish → Applications
 

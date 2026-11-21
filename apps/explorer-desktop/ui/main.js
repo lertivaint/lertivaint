@@ -133,10 +133,46 @@ function openChromeLiteDialog(dialog, input) {
 /** Kabuk (+ / IPC) initI18n bitmeden bağlanmalı; NTP statik iframe ile erken dolu görünebilir. */
 const i18nReady = initI18n();
 
-function tauriInvoke(command, args) {
+const SHELL_WINDOW_LABEL_COMMANDS = new Set([
+  "shell_snapshot",
+  "navigate",
+  "new_tab",
+  "close_tab",
+  "shell_session_restore_snapshot",
+]);
+
+let cachedShellWindowLabel = null;
+
+async function shellWindowLabel() {
+  if (cachedShellWindowLabel) {
+    return cachedShellWindowLabel;
+  }
+  const fn = window.__TAURI__?.core?.invoke;
+  if (typeof fn !== "function") {
+    cachedShellWindowLabel = "main";
+    return cachedShellWindowLabel;
+  }
+  try {
+    cachedShellWindowLabel = await fn("shell_current_window_label");
+  } catch {
+    cachedShellWindowLabel = "main";
+  }
+  document.documentElement.dataset.cpf4r6WindowLabel = cachedShellWindowLabel;
+  if (String(cachedShellWindowLabel).startsWith("explorer-secondary-")) {
+    document.documentElement.dataset.cpf4r6SecondaryWindow = "1";
+  } else {
+    delete document.documentElement.dataset.cpf4r6SecondaryWindow;
+  }
+  return cachedShellWindowLabel;
+}
+
+function tauriInvoke(command, args = {}) {
   const fn = window.__TAURI__?.core?.invoke;
   if (typeof fn !== "function") {
     return Promise.reject(new Error("Tauri invoke unavailable"));
+  }
+  if (SHELL_WINDOW_LABEL_COMMANDS.has(command) && args.windowLabel === undefined) {
+    return shellWindowLabel().then((windowLabel) => fn(command, { ...args, windowLabel }));
   }
   return fn(command, args);
 }
@@ -4740,6 +4776,7 @@ if (typeof window !== "undefined") {
 
 async function bootstrapShellSession() {
   try {
+    await shellWindowLabel();
     const snap = await invoke("shell_snapshot");
     const shell = prepareShellChromeView(snap);
     renderShellChrome(shell);
@@ -4849,6 +4886,12 @@ async function bootstrapShellSession() {
         mw.keyboard_new_window_shortcut_ready ? "1" : "0";
       document.documentElement.dataset.cpf4r6SecondarySpawnReady =
         mw.secondary_window_spawn_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r6SecondaryPersistIsolatedReady =
+        mw.secondary_persist_isolated_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r6SecondaryPersistRelpath =
+        mw.secondary_persist_relpath ?? "";
+      document.documentElement.dataset.cpf4r6SecondaryTabSessionReady =
+        mw.secondary_fresh_tab_session_ready ? "1" : "0";
       if (String(mw.current_window_label ?? "").startsWith("explorer-secondary-")) {
         document.documentElement.dataset.cpf4r6SecondaryWindow = "1";
       } else {

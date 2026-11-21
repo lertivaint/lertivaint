@@ -21,8 +21,8 @@ const mobileRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.105-cpf8r0-devtools-catalog"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.105-cpf8r0-devtools-catalog");
+if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.106-cpf4r6-multi-window-resmoke"')) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.106-cpf4r6-multi-window-resmoke");
 }
 if (!lib.includes('SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1"')) {
   errors.push("lib.rs: SHELL_MOBILE_CPF12_CONTRACT missing");

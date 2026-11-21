@@ -29,7 +29,7 @@ const cpf4r6Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.105-cpf8r0-devtools-catalog";
+const wave = "0.0.106-cpf4r6-multi-window-resmoke";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }
@@ -54,6 +54,18 @@ if (!mainJs.includes("shell_multi_window_parity_status")) {
 }
 if (!mainJs.includes("shell_open_secondary_window")) {
   errors.push("main.js: shell_open_secondary_window invoke missing");
+}
+if (!mainJs.includes("shell_current_window_label")) {
+  errors.push("main.js: shell_current_window_label bootstrap missing");
+}
+if (!mainJs.includes("cpf4r6SecondaryPersistIsolatedReady")) {
+  errors.push("main.js: cpf4r6SecondaryPersistIsolatedReady missing");
+}
+if (!lib.includes("secondary_persist_isolated_ready")) {
+  errors.push("lib.rs: secondary_persist_isolated_ready missing");
+}
+if (!cpf4r6Rs.includes("cpf4r6_secondary_persist_paths_differ")) {
+  errors.push("cpf4r6_windows.rs: secondary persist gate missing");
 }
 if (!mainJs.includes("chromeMultiWindowKeyboardShortcutEnabled")) {
   errors.push("main.js: Ctrl+Shift+N chord missing");

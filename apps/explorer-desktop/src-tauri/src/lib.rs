@@ -1,6 +1,7 @@
 use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -51,8 +52,49 @@ fn last_renderer_nav_err() -> Option<String> {
 
 struct AppState {
     shell: Mutex<ShellState>,
+    secondary_shells: Mutex<HashMap<String, ShellState>>,
     renderer: Mutex<RendererHost>,
     profiles: Mutex<lertiva_shell::ShellProfileRegistry>,
+}
+
+fn shell_window_label(window_label: Option<String>) -> String {
+    window_label
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| lertiva_shell::PRIMARY_WINDOW_LABEL.to_string())
+}
+
+impl AppState {
+    fn with_shell_mut<F, R>(&self, window_label: &str, f: F) -> Result<R, String>
+    where
+        F: FnOnce(&mut ShellState) -> Result<R, String>,
+    {
+        if lertiva_shell::is_secondary_window_label(window_label) {
+            let mut map = self.secondary_shells.lock().map_err(|e| e.to_string())?;
+            let shell = map
+                .get_mut(window_label)
+                .ok_or_else(|| format!("secondary shell missing: {window_label}"))?;
+            f(shell)
+        } else {
+            let mut shell = self.shell.lock().map_err(|e| e.to_string())?;
+            f(&mut shell)
+        }
+    }
+
+    fn with_shell<F, R>(&self, window_label: &str, f: F) -> Result<R, String>
+    where
+        F: FnOnce(&ShellState) -> Result<R, String>,
+    {
+        if lertiva_shell::is_secondary_window_label(window_label) {
+            let map = self.secondary_shells.lock().map_err(|e| e.to_string())?;
+            let shell = map
+                .get(window_label)
+                .ok_or_else(|| format!("secondary shell missing: {window_label}"))?;
+            f(shell)
+        } else {
+            let shell = self.shell.lock().map_err(|e| e.to_string())?;
+            f(&shell)
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -209,9 +251,9 @@ pub(crate) const SHELL_DISTRIBUTION_CPF10_CONTRACT: &str = "cpf10-distribution-v
 pub(crate) const SHELL_LERTIVA_CPF11_CONTRACT: &str = "cpf11-lertiva-v1";
 /// CPF-12 mobil sözleşmesi; `verify-cpf12-mobile.mjs` ile hizalı.
 pub(crate) const SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.105-cpf8r0-devtools-catalog";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.106-cpf4r6-multi-window-resmoke";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.105-cpf8r0-devtools-catalog";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.106-cpf4r6-multi-window-resmoke";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -988,6 +1030,9 @@ struct ShellMultiWindowParityStatus {
     keyboard_new_window_shortcut_ready: bool,
     max_window_cap_enforced_ready: bool,
     primary_window_label_ready: bool,
+    secondary_persist_isolated_ready: bool,
+    secondary_fresh_tab_session_ready: bool,
+    secondary_persist_relpath: String,
     window_count: usize,
     current_window_label: String,
     primary_window_label: String,
@@ -1760,7 +1805,20 @@ fn shell_promote_cef_osr(app: AppHandle, state: State<AppState>) -> Result<Navig
 }
 
 #[tauri::command]
-fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn navigate(
+    app: AppHandle,
+    state: State<AppState>,
+    url: String,
+    window_label: Option<String>,
+) -> Result<NavigateView, String> {
+    let label = shell_window_label(window_label);
+    if lertiva_shell::is_secondary_window_label(&label) {
+        return state.with_shell_mut(&label, |shell| {
+            shell.navigate_active(&url).map_err(|e| e.to_string())?;
+            shell.persist_if_enabled_for_window(&label);
+            build_navigate_view(shell)
+        });
+    }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
@@ -1774,7 +1832,20 @@ fn navigate(app: AppHandle, state: State<AppState>, url: String) -> Result<Navig
 }
 
 #[tauri::command]
-fn new_tab(app: AppHandle, state: State<AppState>, url: String) -> Result<NavigateView, String> {
+fn new_tab(
+    app: AppHandle,
+    state: State<AppState>,
+    url: String,
+    window_label: Option<String>,
+) -> Result<NavigateView, String> {
+    let label = shell_window_label(window_label);
+    if lertiva_shell::is_secondary_window_label(&label) {
+        return state.with_shell_mut(&label, |shell| {
+            shell.new_tab(&url).map_err(|e| e.to_string())?;
+            shell.persist_if_enabled_for_window(&label);
+            build_navigate_view(shell)
+        });
+    }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
@@ -1827,7 +1898,19 @@ fn shell_reopen_closed_tab(app: AppHandle, state: State<AppState>) -> Result<Nav
 }
 
 #[tauri::command]
-fn close_tab(state: State<AppState>, tab_id: u32) -> Result<NavigateView, String> {
+fn close_tab(
+    state: State<AppState>,
+    tab_id: u32,
+    window_label: Option<String>,
+) -> Result<NavigateView, String> {
+    let label = shell_window_label(window_label);
+    if lertiva_shell::is_secondary_window_label(&label) {
+        return state.with_shell_mut(&label, |shell| {
+            shell.close_tab(tab_id).map_err(|e| e.to_string())?;
+            shell.persist_if_enabled_for_window(&label);
+            build_navigate_view(shell)
+        });
+    }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
     sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
@@ -2525,10 +2608,18 @@ fn shell_osr_compositor_present_tick(path: String) -> Result<OsrExternalTextureP
 }
 
 #[tauri::command]
-fn shell_snapshot(state: State<AppState>) -> Result<ShellChromeView, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+fn shell_current_window_label(window: WebviewWindow) -> String {
+    window.label().to_string()
+}
+
+#[tauri::command]
+fn shell_snapshot(
+    state: State<AppState>,
+    window_label: Option<String>,
+) -> Result<ShellChromeView, String> {
+    let label = shell_window_label(window_label);
     let reg = state.profiles.lock().map_err(|e| e.to_string())?;
-    Ok(shell_profiles_for_view(&reg, &shell))
+    state.with_shell(&label, |shell| Ok(shell_profiles_for_view(&reg, shell)))
 }
 
 fn reload_shell_for_profile(state: &AppState, profile_id: &str) -> Result<NavigateView, String> {
@@ -2731,9 +2822,10 @@ fn shell_open_bookmark_by_id(state: State<AppState>, id: u32) -> Result<Navigate
 #[tauri::command]
 fn shell_session_restore_snapshot(
     state: State<AppState>,
+    window_label: Option<String>,
 ) -> Result<lertiva_shell::SessionRestoreSnapshot, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(shell.session_restore_snapshot())
+    let label = shell_window_label(window_label);
+    state.with_shell(&label, |shell| Ok(shell.session_restore_snapshot()))
 }
 
 /// S3 — sayfada bul (renderer IPC veya lertiva sekmesi yerel).
@@ -3500,6 +3592,9 @@ fn shell_multi_window_parity_status(
         keyboard_new_window_shortcut_ready: st.keyboard_new_window_shortcut_ready,
         max_window_cap_enforced_ready: st.max_window_cap_enforced_ready,
         primary_window_label_ready: st.primary_window_label_ready,
+        secondary_persist_isolated_ready: st.secondary_persist_isolated_ready,
+        secondary_fresh_tab_session_ready: st.secondary_fresh_tab_session_ready,
+        secondary_persist_relpath: st.secondary_persist_relpath,
         window_count: st.window_count,
         current_window_label: st.current_window_label,
         primary_window_label: st.primary_window_label,
@@ -3586,7 +3681,7 @@ fn shell_cpf4r_program_parity_status() -> ShellCpf4rProgramParityStatus {
 }
 
 #[tauri::command]
-fn shell_open_secondary_window(app: AppHandle) -> Result<String, String> {
+fn shell_open_secondary_window(app: AppHandle, state: State<AppState>) -> Result<String, String> {
     let windows = app.webview_windows();
     if windows.len() >= lertiva_shell::CPF4R6_MAX_SHELL_WINDOWS {
         return Err(format!(
@@ -3597,6 +3692,16 @@ fn shell_open_secondary_window(app: AppHandle) -> Result<String, String> {
     let labels: Vec<String> = windows.keys().cloned().collect();
     let label = lertiva_shell::next_secondary_window_label(&labels)
         .ok_or_else(|| "no secondary window label".to_string())?;
+    let profile_id = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        shell.profile_id.clone()
+    };
+    let hub = lertiva_integration_bootstrap::default_hub();
+    let secondary = ShellState::load_persisted_for_window(hub, &profile_id, &label);
+    {
+        let mut map = state.secondary_shells.lock().map_err(|e| e.to_string())?;
+        map.insert(label.clone(), secondary);
+    }
     let app_path = format!("index.html?v={}", SHELL_UI_MAIN_CACHE_QUERY);
     WebviewWindowBuilder::new(&app, &label, WebviewUrl::App(app_path.into()))
         .title("Lertivaint Explorer")
@@ -7321,6 +7426,7 @@ pub fn run() {
                     lertiva_integration_bootstrap::default_hub(),
                     &profile_id,
                 )),
+                secondary_shells: Mutex::new(HashMap::new()),
                 renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
                 profiles: Mutex::new(profiles),
             }
@@ -7395,6 +7501,7 @@ pub fn run() {
             shell_go_back,
             shell_go_forward,
             shell_navigate_home,
+            shell_current_window_label,
             shell_snapshot,
             shell_add_bookmark,
             shell_open_bookmark,

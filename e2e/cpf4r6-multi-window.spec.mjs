@@ -37,7 +37,10 @@ test.beforeEach(async ({ page }) => {
       core: {
         invoke: async (cmd) => {
           const parity = (c) => {
-            if (c === "shell_multi_window_parity_status") {
+            if (c === "shell_current_window_label") {
+            return "main";
+          }
+          if (c === "shell_multi_window_parity_status") {
               return {
                 cpf4r6_windows_contract: "cpf4r6-windows-v1",
                 secondary_window_spawn_ready: true,
@@ -45,6 +48,9 @@ test.beforeEach(async ({ page }) => {
                 keyboard_new_window_shortcut_ready: true,
                 max_window_cap_enforced_ready: true,
                 primary_window_label_ready: true,
+                secondary_persist_isolated_ready: true,
+                secondary_fresh_tab_session_ready: true,
+                secondary_persist_relpath: "profiles/default/windows/explorer-secondary-1/shell-state.json",
                 window_count: 1,
                 current_window_label: "main",
                 primary_window_label: "main",
@@ -106,6 +112,11 @@ test("overflow openNewWindow sets parity dataset", async ({ page }) => {
     timeout: 15_000,
   });
   await expect(page.locator("html")).toHaveAttribute("data-cpf4r6-window-label", "main");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf4r6-secondary-persist-isolated-ready",
+    "1",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r6-secondary-tab-session-ready", "1");
 
   await page.locator("#chrome-overflow-toggle").click();
   await page.locator('[data-shell-action="openNewWindow"]').click();

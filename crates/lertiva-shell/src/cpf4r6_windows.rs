@@ -1,5 +1,7 @@
 //! CPF-4R-6 — Chrome benzeri çoklu pencere (ikincil pencere üretimi + üst sınır).
 
+use crate::shell_profiles::DEFAULT_PROFILE_ID;
+use crate::{persist_path_for_profile, persist_path_for_window};
 use serde::{Deserialize, Serialize};
 
 pub const CPF4R6_WINDOWS_CONTRACT: &str = "cpf4r6-windows-v1";
@@ -17,6 +19,8 @@ pub struct Cpf4R6WindowsFixture {
     pub keyboard_new_window_shortcut: bool,
     pub max_window_cap_enforced: bool,
     pub primary_window_label: bool,
+    pub secondary_persist_isolated: bool,
+    pub secondary_fresh_tab_session: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -33,6 +37,9 @@ pub struct Cpf4R6WindowsStatus {
     pub primary_window_label: String,
     pub max_window_cap: usize,
     pub new_window_chord: String,
+    pub secondary_persist_isolated_ready: bool,
+    pub secondary_fresh_tab_session_ready: bool,
+    pub secondary_persist_relpath: String,
 }
 
 pub fn is_secondary_window_label(label: &str) -> bool {
@@ -56,6 +63,19 @@ pub fn next_secondary_window_label(existing_labels: &[String]) -> Option<String>
         }
     }
     None
+}
+
+pub fn cpf4r6_secondary_persist_paths_differ() -> bool {
+    let primary = persist_path_for_profile(DEFAULT_PROFILE_ID).ok();
+    let secondary = persist_path_for_window(DEFAULT_PROFILE_ID, "explorer-secondary-1").ok();
+    match (primary, secondary) {
+        (Some(a), Some(b)) => a != b,
+        _ => false,
+    }
+}
+
+pub fn cpf4r6_secondary_persist_relpath(window_label: &str) -> String {
+    format!("profiles/default/windows/{window_label}/shell-state.json")
 }
 
 pub fn cpf4r6_windows_status(
@@ -85,6 +105,10 @@ pub fn cpf4r6_windows_status(
         primary_window_label: PRIMARY_WINDOW_LABEL.into(),
         max_window_cap: CPF4R6_MAX_SHELL_WINDOWS,
         new_window_chord: NEW_WINDOW_CHORD.into(),
+        secondary_persist_isolated_ready: ready(|f| f.secondary_persist_isolated)
+            && cpf4r6_secondary_persist_paths_differ(),
+        secondary_fresh_tab_session_ready: ready(|f| f.secondary_fresh_tab_session),
+        secondary_persist_relpath: cpf4r6_secondary_persist_relpath("explorer-secondary-1"),
     }
 }
 
@@ -96,6 +120,8 @@ pub fn cpf4r6_competitor_contract_ready() -> bool {
         && st.keyboard_new_window_shortcut_ready
         && st.max_window_cap_enforced_ready
         && st.primary_window_label_ready
+        && st.secondary_persist_isolated_ready
+        && st.secondary_fresh_tab_session_ready
 }
 
 #[cfg(test)]
@@ -121,5 +147,10 @@ mod tests {
     #[test]
     fn cpf4r6_competitor_contract_gate() {
         assert!(cpf4r6_competitor_contract_ready());
+    }
+
+    #[test]
+    fn cpf4r6_secondary_persist_isolated_path() {
+        assert!(cpf4r6_secondary_persist_paths_differ());
     }
 }

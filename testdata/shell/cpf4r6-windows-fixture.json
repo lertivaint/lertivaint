@@ -4,5 +4,7 @@
   "labeled_secondary_windows": true,
   "keyboard_new_window_shortcut": true,
   "max_window_cap_enforced": true,
-  "primary_window_label": true
+  "primary_window_label": true,
+  "secondary_persist_isolated": true,
+  "secondary_fresh_tab_session": true
 }

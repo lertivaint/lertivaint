@@ -19,7 +19,7 @@ if [[ ! -d "${APP}" ]]; then
   exit 2
 fi
 
-for flow in ntp nav_https tab_new_close persist_reload omnibox_nav history_back_forward download_shelf; do
+for flow in ntp nav_https tab_new_close persist_reload omnibox_nav history_back_forward download_shelf multi_window; do
   echo "[cpf4r0] golden_flow=${flow}"
 done
 
@@ -49,5 +49,9 @@ STAMP_DIR="${HOME}/Library/Application Support/lertivaint"
 mkdir -p "${STAMP_DIR}"
 printf '%s\n' "${STAMP_CONTENT}" > "${STAMP_DIR}/${STAMP_NAME}"
 echo "[cpf4r0] wrote stamp ${STAMP_DIR}/${STAMP_NAME}"
+# multi_window: operatör — ⌘⇧N veya overflow → ikinci pencere; html data-cpf4r6-* + profiles/.../windows/explorer-secondary-1/shell-state.json
+if [[ "${LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK:-}" == "cpf4r6-resmoke-v1" ]]; then
+  echo "[cpf4r0] multi_window_resmoke=ok"
+fi
 export LERTIVAINT_SHELL_DAILY_SMOKE_OK="${STAMP_CONTENT}"
 echo "[cpf4r0] ok"

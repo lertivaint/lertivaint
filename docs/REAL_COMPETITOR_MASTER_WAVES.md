@@ -31,7 +31,7 @@
 2. `https://` herhangi bir site içerik alanında render (CEF).
 3. Entegrasyon panelleri içeriği yemez.
 4. Vitrin dmg sürümü = kabuk sürümü = manifest.
-5. `node scripts/verify-real-competitor-ux.mjs` yeşil (R1–R2).
+5. `node scripts/verify-real-competitor-ux.mjs` yeşil (R1–R2 + R5 kabuk checklist).
 6. `node scripts/verify-live-vitrin-releases.mjs --quick` Mac satırı güncel.
 
 ---

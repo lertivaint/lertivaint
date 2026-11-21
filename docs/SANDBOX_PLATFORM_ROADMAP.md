@@ -10,4 +10,6 @@ Linux üretim kapısı: [SANDBOX_CAPABILITIES.md](SANDBOX_CAPABILITIES.md) + `LI
 
 Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub etiketi döner (CI Linux’ta linux-matrix).
 
-**CPF-5:** Explorer kabuğu `shell_sandbox_parity_status` ile üretim sandbox özetini IPC’ler; ayarlar panelinde görünür (`0.0.72-cpf5-sandbox-security`).
+**CPF-5:** Explorer kabuğu `shell_sandbox_parity_status` ile üretim sandbox özetini IPC’ler; ayarlar panelinde görünür.
+
+**CPF-5R-0:** Linux capability matrisi (6 satır) + stub kapı v2 + seccomp etiketi; dalga `0.0.88-cpf5r0-sandbox-platform` · `verify-cpf5r0-sandbox-platform.mjs`.

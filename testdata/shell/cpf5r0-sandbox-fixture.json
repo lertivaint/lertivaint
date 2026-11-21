@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5r0-platform-v1",
+  "linux_capability_matrix": true,
+  "platform_stub_gate_v2": true,
+  "seccomp_profile_label": true,
+  "settings_panel_surface": true
+}

@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.87-cpf4r7-program-signoff` — CPF-4R-7 program kapanışı). CPF-4R-7: `verify-cpf4r7-program-signoff.mjs` + golden akışa `multi_window` eklendi.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.88-cpf5r0-sandbox-platform` — CPF-5R-0 sandbox platform matrisi). CPF-5R-0: `verify-cpf5r0-sandbox-platform.mjs` + ayarlar motor satırı.
 
 ## Publish → Applications
 

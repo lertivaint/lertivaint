@@ -22,6 +22,7 @@ import {
   chromeShellSettingsKeyboardShortcutEnabled,
   chromeActiveDownloadKeyboardShortcutEnabled,
   chromeTabShiftChordKeyboardShortcutEnabled,
+  chromeMultiWindowKeyboardShortcutEnabled,
   openSitePermissionsPanel,
   openShellSettingsPanel,
 } from "./shell-chrome.js";
@@ -42,6 +43,8 @@ export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
 export const CPF4R4_PROFILES_CONTRACT = "cpf4r4-profiles-v1";
 /** CPF-4R-5 Chrome UI ince cilası — verify-cpf4r5-ui.mjs */
 export const CPF4R5_UI_CONTRACT = "cpf4r5-ui-v1";
+/** CPF-4R-6 çoklu pencere — verify-cpf4r6-windows.mjs */
+export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4795,6 +4798,24 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession ui parity", uiErr);
     }
     try {
+      const mw = await invoke("shell_multi_window_parity_status");
+      document.documentElement.dataset.cpf4r6WindowsContract =
+        mw.cpf4r6_windows_contract ?? CPF4R6_WINDOWS_CONTRACT;
+      document.documentElement.dataset.cpf4r6WindowCount = String(mw.window_count ?? 1);
+      document.documentElement.dataset.cpf4r6WindowLabel = mw.current_window_label ?? "main";
+      document.documentElement.dataset.cpf4r6NewWindowShortcutReady =
+        mw.keyboard_new_window_shortcut_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4r6SecondarySpawnReady =
+        mw.secondary_window_spawn_ready ? "1" : "0";
+      if (String(mw.current_window_label ?? "").startsWith("explorer-secondary-")) {
+        document.documentElement.dataset.cpf4r6SecondaryWindow = "1";
+      } else {
+        delete document.documentElement.dataset.cpf4r6SecondaryWindow;
+      }
+    } catch (mwErr) {
+      console.warn("bootstrapShellSession multi-window parity", mwErr);
+    }
+    try {
       const sandbox = await invoke("shell_sandbox_parity_status");
       document.documentElement.dataset.cpf5SandboxPhase = sandbox.platform_phase ?? "";
       document.documentElement.dataset.cpf5SandboxContract = CPF5_SANDBOX_SECURITY_CONTRACT;
@@ -5358,6 +5379,16 @@ document.getElementById("tab-group-add")?.addEventListener("click", () =>
 window.__lertivaRegisterShellAction?.("tabPinActive", shellActionPinTab);
 window.__lertivaRegisterShellAction?.("downloadActive", shellActionDownloadActive);
 
+async function shellActionOpenNewWindow() {
+  const label = await invoke("shell_open_secondary_window");
+  document.documentElement.dataset.cpf4r6LastSecondaryLabel = String(label);
+  document.documentElement.dataset.cpf4r6LastSecondaryOpen = "1";
+  clearNavError();
+}
+
+window.__lertivaRegisterShellAction?.("openNewWindow", shellActionOpenNewWindow);
+window.__lertivaShellOpenSecondaryWindow = shellActionOpenNewWindow;
+
 document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
   window.__lertivaRunShellAction?.("createBookmarkFolder"),
 );
@@ -5365,6 +5396,12 @@ document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
 document.addEventListener("keydown", (ev) => {
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
+  if (mod && shift && ev.key.toLowerCase() === "n") {
+    if (!chromeMultiWindowKeyboardShortcutEnabled()) return;
+    ev.preventDefault();
+    shellActionOpenNewWindow().catch((err) => showNavError(String(err)));
+    return;
+  }
   if (mod && shift && ev.key.toLowerCase() === "t") {
     if (!chromeTabShiftChordKeyboardShortcutEnabled()) return;
     ev.preventDefault();

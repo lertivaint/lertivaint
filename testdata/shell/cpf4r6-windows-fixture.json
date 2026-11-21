@@ -1,0 +1,8 @@
+{
+  "contract": "cpf4r6-windows-v1",
+  "secondary_window_spawn": true,
+  "labeled_secondary_windows": true,
+  "keyboard_new_window_shortcut": true,
+  "max_window_cap_enforced": true,
+  "primary_window_label": true
+}

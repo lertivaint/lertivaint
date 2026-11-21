@@ -22,6 +22,7 @@ tab-close-label = Close tab { $title }
 nav-back = Back
 nav-forward = Forward
 nav-home = Home
+window-new = New window
 nav-refresh = Reload
 bookmark-add = Add bookmark
 bookmark-bar-label = Bookmarks

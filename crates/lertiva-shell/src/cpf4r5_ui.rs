@@ -48,9 +48,7 @@ pub fn cpf4r5_ui_status() -> Cpf4R5UiStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF4R5_UI_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf4R5UiFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready = |flag: fn(&Cpf4R5UiFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf4R5UiStatus {
         contract,
         tab_close_hover_reveal_ready: ready(|f| f.tab_close_hover_reveal) && TAB_CLOSE_HOVER_REVEAL,

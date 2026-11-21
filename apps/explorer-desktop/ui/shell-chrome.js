@@ -476,6 +476,10 @@ export function chromeTabShiftChordKeyboardShortcutEnabled() {
   return chromeShellSettings.tab_shift_chord_keyboard_shortcut !== false;
 }
 
+export function chromeMultiWindowKeyboardShortcutEnabled() {
+  return document.documentElement.dataset.cpf4r6NewWindowShortcutReady !== "0";
+}
+
 export function focusDownloadShelf() {
   const shelf = document.getElementById("download-shelf");
   if (!shelf) return;

@@ -45,6 +45,7 @@ if (html.includes("data-overflow-target")) {
 const menuActions = [...html.matchAll(/data-shell-action="([^"]+)"/g)].map((m) => m[1]);
 const requiredMenuActions = [
   "home",
+  "openNewWindow",
   "createBookmarkFolder",
   "openHistoryPanel",
   "openSitePermissionsPanel",

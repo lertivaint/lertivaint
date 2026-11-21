@@ -1,8 +1,8 @@
 //! CPF-4R-3 — oturum geri yükleme: kirli kapanış bayrağı, restore banner, CEF flush.
 
+use crate::shell_profiles::sanitize_profile_id;
 use crate::{config_base_dir, ShellState, DEFAULT_PROFILE_ID};
 use serde::{Deserialize, Serialize};
-use crate::shell_profiles::sanitize_profile_id;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -47,8 +47,7 @@ pub fn cpf4r3_session_fixture() -> Option<Cpf4R3SessionFixture> {
 }
 
 pub fn session_dirty_path_for_profile(profile_id: &str) -> Result<PathBuf, crate::ShellError> {
-    let id =
-        sanitize_profile_id(profile_id).unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+    let id = sanitize_profile_id(profile_id).unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
     let base = config_base_dir()?.join("lertivaint");
     if id == DEFAULT_PROFILE_ID {
         Ok(base.join(SESSION_DIRTY_FILE))
@@ -98,9 +97,7 @@ pub fn cpf4r3_session_status(shell: &ShellState) -> Cpf4R3SessionStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF4R3_SESSION_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf4R3SessionFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready = |flag: fn(&Cpf4R3SessionFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf4R3SessionStatus {
         contract,
         dirty_shutdown_flag_ready: ready(|f| f.dirty_shutdown_flag),
@@ -128,7 +125,8 @@ mod tests {
     use std::env;
 
     fn test_scratch_dir(name: &str) -> PathBuf {
-        let base = std::env::temp_dir().join(format!("lertivaint-cpf4r3-{name}-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("lertivaint-cpf4r3-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         fs::create_dir_all(&base).expect("scratch dir");
         base

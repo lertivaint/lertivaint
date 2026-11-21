@@ -2,6 +2,10 @@
   "$schema": "https://schema.tauri.app/config/2/capability",
   "identifier": "default",
   "description": "Default capability for Explorer MVP",
-  "windows": ["main"],
-  "permissions": ["core:default", "updater:default"]
+  "windows": ["main", "explorer-secondary-*"],
+  "permissions": [
+    "core:default",
+    "updater:default",
+    "core:webview:allow-create-webview-window"
+  ]
 }

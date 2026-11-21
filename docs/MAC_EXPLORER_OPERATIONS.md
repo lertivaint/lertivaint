@@ -91,6 +91,7 @@ node scripts/verify-cpf2-osr-100-r1.mjs
 node scripts/verify-cpf2-osr-100-r2.mjs
 bash scripts/mac-explorer-osr-resize-ghost-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-osr-dpr-stress-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-osr-intel-lvos-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
 ## Vitrin canlı sürüm

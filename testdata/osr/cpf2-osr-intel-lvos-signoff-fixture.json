@@ -1,0 +1,9 @@
+{
+  "contract": "cpf2-osr-intel-lvos-v1",
+  "matrix_profile": "intel_big_sur_embedded",
+  "compositor_capable": false,
+  "require_lvos_disk_chain": true,
+  "require_non_blank_frame": true,
+  "require_dpr_chain": true,
+  "operator_screenshot_rubric": 3
+}

@@ -141,9 +141,11 @@ struct NavigateView {
 /// Vitrin doğrulama — kullanıcı DMG’nin hangi kabuk dalgasını içerdiğini görür (0.0.18 = çoklu sekme).
 /// CPF-4 R5 kabuk sözleşmesi; `verify-cpf4-shell-parity.mjs` ile hizalı.
 pub(crate) const SHELL_CHROME_PARITY_CONTRACT: &str = "cpf4-r5-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.71-cpf4-shell-parity";
+/// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
+pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.72-cpf5-sandbox-security";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.71-cpf4-shell-parity";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.72-cpf5-sandbox-security";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -780,6 +782,34 @@ struct ShellChromeParityStatus {
     omnibox_suggestions_enabled: bool,
     tab_reorder_enabled: bool,
     closed_tab_reopen_enabled: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellSandboxParityStatus {
+    shell_fix_wave: String,
+    sandbox_cpf5_contract: String,
+    platform_phase: String,
+    linux_seccomp_profile: String,
+    sandbox_enforcement_enabled: bool,
+    platform_stub_gate_ready: bool,
+    cef_runtime_ready: bool,
+    macos_cef_helper_runtime: bool,
+    macos_seatbelt_renderer: bool,
+    site_permission_override_count: usize,
+    tab_count: usize,
+}
+
+fn platform_sandbox_phase_label(
+    phase: lertiva_core::sandbox::PlatformSandboxPhase,
+) -> &'static str {
+    match phase {
+        lertiva_core::sandbox::PlatformSandboxPhase::LinuxCapabilityMatrix => {
+            "linux-capability-matrix"
+        }
+        lertiva_core::sandbox::PlatformSandboxPhase::WindowsStub => "windows-stub",
+        lertiva_core::sandbox::PlatformSandboxPhase::MacOsStub => "macos-cef-helper",
+    }
 }
 
 fn persist_explorer_osr_smoke_result(result: &ExplorerOsrSmokeResult) {
@@ -1621,7 +1651,7 @@ fn shell_engine_status() -> ShellEngineStatusView {
         renderer_bin: resolve_renderer_bin().display().to_string(),
         last_renderer_nav_error: last_renderer_nav_err(),
         macos_seatbelt_renderer: lertiva_core::macos_seatbelt::macos_seatbelt_renderer_requested(),
-        sandbox_roadmap_phase: "C4 — process sandbox and site isolation on the roadmap; macOS CEF bundle stages via stage-macos-cef-for-bundle.sh (Faz 3.1).".into(),
+        sandbox_roadmap_phase: "CPF-5 — macOS CEF helper subprocess; Linux seccomp capability matrix; site permissions panel (ürün). Bkz. docs/threat-models/v2-desktop-production.md.".into(),
         smoke_urls: smoke.urls,
     }
 }
@@ -2630,6 +2660,26 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
+}
+
+#[tauri::command]
+fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxParityStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let perms = shell.site_permissions_panel();
+    let phase = lertiva_core::sandbox::platform_sandbox_phase();
+    Ok(ShellSandboxParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        sandbox_cpf5_contract: SHELL_SANDBOX_CPF5_CONTRACT.to_string(),
+        platform_phase: platform_sandbox_phase_label(phase).to_string(),
+        linux_seccomp_profile: lertiva_core::sandbox::linux_seccomp_profile_label().to_string(),
+        sandbox_enforcement_enabled: lertiva_core::sandbox::sandbox_enforcement_enabled(),
+        platform_stub_gate_ready: lertiva_core::sandbox::platform_stub_gate_v2_ready(),
+        cef_runtime_ready: cef_bundle_staged(),
+        macos_cef_helper_runtime: cef_bundle_staged(),
+        macos_seatbelt_renderer: lertiva_core::macos_seatbelt::macos_seatbelt_renderer_requested(),
+        site_permission_override_count: perms.override_count,
+        tab_count: shell.tabs.len(),
+    })
 }
 
 #[tauri::command]
@@ -6367,6 +6417,7 @@ pub fn run() {
             osr_paint_tick,
             shell_osr_fluidity_status,
             shell_chrome_parity_status,
+            shell_sandbox_parity_status,
             osr_input,
             macos_beta_sites,
             shell_build_identity,
@@ -6677,7 +6728,12 @@ mod ui_locale_tests {
 
     #[test]
     fn cpf4_shell_chrome_parity_contract() {
-        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf4"));
         assert_eq!(super::SHELL_CHROME_PARITY_CONTRACT, "cpf4-r5-v1");
+    }
+
+    #[test]
+    fn cpf5_sandbox_parity_contract() {
+        assert!(super::EXPLORER_SHELL_FIX_WAVE.contains("cpf5"));
+        assert_eq!(super::SHELL_SANDBOX_CPF5_CONTRACT, "cpf5-sandbox-v1");
     }
 }

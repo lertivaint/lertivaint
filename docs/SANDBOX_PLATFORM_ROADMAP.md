@@ -9,3 +9,5 @@ Linux üretim kapısı: [SANDBOX_CAPABILITIES.md](SANDBOX_CAPABILITIES.md) + `LI
 | **macOS** | B4 stub → ürün UD5.1 | `macos-stub-gate` + `macos-renderer-seatbelt.sb` + `LERTIVAINT_MACOS_SEATBELT_RENDERER` | B4.2 tam profil |
 
 Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub etiketi döner (CI Linux’ta linux-matrix).
+
+**CPF-5:** Explorer kabuğu `shell_sandbox_parity_status` ile üretim sandbox özetini IPC’ler; ayarlar panelinde görünür (`0.0.72-cpf5-sandbox-security`).

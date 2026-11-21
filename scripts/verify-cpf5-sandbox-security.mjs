@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/** CPF-5 — sandbox ürün kapıları (Linux matrix + macOS CEF helper + izinler). */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const errors = [];
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+const shellChrome = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"),
+  "utf8",
+);
+
+if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.72-cpf5-sandbox-security"')) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.72-cpf5-sandbox-security");
+}
+if (!lib.includes('SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1"')) {
+  errors.push("lib.rs: SHELL_SANDBOX_CPF5_CONTRACT missing");
+}
+if (!lib.includes("shell_sandbox_parity_status")) {
+  errors.push("lib.rs: shell_sandbox_parity_status command missing");
+}
+if (!lib.includes("CPF-5")) {
+  errors.push("lib.rs: sandbox_roadmap_phase must reference CPF-5");
+}
+
+if (!mainJs.includes('CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1"')) {
+  errors.push("main.js: CPF5_SANDBOX_SECURITY_CONTRACT missing");
+}
+if (!mainJs.includes("shell_sandbox_parity_status")) {
+  errors.push("main.js: bootstrap shell_sandbox_parity_status call missing");
+}
+
+if (!shellChrome.includes("shell_sandbox_parity_status")) {
+  errors.push("shell-chrome.js: settings panel sandbox parity missing");
+}
+
+for (const doc of [
+  "docs/threat-models/v2-desktop-production.md",
+  "docs/threat-models/v3-lertiva-protocol.md",
+  "docs/SANDBOX_PLATFORM_ROADMAP.md",
+]) {
+  if (!fs.existsSync(path.join(root, doc))) {
+    errors.push(`missing ${doc}`);
+  }
+}
+
+const roadmap = fs.readFileSync(
+  path.join(root, "docs/SANDBOX_PLATFORM_ROADMAP.md"),
+  "utf8",
+);
+if (!roadmap.includes("CPF-5")) {
+  errors.push("SANDBOX_PLATFORM_ROADMAP.md: CPF-5 reference missing");
+}
+
+if (errors.length) {
+  console.error("verify-cpf5-sandbox-security: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+
+execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit", cwd: root });
+console.log("verify-cpf5-sandbox-security: ok");

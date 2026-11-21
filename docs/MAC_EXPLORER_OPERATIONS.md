@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.71-cpf4-shell-parity` ve sonrası). CPF-3: canlı paint **16 ms** + `paint_tick_hz_estimate`. CPF-4: `shell_chrome_parity_status` + oturum `shell_session_restore_snapshot`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.72-cpf5-sandbox-security` ve sonrası). CPF-5: `shell_sandbox_parity_status` + `verify-b4-sandbox-linux-parity.mjs`. CPF-4: `shell_chrome_parity_status`.
 
 ## Publish → Applications
 

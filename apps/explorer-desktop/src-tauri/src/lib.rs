@@ -9042,7 +9042,19 @@ mod ui_locale_tests {
             true,
             true,
         );
-        assert!(intel >= 55 && intel <= 92, "intel felt {intel}");
+        // 12 Hz kontrat tabanı: (12/60)×45 + jank 30 + coalesce 15 = 54
+        assert_eq!(intel, 54, "intel min-hz felt floor");
+        let intel_mid = super::cpf3_felt_fluidity_estimate_percent(
+            "intel_big_sur_embedded",
+            30.0,
+            0.0,
+            true,
+            true,
+        );
+        assert!(
+            intel_mid >= 55 && intel_mid <= 92,
+            "intel mid felt {intel_mid}"
+        );
         let arm = super::cpf3_felt_fluidity_estimate_percent(
             "apple_silicon_compositor",
             30.0,

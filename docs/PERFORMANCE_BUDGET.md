@@ -46,6 +46,7 @@ Doğrulama (Intel): `node scripts/verify-cpf3-fluidity-budget.mjs` · R-1: `veri
 |--------|-------|--------|
 | Chrome referans Hz | **60** | `shell_osr_fluidity_status.chrome_reference_hz` |
 | Hissedilen skor | profil tavanı (Intel **92**, arm64 **98**, düşük uç **85**) | `felt_fluidity_estimate_percent` |
+| Intel 12 Hz kontrat tabanı | his **~54** (jank+coalesce OK) | `intel_min_hz_contract_felt_percent` fixture |
 | Baseline snapshot | 3 senaryo ID | `shell_osr_fluidity_baseline_snapshot` |
 
 Fixture: `testdata/osr/cpf3-fluidity-competitor-rubric-v1.json` · `verify-cpf3-fluidity-100-r4.mjs`

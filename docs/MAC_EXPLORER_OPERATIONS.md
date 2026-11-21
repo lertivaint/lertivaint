@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.82-cpf4r2-tabs` — CPF-4R-2 sekme şeridi). CPF-4R-2: `verify-cpf4r2-tabs.mjs` + `e2e/cpf4r2-tabs-strip.spec.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.83-cpf4r3-session` — CPF-4R-3 oturum geri yükleme). CPF-4R-3: `verify-cpf4r3-session.mjs` + `e2e/cpf4r3-session-restore.spec.mjs`.
 
 ## Publish → Applications
 

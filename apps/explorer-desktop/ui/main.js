@@ -36,6 +36,8 @@ export const CPF4R0_DAILY_CONTRACT = "cpf4r0-daily-v1";
 export const CPF4R1_OMNIBOX_CONTRACT = "cpf4r1-omnibox-v1";
 /** CPF-4R-2 sekme şeridi + grup — verify-cpf4r2-tabs.mjs */
 export const CPF4R2_TABS_CONTRACT = "cpf4r2-tabs-v1";
+/** CPF-4R-3 oturum geri yükleme — verify-cpf4r3-session.mjs */
+export const CPF4R3_SESSION_CONTRACT = "cpf4r3-session-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-6 web uyumluluk sözleşmesi — verify-cpf6-web-compat.mjs */
@@ -4667,6 +4669,26 @@ initShellChrome({
 document.documentElement.dataset.shellBootComplete = "1";
 clearNavError();
 
+function initSessionRestoreBanner(restorePromptActive) {
+  const banner = document.getElementById("session-restore-banner");
+  if (!banner || !restorePromptActive) {
+    return;
+  }
+  banner.classList.remove("hidden");
+  document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
+  const dismiss = document.getElementById("session-restore-banner-dismiss");
+  dismiss?.addEventListener("click", () => {
+    banner.classList.add("hidden");
+    document.documentElement.dataset.cpf4r3RestoreDismissed = "1";
+  });
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    void invoke("shell_session_clean_shutdown").catch(() => {});
+  });
+}
+
 async function bootstrapShellSession() {
   try {
     const snap = await invoke("shell_snapshot");
@@ -4720,6 +4742,23 @@ async function bootstrapShellSession() {
         tabsParity.middle_click_close_ready ? "1" : "0";
     } catch (tabsErr) {
       console.warn("bootstrapShellSession tab group parity", tabsErr);
+    }
+    try {
+      const sess = await invoke("shell_session_restore_parity_status");
+      document.documentElement.dataset.cpf4r3SessionContract =
+        sess.cpf4r3_session_contract ?? CPF4R3_SESSION_CONTRACT;
+      document.documentElement.dataset.cpf4r3RestorePromptReady = sess.restore_prompt_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r3RestorePromptActive = sess.restore_prompt_active
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf4r3SessionDirtyArmed = sess.session_dirty_armed
+        ? "1"
+        : "0";
+      initSessionRestoreBanner(Boolean(sess.restore_prompt_active));
+    } catch (sessErr) {
+      console.warn("bootstrapShellSession session restore", sessErr);
     }
     try {
       const sandbox = await invoke("shell_sandbox_parity_status");

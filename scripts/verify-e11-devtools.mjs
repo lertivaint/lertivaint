@@ -42,9 +42,16 @@ if (!desktop.includes("devtools_production_gate") || !desktop.includes("devtools
   process.exit(1);
 }
 
+const testEnv = { ...process.env };
+for (const key of Object.keys(testEnv)) {
+  if (key.startsWith("LERTIVAINT_DEVTOOLS")) {
+    delete testEnv[key];
+  }
+}
 execSync("cargo test -p lertiva-core devtools:: -- --nocapture", {
   stdio: "inherit",
   cwd: root,
+  env: testEnv,
 });
 
 console.log("verify-e11-devtools: ok");

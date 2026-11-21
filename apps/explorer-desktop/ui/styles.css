@@ -198,6 +198,33 @@ body {
   display: none;
 }
 
+.session-restore-banner {
+  margin: 0;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1e293b;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgb(148 163 184 / 0.25);
+  font-size: 0.92rem;
+}
+
+.session-restore-banner.hidden {
+  display: none;
+}
+
+.session-restore-dismiss {
+  flex: 0 0 auto;
+  border: 1px solid rgb(148 163 184 / 0.35);
+  background: transparent;
+  color: inherit;
+  border-radius: 6px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
 .tab.active {
   background: linear-gradient(180deg, var(--accent) 0%, var(--accent-soft) 100%);
   border-color: rgb(255 255 255 / 0.12);

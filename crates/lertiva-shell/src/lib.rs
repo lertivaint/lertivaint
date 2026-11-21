@@ -2257,7 +2257,7 @@ impl From<tab_strip::TabStripError> for ShellError {
     }
 }
 
-#[cfg(test)]
+/// Serialize env-mutating shell gates (W17 kill→restore + unit tests).
 pub(crate) static SHELL_TEST_ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Program gate tests — izole XDG + `LERTIVAINT_SHELL_STATE` yok (cpf4r4/cpf4r6 persist).

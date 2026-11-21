@@ -39,6 +39,7 @@ mod cpf9r7_signoff;
 mod cpfc2program_signoff;
 mod cpfprogramr7_signoff;
 mod cpfshellchromeprogram_signoff;
+mod cpfshellchromeprogramcomplete_signoff;
 mod cpfshellprogramkapanis_signoff;
 mod downloads;
 mod find;
@@ -214,6 +215,11 @@ pub use cpfshellchromeprogram_signoff::{
     cpfshellchromeprogram_competitor_contract_ready, cpfshellchromeprogram_program_status,
     CpfShellChromeProgramStatus, CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT,
     CPF_SHELL_CHROME_PROGRAM_LAST_WAVE,
+};
+pub use cpfshellchromeprogramcomplete_signoff::{
+    cpfshellchromeprogramcomplete_competitor_contract_ready,
+    cpfshellchromeprogramcomplete_program_status, CpfShellChromeProgramCompleteStatus,
+    CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT, CPF_SHELL_CHROME_PROGRAM_COMPLETE_LAST_WAVE,
 };
 pub use cpfshellprogramkapanis_signoff::{
     cpfshellprogramkapanis_competitor_contract_ready, cpfshellprogramkapanis_program_status,

@@ -1,0 +1,7 @@
+{
+  "contract": "cpfshellchromeprogramcomplete-signoff-v1",
+  "cpf_shell_program_kapanis": true,
+  "shell_chrome_program_complete": true,
+  "verify_shell_chrome_program_complete": true,
+  "program_parity_gate": true
+}

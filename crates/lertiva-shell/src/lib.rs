@@ -1421,10 +1421,14 @@ impl ShellState {
     }
 
     pub fn persist_if_enabled(&self) {
+        self.persist_if_enabled_for_window(cpf4r6_windows::PRIMARY_WINDOW_LABEL);
+    }
+
+    pub fn persist_if_enabled_for_window(&self, window_label: &str) {
         if !persist_enabled() {
             return;
         }
-        let Ok(path) = persist_path_for_profile(&self.profile_id) else {
+        let Ok(path) = persist_path_for_window(&self.profile_id, window_label) else {
             return;
         };
         let snapshot = ShellPersistFile::from_state(self);
@@ -1440,24 +1444,24 @@ impl ShellState {
         }
     }
 
+    fn load_persisted_from_path(hub: IntegrationHub, path: Result<PathBuf, ShellError>) -> Self {
+        if !persist_enabled() {
+            return Self::with_integrations(hub);
+        }
+        if let Ok(path) = path {
+            if let Ok(text) = fs::read_to_string(path) {
+                if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
+                    return p.into_state(hub);
+                }
+            }
+        }
+        Self::with_integrations(hub)
+    }
+
     pub fn load_persisted_for_profile(hub: IntegrationHub, profile_id: &str) -> Self {
         let profile_id = shell_profiles::sanitize_profile_id(profile_id)
             .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
-        let mut state = if !persist_enabled() {
-            Self::with_integrations(hub)
-        } else if let Ok(path) = persist_path_for_profile(&profile_id) {
-            if let Ok(text) = fs::read_to_string(path) {
-                if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
-                    p.into_state(hub)
-                } else {
-                    Self::with_integrations(hub)
-                }
-            } else {
-                Self::with_integrations(hub)
-            }
-        } else {
-            Self::with_integrations(hub)
-        };
+        let mut state = Self::load_persisted_from_path(hub, persist_path_for_profile(&profile_id));
         state.profile_id = profile_id.clone();
         let arm = arm_session_watchdog(&profile_id);
         state.session_unclean_shutdown = arm.prior_unclean_shutdown;
@@ -1466,6 +1470,32 @@ impl ShellState {
         if persist_enabled() {
             state.persist_if_enabled();
         }
+        state
+    }
+
+    /// İkincil pencere: profil paylaşır, oturum dosyası pencere etiketine göre ayrılır.
+    pub fn load_persisted_for_window(
+        hub: IntegrationHub,
+        profile_id: &str,
+        window_label: &str,
+    ) -> Self {
+        let profile_id = shell_profiles::sanitize_profile_id(profile_id)
+            .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+        let mut state =
+            Self::load_persisted_from_path(hub, persist_path_for_window(&profile_id, window_label));
+        state.profile_id = profile_id;
+        state.repair_tab_strip_after_load();
+        state.apply_startup_policy();
+        if persist_enabled() {
+            state.persist_if_enabled_for_window(window_label);
+        }
+        state
+    }
+
+    pub fn fresh_secondary_session(hub: IntegrationHub, profile_id: &str) -> Self {
+        let mut state = Self::with_integrations(hub);
+        state.profile_id = shell_profiles::sanitize_profile_id(profile_id)
+            .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
         state
     }
 
@@ -1875,6 +1905,25 @@ pub fn persist_path_for_profile(profile_id: &str) -> Result<PathBuf, ShellError>
         .join("lertivaint")
         .join("profiles")
         .join(id)
+        .join("shell-state.json"))
+}
+
+/// CPF-4R-6 — ikincil pencere persist yolu (primary ile ayrı dosya).
+pub fn persist_path_for_window(
+    profile_id: &str,
+    window_label: &str,
+) -> Result<PathBuf, ShellError> {
+    if !cpf4r6_windows::is_secondary_window_label(window_label) {
+        return persist_path_for_profile(profile_id);
+    }
+    let id = shell_profiles::sanitize_profile_id(profile_id)
+        .unwrap_or_else(|_| DEFAULT_PROFILE_ID.to_string());
+    Ok(config_base_dir()?
+        .join("lertivaint")
+        .join("profiles")
+        .join(id)
+        .join("windows")
+        .join(window_label)
         .join("shell-state.json"))
 }
 

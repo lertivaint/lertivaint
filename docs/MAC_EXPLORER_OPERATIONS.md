@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.105-cpf8r0-devtools-catalog` — CPF-8R-0 DevTools kataloğu). CPF-8R-0: `verify-cpf8r0-devtools-catalog.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.106-cpf4r6-multi-window-resmoke` — CPF-4R-6 çoklu pencere resmoke). CPF-4R-6: `verify-cpf4r6-windows.mjs`.
 
 ## Publish → Applications
 

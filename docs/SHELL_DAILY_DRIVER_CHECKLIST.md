@@ -24,7 +24,7 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 | 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ☐ |
 | 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ☐ |
 | 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ☐ |
-| 8 | `multi_window` | Menü veya ⌘⇧N ile ikinci pencere; `data-cpf4r6-*` işaretleri | ☐ |
+| 8 | `multi_window` | Menü veya ⌘⇧N ikinci pencere; `data-cpf4r6-secondary-persist-isolated-ready=1`; ikincide Cmd+T yeni sekme, kapat/yeniden aç → `windows/<label>/shell-state.json` ayrı | ☐ |
 
 ## Rubrik (reel % kalibrasyon)
 

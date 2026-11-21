@@ -12,7 +12,7 @@ const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
-const wave = "0.0.101-cpf7r1-runtime-host-smoke";
+const wave = "0.0.102-cpf7r2-sideload-signature";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }

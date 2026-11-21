@@ -83,6 +83,10 @@ export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
 export const CPF7R0_REFERENCE_CATALOG_CONTRACT = "cpf7r0-catalog-v1";
 /** CPF-7R-1 MVP runtime host smoke — verify-cpf7r1-runtime-host-smoke.mjs */
 export const CPF7R1_RUNTIME_HOST_CONTRACT = "cpf7r1-runtime-host-v1";
+/** CPF-7R-2 sideload + rules digest — verify-cpf7r2-sideload-signature.mjs */
+export const CPF7R2_SIDELOAD_CONTRACT = "cpf7r2-sideload-v1";
+export const CPF7_SIDELOAD_REPORT_URL =
+  "https://github.com/lertivaint/lertivaint/issues/new?template=extensions-sideload-regression.yml";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 /** CPF-9 Sync/PWA sözleşmesi — verify-cpf9-sync-pwa.mjs */
@@ -5015,6 +5019,19 @@ async function bootstrapShellSession() {
         ? "1"
         : "0";
       document.documentElement.dataset.cpf7RuntimeHostReady = ext.runtime_host_ready ? "1" : "0";
+      document.documentElement.dataset.cpf7r2SideloadContract =
+        ext.cpf7r2_sideload_contract ?? CPF7R2_SIDELOAD_CONTRACT;
+      document.documentElement.dataset.cpf7RulesDigestGateReady = ext.rules_digest_gate_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7SideloadPanelReady = ext.sideload_panel_bindings_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7SideloadReportReady =
+        ext.sideload_report_template_ready && ext.settings_sideload_surface_ready ? "1" : "0";
+      document.documentElement.dataset.cpf7SideloadReportUrl =
+        ext.sideload_report_url ?? CPF7_SIDELOAD_REPORT_URL;
+      document.documentElement.dataset.cpf7SignatureValid = ext.signature_valid ? "1" : "0";
     } catch (extErr) {
       console.warn("bootstrapShellSession extensions", extErr);
     }

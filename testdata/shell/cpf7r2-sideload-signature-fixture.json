@@ -1,0 +1,8 @@
+{
+  "contract": "cpf7r2-sideload-v1",
+  "rules_digest_gate": true,
+  "sideload_panel_bindings": true,
+  "settings_sideload_surface": true,
+  "sideload_ops_doc": true,
+  "github_issue_template": true
+}

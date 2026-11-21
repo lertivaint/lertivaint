@@ -42,6 +42,8 @@ export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
 export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 /** CPF-10 dağıtım sözleşmesi — verify-cpf10-distribution.mjs */
 export const CPF10_DISTRIBUTION_CONTRACT = "cpf10-distribution-v1";
+/** CPF-11 Lertiva sözleşmesi — verify-cpf11-lertiva-integration.mjs */
+export const CPF11_LERTIVA_CONTRACT = "cpf11-lertiva-v1";
 
 try {
   if (localStorage.getItem("lertivaint_dev_panels") === "1") {
@@ -4719,6 +4721,18 @@ async function bootstrapShellSession() {
         : "0";
     } catch (distErr) {
       console.warn("bootstrapShellSession distribution", distErr);
+    }
+    try {
+      const lv = await invoke("shell_lertiva_parity_status");
+      document.documentElement.dataset.cpf11LertivaContract = CPF11_LERTIVA_CONTRACT;
+      document.documentElement.dataset.cpf11HandlerCount = String(
+        lv.registered_handler_count ?? 0,
+      );
+      document.documentElement.dataset.cpf11ZipArcPageReady = lv.zip_arc_page_contract_ready
+        ? "1"
+        : "0";
+    } catch (lvErr) {
+      console.warn("bootstrapShellSession lertiva", lvErr);
     }
     const loc = shell.active_location || PRODUCT_NEWTAB_HOME;
     omnibox.value = omniboxDisplayLocation(loc);

@@ -604,8 +604,9 @@ pub use lertiva_core::osr_e2e_metrics::{
     snapshot as osr_e2e_metrics_snapshot, OsrE2eMetricsSnapshot,
 };
 pub use lertiva_integration_production::{
+    cpf11_handlers_satisfied, cpf11_roundtrip_fixture, cpf11_zip_arc_page_contract_ready,
     evaluate_lertiva_production_gate, integration_server_auth_configured,
-    object_store_presign_prod_configured, LertivaProductionGate,
+    object_store_presign_prod_configured, Cpf11RoundtripFixture, LertivaProductionGate,
 };
 pub use macos_cef_bundle::{
     apply_macos_cef_bundle_env_if_unset, load_macos_cef_bundle_manifest,

@@ -9,4 +9,6 @@ Rakip yok; ölçek C = üretim auth + tenant + Zip/Arc/Page roundtrip.
 | Desktop `lertiva://` roundtrip | ✓ `b6_lertiva_zip_arc_page_roundtrip` |
 | Presign hata yolu | ✓ B6 tests |
 
-**Kapanış:** `verify-c6-lertiva-competitor.mjs`
+**CPF-11:** `shell_lertiva_parity_status` + Zip/Arc/Page fixture `testdata/lertiva/cpf11-roundtrip-fixture.json`.
+
+**Kapanış:** `verify-c6-lertiva-competitor.mjs` + `node scripts/verify-cpf11-lertiva-integration.mjs`

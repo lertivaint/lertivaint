@@ -20,5 +20,6 @@ cargo test -p lertiva-shell b6_lertiva_zip_arc_page_roundtrip
 
 ```bash
 bash scripts/run-lertiva-roundtrip-smoke.sh
+node scripts/verify-cpf11-lertiva-integration.mjs
 node scripts/verify-b6-lertiva-roundtrip.mjs
 ```

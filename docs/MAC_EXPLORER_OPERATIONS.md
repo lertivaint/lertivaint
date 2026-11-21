@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.101-cpf7r1-runtime-host-smoke` — CPF-7R-1 MVP runtime host smoke). CPF-7R-1: `verify-cpf7r1-runtime-host-smoke.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.102-cpf7r2-sideload-signature` — CPF-7R-2 sideload + rules digest). CPF-7R-2: `verify-cpf7r2-sideload-signature.mjs`.
 
 ## Publish → Applications
 

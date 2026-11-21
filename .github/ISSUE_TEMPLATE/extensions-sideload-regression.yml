@@ -1,0 +1,47 @@
+name: Extensions sideload regression
+description: MV3 sideload veya rules digest kırılması (CPF-7).
+title: "[extensions] "
+labels: ["extensions", "regression"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CPF-7 sideload raporu — `docs/EXTENSIONS_SIDELOAD_SIGNATURE.md` ve `verify_rules_digest`.
+
+        Product smoke: `scripts/run-extensions-product-smoke.sh`
+  - type: input
+    id: extension_id
+    attributes:
+      label: Uzantı id
+      description: Manifest `id` veya policy-list host
+      placeholder: lertivaint.policy-list
+    validations:
+      required: true
+  - type: input
+    id: rules_sha256_hex
+    attributes:
+      label: rules_sha256_hex (beklenen)
+      description: Bozuksa terminaldeki digest ile karşılaştırın
+      placeholder: 64-char hex
+    validations:
+      required: true
+  - type: input
+    id: shell_fix_wave
+    attributes:
+      label: EXPLORER_SHELL_FIX_WAVE
+      description: Ayarlar → motor satırı veya `data-shell-fix-wave`
+      placeholder: 0.0.102-cpf7r2-sideload-signature
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Beklenen
+    validations:
+      required: true
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Gözlenen
+    validations:
+      required: true

@@ -27,6 +27,7 @@ import {
   openShellSettingsPanel,
   applyChromeShellChrome100W4SessionBanner,
   syncChromeShellChrome100W4Markers,
+  syncChromeShellChrome100W5Markers,
 } from "./shell-chrome.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
@@ -4921,6 +4922,11 @@ async function bootstrapShellSession() {
         ? "1"
         : "0";
       document.documentElement.dataset.cpf4r4StartupMode = prof.startup_mode ?? "restore_last_session";
+      syncChromeShellChrome100W5Markers({
+        settings_search_ready: Boolean(prof.settings_search_ready),
+        profile_directory_isolation_ready: Boolean(prof.profile_directory_isolation_ready),
+        settings_security_hub_ready: Boolean(prof.settings_security_hub_ready),
+      });
     } catch (profErr) {
       console.warn("bootstrapShellSession profiles parity", profErr);
     }

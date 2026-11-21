@@ -90,12 +90,13 @@ pub use cpf4_download_shelf::{
 };
 pub use cpf4_shell_chrome_100::{
     cpf4_shell_chrome_100_w1_ready, cpf4_shell_chrome_100_w2_ready, cpf4_shell_chrome_100_w3_ready,
-    cpf4_shell_chrome_100_w4_ready, CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS,
-    CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT, CPF4_SHELL_CHROME_100_SESSION_OPERATOR,
+    cpf4_shell_chrome_100_w4_ready, cpf4_shell_chrome_100_w5_ready,
+    CPF4_SHELL_CHROME_100_OMNIBOX_ENTITY_CHIPS, CPF4_SHELL_CHROME_100_OMNIBOX_PATH_HIGHLIGHT,
+    CPF4_SHELL_CHROME_100_PROFILES_HUB, CPF4_SHELL_CHROME_100_SESSION_OPERATOR,
     CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER, CPF4_SHELL_CHROME_100_TAB_REORDER_FEEDBACK,
     CPF4_SHELL_CHROME_100_W1_CONTRACT, CPF4_SHELL_CHROME_100_W2_CONTRACT,
     CPF4_SHELL_CHROME_100_W3_CONTRACT, CPF4_SHELL_CHROME_100_W4_CONTRACT,
-    TOOLBAR_TRAILING_DESKTOP_MIN_PX,
+    CPF4_SHELL_CHROME_100_W5_CONTRACT, TOOLBAR_TRAILING_DESKTOP_MIN_PX,
 };
 pub use cpf4r0_daily::{
     cpf4r0_competitor_contract_ready, cpf4r0_daily_driver_status, cpf4r0_mac_smoke_stamp_path,
@@ -5505,6 +5506,10 @@ mod tests {
         assert!(
             crate::cpf4_shell_chrome_100_w4_ready(),
             "CPF-4 Chrome %100 W4 session restore operator green"
+        );
+        assert!(
+            crate::cpf4_shell_chrome_100_w5_ready(),
+            "CPF-4 Chrome %100 W5 profiles settings hub"
         );
     }
 

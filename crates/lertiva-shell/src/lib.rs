@@ -38,6 +38,7 @@ mod cpf8r7_signoff;
 mod cpf9r7_signoff;
 mod cpfc2program_signoff;
 mod cpfprogramr7_signoff;
+mod cpfshellb2programkapanis_signoff;
 mod cpfshellc2programkapanis_signoff;
 mod cpfshellchromeprogram_signoff;
 mod cpfshellchromeprogramcomplete_signoff;
@@ -212,6 +213,11 @@ pub use cpfc2program_signoff::{
 pub use cpfprogramr7_signoff::{
     cpfprogramr7_competitor_contract_ready, cpfprogramr7_program_status, CpfProgramR7Status,
     CPFPROGRAMR7_SIGNOFF_CONTRACT, CPF_PROGRAM_R7_LAST_WAVE, CPF_PROGRAM_R7_TARGETS,
+};
+pub use cpfshellb2programkapanis_signoff::{
+    cpfshellb2programkapanis_competitor_contract_ready, cpfshellb2programkapanis_program_status,
+    CpfShellB2ProgramKapanisStatus, CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT,
+    CPF_SHELL_B2_PROGRAM_KAPANIS_LAST_WAVE,
 };
 pub use cpfshellc2programkapanis_signoff::{
     cpfshellc2programkapanis_competitor_contract_ready, cpfshellc2programkapanis_program_status,

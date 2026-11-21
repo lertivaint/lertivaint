@@ -279,10 +279,12 @@ pub(crate) const SHELL_CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT: &str =
     "cpfshellrealcompetitorprogram-signoff-v1";
 pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.127-cpfshellc2programkapanis-program-signoff";
+pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
+    "cpfshellb2programkapanis-signoff-v1";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapanis-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.127-cpfshellc2programkapanis-program-signoff";
+    "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1176,6 +1178,19 @@ struct ShellCpfShellC2ProgramKapanisParityStatus {
     shell_competitor_parity_kapanis_footer_ready: bool,
     cpf_shell_c2_program_kapanis_ready: bool,
     cpf_shell_c2_program_kapanis_last_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpfShellB2ProgramKapanisParityStatus {
+    shell_fix_wave: String,
+    cpfshellb2programkapanis_signoff_contract: String,
+    program_parity_gate_ready: bool,
+    cpf_shell_c2_program_kapanis_ready: bool,
+    b2_shell_e2e_ready: bool,
+    competitor_ux_plan_kapanis_ready: bool,
+    cpf_shell_b2_program_kapanis_ready: bool,
+    cpf_shell_b2_program_kapanis_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -4139,6 +4154,22 @@ fn shell_cpf_shell_c2_program_kapanis_parity_status() -> ShellCpfShellC2ProgramK
             .shell_competitor_parity_kapanis_footer_ready,
         cpf_shell_c2_program_kapanis_ready: st.cpf_shell_c2_program_kapanis_ready,
         cpf_shell_c2_program_kapanis_last_wave: st.cpf_shell_c2_program_kapanis_last_wave,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf_shell_b2_program_kapanis_parity_status() -> ShellCpfShellB2ProgramKapanisParityStatus {
+    let st = lertiva_shell::cpfshellb2programkapanis_program_status();
+    ShellCpfShellB2ProgramKapanisParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpfshellb2programkapanis_signoff_contract: SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT
+            .to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        cpf_shell_c2_program_kapanis_ready: st.cpf_shell_c2_program_kapanis_ready,
+        b2_shell_e2e_ready: st.b2_shell_e2e_ready,
+        competitor_ux_plan_kapanis_ready: st.competitor_ux_plan_kapanis_ready,
+        cpf_shell_b2_program_kapanis_ready: st.cpf_shell_b2_program_kapanis_ready,
+        cpf_shell_b2_program_kapanis_last_wave: st.cpf_shell_b2_program_kapanis_last_wave,
     }
 }
 
@@ -8025,6 +8056,7 @@ pub fn run() {
             shell_cpf_shell_chrome_program_complete_parity_status,
             shell_cpf_shell_real_competitor_program_parity_status,
             shell_cpf_shell_c2_program_kapanis_parity_status,
+            shell_cpf_shell_b2_program_kapanis_parity_status,
             shell_cpf7r_program_parity_status,
             shell_open_secondary_window,
             shell_session_clean_shutdown,

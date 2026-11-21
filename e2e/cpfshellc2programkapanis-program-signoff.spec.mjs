@@ -44,14 +44,14 @@ test.beforeEach(async ({ page }) => {
               shell_competitor_parity_kapanis_footer_ready: true,
               cpf_shell_c2_program_kapanis_ready: true,
               cpf_shell_c2_program_kapanis_last_wave:
-                "0.0.127-cpfshellc2programkapanis-program-signoff",
+                "0.0.128-cpfshellb2programkapanis-program-signoff",
             };
           }
           if (cmd === "shell_cpf_shell_real_competitor_program_parity_status") {
             return {
               cpf_shell_real_competitor_program_ready: true,
               cpf_shell_real_competitor_program_last_wave:
-                "0.0.127-cpfshellc2programkapanis-program-signoff",
+                "0.0.128-cpfshellb2programkapanis-program-signoff",
             };
           }
           if (cmd === "shell_snapshot") return shell;
@@ -72,7 +72,7 @@ test("CPF-SHELL-C2-PROGRAM-KAPANIS markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf-shell-c2-program-kapanis-ready", "1");
   await expect(page.locator("html")).toHaveAttribute(
     "data-cpf-shell-c2-program-kapanis-last-wave",
-    "0.0.127-cpfshellc2programkapanis-program-signoff",
+    "0.0.128-cpfshellb2programkapanis-program-signoff",
   );
   await expect(page.locator("html")).toHaveAttribute("data-c2-shell-competitor-ready", "1");
   await expect(page.locator("html")).toHaveAttribute(

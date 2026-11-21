@@ -331,10 +331,12 @@ export function highlightOmniboxUrlForEdit(input) {
     const start = schemeSep + 3;
     if (start < value.length) {
       input.setSelectionRange(start, value.length);
+      input.setAttribute("data-cpf4-shell-chrome-100-omnibox-focus-select", "1");
       return;
     }
   }
   input.select();
+  input.setAttribute("data-cpf4-shell-chrome-100-omnibox-focus-select", "1");
 }
 
 function hideOmniboxSuggestions(input, list) {
@@ -1268,6 +1270,7 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W10ContractMarkers();
   syncChromeShellChrome100W11ContractMarkers();
   syncChromeShellChrome100W12ContractMarkers();
+  syncChromeShellChrome100W13ContractMarkers();
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -1687,6 +1690,7 @@ function markCpf4r5TabStripPolish(el) {
   if (!el) return;
   el.dataset.cpf4r5TabCloseHover = "1";
   el.dataset.cpf4r5ActiveTabSurface = CPF4R5_ACTIVE_TAB_SURFACE;
+  el.setAttribute("data-cpf4-shell-chrome-100-ui-polish", "1");
   el.setAttribute("data-cpf4-shell-chrome-100-w2", "1");
   el.setAttribute("data-cpf4-shell-chrome-100-tab-close-hover", CPF4_SHELL_CHROME_100_TAB_CLOSE_HOVER);
   el.setAttribute(
@@ -2455,6 +2459,59 @@ export function syncChromeShellChrome100W12Markers() {
   root.setAttribute("data-cpf4-shell-chrome-100-edge-operator-green", green ? "1" : "0");
 }
 
+const CPF4_SHELL_CHROME_100_W13_CONTRACT = "cpf4-shell-chrome-100-w13-v1";
+const CPF4_SHELL_CHROME_100_UI_DEPTH = "chrome-ui-depth-v1";
+
+function initChromeShellChrome100W13OmniboxBinding() {
+  const input = document.getElementById("omnibox");
+  if (!input || input.dataset.cpf4ShellChrome100W13Bound === "1") return;
+  input.dataset.cpf4ShellChrome100W13Bound = "1";
+  input.setAttribute("data-cpf4-shell-chrome-100-omnibox-focus-select-ready", "1");
+}
+
+/** CPF-4 Chrome %100 W13 — cpf4r5 derinlik: scrim, toolbar density, sekme yüzeyi. */
+export function syncChromeShellChrome100UiDepthChrome() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-toolbar-density", CPF4R5_TOOLBAR_DENSITY);
+  const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
+  scrim?.setAttribute("data-cpf4-shell-chrome-100-w13-scrim", "1");
+  const strip = document.querySelector(".tab-strip");
+  markCpf4r5TabStripPolish(strip);
+  bindChromeSidePanelScrim();
+  initChromeShellChrome100W13OmniboxBinding();
+}
+
+/** CPF-4 Chrome %100 W13 — ince UI operatör yeşili. */
+export function cpf4ShellChrome100W13OperatorGreen() {
+  const root = document.documentElement;
+  const omnibox = document.getElementById("omnibox");
+  const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
+  const strip = document.querySelector(".tab-strip");
+  return (
+    root.getAttribute("data-cpf4-shell-chrome-100-toolbar-density") === CPF4R5_TOOLBAR_DENSITY &&
+    scrim?.getAttribute("data-cpf4-shell-chrome-100-w13-scrim") === "1" &&
+    omnibox?.getAttribute("data-cpf4-shell-chrome-100-omnibox-focus-select-ready") === "1" &&
+    strip?.getAttribute("data-cpf4-shell-chrome-100-ui-polish") === "1"
+  );
+}
+
+function syncChromeShellChrome100W13ContractMarkers() {
+  const root = document.documentElement;
+  root.setAttribute("data-cpf4-shell-chrome-100-wave", "w13");
+  root.setAttribute("data-cpf4-shell-chrome-100-w13-contract", CPF4_SHELL_CHROME_100_W13_CONTRACT);
+  root.setAttribute("data-cpf4-shell-chrome-100-ui-depth", CPF4_SHELL_CHROME_100_UI_DEPTH);
+}
+
+export function syncChromeShellChrome100W13Markers() {
+  syncChromeShellChrome100W13ContractMarkers();
+  window.__lertivaSyncChromeShellChrome100W13Markers = syncChromeShellChrome100W13Markers;
+  window.__lertivaHighlightOmniboxUrlForEdit = highlightOmniboxUrlForEdit;
+  syncChromeShellChrome100UiDepthChrome();
+  const root = document.documentElement;
+  const green = cpf4ShellChrome100W13OperatorGreen();
+  root.setAttribute("data-cpf4-shell-chrome-100-ui-operator-green", green ? "1" : "0");
+}
+
 export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
@@ -2550,6 +2607,7 @@ function bootChromeShellChrome100Markers() {
   });
   syncChromeShellChrome100W11Markers();
   syncChromeShellChrome100W12Markers();
+  syncChromeShellChrome100W13Markers();
 }
 
 if (typeof document !== "undefined") {

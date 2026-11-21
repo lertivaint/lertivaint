@@ -282,6 +282,30 @@ html[data-product-shell="premium-v2"] .chrome-tab-context-item[disabled] {
   cursor: not-allowed;
 }
 
+/* CPF-4 Chrome 100 W13 — ince UI cilası (cpf4r5 derinlik) */
+html[data-product-shell="premium-v2"][data-cpf4-shell-chrome-100-toolbar-density="compact-v1"]
+  .toolbar-primary-row {
+  min-height: 38px;
+}
+
+html[data-product-shell="premium-v2"] #omnibox[data-cpf4-shell-chrome-100-omnibox-focus-select="1"]:focus {
+  box-shadow: 0 0 0 2px rgb(26 115 232 / 0.35);
+}
+
+html[data-product-shell="premium-v2"] .chrome-side-panel-scrim[data-cpf4-shell-chrome-100-w13-scrim="1"]:not(.hidden) {
+  background: rgb(32 33 36 / 0.38);
+}
+
+html[data-product-shell="premium-v2"] .tab-strip[data-cpf4-shell-chrome-100-ui-polish="1"] .tab.active {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.85) inset;
+}
+
+html[data-product-shell="premium-v2"] .chrome-action:focus-visible,
+html[data-product-shell="premium-v2"] .chrome-action-trailing:focus-visible {
+  outline: 2px solid #1a73e8;
+  outline-offset: 1px;
+}
+
 html[data-product-shell="premium-v2"] .chrome-window-context-pill {
   margin: 0 12px 4px;
   padding: 4px 10px;

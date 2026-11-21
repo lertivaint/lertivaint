@@ -35,6 +35,7 @@ import {
   syncChromeShellChrome100W10Markers,
   syncChromeShellChrome100W11Markers,
   syncChromeShellChrome100W12Markers,
+  syncChromeShellChrome100W13Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -5076,6 +5077,7 @@ async function bootstrapShellSession() {
     });
     syncChromeShellChrome100W11Markers();
     syncChromeShellChrome100W12Markers();
+    syncChromeShellChrome100W13Markers();
     try {
       const program = await invoke("shell_cpf4r_program_parity_status");
       document.documentElement.dataset.cpf4r7SignoffContract =

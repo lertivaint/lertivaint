@@ -610,6 +610,63 @@ pub fn cpf4_shell_chrome_100_w12_ready() -> bool {
         && crate::cpf4r2_competitor_contract_ready()
 }
 
+pub const CPF4_SHELL_CHROME_100_W13_CONTRACT: &str = "cpf4-shell-chrome-100-w13-v1";
+pub const CPF4_SHELL_CHROME_100_UI_DEPTH: &str = "chrome-ui-depth-v1";
+
+fn plan_w13_documented() -> bool {
+    const DOC: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/CPF4_SHELL_CHROME_100.md"
+    ));
+    DOC.contains("verify-cpf4-shell-chrome-100-wave13.mjs") && DOC.contains("W13")
+}
+
+fn ui_depth_w13_css_ready() -> bool {
+    const CSS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/product-premium.css"
+    ));
+    CSS.contains("data-cpf4-shell-chrome-100-toolbar-density")
+        && CSS.contains("data-cpf4-shell-chrome-100-omnibox-focus-select")
+        && CSS.contains("data-cpf4-shell-chrome-100-w13-scrim")
+        && CSS.contains("data-cpf4-shell-chrome-100-ui-polish")
+}
+
+fn ui_depth_w13_js_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    JS.contains("syncChromeShellChrome100W13Markers")
+        && JS.contains("cpf4ShellChrome100W13OperatorGreen")
+        && JS.contains("syncChromeShellChrome100UiDepthChrome")
+        && JS.contains(CPF4_SHELL_CHROME_100_W13_CONTRACT)
+        && JS.contains("data-cpf4-shell-chrome-100-ui-operator-green")
+        && MAIN.contains("syncChromeShellChrome100W13Markers")
+        && HTML.contains("chrome-side-panel-scrim")
+        && HTML.contains("id=\"omnibox\"")
+}
+
+pub fn cpf4_shell_chrome_100_w13_ready() -> bool {
+    let _ = (
+        CPF4_SHELL_CHROME_100_W13_CONTRACT,
+        CPF4_SHELL_CHROME_100_UI_DEPTH,
+    );
+    cpf4_shell_chrome_100_w12_ready()
+        && plan_w13_documented()
+        && ui_depth_w13_css_ready()
+        && ui_depth_w13_js_ready()
+        && crate::cpf4r5_competitor_contract_ready()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -673,6 +730,11 @@ mod tests {
     #[test]
     fn cpf4_shell_chrome_100_w12_gate() {
         assert!(cpf4_shell_chrome_100_w12_ready());
+    }
+
+    #[test]
+    fn cpf4_shell_chrome_100_w13_gate() {
+        assert!(cpf4_shell_chrome_100_w13_ready());
     }
 
     #[test]

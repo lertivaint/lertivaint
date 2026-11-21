@@ -23,6 +23,7 @@ mod cpf4_session_advanced;
 mod cpf4_a11y_advanced;
 mod cpf4_settings_advanced;
 mod cpf4_multi_window_advanced;
+mod cpf4_downloads_bookmarks_advanced;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -135,6 +136,12 @@ pub use cpf4_multi_window_advanced::{
     cpf4_multi_window_advanced_status, cpf4_shell_chrome_100_w20_ready,
     Cpf4MultiWindowAdvancedStatus, CPF4_MULTI_WINDOW_DEPTH_CONTRACT,
     CPF4_SHELL_CHROME_100_W20_CONTRACT, CPF4_MULTI_WINDOW_ADVANCED_PARITY_STAMP,
+};
+pub use cpf4_downloads_bookmarks_advanced::{
+    chrome_bookmark_bar_depth_ready, chrome_download_shelf_depth_ready,
+    cpf4_downloads_bookmarks_advanced_status, cpf4_shell_chrome_100_w21_ready,
+    Cpf4DownloadsBookmarksAdvancedStatus, CPF4_DOWNLOADS_BOOKMARKS_DEPTH_CONTRACT,
+    CPF4_SHELL_CHROME_100_W21_CONTRACT, CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP,
 };
 pub use cpf4_shell_chrome_100::{
     CPF4_SHELL_CHROME_100_FIELD_POLISH,
@@ -5634,8 +5641,12 @@ mod tests {
             "CPF-4 Chrome %100 W19 settings advanced parity"
         );
         assert!(
+            crate::cpf4_multi_window_advanced::cpf4_shell_chrome_100_w20_ready(),
+            "CPF-4 Chrome %100 W20 multi-window advanced parity"
+        );
+        assert!(
             cpf4_shell_chrome_100_real_program_ready(),
-            "CPF-4 Chrome %100 W20 multi-window advanced parity + reel program"
+            "CPF-4 Chrome %100 W21 downloads/bookmarks advanced parity + reel program"
         );
     }
 

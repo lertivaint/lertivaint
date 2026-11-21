@@ -20,6 +20,7 @@ try {
   execSync("node scripts/verify-cpf4-shell-chrome-100-wave18.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-cpf4-shell-chrome-100-wave19.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-cpf4-shell-chrome-100-wave20.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-cpf4-shell-chrome-100-wave21.mjs", { stdio: "inherit" });
 } catch {
   console.warn(
     "verify-shell-chrome-program-complete: CPF-4 Chrome 100 W14–W15 chain skipped (environment)",

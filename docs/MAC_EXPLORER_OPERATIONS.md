@@ -33,7 +33,13 @@ LERTIVAINT_EXPLORER_TRACE=1 bash scripts/mac-explorer-launch-trace.sh
 bash scripts/mac-explorer-golden-url-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-5. Motor soğuk boot (CPF-1R-2, taze CEF profili × N):
+5. Motor çoklu sekme mock (CPF-1R-4):
+
+```bash
+bash scripts/mac-explorer-bundled-renderer-multi-tab-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+6. Motor soğuk boot (CPF-1R-2, taze CEF profili × N):
 
 ```bash
 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"

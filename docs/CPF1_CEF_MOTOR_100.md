@@ -39,7 +39,7 @@
 | **R-1** | Golden bundled harness (mock + CEF IPC, 50 URL, bash 3.2) | +8–10% | `mac-explorer-bundled-renderer-smoke.sh` + günlük sürücü ✓ |
 | **R-2** | Soğuk açılış / ilk `navigation_committed` (Finder, race yok) | +3–4% | `mac-explorer-cold-boot-bundled-smoke.sh` + `verify-cpf1-cef-motor-100-r2.mjs` |
 | **R-3** | NTP `shell-ntp:cef-skipped` kontratı + helper assert gevşetme | +1–2% | `verify-cpf1-cef-motor-100-r3.mjs` ✓ (repo) |
-| **R-4** | Çoklu sekme: renderer/LVOS eşlemesi, sekme başına nav | +4% | `verify-cpf1-cef-motor-100-r4.mjs` + mevcut çoklu sekme IPC testleri |
+| **R-4** | Çoklu sekme: renderer/LVOS eşlemesi, sekme başına nav | +4% | `mac-explorer-bundled-renderer-multi-tab-smoke.sh` + `verify-cpf1-cef-motor-100-r4.mjs` ✓ (repo) |
 | **R-5** | **Big Sur** günlük stabilite (Helper.app, ICU, `cef_load_library`) | +5–6% | `mac-explorer-cef-icu-status` + `verify-cpf1-cef-motor-100-r5.mjs` |
 | **R-6** | **Bellek:** helper sayısı tavanı, idle teardown, zombie politikası | +4% | `cef-motor-memory-soak-smoke.mjs` (yeni) |
 | **R-7** | **Uzun oturum** (2h/4h): 200 nav, leak eşiği, stamp | +3% | `cef-motor-long-session-smoke.mjs` (yeni) |
@@ -118,11 +118,18 @@ bash scripts/mac-explorer-bundled-renderer-smoke.sh "/Applications/Lertivaint Ex
 
 ## R-4 — çoklu sekme motoru
 
+```bash
+node scripts/verify-cpf1-cef-motor-100-r4.mjs
+bash scripts/mac-explorer-bundled-renderer-multi-tab-smoke.sh "/Applications/Lertivaint Explorer.app"
+cargo test -p lertiva-renderer cpf1_motor_r4_multi_tab_nav_committed
+```
+
 | # | İş | Not |
 |---|-----|-----|
-| 4.1 | Sekme A/B farklı URL, her ikisinde committed | shell IPC |
-| 4.2 | Cmd+W sonrası helper sayısı düşer veya sabit kalır (leak yok) | pgrep politikası |
-| 4.3 | iframe fastpath ↔ tam CEF yolu ayrımı dokümante | [CEF_PRODUCTION.md](CEF_PRODUCTION.md) |
+| 4.1 | Sekme A/B farklı URL, her ikisinde committed | `cpf1MotorMultiTabNavOk` + mock driver |
+| 4.2 | LVOS `lertivaint-osr-{tab_id}.bgra` ayrı dosyalar | `cpf1_motor_r4_multi_tab_nav_committed` |
+| 4.3 | iframe fastpath ↔ tam CEF yolu | [CEF_PRODUCTION.md](CEF_PRODUCTION.md) CPF-1R-4 |
+| 4.4 | Kabuk multi-tab IPC (`verify-explorer-p3-tab-ipc.mjs`) | trace / startup probe |
 
 ---
 

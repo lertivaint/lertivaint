@@ -1,0 +1,5 @@
+{
+  "contract": "cpf1-motor-multi-tab-v1",
+  "tab_ids": [1, 2],
+  "urls": ["https://example.com/", "https://httpbin.org/html"]
+}

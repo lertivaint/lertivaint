@@ -75,6 +75,8 @@ Doğrulama: `bash scripts/mac-explorer-bundled-renderer-smoke.sh` → smoke **v2
 
 Kabukta `IPC codec error: Broken pipe` — genelde Tauri child, smoke’taki **Renderer.app Mach-O** yerine `bin/explorer-renderer` launcher ile spawn olduğunda veya üst süreçten `LERTIVAINT_OSR_GPU` / wgpu e2e bayrakları child’a sızdığında görülür. `shell_engine_status` → `renderer_bin` `.app/Contents/MacOS/Lertivaint Explorer Renderer` olmalı; smoke yeşilken kabuk kırmızıysa Explorer’ı tam kapatıp yeniden açın (R3 dmg kurulumu). Inspector: `last_renderer_nav_error`. Geçici: `LERTIVAINT_SHELL_IFRAME_FALLBACK=1`.
 
+**CPF-1R-4 — çoklu sekme / iframe:** Her sekme ayrı `tab_id` ve LVOS yolu (`lertivaint-osr-{id}.bgra`). Kabuk iç içe `iframe` veya persist iframe fastpath için `LERTIVAINT_SHELL_IFRAME_FALLBACK=1` yalnızca teşhis; üretimde tam CEF/OSR yolu tercih edilir. Bundled doğrulama: `scripts/mac-explorer-bundled-renderer-multi-tab-smoke.sh`.
+
 ## Texture zinciri (desktop)
 
 1. Renderer: `bgra8_cef_onpaint` → tam çözünürlük SHM (`read_osr_shm`)

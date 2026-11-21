@@ -23,6 +23,9 @@ const required = [
   path.join(root, "scripts/verify-cpf1-cef-motor-100-r2.mjs"),
   path.join(root, "scripts/verify-cpf1-cef-motor-100-r3.mjs"),
   path.join(root, "scripts/mac-explorer-cold-boot-bundled-smoke.sh"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r4.mjs"),
+  path.join(root, "scripts/mac-explorer-bundled-renderer-multi-tab-smoke.sh"),
+  path.join(root, "testdata/cef/cpf1-motor-multi-tab-fixture.json"),
 ];
 
 const errors = [];

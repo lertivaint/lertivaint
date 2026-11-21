@@ -683,6 +683,55 @@ mod tests {
     }
 
     #[test]
+    fn cpf1_motor_r4_multi_tab_nav_committed() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
+        std::env::set_var("LERTIVAINT_OSR_SHM", "1");
+        let tmp = std::env::temp_dir().join(format!(
+            "lertivaint-cpf1-motor-r4-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::create_dir_all(&tmp);
+        std::env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
+        for (tab_id, url) in [(1u32, "https://example.com/"), (2, "https://httpbin.org/html")]
+        {
+            let msg = IpcEnvelope {
+                version: IpcEnvelope::PROTOCOL_VERSION,
+                from: ProcessRole::Browser,
+                payload: IpcPayload::Navigate {
+                    tab_id,
+                    url: url.into(),
+                    view_width_dip: 1280,
+                    view_height_dip: 720,
+                    device_scale: 2.0,
+                },
+            };
+            let replies = handle_envelope(&msg).expect("navigate");
+            assert_eq!(replies.len(), 1);
+            let IpcPayload::NavigationCommitted {
+                tab_id: got,
+                url: got_url,
+                ..
+            } = &replies[0].payload
+            else {
+                panic!("expected navigation_committed");
+            };
+            assert_eq!(*got, tab_id);
+            assert_eq!(got_url.as_str(), url);
+            let lvos = lertiva_core::osr_shm::try_read_lvos_tab(tab_id)
+                .unwrap_or_else(|| panic!("lvos tab {tab_id}"));
+            assert!(
+                lvos.0.contains(&format!("lertivaint-osr-{tab_id}.bgra")),
+                "lvos path for tab {tab_id}"
+            );
+        }
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
+        std::env::remove_var("LERTIVAINT_OSR_SHM");
+        std::env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        let _ = std::fs::remove_dir_all(tmp);
+    }
+
+    #[test]
     fn b3_paint_tick_uses_paint_tick_backend() {
         let _lock = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");

@@ -132,6 +132,29 @@ if (parity && !parity.includes("CPF-4R-1 omnibox")) {
   errors.push("R5: SHELL_COMPETITOR_PARITY.md missing CPF-4R-1 row");
 }
 
+// --- R7 program master (CPF-PROGRAM-R-7) ---
+if (mainJs) {
+  for (const needle of [
+    "CPFPROGRAMR7_SIGNOFF_CONTRACT",
+    "shell_cpf_program_r7_parity_status",
+    "dataset.cpfProgramR7Ready",
+  ]) {
+    if (!mainJs.includes(needle)) {
+      errors.push(`R7 program master: main.js missing ${needle}`);
+    }
+  }
+}
+if (lib) {
+  for (const needle of ["shell_cpf_program_r7_parity_status", "SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT"]) {
+    if (!lib.includes(needle)) {
+      errors.push(`R7 program master: lib.rs missing ${needle}`);
+    }
+  }
+}
+if (parity && !parity.includes("CPF-PROGRAM-R-7")) {
+  errors.push("R7 program master: SHELL_COMPETITOR_PARITY missing CPF-PROGRAM-R-7");
+}
+
 if (errors.length) {
   console.error("verify-real-competitor-ux: FAIL");
   for (const e of errors) console.error(`  - ${e}`);
@@ -150,5 +173,11 @@ execSync("cargo test -p lertiva-shell cpf4r0_competitor_contract_gate --quiet", 
   stdio: "inherit",
   cwd: root,
 });
+execSync("cargo test -p lertiva-shell cpfprogramr7_program_gate --quiet", {
+  stdio: "inherit",
+  cwd: root,
+});
 
-console.log("verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist)");
+console.log(
+  "verify-real-competitor-ux: ok (R1–R2 + R5 daily-driver shell checklist + R7 program master)",
+);

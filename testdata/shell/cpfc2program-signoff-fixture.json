@@ -1,0 +1,8 @@
+{
+  "contract": "cpfc2program-signoff-v1",
+  "cpf_program_r7_master": true,
+  "c2_shell_competitor_gate": true,
+  "real_competitor_r7_program": true,
+  "shell_competitor_kapanis": true,
+  "program_parity_gate": true
+}

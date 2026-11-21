@@ -39,6 +39,10 @@ const required = [
   path.join(root, "scripts/verify-cpf1-cef-motor-100-r8.mjs"),
   path.join(root, "scripts/cef-motor-windows-golden-smoke.mjs"),
   path.join(root, "testdata/cef/cpf1-motor-windows-golden-fixture.json"),
+  path.join(root, "scripts/verify-cpf1-cef-motor-100-r9.mjs"),
+  path.join(root, "scripts/verify-b3-cef-linux-smoke.mjs"),
+  path.join(root, "scripts/run-cef-linux-native-smoke.sh"),
+  path.join(root, "testdata/cef/cpf1-motor-linux-golden-fixture.json"),
 ];
 
 const errors = [];

@@ -4,7 +4,7 @@ CI binary içermez; üretim/staging **pin** ve platform matrisi burada tanımlı
 
 | Platform | Dağıtım | Pin (hedef) | Doğrulama |
 |----------|---------|-------------|-----------|
-| Linux x86_64 | Standard 64 | `131.3.5+g4c0a8c+chromium-131.0.6778.264` (örnek; güncelleme prosedürü aşağıda) | `verify-b3` + yerel `third_party/cef` |
+| Linux x86_64 | Standard 64 | `131.3.5+g4c0a8c+chromium-131.0.6778.264` (örnek; güncelleme prosedürü aşağıda) | `verify-b3-cef-linux-smoke.mjs` + `run-cef-linux-native-smoke.sh` |
 | Win x64 | Standard | `131.3.5+g4c0a8c+chromium-131.0.6778.264` (PF03) | `run-cef-windows-native-smoke.sh` |
 | **macOS arm64** | Standard | **`132.3.2+g4997b2f+chromium-132.0.6834.161`** (Dβ2 / R3 — Spotify CDN'de doğrulanmış) | `resolve-cef-macos-download.mjs` + `download-cef-macos.sh` |
 | **macOS x86_64** (Big Sur Intel) | Standard | Aynı pin | `download-cef-macos.sh` → `mac-r3-cef-pipeline.sh` |

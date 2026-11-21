@@ -58,6 +58,9 @@ test.beforeEach(async ({ page }) => {
                 toolbar_density_token: "compact-v1",
                 active_tab_surface_token: "elevated-v1",
                 side_panel_scrim_id: "chrome-side-panel-scrim",
+                daily_rubric_min: 74,
+                daily_rubric_percent: 100,
+                daily_rubric_ready: true,
               };
             }
             if (c === "shell_session_restore_parity_status") {
@@ -86,6 +89,8 @@ test.beforeEach(async ({ page }) => {
                 startup_mode_persistence_ready: true,
                 profile_switch_reload_ready: true,
                 toolbar_profile_badge_ready: true,
+                settings_search_ready: true,
+                settings_security_hub_ready: true,
                 active_profile_id: "default",
                 profile_count: 1,
                 startup_mode: "restore_last_session",
@@ -140,6 +145,8 @@ test("CPF-4R-5 UI polish markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf4r5-ui-contract", "cpf4r5-ui-v1", {
     timeout: 15_000,
   });
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r5-daily-rubric-percent", "100");
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4r5-daily-rubric-ready", "1");
   const tabs = page.locator("#tabs");
   await expect(tabs).toHaveAttribute("data-cpf4r5-tab-close-hover", "1");
   await expect(tabs).toHaveAttribute("data-cpf4r5-active-tab-surface", "elevated-v1");

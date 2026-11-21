@@ -33,7 +33,7 @@ const cpf4r5Rs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.108-cpf4r4-settings-hub";
+const wave = "0.0.109-cpf4r5-daily-rubric";
 if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
   errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
 }
@@ -72,6 +72,21 @@ if (!shellChrome.includes(".tab:not(:hover):not(.active):not(.pinned) .tab-close
 
 if (!cpf4r5Rs.includes("cpf4r5_competitor_contract_ready")) {
   errors.push("cpf4r5_ui.rs: cpf4r5_competitor_contract_ready missing");
+}
+for (const needle of [
+  "cpf4r5_daily_rubric_percent",
+  "CPF4R5_DAILY_RUBRIC_MIN",
+  "daily_rubric_ready",
+]) {
+  if (!cpf4r5Rs.includes(needle)) {
+    errors.push(`cpf4r5_ui.rs: missing ${needle}`);
+  }
+}
+if (!mainJs.includes("cpf4r5DailyRubricPercent")) {
+  errors.push("main.js: cpf4r5DailyRubricPercent missing");
+}
+if (!fs.readFileSync(path.join(root, "docs/SHELL_DAILY_DRIVER_CHECKLIST.md"), "utf8").includes("CPF-4R-5 UI rubriği")) {
+  errors.push("SHELL_DAILY_DRIVER_CHECKLIST.md: CPF-4R-5 rubric missing");
 }
 
 const fixture = path.join(root, "testdata/shell/cpf4r5-ui-fixture.json");

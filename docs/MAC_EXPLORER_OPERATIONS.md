@@ -1,6 +1,6 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.108-cpf4r4-settings-hub` — CPF-4R-4 ayar hub). CPF-4R-4: `verify-cpf4r4-profiles.mjs`, CPF-5R-3 gömülü izinler: `verify-cpf5r3-security-panel.mjs`.
+**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.109-cpf4r5-daily-rubric` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
 
 ## Publish → Applications
 

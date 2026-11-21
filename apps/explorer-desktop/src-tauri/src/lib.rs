@@ -269,8 +269,10 @@ pub(crate) const SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signo
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
-pub(crate) const SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT: &str = "cpfshellchromeprogram-signoff-v1";
-pub(crate) const SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT: &str = "cpfshellprogramkapanis-signoff-v1";
+pub(crate) const SHELL_CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT: &str =
+    "cpfshellchromeprogram-signoff-v1";
+pub(crate) const SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
+    "cpfshellprogramkapanis-signoff-v1";
 pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.124-cpfshellprogramkapanis-program-signoff";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.124-cpfshellprogramkapanis-program-signoff";

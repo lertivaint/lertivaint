@@ -34,8 +34,7 @@ fn bookmark_dnd_ipc_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/src-tauri/src/lib.rs"
     ));
-    LIB.contains("shell_reorder_bookmark_bar")
-        && LIB.contains("shell_move_bookmark_to_folder")
+    LIB.contains("shell_reorder_bookmark_bar") && LIB.contains("shell_move_bookmark_to_folder")
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Serialize)]
@@ -65,8 +64,7 @@ pub fn cpf4_bookmark_dnd_status() -> Cpf4BookmarkDndStatus {
 
 pub fn cpf4_bookmark_dnd_contract_ready() -> bool {
     let st = cpf4_bookmark_dnd_status();
-    cpf4_bookmark_dnd_fixture()
-        .is_some_and(|f| f.contract == CPF4_BOOKMARK_FOLDER_DND_CONTRACT)
+    cpf4_bookmark_dnd_fixture().is_some_and(|f| f.contract == CPF4_BOOKMARK_FOLDER_DND_CONTRACT)
         && st.bar_reorder_ready
         && st.drop_into_folder_ready
         && st.shell_bookmark_dnd_ipc_ready

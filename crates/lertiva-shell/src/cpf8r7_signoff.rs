@@ -70,9 +70,8 @@ pub fn cpf8r7_program_status() -> Cpf8R7ProgramStatus {
         ready(|f| f.c11_devtools_competitor) && c11_devtools_competitor_documented();
     let aggregates_r0_ready =
         ready(|f| f.aggregates_r0) && cpf8r0_catalog_ready && CPF8R_PROGRAM_PHASES == 1;
-    let cpf8r_program_ready = cpf8r0_catalog_ready
-        && cpf8_devtools_ready
-        && c11_devtools_competitor_ready;
+    let cpf8r_program_ready =
+        cpf8r0_catalog_ready && cpf8_devtools_ready && c11_devtools_competitor_ready;
     Cpf8R7ProgramStatus {
         contract,
         program_parity_gate_ready: ready(|f| f.program_parity_gate),

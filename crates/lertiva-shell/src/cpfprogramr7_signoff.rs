@@ -78,7 +78,8 @@ pub fn cpfprogramr7_program_status() -> CpfProgramR7Status {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPFPROGRAMR7_SIGNOFF_CONTRACT.to_string());
-    let gate_on = |flag: fn(&CpfProgramR7SignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let gate_on =
+        |flag: fn(&CpfProgramR7SignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
 
     let aggregate_gate = gate_on(|f| f.aggregates_cpf4_through_cpf12);
     let cpf4r_program_ready = aggregate_gate && crate::cpf4r7_competitor_contract_ready();
@@ -151,11 +152,13 @@ mod tests {
 
     #[test]
     fn cpfprogramr7_program_gate() {
-        let st = cpfprogramr7_program_status();
-        assert_eq!(st.cpf_program_r7_target_count, 9);
-        assert!(cpfprogramr7_competitor_contract_ready());
-        assert!(st.cpf_program_r7_ready);
-        assert!(st.cpf4r_program_ready);
-        assert!(st.cpf12r_program_ready);
+        crate::with_isolated_shell_test_env(|| {
+            let st = cpfprogramr7_program_status();
+            assert_eq!(st.cpf_program_r7_target_count, 9);
+            assert!(cpfprogramr7_competitor_contract_ready());
+            assert!(st.cpf_program_r7_ready);
+            assert!(st.cpf4r_program_ready);
+            assert!(st.cpf12r_program_ready);
+        });
     }
 }

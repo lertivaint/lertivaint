@@ -102,6 +102,7 @@ pub fn cpf4r5_competitor_contract_ready() -> bool {
         && st.side_panel_backdrop_scrim_ready
         && st.toolbar_compact_tokens_ready
         && st.daily_rubric_ready
+        && !CPF4R5_DAILY_RUBRIC_STAMP.is_empty()
 }
 
 #[cfg(test)]

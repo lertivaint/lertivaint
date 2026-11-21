@@ -52,8 +52,7 @@ fn real_competitor_r5_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-real-competitor-ux.mjs"
     ));
-    SCRIPT.contains("R5 daily-driver shell checklist")
-        && SCRIPT.contains("shell_cancel_download")
+    SCRIPT.contains("R5 daily-driver shell checklist") && SCRIPT.contains("shell_cancel_download")
 }
 
 pub fn cpf4r7_program_status() -> Cpf4R7ProgramStatus {
@@ -136,12 +135,14 @@ mod tests {
 
     #[test]
     fn cpf4r7_program_gate() {
-        let st = cpf4r7_program_status();
-        assert_eq!(st.cpf4r_phase_count, 7);
-        assert!(cpf4r7_competitor_contract_ready());
-        assert!(st.cpf4r_program_ready);
-        assert!(st.cpf4_3_bookmark_dnd_ready);
-        assert!(st.cpf4_4_download_shelf_ready);
-        assert!(st.real_competitor_r5_ready);
+        crate::with_isolated_shell_test_env(|| {
+            let st = cpf4r7_program_status();
+            assert_eq!(st.cpf4r_phase_count, 7);
+            assert!(cpf4r7_competitor_contract_ready());
+            assert!(st.cpf4r_program_ready);
+            assert!(st.cpf4_3_bookmark_dnd_ready);
+            assert!(st.cpf4_4_download_shelf_ready);
+            assert!(st.real_competitor_r5_ready);
+        });
     }
 }

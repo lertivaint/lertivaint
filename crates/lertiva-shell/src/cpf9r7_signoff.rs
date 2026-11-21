@@ -44,8 +44,7 @@ fn cpf9_sync_pwa_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-cpf9-sync-pwa.mjs"
     ));
-    SCRIPT.contains("SHELL_SYNC_CPF9_CONTRACT")
-        && SCRIPT.contains("verify-c13-sync-competitor.mjs")
+    SCRIPT.contains("SHELL_SYNC_CPF9_CONTRACT") && SCRIPT.contains("verify-c13-sync-competitor.mjs")
 }
 
 fn c13_sync_competitor_documented() -> bool {
@@ -53,8 +52,7 @@ fn c13_sync_competitor_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-c13-sync-competitor.mjs"
     ));
-    SCRIPT.contains("verify-b13-sync-mvp.mjs")
-        && SCRIPT.contains("c13_")
+    SCRIPT.contains("verify-b13-sync-mvp.mjs") && SCRIPT.contains("c13_")
 }
 
 fn cpf9r0_sync_roundtrip_gate() -> bool {

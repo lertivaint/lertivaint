@@ -64,12 +64,13 @@ pub fn cpfshellchromeprogram_program_status() -> CpfShellChromeProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPFSHELLCHROMEPROGRAM_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&CpfShellChromeProgramSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&CpfShellChromeProgramSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
 
     let cpf_c2_program_ready =
         ready(|f| f.cpf_c2_program) && crate::cpfc2program_competitor_contract_ready();
-    let shell_chrome_program_complete_ready = ready(|f| f.shell_chrome_program_complete)
-        && shell_chrome_program_complete_documented();
+    let shell_chrome_program_complete_ready =
+        ready(|f| f.shell_chrome_program_complete) && shell_chrome_program_complete_documented();
     let chrome_p50_merge_ready =
         ready(|f| f.chrome_p50_merge_surface) && chrome_p50_merge_documented();
 
@@ -114,10 +115,12 @@ mod tests {
 
     #[test]
     fn cpfshellchromeprogram_program_gate() {
-        let st = cpfshellchromeprogram_program_status();
-        assert!(cpfshellchromeprogram_competitor_contract_ready());
-        assert!(st.cpf_shell_chrome_program_ready);
-        assert!(st.cpf_c2_program_ready);
-        assert!(st.shell_chrome_program_complete_ready);
+        crate::with_isolated_shell_test_env(|| {
+            let st = cpfshellchromeprogram_program_status();
+            assert!(cpfshellchromeprogram_competitor_contract_ready());
+            assert!(st.cpf_shell_chrome_program_ready);
+            assert!(st.cpf_c2_program_ready);
+            assert!(st.shell_chrome_program_complete_ready);
+        });
     }
 }

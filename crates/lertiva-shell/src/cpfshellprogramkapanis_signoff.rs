@@ -120,10 +120,12 @@ mod tests {
 
     #[test]
     fn cpfshellprogramkapanis_program_gate() {
-        let st = cpfshellprogramkapanis_program_status();
-        assert!(cpfshellprogramkapanis_competitor_contract_ready());
-        assert!(st.cpf_shell_program_kapanis_ready);
-        assert!(st.cpf_shell_chrome_program_ready);
-        assert!(st.ship_lock_program_stack_ready);
+        crate::with_isolated_shell_test_env(|| {
+            let st = cpfshellprogramkapanis_program_status();
+            assert!(cpfshellprogramkapanis_competitor_contract_ready());
+            assert!(st.cpf_shell_program_kapanis_ready);
+            assert!(st.cpf_shell_chrome_program_ready);
+            assert!(st.ship_lock_program_stack_ready);
+        });
     }
 }

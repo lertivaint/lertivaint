@@ -62,14 +62,14 @@ pub fn cpf4_download_shelf_status() -> Cpf4DownloadShelfStatus {
         progress_bar_ready: ready(|f| f.progress_bar) && download_shelf_ui_documented(),
         open_complete_ready: ready(|f| f.open_complete),
         cancel_in_flight_ready: ready(|f| f.cancel_in_flight) && download_shelf_ui_documented(),
-        shell_download_ipc_ready: ready(|f| f.shell_download_ipc) && download_shelf_ipc_documented(),
+        shell_download_ipc_ready: ready(|f| f.shell_download_ipc)
+            && download_shelf_ipc_documented(),
     }
 }
 
 pub fn cpf4_download_shelf_contract_ready() -> bool {
     let st = cpf4_download_shelf_status();
-    cpf4_download_shelf_fixture()
-        .is_some_and(|f| f.contract == CPF4_DOWNLOAD_SHELF_CONTRACT)
+    cpf4_download_shelf_fixture().is_some_and(|f| f.contract == CPF4_DOWNLOAD_SHELF_CONTRACT)
         && st.progress_bar_ready
         && st.open_complete_ready
         && st.cancel_in_flight_ready
@@ -91,9 +91,6 @@ mod tests {
         let item = shell.queue_download("https://example.com/a", "a.bin", 1);
         shell.cancel_download(item.id).expect("cancel");
         assert_eq!(item.id, shell.downloads[0].id);
-        assert_eq!(
-            shell.downloads[0].state,
-            crate::DownloadState::Cancelled
-        );
+        assert_eq!(shell.downloads[0].state, crate::DownloadState::Cancelled);
     }
 }

@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6r2-breakage-v1",
+  "github_issue_template": true,
+  "breakage_doc": true,
+  "settings_report_surface": true
+}

@@ -1,0 +1,64 @@
+name: Web compat regression
+description: Site veya fixture kırılması (CPF-6 ürün matrisi).
+title: "[web-compat] "
+labels: ["web-compat", "regression"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        CPF-6 kırılma raporu — `docs/WEB_COMPAT_BREAKAGE_REPORT.md` ve `testdata/web-compat/fixtures.json`.
+
+        Golden smoke: `scripts/mac-explorer-golden-url-smoke.sh`
+  - type: input
+    id: regression_url
+    attributes:
+      label: Etkilenen URL
+      description: Tam sayfa URL (https://…)
+      placeholder: https://example.com/
+    validations:
+      required: true
+  - type: input
+    id: fixture_id
+    attributes:
+      label: Fixture id (varsa)
+      description: `fixtures.json` içindeki `id`; bilinmiyorsa `none`
+      placeholder: news-spa-01
+    validations:
+      required: true
+  - type: input
+    id: shell_fix_wave
+    attributes:
+      label: EXPLORER_SHELL_FIX_WAVE
+      description: Ayarlar → motor satırı veya `data-shell-fix-wave`
+      placeholder: 0.0.96-cpf6r2-breakage-report
+    validations:
+      required: true
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Beklenen
+    validations:
+      required: true
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Gözlemlenen
+    validations:
+      required: true
+  - type: dropdown
+    id: content_mode
+    attributes:
+      label: İçerik modu
+      options:
+        - osr_renderer
+        - iframe_preview
+        - unknown
+    validations:
+      required: true
+  - type: textarea
+    id: repro_steps
+    attributes:
+      label: Tekrar adımları
+      placeholder: "1. …"
+    validations:
+      required: true

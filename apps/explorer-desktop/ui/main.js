@@ -85,6 +85,8 @@ export const CPF7R0_REFERENCE_CATALOG_CONTRACT = "cpf7r0-catalog-v1";
 export const CPF7R1_RUNTIME_HOST_CONTRACT = "cpf7r1-runtime-host-v1";
 /** CPF-7R-2 sideload + rules digest — verify-cpf7r2-sideload-signature.mjs */
 export const CPF7R2_SIDELOAD_CONTRACT = "cpf7r2-sideload-v1";
+/** CPF-7R-3 referans golden yeşil — verify-cpf7r3-golden-green.mjs */
+export const CPF7R3_GOLDEN_GREEN_CONTRACT = "cpf7r3-golden-green-v1";
 export const CPF7_SIDELOAD_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=extensions-sideload-regression.yml";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
@@ -5032,6 +5034,16 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf7SideloadReportUrl =
         ext.sideload_report_url ?? CPF7_SIDELOAD_REPORT_URL;
       document.documentElement.dataset.cpf7SignatureValid = ext.signature_valid ? "1" : "0";
+      document.documentElement.dataset.cpf7r3GoldenGreenContract =
+        ext.cpf7r3_golden_green_contract ?? CPF7R3_GOLDEN_GREEN_CONTRACT;
+      document.documentElement.dataset.cpf7GoldenFiveManifestsReady = ext.golden_five_manifests_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf7ReferenceGoldenSmokeReady =
+        ext.reference_golden_smoke_script_ready ? "1" : "0";
+      document.documentElement.dataset.cpf7ReferenceGoldenManifestCount = String(
+        ext.reference_golden_manifest_count ?? 0,
+      );
     } catch (extErr) {
       console.warn("bootstrapShellSession extensions", extErr);
     }

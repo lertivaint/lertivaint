@@ -1,0 +1,7 @@
+{
+  "contract": "cpf7r3-golden-green-v1",
+  "golden_five_manifests": true,
+  "reference_golden_smoke_script": true,
+  "sync_manifest_index": true,
+  "settings_golden_green_surface": true
+}

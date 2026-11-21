@@ -172,6 +172,7 @@ pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
 mod tests {
     use super::*;
     use crate::manifest::SignatureError;
+    use serde::Deserialize;
     use std::sync::Mutex;
 
     static ENV_LOCK: Mutex<()> = Mutex::new(());
@@ -217,6 +218,45 @@ mod tests {
     fn c10_extensions_competitor_gate() {
         assert!(MVP_API_IDS.len() >= 3);
         assert!(load_mvp_smoke_extension().is_ok());
+    }
+
+    #[test]
+    fn cpf7_reference_golden_manifests_on_disk() {
+        #[derive(Deserialize)]
+        struct GoldenManifestEntry {
+            id: String,
+            manifest_path: String,
+        }
+        #[derive(Deserialize)]
+        struct GoldenManifestIndex {
+            entries: Vec<GoldenManifestEntry>,
+        }
+        const INDEX_JSON: &str =
+            include_str!("../../../testdata/extensions/cpf7-reference-golden-manifests.json");
+        let index: GoldenManifestIndex = serde_json::from_str(INDEX_JSON).expect("manifest index");
+        let golden = cpf7_reference_golden_ids();
+        assert_eq!(index.entries.len(), CPF7_REFERENCE_GOLDEN_COUNT);
+        assert_eq!(golden.len(), CPF7_REFERENCE_GOLDEN_COUNT);
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        for entry in index.entries {
+            assert!(
+                golden.iter().any(|g| g == &entry.id),
+                "unexpected id {}",
+                entry.id
+            );
+            let manifest_path = root.join(&entry.manifest_path);
+            let raw = std::fs::read_to_string(&manifest_path)
+                .unwrap_or_else(|e| panic!("read {}: {e}", entry.manifest_path));
+            let manifest: ExtensionManifest = serde_json::from_str(&raw).expect("manifest json");
+            assert_eq!(manifest.id, entry.id);
+            assert!(!manifest.store);
+            let rules_path = manifest_path
+                .parent()
+                .expect("manifest parent")
+                .join(&manifest.rules_file);
+            let rules = std::fs::read(&rules_path).expect("rules file");
+            verify_rules_digest(&rules, &manifest.rules_sha256_hex).expect("rules digest");
+        }
     }
 
     #[test]

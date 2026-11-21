@@ -16,6 +16,9 @@ if (!fs.existsSync(fixturePath)) {
     errors.push("fixture: contract");
   }
   if (fx.chrome_reference_hz !== 60) errors.push("fixture: chrome_reference_hz");
+  if (fx.intel_min_hz_contract_felt_percent !== 54) {
+    errors.push("fixture: intel_min_hz_contract_felt_percent");
+  }
   if (fx.rubric_scenario_count !== 3) errors.push("fixture: rubric_scenario_count");
   if (!Array.isArray(fx.scenarios) || fx.scenarios.length !== 3) {
     errors.push("fixture: scenarios length");

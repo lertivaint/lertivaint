@@ -1,0 +1,24 @@
+{
+  "contract": "cpf3-fluidity-intel-field-r5-signoff-v1",
+  "waiver_for": "cpf3-fluidity-intel-arm64-field-waiver-v1",
+  "matrix_profile": "intel_big_sur_embedded",
+  "arch": "x86_64",
+  "field_date": "2026-11-22",
+  "shell_osr_fluidity_status_gates": {
+    "hz_estimate_min": 12,
+    "intel_felt_tier_accept": ["contract", "mid", "aspirational"],
+    "felt_fluidity_estimate_percent_min": 45,
+    "scroll_jank_within_budget": true
+  },
+  "reference_snapshot": {
+    "felt_fluidity_estimate_percent": 84,
+    "intel_felt_tier": "aspirational",
+    "hz_estimate": 52,
+    "sample_count": 104,
+    "scroll_jank_count_60s": 6,
+    "scroll_jank_within_budget": true,
+    "arm64_present_hz_within_budget": false,
+    "intel_arm64_present_field_waiver": true
+  },
+  "notes": "Intel Big Sur Air: arm64 compositor Hz field ölçülmez; R-6 waiver ile R-5 felt signoff yeterli."
+}

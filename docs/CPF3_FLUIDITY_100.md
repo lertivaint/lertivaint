@@ -27,7 +27,8 @@
 | **R-2** | Intel scroll jank ölçüm | `verify-cpf3-fluidity-100-r2.mjs` ✓ · Intel field (scroll_jank_within_budget) |
 | **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
 | **R-4** | Rakip rubriği + baseline telemetri | `verify-cpf3-fluidity-100-r4.mjs` ✓ · `mac-explorer-osr-fluidity-competitor-baseline-smoke.sh` |
-| **R-5** | Intel Hz katmanı + SPA scroll golden | `verify-cpf3-fluidity-100-r5.mjs` · `mac-explorer-osr-spa-scroll-golden-smoke.sh` |
+| **R-5** | Intel Hz katmanı + SPA scroll golden | `verify-cpf3-fluidity-100-r5.mjs` ✓ · `mac-explorer-osr-spa-scroll-golden-smoke.sh` |
+| **R-6** | arm64 Chrome 60 Hz + Intel compositor waiver | `verify-cpf3-fluidity-100-r6.mjs` · `mac-explorer-osr-arm64-chrome-60-smoke.sh` |
 | **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
@@ -53,6 +54,15 @@ bash scripts/mac-explorer-osr-spa-scroll-golden-smoke.sh "/Applications/Lertivai
 **Kontrat:** `cpf3-fluidity-intel-felt-tier-v1` — kontrat **12 Hz**, his **mid 30** / **aspirational 45**; `intel_felt_tier` (`contract` | `mid` | `aspirational`). SPA: `cpf3-fluidity-spa-scroll-golden-v1` → `https://developer.mozilla.org/` 60s scroll + jank bütçesi.
 
 **Kabuk diagnostik:** Explorer → **⋮ Ayarlar** (`⌃,`) → **Motor ve güvenlik** → **Akıcılık durumu** / **Geliştirici konsolu** (`⌥⌘I`). Safari Geliştir menüsü isteğe bağlıdır (`shell-fluidity-diag-v1`).
+
+## R-6 — arm64 Chrome 60 Hz + Intel waiver
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r6.mjs
+bash scripts/mac-explorer-osr-arm64-chrome-60-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Kontrat:** `cpf3-fluidity-arm64-chrome-60-v1` — `compositor_present_hz_estimate` ≥ **60** (`arm64_chrome_hz_within_budget`); R-3 kontratı **55 Hz** taban olarak kalır. **Intel x86_64:** `intel_arm64_present_field_waiver` + `cpf3-fluidity-intel-arm64-field-waiver-v1`; saha kanıtı `testdata/osr/cpf3-fluidity-intel-field-r5-signoff-v1.json` (R-5 felt aspirational, compositor Hz yok).
 
 ## R-0 — Hz + jank smoke
 

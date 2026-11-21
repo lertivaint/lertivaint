@@ -33,3 +33,5 @@ pub const OSR_FLUIDITY_INTEL_FELT_ASPIRATIONAL_HZ: f64 = 45.0;
 
 /// Apple Silicon compositor present Hz smoke floor (CPF-3R-3); ≥55–60 Hz vitrin hedefi.
 pub const OSR_FLUIDITY_ARM64_MIN_HZ: f64 = 55.0;
+/// Chrome vitrin referansı — arm64 compositor present hedefi (CPF-3R-6).
+pub const OSR_FLUIDITY_ARM64_CHROME_TARGET_HZ: f64 = 60.0;

@@ -38,10 +38,11 @@ eval "$(
 export LERTIVAINT_PAINT_BACKEND=mock
 export LERTIVAINT_SANDBOX_ENFORCE=0
 export LERTIVAINT_CEF_BROWSER_SKIP_EXECUTE=1
+export LERTIVAINT_OSR_SHM=1
 PRODUCT_OSR_SHM_DIR="${HOME}/Library/Application Support/lertivaint/osr-shm"
 mkdir -p "${PRODUCT_OSR_SHM_DIR}"
-export LERTIVAINT_OSR_SHM_DIR="${LERTIVAINT_OSR_SHM_DIR}"
-rm -f "${PRODUCT_OSR_SHM_DIR}/lertivaint-osr-1.bgra" "${PRODUCT_OSR_SHM_DIR}/lertivaint-osr-2.bgra"
+export LERTIVAINT_OSR_SHM_DIR="${LERTIVAINT_OSR_SHM_DIR:-${PRODUCT_OSR_SHM_DIR}}"
+rm -f "${LERTIVAINT_OSR_SHM_DIR}/lertivaint-osr-1.bgra" "${LERTIVAINT_OSR_SHM_DIR}/lertivaint-osr-2.bgra"
 
 LIB="${RES}/lib"
 if [[ -d "${LIB}" ]]; then

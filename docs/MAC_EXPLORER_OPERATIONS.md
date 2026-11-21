@@ -83,6 +83,15 @@ bash scripts/run-cef-windows-native-smoke.sh
 bash scripts/run-cef-linux-native-smoke.sh
 ```
 
+12. OSR program dalgaları (CPF-2R, repo zincir):
+
+```bash
+node scripts/verify-cpf2-osr-100-r0.mjs
+node scripts/verify-cpf2-osr-100-r1.mjs
+node scripts/verify-cpf2-osr-100-r2.mjs
+bash scripts/mac-explorer-osr-resize-ghost-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
 ## Vitrin canlı sürüm
 
 ```bash

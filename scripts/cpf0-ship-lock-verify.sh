@@ -18,6 +18,7 @@ node scripts/verify-cpf2-osr-100-r8.mjs
 node scripts/verify-cpf2-osr-100-r9.mjs
 node scripts/verify-cpf2-osr-100-program-complete.mjs
 node scripts/verify-cpf3-fluidity-budget.mjs
+node scripts/verify-cpf3-fluidity-100-r0.mjs
 node scripts/verify-cpf4-shell-parity.mjs
 node scripts/verify-cpf4r0-shell-mac-daily.mjs
 node scripts/verify-cpf4r1-omnibox.mjs

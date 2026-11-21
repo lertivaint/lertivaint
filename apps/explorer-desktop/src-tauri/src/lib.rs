@@ -3622,7 +3622,8 @@ fn shell_detach_tab_to_new_window(
     state: State<AppState>,
     tab_id: u32,
 ) -> Result<ShellDetachTabToWindowResult, String> {
-    let transfer = detach_tab_transfer_from_window(&state, lertiva_shell::PRIMARY_WINDOW_LABEL, tab_id)?;
+    let transfer =
+        detach_tab_transfer_from_window(&state, lertiva_shell::PRIMARY_WINDOW_LABEL, tab_id)?;
     let secondary_label = shell_open_secondary_window(app, state)?;
     adopt_tab_transfer_to_window(&state, &secondary_label, transfer)?;
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -8742,6 +8743,26 @@ mod ui_locale_tests {
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
         super::record_osr_paint_tick_sample();
         assert_eq!(super::osr_paint_tick_hz_estimate(), 0.0);
+    }
+
+    #[test]
+    fn osr_paint_tick_hz_intel_budget_met() {
+        if let Ok(mut samples) = super::OSR_PAINT_TICK_SAMPLES.lock() {
+            samples.clear();
+            let now = std::time::Instant::now();
+            for _ in 0..25 {
+                samples.push(now);
+            }
+        }
+        let hz = super::osr_paint_tick_hz_estimate();
+        assert!(
+            hz >= super::OSR_FLUIDITY_INTEL_MIN_HZ,
+            "hz {hz} < intel min {}",
+            super::OSR_FLUIDITY_INTEL_MIN_HZ
+        );
+        if let Ok(mut samples) = super::OSR_PAINT_TICK_SAMPLES.lock() {
+            samples.clear();
+        }
     }
 
     #[test]

@@ -78,6 +78,10 @@ const required = [
   path.join(root, "scripts/mac-explorer-osr-program-complete-smoke.sh"),
   path.join(root, "testdata/osr/cpf2-osr-program-complete-fixture.json"),
   path.join(root, "crates/lertiva-bridge/src/cpf2_osr_signoff.rs"),
+  path.join(root, "scripts/verify-cpf3-fluidity-100-r0.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-fluidity-hz-jank-smoke.sh"),
+  path.join(root, "testdata/osr/cpf3-fluidity-hz-jank-fixture.json"),
+  path.join(root, "docs/CPF3_FLUIDITY_100.md"),
 ];
 
 const errors = [];

@@ -258,6 +258,26 @@ export function bundledSmokeIpcPass(text, env = process.env) {
   return hasNavigationCommitted(text) && chainNavOkFromSmokeText(text, env);
 }
 
+/** SMOKE_META helper_count değerleri (sırayla). */
+export function smokeHelperCountsFromText(text) {
+  const out = [];
+  for (const m of String(text).matchAll(/helper_count=(\d+)/g)) {
+    out.push(parseInt(m[1], 10));
+  }
+  return out;
+}
+
+/** CPF-1R-6 — golden / çoklu nav sonrası helper tavanı (varsayılan başlangıç + 2). */
+export function cpf1MotorHelperBudgetOk(text, opts = {}) {
+  const counts = smokeHelperCountsFromText(text);
+  if (!counts.length) return false;
+  const maxDelta = opts.maxDelta ?? 2;
+  const baseline =
+    opts.baseline !== undefined ? opts.baseline : counts[0];
+  const peak = Math.max(...counts);
+  return peak <= baseline + maxDelta;
+}
+
 /** CPF-1R-4 — iki sekme, farklı URL, her ikisinde navigation_committed. */
 export function cpf1MotorMultiTabNavOk(text, tabIds = [1, 2]) {
   const urlByTab = new Map();

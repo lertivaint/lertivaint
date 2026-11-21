@@ -33,6 +33,7 @@ import {
   syncChromeShellChrome100W8Markers,
   syncChromeShellChrome100W9Markers,
   syncChromeShellChrome100W10Markers,
+  syncChromeShellChrome100W11Markers,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 
@@ -5071,6 +5072,7 @@ async function bootstrapShellSession() {
           ? Number(document.documentElement.dataset.cpf4r5DailyRubricPercent)
           : undefined,
     });
+    syncChromeShellChrome100W11Markers();
     try {
       const program = await invoke("shell_cpf4r_program_parity_status");
       document.documentElement.dataset.cpf4r7SignoffContract =
@@ -6128,6 +6130,40 @@ async function shellActionOpenNewWindow() {
 
 window.__lertivaRegisterShellAction?.("openNewWindow", shellActionOpenNewWindow);
 window.__lertivaShellOpenSecondaryWindow = shellActionOpenNewWindow;
+
+window.__lertivaShellTabContextAction = async (action, tabId) => {
+  const id = Number(tabId);
+  if (!Number.isFinite(id)) return;
+  try {
+    if (action === "close") {
+      await runNavigate(() => invoke("close_tab", { tabId: id }));
+      return;
+    }
+    if (action === "closeOthers") {
+      const snap = await invoke("shell_snapshot");
+      const others = (snap.tabs ?? [])
+        .map((row) => row.id)
+        .filter((tid) => tid !== id)
+        .sort((a, b) => b - a);
+      for (const tid of others) {
+        await runNavigate(() => invoke("close_tab", { tabId: tid }));
+      }
+      return;
+    }
+    if (action === "pin") {
+      const shell = await invoke("shell_toggle_pin_tab", { tabId: id });
+      renderShellChrome(shell);
+      clearNavError();
+      return;
+    }
+    if (action === "reload") {
+      await runNavigate(() => invoke("activate_tab", { tabId: id }));
+      await runNavigate(() => invoke("refresh_tab")).finally(() => startOsrRefreshPaintBurst());
+    }
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
 
 document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
   window.__lertivaRunShellAction?.("createBookmarkFolder"),

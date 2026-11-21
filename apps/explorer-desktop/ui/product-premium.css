@@ -170,6 +170,89 @@ html[data-product-shell="premium-v2"] .chrome-window-golden-flow {
   color: #174ea6;
 }
 
+/* CPF-4 Chrome 100 W11 — sekme bağlam menüsü + motion */
+html[data-product-shell="premium-v2"] .chrome-tab-context-menu {
+  position: fixed;
+  z-index: 4000;
+  min-width: 11rem;
+  margin: 0;
+  padding: 6px 0;
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgb(60 64 67 / 0.28);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.98);
+  transition:
+    opacity 0.14s ease,
+    transform 0.14s ease;
+  pointer-events: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-context-menu:not(.hidden) {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-context-item {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 8px 16px;
+  font-size: 0.84rem;
+  color: #202124;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-context-item:hover,
+html[data-product-shell="premium-v2"] .chrome-tab-context-item:focus-visible {
+  background: rgb(232 240 254 / 0.95);
+}
+
+html[data-product-shell="premium-v2"] .chrome.chrome-shell-motion-depth ~ .chrome-overflow-menu:not(.hidden),
+html[data-product-shell="premium-v2"] .chrome-overflow-menu:not(.hidden) {
+  animation: chrome-shell-menu-in 0.14s ease;
+}
+
+html[data-product-shell="premium-v2"] .chrome-side-panel:not(.hidden) {
+  animation: chrome-shell-panel-in 0.16s ease;
+}
+
+@keyframes chrome-shell-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes chrome-shell-panel-in {
+  from {
+    opacity: 0.92;
+    transform: translateX(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-product-shell="premium-v2"] .chrome-tab-context-menu,
+  html[data-product-shell="premium-v2"] .chrome-overflow-menu,
+  html[data-product-shell="premium-v2"] .chrome-side-panel {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 html[data-product-shell="premium-v2"] .chrome-window-context-pill {
   margin: 0 12px 4px;
   padding: 4px 10px;

@@ -58,11 +58,11 @@ Rubrik (hedef max 100, kademeli): roundtrip fixture 15 + yerel okuma listesi 15 
 
 ## SP-3 — PWA install saha
 
-| # | İş | Hedef |
+| # | İş | Verify |
 |---|-----|--------|
-| SP-3.1 | Manifest + SW + operatör install kaydı | ~55% |
+| SP-3.1 | Manifest + SW + operatör install kaydı | `verify-cpf9-sync-sp3-pwa-production-gate.mjs` · `mac-explorer-cpf9-pwa-field-smoke.sh` |
 
-**Kontrat (gelecek):** `cpf9-sync-sp3-pwa-production-v1`
+**Kontrat:** `cpf9-sync-sp3-pwa-production-v1` · **Saha:** `cpf9-sync-pwa-field-v1` · **Tam mod:** `CPF9_PWA_FIELD_INSTALL_FULL=1`
 
 ---
 

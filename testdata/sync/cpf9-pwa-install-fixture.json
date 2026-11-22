@@ -1,0 +1,7 @@
+{
+  "manifest_path": "apps/explorer-desktop/ui/manifest.webmanifest",
+  "service_worker_path": "apps/explorer-desktop/ui/service-worker.js",
+  "opt_in_local_storage_key": "lertivaint-pwa-opt-in",
+  "expected_short_name": "Lertiva",
+  "expected_display": "standalone"
+}

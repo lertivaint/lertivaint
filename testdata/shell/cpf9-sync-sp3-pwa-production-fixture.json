@@ -1,0 +1,6 @@
+{
+  "contract": "cpf9-sync-sp3-pwa-production-v1",
+  "e13_program_verify_bundle": true,
+  "pwa_field_operator_scripts": true,
+  "pwa_install_field_full_env": true
+}

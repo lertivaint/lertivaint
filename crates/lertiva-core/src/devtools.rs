@@ -187,6 +187,27 @@ pub fn cpf8_field_completeness_percent(
     score.min(100)
 }
 
+/// DT-6 — rubrik tavanı (tüm bayraklar true; günlük beta üst bandı).
+pub fn cpf8_field_completeness_ceiling() -> u8 {
+    cpf8_field_completeness_percent(true, true, true, true, true, true)
+}
+
+/// macOS günlük dmg signoff eşiği (DT-6.2).
+pub const CPF8_FIELD_MACOS_DAILY_MIN_PERCENT: u8 = 95;
+
+/// Linux/CI matrix rubrik tabanı (non-mac).
+pub const CPF8_FIELD_CI_MATRIX_MIN_PERCENT: u8 = 80;
+
+/// İki platform ortalaması (DT-6 çapraz kontrol).
+pub const CPF8_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT: u8 = 90;
+
+pub fn cpf8_field_100_operator_targets_met(macos: u8, ci_matrix: u8) -> bool {
+    macos >= CPF8_FIELD_MACOS_DAILY_MIN_PERCENT
+        && ci_matrix >= CPF8_FIELD_CI_MATRIX_MIN_PERCENT
+        && (u16::from(macos) + u16::from(ci_matrix)) / 2
+            >= u16::from(CPF8_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT)
+}
+
 pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
     let enabled = devtools_enabled();
     let port = devtools_port();
@@ -473,9 +494,10 @@ mod tests {
         assert!(tier == "beta_daily" || tier == "ci_matrix");
         let pct = cpf8_field_completeness_percent(true, true, true, true, true, true);
         assert_eq!(pct, 90);
-        let low = cpf8_field_completeness_percent(
-            false, false, false, false, false, false,
-        );
+        let low = cpf8_field_completeness_percent(false, false, false, false, false, false);
         assert_eq!(low, 20);
+        assert_eq!(cpf8_field_completeness_ceiling(), 90);
+        assert!(cpf8_field_100_operator_targets_met(96, 85));
+        assert!(!cpf8_field_100_operator_targets_met(90, 85));
     }
 }

@@ -1,0 +1,8 @@
+{
+  "contract": "cpf8-devtools-field-100-signoff-v1",
+  "dt0_through_dt5_wired": true,
+  "r6_program_bundle": true,
+  "field_ceiling_100": true,
+  "cross_platform_targets": true,
+  "operator_signoff_record": true
+}

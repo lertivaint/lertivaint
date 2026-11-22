@@ -40,6 +40,7 @@ mod cpf6_web_compat_r1_macos_ui;
 mod cpf6_web_compat_r2_golden_field;
 mod cpf6_web_compat_r3_wpt_field;
 mod cpf6_web_compat_r4_golden_fifty_field;
+mod cpf6_web_compat_r5_breakage_field;
 mod cpf6r0_web_compat;
 mod cpf6r1_golden_smoke;
 mod cpf6r2_breakage_report;
@@ -281,6 +282,10 @@ pub use cpf6_web_compat_r4_golden_fifty_field::{
     cpf6_web_compat_r4_golden_fifty_field_ready, cpf6_web_compat_r4_golden_fifty_field_status,
     Cpf6WebCompatR4GoldenFiftyFieldStatus, CPF6_GOLDEN_FIFTY_FIELD_DEFAULT_LIMIT,
     CPF6_WEB_COMPAT_R4_GOLDEN_FIFTY_FIELD_CONTRACT,
+};
+pub use cpf6_web_compat_r5_breakage_field::{
+    cpf6_web_compat_r5_breakage_field_ready, cpf6_web_compat_r5_breakage_field_status,
+    Cpf6WebCompatR5BreakageFieldStatus, CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT,
 };
 pub use cpf6r0_web_compat::{
     cpf6r0_competitor_contract_ready, cpf6r0_web_compat_status, Cpf6R0WebCompatStatus,

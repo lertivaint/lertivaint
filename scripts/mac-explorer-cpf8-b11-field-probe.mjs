@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contract = "cpf8-devtools-r2-b11-field-v1";
+const productSmokeFieldFull =
+  process.env.CPF8_B11_FIELD_PRODUCT_SMOKE === "1" ||
+  process.env.CPF8_B11_FIELD_PRODUCT_SMOKE === "true";
 const devtoolsRs = fs.readFileSync(
   path.join(root, "crates/lertiva-core/src/devtools.rs"),
   "utf8",
@@ -22,6 +25,8 @@ console.log(
     contract,
     default_devtools_port,
     b11_test_count,
+    b11_product_smoke_field_full: productSmokeFieldFull,
     b11_smoke_script: "scripts/verify-b11-devtools-smoke.mjs",
+    product_smoke_script: "scripts/run-devtools-product-smoke.sh",
   }),
 );

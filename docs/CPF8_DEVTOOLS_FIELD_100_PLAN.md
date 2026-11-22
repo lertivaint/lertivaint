@@ -46,13 +46,13 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 ---
 
-## DT-2 — B11 saha üretim doğrulaması
+## DT-2 — B11 saha üretim doğrulaması ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| DT-2.1 | `verify-b11-devtools-smoke.mjs` günlük dmg + operatör JSON | ~80% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| DT-2.1 | `run-devtools-product-smoke.sh` + operatör JSON; tam ürün: `CPF8_B11_FIELD_PRODUCT_SMOKE=1` | saha | `verify-cpf8-devtools-dt2-b11-production-gate.mjs` (`cpf8-devtools-dt2-b11-production-v1`) |
 
-**Kontrat (gelecek):** `cpf8-devtools-dt2-b11-production-v1`
+**Hedef saha:** ~65% → **~80%** (`b11_product_smoke_field_full` + `devtools-product` CI).
 
 ---
 

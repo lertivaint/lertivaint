@@ -74,6 +74,7 @@ mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
 mod cpf7r3_golden_green;
 mod cpf7r7_signoff;
+mod cpf8_devtools_dt2_b11_production;
 mod cpf8_devtools_r0_baseline;
 mod cpf8_devtools_r1_macos_ui;
 mod cpf8_devtools_r2_b11_field;
@@ -466,6 +467,11 @@ pub use cpf7r3_golden_green::{
 pub use cpf7r7_signoff::{
     cpf7r7_competitor_contract_ready, cpf7r7_program_status, Cpf7R7ProgramStatus,
     CPF7R7_SIGNOFF_CONTRACT, CPF7R_PROGRAM_LAST_WAVE, CPF7R_PROGRAM_PHASES,
+};
+pub use cpf8_devtools_dt2_b11_production::{
+    cpf8_devtools_dt2_b11_production_ready, cpf8_devtools_dt2_b11_production_status,
+    Cpf8DevToolsDt2B11ProductionStatus, CPF8_B11_FIELD_PRODUCT_SMOKE_ENV,
+    CPF8_DEVTOOLS_DT2_B11_PRODUCTION_CONTRACT,
 };
 pub use cpf8_devtools_r0_baseline::{
     cpf8_devtools_r0_baseline_gate_ready, cpf8_devtools_r0_baseline_status,

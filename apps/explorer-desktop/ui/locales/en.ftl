@@ -123,6 +123,8 @@ shell-settings-engine-status-iframe = v{ $version } · Preview: iframe (for CEF/
 shell-settings-engine-status-osr = v{ $version } · Content: OSR renderer
 shell-settings-engine-cef-staged = macOS CEF bundle: staged
 shell-settings-engine-cef-placeholder = macOS CEF bundle: not staged yet (run stage-macos-cef-for-bundle.sh on Big Sur)
+shell-settings-production-sandbox = Production sandbox (enforce + seatbelt)
+shell-settings-production-sandbox-hint = Saved with Settings; restart Explorer to apply renderer child environment.
 shell-settings-engine-sandbox = Sandbox: { $phase }
 shell-settings-sandbox-field-summary = Field coverage: { $tier } · { $pct }%
 shell-settings-sandbox-tier-beta-daily = daily beta (enforcement off by design)
@@ -132,13 +134,13 @@ shell-settings-sandbox-tier-windows-stub = Windows sandbox (planned)
 shell-settings-sandbox-tier-macos-stub = macOS stub
 shell-settings-sandbox-tier-unknown = tier { $tier }
 shell-settings-sandbox-enforce-on = Process sandbox: enforced in child renderer
-shell-settings-sandbox-enforce-beta-off = Process sandbox: not enforced yet on macOS daily build (CEF helper + seatbelt ship first)
+shell-settings-sandbox-enforce-beta-off = Process sandbox: off (toggle Production sandbox above and restart)
 shell-settings-sandbox-enforce-off = Process sandbox: not enforced
 shell-settings-sandbox-seatbelt-on = macOS seatbelt: active on renderer helper
 shell-settings-sandbox-seatbelt-beta-off = macOS seatbelt: profile bundled; opt-in before enforcement
 shell-settings-sandbox-seatbelt-profile-missing = macOS seatbelt: profile not bundled yet
 shell-settings-sandbox-seatbelt-optin-active = macOS seatbelt: opt-in active (LERTIVAINT_MACOS_SEATBELT_RENDERER=1)
-shell-settings-sandbox-seatbelt-optin-hint = macOS seatbelt: opt-in only — set LERTIVAINT_MACOS_SEATBELT_RENDERER=1 and LERTIVAINT_SANDBOX_ENFORCE=1 for advanced field tests (daily build keeps both off)
+shell-settings-sandbox-seatbelt-optin-hint = macOS seatbelt: enable Production sandbox in Settings (or env override) and restart Explorer
 shell-settings-sandbox-helper-missing = CEF subprocess helper: not bundled
 shell-settings-sandbox-helper-ready = CEF subprocess helper: bundled and on path
 shell-settings-sandbox-helper-ready-path = CEF subprocess helper: { $name }

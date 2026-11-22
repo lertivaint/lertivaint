@@ -45,7 +45,7 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-security-panel-smoke-last.json` — `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.sh`; günlük: Ayarlar → Motor ve güvenlik (mixed content + izin satırları), ⋮ → Site izinleri paneli.
 
-**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-seatbelt-smoke-last.json` — günlük `macos_seatbelt_effective: false`; gelişmiş saha: `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` **ve** `LERTIVAINT_SANDBOX_ENFORCE=1` ile Explorer yeniden başlat, IPC’de `macos_seatbelt_effective: true` doğrula (`docs/macos-renderer-seatbelt.sb`).
+**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-seatbelt-smoke-last.json` — **SF-2:** Ayarlar → Üretim sandbox varsayılan **açık** (`production_sandbox_enabled`); yeniden başlat sonrası `macos_seatbelt_effective: true` beklenir. Kapalı saha: env `LERTIVAINT_PRODUCTION_SANDBOX=0` veya ayar kutusu.
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-sandbox-program-signoff-last.json` — R0–R5 saha JSON’larının varlık özeti + `verify-cpf5r7-program-signoff.mjs` referansı (`mac-explorer-cpf5-sandbox-program-r6-signoff.sh`).
 

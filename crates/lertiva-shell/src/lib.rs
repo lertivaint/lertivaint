@@ -29,6 +29,7 @@ mod cpf5_sandbox_r2_cef_helper;
 mod cpf5_sandbox_r3_site_isolation;
 mod cpf5_sandbox_r4_security_panel;
 mod cpf5_sandbox_r5_seatbelt;
+mod cpf5_sandbox_sf2_production;
 mod cpf5_sandbox_r6_program_signoff;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
@@ -248,6 +249,11 @@ pub use cpf5_sandbox_r5_seatbelt::{
     cpf5_sandbox_r5_seatbelt_field_ready, cpf5_sandbox_r5_seatbelt_status,
     Cpf5SandboxR5SeatbeltStatus, CPF5_SANDBOX_R5_SEATBELT_FIELD_CONTRACT,
     CPF5_SEATBELT_OPTIN_ENV,
+};
+pub use cpf5_sandbox_sf2_production::{
+    cpf5_sandbox_sf2_production_ready, cpf5_sandbox_sf2_production_status,
+    Cpf5SandboxSf2ProductionStatus, CPF5_PRODUCTION_SANDBOX_PREF_ENV,
+    CPF5_SANDBOX_SF2_PRODUCTION_CONTRACT,
 };
 pub use cpf5_sandbox_r6_program_signoff::{
     cpf5_sandbox_r6_program_field_ready, cpf5_sandbox_r6_program_status,
@@ -739,6 +745,9 @@ impl ShellState {
     pub fn with_integrations(hub: IntegrationHub) -> Self {
         let mut s = Self::new();
         s.integrations = hub;
+        lertiva_core::sandbox::sync_production_sandbox_process_env(
+            s.settings.production_sandbox_enabled,
+        );
         s
     }
 
@@ -830,6 +839,9 @@ impl ShellState {
         settings.validate()?;
         let clear_site_zoom = self.settings.remember_site_zoom && !settings.remember_site_zoom;
         self.settings = settings;
+        lertiva_core::sandbox::sync_production_sandbox_process_env(
+            self.settings.production_sandbox_enabled,
+        );
         if clear_site_zoom {
             self.site_zoom.clear();
         }
@@ -1816,7 +1828,11 @@ impl ShellState {
         if let Ok(path) = path {
             if let Ok(text) = fs::read_to_string(path) {
                 if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
-                    return p.into_state(hub);
+                    let state = p.into_state(hub);
+                    lertiva_core::sandbox::sync_production_sandbox_process_env(
+                        state.settings.production_sandbox_enabled,
+                    );
+                    return state;
                 }
             }
         }

@@ -161,15 +161,53 @@ pub fn macos_embedded_cef_in_app() -> bool {
         .unwrap_or(false)
 }
 
-/// Günlük dmg child path — gömülü bundle varsayılan `SANDBOX_ENFORCE=0`.
-pub fn sandbox_enforcement_effective() -> bool {
-    if macos_embedded_cef_in_app() {
-        std::env::var("LERTIVAINT_SANDBOX_ENFORCE")
-            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-            .unwrap_or(false)
-    } else {
-        sandbox_enforcement_enabled()
+pub const PRODUCTION_SANDBOX_PREF_ENV: &str = "LERTIVAINT_PRODUCTION_SANDBOX";
+
+/// Ayarlar paneli + persist (`ShellSettings.production_sandbox_enabled`); SF-2 dmg varsayılan açık.
+pub fn production_sandbox_preference_enabled() -> bool {
+    std::env::var(PRODUCTION_SANDBOX_PREF_ENV)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(true)
+}
+
+/// Browser sürecine ayar yaz (Tauri `shell_update_settings` / persist yükleme).
+pub fn sync_production_sandbox_process_env(enabled: bool) {
+    std::env::set_var(
+        PRODUCTION_SANDBOX_PREF_ENV,
+        if enabled { "1" } else { "0" },
+    );
+    #[cfg(target_os = "macos")]
+    {
+        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_SANDBOX_ENFORCE",
+                if enabled { "1" } else { "0" },
+            );
+        }
+        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_MACOS_SEATBELT_RENDERER",
+                if enabled { "1" } else { "0" },
+            );
+        }
     }
+}
+
+fn env_truthy(key: &str) -> Option<bool> {
+    std::env::var(key)
+        .ok()
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+/// Gömülü dmg: açık `LERTIVAINT_SANDBOX_ENFORCE` veya üretim sandbox tercihi; aksi halde önceki kurallar.
+pub fn sandbox_enforcement_effective() -> bool {
+    if let Some(v) = env_truthy("LERTIVAINT_SANDBOX_ENFORCE") {
+        return v;
+    }
+    if macos_embedded_cef_in_app() {
+        return production_sandbox_preference_enabled();
+    }
+    sandbox_enforcement_enabled()
 }
 
 #[cfg(target_os = "macos")]
@@ -316,5 +354,20 @@ mod tests {
         assert!(!sandbox_field_tier().is_empty());
         let pct = cpf5_field_completeness_percent(true, true, false, 0, false, false, true, true);
         assert!(pct >= 25 && pct <= 100);
+    }
+
+    #[test]
+    fn sf2_embedded_production_sandbox_pref_defaults_effective() {
+        let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+        std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
+        std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
+        assert!(production_sandbox_preference_enabled());
+        assert!(sandbox_enforcement_effective());
+        std::env::set_var(PRODUCTION_SANDBOX_PREF_ENV, "0");
+        assert!(!production_sandbox_preference_enabled());
+        assert!(!sandbox_enforcement_effective());
+        std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
+        std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
     }
 }

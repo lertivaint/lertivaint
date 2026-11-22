@@ -4495,6 +4495,10 @@ export async function refreshSettingsPanel() {
   if (showHomeButton) {
     showHomeButton.checked = settings.show_home_button !== false;
   }
+  const productionSandbox = document.getElementById("settings-production-sandbox");
+  if (productionSandbox) {
+    productionSandbox.checked = settings.production_sandbox_enabled !== false;
+  }
   if (profileSelect) {
     profileSelect.replaceChildren();
     for (const p of prof?.profiles ?? []) {

@@ -1,20 +1,23 @@
 //! macOS renderer seatbelt profile (UD5.1 — ürün yolu).
 
-use crate::sandbox::sandbox_enforcement_enabled;
+use crate::sandbox::sandbox_enforcement_effective;
 
 pub const MACOS_RENDERER_SEATBELT_PROFILE: &str =
     include_str!("../../../docs/macos-renderer-seatbelt.sb");
 
 /// `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + sandbox enforcement.
 pub fn macos_seatbelt_renderer_requested() -> bool {
-    if !sandbox_enforcement_enabled() {
+    if !sandbox_enforcement_effective() {
         return false;
     }
     #[cfg(target_os = "macos")]
     {
         std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER")
             .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-            .unwrap_or(false)
+            .unwrap_or_else(|_| {
+                crate::sandbox::macos_embedded_cef_in_app()
+                    && crate::sandbox::production_sandbox_preference_enabled()
+            })
     }
     #[cfg(not(target_os = "macos"))]
     {

@@ -5553,6 +5553,7 @@ async function bootstrapShellSession() {
         dt.field_completeness_percent ?? 0,
       );
       document.documentElement.dataset.cpf8DevToolsFieldR1 = "1";
+      document.documentElement.dataset.cpf8DevToolsProgramR6 = "1";
       document.documentElement.dataset.cpf8B11FieldR2 =
         dt.inspect_fixture_catalog_ready &&
         dt.c11_fixture_floor_ready &&

@@ -1,0 +1,36 @@
+# CPF-7 Uzantılar (MV3) — %100 program (R0–R6)
+
+**Kontrat:** `cpf7-extensions-v1` · **Baz çizgi:** `cpf7-extensions-baseline-v1` (CPF-7 program R0)
+
+| Katman | Açıklama |
+|--------|----------|
+| C4 + CPF-7R-0…7 | Repo verify — referans golden / runtime host / sideload |
+| Saha | `shell_extensions_parity_status` → `field_tier`, `field_completeness_percent` |
+
+**Operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-status-last.json` (`shell_export_extensions_parity_status_json`).
+
+## Fazlar
+
+| Faz | Dalga hedefi | İş | Verify |
+|-----|--------------|-----|--------|
+| **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf7-extensions-r0-baseline.mjs` |
+| **R1** | Dürüst UI | Ayarlar: tier/saha %, golden/MV3/host (tr/en) | `verify-cpf7-extensions-r1-macos-ui.mjs` (plan) |
+| **R2** | Runtime host saha | MVP host bundled smoke + operatör JSON | (plan) |
+| **R3** | Sideload saha | Rules digest + panel bindings + operatör JSON | (plan) |
+| **R4** | Golden yeşil saha | Referans golden manifest smoke | (plan) |
+| **R6** | Program kapanış | R0–R5 aggregate + CPF-7R-7 competitor | (plan) |
+
+## R0 alanları (`shell_extensions_parity_status`)
+
+| Alan | Anlam |
+|------|--------|
+| `field_tier` | `beta_daily` \| `ci_matrix` \| `production_gate` \| `policy_stub` |
+| `field_completeness_percent` | Operatör rubrik 0–100 (~45–75 beta Intel) |
+| `mv3_api_subset_ready` | CPF-7 MVP API zemini |
+| `production_gate_ready` | Strict env (`LERTIVAINT_EXTENSIONS_STRICT=1` + sideload ack) |
+
+## Competitor zinciri
+
+Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify betiklerini değiştirmez; saha katmanı üstüne eklenir.
+
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + `verify-cpf7-extensions-mv3.mjs`.

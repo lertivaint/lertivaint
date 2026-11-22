@@ -16,7 +16,7 @@
 | **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf7-extensions-r0-baseline.mjs` |
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, golden/MV3/host/sideload (tr/en) | `verify-cpf7-extensions-r1-macos-ui.mjs` + `e2e/cpf7-extensions-r1-macos-ui.spec.mjs` |
 | **R2** | Runtime host saha | B10 `run-extensions-product-smoke.sh` + operatör JSON | `mac-explorer-cpf7-runtime-host-field-smoke.sh` · `verify-cpf7-extensions-r2-runtime-host-field.mjs` |
-| **R3** | Sideload saha | Rules digest + panel bindings + operatör JSON | (plan) |
+| **R3** | Sideload saha | Issue şablonu + rules digest + operatör JSON | `mac-explorer-cpf7-sideload-field-smoke.sh` · `verify-cpf7-extensions-r3-sideload-field.mjs` |
 | **R4** | Golden yeşil saha | Referans golden manifest smoke | (plan) |
 | **R6** | Program kapanış | R0–R5 aggregate + CPF-7R-7 competitor | (plan) |
 
@@ -35,4 +35,6 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-runtime-host-field-last.json` — `mac-explorer-cpf7-runtime-host-field-smoke.sh` (`.app` isteğe bağlı; ürün smoke her ortamda).
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + `verify-cpf7-extensions-mv3.mjs`.
+**R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-sideload-field-last.json` — isteğe bağlı `CPF7_SIDELOAD_EXTENSION_ID` / `CPF7_SIDELOAD_RULES_SHA256`.
+
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + `verify-cpf7-extensions-mv3.mjs`.

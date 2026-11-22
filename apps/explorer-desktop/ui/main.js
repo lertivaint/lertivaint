@@ -5438,6 +5438,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
       document.documentElement.dataset.cpf7RuntimeHostFieldR2 =
         ext.mvp_smoke_script_ready && ext.runtime_host_ipc_ready ? "1" : "0";
+      document.documentElement.dataset.cpf7SideloadFieldR3 =
+        ext.settings_sideload_surface_ready &&
+        ext.sideload_report_template_ready &&
+        ext.rules_digest_gate_ready
+          ? "1"
+          : "0";
       document.documentElement.dataset.cpf7r0CatalogContract =
         ext.cpf7r0_catalog_contract ?? CPF7R0_REFERENCE_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);

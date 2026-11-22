@@ -158,6 +158,8 @@ node scripts/verify-cpf7r7-program-signoff.mjs
 
 R2 runtime host saha: `bash scripts/mac-explorer-cpf7-runtime-host-field-smoke.sh "/Applications/Lertivaint Explorer.app"` → `cpf7-runtime-host-field-last.json`.
 
+R3 sideload saha: `bash scripts/mac-explorer-cpf7-sideload-field-smoke.sh` → `cpf7-sideload-field-last.json`.
+
 ## CPF-8 DevTools (sıradaki Intel/repo)
 
 ```bash

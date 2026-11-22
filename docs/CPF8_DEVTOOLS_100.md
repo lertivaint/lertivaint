@@ -44,7 +44,9 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R6 program kontratı:** `cpf8-devtools-r6-program-v1` — operatör dosyası `~/Library/Application Support/lertivaint/cpf8-devtools-program-signoff-last.json` (`mac-explorer-cpf8-devtools-program-r6-signoff.sh`); competitor: `verify-cpf8r7-program-signoff.mjs`.
 
-Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0 + R1 + DT-2 + R2 + DT-3 + R3 + R4 + R5 + R6 + C11 + mevcut CPF-8R zinciri.
+**DT-6 saha %100:** `cpf8-devtools-field-100-signoff-v1` · `~/Library/Application Support/lertivaint/cpf8-devtools-field-100-signoff-last.json` · `mac-explorer-cpf8-devtools-field-100-signoff.sh` · `CPF8_FIELD_MACOS_DAILY_MIN_PERCENT` (95) hedefi.
+
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0…R6 + DT-2…DT-6 + C11 + mevcut CPF-8R zinciri.
 
 ## Intel daily
 

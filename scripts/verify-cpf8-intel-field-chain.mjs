@@ -23,6 +23,9 @@ if (!fs.existsSync(intelPath)) {
   if (!intel.includes("mac-explorer-cpf8-devtools-program-r6-signoff.sh")) {
     errors.push(`${intelRel}: must invoke mac-explorer-cpf8-devtools-program-r6-signoff.sh`);
   }
+  if (!intel.includes("mac-explorer-cpf8-devtools-field-100-signoff.sh")) {
+    errors.push(`${intelRel}: must invoke mac-explorer-cpf8-devtools-field-100-signoff.sh`);
+  }
   for (const smoke of [
     "mac-explorer-cpf8-b11-field-smoke.sh",
     "mac-explorer-cpf8-e11-field-smoke.sh",

@@ -86,14 +86,14 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 ---
 
-## DT-6 — Çapraz platform saha %100 signoff
+## DT-6 — Çapraz platform saha %100 signoff ✓ kod
 
-| # | İş | Durum |
-|---|-----|--------|
-| DT-6.1 | R6 + competitor + operatör kayıtları | ✓ repo program |
-| DT-6.2 | Operatör: `field_completeness_percent` ≥ 95 | saha |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| DT-6.1 | R6 + DT-0…DT-5 zincir + mock smoke | ✓ repo | `verify-cpf8-devtools-dt6-field-100-signoff.mjs` (`cpf8-devtools-field-100-signoff-v1`) |
+| DT-6.2 | Operatör: `field_completeness_percent` ≥ 95 (`cpf8-devtools-field-100-signoff-last.json`) | saha | `mac-explorer-cpf8-devtools-field-100-signoff.sh` |
 
-**Kontrat (gelecek):** `cpf8-devtools-field-100-signoff-v1`
+**Hedef saha:** operatör rubrik ~95+ (günlük tavan ~90; strict + export ile ölçüm).
 
 ---
 

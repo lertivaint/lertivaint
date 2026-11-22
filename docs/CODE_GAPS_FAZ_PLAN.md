@@ -22,7 +22,7 @@
 | Uzantılar | ~90–100% saha ([CPF7_EXTENSIONS_FIELD_100_PLAN](CPF7_EXTENSIONS_FIELD_100_PLAN.md)) | **E10** ✓ + **CPF-7 R0–R6** + **EX-0…EX-6** repo ✓ | Günlük dmg: export + EX-6 signoff → saha ≥95% | Program kapıları tamam |
 | DevTools | ~50–75% saha ([CPF8_DEVTOOLS_FIELD_100_PLAN](CPF8_DEVTOOLS_FIELD_100_PLAN.md)) | **E11** ✓ + **CPF-8 R0–R6** program ✓ | **DT-2…DT-6** saha üretim + signoff → %100 | Program kapıları; günlük strict kapalı |
 | Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |
-| Sync / PWA | ~0–10% | **E13** ✓ sync crate, PWA verify | **B13** hesap + yer imi sync MVP, offline PWA install | Rakip %100 değil; **bizim** %100 |
+| Sync / PWA | ~0–25% saha ([CPF9_SYNC_FIELD_100_PLAN](CPF9_SYNC_FIELD_100_PLAN.md)) | **E13** ✓ + **CPF-9R** program ✓ | **SP-2…SP-6** round-trip/PWA/strict saha → %100 | Program verify; günlük strict kapalı |
 
 **İki katman:**
 

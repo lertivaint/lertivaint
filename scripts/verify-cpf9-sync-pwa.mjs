@@ -68,5 +68,10 @@ if (errors.length) {
   process.exit(1);
 }
 
+execSync("node scripts/verify-cpf9-sync-field-100-plan.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+execSync("node scripts/verify-b13-sync-mvp.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-c13-sync-competitor.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf9-sync-pwa: ok");

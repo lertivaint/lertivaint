@@ -17,6 +17,7 @@ const required = [
   path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"),
   path.join(root, "docs/CPF1_CEF_MOTOR_100.md"),
   path.join(root, "scripts/mac-explorer-golden-url-smoke.sh"),
+  path.join(root, "scripts/mac-explorer-smoke-preflight.sh"),
   path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-mock.mjs"),
   path.join(root, "scripts/mac-explorer-bundled-renderer-smoke-cef.mjs"),
   path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
@@ -119,6 +120,25 @@ const host = fs.readFileSync(
 );
 if (!host.includes("CEF_COLD_NAV_ATTEMPTS")) {
   errors.push("CEF_COLD_NAV_ATTEMPTS retry missing in host.rs");
+}
+
+const goldenUrl = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-golden-url-smoke.sh"),
+  "utf8",
+);
+if (!goldenUrl.includes("mac-explorer-smoke-preflight.sh")) {
+  errors.push("golden-url-smoke: missing smoke preflight");
+}
+const bundledSmoke = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-bundled-renderer-smoke.sh"),
+  "utf8",
+);
+if (!bundledSmoke.includes("mac-explorer-smoke-preflight.sh")) {
+  errors.push("bundled-renderer-smoke: missing smoke preflight");
+}
+const libRecovery = fs.readFileSync(libRs, "utf8");
+if (!libRecovery.includes("cold-restart-2")) {
+  errors.push("lib.rs: navigate cold-restart-2 missing");
 }
 
 if (errors.length) {

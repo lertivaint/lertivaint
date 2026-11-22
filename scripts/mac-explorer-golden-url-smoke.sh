@@ -36,6 +36,8 @@ else
 fi
 
 echo "[golden-url-smoke] app=${APP}"
+# shellcheck source=scripts/mac-explorer-smoke-preflight.sh
+source "${ROOT}/scripts/mac-explorer-smoke-preflight.sh"
 fail=0
 for url in "${URLS[@]}"; do
   echo "[golden-url-smoke] --- ${url}"

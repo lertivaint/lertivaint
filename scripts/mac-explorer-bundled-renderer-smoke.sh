@@ -22,6 +22,9 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
+# shellcheck source=scripts/mac-explorer-smoke-preflight.sh
+source "${ROOT}/scripts/mac-explorer-smoke-preflight.sh"
+
 if [[ ! -f "${MAN}" ]]; then
   echo "HATA: ${MAN} yok"
   exit 1

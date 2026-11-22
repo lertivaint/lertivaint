@@ -17,7 +17,7 @@
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, golden/MV3/host/sideload (tr/en) | `verify-cpf7-extensions-r1-macos-ui.mjs` + `e2e/cpf7-extensions-r1-macos-ui.spec.mjs` |
 | **R2** | Runtime host saha | B10 `run-extensions-product-smoke.sh` + operatör JSON | `mac-explorer-cpf7-runtime-host-field-smoke.sh` · `verify-cpf7-extensions-r2-runtime-host-field.mjs` |
 | **R3** | Sideload saha | Issue şablonu + rules digest + operatör JSON | `mac-explorer-cpf7-sideload-field-smoke.sh` · `verify-cpf7-extensions-r3-sideload-field.mjs` |
-| **R4** | Golden yeşil saha | Referans golden manifest smoke | (plan) |
+| **R4** | Golden yeşil saha | 5 manifest smoke + operatör JSON | `mac-explorer-cpf7-golden-green-field-smoke.sh` · `verify-cpf7-extensions-r4-golden-green-field.mjs` |
 | **R6** | Program kapanış | R0–R5 aggregate + CPF-7R-7 competitor | (plan) |
 
 ## R0 alanları (`shell_extensions_parity_status`)
@@ -37,4 +37,6 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-sideload-field-last.json` — isteğe bağlı `CPF7_SIDELOAD_EXTENSION_ID` / `CPF7_SIDELOAD_RULES_SHA256`.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + `verify-cpf7-extensions-mv3.mjs`.
+**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-golden-green-field-last.json` — varsayılan `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5`.
+
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs`.

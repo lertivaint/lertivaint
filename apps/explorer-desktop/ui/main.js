@@ -5444,6 +5444,9 @@ async function bootstrapShellSession() {
         ext.rules_digest_gate_ready
           ? "1"
           : "0";
+      document.documentElement.dataset.cpf7GoldenGreenFieldR4 = ext.golden_five_manifests_ready
+        ? "1"
+        : "0";
       document.documentElement.dataset.cpf7r0CatalogContract =
         ext.cpf7r0_catalog_contract ?? CPF7R0_REFERENCE_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);

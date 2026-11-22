@@ -107,6 +107,17 @@ function cpf7ExtensionsGoldenGreenLine(ext, translate) {
   return translate("shell-settings-extensions-green-building", { count, target });
 }
 
+/** CPF-7 program R4 — golden yeşil saha (verify-cpf7-extensions-r4-golden-green-field.mjs). */
+function cpf7ExtensionsGoldenGreenFieldLine(ext, translate) {
+  if (!ext.golden_five_manifests_ready) {
+    return translate("shell-settings-extensions-green-field-missing");
+  }
+  const count = ext.reference_golden_manifest_count ?? 0;
+  const target = ext.reference_golden_target ?? 5;
+  const limit = 5;
+  return translate("shell-settings-extensions-green-field", { count, target, limit });
+}
+
 function cpf7ExtensionsProductionGateLine(ext, translate) {
   if (ext.production_gate_ready) {
     return translate("shell-settings-extensions-production-on");
@@ -4502,6 +4513,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf7ExtensionsSideloadLine(extParity, t));
         lines.push(cpf7ExtensionsSideloadFieldLine(extParity, t));
         lines.push(cpf7ExtensionsGoldenGreenLine(extParity, t));
+        lines.push(cpf7ExtensionsGoldenGreenFieldLine(extParity, t));
         lines.push(cpf7ExtensionsProductionGateLine(extParity, t));
         lines.push(cpf7ExtensionsTechnicalLine(extParity));
         document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
@@ -4513,6 +4525,9 @@ export async function refreshSettingsPanel() {
           extParity.rules_digest_gate_ready
             ? "1"
             : "0";
+        document.documentElement.dataset.cpf7GoldenGreenFieldR4 = extParity.golden_five_manifests_ready
+          ? "1"
+          : "0";
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
         }

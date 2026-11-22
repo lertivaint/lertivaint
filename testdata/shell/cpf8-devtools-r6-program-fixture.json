@@ -1,0 +1,7 @@
+{
+  "contract": "cpf8-devtools-r6-program-v1",
+  "aggregates_r0_r5_field": true,
+  "program_verify_bundle": true,
+  "operator_record_json": true,
+  "cpf8r7_competitor_signoff": true
+}

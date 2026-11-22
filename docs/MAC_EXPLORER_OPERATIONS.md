@@ -176,6 +176,8 @@ R4 C11 saha: `bash scripts/mac-explorer-cpf8-c11-field-smoke.sh` → `cpf8-c11-f
 
 R5 üretim kapısı saha: `bash scripts/mac-explorer-cpf8-production-gate-field-smoke.sh` → `cpf8-production-gate-field-last.json`.
 
+R6 program kapanış: `bash scripts/mac-explorer-cpf8-devtools-program-r6-signoff.sh` → `cpf8-devtools-program-signoff-last.json`.
+
 ```bash
 node scripts/verify-cpf8-devtools.mjs
 node scripts/verify-cpf8-devtools-r0-baseline.mjs

@@ -195,6 +195,7 @@ shell-settings-devtools-c11-field = C11 competitor field (R4): B11 + PF11B bundl
 shell-settings-devtools-c11-field-missing = C11 competitor field: fixture floor or settings surface missing (verify-c11)
 shell-settings-devtools-production-gate-field = Production gate field (R5): { $strict } + UI ack + localhost (cpf8-production-gate-field-last.json)
 shell-settings-devtools-production-gate-field-missing = Production gate field: secure defaults or localhost bind missing
+shell-settings-devtools-program-field = CPF-8 program field: { $tier } · { $pct }% (R0–R5 + R6 verify + cpf8-devtools-program-signoff-last.json)
 
 shell-settings-extensions-field-summary = Extensions field coverage: { $tier } · { $pct }%
 shell-settings-extensions-tier-beta-daily = daily beta (Intel)

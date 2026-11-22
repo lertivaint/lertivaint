@@ -1,6 +1,6 @@
 # CPF-7 Uzantılar (MV3) — %100 program (R0–R6)
 
-**Kontrat:** `cpf7-extensions-v1` · **Baz çizgi:** `cpf7-extensions-baseline-v1` (CPF-7 program R0) · **R6 kapanış:** `cpf7-extensions-r6-program-v1`
+**Kontrat:** `cpf7-extensions-v1` · **Baz çizgi:** `cpf7-extensions-baseline-v1` (CPF-7 program R0) · **R6 kapanış:** `cpf7-extensions-r6-program-v1` · **Saha %100 plan:** [CPF7_EXTENSIONS_FIELD_100_PLAN.md](CPF7_EXTENSIONS_FIELD_100_PLAN.md) (`cpf7-extensions-field-100-plan-v1`)
 
 | Katman | Açıklama |
 |--------|----------|
@@ -41,4 +41,14 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-program-signoff-last.json` — R0–R4 saha artifact özetleri + `verify-cpf7r7-program-signoff.mjs` notu.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
+
+## Intel daily
+
+**Kontrat:** `cpf7-intel-field-chain-v1` · **Tek komut (Mac dmg):**
+
+```bash
+bash scripts/mac-explorer-cpf7-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Repo only: `node scripts/verify-cpf7-extensions.mjs` + `node scripts/verify-cpf7-intel-field-chain.mjs`.

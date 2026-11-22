@@ -1,0 +1,111 @@
+# CPF-7 Uzantılar — saha %100 planı (EX-0…EX-6)
+
+**Kontrat:** `cpf7-extensions-field-100-plan-v1` · **Ölçüm:** `shell_extensions_parity_status.field_completeness_percent` (`cpf7_field_completeness_percent`)
+
+| Katman | Bugün (tipik günlük dmg) | Program (R0–R6) | Hedef |
+|--------|--------------------------|-----------------|-------|
+| Repo verify | ✓ | ~100% | koru |
+| Saha / üretim | **~45–75** | R2–R6 sözleşme ✓ | **100%** |
+
+Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime host 10 + rules digest 10 + sideload panel 10 + golden 5 manifest 10 + üretim kapısı 10 (taban 15).
+
+## Başlangıç kırılımı
+
+| Boyut | Saha % (yaklaşık) | Eksik |
+|-------|-------------------|-------|
+| Program R0–R6 + Intel zincir | ~95–100 (repo) | Günlük `LERTIVAINT_EXTENSIONS_STRICT` kapalı |
+| Runtime host saha | ~50–65 | B10 ürün smoke günlük |
+| Sideload saha | ~45–55 | Gerçek extension id + rules digest kaydı |
+| Golden yeşil 5/5 | ~55–70 | Tam manifest smoke |
+| Üretim kapısı | ~15–25 | Strict + sideload ack |
+
+**Günlük beta örnek (UI + katalog, strict kapalı):** 15+10+10+0+0+10+10+0 = **55%**.
+
+---
+
+## EX-0 — Ölçüm + belge (bu dal)
+
+| # | İş | Çıktı | Verify |
+|---|-----|--------|--------|
+| EX-0.1 | Bu plan + matris | `docs/CPF7_EXTENSIONS_FIELD_100_PLAN.md` | `verify-cpf7-extensions-field-100-plan.mjs` |
+| EX-0.2 | `CPF7_EXTENSIONS_100.md` plan referansı | operatör tek giriş | R0 baseline |
+| EX-0.3 | `CODE_GAPS` güncel saha bandı | ~45–75% yazar | — |
+
+**Kapanış EX-0:** plan kontratı yeşil.
+
+---
+
+## EX-1 — Tek komut saha zinciri
+
+| # | İş | Verify |
+|---|-----|--------|
+| EX-1.1 | `verify-cpf7-extensions.mjs` → R0–R6 + C10 | `verify-cpf7-extensions.mjs` |
+| EX-1.2 | Intel operatör script aynı sırayı kullanır | `mac-explorer-cpf7-intel-field-signoff-smoke.sh` · `verify-cpf7-intel-field-chain.mjs` |
+
+**Kontrat EX-1.2:** `cpf7-intel-field-chain-v1`
+
+---
+
+## EX-2 — Üretim kapısı günlük sürücüde
+
+| # | İş | Hedef |
+|---|-----|--------|
+| EX-2.1 | Ayarlar + env: `LERTIVAINT_EXTENSIONS_STRICT` + sideload ack | `production_gate` tier |
+
+**Hedef saha:** ~55% → **~65%**.
+
+---
+
+## EX-3 — Runtime host saha
+
+| # | İş | Hedef |
+|---|-----|--------|
+| EX-3.1 | `run-extensions-product-smoke.sh` + operatör kayıt | ~75% |
+
+---
+
+## EX-4 — Sideload saha
+
+| # | İş | Hedef |
+|---|-----|--------|
+| EX-4.1 | `CPF7_SIDELOAD_EXTENSION_ID` + rules digest kaydı | ~85% |
+
+---
+
+## EX-5 — Golden yeşil 5/5 tam matris
+
+| # | İş | Hedef |
+|---|-----|--------|
+| EX-5.1 | `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5` saha | ~90% |
+
+---
+
+## EX-6 — Çapraz platform saha %100 signoff
+
+| # | İş | Durum |
+|---|-----|--------|
+| EX-6.1 | R6 + competitor + operatör kayıtları | ✓ repo program |
+| EX-6.2 | Operatör: `field_completeness_percent` ≥ 95 | saha |
+
+**Kontrat (gelecek):** `cpf7-extensions-field-100-signoff-v1`
+
+---
+
+## Sıra ve bağımlılık
+
+```text
+EX-0 (belge) → EX-1 (zincir) → EX-2 (gate) ║ EX-3 (host) ║ EX-4 (sideload)
+                              ↘ EX-5 (golden 5) ↙
+                                        EX-6 (100 signoff)
+```
+
+## Operatör hızlı ölçüm
+
+```js
+await window.__TAURI__.core.invoke('shell_export_extensions_parity_status_json')
+```
+
+```bash
+node scripts/verify-cpf7-extensions.mjs
+bash scripts/mac-explorer-cpf7-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```

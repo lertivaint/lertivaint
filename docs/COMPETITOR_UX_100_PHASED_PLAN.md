@@ -260,6 +260,8 @@ Ek regresyon:
 
 ## CPF-7 — Uzantılar MV3 (kontrat %100 · his ~75–85%)
 
+**Saha planı:** [CPF7_EXTENSIONS_FIELD_100_PLAN.md](CPF7_EXTENSIONS_FIELD_100_PLAN.md) (`cpf7-extensions-field-100-plan-v1`) — EX-0…EX-6.
+
 **Tanım %100:** [EXTENSIONS_COMPETITOR_PARITY.md](EXTENSIONS_COMPETITOR_PARITY.md) — hedef MV3 alt kümesi **tam çalışır** (sideload + güncelleme politikası); kurumsal politika listesi.
 
 | # | İş | Çıktı |

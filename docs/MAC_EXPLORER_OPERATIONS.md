@@ -146,6 +146,21 @@ Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: 
 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 
+Intel daily / saha zinciri (EX-0 plan + R0…R6):
+
+```bash
+bash scripts/mac-explorer-cpf7-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Repo only:
+
+```bash
+node scripts/verify-cpf7-extensions.mjs
+node scripts/verify-cpf7-intel-field-chain.mjs
+```
+
+Program verify (R0…R7):
+
 ```bash
 node scripts/verify-cpf7-extensions.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs

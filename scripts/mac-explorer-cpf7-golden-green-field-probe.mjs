@@ -23,8 +23,17 @@ if (entries.length !== referenceGoldenTarget) {
   console.error("cpf7-golden-green-field-probe: manifest index eksik");
   process.exit(1);
 }
-const limit = Number(process.env.CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT || String(referenceGoldenTarget));
+const fullMatrix =
+  process.env.CPF7_GOLDEN_GREEN_FIELD_FULL_LIMIT === "1" ||
+  process.env.CPF7_GOLDEN_GREEN_FIELD_FULL_LIMIT === "true";
+const limit = fullMatrix
+  ? referenceGoldenTarget
+  : Number(process.env.CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT || String(referenceGoldenTarget));
 const id_limit = Math.min(Math.max(1, limit), ids.length);
+if (fullMatrix && id_limit !== referenceGoldenTarget) {
+  console.error("cpf7-golden-green-field-probe: tam matris 5/5 olmalı");
+  process.exit(1);
+}
 const anchorIds = ["lertivaint.mvp-smoke", "lertivaint.policy-list"];
 const anchorHits = anchorIds.filter((id) => ids.includes(id));
 if (anchorHits.length < 2) {
@@ -38,6 +47,7 @@ console.log(
     reference_golden_id_count: ids.length,
     manifest_entry_count: entries.length,
     id_limit,
+    golden_green_field_full: fullMatrix,
     anchor_ids_present: anchorHits,
     manifest_gate: "verify-cpf7r3-golden-green.mjs",
   }),

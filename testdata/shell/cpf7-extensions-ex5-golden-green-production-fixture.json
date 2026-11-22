@@ -1,0 +1,6 @@
+{
+  "contract": "cpf7-extensions-ex5-golden-green-production-v1",
+  "golden_five_catalog_release": true,
+  "r4_field_operator_scripts": true,
+  "field_full_limit_env": true
+}

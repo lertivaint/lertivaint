@@ -37,11 +37,11 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-sideload-field-last.json` — isteğe bağlı `CPF7_SIDELOAD_EXTENSION_ID` / `CPF7_SIDELOAD_RULES_SHA256`. Tam rules digest kaydı (EX-4.2): `CPF7_SIDELOAD_FIELD_RULES_DIGEST=1`.
 
-**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-golden-green-field-last.json` — varsayılan `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5`.
+**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-golden-green-field-last.json` — `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT` (varsayılan 5). Tam 5/5 matris (EX-5): `CPF7_GOLDEN_GREEN_FIELD_FULL_LIMIT=1`.
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-program-signoff-last.json` — R0–R4 saha artifact özetleri + `verify-cpf7r7-program-signoff.mjs` notu.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + EX-2…EX-4 + R2–R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + EX-2…EX-5 + R2–R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
 
 ## Intel daily
 

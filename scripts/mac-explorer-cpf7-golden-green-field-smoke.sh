@@ -50,6 +50,7 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP}" APP_PRESENT="${APP_PRESENT}" \
     reference_golden_id_count: probe.reference_golden_id_count,
     manifest_entry_count: probe.manifest_entry_count,
     id_limit: Number(process.env.ID_LIMIT),
+    golden_green_field_full: probe.golden_green_field_full === true,
     manifest_gate: probe.manifest_gate,
     golden_smoke_exit: Number(process.env.SMOKE_OK),
     golden_smoke_passed: process.env.SMOKE_OK === '0',

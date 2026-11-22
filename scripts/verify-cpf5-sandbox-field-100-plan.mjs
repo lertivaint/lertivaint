@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contract = "cpf5-sandbox-field-100-plan-v1";
@@ -30,6 +31,9 @@ if (!fs.existsSync(planPath)) {
   }
   if (!plan.includes("cpf5-sandbox-field-100-signoff-v1")) {
     errors.push("plan doc: missing cpf5-sandbox-field-100-signoff-v1");
+  }
+  if (!plan.includes("cpf5-sandbox-sf1-intel-field-chain-v1")) {
+    errors.push("plan doc: missing cpf5-sandbox-sf1-intel-field-chain-v1");
   }
   for (const phase of ["SF-0", "SF-1", "SF-2", "SF-3", "SF-4", "SF-5", "SF-6"]) {
     if (!plan.includes(phase)) {
@@ -62,5 +66,10 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
+
+execSync("node scripts/verify-cpf5-sandbox-sf1-intel-field-chain.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(`verify-cpf5-sandbox-field-100-plan: ok (${contract})`);

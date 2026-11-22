@@ -42,9 +42,11 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 | # | İş | Hedef % | Verify |
 |---|-----|---------|--------|
 | SF-1.1 | `verify-cpf5-sandbox-security.mjs` → R0 + **R1–R5** + R6 | repo 100% | `verify-cpf5-sandbox-security.mjs` |
-| SF-1.2 | Intel operatör script aynı sırayı kullanır | — | `mac-explorer-cpf5-intel-field-signoff-smoke.sh` |
+| SF-1.2 | Intel operatör script aynı sırayı kullanır | ✓ | `mac-explorer-cpf5-intel-field-signoff-smoke.sh` · `verify-cpf5-sandbox-sf1-intel-field-chain.mjs` |
 
-**Kapanış SF-1:** `node scripts/verify-cpf5-sandbox-security.mjs` R1–R5’i doğrudan çalıştırır.
+**Kontrat SF-1.2:** `cpf5-sandbox-sf1-intel-field-chain-v1`
+
+**Kapanış SF-1:** `node scripts/verify-cpf5-sandbox-security.mjs` R1–R5’i doğrudan çalıştırır; Intel script yalnızca aggregator + R7 + saha smokes + R6/R8 (R1–R5 tekrar yok).
 
 ---
 

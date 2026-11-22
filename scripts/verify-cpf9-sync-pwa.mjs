@@ -76,5 +76,9 @@ execSync("node scripts/verify-cpf9-sync-sp2-b13-production-gate.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf9-sync-sp3-pwa-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c13-sync-competitor.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf9-sync-pwa: ok");

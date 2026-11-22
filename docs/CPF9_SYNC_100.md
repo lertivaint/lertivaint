@@ -11,12 +11,15 @@
 
 **SP-2 B13 saha:** `cpf9-sync-sp2-b13-production-v1` · kayıt `~/Library/Application Support/lertivaint/cpf9-b13-field-last.json` · tam round-trip için `CPF9_B13_FIELD_ROUNDTRIP_FULL=1`.
 
+**SP-3 PWA saha:** `cpf9-sync-sp3-pwa-production-v1` · kayıt `~/Library/Application Support/lertivaint/cpf9-pwa-field-last.json` · tam install için `CPF9_PWA_FIELD_INSTALL_FULL=1`.
+
 ## Verify zinciri
 
 | İş | Script |
 |----|--------|
 | Program + SP-2 B13 + C13 | `node scripts/verify-cpf9-sync-pwa.mjs` |
 | SP-2 üretim kapısı | `node scripts/verify-cpf9-sync-sp2-b13-production-gate.mjs` |
+| SP-3 üretim kapısı | `node scripts/verify-cpf9-sync-sp3-pwa-production-gate.mjs` |
 | Competitor kapanış | `node scripts/verify-cpf9r7-program-signoff.mjs` |
 | Saha planı | `node scripts/verify-cpf9-sync-field-100-plan.mjs` |
 | Intel günlük | `bash scripts/mac-explorer-cpf9-intel-field-signoff-smoke.sh` |

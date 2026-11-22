@@ -16,6 +16,13 @@ function isProductNewtabLocation(location) {
 }
 
 /** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
+/** CPF-8 program R6 — R0–R5 saha + verify bundle (cpf8-devtools-program-signoff-last.json). */
+function cpf8DevToolsProgramFieldLine(dt, translate) {
+  const pct = dt.field_completeness_percent ?? 0;
+  const tier = dt.field_tier ?? "unknown";
+  return translate("shell-settings-devtools-program-field", { tier, pct });
+}
+
 /** CPF-8 program R0 — DevTools saha özeti (verify-cpf8-devtools-r0-baseline.mjs). */
 function cpf8DevToolsFieldTierLine(dt, translate) {
   const tier = dt.field_tier ?? "unknown";
@@ -4657,6 +4664,7 @@ export async function refreshSettingsPanel() {
       }
       try {
         const dtParity = await invoke("shell_devtools_parity_status");
+        lines.push(cpf8DevToolsProgramFieldLine(dtParity, t));
         lines.push(cpf8DevToolsFieldTierLine(dtParity, t));
         lines.push(cpf8DevToolsInspectLine(dtParity, t));
         lines.push(cpf8DevToolsSecureLine(dtParity, t));
@@ -4672,6 +4680,7 @@ export async function refreshSettingsPanel() {
         document.documentElement.dataset.cpf8FieldTier = dtFieldTier;
         document.documentElement.dataset.cpf8FieldCompleteness = String(dtFieldPct);
         document.documentElement.dataset.cpf8DevToolsFieldR1 = "1";
+        document.documentElement.dataset.cpf8DevToolsProgramR6 = "1";
         document.documentElement.dataset.cpf8B11FieldR2 =
           dtParity.inspect_fixture_catalog_ready &&
           dtParity.c11_fixture_floor_ready &&

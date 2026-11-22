@@ -200,6 +200,7 @@ shell-settings-devtools-c11-field = C11 rakip saha (R4): B11 + PF11B paketi (cpf
 shell-settings-devtools-c11-field-missing = C11 rakip saha: fixture tabanı veya ayarlar yüzeyi eksik (verify-c11)
 shell-settings-devtools-production-gate-field = Üretim kapısı saha (R5): { $strict } + UI onayı + localhost (cpf8-production-gate-field-last.json)
 shell-settings-devtools-production-gate-field-missing = Üretim kapısı saha: güvenli varsayılan veya localhost bağlama eksik
+shell-settings-devtools-program-field = CPF-8 program saha: { $tier } · %{ $pct } (R0–R5 + R6 verify + cpf8-devtools-program-signoff-last.json)
 
 shell-settings-extensions-field-summary = Uzantı saha kapsamı: { $tier } · %{ $pct }
 shell-settings-extensions-tier-beta-daily = günlük beta (Intel)

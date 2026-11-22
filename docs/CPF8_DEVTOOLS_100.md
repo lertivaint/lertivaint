@@ -14,7 +14,8 @@
 | Faz | Dalga hedefi | İş | Verify |
 |-----|--------------|-----|--------|
 | **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf8-devtools-r0-baseline.mjs` |
-| **R1…R6** | (plan) | macOS UI + saha smokes + program kapanış | — |
+| **R1** | Dürüst UI | Ayarlar: tier/saha %, inspect/secure/localhost (tr/en) | `verify-cpf8-devtools-r1-macos-ui.mjs` + `e2e/cpf8-devtools-r1-macos-ui.spec.mjs` |
+| **R2…R6** | (plan) | saha smokes + program kapanış | — |
 
 ## R0 alanları (`shell_devtools_parity_status`)
 
@@ -29,4 +30,4 @@
 
 Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betiklerini değiştirmez; saha katmanı üstüne eklenir.
 
-Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 baseline + C11 + mevcut CPF-8R zinciri.
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 + R1 + C11 + mevcut CPF-8R zinciri.

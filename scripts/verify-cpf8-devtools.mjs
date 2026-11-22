@@ -68,5 +68,9 @@ execSync("node scripts/verify-cpf8-devtools-r0-baseline.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-r1-macos-ui.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c11-devtools-competitor.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf8-devtools: ok");

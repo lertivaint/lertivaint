@@ -183,6 +183,15 @@ shell-settings-devtools-tier-ci-matrix = CI matrisi
 shell-settings-devtools-tier-production-gate = üretim kapısı
 shell-settings-devtools-tier-catalog-stub = katalog iskeleti
 shell-settings-devtools-tier-unknown = katman: { $tier }
+shell-settings-devtools-inspect-ready = Inspect fixture (cpf8r0): diskte { $selector } (C11 smoke yolu)
+shell-settings-devtools-inspect-building = Inspect fixture kataloğu: kuruluyor (cpf8-inspect-fixture.json)
+shell-settings-devtools-secure-ready = Güvenli varsayılan: DevTools KAPALI · localhost · port { $port }
+shell-settings-devtools-secure-building = Güvenli varsayılan tabanı: bağlanıyor (verify-b11-devtools-smoke.mjs)
+shell-settings-devtools-localhost-on = Uzaktan hata ayıklama: AÇIK · localhost port { $port }
+shell-settings-devtools-localhost-off = Uzaktan hata ayıklama: KAPALI · Ayarlardan opt-in (B11 onayı)
+shell-settings-devtools-localhost-building = Uzaktan hata ayıklama: bağlama politikası bekleniyor
+shell-settings-devtools-production-on = DevTools üretim kapısı: AÇIK (strict + UI onayı)
+shell-settings-devtools-production-off = DevTools üretim kapısı: günlük sürücüde KAPALI (LERTIVAINT_DEVTOOLS_STRICT)
 
 shell-settings-extensions-field-summary = Uzantı saha kapsamı: { $tier } · %{ $pct }
 shell-settings-extensions-tier-beta-daily = günlük beta (Intel)

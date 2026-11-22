@@ -178,6 +178,15 @@ shell-settings-devtools-tier-ci-matrix = CI matrix
 shell-settings-devtools-tier-production-gate = production gate
 shell-settings-devtools-tier-catalog-stub = catalog stub
 shell-settings-devtools-tier-unknown = tier: { $tier }
+shell-settings-devtools-inspect-ready = Inspect fixture (cpf8r0): { $selector } on disk (C11 smoke path)
+shell-settings-devtools-inspect-building = Inspect fixture catalog: building (cpf8-inspect-fixture.json)
+shell-settings-devtools-secure-ready = Secure defaults: DevTools OFF · localhost · port { $port }
+shell-settings-devtools-secure-building = Secure defaults floor: wiring (verify-b11-devtools-smoke.mjs)
+shell-settings-devtools-localhost-on = Remote debugging: ON · localhost port { $port }
+shell-settings-devtools-localhost-off = Remote debugging: OFF · opt-in via Settings (B11 acknowledge)
+shell-settings-devtools-localhost-building = Remote debugging: bind policy pending
+shell-settings-devtools-production-on = DevTools production gate: ON (strict env + UI ack)
+shell-settings-devtools-production-off = DevTools production gate: OFF on daily driver (LERTIVAINT_DEVTOOLS_STRICT)
 
 shell-settings-extensions-field-summary = Extensions field coverage: { $tier } · { $pct }%
 shell-settings-extensions-tier-beta-daily = daily beta (Intel)

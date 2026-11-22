@@ -22,6 +22,8 @@ bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.ap
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
+**Geliştirici hub (Ayarlar):** **Ctrl+,** → **Engine & security** → **Developer hub** — parity listesi, **Cursor bundle dışa aktar**, **Hz paneli aç**.
+
 **Runtime diag (önerilen — ship konsoluna yapıştırma yok):**
 
 1. Explorer içinde **⌥⌘I** (veya overflow menü **Hz** / Ayarlar → Kabuk akıcılık diagnostik).

@@ -4754,6 +4754,60 @@ export async function refreshSettingsPanel() {
   }
 }
 
+let shellDeveloperHubWired = false;
+
+/** Ayarlar → Geliştirici hub (parity % + Cursor export). */
+export function initShellDeveloperHub() {
+  if (shellDeveloperHubWired) return;
+  const panel = document.getElementById("shell-developer-hub-panel");
+  if (!panel) return;
+  shellDeveloperHubWired = true;
+
+  const parityList = document.getElementById("shell-developer-hub-parity");
+  const statusLine = document.getElementById("shell-developer-hub-status-line");
+
+  const renderHub = async () => {
+    try {
+      const hub = await invoke("shell_developer_hub_status");
+      parityList?.replaceChildren();
+      for (const gap of hub?.parity_gaps ?? []) {
+        const li = document.createElement("li");
+        li.textContent = `${gap.program}: ${gap.field_completeness_percent}% · ${gap.field_tier}`;
+        parityList?.appendChild(li);
+      }
+      if (statusLine) {
+        statusLine.textContent = t("shell-developer-hub-status", {
+          wave: hub.shell_fix_wave,
+          cef: hub.cef_runtime_ready ? t("shell-developer-hub-cef-ready") : t("shell-developer-hub-cef-off"),
+          fluidity: String(hub.fluidity_felt_estimate_percent),
+          tier: hub.fluidity_intel_felt_tier,
+          err: hub.last_renderer_nav_error ?? "—",
+        });
+      }
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  };
+
+  document.getElementById("shell-developer-hub-refresh")?.addEventListener("click", () => {
+    void renderHub();
+  });
+  document.getElementById("shell-developer-hub-export")?.addEventListener("click", async () => {
+    try {
+      const path = await invoke("shell_export_developer_cursor_bundle_json");
+      if (statusLine) statusLine.textContent = t("shell-developer-hub-exported", { path });
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  });
+  document.getElementById("shell-developer-hub-overlay")?.addEventListener("click", () => {
+    window.__lertivaOpenFluidityDiag?.();
+  });
+  panel.addEventListener("toggle", () => {
+    if (panel.open) void renderHub();
+  });
+}
+
 let shellFluidityDiagWired = false;
 
 /** CPF-3 kabuk içi akıcılık diagnostik (Safari Web Inspector gerekmez). */

@@ -973,7 +973,7 @@
           id="shell-settings-engine-group"
           class="shell-settings-engine-group"
           data-settings-category="engine"
-          data-settings-keywords="engine security smoke cef"
+          data-settings-keywords="engine security smoke cef developer hub geliştirici cursor parity"
         >
           <legend data-i18n="shell-settings-engine-heading">Engine &amp; security</legend>
           <label class="shell-settings-checkbox">
@@ -1028,6 +1028,58 @@
             Web smoke URLs
           </p>
           <ul id="settings-engine-smoke" class="settings-engine-smoke" role="list"></ul>
+          <details
+            id="shell-developer-hub-panel"
+            class="devtools-panel shell-developer-hub-panel"
+            open
+            data-shell-developer-hub-contract="shell-developer-hub-v1"
+          >
+            <summary data-i18n="shell-developer-hub-summary">Developer hub</summary>
+            <p class="shell-developer-hub-hint" data-i18n="shell-developer-hub-hint">
+              Parity summary and diagnostics — no Web Inspector paste required.
+            </p>
+            <div class="shell-developer-hub-actions">
+              <button
+                type="button"
+                id="shell-developer-hub-refresh"
+                class="chrome-action"
+                data-i18n="shell-developer-hub-refresh"
+              >
+                Refresh hub
+              </button>
+              <button
+                type="button"
+                id="shell-developer-hub-export"
+                class="chrome-action"
+                data-i18n="shell-developer-hub-export"
+              >
+                Export Cursor bundle
+              </button>
+              <button
+                type="button"
+                id="shell-developer-hub-overlay"
+                class="chrome-action"
+                data-i18n="shell-developer-hub-overlay"
+              >
+                Open Hz panel
+              </button>
+            </div>
+            <ul
+              id="shell-developer-hub-parity"
+              class="shell-developer-hub-parity"
+              role="list"
+              aria-live="polite"
+            ></ul>
+            <p
+              id="shell-developer-hub-status-line"
+              class="devtools-status shell-developer-hub-status"
+              role="status"
+              aria-live="polite"
+              data-i18n="shell-developer-hub-idle"
+            >
+              Tap Refresh hub to load parity gaps.
+            </p>
+          </details>
           <div
             id="shell-fluidity-diag-surface"
             class="shell-fluidity-diag-surface"

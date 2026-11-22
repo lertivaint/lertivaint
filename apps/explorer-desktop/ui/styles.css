@@ -660,6 +660,33 @@ body {
   border-color: var(--accent);
 }
 
+.shell-developer-hub-panel {
+  margin-block: 0.75rem;
+}
+
+.shell-developer-hub-hint {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.shell-developer-hub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+}
+
+.shell-developer-hub-parity {
+  margin: 0.25rem 0 0.5rem;
+  padding-inline-start: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.shell-developer-hub-status {
+  font-size: 0.85rem;
+}
+
 .shell-fluidity-diag-surface {
   margin-top: 1rem;
   padding-top: 0.75rem;

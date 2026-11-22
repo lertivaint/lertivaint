@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6-web-compat-r2-golden-field-v1",
+  "mac_field_smoke_script": true,
+  "field_probe_script": true,
+  "operator_record_json": true
+}

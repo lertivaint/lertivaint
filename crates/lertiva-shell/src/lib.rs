@@ -37,6 +37,7 @@ mod cpf5r3_security_panel;
 mod cpf5r4_sdl_release;
 mod cpf5r7_signoff;
 mod cpf6_web_compat_r1_macos_ui;
+mod cpf6_web_compat_r2_golden_field;
 mod cpf6r0_web_compat;
 mod cpf6r1_golden_smoke;
 mod cpf6r2_breakage_report;
@@ -263,6 +264,11 @@ pub use cpf5r7_signoff::{
 pub use cpf6_web_compat_r1_macos_ui::{
     cpf6_web_compat_r1_field_ready, cpf6_web_compat_r1_macos_ui_status,
     Cpf6WebCompatR1MacosUiStatus, CPF6_WEB_COMPAT_R1_FIELD_CONTRACT,
+};
+pub use cpf6_web_compat_r2_golden_field::{
+    cpf6_web_compat_r2_golden_field_ready, cpf6_web_compat_r2_golden_field_status,
+    Cpf6WebCompatR2GoldenFieldStatus, CPF6_GOLDEN_FIELD_DEFAULT_LIMIT,
+    CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT,
 };
 pub use cpf6r0_web_compat::{
     cpf6r0_competitor_contract_ready, cpf6r0_web_compat_status, Cpf6R0WebCompatStatus,

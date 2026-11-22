@@ -69,6 +69,15 @@ function cpf6WebCompatTechnicalLine(wc) {
   return `web-compat-technical · ${strict} · ${report} · ${wpt}`;
 }
 
+function cpf6WebCompatGoldenSmokeFieldLine(wc, translate) {
+  if (!wc.golden_smoke_script_ready) {
+    return translate("shell-settings-web-compat-golden-smoke-missing");
+  }
+  const smoke = wc.golden_smoke_url_count ?? 0;
+  const limit = 3;
+  return translate("shell-settings-web-compat-golden-smoke-field", { smoke, limit });
+}
+
 /** CPF-5R-1 — dürüst sandbox / seatbelt özeti (verify-cpf5-sandbox-r1-macos-ui.mjs). */
 function cpf5HelperBasename(filePath) {
   if (!filePath) {
@@ -4299,8 +4308,12 @@ export async function refreshSettingsPanel() {
         lines.push(cpf6WebCompatTierLine(wcParity, t));
         lines.push(cpf6WebCompatCatalogLine(wcParity, t));
         lines.push(cpf6WebCompatGoldenLine(wcParity, t));
+        lines.push(cpf6WebCompatGoldenSmokeFieldLine(wcParity, t));
         lines.push(cpf6WebCompatProductionGateLine(wcParity, t));
         lines.push(cpf6WebCompatTechnicalLine(wcParity));
+        document.documentElement.dataset.cpf6GoldenSmokeFieldR2 = wcParity.golden_smoke_script_ready
+          ? "1"
+          : "0";
         document.documentElement.dataset.cpf6FieldTier = wcFieldTier;
         document.documentElement.dataset.cpf6FieldCompleteness = String(wcFieldPct);
         document.documentElement.dataset.cpf6WebCompatFieldR1 = "1";

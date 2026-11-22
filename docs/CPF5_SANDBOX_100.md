@@ -15,7 +15,7 @@
 |-----|--------------|-----|--------|
 | **R0** | Baz çizgi | Effective sandbox IPC + saha rubrik + export JSON | `verify-cpf5-sandbox-r0-baseline.mjs` |
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, enforce/seatbelt, helper basename (tr/en) | `verify-cpf5-sandbox-r1-macos-ui.mjs` + `verify-cpf5r1-macos-sandbox.mjs` |
-| **R2** | CEF helper saha | `.app` helper spawn smoke | `mac-explorer-cpf5-cef-helper-smoke.sh` (plan) |
+| **R2** | CEF helper saha | `.app` helper spawn smoke + operatör JSON | `mac-explorer-cpf5-cef-helper-smoke.sh` · `verify-cpf5-sandbox-r2-cef-helper-field.mjs` |
 | **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | multi-tab smoke |
 | **R4** | Güvenlik paneli | mixed content + izinler his %100 | `verify-cpf5r3-security-panel.mjs` |
 | **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + ADR | seatbelt smoke |
@@ -35,8 +35,12 @@
 
 ```bash
 node scripts/verify-cpf5-sandbox-r0-baseline.mjs
+node scripts/verify-cpf5-sandbox-r2-cef-helper-field.mjs
+bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
+
+**R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-cef-helper-smoke-last.json` (`mac-explorer-cpf5-cef-helper-smoke.sh`).
 
 Web Inspector:
 

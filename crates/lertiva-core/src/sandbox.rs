@@ -345,6 +345,30 @@ pub fn cpf5_field_completeness_percent(
     score.min(100)
 }
 
+/// SF-6 — rubrik tavanı (tüm bayraklar true).
+pub fn cpf5_field_completeness_ceiling() -> u8 {
+    cpf5_field_completeness_percent(true, true, true, 1, true, true, true, true)
+}
+
+/// SF-6.2 operatör hedefleri (saha JSON ölçümü).
+pub const CPF5_FIELD_MACOS_DAILY_MIN_PERCENT: u8 = 95;
+pub const CPF5_FIELD_LINUX_MIN_PERCENT: u8 = 95;
+pub const CPF5_FIELD_WINDOWS_MIN_PERCENT: u8 = 80;
+pub const CPF5_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT: u8 = 95;
+
+pub fn cpf5_cross_platform_operator_average(macos: u8, linux: u8, windows: u8) -> u8 {
+    let sum = u16::from(macos) + u16::from(linux) + u16::from(windows);
+    (sum / 3).min(100) as u8
+}
+
+pub fn cpf5_field_100_operator_targets_met(macos: u8, linux: u8, windows: u8) -> bool {
+    macos >= CPF5_FIELD_MACOS_DAILY_MIN_PERCENT
+        && linux >= CPF5_FIELD_LINUX_MIN_PERCENT
+        && windows >= CPF5_FIELD_WINDOWS_MIN_PERCENT
+        && cpf5_cross_platform_operator_average(macos, linux, windows)
+            >= CPF5_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -441,5 +465,17 @@ mod tests {
         assert!(!sandbox_enforcement_effective());
         std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
         std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
+    }
+
+    #[test]
+    fn sf6_field_completeness_ceiling_is_100() {
+        assert_eq!(cpf5_field_completeness_ceiling(), 100);
+    }
+
+    #[test]
+    fn sf6_operator_targets_gate() {
+        assert!(cpf5_field_100_operator_targets_met(96, 96, 93));
+        assert!(!cpf5_field_100_operator_targets_met(95, 95, 80));
+        assert_eq!(cpf5_cross_platform_operator_average(100, 100, 80), 93);
     }
 }

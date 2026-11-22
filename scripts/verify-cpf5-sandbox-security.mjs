@@ -93,6 +93,10 @@ execSync("node scripts/verify-cpf5-sandbox-sf5-cef-helper-release.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 const fieldVerifies = [
   "verify-cpf5-sandbox-r1-macos-ui.mjs",
   "verify-cpf5-sandbox-r2-cef-helper-field.mjs",

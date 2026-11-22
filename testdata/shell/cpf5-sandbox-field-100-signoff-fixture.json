@@ -1,0 +1,8 @@
+{
+  "contract": "cpf5-sandbox-field-100-signoff-v1",
+  "sdl_ci_blocking": true,
+  "sf0_through_sf5_wired": true,
+  "field_ceiling_100": true,
+  "cross_platform_targets": true,
+  "operator_signoff_record": true
+}

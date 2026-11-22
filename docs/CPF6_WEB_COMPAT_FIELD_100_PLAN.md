@@ -61,12 +61,16 @@ Rubrik (max 100): katalog 30 + golden alt küme 20 + golden smoke 10 + WPT yüze
 
 ---
 
-## WC-3 — WPT alt küme üretim CI
+## WC-3 — WPT alt küme üretim CI ✓ kod
 
 | # | İş | Durum |
 |---|-----|--------|
-| WC-3.1 | `verify-cpf6-wpt-subset.mjs` release gate | ✓ repo |
-| WC-3.2 | Operatör `cpf6-wpt-field-last.json` tam limit | saha |
+| WC-3.1 | `verify-cpf6-wpt-subset.mjs` + `web-compat.yml` `wpt-subset-gate` | ✓ |
+| WC-3.2 | Operatör `cpf6-wpt-field-last.json` — varsayılan 5, tam manifest: `CPF6_WPT_FIELD_FULL_LIMIT=1` | saha |
+
+**Kontrat:** `cpf6-web-compat-wc3-wpt-production-v1` · **Verify:** `verify-cpf6-web-compat-wc3-wpt-production-gate.mjs`
+
+**Hedef saha:** ~80% → **~85%** (`settings_wpt_subset_surface_ready` + tam limit kaydı).
 
 ---
 

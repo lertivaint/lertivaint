@@ -32,7 +32,7 @@
 
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-smoke-last.json` — varsayılan `CPF6_GOLDEN_FIELD_URL_LIMIT=3` (`mac-explorer-cpf6-golden-field-smoke.sh`). Tam matris: `mac-explorer-golden-url-smoke.sh`.
 
-**R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-wpt-field-last.json` — varsayılan `CPF6_WPT_FIELD_TEST_LIMIT=5` (`mac-explorer-cpf6-wpt-field-smoke.sh`). Tam WPT koşusu değil; manifest + `verify-cpf6-wpt-subset.mjs` saha kaydı.
+**R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-wpt-field-last.json` — varsayılan `CPF6_WPT_FIELD_TEST_LIMIT=5` (`mac-explorer-cpf6-wpt-field-smoke.sh`). Tam manifest seçimi: `CPF6_WPT_FIELD_FULL_LIMIT=1` (WC-3.2). Tam WPT koşusu değil; manifest + `verify-cpf6-wpt-subset.mjs` saha kaydı.
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-fifty-field-last.json` — varsayılan `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=10` (`mac-explorer-cpf6-golden-fifty-field-smoke.sh`). Tam 50 URL matrisi: `mac-explorer-golden-url-smoke.sh`.
 

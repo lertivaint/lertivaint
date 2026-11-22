@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6-web-compat-wc3-wpt-production-v1",
+  "wpt_ci_release_gate": true,
+  "r3_field_operator_scripts": true,
+  "field_full_limit_env": true
+}

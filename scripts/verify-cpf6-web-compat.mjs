@@ -84,6 +84,10 @@ execSync("node scripts/verify-cpf6-web-compat-wc2-production-gate.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf6-web-compat-wc3-wpt-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c9-web-compat-competitor.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf6-web-compat-r0-baseline.mjs", {
   stdio: "inherit",

@@ -18,7 +18,12 @@ if (smoke.length < 3) {
   console.error("cpf6-wpt-field-probe: smoke tier yetersiz");
   process.exit(1);
 }
-const limit = Number(process.env.CPF6_WPT_FIELD_TEST_LIMIT || "5");
+const fullManifest =
+  process.env.CPF6_WPT_FIELD_FULL_LIMIT === "1" ||
+  process.env.CPF6_WPT_FIELD_FULL_LIMIT === "true";
+const limit = fullManifest
+  ? tests.length
+  : Number(process.env.CPF6_WPT_FIELD_TEST_LIMIT || "5");
 const test_limit = Math.min(Math.max(1, limit), tests.length);
 const selected = tests.slice(0, test_limit).map((t) => t.id);
 console.log(

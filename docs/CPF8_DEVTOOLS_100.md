@@ -36,7 +36,7 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-b11-field-last.json` — `mac-explorer-cpf8-b11-field-smoke.sh` (`.app` isteğe bağlı; B11 smoke her ortamda). Tam ürün kapısı (DT-2): `CPF8_B11_FIELD_PRODUCT_SMOKE=1`.
 
-**R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-e11-field-last.json` — `mac-explorer-cpf8-e11-field-smoke.sh` (E11 + `testdata/devtools/cpf8-inspect-fixture.json` probe; `.app` isteğe bağlı).
+**R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-e11-field-last.json` — `mac-explorer-cpf8-e11-field-smoke.sh` (E11 + `testdata/devtools/cpf8-inspect-fixture.json` probe; `.app` isteğe bağlı). Tam fixture (DT-3): `CPF8_E11_FIELD_INSPECT_FULL=1`.
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-c11-field-last.json` — `mac-explorer-cpf8-c11-field-smoke.sh` (C11 competitor bundle; `.app` isteğe bağlı).
 
@@ -44,7 +44,7 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R6 program kontratı:** `cpf8-devtools-r6-program-v1` — operatör dosyası `~/Library/Application Support/lertivaint/cpf8-devtools-program-signoff-last.json` (`mac-explorer-cpf8-devtools-program-r6-signoff.sh`); competitor: `verify-cpf8r7-program-signoff.mjs`.
 
-Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0 + R1 + DT-2 + R2 + R3 + R4 + R5 + R6 + C11 + mevcut CPF-8R zinciri.
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0 + R1 + DT-2 + R2 + DT-3 + R3 + R4 + R5 + R6 + C11 + mevcut CPF-8R zinciri.
 
 ## Intel daily
 

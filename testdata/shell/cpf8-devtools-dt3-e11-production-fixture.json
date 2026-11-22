@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-dt3-e11-production-v1",
+  "e11_program_verify_bundle": true,
+  "r3_field_operator_scripts": true,
+  "inspect_fixture_field_env": true
+}

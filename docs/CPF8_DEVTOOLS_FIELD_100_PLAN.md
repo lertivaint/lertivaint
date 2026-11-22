@@ -56,13 +56,13 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 ---
 
-## DT-3 — E11 inspect fixture saha
+## DT-3 — E11 inspect fixture saha ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| DT-3.1 | Operatör `cpf8-e11-field-last.json` tam fixture probe | ~85% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| DT-3.1 | Operatör `cpf8-e11-field-last.json` — tam fixture: `CPF8_E11_FIELD_INSPECT_FULL=1` | saha | `verify-cpf8-devtools-dt3-e11-production-gate.mjs` (`cpf8-devtools-dt3-e11-production-v1`) |
 
-**Kontrat (gelecek):** `cpf8-devtools-dt3-e11-production-v1`
+**Hedef saha:** ~80% → **~85%** (`inspect_fixture_field_full` + `expected_title_substring`).
 
 ---
 

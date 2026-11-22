@@ -15,10 +15,16 @@ RECORD_FILE="${RECORD_DIR}/cpf8-e11-field-last.json"
 echo "=== mac-explorer-cpf8-e11-field-smoke ==="
 echo "contract: ${CONTRACT}"
 echo "app: ${APP}"
+# DT-3 tam fixture: CPF8_E11_FIELD_INSPECT_FULL=1 (opsiyonel)
 
-PROBE_JSON="$(node "${ROOT}/scripts/mac-explorer-cpf8-e11-field-probe.mjs")"
+PROBE_JSON="$(
+  CPF8_E11_FIELD_INSPECT_FULL="${CPF8_E11_FIELD_INSPECT_FULL:-}" \
+    node "${ROOT}/scripts/mac-explorer-cpf8-e11-field-probe.mjs"
+)"
 INSPECT_URL="$(node -e "console.log(JSON.parse(process.argv[1]).inspect_fixture_url)" "${PROBE_JSON}")"
 INSPECT_SEL="$(node -e "console.log(JSON.parse(process.argv[1]).inspect_fixture_selector)" "${PROBE_JSON}")"
+INSPECT_TITLE="$(node -e "console.log(JSON.parse(process.argv[1]).expected_title_substring || '')" "${PROBE_JSON}")"
+INSPECT_FULL="$(node -e "console.log(JSON.parse(process.argv[1]).inspect_fixture_field_full)" "${PROBE_JSON}")"
 
 node "${ROOT}/scripts/verify-e11-devtools.mjs"
 SMOKE_OK=$?
@@ -32,7 +38,8 @@ fi
 
 mkdir -p "${RECORD_DIR}"
 CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
-  INSPECT_URL="${INSPECT_URL}" INSPECT_SEL="${INSPECT_SEL}" SMOKE_OK="${SMOKE_OK}" \
+  INSPECT_URL="${INSPECT_URL}" INSPECT_SEL="${INSPECT_SEL}" INSPECT_TITLE="${INSPECT_TITLE}" \
+  INSPECT_FULL="${INSPECT_FULL}" SMOKE_OK="${SMOKE_OK}" \
   RECORD_FILE="${RECORD_FILE}" node -e "
   const fs = require('fs');
   const record = {
@@ -41,6 +48,8 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
     app_present: process.env.APP_PRESENT === '1',
     inspect_fixture_url: process.env.INSPECT_URL,
     inspect_fixture_selector: process.env.INSPECT_SEL,
+    expected_title_substring: process.env.INSPECT_TITLE,
+    inspect_fixture_field_full: process.env.INSPECT_FULL === 'true',
     e11_smoke_exit: Number(process.env.SMOKE_OK),
     e11_smoke_passed: process.env.SMOKE_OK === '0',
     recorded_at_ms: Date.now(),

@@ -171,6 +171,7 @@ shell-settings-web-compat-golden-fifty-field = Golden 50 catalog (field R4): { $
 shell-settings-web-compat-golden-fifty-field-missing = Golden 50 field: catalog not at 50 URLs (sync-cpf6-golden-live-50.mjs)
 shell-settings-web-compat-breakage-field = Breakage report (field R5): web-compat-regression.yml · cpf6-breakage-field-last.json
 shell-settings-web-compat-breakage-field-missing = Breakage report field: GitHub template not wired (verify-cpf6r2-breakage-report.mjs)
+shell-settings-web-compat-program-field = CPF-6 program field: { $tier } · { $pct }% (R0–R6 verify + cpf6-web-compat-program-signoff-last.json)
 shell-fluidity-diag-heading = Shell fluidity diagnostics
 shell-fluidity-diag-hint = CPF-3 field readout; no Safari Develop menu. Shortcut: ⌥⌘I opens the web inspector.
 shell-fluidity-diag-refresh = Fluidity status

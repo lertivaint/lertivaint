@@ -176,6 +176,7 @@ shell-settings-web-compat-golden-fifty-field = Golden 50 katalog (saha R4): { $l
 shell-settings-web-compat-golden-fifty-field-missing = Golden 50 saha: katalog 50 URL değil (sync-cpf6-golden-live-50.mjs)
 shell-settings-web-compat-breakage-field = Kırılma raporu (saha R5): web-compat-regression.yml · cpf6-breakage-field-last.json
 shell-settings-web-compat-breakage-field-missing = Kırılma raporu saha: GitHub şablonu bağlı değil (verify-cpf6r2-breakage-report.mjs)
+shell-settings-web-compat-program-field = CPF-6 program saha: { $tier } · %{ $pct } (R0–R6 verify + cpf6-web-compat-program-signoff-last.json)
 shell-fluidity-diag-heading = Kabuk akıcılık diagnostik
 shell-fluidity-diag-hint = CPF-3 saha ölçümü; Safari Geliştir menüsü gerekmez. Kısayol: ⌥⌘I geliştirici konsolu.
 shell-fluidity-diag-refresh = Akıcılık durumu

@@ -1,0 +1,7 @@
+{
+  "contract": "cpf6-web-compat-r6-program-v1",
+  "aggregates_r0_r5_field": true,
+  "program_verify_bundle": true,
+  "operator_record_json": true,
+  "cpf6r7_competitor_signoff": true
+}

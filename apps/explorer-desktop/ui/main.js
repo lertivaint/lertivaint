@@ -5337,6 +5337,7 @@ async function bootstrapShellSession() {
       }
       if (wc.field_tier) {
         document.documentElement.dataset.cpf6WebCompatFieldR1 = "1";
+        document.documentElement.dataset.cpf6WebCompatProgramR6 = "1";
       }
       document.documentElement.dataset.cpf6r0CatalogContract =
         wc.cpf6r0_catalog_contract ?? CPF6R0_WEB_COMPAT_CONTRACT;

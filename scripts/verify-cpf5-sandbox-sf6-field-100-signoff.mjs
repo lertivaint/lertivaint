@@ -13,6 +13,7 @@ for (const rel of [
   "crates/lertiva-shell/src/cpf5_sandbox_sf6_field_100_signoff.rs",
   "testdata/shell/cpf5-sandbox-field-100-signoff-fixture.json",
   "scripts/cpf5-sandbox-field-100-mock-smoke.mjs",
+  "scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh",
   "docs/CPF5_SANDBOX_100.md",
 ]) {
   if (!fs.existsSync(path.join(root, rel))) {

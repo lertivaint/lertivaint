@@ -41,8 +41,12 @@ fn sdl_ci_blocking_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../.github/workflows/check.yml"
     ));
+    const SF6: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs"
+    ));
     CHECK.contains("verify-cpf5-sandbox-sf6-field-100-signoff.mjs")
-        && CHECK.contains("verify-cpf5r4-sdl-release.mjs")
+        && SF6.contains("verify-cpf5r4-sdl-release.mjs")
 }
 
 fn sf0_through_sf5_wired_ready() -> bool {
@@ -76,8 +80,15 @@ fn operator_signoff_record_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/CPF5_SANDBOX_100.md"
     ));
+    const OP: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh"
+    ));
     DOC.contains(CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT)
         && DOC.contains("cpf5-sandbox-field-100-signoff-last.json")
+        && DOC.contains("mac-explorer-cpf5-sandbox-field-100-signoff.sh")
+        && OP.contains(CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT)
+        && OP.contains("cpf5-sandbox-field-100-signoff-last.json")
 }
 
 pub fn cpf5_sandbox_sf6_field_100_fixture() -> Option<Cpf5SandboxSf6Field100Fixture> {

@@ -13,7 +13,7 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 | Boyut | Saha % (yaklaşık) | Eksik |
 |-------|-------------------|-------|
-| Program R0–R6 + panel | ~95–100 (repo) | Aggregator doğrudan R1–R5 (SF-1) |
+| Program R0–R8 + panel | ~95–100 (repo) | Günlük dmg enforce/seatbelt kapalı → saha düşük |
 | macOS seatbelt üretimde varsayılan | ~25–35 | `macos_seatbelt_effective: false` günlük |
 | Sandbox enforce günlük dmg | ~30–40 | `sandbox_enforce_effective` çoğu kurulumda false |
 | CEF helper “tam” ürün | ~60–70 | dmg matris + sürekli gate |
@@ -117,7 +117,14 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 **Kontrat:** `cpf5-sandbox-field-100-signoff-v1` · **Verify:** `verify-cpf5-sandbox-sf6-field-100-signoff.mjs`
 
-**Kapanış:** rubrik tavanı **100**; saha `field_tier`: `production_sandbox` (macOS) / `linux_seccomp_production` / `windows_job_production`.
+**Kapanış (repo):** rubrik tavanı **100**; kontrat + mock smoke + CI yeşil.
+
+**Kapanış (saha / operatör):** `mac-explorer-cpf5-sandbox-field-100-signoff.sh` → `cpf5-sandbox-field-100-signoff-last.json`; `field_completeness_percent` ≥ 95 ve `field_tier`: `production_sandbox` (macOS günlük).
+
+| # | Operatör | Verify |
+|---|----------|--------|
+| SF-6.4 | Export + R8 signoff script | `mac-explorer-cpf5-sandbox-field-100-signoff.sh` |
+| SF-1.2 | Intel zincir: security aggregator + R8 | `mac-explorer-cpf5-intel-field-signoff-smoke.sh` |
 
 ---
 

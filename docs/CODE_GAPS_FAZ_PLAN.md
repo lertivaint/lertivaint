@@ -19,7 +19,7 @@
 | Dağıtım | ~55% | **E7** ✓ release CI, imza/updater/notarize gate | **B7** secrets + gerçek tag release (3 platform) | Operasyonel imza |
 | Güvenlik SDL | ~70% | **E8** ✓ | **B8** otomatik audit ritmi, release checklist CI | ~%10 süreç → otomasyon |
 | Web uyumluluk | ~50–70% saha ([CPF6_WEB_COMPAT_FIELD_100_PLAN](CPF6_WEB_COMPAT_FIELD_100_PLAN.md)) | **E9** ✓ + **CPF-6 R0–R6** program ✓ | **WC-2…WC-6** strict gate, golden 50, WPT/kırılma saha → %100 | Program %100; günlük strict kapalı |
-| Uzantılar | ~0% | **E10** ✓ manifest, crate, policy-list | **B10** MV3 **alt küme** (hedef listesi) veya kurumsal-only derin API | Store derinliği = B10 |
+| Uzantılar | ~45–75% saha ([CPF7_EXTENSIONS_FIELD_100_PLAN](CPF7_EXTENSIONS_FIELD_100_PLAN.md)) | **E10** ✓ + **CPF-7 R0–R6** program ✓ | **EX-2…EX-6** strict gate, sideload/golden saha → %100 | Program %100; günlük strict kapalı |
 | DevTools | ~5–15% | **E11** ✓ gate + doküman | **B11** CEF DevTools UX (port, opt-in UI, güvenlik) | ≠ tam Chromium UI ama %100 hedef tanımı |
 | Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |
 | Sync / PWA | ~0–10% | **E13** ✓ sync crate, PWA verify | **B13** hesap + yer imi sync MVP, offline PWA install | Rakip %100 değil; **bizim** %100 |

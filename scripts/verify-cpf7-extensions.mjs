@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+execSync("node scripts/verify-cpf7-extensions-field-100-plan.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf7-extensions-r0-baseline.mjs", {
   stdio: "inherit",
   cwd: root,

@@ -360,6 +360,7 @@ function cpf5SandboxTierLine(sb, translate) {
     beta_daily: "shell-settings-sandbox-tier-beta-daily",
     production_sandbox: "shell-settings-sandbox-tier-production",
     linux_capability_matrix: "shell-settings-sandbox-tier-linux",
+    linux_seccomp_production: "shell-settings-sandbox-tier-linux-seccomp",
     windows_stub: "shell-settings-sandbox-tier-windows-stub",
     macos_stub: "shell-settings-sandbox-tier-macos-stub",
   };

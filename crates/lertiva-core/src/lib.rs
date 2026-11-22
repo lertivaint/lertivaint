@@ -15,6 +15,7 @@ pub mod osr_windows;
 
 pub mod competitor_parity;
 pub mod devtools;
+pub mod linux_seccomp;
 pub mod macos_seatbelt;
 pub mod perf_budget;
 pub mod process_model;

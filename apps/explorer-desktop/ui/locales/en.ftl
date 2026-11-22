@@ -130,6 +130,7 @@ shell-settings-sandbox-field-summary = Field coverage: { $tier } · { $pct }%
 shell-settings-sandbox-tier-beta-daily = daily beta (enforcement off by design)
 shell-settings-sandbox-tier-production = production sandbox
 shell-settings-sandbox-tier-linux = Linux capability matrix
+shell-settings-sandbox-tier-linux-seccomp = Linux seccomp production (BPF attached)
 shell-settings-sandbox-tier-windows-stub = Windows sandbox (planned)
 shell-settings-sandbox-tier-macos-stub = macOS stub
 shell-settings-sandbox-tier-unknown = tier { $tier }

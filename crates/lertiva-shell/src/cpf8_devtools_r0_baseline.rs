@@ -25,12 +25,24 @@ pub struct Cpf8DevToolsR0BaselineStatus {
     pub verify_script_ready: bool,
 }
 
+fn tauri_csp_ipc_connect_ready() -> bool {
+    const CONF: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/src-tauri/tauri.conf.json"
+    ));
+    CONF.contains("connect-src")
+        && CONF.contains("ipc:")
+        && CONF.contains("http://ipc.localhost")
+        && CONF.contains("connect-src 'self'")
+}
+
 fn shell_field_tier_ipc_ready() -> bool {
     const LIB: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/src-tauri/src/lib.rs"
     ));
-    LIB.contains(CPF8_DEVTOOLS_BASELINE_CONTRACT)
+    tauri_csp_ipc_connect_ready()
+        && LIB.contains(CPF8_DEVTOOLS_BASELINE_CONTRACT)
         && LIB.contains("field_tier")
         && LIB.contains("field_completeness_percent")
         && LIB.contains("fn build_shell_devtools_parity_status")

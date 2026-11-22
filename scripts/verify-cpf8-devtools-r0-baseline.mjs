@@ -65,6 +65,29 @@ if (!fs.existsSync(gateRs)) {
   errors.push("cpf8_devtools_r0_baseline.rs missing");
 }
 
+const tauriConf = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/tauri.conf.json"),
+  "utf8",
+);
+const cspMatch = tauriConf.match(/"csp":\s*"([^"]+)"/);
+if (!cspMatch) {
+  errors.push("tauri.conf.json: csp missing");
+} else {
+  const csp = cspMatch[1];
+  if (!csp.includes("connect-src")) {
+    errors.push("tauri.conf.json: connect-src directive missing in csp");
+  }
+  if (!csp.includes("ipc:")) {
+    errors.push("tauri.conf.json: connect-src must include ipc: (Tauri invoke)");
+  }
+  if (!csp.includes("http://ipc.localhost")) {
+    errors.push("tauri.conf.json: connect-src must include http://ipc.localhost");
+  }
+  if (!csp.includes("connect-src 'self'")) {
+    errors.push("tauri.conf.json: connect-src must include 'self'");
+  }
+}
+
 if (errors.length) {
   console.error("verify-cpf8-devtools-r0-baseline: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

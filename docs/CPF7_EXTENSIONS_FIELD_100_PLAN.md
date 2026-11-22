@@ -56,11 +56,14 @@ Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime ho
 
 ---
 
-## EX-3 — Runtime host saha
+## EX-3 — Runtime host saha ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| EX-3.1 | `run-extensions-product-smoke.sh` + operatör kayıt | ~75% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| EX-3.1 | `check.yml` `extensions-product` + `run-extensions-product-smoke.sh` | ✓ | — |
+| EX-3.2 | Operatör `cpf7-runtime-host-field-last.json` — tam ürün: `CPF7_RUNTIME_HOST_FIELD_PRODUCT_SMOKE=1` | saha | `verify-cpf7-extensions-ex3-runtime-host-production-gate.mjs` (`cpf7-extensions-ex3-runtime-host-production-v1`) |
+
+**Hedef saha:** ~65% → **~75%** (`runtime_host_ipc_ready` + B10 ürün kaydı).
 
 ---
 

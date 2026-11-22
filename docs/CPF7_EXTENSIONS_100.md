@@ -33,7 +33,7 @@
 
 Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify betiklerini değiştirmez; saha katmanı üstüne eklenir.
 
-**R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-runtime-host-field-last.json` — `mac-explorer-cpf7-runtime-host-field-smoke.sh` (`.app` isteğe bağlı; ürün smoke her ortamda).
+**R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-runtime-host-field-last.json` — `mac-explorer-cpf7-runtime-host-field-smoke.sh` (`.app` isteğe bağlı; ürün smoke her ortamda). Tam B10 ürün kapısı (EX-3.2): `CPF7_RUNTIME_HOST_FIELD_PRODUCT_SMOKE=1`.
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-sideload-field-last.json` — isteğe bağlı `CPF7_SIDELOAD_EXTENSION_ID` / `CPF7_SIDELOAD_RULES_SHA256`.
 
@@ -41,7 +41,7 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-program-signoff-last.json` — R0–R4 saha artifact özetleri + `verify-cpf7r7-program-signoff.mjs` notu.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + EX-2 + EX-3 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
 
 ## Intel daily
 

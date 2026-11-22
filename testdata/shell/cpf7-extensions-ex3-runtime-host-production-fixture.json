@@ -1,0 +1,6 @@
+{
+  "contract": "cpf7-extensions-ex3-runtime-host-production-v1",
+  "extensions_product_ci_release": true,
+  "r2_field_operator_scripts": true,
+  "field_product_smoke_env": true
+}

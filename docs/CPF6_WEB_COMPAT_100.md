@@ -1,6 +1,6 @@
 # CPF-6 Web uyumluluk — %100 program (R0–R6)
 
-**Kontrat:** `cpf6-web-compat-v1` · **Baz çizgi:** `cpf6-web-compat-baseline-v1` (CPF-6R-0)
+**Kontrat:** `cpf6-web-compat-v1` · **Baz çizgi:** `cpf6-web-compat-baseline-v1` (CPF-6R-0) · **Saha %100 plan:** [CPF6_WEB_COMPAT_FIELD_100_PLAN.md](CPF6_WEB_COMPAT_FIELD_100_PLAN.md) (`cpf6-web-compat-field-100-plan-v1`)
 
 | Katman | Açıklama |
 |--------|----------|

@@ -241,6 +241,8 @@ Ek regresyon:
 
 ## CPF-6 — Web uyumluluk: ürün matrisi (%45 ürün → %100)
 
+**Saha planı:** [CPF6_WEB_COMPAT_FIELD_100_PLAN.md](CPF6_WEB_COMPAT_FIELD_100_PLAN.md) (`cpf6-web-compat-field-100-plan-v1`) — WC-0…WC-6.
+
 **Not:** Motor CEF ≈ Blink — **motor ~%85+** varsayılır; eksik **test + regresyon + kullanıcı bildirimi**.
 
 | # | İş | Çıktı |

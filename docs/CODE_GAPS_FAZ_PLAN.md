@@ -18,7 +18,7 @@
 | Lertiva Zip/Arc/Page | ~55% | **E6** ✓ prod server, `lertiva://`, presign | **B6** auth/tenant, desktop derin entegrasyon E2E | Rakipte yok |
 | Dağıtım | ~55% | **E7** ✓ release CI, imza/updater/notarize gate | **B7** secrets + gerçek tag release (3 platform) | Operasyonel imza |
 | Güvenlik SDL | ~70% | **E8** ✓ | **B8** otomatik audit ritmi, release checklist CI | ~%10 süreç → otomasyon |
-| Web uyumluluk | ~5% (CEF program) | **E9** ✓ fixtures + verify (kendi motor yok) | **B9** fixture genişletme, isteğe bağlı canlı smoke; CEF pin politika | Bilinçli: motor = CEF |
+| Web uyumluluk | ~50–70% saha ([CPF6_WEB_COMPAT_FIELD_100_PLAN](CPF6_WEB_COMPAT_FIELD_100_PLAN.md)) | **E9** ✓ + **CPF-6 R0–R6** program ✓ | **WC-2…WC-6** strict gate, golden 50, WPT/kırılma saha → %100 | Program %100; günlük strict kapalı |
 | Uzantılar | ~0% | **E10** ✓ manifest, crate, policy-list | **B10** MV3 **alt küme** (hedef listesi) veya kurumsal-only derin API | Store derinliği = B10 |
 | DevTools | ~5–15% | **E11** ✓ gate + doküman | **B11** CEF DevTools UX (port, opt-in UI, güvenlik) | ≠ tam Chromium UI ama %100 hedef tanımı |
 | Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |

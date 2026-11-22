@@ -394,6 +394,7 @@ pub(crate) const SHELL_CPF6R4_GOLDEN_FIFTY_CONTRACT: &str = "cpf6r4-golden-fifty
 pub(crate) const SHELL_CPF6R7_SIGNOFF_CONTRACT: &str = "cpf6r7-signoff-v1";
 /// CPF-7 MV3 uzantı sözleşmesi; `verify-cpf7-extensions-mv3.mjs` ile hizalı.
 pub(crate) const SHELL_EXTENSIONS_CPF7_CONTRACT: &str = "cpf7-extensions-v1";
+pub(crate) const SHELL_EXTENSIONS_BASELINE_CONTRACT: &str = "cpf7-extensions-baseline-v1";
 /// CPF-7R-0 referans golden kataloğu; `verify-cpf7r0-reference-catalog.mjs` ile hizalı.
 pub(crate) const SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT: &str = "cpf7r0-catalog-v1";
 /// CPF-7R-1 MVP runtime host smoke; `verify-cpf7r1-runtime-host-smoke.mjs` ile hizalı.
@@ -1775,6 +1776,11 @@ struct ShellWebCompatParityStatus {
 struct ShellExtensionsParityStatus {
     shell_fix_wave: String,
     extensions_cpf7_contract: String,
+    baseline_contract: String,
+    field_tier: String,
+    field_completeness_percent: u8,
+    strict_enabled: bool,
+    production_gate_ready: bool,
     cpf7r0_catalog_contract: String,
     cpf7r1_runtime_host_contract: String,
     cpf7r2_sideload_contract: String,
@@ -4164,8 +4170,7 @@ fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
     }
 }
 
-#[tauri::command]
-fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
+fn build_shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     let gate = lertiva_extensions::evaluate_extensions_production_gate();
     let host = lertiva_extensions::extension_runtime_host_status();
     let golden_ids = lertiva_extensions::cpf7_reference_golden_ids();
@@ -4173,9 +4178,31 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     let r1 = lertiva_shell::cpf7r1_runtime_host_status();
     let r2 = lertiva_shell::cpf7r2_sideload_signature_status();
     let r3 = lertiva_shell::cpf7r3_golden_green_status();
+    let mv3_subset = lertiva_extensions::cpf7_mv3_api_subset_ready();
+    let field_tier = lertiva_extensions::extensions_field_tier(
+        gate.strict_enabled,
+        gate.production_ready,
+        mv3_subset,
+    )
+    .to_string();
+    let field_pct = lertiva_extensions::cpf7_field_completeness_percent(
+        r0.reference_golden_five_ready,
+        r0.mv3_mvp_api_floor_ready,
+        r1.mvp_smoke_script_ready,
+        r1.runtime_host_ipc_ready,
+        r2.rules_digest_gate_ready,
+        r2.sideload_panel_bindings_ready,
+        r3.golden_five_manifests_ready,
+        gate.production_ready,
+    );
     ShellExtensionsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         extensions_cpf7_contract: SHELL_EXTENSIONS_CPF7_CONTRACT.to_string(),
+        baseline_contract: SHELL_EXTENSIONS_BASELINE_CONTRACT.to_string(),
+        field_tier,
+        field_completeness_percent: field_pct,
+        strict_enabled: gate.strict_enabled,
+        production_gate_ready: gate.production_ready,
         cpf7r0_catalog_contract: SHELL_CPF7R0_REFERENCE_CATALOG_CONTRACT.to_string(),
         cpf7r1_runtime_host_contract: SHELL_CPF7R1_RUNTIME_HOST_CONTRACT.to_string(),
         cpf7r2_sideload_contract: SHELL_CPF7R2_SIDELOAD_CONTRACT.to_string(),
@@ -4205,9 +4232,25 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
         signature_valid: gate.signature_valid,
         store_disabled: gate.store_disabled,
         sideload_acknowledged: gate.sideload_acknowledged,
-        mv3_api_subset_ready: lertiva_extensions::cpf7_mv3_api_subset_ready(),
+        mv3_api_subset_ready: mv3_subset,
         runtime_host_ready: host.host_ready,
     }
+}
+
+#[tauri::command]
+fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
+    build_shell_extensions_parity_status()
+}
+
+#[tauri::command]
+fn shell_export_extensions_parity_status_json() -> Result<String, String> {
+    let st = build_shell_extensions_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf7-extensions-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn build_shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
@@ -8959,6 +9002,7 @@ pub fn run() {
             shell_web_compat_parity_status,
             shell_export_web_compat_parity_status_json,
             shell_extensions_parity_status,
+            shell_export_extensions_parity_status_json,
             shell_devtools_parity_status,
             shell_sync_pwa_parity_status,
             shell_distribution_parity_status,
@@ -9702,6 +9746,18 @@ mod ui_locale_tests {
     #[test]
     fn cpf7_extensions_parity_contract() {
         assert_eq!(super::SHELL_EXTENSIONS_CPF7_CONTRACT, "cpf7-extensions-v1");
+    }
+
+    #[test]
+    fn cpf7_extensions_baseline_field_tier() {
+        assert_eq!(
+            super::SHELL_EXTENSIONS_BASELINE_CONTRACT,
+            "cpf7-extensions-baseline-v1"
+        );
+        assert!(lertiva_shell::cpf7_extensions_r0_baseline_gate_ready());
+        let st = super::build_shell_extensions_parity_status();
+        assert!(!st.field_tier.is_empty());
+        assert!(st.field_completeness_percent <= 100);
     }
 
     #[test]

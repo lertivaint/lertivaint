@@ -100,6 +100,8 @@ export const CPF6_BREAKAGE_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=web-compat-regression.yml";
 /** CPF-7 MV3 uzantı sözleşmesi — verify-cpf7-extensions-mv3.mjs */
 export const CPF7_EXTENSIONS_CONTRACT = "cpf7-extensions-v1";
+/** CPF-7 program R0 saha baz çizgi — verify-cpf7-extensions-r0-baseline.mjs */
+export const CPF7_EXTENSIONS_BASELINE_CONTRACT = "cpf7-extensions-baseline-v1";
 /** CPF-7R-0 referans golden kataloğu — verify-cpf7r0-reference-catalog.mjs */
 export const CPF7R0_REFERENCE_CATALOG_CONTRACT = "cpf7r0-catalog-v1";
 /** CPF-7R-1 MVP runtime host smoke — verify-cpf7r1-runtime-host-smoke.mjs */
@@ -5427,6 +5429,12 @@ async function bootstrapShellSession() {
     try {
       const ext = await invoke("shell_extensions_parity_status");
       document.documentElement.dataset.cpf7ExtensionsContract = CPF7_EXTENSIONS_CONTRACT;
+      document.documentElement.dataset.cpf7BaselineContract =
+        ext.baseline_contract ?? CPF7_EXTENSIONS_BASELINE_CONTRACT;
+      document.documentElement.dataset.cpf7FieldTier = ext.field_tier ?? "unknown";
+      document.documentElement.dataset.cpf7FieldCompleteness = String(
+        ext.field_completeness_percent ?? 0,
+      );
       document.documentElement.dataset.cpf7r0CatalogContract =
         ext.cpf7r0_catalog_contract ?? CPF7R0_REFERENCE_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);

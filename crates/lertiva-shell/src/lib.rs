@@ -48,6 +48,7 @@ mod cpf6r2_breakage_report;
 mod cpf6r3_wpt_subset;
 mod cpf6r4_golden_fifty;
 mod cpf6r7_signoff;
+mod cpf7_extensions_r0_baseline;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
@@ -316,6 +317,11 @@ pub use cpf6r4_golden_fifty::{
 pub use cpf6r7_signoff::{
     cpf6r7_competitor_contract_ready, cpf6r7_program_status, Cpf6R7ProgramStatus,
     CPF6R7_SIGNOFF_CONTRACT, CPF6R_PROGRAM_LAST_WAVE, CPF6R_PROGRAM_PHASES,
+};
+pub use cpf7_extensions_r0_baseline::{
+    cpf7_extensions_r0_baseline_gate_ready, cpf7_extensions_r0_baseline_status,
+    Cpf7ExtensionsR0BaselineStatus, CPF7_EXTENSIONS_BASELINE_CONTRACT,
+    CPF7_EXTENSIONS_R0_BASELINE_CONTRACT,
 };
 pub use cpf7r0_reference_catalog::{
     cpf7r0_competitor_contract_ready, cpf7r0_reference_catalog_status,

@@ -145,6 +145,64 @@ pub fn cpf7_mv3_api_subset_ready() -> bool {
     MVP_API_IDS.len() >= 3 && load_mvp_smoke_extension().is_ok()
 }
 
+/// Saha özet bandı: günlük beta sideload vs strict üretim kapısı.
+pub fn extensions_field_tier(
+    strict_enabled: bool,
+    production_ready: bool,
+    mv3_subset_ready: bool,
+) -> &'static str {
+    if production_ready && strict_enabled {
+        "production_gate"
+    } else if mv3_subset_ready {
+        if cfg!(target_os = "macos") {
+            "beta_daily"
+        } else {
+            "ci_matrix"
+        }
+    } else {
+        "policy_stub"
+    }
+}
+
+/// CPF-7 program R0 rubrik (~45–65 beta Intel günlük sürücü).
+pub fn cpf7_field_completeness_percent(
+    reference_golden_five_ready: bool,
+    mv3_mvp_api_floor_ready: bool,
+    mvp_smoke_script_ready: bool,
+    runtime_host_ipc_ready: bool,
+    rules_digest_gate_ready: bool,
+    sideload_panel_bindings_ready: bool,
+    golden_five_manifests_ready: bool,
+    production_gate_ready: bool,
+) -> u8 {
+    let mut score = 15u8;
+    if reference_golden_five_ready {
+        score = score.saturating_add(10);
+    }
+    if mv3_mvp_api_floor_ready {
+        score = score.saturating_add(10);
+    }
+    if mvp_smoke_script_ready {
+        score = score.saturating_add(10);
+    }
+    if runtime_host_ipc_ready {
+        score = score.saturating_add(10);
+    }
+    if rules_digest_gate_ready {
+        score = score.saturating_add(10);
+    }
+    if sideload_panel_bindings_ready {
+        score = score.saturating_add(10);
+    }
+    if golden_five_manifests_ready {
+        score = score.saturating_add(15);
+    }
+    if production_gate_ready {
+        score = score.saturating_add(10);
+    }
+    score.min(100)
+}
+
 pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
     let entries = builtin_policy_list_entries();
     let builtin_policy_list_loaded = !entries.is_empty();
@@ -306,5 +364,17 @@ mod tests {
         assert!(host.host_ready);
         assert_eq!(host.runtime_on_load.as_deref(), Some("mvp-ready"));
         set_sideload_acknowledged(false);
+    }
+
+    #[test]
+    fn cpf7_field_tier_and_rubric_defaults() {
+        let tier = extensions_field_tier(false, false, true);
+        assert!(tier == "beta_daily" || tier == "ci_matrix");
+        let pct = cpf7_field_completeness_percent(true, true, true, true, true, true, true, true);
+        assert_eq!(pct, 100);
+        let low = cpf7_field_completeness_percent(
+            false, false, false, false, false, false, false, false,
+        );
+        assert_eq!(low, 15);
     }
 }

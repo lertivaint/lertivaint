@@ -1,0 +1,18 @@
+#!/usr/bin/env node
+/** CPF-7 program — saha R0 + competitor MV3 zinciri. */
+import { execSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+execSync("node scripts/verify-cpf7-extensions-r0-baseline.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+execSync("node scripts/verify-cpf7-extensions-mv3.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
+console.log("verify-cpf7-extensions: ok");

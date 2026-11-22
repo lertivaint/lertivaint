@@ -16,6 +16,23 @@ function isProductNewtabLocation(location) {
 }
 
 /** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
+/** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
+function cpf7ExtensionsFieldTierLine(ext, translate) {
+  const tier = ext.field_tier ?? "unknown";
+  const pct = ext.field_completeness_percent ?? 0;
+  const tierById = {
+    beta_daily: "shell-settings-extensions-tier-beta-daily",
+    ci_matrix: "shell-settings-extensions-tier-ci-matrix",
+    production_gate: "shell-settings-extensions-tier-production-gate",
+    policy_stub: "shell-settings-extensions-tier-policy-stub",
+  };
+  const tierKey = tierById[tier];
+  const tierText = tierKey
+    ? translate(tierKey)
+    : translate("shell-settings-extensions-tier-unknown", { tier });
+  return translate("shell-settings-extensions-field-summary", { tier: tierText, pct });
+}
+
 function cpf6WebCompatTierLine(wc, translate) {
   const tier = wc.field_tier ?? "unknown";
   const pct = wc.field_completeness_percent ?? 0;
@@ -4381,6 +4398,14 @@ export async function refreshSettingsPanel() {
       }
       try {
         const extParity = await invoke("shell_extensions_parity_status");
+        lines.push(cpf7ExtensionsFieldTierLine(extParity, t));
+        const extFieldTier = extParity.field_tier ?? "unknown";
+        const extFieldPct = extParity.field_completeness_percent ?? 0;
+        document.documentElement.dataset.cpf7FieldTier = extFieldTier;
+        document.documentElement.dataset.cpf7FieldCompleteness = String(extFieldPct);
+        if (extParity.baseline_contract) {
+          document.documentElement.dataset.cpf7BaselineContract = extParity.baseline_contract;
+        }
         const goldenTarget = extParity.reference_golden_target ?? 5;
         const goldenBit = extParity.reference_golden_five_ready
           ? `golden=${extParity.reference_golden_count ?? 0}/${goldenTarget}`

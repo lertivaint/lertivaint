@@ -36,6 +36,7 @@ mod cpf5r2_windows_sandbox;
 mod cpf5r3_security_panel;
 mod cpf5r4_sdl_release;
 mod cpf5r7_signoff;
+mod cpf6_web_compat_r1_macos_ui;
 mod cpf6r0_web_compat;
 mod cpf6r1_golden_smoke;
 mod cpf6r2_breakage_report;
@@ -258,6 +259,10 @@ pub use cpf5r4_sdl_release::{
 pub use cpf5r7_signoff::{
     cpf5r7_competitor_contract_ready, cpf5r7_program_status, Cpf5R7ProgramStatus,
     CPF5R7_SIGNOFF_CONTRACT, CPF5R_PROGRAM_LAST_WAVE, CPF5R_PROGRAM_PHASES,
+};
+pub use cpf6_web_compat_r1_macos_ui::{
+    cpf6_web_compat_r1_field_ready, cpf6_web_compat_r1_macos_ui_status,
+    Cpf6WebCompatR1MacosUiStatus, CPF6_WEB_COMPAT_R1_FIELD_CONTRACT,
 };
 pub use cpf6r0_web_compat::{
     cpf6r0_competitor_contract_ready, cpf6r0_web_compat_status, Cpf6R0WebCompatStatus,

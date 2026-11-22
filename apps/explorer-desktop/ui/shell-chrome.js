@@ -15,6 +15,60 @@ function isProductNewtabLocation(location) {
   );
 }
 
+/** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
+function cpf6WebCompatTierLine(wc, translate) {
+  const tier = wc.field_tier ?? "unknown";
+  const pct = wc.field_completeness_percent ?? 0;
+  const tierById = {
+    beta_daily: "shell-settings-web-compat-tier-beta-daily",
+    ci_matrix: "shell-settings-web-compat-tier-ci-matrix",
+    production_gate: "shell-settings-web-compat-tier-production-gate",
+    catalog_stub: "shell-settings-web-compat-tier-catalog-stub",
+  };
+  const tierKey = tierById[tier];
+  const tierText = tierKey
+    ? translate(tierKey)
+    : translate("shell-settings-web-compat-tier-unknown", { tier });
+  return translate("shell-settings-web-compat-field-summary", { tier: tierText, pct });
+}
+
+function cpf6WebCompatCatalogLine(wc, translate) {
+  const count = wc.fixture_count ?? 0;
+  const cats = wc.fixture_category_count ?? 0;
+  const c9min = wc.c9_fixture_min ?? 100;
+  if (wc.c9_fixture_floor_ready) {
+    return translate("shell-settings-web-compat-catalog-ready", { count, cats, c9min });
+  }
+  return translate("shell-settings-web-compat-catalog-building", { count, cats });
+}
+
+function cpf6WebCompatGoldenLine(wc, translate) {
+  const live = wc.golden_live_url_count ?? 0;
+  const target = wc.golden_live_target ?? 50;
+  const smoke = wc.golden_smoke_url_count ?? 0;
+  if (wc.golden_fifty_catalog_ready) {
+    return translate("shell-settings-web-compat-golden-full", { live, target, smoke });
+  }
+  if (wc.golden_live_subset_ready) {
+    return translate("shell-settings-web-compat-golden-subset", { live, target, smoke });
+  }
+  return translate("shell-settings-web-compat-golden-missing", { smoke });
+}
+
+function cpf6WebCompatProductionGateLine(wc, translate) {
+  if (wc.production_gate_ready) {
+    return translate("shell-settings-web-compat-production-on");
+  }
+  return translate("shell-settings-web-compat-production-off");
+}
+
+function cpf6WebCompatTechnicalLine(wc) {
+  const report = wc.settings_breakage_report_surface_ready ? "breakage=1" : "breakage=0";
+  const wpt = wc.settings_wpt_subset_surface_ready ? `wpt=${wc.wpt_subset_count ?? 0}` : "wpt=0";
+  const strict = wc.production_gate_ready ? "strict=1" : "strict=0";
+  return `web-compat-technical · ${strict} · ${report} · ${wpt}`;
+}
+
 /** CPF-5R-1 — dürüst sandbox / seatbelt özeti (verify-cpf5-sandbox-r1-macos-ui.mjs). */
 function cpf5HelperBasename(filePath) {
   if (!filePath) {
@@ -4240,27 +4294,16 @@ export async function refreshSettingsPanel() {
       let wcParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
-        const reportBit = wcParity.settings_breakage_report_surface_ready ? "report=1" : "report=0";
-        const wptBit = wcParity.settings_wpt_subset_surface_ready
-          ? `wpt=${wcParity.wpt_subset_count ?? 0}`
-          : "wpt=0";
-        const target = wcParity.golden_live_target ?? 50;
-        const goldenBit = wcParity.golden_fifty_catalog_ready
-          ? `golden=${wcParity.golden_live_url_count ?? 0}/${target}`
-          : `golden=${wcParity.golden_live_url_count ?? 0}`;
-        lines.push(
-          `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · ${goldenBit} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit} · ${wptBit}`,
-        );
         const wcFieldTier = wcParity.field_tier ?? "unknown";
         const wcFieldPct = wcParity.field_completeness_percent ?? 0;
-        lines.push(
-          t("shell-settings-web-compat-field-summary", {
-            tier: wcFieldTier,
-            pct: wcFieldPct,
-          }),
-        );
+        lines.push(cpf6WebCompatTierLine(wcParity, t));
+        lines.push(cpf6WebCompatCatalogLine(wcParity, t));
+        lines.push(cpf6WebCompatGoldenLine(wcParity, t));
+        lines.push(cpf6WebCompatProductionGateLine(wcParity, t));
+        lines.push(cpf6WebCompatTechnicalLine(wcParity));
         document.documentElement.dataset.cpf6FieldTier = wcFieldTier;
         document.documentElement.dataset.cpf6FieldCompleteness = String(wcFieldPct);
+        document.documentElement.dataset.cpf6WebCompatFieldR1 = "1";
         if (wcParity.baseline_contract) {
           document.documentElement.dataset.cpf6BaselineContract = wcParity.baseline_contract;
         }

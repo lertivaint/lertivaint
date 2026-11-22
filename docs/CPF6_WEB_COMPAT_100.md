@@ -14,7 +14,7 @@
 | Faz | Dalga hedefi | İş | Verify |
 |-----|--------------|-----|--------|
 | **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf6-web-compat-r0-baseline.mjs` |
-| **R1** | Dürüst UI | (planlı) Ayarlar motor satırı tr/en | `verify-cpf6-web-compat-r1-macos-ui.mjs` |
+| **R1** | Dürüst UI | Ayarlar: tier/saha %, katalog, golden, üretim kapısı (tr/en) | `verify-cpf6-web-compat-r1-macos-ui.mjs` + `e2e/cpf6-web-compat-r1-macos-ui.spec.mjs` |
 | **R2** | Golden smoke saha | (planlı) Mac bundled golden URL smoke | `verify-cpf6-web-compat-r2-golden-field.mjs` |
 | **R3** | WPT alt küme saha | (planlı) WPT manifest + ayarlar yüzeyi | `verify-cpf6-web-compat-r3-wpt-field.mjs` |
 | **R4** | Golden 50 saha | (planlı) canlı 50 URL kataloğu | `verify-cpf6-web-compat-r4-golden-fifty-field.mjs` |

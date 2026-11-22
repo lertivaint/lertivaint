@@ -5266,6 +5266,17 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf5MacosSeatbeltProfileReady =
         sandbox.macos_seatbelt_profile_ready ? "1" : "0";
+      document.documentElement.dataset.cpf5FieldTier = sandbox.field_tier ?? "";
+      document.documentElement.dataset.cpf5FieldCompleteness = String(
+        sandbox.field_completeness_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf5SandboxEnforceEffective =
+        sandbox.sandbox_enforce_effective ? "1" : "0";
+      document.documentElement.dataset.cpf5MacosSeatbeltEffective =
+        sandbox.macos_seatbelt_effective ? "1" : "0";
+      if (sandbox.baseline_contract) {
+        document.documentElement.dataset.cpf5BaselineContract = sandbox.baseline_contract;
+      }
       document.documentElement.dataset.cpf5r2WindowsContract =
         sandbox.cpf5r2_windows_contract ?? CPF5R2_WINDOWS_SANDBOX_CONTRACT;
       document.documentElement.dataset.cpf5WindowsStubReady = sandbox.windows_stub_roadmap_ready

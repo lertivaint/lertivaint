@@ -52,6 +52,9 @@ if (!mainJs.includes("dataset.cpf5CefHelperReady")) {
 if (!shellChrome.includes("cef_subprocess_helper_ready")) {
   errors.push("shell-chrome.js: CPF-5R-1 helper row missing");
 }
+if (!shellChrome.includes("cpf5SandboxTierLine")) {
+  errors.push("shell-chrome.js: CPF-5R-1 honest tier UI missing");
+}
 
 if (!cpf5r1Rs.includes("cpf5r1_competitor_contract_ready")) {
   errors.push("cpf5r1_macos_sandbox.rs: gate missing");
@@ -73,6 +76,7 @@ if (errors.length) {
   process.exit(1);
 }
 
+execSync("node scripts/verify-cpf5-sandbox-r1-macos-ui.mjs", { stdio: "inherit", cwd: root });
 execSync("cargo test -p lertiva-shell cpf5r1_", { stdio: "inherit", cwd: root });
 
 let runPlaywright = false;

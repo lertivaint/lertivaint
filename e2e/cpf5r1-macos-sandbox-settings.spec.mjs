@@ -54,6 +54,22 @@ test.beforeEach(async ({ page }) => {
               macos_seatbelt_profile_ready: true,
               site_permission_override_count: 0,
               tab_count: 1,
+              field_tier: "beta_daily",
+              field_completeness_percent: 48,
+              sandbox_enforce_effective: false,
+              macos_seatbelt_effective: false,
+              macos_desktop_beta: true,
+              macos_embedded_cef_in_app: true,
+              cef_subprocess_helper_path:
+                "/Applications/Lertivaint Explorer.app/Contents/MacOS/cef_subprocess_helper",
+              windows_stub_roadmap_ready: false,
+              active_site_slots: 0,
+              permission_kind_count: 3,
+              sdl_audit_strict: false,
+              sdl_deny_strict: false,
+              sdl_threat_review_recorded: false,
+              sdl_bounty_sla_acknowledged: false,
+              sdl_production_ready: false,
             };
           }
           if (cmd === "shell_engine_status") {
@@ -85,6 +101,13 @@ test("CPF-5R-1 macOS sandbox markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf5-macos-seatbelt-profile-ready", "1");
 
   await page.locator("#shell-profile-badge").click();
-  await expect(page.locator("#settings-engine-status")).toContainText("seatbelt-profile");
-  await expect(page.locator("#settings-engine-status")).toContainText("helper=1");
+  const engine = page.locator("#settings-engine-status");
+  await expect(engine).toContainText("seatbelt-profile");
+  await expect(engine).toContainText("helper=1");
+  await expect(engine).toContainText("48%");
+  await expect(engine).toContainText("cef_subprocess_helper");
+  await expect(engine).toContainText("günlük beta");
+  await expect(engine).toContainText("Saha kapsamı");
+  await expect(page.locator("html")).toHaveAttribute("data-cpf5-field-tier", "beta_daily");
+  await expect(page.locator("html")).toHaveAttribute("data-cpf5-field-completeness", "48");
 });

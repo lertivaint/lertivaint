@@ -20,6 +20,9 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf6-intel-field-chain-v1")) {
     errors.push("plan doc: missing cpf6-intel-field-chain-v1");
   }
+  if (!plan.includes("cpf6-web-compat-wc2-production-v1")) {
+    errors.push("plan doc: missing cpf6-web-compat-wc2-production-v1");
+  }
   if (!plan.includes("cpf6-web-compat-field-100-signoff-v1")) {
     errors.push("plan doc: missing future cpf6-web-compat-field-100-signoff-v1");
   }

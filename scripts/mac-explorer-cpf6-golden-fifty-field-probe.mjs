@@ -16,7 +16,12 @@ if (!Array.isArray(urls) || urls.length !== goldenLiveTarget) {
   );
   process.exit(1);
 }
-const limit = Number(process.env.CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT || "10");
+const fullMatrix =
+  process.env.CPF6_GOLDEN_FIFTY_FIELD_FULL_LIMIT === "1" ||
+  process.env.CPF6_GOLDEN_FIFTY_FIELD_FULL_LIMIT === "true";
+const limit = fullMatrix
+  ? goldenLiveTarget
+  : Number(process.env.CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT || "10");
 const url_limit = Math.min(Math.max(1, limit), urls.length);
 const anchors = ["example.com", "www.google.com", "lertivault.xyz"];
 const anchorHits = anchors.filter((host) => urls.some((u) => u.includes(host)));

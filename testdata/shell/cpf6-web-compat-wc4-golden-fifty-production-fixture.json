@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6-web-compat-wc4-golden-fifty-production-v1",
+  "golden_fifty_catalog_release": true,
+  "r4_field_operator_scripts": true,
+  "field_full_limit_env": true
+}

@@ -137,6 +137,56 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
     !devtools_enabled() && is_loopback_host(&devtools_bind_host())
 }
 
+/// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
+pub fn devtools_field_tier(
+    strict_enabled: bool,
+    production_ready: bool,
+    catalog_floor_ready: bool,
+) -> &'static str {
+    if production_ready && strict_enabled {
+        "production_gate"
+    } else if catalog_floor_ready {
+        if cfg!(target_os = "macos") {
+            "beta_daily"
+        } else {
+            "ci_matrix"
+        }
+    } else {
+        "catalog_stub"
+    }
+}
+
+/// CPF-8 program R0 rubrik (~40–60 beta Intel günlük sürücü).
+pub fn cpf8_field_completeness_percent(
+    inspect_fixture_catalog_ready: bool,
+    secure_defaults_floor_ready: bool,
+    c11_fixture_floor_ready: bool,
+    settings_engine_surface_ready: bool,
+    defaults_secure_when_off: bool,
+    production_gate_ready: bool,
+) -> u8 {
+    let mut score = 20u8;
+    if inspect_fixture_catalog_ready {
+        score = score.saturating_add(10);
+    }
+    if secure_defaults_floor_ready {
+        score = score.saturating_add(10);
+    }
+    if c11_fixture_floor_ready {
+        score = score.saturating_add(10);
+    }
+    if settings_engine_surface_ready {
+        score = score.saturating_add(10);
+    }
+    if defaults_secure_when_off {
+        score = score.saturating_add(15);
+    }
+    if production_gate_ready {
+        score = score.saturating_add(15);
+    }
+    score.min(100)
+}
+
 pub fn evaluate_devtools_production_gate() -> DevToolsProductionGate {
     let enabled = devtools_enabled();
     let port = devtools_port();
@@ -415,5 +465,17 @@ mod tests {
         assert_eq!(fx.selector, "h1");
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
+    }
+
+    #[test]
+    fn cpf8_field_rubric_nonempty() {
+        let tier = devtools_field_tier(false, false, true);
+        assert!(tier == "beta_daily" || tier == "ci_matrix");
+        let pct = cpf8_field_completeness_percent(true, true, true, true, true, true);
+        assert_eq!(pct, 90);
+        let low = cpf8_field_completeness_percent(
+            false, false, false, false, false, false,
+        );
+        assert_eq!(low, 20);
     }
 }

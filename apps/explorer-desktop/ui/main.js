@@ -116,6 +116,8 @@ export const CPF7_SIDELOAD_REPORT_URL =
   "https://github.com/lertivaint/lertivaint/issues/new?template=extensions-sideload-regression.yml";
 /** CPF-8 DevTools sözleşmesi — verify-cpf8-devtools.mjs */
 export const CPF8_DEVTOOLS_CONTRACT = "cpf8-devtools-v1";
+/** CPF-8 program R0 saha baz çizgi — verify-cpf8-devtools-r0-baseline.mjs */
+export const CPF8_DEVTOOLS_BASELINE_CONTRACT = "cpf8-devtools-baseline-v1";
 /** CPF-8R-0 inspect fixture kataloğu — verify-cpf8r0-devtools-catalog.mjs */
 export const CPF8R0_DEVTOOLS_CATALOG_CONTRACT = "cpf8r0-catalog-v1";
 /** CPF-8R-7 DevTools program kapanışı — verify-cpf8r7-program-signoff.mjs */
@@ -5544,6 +5546,12 @@ async function bootstrapShellSession() {
     try {
       const dt = await invoke("shell_devtools_parity_status");
       document.documentElement.dataset.cpf8DevToolsContract = CPF8_DEVTOOLS_CONTRACT;
+      document.documentElement.dataset.cpf8BaselineContract =
+        dt.baseline_contract ?? CPF8_DEVTOOLS_BASELINE_CONTRACT;
+      document.documentElement.dataset.cpf8FieldTier = dt.field_tier ?? "unknown";
+      document.documentElement.dataset.cpf8FieldCompleteness = String(
+        dt.field_completeness_percent ?? 0,
+      );
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =

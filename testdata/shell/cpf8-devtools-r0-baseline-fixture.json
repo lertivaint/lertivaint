@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-r0-baseline-v1",
+  "shell_field_tier_ipc": true,
+  "shell_export_json": true,
+  "devtools_rubric": true
+}

@@ -407,6 +407,8 @@ pub(crate) const SHELL_CPF7R3_GOLDEN_GREEN_CONTRACT: &str = "cpf7r3-golden-green
 pub(crate) const SHELL_CPF7R7_SIGNOFF_CONTRACT: &str = "cpf7r7-signoff-v1";
 /// CPF-8 DevTools sözleşmesi; `verify-cpf8-devtools.mjs` ile hizalı.
 pub(crate) const SHELL_DEVTOOLS_CPF8_CONTRACT: &str = "cpf8-devtools-v1";
+/// CPF-8 program R0 — saha baz çizgi (`verify-cpf8-devtools-r0-baseline.mjs`).
+pub(crate) const SHELL_DEVTOOLS_BASELINE_CONTRACT: &str = "cpf8-devtools-baseline-v1";
 /// CPF-8R-0 inspect fixture kataloğu; `verify-cpf8r0-devtools-catalog.mjs` ile hizalı.
 pub(crate) const SHELL_CPF8R0_DEVTOOLS_CATALOG_CONTRACT: &str = "cpf8r0-catalog-v1";
 /// CPF-8R-7 DevTools program kapanışı; `verify-cpf8r7-program-signoff.mjs` ile hizalı.
@@ -1819,6 +1821,9 @@ struct ShellExtensionsParityStatus {
 struct ShellDevToolsParityStatus {
     shell_fix_wave: String,
     devtools_cpf8_contract: String,
+    baseline_contract: String,
+    field_tier: String,
+    field_completeness_percent: u8,
     cpf8r0_catalog_contract: String,
     inspect_fixture_catalog_ready: bool,
     secure_defaults_floor_ready: bool,
@@ -4144,14 +4149,34 @@ fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
     }
 }
 
-#[tauri::command]
-fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
+fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
     let gate = lertiva_core::devtools::evaluate_devtools_production_gate();
     let status = lertiva_core::devtools::devtools_status();
     let r0 = lertiva_shell::cpf8r0_devtools_catalog_status();
+    let catalog_floor = r0.inspect_fixture_catalog_ready
+        && r0.secure_defaults_floor_ready
+        && r0.c11_fixture_floor_ready;
+    let defaults_secure = lertiva_core::devtools::cpf8_defaults_secure_when_off();
+    let field_tier = lertiva_core::devtools::devtools_field_tier(
+        gate.strict_enabled,
+        gate.production_ready,
+        catalog_floor,
+    )
+    .to_string();
+    let field_pct = lertiva_core::devtools::cpf8_field_completeness_percent(
+        r0.inspect_fixture_catalog_ready,
+        r0.secure_defaults_floor_ready,
+        r0.c11_fixture_floor_ready,
+        r0.settings_engine_surface_ready,
+        defaults_secure,
+        gate.production_ready,
+    );
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         devtools_cpf8_contract: SHELL_DEVTOOLS_CPF8_CONTRACT.to_string(),
+        baseline_contract: SHELL_DEVTOOLS_BASELINE_CONTRACT.to_string(),
+        field_tier,
+        field_completeness_percent: field_pct,
         cpf8r0_catalog_contract: SHELL_CPF8R0_DEVTOOLS_CATALOG_CONTRACT.to_string(),
         inspect_fixture_catalog_ready: r0.inspect_fixture_catalog_ready,
         secure_defaults_floor_ready: r0.secure_defaults_floor_ready,
@@ -4164,10 +4189,26 @@ fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         strict_enabled: gate.strict_enabled,
         inspect_fixture_url: r0.inspect_fixture_url,
         inspect_fixture_selector: r0.inspect_fixture_selector,
-        defaults_secure_when_off: lertiva_core::devtools::cpf8_defaults_secure_when_off(),
+        defaults_secure_when_off: defaults_secure,
         inspector_url: status.inspector_url,
         production_gate_ready: gate.production_ready,
     }
+}
+
+#[tauri::command]
+fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
+    build_shell_devtools_parity_status()
+}
+
+#[tauri::command]
+fn shell_export_devtools_parity_status_json() -> Result<String, String> {
+    let st = build_shell_devtools_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf8-devtools-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn build_shell_extensions_parity_status() -> ShellExtensionsParityStatus {
@@ -9004,6 +9045,7 @@ pub fn run() {
             shell_extensions_parity_status,
             shell_export_extensions_parity_status_json,
             shell_devtools_parity_status,
+            shell_export_devtools_parity_status_json,
             shell_sync_pwa_parity_status,
             shell_distribution_parity_status,
             shell_lertiva_parity_status,
@@ -9802,6 +9844,18 @@ mod ui_locale_tests {
     #[test]
     fn cpf8_devtools_parity_contract() {
         assert_eq!(super::SHELL_DEVTOOLS_CPF8_CONTRACT, "cpf8-devtools-v1");
+    }
+
+    #[test]
+    fn cpf8_devtools_baseline_field_tier() {
+        assert_eq!(
+            super::SHELL_DEVTOOLS_BASELINE_CONTRACT,
+            "cpf8-devtools-baseline-v1"
+        );
+        assert!(lertiva_shell::cpf8_devtools_r0_baseline_gate_ready());
+        let st = super::build_shell_devtools_parity_status();
+        assert!(!st.field_tier.is_empty());
+        assert!(st.field_completeness_percent <= 100);
     }
 
     #[test]

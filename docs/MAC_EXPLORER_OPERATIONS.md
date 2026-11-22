@@ -166,8 +166,11 @@ R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-sign
 
 ## CPF-8 DevTools (sıradaki Intel/repo)
 
+**R0 saha export:** `shell_export_devtools_parity_status_json` → `cpf8-devtools-status-last.json`.
+
 ```bash
 node scripts/verify-cpf8-devtools.mjs
+node scripts/verify-cpf8-devtools-r0-baseline.mjs
 node scripts/verify-cpf8r0-devtools-catalog.mjs
 node scripts/verify-cpf8r7-program-signoff.mjs
 ```

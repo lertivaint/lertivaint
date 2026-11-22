@@ -5328,6 +5328,13 @@ async function bootstrapShellSession() {
       const wc = await invoke("shell_web_compat_parity_status");
       document.documentElement.dataset.cpf6FixtureCount = String(wc.fixture_count ?? 0);
       document.documentElement.dataset.cpf6WebCompatContract = CPF6_WEB_COMPAT_CONTRACT;
+      document.documentElement.dataset.cpf6FieldTier = wc.field_tier ?? "";
+      document.documentElement.dataset.cpf6FieldCompleteness = String(
+        wc.field_completeness_percent ?? 0,
+      );
+      if (wc.baseline_contract) {
+        document.documentElement.dataset.cpf6BaselineContract = wc.baseline_contract;
+      }
       document.documentElement.dataset.cpf6r0CatalogContract =
         wc.cpf6r0_catalog_contract ?? CPF6R0_WEB_COMPAT_CONTRACT;
       document.documentElement.dataset.cpf6FixtureCatalogReady = wc.fixture_catalog_ready

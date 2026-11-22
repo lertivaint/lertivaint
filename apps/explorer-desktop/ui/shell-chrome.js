@@ -4251,6 +4251,19 @@ export async function refreshSettingsPanel() {
         lines.push(
           `CPF-6 fixtures=${wcParity.fixture_count ?? 0} · cats=${wcParity.fixture_category_count ?? 0} · ${goldenBit} · smoke=${wcParity.golden_smoke_url_count ?? 0} · ${reportBit} · ${wptBit}`,
         );
+        const wcFieldTier = wcParity.field_tier ?? "unknown";
+        const wcFieldPct = wcParity.field_completeness_percent ?? 0;
+        lines.push(
+          t("shell-settings-web-compat-field-summary", {
+            tier: wcFieldTier,
+            pct: wcFieldPct,
+          }),
+        );
+        document.documentElement.dataset.cpf6FieldTier = wcFieldTier;
+        document.documentElement.dataset.cpf6FieldCompleteness = String(wcFieldPct);
+        if (wcParity.baseline_contract) {
+          document.documentElement.dataset.cpf6BaselineContract = wcParity.baseline_contract;
+        }
         document.documentElement.dataset.cpf6r0SettingsSurface = "1";
         document.documentElement.dataset.cpf6r1SettingsSurface = "1";
         if (wcParity.settings_breakage_report_surface_ready) {

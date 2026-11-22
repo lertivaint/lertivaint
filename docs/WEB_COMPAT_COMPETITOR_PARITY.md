@@ -8,6 +8,8 @@ Motor = **CEF/Chromium**; ölçek C = ≥100 kategorili fixture + release regres
 | Kategori etiketi | zorunlu |
 | CEF pin prosedürü | `docs/CEF_BINARY_MATRIX.md` |
 
+**CPF-6 program R0 (saha):** `cpf6-web-compat-baseline-v1` — `field_tier`, `field_completeness_percent`, `shell_export_web_compat_parity_status_json` → `docs/CPF6_WEB_COMPAT_100.md` · `verify-cpf6-web-compat-r0-baseline.mjs`.
+
 **CPF-6:** Explorer `shell_web_compat_parity_status` + `testdata/web-compat/cpf6-golden-live-urls.json` (Mac bundled smoke alt küme).
 
 **CPF-6R-1:** `scripts/mac-explorer-golden-url-smoke.sh` + ayarlar motor smoke kısayolları (`verify-cpf6r1-golden-smoke.mjs`).

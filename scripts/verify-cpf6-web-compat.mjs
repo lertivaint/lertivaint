@@ -77,4 +77,8 @@ if (errors.length) {
 }
 
 execSync("node scripts/verify-c9-web-compat-competitor.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf6-web-compat-r0-baseline.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf6-web-compat: ok");

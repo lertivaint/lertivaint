@@ -212,7 +212,9 @@ R5 seatbelt: `bash scripts/mac-explorer-cpf5-seatbelt-field-smoke.sh` → `cpf5-
 
 R6 program kapanış: `bash scripts/mac-explorer-cpf5-sandbox-program-r6-signoff.sh` → `cpf5-sandbox-program-signoff-last.json`; repo: `node scripts/verify-cpf5-sandbox-r6-program-signoff.mjs`.
 
-Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
+R8 saha %100: önce `shell_export_sandbox_parity_status_json`, sonra `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh` → `cpf5-sandbox-field-100-signoff-last.json`; repo: `node scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs`.
+
+Tek komut repo: `node scripts/verify-cpf5-sandbox-security.mjs` (SF-0…SF-6 + R0–R7 zinciri).
 
 CPF-6 web uyumluluk (Intel, CPF-5 signoff sonrası):
 

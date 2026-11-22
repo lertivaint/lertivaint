@@ -20,7 +20,7 @@
 | **R4** | Güvenlik paneli | mixed content + site izinleri (Ayarlar + ⋮ panel) | `mac-explorer-cpf5-security-panel-field-smoke.sh` · `verify-cpf5-sandbox-r4-security-panel-field.mjs` · `verify-cpf5r3-security-panel.mjs` |
 | **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + profil | `mac-explorer-cpf5-seatbelt-field-smoke.sh` · `verify-cpf5-sandbox-r5-seatbelt-field.mjs` |
 | **R6** | Program kapanış | R0–R5 aggregate + CPF-5R-7 competitor zinciri | `verify-cpf5-sandbox-r6-program-signoff.mjs` · `mac-explorer-cpf5-sandbox-program-r6-signoff.sh` · `verify-cpf5r7-program-signoff.mjs` |
-| **R8 (SF-6)** | Saha %100 signoff | SF-0…SF-5 + SDL CI + çapraz platform hedefleri | `verify-cpf5-sandbox-sf6-field-100-signoff.mjs` · `cpf5-sandbox-field-100-mock-smoke.mjs` |
+| **R8 (SF-6)** | Saha %100 signoff | SF-0…SF-5 + SDL CI + çapraz platform hedefleri | `verify-cpf5-sandbox-sf6-field-100-signoff.mjs` · `mac-explorer-cpf5-sandbox-field-100-signoff.sh` · `cpf5-sandbox-field-100-mock-smoke.mjs` |
 
 ## R0 alanları (`shell_sandbox_parity_status`)
 
@@ -50,7 +50,7 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-sandbox-program-signoff-last.json` — R0–R5 saha JSON’larının varlık özeti + `verify-cpf5r7-program-signoff.mjs` referansı (`mac-explorer-cpf5-sandbox-program-r6-signoff.sh`).
 
-**R8 (SF-6) operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-sandbox-field-100-signoff-last.json` — üç platform `field_completeness_percent` + `field_tier` özeti; `shell_export_sandbox_parity_status_json` ile doldurulur.
+**R8 (SF-6) operatör:** `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` · dosya: `~/Library/Application Support/lertivaint/cpf5-sandbox-field-100-signoff-last.json` — macOS `field_completeness_percent` + `field_tier`; önce Explorer’da `shell_export_sandbox_parity_status_json`.
 
 Web Inspector:
 

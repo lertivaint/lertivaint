@@ -61,6 +61,17 @@ function cpf5SandboxSeatbeltLine(sb, translate) {
   return translate("shell-settings-sandbox-seatbelt-profile-missing");
 }
 
+/** CPF-5 program R5 — opt-in seatbelt (verify-cpf5-sandbox-r5-seatbelt-field.mjs). */
+function cpf5SandboxSeatbeltOptInLine(sb, translate) {
+  if (sb.macos_seatbelt_effective) {
+    return translate("shell-settings-sandbox-seatbelt-optin-active");
+  }
+  if (!sb.macos_seatbelt_profile_ready) {
+    return "";
+  }
+  return translate("shell-settings-sandbox-seatbelt-optin-hint");
+}
+
 function cpf5SandboxMixedContentLine(sb, translate) {
   if (sb.sdl_production_ready) {
     return translate("shell-settings-sandbox-mixed-content-production");
@@ -4186,6 +4197,10 @@ export async function refreshSettingsPanel() {
         lines.push(cpf5SandboxTierLine(sb, t));
         lines.push(cpf5SandboxEnforceLine(sb, t));
         lines.push(cpf5SandboxSeatbeltLine(sb, t));
+        const seatbeltOptIn = cpf5SandboxSeatbeltOptInLine(sb, t);
+        if (seatbeltOptIn) {
+          lines.push(seatbeltOptIn);
+        }
         lines.push(cpf5SandboxHelperLine(sb, t));
         lines.push(cpf5SandboxSiteIsolationLine(sb, t));
         lines.push(cpf5SandboxMixedContentLine(sb, t));

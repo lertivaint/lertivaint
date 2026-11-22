@@ -28,6 +28,7 @@ mod cpf4r7_signoff;
 mod cpf5_sandbox_r2_cef_helper;
 mod cpf5_sandbox_r3_site_isolation;
 mod cpf5_sandbox_r4_security_panel;
+mod cpf5_sandbox_r5_seatbelt;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -222,6 +223,11 @@ pub use cpf5_sandbox_r3_site_isolation::{
 pub use cpf5_sandbox_r4_security_panel::{
     cpf5_sandbox_r4_security_panel_field_ready, cpf5_sandbox_r4_security_panel_status,
     Cpf5SandboxR4SecurityPanelStatus, CPF5_SANDBOX_R4_SECURITY_FIELD_CONTRACT,
+};
+pub use cpf5_sandbox_r5_seatbelt::{
+    cpf5_sandbox_r5_seatbelt_field_ready, cpf5_sandbox_r5_seatbelt_status,
+    Cpf5SandboxR5SeatbeltStatus, CPF5_SANDBOX_R5_SEATBELT_FIELD_CONTRACT,
+    CPF5_SEATBELT_OPTIN_ENV,
 };
 pub use cpf5r0_sandbox::{
     cpf5r0_competitor_contract_ready, cpf5r0_sandbox_status, Cpf5R0SandboxStatus,

@@ -64,6 +64,10 @@ if (errors.length) {
   process.exit(1);
 }
 
+execSync("node scripts/verify-cpf8-devtools-field-100-plan.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf8-devtools-r0-baseline.mjs", {
   stdio: "inherit",
   cwd: root,

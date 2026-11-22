@@ -179,7 +179,9 @@ R4 golden yeşil saha: `bash scripts/mac-explorer-cpf7-golden-green-field-smoke.
 
 R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-signoff.sh` → `cpf7-extensions-program-signoff-last.json`.
 
-## CPF-8 DevTools (sıradaki Intel/repo)
+## CPF-8 DevTools (Intel daily + repo)
+
+**Tek komut:** `bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf8-intel-field-chain-v1`).
 
 **R0 saha export:** `shell_export_devtools_parity_status_json` → `cpf8-devtools-status-last.json`.
 

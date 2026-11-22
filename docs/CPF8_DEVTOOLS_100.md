@@ -1,6 +1,6 @@
 # CPF-8 DevTools — %100 program (R0–R6)
 
-**Kontrat:** `cpf8-devtools-v1` · **Baz çizgi:** `cpf8-devtools-baseline-v1` (CPF-8 program R0)
+**Kontrat:** `cpf8-devtools-v1` · **Baz çizgi:** `cpf8-devtools-baseline-v1` (CPF-8 program R0) · **Saha %100 plan:** [CPF8_DEVTOOLS_FIELD_100_PLAN.md](CPF8_DEVTOOLS_FIELD_100_PLAN.md) (`cpf8-devtools-field-100-plan-v1`)
 
 | Katman | Açıklama |
 |--------|----------|
@@ -44,4 +44,14 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R6 program kontratı:** `cpf8-devtools-r6-program-v1` — operatör dosyası `~/Library/Application Support/lertivaint/cpf8-devtools-program-signoff-last.json` (`mac-explorer-cpf8-devtools-program-r6-signoff.sh`); competitor: `verify-cpf8r7-program-signoff.mjs`.
 
-Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 + R1 + R2 + R3 + R4 + R5 + R6 + C11 + mevcut CPF-8R zinciri.
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0 + R1 + R2 + R3 + R4 + R5 + R6 + C11 + mevcut CPF-8R zinciri.
+
+## Intel daily
+
+**Kontrat:** `cpf8-intel-field-chain-v1` · **Tek komut (Mac dmg):**
+
+```bash
+bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Repo only: `node scripts/verify-cpf8-devtools.mjs` + `node scripts/verify-cpf8-intel-field-chain.mjs`.

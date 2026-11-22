@@ -1,6 +1,6 @@
 # CPF-7 Uzantılar (MV3) — %100 program (R0–R6)
 
-**Kontrat:** `cpf7-extensions-v1` · **Baz çizgi:** `cpf7-extensions-baseline-v1` (CPF-7 program R0)
+**Kontrat:** `cpf7-extensions-v1` · **Baz çizgi:** `cpf7-extensions-baseline-v1` (CPF-7 program R0) · **R6 kapanış:** `cpf7-extensions-r6-program-v1`
 
 | Katman | Açıklama |
 |--------|----------|
@@ -18,7 +18,7 @@
 | **R2** | Runtime host saha | B10 `run-extensions-product-smoke.sh` + operatör JSON | `mac-explorer-cpf7-runtime-host-field-smoke.sh` · `verify-cpf7-extensions-r2-runtime-host-field.mjs` |
 | **R3** | Sideload saha | Issue şablonu + rules digest + operatör JSON | `mac-explorer-cpf7-sideload-field-smoke.sh` · `verify-cpf7-extensions-r3-sideload-field.mjs` |
 | **R4** | Golden yeşil saha | 5 manifest smoke + operatör JSON | `mac-explorer-cpf7-golden-green-field-smoke.sh` · `verify-cpf7-extensions-r4-golden-green-field.mjs` |
-| **R6** | Program kapanış | R0–R5 aggregate + CPF-7R-7 competitor | (plan) |
+| **R6** | Program kapanış | R0–R4 saha + CPF-7R-7 competitor | `mac-explorer-cpf7-extensions-program-r6-signoff.sh` · `verify-cpf7-extensions-r6-program-signoff.mjs` + `e2e/cpf7-extensions-r6-program-signoff.spec.mjs` |
 
 ## R0 alanları (`shell_extensions_parity_status`)
 
@@ -39,4 +39,6 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-golden-green-field-last.json` — varsayılan `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5`.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs`.
+**R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-program-signoff-last.json` — R0–R4 saha artifact özetleri + `verify-cpf7r7-program-signoff.mjs` notu.
+
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + R2 + R3 + R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.

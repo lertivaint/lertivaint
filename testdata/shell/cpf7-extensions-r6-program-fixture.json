@@ -1,0 +1,7 @@
+{
+  "contract": "cpf7-extensions-r6-program-v1",
+  "aggregates_r0_r4_field": true,
+  "program_verify_bundle": true,
+  "operator_record_json": true,
+  "cpf7r7_competitor_signoff": true
+}

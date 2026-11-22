@@ -203,6 +203,7 @@ shell-settings-extensions-green-ready = Golden yeşil manifest: diskte { $count 
 shell-settings-extensions-green-building = Golden yeşil manifest: { $count }/{ $target } (kurulumda)
 shell-settings-extensions-green-field = Golden yeşil saha (R4): çalışma başına { $limit } manifest · disk { $count }/{ $target } (cpf7-golden-green-field-last.json)
 shell-settings-extensions-green-field-missing = Golden yeşil saha: manifest indeksi hazır değil (sync-cpf7-reference-golden-five.mjs)
+shell-settings-extensions-program-field = CPF-7 program saha: { $tier } · %{ $pct } (R0–R4 + R6 verify + cpf7-extensions-program-signoff-last.json)
 shell-settings-extensions-production-on = Uzantı üretim kapısı: AÇIK (strict ortam + sideload onayı)
 shell-settings-extensions-production-off = Uzantı üretim kapısı: günlük sürücüde KAPALI (LERTIVAINT_EXTENSIONS_STRICT)
 shell-fluidity-diag-heading = Kabuk akıcılık diagnostik

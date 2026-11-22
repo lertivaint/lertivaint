@@ -138,6 +138,20 @@ jobs:
           APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
         run: ./scripts/sign-macos-app-bundle.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: CPF-5 SF-5 CEF helper release gate (tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          LERTIVAINT_CPF5_HELPER_RELEASE_STRICT: "1"
+        run: |
+          APP="$(find dist/bundle -maxdepth 3 -type d -name '*.app' | head -n1)"
+          if [[ -z "$APP" ]]; then
+            echo "HATA: no .app bundle for CEF helper gate"
+            exit 1
+          fi
+          bash scripts/mac-explorer-cpf5-cef-helper-release-gate.sh "$APP"
       - name: Notarize .app bundle (optional)
         if: startsWith(github.ref, 'refs/tags/v')
         env:

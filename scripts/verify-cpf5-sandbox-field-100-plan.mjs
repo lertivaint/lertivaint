@@ -25,6 +25,9 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf5-sandbox-sf4-windows-job-v1")) {
     errors.push("plan doc: missing cpf5-sandbox-sf4-windows-job-v1");
   }
+  if (!plan.includes("cpf5-sandbox-sf5-cef-release-v1")) {
+    errors.push("plan doc: missing cpf5-sandbox-sf5-cef-release-v1");
+  }
   for (const phase of ["SF-0", "SF-1", "SF-2", "SF-3", "SF-4", "SF-5", "SF-6"]) {
     if (!plan.includes(phase)) {
       errors.push(`plan doc: missing phase section ${phase}`);

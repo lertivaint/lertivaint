@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5-sandbox-sf5-cef-release-v1",
+  "release_gate_script": true,
+  "gha_macos_matrix_hook": true,
+  "r2_fixture_extended": true,
+  "b3_release_blocker_doc": true
+}

@@ -11,6 +11,10 @@ pub struct Cpf5SandboxR2CefHelperFixture {
     pub mac_field_smoke_script: bool,
     pub spawn_probe_script: bool,
     pub operator_record_json: bool,
+    #[serde(default)]
+    pub release_matrix_arch_tags: Vec<String>,
+    #[serde(default)]
+    pub release_gate_contract: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -21,6 +25,8 @@ pub struct Cpf5SandboxR2CefHelperStatus {
     pub spawn_probe_script_ready: bool,
     pub operator_record_ready: bool,
     pub adr_subprocess_helper_ready: bool,
+    pub release_matrix_ready: bool,
+    pub release_gate_contract_ready: bool,
 }
 
 fn mac_field_smoke_script_ready() -> bool {
@@ -81,7 +87,22 @@ pub fn cpf5_sandbox_r2_cef_helper_status() -> Cpf5SandboxR2CefHelperStatus {
         spawn_probe_script_ready: ready(|f| f.spawn_probe_script) && spawn_probe_script_ready(),
         operator_record_ready: ready(|f| f.operator_record_json) && operator_record_documented(),
         adr_subprocess_helper_ready: adr_subprocess_helper_ready(),
+        release_matrix_ready: release_matrix_ready(&fixture),
+        release_gate_contract_ready: release_gate_contract_ready(&fixture),
     }
+}
+
+fn release_matrix_ready(fixture: &Option<Cpf5SandboxR2CefHelperFixture>) -> bool {
+    fixture.as_ref().is_some_and(|f| {
+        f.release_matrix_arch_tags.contains(&"aarch64".to_string())
+            && f.release_matrix_arch_tags.contains(&"x86_64".to_string())
+    })
+}
+
+fn release_gate_contract_ready(fixture: &Option<Cpf5SandboxR2CefHelperFixture>) -> bool {
+    fixture.as_ref().is_some_and(|f| {
+        f.release_gate_contract == crate::cpf5_sandbox_sf5_cef_helper_release::CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT
+    })
 }
 
 pub fn cpf5_sandbox_r2_cef_helper_field_ready() -> bool {
@@ -92,6 +113,8 @@ pub fn cpf5_sandbox_r2_cef_helper_field_ready() -> bool {
         && st.spawn_probe_script_ready
         && st.operator_record_ready
         && st.adr_subprocess_helper_ready
+        && st.release_matrix_ready
+        && st.release_gate_contract_ready
 }
 
 #[cfg(test)]

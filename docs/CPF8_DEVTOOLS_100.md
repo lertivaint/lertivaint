@@ -1,0 +1,32 @@
+# CPF-8 DevTools — %100 program (R0–R6)
+
+**Kontrat:** `cpf8-devtools-v1` · **Baz çizgi:** `cpf8-devtools-baseline-v1` (CPF-8 program R0)
+
+| Katman | Açıklama |
+|--------|----------|
+| C4 + CPF-8R-0…7 | Repo verify — inspect fixture / B11 health / localhost gate |
+| Saha | `shell_devtools_parity_status` → `field_tier`, `field_completeness_percent` |
+
+**Operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-devtools-status-last.json` (`shell_export_devtools_parity_status_json`).
+
+## Fazlar
+
+| Faz | Dalga hedefi | İş | Verify |
+|-----|--------------|-----|--------|
+| **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf8-devtools-r0-baseline.mjs` |
+| **R1…R6** | (plan) | macOS UI + saha smokes + program kapanış | — |
+
+## R0 alanları (`shell_devtools_parity_status`)
+
+| Alan | Anlam |
+|------|--------|
+| `field_tier` | `beta_daily` \| `ci_matrix` \| `production_gate` \| `catalog_stub` |
+| `field_completeness_percent` | Operatör rubrik 0–100 (~50–75 beta Intel) |
+| `inspect_fixture_catalog_ready` | CPF-8R-0 DOM inspect fixture |
+| `production_gate_ready` | Strict env (`LERTIVAINT_DEVTOOLS_STRICT=1` + UI ack + localhost) |
+
+## Competitor zinciri
+
+Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betiklerini değiştirmez; saha katmanı üstüne eklenir.
+
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 baseline + C11 + mevcut CPF-8R zinciri.

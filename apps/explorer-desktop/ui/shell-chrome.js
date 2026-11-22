@@ -16,6 +16,23 @@ function isProductNewtabLocation(location) {
 }
 
 /** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
+/** CPF-8 program R0 — DevTools saha özeti (verify-cpf8-devtools-r0-baseline.mjs). */
+function cpf8DevToolsFieldTierLine(dt, translate) {
+  const tier = dt.field_tier ?? "unknown";
+  const pct = dt.field_completeness_percent ?? 0;
+  const tierById = {
+    beta_daily: "shell-settings-devtools-tier-beta-daily",
+    ci_matrix: "shell-settings-devtools-tier-ci-matrix",
+    production_gate: "shell-settings-devtools-tier-production-gate",
+    catalog_stub: "shell-settings-devtools-tier-catalog-stub",
+  };
+  const tierKey = tierById[tier];
+  const tierText = tierKey
+    ? translate(tierKey)
+    : translate("shell-settings-devtools-tier-unknown", { tier });
+  return translate("shell-settings-devtools-field-summary", { tier: tierText, pct });
+}
+
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
 function cpf7ExtensionsFieldTierLine(ext, translate) {
   const tier = ext.field_tier ?? "unknown";
@@ -4557,7 +4574,15 @@ export async function refreshSettingsPanel() {
         const portBit = `port=${dtParity.default_port ?? 9222}`;
         const inspectBit = dtParity.inspect_fixture_catalog_ready ? "inspect=1" : "inspect=0";
         const secureBit = dtParity.secure_defaults_floor_ready ? "secure=1" : "secure=0";
+        lines.push(cpf8DevToolsFieldTierLine(dtParity, t));
         lines.push(`CPF-8 ${portBit} · ${inspectBit} · ${secureBit}`);
+        const dtFieldTier = dtParity.field_tier ?? "unknown";
+        const dtFieldPct = dtParity.field_completeness_percent ?? 0;
+        document.documentElement.dataset.cpf8FieldTier = dtFieldTier;
+        document.documentElement.dataset.cpf8FieldCompleteness = String(dtFieldPct);
+        if (dtParity.baseline_contract) {
+          document.documentElement.dataset.cpf8BaselineContract = dtParity.baseline_contract;
+        }
         if (dtParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf8r0SettingsSurface = "1";
         }

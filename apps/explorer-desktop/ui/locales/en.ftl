@@ -172,6 +172,13 @@ shell-settings-web-compat-golden-fifty-field-missing = Golden 50 field: catalog 
 shell-settings-web-compat-breakage-field = Breakage report (field R5): web-compat-regression.yml · cpf6-breakage-field-last.json
 shell-settings-web-compat-breakage-field-missing = Breakage report field: GitHub template not wired (verify-cpf6r2-breakage-report.mjs)
 shell-settings-web-compat-program-field = CPF-6 program field: { $tier } · { $pct }% (R0–R6 verify + cpf6-web-compat-program-signoff-last.json)
+shell-settings-devtools-field-summary = DevTools field coverage: { $tier } · { $pct }%
+shell-settings-devtools-tier-beta-daily = beta daily driver
+shell-settings-devtools-tier-ci-matrix = CI matrix
+shell-settings-devtools-tier-production-gate = production gate
+shell-settings-devtools-tier-catalog-stub = catalog stub
+shell-settings-devtools-tier-unknown = tier: { $tier }
+
 shell-settings-extensions-field-summary = Extensions field coverage: { $tier } · { $pct }%
 shell-settings-extensions-tier-beta-daily = daily beta (Intel)
 shell-settings-extensions-tier-ci-matrix = CI matrix

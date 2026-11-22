@@ -59,6 +59,7 @@ mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
 mod cpf7r3_golden_green;
 mod cpf7r7_signoff;
+mod cpf8_devtools_r0_baseline;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
 mod cpf9r7_signoff;
@@ -369,6 +370,11 @@ pub use cpf7r3_golden_green::{
 pub use cpf7r7_signoff::{
     cpf7r7_competitor_contract_ready, cpf7r7_program_status, Cpf7R7ProgramStatus,
     CPF7R7_SIGNOFF_CONTRACT, CPF7R_PROGRAM_LAST_WAVE, CPF7R_PROGRAM_PHASES,
+};
+pub use cpf8_devtools_r0_baseline::{
+    cpf8_devtools_r0_baseline_gate_ready, cpf8_devtools_r0_baseline_status,
+    Cpf8DevToolsR0BaselineStatus, CPF8_DEVTOOLS_BASELINE_CONTRACT,
+    CPF8_DEVTOOLS_R0_BASELINE_CONTRACT,
 };
 pub use cpf8r0_devtools_catalog::{
     cpf8r0_competitor_contract_ready, cpf8r0_devtools_catalog_status, Cpf8R0DevToolsCatalogStatus,

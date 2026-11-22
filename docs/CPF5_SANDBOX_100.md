@@ -1,0 +1,49 @@
+# CPF-5 Sandbox — %100 program (R0–R6)
+
+**Kontrat:** `cpf5-sandbox-v1` · **Baz çizgi:** `cpf5-sandbox-baseline-v1` (CPF-5R-0)
+
+| Katman | Açıklama |
+|--------|----------|
+| C4 + CPF-5R-0…7 | Repo verify — fixture / ADR / panel yüzeyi |
+| Saha | `shell_sandbox_parity_status` → `field_tier`, `field_completeness_percent` |
+
+**Operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-sandbox-status-last.json` (`shell_export_sandbox_parity_status_json`).
+
+## Fazlar
+
+| Faz | Dalga hedefi | İş | Verify |
+|-----|--------------|-----|--------|
+| **R0** | Baz çizgi | Effective sandbox IPC + saha rubrik + export JSON | `verify-cpf5-sandbox-r0-baseline.mjs` |
+| **R1** | Dürüst UI | Ayarlar: beta vs ürün metni, helper yolu | `verify-cpf5r1-macos-sandbox.mjs` + UI |
+| **R2** | CEF helper saha | `.app` helper spawn smoke | `mac-explorer-cpf5-cef-helper-smoke.sh` (plan) |
+| **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | multi-tab smoke |
+| **R4** | Güvenlik paneli | mixed content + izinler his %100 | `verify-cpf5r3-security-panel.mjs` |
+| **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + ADR | seatbelt smoke |
+| **R6** | Kapanış | CPF-5R-7 + saha imza | `verify-cpf5r7-program-signoff.mjs` |
+
+## R0 alanları (`shell_sandbox_parity_status`)
+
+| Alan | Anlam |
+|------|--------|
+| `sandbox_enforce_effective` | Günlük child’da gerçek enforce (dmg’de çoğu `false`) |
+| `macos_seatbelt_effective` | Seatbelt gerçekten isteniyor mu |
+| `macos_desktop_beta` / `macos_embedded_cef_in_app` | Beta yolu |
+| `field_tier` | `beta_daily` \| `production_sandbox` \| `linux_capability_matrix` \| … |
+| `field_completeness_percent` | Operatör rubrik 0–100 (~45 beta Intel) |
+
+## Intel daily
+
+```bash
+node scripts/verify-cpf5-sandbox-r0-baseline.mjs
+bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Web Inspector:
+
+```js
+await window.__TAURI__.core.invoke('shell_export_sandbox_parity_status_json')
+```
+
+## Bağımlılık
+
+CPF-1 motor güvenilir → CPF-5 saha. CPF-4 izin UI → R4 panel.

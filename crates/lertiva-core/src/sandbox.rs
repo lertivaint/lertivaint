@@ -149,6 +149,92 @@ impl SitePerProcessStatus {
     }
 }
 
+pub fn macos_desktop_beta_enabled() -> bool {
+    std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn macos_embedded_cef_in_app() -> bool {
+    std::env::var("LERTIVAINT_CEF_EMBEDDED_IN_APP")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+/// Günlük dmg child path — gömülü bundle varsayılan `SANDBOX_ENFORCE=0`.
+pub fn sandbox_enforcement_effective() -> bool {
+    if macos_embedded_cef_in_app() {
+        std::env::var("LERTIVAINT_SANDBOX_ENFORCE")
+            .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+            .unwrap_or(false)
+    } else {
+        sandbox_enforcement_enabled()
+    }
+}
+
+#[cfg(target_os = "macos")]
+pub fn macos_seatbelt_effective() -> bool {
+    crate::macos_seatbelt::macos_seatbelt_renderer_requested()
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn macos_seatbelt_effective() -> bool {
+    false
+}
+
+/// Saha özet bandı: kontrat fixture vs günlük beta vs tam sandbox.
+pub fn sandbox_field_tier() -> &'static str {
+    match platform_sandbox_phase() {
+        PlatformSandboxPhase::LinuxCapabilityMatrix => "linux_capability_matrix",
+        PlatformSandboxPhase::WindowsStub => "windows_stub",
+        PlatformSandboxPhase::MacOsStub => {
+            if sandbox_enforcement_effective() && macos_seatbelt_effective() {
+                "production_sandbox"
+            } else if macos_desktop_beta_enabled() || macos_embedded_cef_in_app() {
+                "beta_daily"
+            } else {
+                "macos_stub"
+            }
+        }
+    }
+}
+
+/// CPF-5R-0 rubrik: operatör `shell_sandbox_parity_status` ile izler (~40–50 beta).
+pub fn cpf5_field_completeness_percent(
+    cef_runtime_ready: bool,
+    cef_subprocess_helper_ready: bool,
+    site_per_process_enforced: bool,
+    active_site_slots: usize,
+    sandbox_enforce_effective: bool,
+    macos_seatbelt_effective: bool,
+    sdl_production_ready: bool,
+    site_permission_catalog_ready: bool,
+) -> u8 {
+    let mut score = 25u8;
+    if cef_runtime_ready {
+        score = score.saturating_add(10);
+    }
+    if cef_subprocess_helper_ready {
+        score = score.saturating_add(10);
+    }
+    if site_per_process_enforced && active_site_slots > 0 {
+        score = score.saturating_add(10);
+    }
+    if sandbox_enforce_effective {
+        score = score.saturating_add(15);
+    }
+    if macos_seatbelt_effective {
+        score = score.saturating_add(15);
+    }
+    if sdl_production_ready {
+        score = score.saturating_add(10);
+    }
+    if site_permission_catalog_ready {
+        score = score.saturating_add(5);
+    }
+    score.min(100)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -223,5 +309,12 @@ mod tests {
             platform_sandbox_phase(),
             PlatformSandboxPhase::LinuxCapabilityMatrix
         );
+    }
+
+    #[test]
+    fn cpf5r0_field_tier_and_rubric() {
+        assert!(!sandbox_field_tier().is_empty());
+        let pct = cpf5_field_completeness_percent(true, true, false, 0, false, false, true, true);
+        assert!(pct >= 25 && pct <= 100);
     }
 }

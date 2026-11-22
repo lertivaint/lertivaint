@@ -4081,8 +4081,12 @@ export async function refreshSettingsPanel() {
         ]
           .filter(Boolean)
           .join("+");
+        const fieldTier = sb.field_tier ?? "unknown";
+        const fieldPct = sb.field_completeness_percent ?? 0;
+        const enforceEff = sb.sandbox_enforce_effective ? "1" : "0";
+        const seatbeltEff = sb.macos_seatbelt_effective ? "1" : "0";
         lines.push(
-          `CPF-5 ${sb.platform_phase} · ${sb.linux_seccomp_profile} · ${winStub} · sites=${sb.active_site_slots ?? 0} · kinds=${sb.permission_kind_count ?? 0} · SDL=${sdlBits || "off"} · prod=${sb.sdl_production_ready ? "1" : "0"} · ${seatbelt} · helper=${sb.cef_subprocess_helper_ready ? "1" : "0"} · perms=${sb.site_permission_override_count}`,
+          `CPF-5 ${sb.platform_phase} · tier=${fieldTier} · saha=${fieldPct}% · enforce=${enforceEff} · seatbelt=${seatbeltEff} · ${sb.linux_seccomp_profile} · ${winStub} · sites=${sb.active_site_slots ?? 0} · kinds=${sb.permission_kind_count ?? 0} · SDL=${sdlBits || "off"} · prod=${sb.sdl_production_ready ? "1" : "0"} · ${seatbelt} · helper=${sb.cef_subprocess_helper_ready ? "1" : "0"} · perms=${sb.site_permission_override_count}`,
         );
         document.documentElement.dataset.cpf5r4SdlSettingsSurface = "1";
         document.documentElement.dataset.cpf5r0SettingsSurface = "1";

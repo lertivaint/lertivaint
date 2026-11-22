@@ -72,4 +72,5 @@ if (errors.length) {
 }
 
 execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf5-sandbox-r0-baseline.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf5-sandbox-security: ok");

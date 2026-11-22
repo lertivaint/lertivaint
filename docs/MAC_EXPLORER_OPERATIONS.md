@@ -160,6 +160,8 @@ R2 runtime host saha: `bash scripts/mac-explorer-cpf7-runtime-host-field-smoke.s
 
 R3 sideload saha: `bash scripts/mac-explorer-cpf7-sideload-field-smoke.sh` → `cpf7-sideload-field-last.json`.
 
+R4 golden yeşil saha: `bash scripts/mac-explorer-cpf7-golden-green-field-smoke.sh` → `cpf7-golden-green-field-last.json`.
+
 ## CPF-8 DevTools (sıradaki Intel/repo)
 
 ```bash

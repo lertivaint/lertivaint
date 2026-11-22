@@ -61,6 +61,7 @@ mod cpf7r3_golden_green;
 mod cpf7r7_signoff;
 mod cpf8_devtools_r0_baseline;
 mod cpf8_devtools_r1_macos_ui;
+mod cpf8_devtools_r2_b11_field;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
 mod cpf9r7_signoff;
@@ -380,6 +381,10 @@ pub use cpf8_devtools_r0_baseline::{
 pub use cpf8_devtools_r1_macos_ui::{
     cpf8_devtools_r1_field_ready, cpf8_devtools_r1_macos_ui_status,
     Cpf8DevToolsR1MacosUiStatus, CPF8_DEVTOOLS_R1_FIELD_CONTRACT,
+};
+pub use cpf8_devtools_r2_b11_field::{
+    cpf8_devtools_r2_b11_field_ready, cpf8_devtools_r2_b11_field_status,
+    Cpf8DevToolsR2B11FieldStatus, CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT,
 };
 pub use cpf8r0_devtools_catalog::{
     cpf8r0_competitor_contract_ready, cpf8r0_devtools_catalog_status, Cpf8R0DevToolsCatalogStatus,

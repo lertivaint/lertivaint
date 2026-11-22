@@ -187,6 +187,8 @@ shell-settings-devtools-localhost-off = Remote debugging: OFF · opt-in via Sett
 shell-settings-devtools-localhost-building = Remote debugging: bind policy pending
 shell-settings-devtools-production-on = DevTools production gate: ON (strict env + UI ack)
 shell-settings-devtools-production-off = DevTools production gate: OFF on daily driver (LERTIVAINT_DEVTOOLS_STRICT)
+shell-settings-devtools-b11-field = B11 health field (R2): localhost port { $port } · { $b11 } tests/run (cpf8-b11-field-last.json)
+shell-settings-devtools-b11-field-missing = B11 health field: catalog or verify-b11 not wired (cpf8r0)
 
 shell-settings-extensions-field-summary = Extensions field coverage: { $tier } · { $pct }%
 shell-settings-extensions-tier-beta-daily = daily beta (Intel)

@@ -1,6 +1,6 @@
 # CPF-5 Sandbox — %100 program (R0–R6)
 
-**Kontrat:** `cpf5-sandbox-v1` · **Baz çizgi:** `cpf5-sandbox-baseline-v1` (CPF-5R-0) · **Program kapanış:** `cpf5-sandbox-r6-program-v1`
+**Kontrat:** `cpf5-sandbox-v1` · **Baz çizgi:** `cpf5-sandbox-baseline-v1` (CPF-5R-0) · **Program kapanış:** `cpf5-sandbox-r6-program-v1` · **Saha %100 plan:** [CPF5_SANDBOX_FIELD_100_PLAN.md](CPF5_SANDBOX_FIELD_100_PLAN.md) (`cpf5-sandbox-field-100-plan-v1`)
 
 | Katman | Açıklama |
 |--------|----------|

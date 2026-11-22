@@ -87,11 +87,16 @@ Rubrik (max 100): katalog 30 + golden alt küme 20 + golden smoke 10 + WPT yüze
 
 ---
 
-## WC-5 — Kırılma raporu saha
+## WC-5 — Kırılma raporu saha ✓ kod
 
-| # | İş | Hedef |
+| # | İş | Durum |
 |---|-----|--------|
-| WC-5.1 | `CPF6_BREAKAGE_REGRESSION_URL` + issue şablonu | ~95% |
+| WC-5.1 | `web-compat-regression.yml` + `verify-cpf6r2-breakage-report.mjs` | ✓ |
+| WC-5.2 | Operatör: `CPF6_BREAKAGE_REGRESSION_URL` (+ opsiyonel `CPF6_BREAKAGE_FIXTURE_ID`) → `cpf6-breakage-field-last.json` | saha |
+
+**Kontrat:** `cpf6-web-compat-wc5-breakage-production-v1` · **Verify:** `verify-cpf6-web-compat-wc5-breakage-production-gate.mjs`
+
+**Hedef saha:** ~90% → **~95%** (`settings_breakage_report_surface_ready` + gerçek regression URL kaydı).
 
 ---
 

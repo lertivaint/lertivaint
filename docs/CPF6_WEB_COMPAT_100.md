@@ -36,7 +36,7 @@
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-fifty-field-last.json` — varsayılan `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=10` (`mac-explorer-cpf6-golden-fifty-field-smoke.sh`). Tam matris (WC-4.2): `CPF6_GOLDEN_FIFTY_FIELD_FULL_LIMIT=1` veya `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=50`. Ağır tam koşu: `mac-explorer-golden-url-smoke.sh`.
 
-**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-breakage-field-last.json` — opsiyonel `CPF6_BREAKAGE_REGRESSION_URL` / `CPF6_BREAKAGE_FIXTURE_ID` (`mac-explorer-cpf6-breakage-field-smoke.sh`). Issue: `web-compat-regression.yml`.
+**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-breakage-field-last.json` — WC-5.2 saha signoff için `CPF6_BREAKAGE_REGRESSION_URL` (opsiyonel `CPF6_BREAKAGE_FIXTURE_ID`) (`mac-explorer-cpf6-breakage-field-smoke.sh`). Issue: `web-compat-regression.yml`.
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-web-compat-program-signoff-last.json` (`cpf6-web-compat-r6-program-v1`) — `mac-explorer-cpf6-web-compat-program-r6-signoff.sh` R0–R5 artefakt özetini yazar; competitor: `node scripts/verify-cpf6r7-program-signoff.mjs`.
 

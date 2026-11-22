@@ -92,6 +92,10 @@ execSync("node scripts/verify-cpf6-web-compat-wc4-golden-fifty-production-gate.m
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf6-web-compat-wc5-breakage-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c9-web-compat-competitor.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf6-web-compat-r0-baseline.mjs", {
   stdio: "inherit",

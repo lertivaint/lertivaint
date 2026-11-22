@@ -25,6 +25,7 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
+mod cpf5_sandbox_sf5_cef_helper_release;
 mod cpf5_sandbox_r2_cef_helper;
 mod cpf5_sandbox_r3_site_isolation;
 mod cpf5_sandbox_r4_security_panel;
@@ -233,6 +234,11 @@ pub use cpf4r6_windows::{
 pub use cpf4r7_signoff::{
     cpf4r7_competitor_contract_ready, cpf4r7_program_status, Cpf4R7ProgramStatus,
     CPF4R7_SIGNOFF_CONTRACT, CPF4R_PROGRAM_LAST_WAVE, CPF4R_PROGRAM_PHASES,
+};
+pub use cpf5_sandbox_sf5_cef_helper_release::{
+    cef_subprocess_helper_release_blocker_active, cpf5_sandbox_sf5_cef_release_ready,
+    cpf5_sandbox_sf5_cef_release_status, Cpf5SandboxSf5CefReleaseStatus,
+    CEF_SUBPROCESS_HELPER_RELEASE_BLOCKER_ENV, CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT,
 };
 pub use cpf5_sandbox_r2_cef_helper::{
     cpf5_sandbox_r2_cef_helper_field_ready, cpf5_sandbox_r2_cef_helper_status,

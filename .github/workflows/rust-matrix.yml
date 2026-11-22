@@ -75,8 +75,16 @@ jobs:
         run: node scripts/verify-production-renderer-profiles.mjs ${{ matrix.profile }}
 
   vitrin-macos-unsigned-dmg:
-    name: vitrin-macos-unsigned-dmg
-    runs-on: macos-latest
+    name: vitrin-macos-unsigned-dmg (${{ matrix.arch_label }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch_label: aarch64
+          - os: macos-13
+            arch_label: x86_64
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     permissions:
       contents: read
@@ -116,8 +124,15 @@ jobs:
             '</dict></plist>' > "$APP_ROOT/Contents/Info.plist"
           DMG="Lertivaint_Explorer_${VERSION}_unsigned_${ARCH_TAG}.dmg"
           hdiutil create -volname "Lertivaint Explorer" -srcfolder pack -ov -format UDZO -quiet "dist/${DMG}"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: CPF-5 SF-5 CEF helper release gate
+        env:
+          LERTIVAINT_CPF5_HELPER_RELEASE_STRICT: "0"
+        run: bash scripts/mac-explorer-cpf5-cef-helper-release-gate.sh "pack/Lertivaint Explorer.app"
       - uses: actions/upload-artifact@v4
         with:
-          name: vitrin-macos-unsigned-dmg
+          name: vitrin-macos-unsigned-dmg-${{ matrix.arch_label }}
           path: dist/*.dmg
           if-no-files-found: error

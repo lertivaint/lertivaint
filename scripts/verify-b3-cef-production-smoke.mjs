@@ -56,7 +56,27 @@ if (!shimH.includes("lertiva_cef_osr_repaint_cached")) {
   process.exit(1);
 }
 
+const r1 = readFileSync("crates/lertiva-shell/src/cpf5r1_macos_sandbox.rs", "utf8");
+if (!r1.includes("cef_subprocess_helper_ready")) {
+  console.error(
+    "verify-b3-cef-production-smoke: cpf5r1 must expose cef_subprocess_helper_ready"
+  );
+  process.exit(1);
+}
+
+const sf5 = readFileSync(
+  "crates/lertiva-shell/src/cpf5_sandbox_sf5_cef_helper_release.rs",
+  "utf8",
+);
+if (!sf5.includes("cef_subprocess_helper_release_blocker_active")) {
+  console.error("verify-b3-cef-production-smoke: SF-5 release blocker API missing");
+  process.exit(1);
+}
+
 execSync("node scripts/verify-e3-engine.mjs", { stdio: "inherit" });
+execSync("node scripts/verify-cpf5-sandbox-sf5-cef-helper-release.mjs", {
+  stdio: "inherit",
+});
 execSync("bash scripts/run-cef-production-smoke.sh", { stdio: "inherit" });
 
 console.log("verify-b3-cef-production-smoke: ok");

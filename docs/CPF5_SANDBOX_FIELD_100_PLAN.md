@@ -93,15 +93,17 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 ---
 
-## SF-5 — CEF helper ürün güvencesi
+## SF-5 — CEF helper ürün güvencesi ✓ kod
 
-| # | İş | Verify |
+| # | İş | Durum |
 |---|-----|--------|
-| SF-5.1 | Release workflow: Intel + arm64 dmg sonrası `mac-explorer-cpf5-cef-helper-smoke.sh` | GHA matrix (mac worker) |
-| SF-5.2 | Helper spawn regresyon fixture genişletme | `cpf5_sandbox_r2_cef_helper` tests |
-| SF-5.3 | `cef_subprocess_helper_ready` false → release blocker | `verify-b3-cef-production-smoke` cross-link |
+| SF-5.1 | `rust-matrix` aarch64 + x86_64 dmg sonrası release gate | ✓ |
+| SF-5.2 | R2 fixture: `release_matrix_arch_tags` + SF-5 kontrat | ✓ |
+| SF-5.3 | B3 `cef_subprocess_helper_ready` release blocker | ✓ |
 
-**Hedef:** helper boyutu **~95%** (sürekli kanıt).
+**Kontrat:** `cpf5-sandbox-sf5-cef-release-v1` · **Verify:** `verify-cpf5-sandbox-sf5-cef-helper-release.mjs`
+
+**Hedef:** helper boyutu **~95%** (tag release `LERTIVAINT_CPF5_HELPER_RELEASE_STRICT=1`).
 
 ---
 

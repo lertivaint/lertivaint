@@ -14,7 +14,7 @@
 | Faz | Dalga hedefi | İş | Verify |
 |-----|--------------|-----|--------|
 | **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf7-extensions-r0-baseline.mjs` |
-| **R1** | Dürüst UI | Ayarlar: tier/saha %, golden/MV3/host (tr/en) | `verify-cpf7-extensions-r1-macos-ui.mjs` (plan) |
+| **R1** | Dürüst UI | Ayarlar: tier/saha %, golden/MV3/host/sideload (tr/en) | `verify-cpf7-extensions-r1-macos-ui.mjs` + `e2e/cpf7-extensions-r1-macos-ui.spec.mjs` |
 | **R2** | Runtime host saha | MVP host bundled smoke + operatör JSON | (plan) |
 | **R3** | Sideload saha | Rules digest + panel bindings + operatör JSON | (plan) |
 | **R4** | Golden yeşil saha | Referans golden manifest smoke | (plan) |
@@ -33,4 +33,4 @@
 
 Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify betiklerini değiştirmez; saha katmanı üstüne eklenir.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + `verify-cpf7-extensions-mv3.mjs`.
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → R0 + R1 + `verify-cpf7-extensions-mv3.mjs`.

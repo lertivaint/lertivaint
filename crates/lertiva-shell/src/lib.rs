@@ -49,6 +49,7 @@ mod cpf6r3_wpt_subset;
 mod cpf6r4_golden_fifty;
 mod cpf6r7_signoff;
 mod cpf7_extensions_r0_baseline;
+mod cpf7_extensions_r1_macos_ui;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
@@ -322,6 +323,10 @@ pub use cpf7_extensions_r0_baseline::{
     cpf7_extensions_r0_baseline_gate_ready, cpf7_extensions_r0_baseline_status,
     Cpf7ExtensionsR0BaselineStatus, CPF7_EXTENSIONS_BASELINE_CONTRACT,
     CPF7_EXTENSIONS_R0_BASELINE_CONTRACT,
+};
+pub use cpf7_extensions_r1_macos_ui::{
+    cpf7_extensions_r1_field_ready, cpf7_extensions_r1_macos_ui_status,
+    Cpf7ExtensionsR1MacosUiStatus, CPF7_EXTENSIONS_R1_FIELD_CONTRACT,
 };
 pub use cpf7r0_reference_catalog::{
     cpf7r0_competitor_contract_ready, cpf7r0_reference_catalog_status,

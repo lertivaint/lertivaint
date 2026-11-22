@@ -22,6 +22,8 @@ const requiredLib = [
   "field_tier",
   "field_completeness_percent",
   "fn shell_export_devtools_parity_status_json",
+  "fn shell_export_developer_cursor_bundle_json",
+  "shell-developer-cursor-bundle-v1",
   "cpf8-devtools-status-last.json",
   "fn build_shell_devtools_parity_status",
 ];

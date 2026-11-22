@@ -9,6 +9,8 @@
 
 **Operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-devtools-status-last.json` (`shell_export_devtools_parity_status_json`).
 
+**Cursor Cloud Agent:** `shell_export_developer_cursor_bundle_json` → `explorer-developer-cursor-bundle-last.json` (parity % + verify komutları + bilinen sorunlar). Kabuk: ⌥⌘I → **Cursor**.
+
 ## Fazlar
 
 | Faz | Dalga hedefi | İş | Verify |

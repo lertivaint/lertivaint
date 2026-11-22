@@ -35,6 +35,8 @@ pub const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT: &str =
     "cpf3-fluidity-osr-compositor-fusion-v1";
 /// Kabuk içi CPF-3 akıcılık diagnostik yüzeyi (`shell-fluidity-diag-v1`).
 pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
+/// Cursor / Cloud Agent operatör paketi (`verify-shell-developer-cursor-bundle.mjs`).
+pub const SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT: &str = "shell-developer-cursor-bundle-v1";
 const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
 const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
@@ -2688,6 +2690,176 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
 struct ShellRuntimeDiagExport {
     runtime: ShellRuntimeDiagView,
     engine: ShellEngineStatusView,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct DeveloperParityGap {
+    program: String,
+    contract: String,
+    field_tier: String,
+    field_completeness_percent: u8,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct DeveloperCursorAgentHints {
+    repository_url: String,
+    default_branch: String,
+    agent_playbook: String,
+    cloud_branch_pattern: String,
+    cursor_cloud_agents_note: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct DeveloperKnownIssue {
+    id: String,
+    summary: String,
+    operator_mitigation: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDeveloperCursorBundle {
+    contract: String,
+    generated_at_unix_ms: u128,
+    shell_fix_wave: String,
+    app_version: String,
+    runtime: ShellRuntimeDiagView,
+    engine: ShellEngineStatusView,
+    fluidity_felt_estimate_percent: u8,
+    fluidity_intel_felt_tier: String,
+    parity_gaps: Vec<DeveloperParityGap>,
+    verify_commands: Vec<String>,
+    support_export_filenames: Vec<String>,
+    cursor_agent: DeveloperCursorAgentHints,
+    known_issues: Vec<DeveloperKnownIssue>,
+}
+
+fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDeveloperCursorBundle, String> {
+    let runtime = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        shell_runtime_diag_view(&shell)
+    };
+    let sandbox = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+        build_shell_sandbox_parity_status(&shell, &renderer.site_per_process_status())
+    };
+    let engine = shell_engine_status();
+    let fluidity = shell_osr_fluidity_status();
+    let devtools = build_shell_devtools_parity_status();
+    let sync = build_shell_sync_pwa_parity_status();
+    let web_compat = build_shell_web_compat_parity_status();
+    let extensions = build_shell_extensions_parity_status();
+    let parity_gaps = vec![
+        DeveloperParityGap {
+            program: "CPF-3 Fluidity".into(),
+            contract: fluidity.contract.clone(),
+            field_tier: fluidity.intel_felt_tier.clone(),
+            field_completeness_percent: fluidity.felt_fluidity_estimate_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-5 Sandbox".into(),
+            contract: sandbox.sandbox_cpf5_contract.clone(),
+            field_tier: sandbox.field_tier.clone(),
+            field_completeness_percent: sandbox.field_completeness_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-6 Web compat".into(),
+            contract: web_compat.web_compat_cpf6_contract.clone(),
+            field_tier: web_compat.field_tier.clone(),
+            field_completeness_percent: web_compat.field_completeness_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-7 Extensions".into(),
+            contract: extensions.extensions_cpf7_contract.clone(),
+            field_tier: extensions.field_tier.clone(),
+            field_completeness_percent: extensions.field_completeness_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 DevTools".into(),
+            contract: devtools.devtools_cpf8_contract.clone(),
+            field_tier: devtools.field_tier.clone(),
+            field_completeness_percent: devtools.field_completeness_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-9 Sync/PWA".into(),
+            contract: sync.sync_cpf9_contract.clone(),
+            field_tier: sync.field_tier.clone(),
+            field_completeness_percent: sync.field_completeness_percent,
+        },
+    ];
+    let verify_commands = vec![
+        "node scripts/verify-cpf0-ship-lock.mjs".into(),
+        "bash scripts/cpf0-ship-lock-verify.sh \"/Applications/Lertivaint Explorer.app\"".into(),
+        "bash scripts/mac-explorer-golden-url-smoke.sh \"/Applications/Lertivaint Explorer.app\""
+            .into(),
+        "node scripts/verify-cpf8-devtools.mjs".into(),
+        "node scripts/verify-cpf9-sync-pwa.mjs".into(),
+        "node scripts/verify-shell-developer-cursor-bundle.mjs".into(),
+    ];
+    let support_export_filenames = vec![
+        "explorer-developer-cursor-bundle-last.json".into(),
+        "explorer-runtime-diag-last.json".into(),
+        "cpf8-devtools-status-last.json".into(),
+        "cpf9-sync-status-last.json".into(),
+        "cpf3-fluidity-status-last.json".into(),
+    ];
+    let known_issues = vec![
+        DeveloperKnownIssue {
+            id: "devtools-console-readonly".into(),
+            summary: "Ship WKWebView Inspector console cannot paste invoke".into(),
+            operator_mitigation: "Use ⌥⌘I developer panel → Runtime / Cursor bundle".into(),
+        },
+        DeveloperKnownIssue {
+            id: "renderer-exited-concurrent-smoke".into(),
+            summary: "Terminal bundled smoke while Explorer GUI is open".into(),
+            operator_mitigation: "Quit Explorer (⌘Q) before golden smoke; preflight exit 8"
+                .into(),
+        },
+    ];
+    Ok(ShellDeveloperCursorBundle {
+        contract: SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT.to_string(),
+        generated_at_unix_ms: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_millis())
+            .unwrap_or(0),
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        app_version: env!("CARGO_PKG_VERSION").to_string(),
+        runtime,
+        engine,
+        fluidity_felt_estimate_percent: fluidity.felt_fluidity_estimate_percent,
+        fluidity_intel_felt_tier: fluidity.intel_felt_tier,
+        parity_gaps,
+        verify_commands,
+        support_export_filenames,
+        cursor_agent: DeveloperCursorAgentHints {
+            repository_url: "https://github.com/lertivaint/lertivaint".into(),
+            default_branch: "main".into(),
+            agent_playbook: "AGENTS.md".into(),
+            cloud_branch_pattern: "cursor/<descriptive-name>-7ba5".into(),
+            cursor_cloud_agents_note: "Attach explorer-developer-cursor-bundle-last.json to Cursor Cloud Agent".into(),
+        },
+        known_issues,
+    })
+}
+
+#[tauri::command]
+fn shell_developer_cursor_bundle(state: State<AppState>) -> Result<ShellDeveloperCursorBundle, String> {
+    build_shell_developer_cursor_bundle(&state)
+}
+
+#[tauri::command]
+fn shell_export_developer_cursor_bundle_json(state: State<AppState>) -> Result<String, String> {
+    let bundle = build_shell_developer_cursor_bundle(&state)?;
+    let json = serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("explorer-developer-cursor-bundle-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 /// Geliştirici paneli — Web Inspector konsolu ship’te salt okunur.
@@ -9125,6 +9297,8 @@ pub fn run() {
             shell_build_identity,
             shell_runtime_diag,
             shell_export_runtime_diag_json,
+            shell_developer_cursor_bundle,
+            shell_export_developer_cursor_bundle_json,
             shell_tab_probe_new,
             shell_engine_status,
             shell_open_external_url,

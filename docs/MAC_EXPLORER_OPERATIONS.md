@@ -27,7 +27,8 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 1. Explorer içinde **⌥⌘I** (veya overflow menü **Hz** / Ayarlar → Kabuk akıcılık diagnostik).
 2. **Runtime** — `shell_runtime_diag` + `~/Library/Application Support/lertivaint/explorer-runtime-diag-last.json`
 3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
-4. **Kopyala** — panoya JSON
+4. **Cursor** — `shell_developer_cursor_bundle` + `~/Library/Application Support/lertivaint/explorer-developer-cursor-bundle-last.json` (parity % + verify komutları — Cloud Agent’a ekleyin)
+5. **Kopyala** — panoya JSON
 
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 

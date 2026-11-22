@@ -76,6 +76,12 @@ if (!boot.includes("shell_runtime_diag")) {
 if (!boot.includes("shell-fluidity-diag-overlay-runtime")) {
   errors.push("shell-fluidity-diag-boot.js: runtime button");
 }
+if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
+  errors.push("shell-fluidity-diag-boot.js: cursor bundle");
+}
+if (!lib.includes("SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT")) {
+  errors.push("lib.rs: developer cursor bundle contract");
+}
 if (!cargo.includes('features = ["devtools"]')) {
   errors.push("Cargo.toml: tauri devtools feature");
 }

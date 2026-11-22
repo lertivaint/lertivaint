@@ -67,6 +67,15 @@ function cpf7ExtensionsRuntimeHostLine(ext, translate) {
   return translate("shell-settings-extensions-host-building");
 }
 
+/** CPF-7 program R2 — B10 product smoke saha (verify-cpf7-extensions-r2-runtime-host-field.mjs). */
+function cpf7ExtensionsRuntimeHostFieldLine(ext, translate) {
+  if (!ext.mvp_smoke_script_ready || !ext.runtime_host_ipc_ready) {
+    return translate("shell-settings-extensions-host-field-missing");
+  }
+  const b10 = 3;
+  return translate("shell-settings-extensions-host-field", { b10 });
+}
+
 function cpf7ExtensionsSideloadLine(ext, translate) {
   if (!ext.settings_sideload_surface_ready) {
     return translate("shell-settings-extensions-sideload-surface-missing");
@@ -4477,11 +4486,14 @@ export async function refreshSettingsPanel() {
         lines.push(cpf7ExtensionsGoldenLine(extParity, t));
         lines.push(cpf7ExtensionsMvpLine(extParity, t));
         lines.push(cpf7ExtensionsRuntimeHostLine(extParity, t));
+        lines.push(cpf7ExtensionsRuntimeHostFieldLine(extParity, t));
         lines.push(cpf7ExtensionsSideloadLine(extParity, t));
         lines.push(cpf7ExtensionsGoldenGreenLine(extParity, t));
         lines.push(cpf7ExtensionsProductionGateLine(extParity, t));
         lines.push(cpf7ExtensionsTechnicalLine(extParity));
         document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
+        document.documentElement.dataset.cpf7RuntimeHostFieldR2 =
+          extParity.mvp_smoke_script_ready && extParity.runtime_host_ipc_ready ? "1" : "0";
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
         }

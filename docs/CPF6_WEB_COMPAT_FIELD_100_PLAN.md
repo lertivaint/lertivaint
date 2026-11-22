@@ -74,11 +74,16 @@ Rubrik (max 100): katalog 30 + golden alt küme 20 + golden smoke 10 + WPT yüze
 
 ---
 
-## WC-4 — Golden 50 tam matris
+## WC-4 — Golden 50 tam matris ✓ kod
 
-| # | İş | Hedef |
+| # | İş | Durum |
 |---|-----|--------|
-| WC-4.1 | `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=50` saha | ~90% |
+| WC-4.1 | 50 URL katalog + `verify-cpf6r4-golden-fifty.mjs` | ✓ |
+| WC-4.2 | Operatör tam matris: `CPF6_GOLDEN_FIFTY_FIELD_FULL_LIMIT=1` veya `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=50` | saha |
+
+**Kontrat:** `cpf6-web-compat-wc4-golden-fifty-production-v1` · **Verify:** `verify-cpf6-web-compat-wc4-golden-fifty-production-gate.mjs`
+
+**Hedef saha:** ~85% → **~90%** (`golden_fifty_catalog_ready` + tam limit kaydı).
 
 ---
 

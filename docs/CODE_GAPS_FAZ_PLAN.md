@@ -13,7 +13,7 @@
 | Rust çekirdek | ~90% | **E1** ✓ IPC, policy test, fuzz-smoke, clippy | **Kod Faz A0** merge + CI sürekli yeşil; **B1** coverage/fuzz genişletme | Merge sonrası ~0% |
 | Kabuk | ~45% | **E2** ✓ omnibox→renderer, sekmeler, i18n/a11y | **B2** UX polish, E2E kullanım, sekme kalıcılığı prod | Verify var; polish = kod |
 | Gerçek motor (CEF) | ~30% | **E3** ✓ bootstrap, OSR onpaint, texture yolu | **B3** üretim smoke, CEF binary matris CI, canlı site regresyon | Spike→ürün doğrulama |
-| Sandbox | ~45–55% saha ([CPF5_SANDBOX_FIELD_100_PLAN](CPF5_SANDBOX_FIELD_100_PLAN.md)) | **E4** ✓ + **CPF-5 R0–R6** program ✓ | **SF-2…SF-6** enforce/seatbelt varsayılan, Win/Linux üretim sandbox, helper matris → saha %100 | Program %100; günlük enforce/seatbelt opt-in |
+| Sandbox | ~45–55% saha ([CPF5_SANDBOX_FIELD_100_PLAN](CPF5_SANDBOX_FIELD_100_PLAN.md)) | **E4** ✓ + **CPF-5 R0–R8 / SF-0…SF-6** repo ✓ | Günlük dmg: production sandbox + export + R8 signoff → saha ≥95% | Program kapıları tamam; operatör enforce/seatbelt |
 | OSR → GPU → Tauri | ~35% | **E5** ✓ dma-buf/VK gate, `osr_production_gate` | **B5** donanım matrisi, perf budget, `e2e_wired` CI zorunlu | Kritik yol; merge şart |
 | Lertiva Zip/Arc/Page | ~55% | **E6** ✓ prod server, `lertiva://`, presign | **B6** auth/tenant, desktop derin entegrasyon E2E | Rakipte yok |
 | Dağıtım | ~55% | **E7** ✓ release CI, imza/updater/notarize gate | **B7** secrets + gerçek tag release (3 platform) | Operasyonel imza |

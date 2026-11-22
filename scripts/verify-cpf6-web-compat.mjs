@@ -97,4 +97,8 @@ execSync("node scripts/verify-cpf6-web-compat-r4-golden-fifty-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf6-web-compat-r5-breakage-field.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf6-web-compat: ok");

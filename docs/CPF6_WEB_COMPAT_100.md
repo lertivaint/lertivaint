@@ -18,7 +18,7 @@
 | **R2** | Golden smoke saha | Mac alt küme bundled renderer smoke + operatör JSON | `mac-explorer-cpf6-golden-field-smoke.sh` · `verify-cpf6-web-compat-r2-golden-field.mjs` |
 | **R3** | WPT alt küme saha | Manifest + CI `wpt-subset-gate` + operatör JSON | `mac-explorer-cpf6-wpt-field-smoke.sh` · `verify-cpf6-web-compat-r3-wpt-field.mjs` |
 | **R4** | Golden 50 saha | 50 URL katalog + alt küme bundled smoke | `mac-explorer-cpf6-golden-fifty-field-smoke.sh` · `verify-cpf6-web-compat-r4-golden-fifty-field.mjs` |
-| **R5** | Kırılma raporu saha | (planlı) GitHub issue şablonu + saha JSON | `verify-cpf6-web-compat-r5-breakage-field.mjs` |
+| **R5** | Kırılma raporu saha | Issue şablonu + operatör JSON | `mac-explorer-cpf6-breakage-field-smoke.sh` · `verify-cpf6-web-compat-r5-breakage-field.mjs` |
 | **R6** | Program kapanış | R0–R5 + `verify-cpf6r7-program-signoff.mjs` | `verify-cpf6-web-compat-r6-program-signoff.mjs` |
 
 ## R0 alanları (`shell_web_compat_parity_status`)
@@ -35,6 +35,8 @@
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-wpt-field-last.json` — varsayılan `CPF6_WPT_FIELD_TEST_LIMIT=5` (`mac-explorer-cpf6-wpt-field-smoke.sh`). Tam WPT koşusu değil; manifest + `verify-cpf6-wpt-subset.mjs` saha kaydı.
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-fifty-field-last.json` — varsayılan `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=10` (`mac-explorer-cpf6-golden-fifty-field-smoke.sh`). Tam 50 URL matrisi: `mac-explorer-golden-url-smoke.sh`.
+
+**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-breakage-field-last.json` — opsiyonel `CPF6_BREAKAGE_REGRESSION_URL` / `CPF6_BREAKAGE_FIXTURE_ID` (`mac-explorer-cpf6-breakage-field-smoke.sh`). Issue: `web-compat-regression.yml`.
 
 ## Intel daily (R0)
 

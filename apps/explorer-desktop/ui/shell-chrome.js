@@ -97,6 +97,13 @@ function cpf6WebCompatGoldenFiftyFieldLine(wc, translate) {
   return translate("shell-settings-web-compat-golden-fifty-field", { live, target, limit });
 }
 
+function cpf6WebCompatBreakageFieldLine(wc, translate) {
+  if (!wc.settings_breakage_report_surface_ready) {
+    return translate("shell-settings-web-compat-breakage-field-missing");
+  }
+  return translate("shell-settings-web-compat-breakage-field");
+}
+
 /** CPF-5R-1 — dürüst sandbox / seatbelt özeti (verify-cpf5-sandbox-r1-macos-ui.mjs). */
 function cpf5HelperBasename(filePath) {
   if (!filePath) {
@@ -4330,6 +4337,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf6WebCompatGoldenSmokeFieldLine(wcParity, t));
         lines.push(cpf6WebCompatWptFieldLine(wcParity, t));
         lines.push(cpf6WebCompatGoldenFiftyFieldLine(wcParity, t));
+        lines.push(cpf6WebCompatBreakageFieldLine(wcParity, t));
         lines.push(cpf6WebCompatProductionGateLine(wcParity, t));
         lines.push(cpf6WebCompatTechnicalLine(wcParity));
         document.documentElement.dataset.cpf6GoldenSmokeFieldR2 = wcParity.golden_smoke_script_ready
@@ -4341,6 +4349,8 @@ export async function refreshSettingsPanel() {
         document.documentElement.dataset.cpf6GoldenFiftyFieldR4 = wcParity.golden_fifty_catalog_ready
           ? "1"
           : "0";
+        document.documentElement.dataset.cpf6BreakageFieldR5 =
+          wcParity.settings_breakage_report_surface_ready ? "1" : "0";
         document.documentElement.dataset.cpf6FieldTier = wcFieldTier;
         document.documentElement.dataset.cpf6FieldCompleteness = String(wcFieldPct);
         document.documentElement.dataset.cpf6WebCompatFieldR1 = "1";

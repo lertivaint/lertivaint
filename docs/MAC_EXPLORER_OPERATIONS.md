@@ -162,6 +162,8 @@ R3 sideload saha: `bash scripts/mac-explorer-cpf7-sideload-field-smoke.sh` → `
 
 R4 golden yeşil saha: `bash scripts/mac-explorer-cpf7-golden-green-field-smoke.sh` → `cpf7-golden-green-field-last.json`.
 
+R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-signoff.sh` → `cpf7-extensions-program-signoff-last.json`.
+
 ## CPF-8 DevTools (sıradaki Intel/repo)
 
 ```bash

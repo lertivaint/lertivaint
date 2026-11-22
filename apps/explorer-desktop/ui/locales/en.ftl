@@ -198,6 +198,7 @@ shell-settings-extensions-green-ready = Golden green manifests: { $count }/{ $ta
 shell-settings-extensions-green-building = Golden green manifests: { $count }/{ $target } (building)
 shell-settings-extensions-green-field = Golden green field (R4): { $limit } manifests/run · disk { $count }/{ $target } (cpf7-golden-green-field-last.json)
 shell-settings-extensions-green-field-missing = Golden green field: manifest index not ready (sync-cpf7-reference-golden-five.mjs)
+shell-settings-extensions-program-field = CPF-7 program field: { $tier } · { $pct }% (R0–R4 + R6 verify + cpf7-extensions-program-signoff-last.json)
 shell-settings-extensions-production-on = Extensions production gate: ON (strict env + sideload ack)
 shell-settings-extensions-production-off = Extensions production gate: OFF on daily driver (LERTIVAINT_EXTENSIONS_STRICT)
 shell-fluidity-diag-heading = Shell fluidity diagnostics

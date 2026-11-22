@@ -53,6 +53,7 @@ mod cpf7_extensions_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
+mod cpf7_extensions_r6_program_signoff;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
@@ -342,6 +343,11 @@ pub use cpf7_extensions_r3_sideload_field::{
 pub use cpf7_extensions_r4_golden_green_field::{
     cpf7_extensions_r4_golden_green_field_ready, cpf7_extensions_r4_golden_green_field_status,
     Cpf7ExtensionsR4GoldenGreenFieldStatus, CPF7_EXTENSIONS_R4_GOLDEN_GREEN_FIELD_CONTRACT,
+};
+pub use cpf7_extensions_r6_program_signoff::{
+    cpf7_extensions_r6_program_field_ready, cpf7_extensions_r6_program_status,
+    Cpf7ExtensionsR6ProgramStatus, CPF7_EXTENSIONS_PROGRAM_FIELD_PHASES,
+    CPF7_EXTENSIONS_R6_PROGRAM_CONTRACT,
 };
 pub use cpf7r0_reference_catalog::{
     cpf7r0_competitor_contract_ready, cpf7r0_reference_catalog_status,

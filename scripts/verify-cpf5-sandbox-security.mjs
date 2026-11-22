@@ -81,4 +81,8 @@ execSync("node scripts/verify-cpf5-sandbox-r3-site-isolation-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf5-sandbox-r4-security-panel-field.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf5-sandbox-security: ok");

@@ -61,6 +61,22 @@ function cpf5SandboxSeatbeltLine(sb, translate) {
   return translate("shell-settings-sandbox-seatbelt-profile-missing");
 }
 
+function cpf5SandboxMixedContentLine(sb, translate) {
+  if (sb.sdl_production_ready) {
+    return translate("shell-settings-sandbox-mixed-content-production");
+  }
+  return translate("shell-settings-sandbox-mixed-content-policy");
+}
+
+function cpf5SandboxPermissionsLine(sb, translate) {
+  if (!sb.site_permission_catalog_ready) {
+    return translate("shell-settings-sandbox-perms-catalog-missing");
+  }
+  const kinds = sb.permission_kind_count ?? 0;
+  const overrides = sb.site_permission_override_count ?? 0;
+  return translate("shell-settings-sandbox-perms-ready", { kinds, overrides });
+}
+
 function cpf5SandboxSiteIsolationLine(sb, translate) {
   const slots = sb.active_site_slots ?? 0;
   if (slots >= 2) {
@@ -4172,7 +4188,11 @@ export async function refreshSettingsPanel() {
         lines.push(cpf5SandboxSeatbeltLine(sb, t));
         lines.push(cpf5SandboxHelperLine(sb, t));
         lines.push(cpf5SandboxSiteIsolationLine(sb, t));
+        lines.push(cpf5SandboxMixedContentLine(sb, t));
+        lines.push(cpf5SandboxPermissionsLine(sb, t));
         lines.push(cpf5SandboxTechnicalLine(sb));
+        document.documentElement.dataset.cpf5SecurityPanelField =
+          sb.settings_hub_embed_ready && sb.site_permission_catalog_ready ? "1" : "0";
         document.documentElement.dataset.cpf5r4SdlSettingsSurface = "1";
         document.documentElement.dataset.cpf5r0SettingsSurface = "1";
         document.documentElement.dataset.cpf5FieldTier = fieldTier;

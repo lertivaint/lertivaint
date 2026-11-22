@@ -1,0 +1,6 @@
+{
+  "contract": "cpf9-sync-sp5-production-gate-v1",
+  "production_gate_mock_smoke": true,
+  "production_gate_field_operator_scripts": true,
+  "production_gate_field_full_env": true
+}

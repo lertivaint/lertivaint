@@ -38,8 +38,13 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf9-sync-c13-field-v1")) {
     errors.push("plan doc: missing cpf9-sync-c13-field-v1");
   }
+  if (!plan.includes("verify-cpf9-sync-sp5-production-gate.mjs")) {
+    errors.push("plan doc: missing verify-cpf9-sync-sp5-production-gate.mjs");
+  }
+  if (!plan.includes("cpf9-sync-production-gate-field-v1")) {
+    errors.push("plan doc: missing cpf9-sync-production-gate-field-v1");
+  }
   for (const future of [
-    "cpf9-sync-sp5-production-gate-v1",
     "cpf9-sync-field-100-signoff-v1",
   ]) {
     if (!plan.includes(future)) {

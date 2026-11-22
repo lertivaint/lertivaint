@@ -23,6 +23,7 @@ fi
 bash "${ROOT}/scripts/mac-explorer-cpf9-b13-field-smoke.sh" "${APP}"
 bash "${ROOT}/scripts/mac-explorer-cpf9-pwa-field-smoke.sh" "${APP}"
 bash "${ROOT}/scripts/mac-explorer-cpf9-c13-field-smoke.sh" "${APP}"
+bash "${ROOT}/scripts/mac-explorer-cpf9-production-gate-field-smoke.sh" "${APP}"
 
-echo "operatör: shell_sync_pwa_parity_status / export → cpf9-sync-status-last.json (SP-5+)"
-echo "OK: CPF-9 Intel field signoff (repo verify + SP-2..4)"
+echo "operatör: shell_sync_pwa_parity_status / export → cpf9-sync-status-last.json (SP-6+)"
+echo "OK: CPF-9 Intel field signoff (repo verify + SP-2..5)"

@@ -78,11 +78,11 @@ Rubrik (hedef max 100, kademeli): roundtrip fixture 15 + yerel okuma listesi 15 
 
 ## SP-5 — Üretim kapısı günlük sürücüde
 
-| # | İş | Hedef |
+| # | İş | Verify |
 |---|-----|--------|
-| SP-5.1 | `LERTIVAINT_SYNC_PWA_STRICT=1` + operatör kayıt | ~85% |
+| SP-5.1 | `LERTIVAINT_SYNC_PWA_STRICT=1` + operatör kayıt | `verify-cpf9-sync-sp5-production-gate.mjs` · `mac-explorer-cpf9-production-gate-field-smoke.sh` |
 
-**Kontrat (gelecek):** `cpf9-sync-sp5-production-gate-v1`
+**Kontrat:** `cpf9-sync-sp5-production-gate-v1` · **Saha:** `cpf9-sync-production-gate-field-v1` · **Tam mod:** `CPF9_SYNC_PWA_PRODUCTION_GATE_FIELD_FULL=1`
 
 ---
 

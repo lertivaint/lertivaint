@@ -78,11 +78,13 @@ Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime ho
 
 ---
 
-## EX-5 — Golden yeşil 5/5 tam matris
+## EX-5 — Golden yeşil 5/5 tam matris ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| EX-5.1 | `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5` saha | ~90% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| EX-5.1 | Operatör `cpf7-golden-green-field-last.json` — tam matris: `CPF7_GOLDEN_GREEN_FIELD_FULL_LIMIT=1` (veya `CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT=5`) | saha | `verify-cpf7-extensions-ex5-golden-green-production-gate.mjs` (`cpf7-extensions-ex5-golden-green-production-v1`) |
+
+**Hedef saha:** ~85% → **~90%** (`golden_green_field_full` + 5/5 katalog).
 
 ---
 

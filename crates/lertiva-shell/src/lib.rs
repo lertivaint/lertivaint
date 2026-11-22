@@ -61,6 +61,7 @@ mod cpf6r7_signoff;
 mod cpf7_extensions_ex2_production;
 mod cpf7_extensions_ex3_runtime_host_production;
 mod cpf7_extensions_ex4_sideload_production;
+mod cpf7_extensions_ex5_golden_green_production;
 mod cpf7_extensions_r0_baseline;
 mod cpf7_extensions_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
@@ -406,6 +407,13 @@ pub use cpf7_extensions_ex4_sideload_production::{
     Cpf7ExtensionsEx4SideloadProductionStatus, CPF7_EXTENSIONS_EX4_SIDELOAD_PRODUCTION_CONTRACT,
     CPF7_SIDELOAD_EXTENSION_ID_ENV, CPF7_SIDELOAD_FIELD_RULES_DIGEST_ENV,
     CPF7_SIDELOAD_RULES_SHA256_ENV,
+};
+pub use cpf7_extensions_ex5_golden_green_production::{
+    cpf7_extensions_ex5_golden_green_production_ready,
+    cpf7_extensions_ex5_golden_green_production_status,
+    Cpf7ExtensionsEx5GoldenGreenProductionStatus,
+    CPF7_EXTENSIONS_EX5_GOLDEN_GREEN_PRODUCTION_CONTRACT, CPF7_GOLDEN_GREEN_FIELD_FULL_LIMIT_ENV,
+    CPF7_GOLDEN_GREEN_FIELD_ID_LIMIT_ENV,
 };
 pub use cpf7_extensions_r0_baseline::{
     cpf7_extensions_r0_baseline_gate_ready, cpf7_extensions_r0_baseline_status,

@@ -5371,6 +5371,15 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf6WptSubsetReady =
         wc.wpt_subset_manifest_ready && wc.wpt_subset_ci_ready ? "1" : "0";
       document.documentElement.dataset.cpf6WptSubsetCount = String(wc.wpt_subset_count ?? 0);
+      document.documentElement.dataset.cpf6GoldenSmokeFieldR2 = wc.golden_smoke_script_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf6WptFieldR3 = wc.settings_wpt_subset_surface_ready
+        ? "1"
+        : "0";
+      if (wc.settings_wpt_subset_surface_ready) {
+        document.documentElement.dataset.cpf6r3SettingsSurface = "1";
+      }
       document.documentElement.dataset.cpf6r4GoldenFiftyContract =
         wc.cpf6r4_golden_fifty_contract ?? CPF6R4_GOLDEN_FIFTY_CONTRACT;
       document.documentElement.dataset.cpf6GoldenFiftyReady = wc.golden_fifty_catalog_ready

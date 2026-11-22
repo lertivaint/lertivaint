@@ -89,4 +89,8 @@ execSync("node scripts/verify-cpf6-web-compat-r2-golden-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf6-web-compat-r3-wpt-field.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf6-web-compat: ok");

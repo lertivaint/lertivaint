@@ -44,6 +44,9 @@ jobs:
       - name: Lint, test, build
         run: npm run check
 
+      - name: CPF-5 SF-6 SDL + field 100 signoff
+        run: node scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs
+
       - name: Verify repo layout
         run: |
           test -f AGENTS.md

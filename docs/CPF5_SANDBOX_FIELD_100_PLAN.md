@@ -107,15 +107,17 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 ---
 
-## SF-6 — SDL + çapraz platform kapanış (saha 100)
+## SF-6 — SDL + çapraz platform kapanış (saha 100) ✓ kod
 
-| # | İş | Verify |
+| # | İş | Durum |
 |---|-----|--------|
-| SF-6.1 | SDL release ritmi CI’da zorunlu (`cpf5r4`) | `verify-cpf5r4-sdl-release.mjs` blocking |
-| SF-6.2 | Üç platform `field_completeness_percent` ≥ 95 ortalama; macOS günlük ≥ 95 | operatör JSON |
-| SF-6.3 | CPF-5R-8 (opsiyonel): `cpf5-sandbox-field-100-signoff-v1` | yeni r8 verify + `CPF5_SANDBOX_100.md` |
+| SF-6.1 | `check` workflow: `verify-cpf5r4` + SF-6 signoff | ✓ |
+| SF-6.2 | Operatör hedefleri: macOS ≥95, Linux ≥95, Win ≥80, ortalama ≥95 | ✓ (`sandbox.rs`) |
+| SF-6.3 | R8 signoff kontrat + mock smoke | ✓ |
 
-**Kapanış SF-6:** `cpf5_field_completeness_percent(...)` tüm bayraklar true → **100**; `field_tier` = `production_sandbox` (macOS) / eşdeğer Win/Linux.
+**Kontrat:** `cpf5-sandbox-field-100-signoff-v1` · **Verify:** `verify-cpf5-sandbox-sf6-field-100-signoff.mjs`
+
+**Kapanış:** rubrik tavanı **100**; saha `field_tier`: `production_sandbox` (macOS) / `linux_seccomp_production` / `windows_job_production`.
 
 ---
 

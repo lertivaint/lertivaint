@@ -213,6 +213,8 @@ R4 golden 50 saha: `bash scripts/mac-explorer-cpf6-golden-fifty-field-smoke.sh "
 
 R5 kırılma raporu saha: `bash scripts/mac-explorer-cpf6-breakage-field-smoke.sh "/Applications/Lertivaint Explorer.app"` → `cpf6-breakage-field-last.json`.
 
+R6 program kapanış: `bash scripts/mac-explorer-cpf6-web-compat-program-r6-signoff.sh "/Applications/Lertivaint Explorer.app"` → `cpf6-web-compat-program-signoff-last.json`.
+
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
 
 CPF-3 saha: araç çubuğu **Hz** veya **⌥⌘F** (panel); **⌥⌘I** konsol (ship’te bazen kapalı). Ayarlar: **⌃,** veya **⋮ → Ayarlar**. Dosya: `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json`. Kurulumdan sonra: `bash scripts/mac-explorer-quick-strings.sh` → `CPF-3 diag boot` OK olmalı.

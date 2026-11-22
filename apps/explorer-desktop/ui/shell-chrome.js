@@ -104,6 +104,12 @@ function cpf6WebCompatBreakageFieldLine(wc, translate) {
   return translate("shell-settings-web-compat-breakage-field");
 }
 
+function cpf6WebCompatProgramFieldLine(wc, translate) {
+  const pct = wc.field_completeness_percent ?? 0;
+  const tier = wc.field_tier ?? "unknown";
+  return translate("shell-settings-web-compat-program-field", { tier, pct });
+}
+
 /** CPF-5R-1 — dürüst sandbox / seatbelt özeti (verify-cpf5-sandbox-r1-macos-ui.mjs). */
 function cpf5HelperBasename(filePath) {
   if (!filePath) {
@@ -4338,6 +4344,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf6WebCompatWptFieldLine(wcParity, t));
         lines.push(cpf6WebCompatGoldenFiftyFieldLine(wcParity, t));
         lines.push(cpf6WebCompatBreakageFieldLine(wcParity, t));
+        lines.push(cpf6WebCompatProgramFieldLine(wcParity, t));
         lines.push(cpf6WebCompatProductionGateLine(wcParity, t));
         lines.push(cpf6WebCompatTechnicalLine(wcParity));
         document.documentElement.dataset.cpf6GoldenSmokeFieldR2 = wcParity.golden_smoke_script_ready
@@ -4351,6 +4358,7 @@ export async function refreshSettingsPanel() {
           : "0";
         document.documentElement.dataset.cpf6BreakageFieldR5 =
           wcParity.settings_breakage_report_surface_ready ? "1" : "0";
+        document.documentElement.dataset.cpf6WebCompatProgramR6 = "1";
         document.documentElement.dataset.cpf6FieldTier = wcFieldTier;
         document.documentElement.dataset.cpf6FieldCompleteness = String(wcFieldPct);
         document.documentElement.dataset.cpf6WebCompatFieldR1 = "1";

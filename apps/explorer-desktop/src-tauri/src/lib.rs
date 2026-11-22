@@ -98,7 +98,7 @@ fn record_osr_live_frame_sample() {
     let now = std::time::Instant::now();
     if let Ok(mut last) = OSR_LIVE_FRAME_LAST_SAMPLE.lock() {
         if let Some(prev) = *last {
-            if now.duration_since(prev).as_millis() as u64 < OSR_LIVE_FRAME_MIN_INTERVAL_MS {
+            if (now.duration_since(prev).as_millis() as u64) < OSR_LIVE_FRAME_MIN_INTERVAL_MS {
                 return;
             }
         }
@@ -169,6 +169,40 @@ fn osr_compositor_present_hz_estimate() -> f64 {
 fn record_renderer_nav_err(msg: String) {
     if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
         *guard = Some(msg);
+    }
+}
+
+fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
+    use lertiva_bridge::BridgeError;
+    match err {
+        BridgeError::NoReply | BridgeError::SpawnFailed => true,
+        BridgeError::Core(e) => {
+            let m = e.to_string();
+            m.contains("Broken pipe")
+                || m.contains("broken pipe")
+                || m.contains("Unexpected EOF")
+        }
+        _ => false,
+    }
+}
+
+/// Kabuk: `NoReply` sonrası zombie helper temizliği (golden smoke GUI ile çakışması dahil).
+fn renderer_navigate_tab_with_recovery(
+    host: &mut RendererHost,
+    tab_id: u32,
+    url: &str,
+) -> Result<lertiva_bridge::NavigationResult, lertiva_bridge::BridgeError> {
+    match host.navigate_tab(tab_id, url) {
+        Ok(nav) => Ok(nav),
+        Err(first) if renderer_navigate_recoverable(&first) => {
+            explorer_trace(&format!(
+                "navigate_tab cold-restart tab={tab_id} url={url} err={first}"
+            ));
+            host.restart_all_renderers();
+            std::thread::sleep(std::time::Duration::from_millis(350));
+            host.navigate_tab(tab_id, url)
+        }
+        Err(e) => Err(e),
     }
 }
 
@@ -2203,7 +2237,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
     }
     let nav_result = {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-        host.navigate_tab(plan.tab_id, &plan.url)
+        renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
     };
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
@@ -2358,7 +2392,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     {
         return;
     }
-    match host.navigate_tab(tab_id, &url) {
+    match renderer_navigate_tab_with_recovery(host, tab_id, &url) {
         Ok(nav) => {
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;

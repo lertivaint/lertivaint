@@ -5937,15 +5937,12 @@ async function promotePersistedWebTabAfterBoot() {
     if (!loc || usesLocalStartPage(loc)) {
       return;
     }
-    const view = await invoke("shell_promote_cef_osr");
-    await applyNavigateView(view);
-    if (viewNeedsAsyncRenderer(view)) {
-      const finalView = await pollNavigateViewUntilRender();
-      await applyNavigateView(finalView);
-      await kickOsrPaintBurst(finalView);
-    }
+    await syncOsrViewportToShell();
+    engineGateCefPromoted = true;
+    await runNavigate(() => invoke("shell_promote_cef_osr"), { hintUrl: loc });
     clearNavError();
   } catch (err) {
+    engineGateCefPromoted = false;
     console.warn("promotePersistedWebTabAfterBoot", err);
   }
 }
@@ -5955,7 +5952,9 @@ void (async () => {
     initShellRendererNavigateEvents();
     await i18nReady;
     watchOsrDprChanges();
-    void refreshShellDeviceScale().then(() => scheduleOsrViewportSync());
+    await refreshShellDeviceScale();
+    await syncOsrViewportToShell();
+    scheduleOsrViewportSync();
     await bootstrapShellSessionWithTimeout(25000);
     await promotePersistedWebTabAfterBoot();
     document.documentElement.dataset.shellBootComplete = "1";

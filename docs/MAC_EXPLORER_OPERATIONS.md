@@ -45,7 +45,7 @@ bash scripts/mac-explorer-reset-shell-state.sh
 LERTIVAINT_EXPLORER_TRACE=1 bash scripts/mac-explorer-launch-trace.sh
 ```
 
-4. Golden URL (bundled renderer):
+4. Golden URL (bundled renderer) — **Explorer tamamen kapalıyken** (`⌘Q`); açıkken smoke ikinci CEF motoru başlatır → GUI’de `renderer exited without navigation_committed`:
 
 ```bash
 bash scripts/mac-explorer-golden-url-smoke.sh "/Applications/Lertivaint Explorer.app"

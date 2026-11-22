@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# CPF-9 Intel daily driver — Sync/PWA program zinciri.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${1:-/Applications/Lertivaint Explorer.app}"
+
+echo "=== mac-explorer-cpf9-intel-field-signoff-smoke ==="
+echo "contract: cpf9-sync-pwa-v1 + cpf9r7-program-signoff-v1"
+
+node "${ROOT}/scripts/verify-cpf9-sync-pwa.mjs"
+node "${ROOT}/scripts/verify-cpf9r7-program-signoff.mjs"
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "skip: Mac Sync/PWA field (not macOS)"
+  exit 0
+fi
+
+if [[ ! -d "${APP}" ]]; then
+  echo "HATA: missing app ${APP}"
+  exit 2
+fi
+
+echo "operatör: shell_sync_pwa_parity_status / export → cpf9-sync-status-last.json (SP-2+)"
+echo "OK: CPF-9 Intel field signoff (repo verify)"

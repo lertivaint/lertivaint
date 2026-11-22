@@ -23,6 +23,8 @@ export LERTIVAINT_SYNC_CLOUD=1   # hesap / sunucu entegrasyonu sonraki faz
 
 Üretim gate: `LERTIVAINT_SYNC_PWA_STRICT=1` iken bulut kapalı olmalı (`local_only_default`).
 
+Saha %100 plan: [CPF9_SYNC_FIELD_100_PLAN.md](CPF9_SYNC_FIELD_100_PLAN.md) · Özet: [CPF9_SYNC_100.md](CPF9_SYNC_100.md).
+
 ## Doğrulama
 
 ```bash

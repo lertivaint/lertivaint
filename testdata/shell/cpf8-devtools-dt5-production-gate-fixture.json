@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-dt5-production-gate-v1",
+  "production_gate_core_release": true,
+  "r5_field_operator_scripts": true,
+  "production_gate_field_full_env": true
+}

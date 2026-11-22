@@ -47,6 +47,7 @@ fn cpf9_sync_pwa_documented() -> bool {
     SCRIPT.contains("SHELL_SYNC_CPF9_CONTRACT")
         && (SCRIPT.contains("verify-cpf9-sync-sp4-c13-production-gate.mjs")
             || SCRIPT.contains("verify-c13-sync-competitor.mjs"))
+        && SCRIPT.contains("verify-cpf9-sync-sp6-field-100-signoff.mjs")
 }
 
 fn c13_sync_competitor_documented() -> bool {

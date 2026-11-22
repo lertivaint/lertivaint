@@ -88,6 +88,7 @@ mod cpf8_devtools_r5_production_gate_field;
 mod cpf8_devtools_r6_program_signoff;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
+mod cpf9_sync_field_100_signoff;
 mod cpf9_sync_sp2_b13_production;
 mod cpf9_sync_sp3_pwa_production;
 mod cpf9_sync_sp4_c13_production;
@@ -538,6 +539,10 @@ pub use cpf8r0_devtools_catalog::{
 pub use cpf8r7_signoff::{
     cpf8r7_competitor_contract_ready, cpf8r7_program_status, Cpf8R7ProgramStatus,
     CPF8R7_SIGNOFF_CONTRACT, CPF8R_PROGRAM_LAST_WAVE, CPF8R_PROGRAM_PHASES,
+};
+pub use cpf9_sync_field_100_signoff::{
+    cpf9_sync_field_100_signoff_ready, cpf9_sync_field_100_signoff_status,
+    Cpf9SyncField100SignoffStatus, CPF9_SYNC_FIELD_100_SIGNOFF_CONTRACT,
 };
 pub use cpf9_sync_sp2_b13_production::{
     cpf9_sync_sp2_b13_production_ready, cpf9_sync_sp2_b13_production_status,

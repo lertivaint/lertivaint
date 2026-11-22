@@ -1,0 +1,6 @@
+{
+  "contract": "cpf7-extensions-ex2-production-v1",
+  "shell_settings_field": true,
+  "core_sync_env": true,
+  "settings_ui_toggle": true
+}

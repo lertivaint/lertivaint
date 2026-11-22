@@ -18,6 +18,10 @@ execSync("node scripts/verify-cpf7-extensions-r1-macos-ui.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf7-extensions-ex2-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf7-extensions-r2-runtime-host-field.mjs", {
   stdio: "inherit",
   cwd: root,

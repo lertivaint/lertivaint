@@ -4505,6 +4505,10 @@ export async function refreshSettingsPanel() {
   if (productionWebCompat) {
     productionWebCompat.checked = settings.production_web_compat_enabled !== false;
   }
+  const productionExtensions = document.getElementById("settings-production-extensions");
+  if (productionExtensions) {
+    productionExtensions.checked = settings.production_extensions_enabled !== false;
+  }
   if (profileSelect) {
     profileSelect.replaceChildren();
     for (const p of prof?.profiles ?? []) {

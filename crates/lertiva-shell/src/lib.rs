@@ -25,16 +25,16 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
-mod cpf5_sandbox_sf5_cef_helper_release;
-mod cpf5_sandbox_sf6_field_100_signoff;
 mod cpf5_sandbox_r2_cef_helper;
 mod cpf5_sandbox_r3_site_isolation;
 mod cpf5_sandbox_r4_security_panel;
 mod cpf5_sandbox_r5_seatbelt;
+mod cpf5_sandbox_r6_program_signoff;
 mod cpf5_sandbox_sf2_production;
 mod cpf5_sandbox_sf3_linux_seccomp;
 mod cpf5_sandbox_sf4_windows_job;
-mod cpf5_sandbox_r6_program_signoff;
+mod cpf5_sandbox_sf5_cef_helper_release;
+mod cpf5_sandbox_sf6_field_100_signoff;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -58,6 +58,7 @@ mod cpf6r2_breakage_report;
 mod cpf6r3_wpt_subset;
 mod cpf6r4_golden_fifty;
 mod cpf6r7_signoff;
+mod cpf7_extensions_ex2_production;
 mod cpf7_extensions_r0_baseline;
 mod cpf7_extensions_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
@@ -241,15 +242,6 @@ pub use cpf4r7_signoff::{
     cpf4r7_competitor_contract_ready, cpf4r7_program_status, Cpf4R7ProgramStatus,
     CPF4R7_SIGNOFF_CONTRACT, CPF4R_PROGRAM_LAST_WAVE, CPF4R_PROGRAM_PHASES,
 };
-pub use cpf5_sandbox_sf5_cef_helper_release::{
-    cef_subprocess_helper_release_blocker_active, cpf5_sandbox_sf5_cef_release_ready,
-    cpf5_sandbox_sf5_cef_release_status, Cpf5SandboxSf5CefReleaseStatus,
-    CEF_SUBPROCESS_HELPER_RELEASE_BLOCKER_ENV, CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT,
-};
-pub use cpf5_sandbox_sf6_field_100_signoff::{
-    cpf5_sandbox_sf6_field_100_ready, cpf5_sandbox_sf6_field_100_status,
-    Cpf5SandboxSf6Field100Status, CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT,
-};
 pub use cpf5_sandbox_r2_cef_helper::{
     cpf5_sandbox_r2_cef_helper_field_ready, cpf5_sandbox_r2_cef_helper_status,
     Cpf5SandboxR2CefHelperStatus, CPF5_SANDBOX_R2_CEF_FIELD_CONTRACT,
@@ -265,8 +257,12 @@ pub use cpf5_sandbox_r4_security_panel::{
 };
 pub use cpf5_sandbox_r5_seatbelt::{
     cpf5_sandbox_r5_seatbelt_field_ready, cpf5_sandbox_r5_seatbelt_status,
-    Cpf5SandboxR5SeatbeltStatus, CPF5_SANDBOX_R5_SEATBELT_FIELD_CONTRACT,
-    CPF5_SEATBELT_OPTIN_ENV,
+    Cpf5SandboxR5SeatbeltStatus, CPF5_SANDBOX_R5_SEATBELT_FIELD_CONTRACT, CPF5_SEATBELT_OPTIN_ENV,
+};
+pub use cpf5_sandbox_r6_program_signoff::{
+    cpf5_sandbox_r6_program_field_ready, cpf5_sandbox_r6_program_status,
+    Cpf5SandboxR6ProgramStatus, CPF5_SANDBOX_PROGRAM_FIELD_PHASES,
+    CPF5_SANDBOX_R6_PROGRAM_CONTRACT,
 };
 pub use cpf5_sandbox_sf2_production::{
     cpf5_sandbox_sf2_production_ready, cpf5_sandbox_sf2_production_status,
@@ -281,10 +277,14 @@ pub use cpf5_sandbox_sf4_windows_job::{
     cpf5_sandbox_sf4_windows_job_ready, cpf5_sandbox_sf4_windows_job_status,
     Cpf5SandboxSf4WindowsJobStatus, CPF5_SANDBOX_SF4_WINDOWS_JOB_CONTRACT,
 };
-pub use cpf5_sandbox_r6_program_signoff::{
-    cpf5_sandbox_r6_program_field_ready, cpf5_sandbox_r6_program_status,
-    Cpf5SandboxR6ProgramStatus, CPF5_SANDBOX_PROGRAM_FIELD_PHASES,
-    CPF5_SANDBOX_R6_PROGRAM_CONTRACT,
+pub use cpf5_sandbox_sf5_cef_helper_release::{
+    cef_subprocess_helper_release_blocker_active, cpf5_sandbox_sf5_cef_release_ready,
+    cpf5_sandbox_sf5_cef_release_status, Cpf5SandboxSf5CefReleaseStatus,
+    CEF_SUBPROCESS_HELPER_RELEASE_BLOCKER_ENV, CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT,
+};
+pub use cpf5_sandbox_sf6_field_100_signoff::{
+    cpf5_sandbox_sf6_field_100_ready, cpf5_sandbox_sf6_field_100_status,
+    Cpf5SandboxSf6Field100Status, CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT,
 };
 pub use cpf5r0_sandbox::{
     cpf5r0_competitor_contract_ready, cpf5r0_sandbox_status, Cpf5R0SandboxStatus,
@@ -321,8 +321,8 @@ pub use cpf6_web_compat_r2_golden_field::{
 };
 pub use cpf6_web_compat_r3_wpt_field::{
     cpf6_web_compat_r3_wpt_field_ready, cpf6_web_compat_r3_wpt_field_status,
-    Cpf6WebCompatR3WptFieldStatus, CPF6_WPT_FIELD_DEFAULT_LIMIT,
-    CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT,
+    Cpf6WebCompatR3WptFieldStatus, CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT,
+    CPF6_WPT_FIELD_DEFAULT_LIMIT,
 };
 pub use cpf6_web_compat_r4_golden_fifty_field::{
     cpf6_web_compat_r4_golden_fifty_field_ready, cpf6_web_compat_r4_golden_fifty_field_status,
@@ -333,6 +333,11 @@ pub use cpf6_web_compat_r5_breakage_field::{
     cpf6_web_compat_r5_breakage_field_ready, cpf6_web_compat_r5_breakage_field_status,
     Cpf6WebCompatR5BreakageFieldStatus, CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT,
 };
+pub use cpf6_web_compat_r6_program_signoff::{
+    cpf6_web_compat_r6_program_field_ready, cpf6_web_compat_r6_program_status,
+    Cpf6WebCompatR6ProgramStatus, CPF6_WEB_COMPAT_PROGRAM_FIELD_PHASES,
+    CPF6_WEB_COMPAT_R6_PROGRAM_CONTRACT,
+};
 pub use cpf6_web_compat_wc2_production::{
     cpf6_web_compat_wc2_production_ready, cpf6_web_compat_wc2_production_status,
     Cpf6WebCompatWc2ProductionStatus, CPF6_PRODUCTION_WEB_COMPAT_PREF_ENV,
@@ -340,8 +345,8 @@ pub use cpf6_web_compat_wc2_production::{
 };
 pub use cpf6_web_compat_wc3_wpt_production::{
     cpf6_web_compat_wc3_wpt_production_ready, cpf6_web_compat_wc3_wpt_production_status,
-    Cpf6WebCompatWc3WptProductionStatus, CPF6_WPT_FIELD_FULL_LIMIT_ENV,
-    CPF6_WEB_COMPAT_WC3_WPT_PRODUCTION_CONTRACT,
+    Cpf6WebCompatWc3WptProductionStatus, CPF6_WEB_COMPAT_WC3_WPT_PRODUCTION_CONTRACT,
+    CPF6_WPT_FIELD_FULL_LIMIT_ENV,
 };
 pub use cpf6_web_compat_wc4_golden_fifty_production::{
     cpf6_web_compat_wc4_golden_fifty_production_ready,
@@ -350,19 +355,13 @@ pub use cpf6_web_compat_wc4_golden_fifty_production::{
     CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT,
 };
 pub use cpf6_web_compat_wc5_breakage_production::{
-    cpf6_web_compat_wc5_breakage_production_ready,
-    cpf6_web_compat_wc5_breakage_production_status,
+    cpf6_web_compat_wc5_breakage_production_ready, cpf6_web_compat_wc5_breakage_production_status,
     Cpf6WebCompatWc5BreakageProductionStatus, CPF6_BREAKAGE_FIXTURE_ID_ENV,
     CPF6_BREAKAGE_REGRESSION_URL_ENV, CPF6_WEB_COMPAT_WC5_BREAKAGE_PRODUCTION_CONTRACT,
 };
 pub use cpf6_web_compat_wc6_field_100_signoff::{
     cpf6_web_compat_wc6_field_100_ready, cpf6_web_compat_wc6_field_100_status,
     Cpf6WebCompatWc6Field100Status, CPF6_WEB_COMPAT_FIELD_100_SIGNOFF_CONTRACT,
-};
-pub use cpf6_web_compat_r6_program_signoff::{
-    cpf6_web_compat_r6_program_field_ready, cpf6_web_compat_r6_program_status,
-    Cpf6WebCompatR6ProgramStatus, CPF6_WEB_COMPAT_PROGRAM_FIELD_PHASES,
-    CPF6_WEB_COMPAT_R6_PROGRAM_CONTRACT,
 };
 pub use cpf6r0_web_compat::{
     cpf6r0_competitor_contract_ready, cpf6r0_web_compat_status, Cpf6R0WebCompatStatus,
@@ -387,6 +386,11 @@ pub use cpf6r4_golden_fifty::{
 pub use cpf6r7_signoff::{
     cpf6r7_competitor_contract_ready, cpf6r7_program_status, Cpf6R7ProgramStatus,
     CPF6R7_SIGNOFF_CONTRACT, CPF6R_PROGRAM_LAST_WAVE, CPF6R_PROGRAM_PHASES,
+};
+pub use cpf7_extensions_ex2_production::{
+    cpf7_extensions_ex2_production_ready, cpf7_extensions_ex2_production_status,
+    Cpf7ExtensionsEx2ProductionStatus, CPF7_EXTENSIONS_EX2_PRODUCTION_CONTRACT,
+    CPF7_PRODUCTION_EXTENSIONS_PREF_ENV,
 };
 pub use cpf7_extensions_r0_baseline::{
     cpf7_extensions_r0_baseline_gate_ready, cpf7_extensions_r0_baseline_status,
@@ -441,8 +445,8 @@ pub use cpf8_devtools_r0_baseline::{
     CPF8_DEVTOOLS_R0_BASELINE_CONTRACT,
 };
 pub use cpf8_devtools_r1_macos_ui::{
-    cpf8_devtools_r1_field_ready, cpf8_devtools_r1_macos_ui_status,
-    Cpf8DevToolsR1MacosUiStatus, CPF8_DEVTOOLS_R1_FIELD_CONTRACT,
+    cpf8_devtools_r1_field_ready, cpf8_devtools_r1_macos_ui_status, Cpf8DevToolsR1MacosUiStatus,
+    CPF8_DEVTOOLS_R1_FIELD_CONTRACT,
 };
 pub use cpf8_devtools_r2_b11_field::{
     cpf8_devtools_r2_b11_field_ready, cpf8_devtools_r2_b11_field_status,
@@ -463,7 +467,8 @@ pub use cpf8_devtools_r5_production_gate_field::{
 };
 pub use cpf8_devtools_r6_program_signoff::{
     cpf8_devtools_r6_program_field_ready, cpf8_devtools_r6_program_status,
-    Cpf8DevToolsR6ProgramStatus, CPF8_DEVTOOLS_PROGRAM_FIELD_PHASES, CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT,
+    Cpf8DevToolsR6ProgramStatus, CPF8_DEVTOOLS_PROGRAM_FIELD_PHASES,
+    CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT,
 };
 pub use cpf8r0_devtools_catalog::{
     cpf8r0_competitor_contract_ready, cpf8r0_devtools_catalog_status, Cpf8R0DevToolsCatalogStatus,
@@ -792,9 +797,14 @@ impl Default for ShellState {
 impl ShellState {
     pub fn new() -> Self {
         let s = Self::default();
-        lertiva_core::sandbox::sync_production_sandbox_process_env(s.settings.production_sandbox_enabled);
+        lertiva_core::sandbox::sync_production_sandbox_process_env(
+            s.settings.production_sandbox_enabled,
+        );
         lertiva_core::web_compat::sync_production_web_compat_process_env(
             s.settings.production_web_compat_enabled,
+        );
+        lertiva_extensions::sync_production_extensions_process_env(
+            s.settings.production_extensions_enabled,
         );
         s
     }
@@ -807,6 +817,9 @@ impl ShellState {
         );
         lertiva_core::web_compat::sync_production_web_compat_process_env(
             s.settings.production_web_compat_enabled,
+        );
+        lertiva_extensions::sync_production_extensions_process_env(
+            s.settings.production_extensions_enabled,
         );
         s
     }
@@ -904,6 +917,9 @@ impl ShellState {
         );
         lertiva_core::web_compat::sync_production_web_compat_process_env(
             self.settings.production_web_compat_enabled,
+        );
+        lertiva_extensions::sync_production_extensions_process_env(
+            self.settings.production_extensions_enabled,
         );
         if clear_site_zoom {
             self.site_zoom.clear();

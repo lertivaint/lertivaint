@@ -6194,6 +6194,8 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-production-sandbox")?.checked !== false,
         production_web_compat_enabled:
           document.getElementById("settings-production-web-compat")?.checked !== false,
+        production_extensions_enabled:
+          document.getElementById("settings-production-extensions")?.checked !== false,
       },
     });
     renderShellChrome(shell);

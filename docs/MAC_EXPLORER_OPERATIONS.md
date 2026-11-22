@@ -203,6 +203,8 @@ node scripts/verify-cpf6r0-web-compat-catalog.mjs
 
 R0 operatör: `shell_export_web_compat_parity_status_json` → `cpf6-web-compat-status-last.json` (`docs/CPF6_WEB_COMPAT_100.md`).
 
+R1 Ayarlar: Ayarlar → Motor — `Saha kapsamı`, fixture katalog satırları (`node scripts/verify-cpf6-web-compat-r1-macos-ui.mjs`).
+
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
 
 CPF-3 saha: araç çubuğu **Hz** veya **⌥⌘F** (panel); **⌥⌘I** konsol (ship’te bazen kapalı). Ayarlar: **⌃,** veya **⋮ → Ayarlar**. Dosya: `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json`. Kurulumdan sonra: `bash scripts/mac-explorer-quick-strings.sh` → `CPF-3 diag boot` OK olmalı.

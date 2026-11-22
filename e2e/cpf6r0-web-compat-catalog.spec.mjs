@@ -38,7 +38,14 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "shell_web_compat_parity_status") {
             return {
               web_compat_cpf6_contract: "cpf6-web-compat-v1",
+              baseline_contract: "cpf6-web-compat-baseline-v1",
+              field_tier: "beta_daily",
+              field_completeness_percent: 55,
               cpf6r0_catalog_contract: "cpf6r0-catalog-v1",
+              c9_fixture_floor_ready: true,
+              golden_live_subset_ready: true,
+              golden_smoke_url_count: 3,
+              golden_live_target: 50,
               fixture_catalog_ready: true,
               c9_fixture_floor_ready: true,
               golden_live_subset_ready: true,
@@ -85,8 +92,8 @@ test("CPF-6R-0 catalog markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf6-golden-live-url-count", "10");
 
   await page.locator("#shell-profile-badge").click();
-  await expect(page.locator("#settings-engine-status")).toContainText("CPF-6 fixtures=100", {
-    timeout: 10_000,
-  });
+  const engine = page.locator("#settings-engine-status");
+  await expect(engine).toContainText("100", { timeout: 10_000 });
+  await expect(engine).toContainText("Fixture kataloğu");
   await expect(page.locator("html")).toHaveAttribute("data-cpf6r0-settings-surface", "1");
 });

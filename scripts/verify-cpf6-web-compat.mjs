@@ -81,4 +81,8 @@ execSync("node scripts/verify-cpf6-web-compat-r0-baseline.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf6-web-compat-r1-macos-ui.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf6-web-compat: ok");

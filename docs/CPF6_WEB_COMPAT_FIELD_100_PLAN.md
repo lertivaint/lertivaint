@@ -47,14 +47,17 @@ Rubrik (max 100): katalog 30 + golden alt küme 20 + golden smoke 10 + WPT yüze
 
 ---
 
-## WC-2 — Üretim kapısı günlük sürücüde
+## WC-2 — Üretim kapısı günlük sürücüde ✓ kod
 
-| # | İş | Hedef saha |
-|---|-----|------------|
-| WC-2.1 | Ayarlar + env: strict + ack | `field_tier: production_gate` |
-| WC-2.2 | `production_gate_ready: true` export | +10% rubrik |
+| # | İş | Durum |
+|---|-----|--------|
+| WC-2.1 | `production_web_compat_enabled` + `sync_production_web_compat_process_env` | ✓ |
+| WC-2.2 | Ayarlar → Motor kutusu + varsayılan açık | ✓ |
+| WC-2.3 | Export: `field_tier: production_gate`, `production_gate_ready: true` | saha |
 
-**Hedef saha:** ~70% → **~80%**.
+**Kontrat:** `cpf6-web-compat-wc2-production-v1` · **Verify:** `verify-cpf6-web-compat-wc2-production-gate.mjs`
+
+**Hedef saha:** ~70% → **~80%** (fixture geçerli + kapı açık). Kapalı: `LERTIVAINT_PRODUCTION_WEB_COMPAT=0` veya ayar kutusu.
 
 ---
 

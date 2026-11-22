@@ -105,16 +105,41 @@ pub fn validate_fixtures() -> Result<usize, WebCompatValidationError> {
     Ok(list.len())
 }
 
+pub const PRODUCTION_WEB_COMPAT_PREF_ENV: &str = "LERTIVAINT_PRODUCTION_WEB_COMPAT";
+
+/// Ayarlar paneli + persist (`ShellSettings.production_web_compat_enabled`); WC-2 dmg varsayılan açık.
+pub fn production_web_compat_preference_enabled() -> bool {
+    std::env::var(PRODUCTION_WEB_COMPAT_PREF_ENV)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(true)
+}
+
+/// Explorer sürecine ayar yaz (`shell_update_settings` / persist yükleme).
+pub fn sync_production_web_compat_process_env(enabled: bool) {
+    std::env::set_var(
+        PRODUCTION_WEB_COMPAT_PREF_ENV,
+        if enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_WEB_COMPAT_STRICT",
+        if enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK",
+        if enabled { "1" } else { "0" },
+    );
+}
+
 pub fn strict_enabled() -> bool {
     std::env::var("LERTIVAINT_WEB_COMPAT_STRICT")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+        .unwrap_or_else(|_| production_web_compat_preference_enabled())
 }
 
 pub fn release_blocker_acknowledged() -> bool {
     std::env::var("LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+        .unwrap_or_else(|_| production_web_compat_preference_enabled())
 }
 
 pub fn distinct_fixture_categories() -> usize {
@@ -235,6 +260,22 @@ mod tests {
         assert!(!web_compat_field_tier(false, false, false).is_empty());
         let pct = cpf6_field_completeness_percent(true, true, true, true, true, true, true, false);
         assert!(pct >= 50 && pct <= 100);
+    }
+
+    #[test]
+    fn wc2_production_web_compat_pref_defaults_strict() {
+        use crate::test_util::ENV_LOCK;
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::remove_var(PRODUCTION_WEB_COMPAT_PREF_ENV);
+        std::env::remove_var("LERTIVAINT_WEB_COMPAT_STRICT");
+        std::env::remove_var("LERTIVAINT_WEB_COMPAT_RELEASE_BLOCKER_ACK");
+        assert!(production_web_compat_preference_enabled());
+        assert!(strict_enabled());
+        assert!(release_blocker_acknowledged());
+        sync_production_web_compat_process_env(false);
+        assert!(!strict_enabled());
+        sync_production_web_compat_process_env(true);
+        assert!(strict_enabled());
     }
 
     #[test]

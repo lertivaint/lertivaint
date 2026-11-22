@@ -990,6 +990,20 @@
           <p class="shell-settings-hint" data-i18n="shell-settings-production-sandbox-hint">
             Saves with Settings; restart Explorer for renderer child env.
           </p>
+          <label class="shell-settings-checkbox">
+            <input
+              type="checkbox"
+              id="settings-production-web-compat"
+              data-cpf6-production-web-compat-toggle="1"
+              checked
+            />
+            <span data-i18n="shell-settings-production-web-compat"
+              >Web-compat production gate (strict + ack)</span
+            >
+          </label>
+          <p class="shell-settings-hint" data-i18n="shell-settings-production-web-compat-hint">
+            Saves with Settings; applies release strict gate in this process.
+          </p>
           <p
             id="settings-engine-status"
             class="settings-engine-status"

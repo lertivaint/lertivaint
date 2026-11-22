@@ -28,7 +28,7 @@
 | `field_tier` | `beta_daily` \| `ci_matrix` \| `production_gate` \| `catalog_stub` |
 | `field_completeness_percent` | Operatör rubrik 0–100 (~50–70 beta Intel) |
 | `fixture_count` / `golden_live_url_count` | Katalog + alt küme |
-| `production_gate_ready` | Strict env (`LERTIVAINT_WEB_COMPAT_STRICT=1` + ack) |
+| `production_gate_ready` | Strict env (`LERTIVAINT_WEB_COMPAT_STRICT=1` + ack) veya **WC-2** ayar açık (`production_web_compat_enabled`) |
 
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-smoke-last.json` — varsayılan `CPF6_GOLDEN_FIELD_URL_LIMIT=3` (`mac-explorer-cpf6-golden-field-smoke.sh`). Tam matris: `mac-explorer-golden-url-smoke.sh`.
 

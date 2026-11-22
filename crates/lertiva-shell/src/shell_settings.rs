@@ -89,9 +89,16 @@ pub struct ShellSettings {
     /// CPF-5 SF-2 — macOS gömülü dmg: enforce + seatbelt (yeniden başlatma gerekir).
     #[serde(default = "default_production_sandbox_enabled")]
     pub production_sandbox_enabled: bool,
+    /// CPF-6 WC-2 — web uyumluluk üretim kapısı (`LERTIVAINT_WEB_COMPAT_STRICT` + ack).
+    #[serde(default = "default_production_web_compat_enabled")]
+    pub production_web_compat_enabled: bool,
 }
 
 fn default_production_sandbox_enabled() -> bool {
+    true
+}
+
+fn default_production_web_compat_enabled() -> bool {
     true
 }
 
@@ -186,6 +193,7 @@ impl Default for ShellSettings {
             zoom_keyboard_shortcut: true,
             tab_shift_chord_keyboard_shortcut: true,
             production_sandbox_enabled: true,
+            production_web_compat_enabled: true,
         }
     }
 }

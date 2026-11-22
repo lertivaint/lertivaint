@@ -4501,6 +4501,10 @@ export async function refreshSettingsPanel() {
   if (productionSandbox) {
     productionSandbox.checked = settings.production_sandbox_enabled !== false;
   }
+  const productionWebCompat = document.getElementById("settings-production-web-compat");
+  if (productionWebCompat) {
+    productionWebCompat.checked = settings.production_web_compat_enabled !== false;
+  }
   if (profileSelect) {
     profileSelect.replaceChildren();
     for (const p of prof?.profiles ?? []) {

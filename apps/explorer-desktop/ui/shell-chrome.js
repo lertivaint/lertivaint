@@ -33,6 +33,74 @@ function cpf7ExtensionsFieldTierLine(ext, translate) {
   return translate("shell-settings-extensions-field-summary", { tier: tierText, pct });
 }
 
+/** CPF-7 program R1 — dürüst uzantı Ayarlar metni (verify-cpf7-extensions-r1-macos-ui.mjs). */
+function cpf7ExtensionsGoldenLine(ext, translate) {
+  const count = ext.reference_golden_count ?? 0;
+  const target = ext.reference_golden_target ?? 5;
+  if (ext.reference_golden_five_ready) {
+    return translate("shell-settings-extensions-golden-ready", { count, target });
+  }
+  return translate("shell-settings-extensions-golden-building", { count, target });
+}
+
+function cpf7ExtensionsMvpLine(ext, translate) {
+  const apis = ext.mvp_api_count ?? 0;
+  if (ext.mv3_mvp_api_floor_ready && ext.mv3_api_subset_ready) {
+    return translate("shell-settings-extensions-mvp-ready", { apis });
+  }
+  if (ext.mv3_mvp_api_floor_ready) {
+    return translate("shell-settings-extensions-mvp-floor", { apis });
+  }
+  return translate("shell-settings-extensions-mvp-missing");
+}
+
+function cpf7ExtensionsRuntimeHostLine(ext, translate) {
+  if (!ext.mvp_smoke_script_ready) {
+    return translate("shell-settings-extensions-host-smoke-missing");
+  }
+  if (ext.runtime_host_ipc_ready && ext.runtime_host_ready) {
+    return translate("shell-settings-extensions-host-ready");
+  }
+  if (ext.runtime_host_ipc_ready) {
+    return translate("shell-settings-extensions-host-ipc-only");
+  }
+  return translate("shell-settings-extensions-host-building");
+}
+
+function cpf7ExtensionsSideloadLine(ext, translate) {
+  if (!ext.settings_sideload_surface_ready) {
+    return translate("shell-settings-extensions-sideload-surface-missing");
+  }
+  if (ext.rules_digest_gate_ready && ext.sideload_panel_bindings_ready) {
+    return translate("shell-settings-extensions-sideload-ready");
+  }
+  return translate("shell-settings-extensions-sideload-building");
+}
+
+function cpf7ExtensionsGoldenGreenLine(ext, translate) {
+  const count = ext.reference_golden_manifest_count ?? 0;
+  const target = ext.reference_golden_target ?? 5;
+  if (ext.golden_five_manifests_ready) {
+    return translate("shell-settings-extensions-green-ready", { count, target });
+  }
+  return translate("shell-settings-extensions-green-building", { count, target });
+}
+
+function cpf7ExtensionsProductionGateLine(ext, translate) {
+  if (ext.production_gate_ready) {
+    return translate("shell-settings-extensions-production-on");
+  }
+  return translate("shell-settings-extensions-production-off");
+}
+
+function cpf7ExtensionsTechnicalLine(ext) {
+  const smoke = ext.mvp_smoke_script_ready ? "smoke=1" : "smoke=0";
+  const subset = ext.mv3_api_subset_ready ? "subset=1" : "subset=0";
+  const sig = ext.rules_digest_gate_ready && ext.signature_valid ? "sig=1" : "sig=0";
+  const strict = ext.strict_enabled ? "strict=1" : "strict=0";
+  return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sig}`;
+}
+
 function cpf6WebCompatTierLine(wc, translate) {
   const tier = wc.field_tier ?? "unknown";
   const pct = wc.field_completeness_percent ?? 0;
@@ -4406,30 +4474,14 @@ export async function refreshSettingsPanel() {
         if (extParity.baseline_contract) {
           document.documentElement.dataset.cpf7BaselineContract = extParity.baseline_contract;
         }
-        const goldenTarget = extParity.reference_golden_target ?? 5;
-        const goldenBit = extParity.reference_golden_five_ready
-          ? `golden=${extParity.reference_golden_count ?? 0}/${goldenTarget}`
-          : `golden=${extParity.reference_golden_count ?? 0}`;
-        const mvpBit = extParity.mv3_mvp_api_floor_ready
-          ? `mvp=${extParity.mvp_api_count ?? 0}`
-          : "mvp=0";
-        const smokeBit = extParity.mvp_smoke_script_ready ? "smoke=1" : "smoke=0";
-        const ipcBit = extParity.runtime_host_ipc_ready ? "ipc=1" : "ipc=0";
-        const sigBit = extParity.rules_digest_gate_ready && extParity.signature_valid
-          ? "sig=1"
-          : "sig=0";
-        const sideloadBit = extParity.settings_sideload_surface_ready
-          ? extParity.sideload_report_template_ready
-            ? "sideload=1"
-            : "sideload=0"
-          : "sideload=0";
-        const greenTarget = extParity.reference_golden_target ?? 5;
-        const greenBit = extParity.golden_five_manifests_ready
-          ? `green=${extParity.reference_golden_manifest_count ?? 0}/${greenTarget}`
-          : `green=${extParity.reference_golden_manifest_count ?? 0}`;
-        lines.push(
-          `CPF-7 ${goldenBit} · ${mvpBit} · ${smokeBit} · ${ipcBit} · ${sigBit} · ${sideloadBit} · ${greenBit} · host=${extParity.runtime_host_ready ? "1" : "0"} · subset=${extParity.mv3_api_subset_ready ? "1" : "0"}`,
-        );
+        lines.push(cpf7ExtensionsGoldenLine(extParity, t));
+        lines.push(cpf7ExtensionsMvpLine(extParity, t));
+        lines.push(cpf7ExtensionsRuntimeHostLine(extParity, t));
+        lines.push(cpf7ExtensionsSideloadLine(extParity, t));
+        lines.push(cpf7ExtensionsGoldenGreenLine(extParity, t));
+        lines.push(cpf7ExtensionsProductionGateLine(extParity, t));
+        lines.push(cpf7ExtensionsTechnicalLine(extParity));
+        document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
         }

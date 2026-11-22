@@ -5435,6 +5435,7 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf7FieldCompleteness = String(
         ext.field_completeness_percent ?? 0,
       );
+      document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
       document.documentElement.dataset.cpf7r0CatalogContract =
         ext.cpf7r0_catalog_contract ?? CPF7R0_REFERENCE_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf7MvpApiCount = String(ext.mvp_api_count ?? 0);

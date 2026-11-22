@@ -18,7 +18,7 @@ ENFORCE_ENV="LERTIVAINT_SANDBOX_ENFORCE"
 echo "=== mac-explorer-cpf5-seatbelt-field-smoke ==="
 echo "contract: ${CONTRACT}"
 echo "profile: ${PROFILE}"
-echo "opt-in: ${OPTIN_ENV}=1 + ${ENFORCE_ENV}=1 (gelişmiş saha — günlük dmg varsayılan 0)"
+echo "default (SF-2): Ayarlar Üretim sandbox=1; opt-out: ${OPTIN_ENV}=0 + ${ENFORCE_ENV}=0"
 
 node "${ROOT}/scripts/cpf5-sandbox-r5-seatbelt-mock-smoke.mjs"
 
@@ -48,7 +48,7 @@ node -e "
     profile_bundled: process.argv[4] || null,
     seatbelt_optin_env: process.argv[5],
     sandbox_enforce_env: process.argv[6],
-    daily_default: { [process.argv[5]]: '0', [process.argv[6]]: '0' },
+    daily_default: { production_sandbox_enabled: '1', [process.argv[5]]: '1', [process.argv[6]]: '1' },
     advanced_field: { [process.argv[5]]: '1', [process.argv[6]]: '1' },
     macos_seatbelt_effective_ipc_hint: 'shell_sandbox_parity_status.macos_seatbelt_effective',
     recorded_at_ms: Date.now(),

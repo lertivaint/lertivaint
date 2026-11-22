@@ -77,6 +77,10 @@ execSync("node scripts/verify-cpf5-sandbox-field-100-plan.mjs", {
   cwd: root,
 });
 execSync("node scripts/verify-cpf5-sandbox-r0-baseline.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf5-sandbox-sf2-macos-production.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 const fieldVerifies = [
   "verify-cpf5-sandbox-r1-macos-ui.mjs",
   "verify-cpf5-sandbox-r2-cef-helper-field.mjs",

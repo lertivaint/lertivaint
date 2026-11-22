@@ -48,18 +48,20 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 ---
 
-## SF-2 — macOS günlük enforce + seatbelt (saha +15+15)
+## SF-2 — macOS günlük enforce + seatbelt (saha +15+15) ✓ kod
 
-| # | İş | Kod / config | Risk |
-|---|-----|--------------|------|
-| SF-2.1 | Gömülü `.app` child: varsayılan `LERTIVAINT_SANDBOX_ENFORCE=1` (kademeli: önce “Güvenlik” ayarı) | `renderer_env.rs`, `sandbox_enforcement_effective()` | CEF boot regresyon |
-| SF-2.2 | Seatbelt: günlük dmg’de `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` Info.plist / launch wrapper | `macos_seatbelt`, `macos-renderer-seatbelt.sb` | helper spawn |
-| SF-2.3 | Ayarlar: “Üretim sandbox” toggle → persist + yeniden başlat kopyası | `shell-chrome.js`, persist | UX |
-| SF-2.4 | R5 operatör: günlük JSON’da `macos_seatbelt_effective: true` beklenir | smoke script | — |
+| # | İş | Durum |
+|---|-----|--------|
+| SF-2.1 | `production_sandbox_enabled` + `sync_production_sandbox_process_env` + `sandbox_enforcement_effective` | ✓ |
+| SF-2.2 | Gömülü child `renderer_env.rs` prod pref → enforce/seatbelt `1` | ✓ |
+| SF-2.3 | Ayarlar → Motor ve güvenlik toggle + persist | ✓ |
+| SF-2.4 | R5 operatör yeniden başlat sonrası `macos_seatbelt_effective: true` | ✓ doküman |
 
-**Hedef saha:** ~70% → **~85–90%** (enforce+seatbelt açık, site slot dolu).
+**Kontrat:** `cpf5-sandbox-sf2-production-v1` · **Verify:** `verify-cpf5-sandbox-sf2-macos-production.mjs`
 
-**Verify:** `verify-cpf5-sandbox-r5-seatbelt-field.mjs` + güncellenmiş `mac-explorer-cpf5-seatbelt-field-smoke.sh` + E2E `cpf5r1-macos-sandbox-settings`.
+**Hedef saha:** ~70% → **~85–90%** (enforce+seatbelt açık, site slot dolu; yeniden başlat gerekir).
+
+**Saha doğrulama (Mac dmg):** ayar açık → yeniden başlat → `shell_export_sandbox_parity_status_json` → enforce+seatbelt true.
 
 ---
 

@@ -976,6 +976,20 @@
           data-settings-keywords="engine security smoke cef"
         >
           <legend data-i18n="shell-settings-engine-heading">Engine &amp; security</legend>
+          <label class="shell-settings-checkbox">
+            <input
+              type="checkbox"
+              id="settings-production-sandbox"
+              data-cpf5-production-sandbox-toggle="1"
+              checked
+            />
+            <span data-i18n="shell-settings-production-sandbox"
+              >Production sandbox (enforce + seatbelt)</span
+            >
+          </label>
+          <p class="shell-settings-hint" data-i18n="shell-settings-production-sandbox-hint">
+            Saves with Settings; restart Explorer for renderer child env.
+          </p>
           <p
             id="settings-engine-status"
             class="settings-engine-status"

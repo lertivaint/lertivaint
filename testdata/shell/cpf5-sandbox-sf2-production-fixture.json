@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5-sandbox-sf2-production-v1",
+  "shell_settings_field": true,
+  "core_sync_env": true,
+  "settings_ui_toggle": true,
+  "embedded_child_defaults": true
+}

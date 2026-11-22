@@ -6190,6 +6190,8 @@ window.__lertivaShellSaveSettings = async () => {
         tab_shift_chord_keyboard_shortcut:
           document.getElementById("settings-tab-shift-chord-shortcut")
             ?.checked !== false,
+        production_sandbox_enabled:
+          document.getElementById("settings-production-sandbox")?.checked !== false,
       },
     });
     renderShellChrome(shell);

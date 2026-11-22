@@ -86,6 +86,13 @@ pub struct ShellSettings {
     /// Ctrl+Shift+T/P/G sekme gelişmiş kısayolları (S50).
     #[serde(default = "default_tab_shift_chord_keyboard_shortcut")]
     pub tab_shift_chord_keyboard_shortcut: bool,
+    /// CPF-5 SF-2 — macOS gömülü dmg: enforce + seatbelt (yeniden başlatma gerekir).
+    #[serde(default = "default_production_sandbox_enabled")]
+    pub production_sandbox_enabled: bool,
+}
+
+fn default_production_sandbox_enabled() -> bool {
+    true
 }
 
 fn default_tab_shift_chord_keyboard_shortcut() -> bool {
@@ -178,6 +185,7 @@ impl Default for ShellSettings {
             history_navigation_keyboard_shortcut: true,
             zoom_keyboard_shortcut: true,
             tab_shift_chord_keyboard_shortcut: true,
+            production_sandbox_enabled: true,
         }
     }
 }

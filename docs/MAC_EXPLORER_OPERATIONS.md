@@ -147,6 +147,7 @@ Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 
 ```bash
+node scripts/verify-cpf7-extensions.mjs
 node scripts/verify-cpf7-extensions-mv3.mjs
 node scripts/verify-cpf7r0-reference-catalog.mjs
 node scripts/verify-cpf7r1-runtime-host-smoke.mjs
@@ -154,6 +155,8 @@ node scripts/verify-cpf7r2-sideload-signature.mjs
 node scripts/verify-cpf7r3-golden-green.mjs
 node scripts/verify-cpf7r7-program-signoff.mjs
 ```
+
+R2 runtime host saha: `bash scripts/mac-explorer-cpf7-runtime-host-field-smoke.sh "/Applications/Lertivaint Explorer.app"` → `cpf7-runtime-host-field-last.json`.
 
 ## CPF-8 DevTools (sıradaki Intel/repo)
 

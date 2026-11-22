@@ -51,6 +51,7 @@ mod cpf6r7_signoff;
 mod cpf7_extensions_r0_baseline;
 mod cpf7_extensions_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
+mod cpf7_extensions_r3_sideload_field;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
@@ -332,6 +333,10 @@ pub use cpf7_extensions_r1_macos_ui::{
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,
     Cpf7ExtensionsR2RuntimeHostFieldStatus, CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT,
+};
+pub use cpf7_extensions_r3_sideload_field::{
+    cpf7_extensions_r3_sideload_field_ready, cpf7_extensions_r3_sideload_field_status,
+    Cpf7ExtensionsR3SideloadFieldStatus, CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT,
 };
 pub use cpf7r0_reference_catalog::{
     cpf7r0_competitor_contract_ready, cpf7r0_reference_catalog_status,

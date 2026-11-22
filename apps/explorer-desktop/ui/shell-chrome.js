@@ -86,6 +86,18 @@ function cpf7ExtensionsSideloadLine(ext, translate) {
   return translate("shell-settings-extensions-sideload-building");
 }
 
+/** CPF-7 program R3 — sideload raporu saha (verify-cpf7-extensions-r3-sideload-field.mjs). */
+function cpf7ExtensionsSideloadFieldLine(ext, translate) {
+  if (
+    !ext.settings_sideload_surface_ready ||
+    !ext.sideload_report_template_ready ||
+    !ext.rules_digest_gate_ready
+  ) {
+    return translate("shell-settings-extensions-sideload-field-missing");
+  }
+  return translate("shell-settings-extensions-sideload-field");
+}
+
 function cpf7ExtensionsGoldenGreenLine(ext, translate) {
   const count = ext.reference_golden_manifest_count ?? 0;
   const target = ext.reference_golden_target ?? 5;
@@ -4488,12 +4500,19 @@ export async function refreshSettingsPanel() {
         lines.push(cpf7ExtensionsRuntimeHostLine(extParity, t));
         lines.push(cpf7ExtensionsRuntimeHostFieldLine(extParity, t));
         lines.push(cpf7ExtensionsSideloadLine(extParity, t));
+        lines.push(cpf7ExtensionsSideloadFieldLine(extParity, t));
         lines.push(cpf7ExtensionsGoldenGreenLine(extParity, t));
         lines.push(cpf7ExtensionsProductionGateLine(extParity, t));
         lines.push(cpf7ExtensionsTechnicalLine(extParity));
         document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
         document.documentElement.dataset.cpf7RuntimeHostFieldR2 =
           extParity.mvp_smoke_script_ready && extParity.runtime_host_ipc_ready ? "1" : "0";
+        document.documentElement.dataset.cpf7SideloadFieldR3 =
+          extParity.settings_sideload_surface_ready &&
+          extParity.sideload_report_template_ready &&
+          extParity.rules_digest_gate_ready
+            ? "1"
+            : "0";
         if (extParity.settings_engine_surface_ready) {
           document.documentElement.dataset.cpf7r0SettingsSurface = "1";
         }

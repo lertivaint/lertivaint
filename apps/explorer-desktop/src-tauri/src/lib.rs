@@ -199,7 +199,18 @@ fn renderer_navigate_tab_with_recovery(
             ));
             host.restart_all_renderers();
             std::thread::sleep(std::time::Duration::from_millis(350));
-            host.navigate_tab(tab_id, url)
+            match host.navigate_tab(tab_id, url) {
+                Ok(nav) => Ok(nav),
+                Err(second) if renderer_navigate_recoverable(&second) => {
+                    explorer_trace(&format!(
+                        "navigate_tab cold-restart-2 tab={tab_id} url={url} err={second}"
+                    ));
+                    host.restart_all_renderers();
+                    std::thread::sleep(std::time::Duration::from_millis(550));
+                    host.navigate_tab(tab_id, url)
+                }
+                Err(e) => Err(e),
+            }
         }
         Err(e) => Err(e),
     }

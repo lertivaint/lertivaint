@@ -50,7 +50,7 @@ bash scripts/mac-explorer-reset-shell-state.sh
 LERTIVAINT_EXPLORER_TRACE=1 bash scripts/mac-explorer-launch-trace.sh
 ```
 
-4. Golden URL (bundled renderer) — **Explorer tamamen kapalıyken** (`⌘Q`); açıkken smoke ikinci CEF motoru başlatır → GUI’de `renderer exited without navigation_committed`:
+4. Golden URL (bundled renderer) — **Explorer tamamen kapalıyken** (`⌘Q`); açıkken smoke ikinci CEF motoru başlatır → GUI’de `renderer exited without navigation_committed`. Smoke artık **exit 8** ile durur (`mac-explorer-smoke-preflight.sh`); zorunlu bypass: `LERTIVAINT_ALLOW_CONCURRENT_SMOKE=1`.
 
 ```bash
 bash scripts/mac-explorer-golden-url-smoke.sh "/Applications/Lertivaint Explorer.app"

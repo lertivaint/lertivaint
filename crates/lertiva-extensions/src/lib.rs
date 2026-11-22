@@ -228,6 +228,27 @@ pub fn cpf7_field_completeness_percent(
     score.min(100)
 }
 
+/// EX-6 — rubrik tavanı (saha %100 hedef).
+pub fn cpf7_field_completeness_ceiling() -> u8 {
+    cpf7_field_completeness_percent(true, true, true, true, true, true, true, true)
+}
+
+/// macOS günlük dmg signoff eşiği (EX-6.2).
+pub const CPF7_FIELD_MACOS_DAILY_MIN_PERCENT: u8 = 95;
+
+/// Linux/CI matrix rubrik tabanı (non-mac).
+pub const CPF7_FIELD_CI_MATRIX_MIN_PERCENT: u8 = 80;
+
+/// İki platform ortalaması (EX-6 çapraz kontrol).
+pub const CPF7_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT: u8 = 90;
+
+pub fn cpf7_field_100_operator_targets_met(macos: u8, ci_matrix: u8) -> bool {
+    macos >= CPF7_FIELD_MACOS_DAILY_MIN_PERCENT
+        && ci_matrix >= CPF7_FIELD_CI_MATRIX_MIN_PERCENT
+        && (u16::from(macos) + u16::from(ci_matrix)) / 2
+            >= u16::from(CPF7_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT)
+}
+
 pub fn evaluate_extensions_production_gate() -> ExtensionsProductionGate {
     let entries = builtin_policy_list_entries();
     let builtin_policy_list_loaded = !entries.is_empty();
@@ -418,5 +439,16 @@ mod tests {
         let low =
             cpf7_field_completeness_percent(false, false, false, false, false, false, false, false);
         assert_eq!(low, 15);
+    }
+
+    #[test]
+    fn ex6_field_completeness_ceiling_is_100() {
+        assert_eq!(cpf7_field_completeness_ceiling(), 100);
+    }
+
+    #[test]
+    fn ex6_field_100_operator_targets() {
+        assert!(cpf7_field_100_operator_targets_met(96, 85));
+        assert!(!cpf7_field_100_operator_targets_met(94, 85));
     }
 }

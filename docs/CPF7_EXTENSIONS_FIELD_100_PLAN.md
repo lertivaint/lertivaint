@@ -88,14 +88,16 @@ Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime ho
 
 ---
 
-## EX-6 — Çapraz platform saha %100 signoff
+## EX-6 — Çapraz platform saha %100 signoff ✓ kod
 
 | # | İş | Durum |
 |---|-----|--------|
-| EX-6.1 | R6 + competitor + operatör kayıtları | ✓ repo program |
-| EX-6.2 | Operatör: `field_completeness_percent` ≥ 95 | saha |
+| EX-6.1 | EX-0…EX-5 + R6/R7 program bundle repo | ✓ |
+| EX-6.2 | Operatör: `field_completeness_percent` ≥ 95, `production_gate` | saha |
 
-**Kontrat (gelecek):** `cpf7-extensions-field-100-signoff-v1`
+**Kontrat:** `cpf7-extensions-field-100-signoff-v1` · **Verify:** `verify-cpf7-extensions-ex6-field-100-signoff.mjs`
+
+**Kapanış (saha / operatör):** `mac-explorer-cpf7-extensions-field-100-signoff.sh` → `cpf7-extensions-field-100-signoff-last.json`; önce `shell_export_extensions_parity_status_json` → `cpf7-extensions-status-last.json`.
 
 ---
 

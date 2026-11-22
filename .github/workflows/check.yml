@@ -50,6 +50,9 @@ jobs:
       - name: CPF-6 WC-6 web-compat field 100 signoff
         run: node scripts/verify-cpf6-web-compat-wc6-field-100-signoff.mjs
 
+      - name: CPF-7 EX-6 extensions field 100 signoff
+        run: node scripts/verify-cpf7-extensions-ex6-field-100-signoff.mjs
+
       - name: Verify repo layout
         run: |
           test -f AGENTS.md

@@ -41,7 +41,9 @@ Program R0, competitor `verify-cpf7-extensions-mv3.mjs` ve `CPF7R-0…3` verify 
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf7-extensions-program-signoff-last.json` — R0–R4 saha artifact özetleri + `verify-cpf7r7-program-signoff.mjs` notu.
 
-Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + EX-2…EX-5 + R2–R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
+**EX-6 saha %100:** `cpf7-extensions-field-100-signoff-v1` · `~/Library/Application Support/lertivaint/cpf7-extensions-field-100-signoff-last.json` · `mac-explorer-cpf7-extensions-field-100-signoff.sh` · `CPF7_FIELD_MACOS_DAILY_MIN_PERCENT` (95) hedefi.
+
+Zincir özeti: `node scripts/verify-cpf7-extensions.mjs` → EX-0 plan + R0 + R1 + EX-2…EX-6 + R2–R4 + `verify-cpf7-extensions-mv3.mjs` + R6 program signoff.
 
 ## Intel daily
 

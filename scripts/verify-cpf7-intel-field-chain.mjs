@@ -23,6 +23,9 @@ if (!fs.existsSync(intelPath)) {
   if (!intel.includes("mac-explorer-cpf7-extensions-program-r6-signoff.sh")) {
     errors.push(`${intelRel}: must invoke mac-explorer-cpf7-extensions-program-r6-signoff.sh`);
   }
+  if (!intel.includes("mac-explorer-cpf7-extensions-field-100-signoff.sh")) {
+    errors.push(`${intelRel}: must invoke mac-explorer-cpf7-extensions-field-100-signoff.sh`);
+  }
   for (const smoke of [
     "mac-explorer-cpf7-runtime-host-field-smoke.sh",
     "mac-explorer-cpf7-sideload-field-smoke.sh",

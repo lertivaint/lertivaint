@@ -1,0 +1,8 @@
+{
+  "contract": "cpf7-extensions-field-100-signoff-v1",
+  "ex0_through_ex5_wired": true,
+  "r6_program_bundle": true,
+  "field_ceiling_100": true,
+  "cross_platform_targets": true,
+  "operator_signoff_record": true
+}

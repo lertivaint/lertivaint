@@ -64,6 +64,7 @@ mod cpf8_devtools_r1_macos_ui;
 mod cpf8_devtools_r2_b11_field;
 mod cpf8_devtools_r3_e11_field;
 mod cpf8_devtools_r4_c11_field;
+mod cpf8_devtools_r5_production_gate_field;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
 mod cpf9r7_signoff;
@@ -395,6 +396,11 @@ pub use cpf8_devtools_r3_e11_field::{
 pub use cpf8_devtools_r4_c11_field::{
     cpf8_devtools_r4_c11_field_ready, cpf8_devtools_r4_c11_field_status,
     Cpf8DevToolsR4C11FieldStatus, CPF8_DEVTOOLS_R4_C11_FIELD_CONTRACT,
+};
+pub use cpf8_devtools_r5_production_gate_field::{
+    cpf8_devtools_r5_production_gate_field_ready, cpf8_devtools_r5_production_gate_field_status,
+    Cpf8DevToolsR5ProductionGateFieldStatus, CPF8_DEVTOOLS_R5_PRODUCTION_GATE_FIELD_CONTRACT,
+    CPF8_DEVTOOLS_STRICT_ENV,
 };
 pub use cpf8r0_devtools_catalog::{
     cpf8r0_competitor_contract_ready, cpf8r0_devtools_catalog_status, Cpf8R0DevToolsCatalogStatus,

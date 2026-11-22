@@ -102,6 +102,15 @@ function cpf8DevToolsC11FieldLine(dt, translate) {
   return translate("shell-settings-devtools-c11-field");
 }
 
+/** CPF-8 program R5 — strict üretim kapısı saha (verify-cpf8-devtools-r5-production-gate-field.mjs). */
+function cpf8DevToolsProductionGateFieldLine(dt, translate) {
+  if (!dt.defaults_secure_when_off || !dt.localhost_only) {
+    return translate("shell-settings-devtools-production-gate-field-missing");
+  }
+  const strict = "LERTIVAINT_DEVTOOLS_STRICT";
+  return translate("shell-settings-devtools-production-gate-field", { strict });
+}
+
 function cpf8DevToolsTechnicalLine(dt) {
   const portBit = `port=${dt.default_port ?? 9222}`;
   const inspectBit = dt.inspect_fixture_catalog_ready ? "inspect=1" : "inspect=0";
@@ -4655,6 +4664,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf8DevToolsB11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsE11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsC11FieldLine(dtParity, t));
+        lines.push(cpf8DevToolsProductionGateFieldLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateLine(dtParity, t));
         lines.push(cpf8DevToolsTechnicalLine(dtParity));
         const dtFieldTier = dtParity.field_tier ?? "unknown";
@@ -4678,6 +4688,8 @@ export async function refreshSettingsPanel() {
           dtParity.c11_fixture_floor_ready && dtParity.settings_engine_surface_ready
             ? "1"
             : "0";
+        document.documentElement.dataset.cpf8ProductionGateFieldR5 =
+          dtParity.defaults_secure_when_off && dtParity.localhost_only ? "1" : "0";
         if (dtParity.baseline_contract) {
           document.documentElement.dataset.cpf8BaselineContract = dtParity.baseline_contract;
         }

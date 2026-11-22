@@ -33,11 +33,16 @@ Beklenen: `EXPLORER_SHELL_FIX_WAVE` vitrin/manifest ile aynı; `shell_boot_compl
 ## Siyah ekran / `renderer exited without navigation_committed`
 
 1. Zombie süreçleri kapat: Activity Monitor → `Lertivaint Explorer` / `Renderer` / `Helper`
-2. Persist sıfırla (gerekirse):
+2. Persist + **CEF motor önbelleği** sıfırla (açılışta example.com bile siyahsa önce bunu):
 
 ```bash
-bash scripts/mac-explorer-reset-shell-state.sh
+LERTIVAINT_RESET_CEF=1 bash scripts/mac-explorer-reset-shell-state.sh
+# veya el ile (Explorer kapalıyken):
+rm -rf "$HOME/Library/Application Support/lertivaint/cef" \
+       "$HOME/Library/Application Support/lertivaint/cef-recover"
 ```
+
+Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI varsayılan `…/lertivaint/cef` profilini paylaşır — bozulmuş profil renderer’ı açılışta öldürür.
 
 3. Teşhis trace:
 

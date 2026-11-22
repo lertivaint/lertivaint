@@ -186,6 +186,15 @@ fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
     }
 }
 
+fn prepare_cef_user_data_recover_dir() -> Option<std::path::PathBuf> {
+    let base = std::env::var_os("HOME").map(std::path::PathBuf::from)?;
+    let dir = base.join("Library/Application Support/lertivaint/cef-recover");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).ok()?;
+    std::env::set_var("LERTIVAINT_CEF_USER_DATA", &dir);
+    Some(dir)
+}
+
 /// Kabuk: `NoReply` sonrası zombie helper temizliği (golden smoke GUI ile çakışması dahil).
 fn renderer_navigate_tab_with_recovery(
     host: &mut RendererHost,
@@ -200,7 +209,22 @@ fn renderer_navigate_tab_with_recovery(
             ));
             host.restart_all_renderers();
             std::thread::sleep(std::time::Duration::from_millis(350));
-            host.navigate_tab(tab_id, url)
+            match host.navigate_tab(tab_id, url) {
+                Ok(nav) => return Ok(nav),
+                Err(second) if renderer_navigate_recoverable(&second) => {
+                    if let Some(dir) = prepare_cef_user_data_recover_dir() {
+                        explorer_trace(&format!(
+                            "navigate_tab cef-user-data-recover dir={}",
+                            dir.display()
+                        ));
+                        host.restart_all_renderers();
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        return host.navigate_tab(tab_id, url);
+                    }
+                    return Err(second);
+                }
+                Err(e) => return Err(e),
+            }
         }
         Err(e) => Err(e),
     }

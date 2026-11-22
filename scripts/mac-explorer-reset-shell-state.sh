@@ -10,13 +10,29 @@ fi
 
 # B2 persist (lertiva-shell `persist_path_for_profile`): …/lertivaint/profiles/<id>/shell-state.json
 LERTIVAINT_SUPPORT="$HOME/Library/Application Support/lertivaint"
+removed=0
+RESET_CEF="${LERTIVAINT_RESET_CEF:-0}"
+
+if [[ "${RESET_CEF}" == "1" ]] || [[ "${RESET_CEF}" == "true" ]]; then
+  echo "[reset-shell-state] Explorer süreçleri sonlandırılıyor (⌘Q / pkill)…"
+  osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
+  sleep 1
+  pkill -f "Lertivaint Explorer Renderer" 2>/dev/null || true
+  pkill -f "Lertivaint Explorer Helper" 2>/dev/null || true
+  for cef_dir in "${LERTIVAINT_SUPPORT}/cef" "${LERTIVAINT_SUPPORT}/cef-recover"; do
+    if [[ -d "${cef_dir}" ]]; then
+      echo "[reset-shell-state] CEF önbelleği siliniyor: ${cef_dir}"
+      rm -rf "${cef_dir}"
+      removed=$((removed + 1))
+    fi
+  done
+fi
 # Eski / deneysel Tauri bundle-id alt yolları
 APP_IDS=(
   "com.lertivaint.explorer"
   "xyz.lertivault.explorer.dev"
 )
 
-removed=0
 remove_if_file() {
   local path="$1"
   if [[ -f "${path}" ]]; then

@@ -67,11 +67,14 @@ Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime ho
 
 ---
 
-## EX-4 — Sideload saha
+## EX-4 — Sideload saha ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| EX-4.1 | `CPF7_SIDELOAD_EXTENSION_ID` + rules digest kaydı | ~85% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| EX-4.1 | `extensions-sideload-regression.yml` + CPF7R-2 verify | ✓ | — |
+| EX-4.2 | Operatör `cpf7-sideload-field-last.json` — tam digest: `CPF7_SIDELOAD_FIELD_RULES_DIGEST=1` (+ isteğe bağlı `CPF7_SIDELOAD_EXTENSION_ID` / `CPF7_SIDELOAD_RULES_SHA256`) | saha | `verify-cpf7-extensions-ex4-sideload-production-gate.mjs` (`cpf7-extensions-ex4-sideload-production-v1`) |
+
+**Hedef saha:** ~75% → **~85%** (`rules_digest_gate_ready` + kayıtlı digest).
 
 ---
 

@@ -30,6 +30,10 @@ execSync("node scripts/verify-cpf7-extensions-r2-runtime-host-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf7-extensions-ex4-sideload-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf7-extensions-r3-sideload-field.mjs", {
   stdio: "inherit",
   cwd: root,

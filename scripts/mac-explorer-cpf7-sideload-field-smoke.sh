@@ -39,6 +39,7 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP}" EXTENSION_ID="${EXTENSION_ID}" \
     sideload_report_url: probe.sideload_report_url,
     extension_id: process.env.EXTENSION_ID || probe.extension_id || null,
     rules_sha256_hex: process.env.RULES_SHA || probe.rules_sha256_hex || null,
+    rules_digest_field_full: probe.rules_digest_field_full === true,
     parity_export_hint: 'shell_export_extensions_parity_status_json',
     recorded_at_ms: Date.now(),
   };

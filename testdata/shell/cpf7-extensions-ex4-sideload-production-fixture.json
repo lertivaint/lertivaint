@@ -1,0 +1,6 @@
+{
+  "contract": "cpf7-extensions-ex4-sideload-production-v1",
+  "sideload_issue_template_release": true,
+  "r3_field_operator_scripts": true,
+  "sideload_field_env": true
+}

@@ -170,6 +170,8 @@ R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-sign
 
 R2 B11 saha: `bash scripts/mac-explorer-cpf8-b11-field-smoke.sh` → `cpf8-b11-field-last.json`.
 
+R3 E11 saha: `bash scripts/mac-explorer-cpf8-e11-field-smoke.sh` → `cpf8-e11-field-last.json`.
+
 ```bash
 node scripts/verify-cpf8-devtools.mjs
 node scripts/verify-cpf8-devtools-r0-baseline.mjs

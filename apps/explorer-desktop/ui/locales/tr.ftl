@@ -194,6 +194,8 @@ shell-settings-devtools-production-on = DevTools üretim kapısı: AÇIK (strict
 shell-settings-devtools-production-off = DevTools üretim kapısı: günlük sürücüde KAPALI (LERTIVAINT_DEVTOOLS_STRICT)
 shell-settings-devtools-b11-field = B11 health saha (R2): localhost port { $port } · çalışma başına { $b11 } test (cpf8-b11-field-last.json)
 shell-settings-devtools-b11-field-missing = B11 health saha: katalog veya verify-b11 bağlı değil (cpf8r0)
+shell-settings-devtools-e11-field = E11 program saha (R3): inspect seçici { $selector } (cpf8-e11-field-last.json)
+shell-settings-devtools-e11-field-missing = E11 program saha: inspect katalog veya güvenli varsayılan eksik (verify-e11-devtools)
 
 shell-settings-extensions-field-summary = Uzantı saha kapsamı: { $tier } · %{ $pct }
 shell-settings-extensions-tier-beta-daily = günlük beta (Intel)

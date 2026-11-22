@@ -40,11 +40,19 @@
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-web-compat-program-signoff-last.json` (`cpf6-web-compat-r6-program-v1`) — `mac-explorer-cpf6-web-compat-program-r6-signoff.sh` R0–R5 artefakt özetini yazar; competitor: `node scripts/verify-cpf6r7-program-signoff.mjs`.
 
-## Intel daily (R0)
+## Intel daily
+
+**Kontrat:** `cpf6-intel-field-chain-v1` · **Tek komut (Mac dmg):**
 
 ```bash
-node scripts/verify-cpf6-web-compat-r0-baseline.mjs
+bash scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Repo only (Linux/CI):
+
+```bash
 node scripts/verify-cpf6-web-compat.mjs
+node scripts/verify-cpf6-intel-field-chain.mjs
 ```
 
 Web Inspector:

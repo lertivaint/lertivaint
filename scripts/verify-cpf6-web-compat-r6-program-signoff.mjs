@@ -69,4 +69,9 @@ if (runPlaywright) {
   );
 }
 
+execSync("node scripts/verify-cpf6-intel-field-chain.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log("verify-cpf6-web-compat-r6-program-signoff: ok");

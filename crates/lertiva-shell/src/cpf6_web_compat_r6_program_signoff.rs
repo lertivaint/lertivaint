@@ -63,8 +63,16 @@ fn operator_record_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/CPF6_WEB_COMPAT_100.md"
     ));
+    const INTEL: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh"
+    ));
     DOC.contains("cpf6-web-compat-program-signoff-last.json")
         && DOC.contains("mac-explorer-cpf6-web-compat-program-r6-signoff.sh")
+        && DOC.contains("mac-explorer-cpf6-intel-field-signoff-smoke.sh")
+        && DOC.contains("cpf6-intel-field-chain-v1")
+        && INTEL.contains("verify-cpf6-web-compat.mjs")
+        && INTEL.contains("mac-explorer-cpf6-web-compat-program-r6-signoff.sh")
 }
 
 fn aggregates_r0_r5_field_ready() -> bool {

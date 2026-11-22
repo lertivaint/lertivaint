@@ -1,0 +1,117 @@
+# CPF-8 DevTools — saha %100 planı (DT-0…DT-6)
+
+**Kontrat:** `cpf8-devtools-field-100-plan-v1` · **Ölçüm:** `shell_devtools_parity_status.field_completeness_percent` (`cpf8_field_completeness_percent`)
+
+| Katman | Bugün (tipik günlük dmg) | Program (R0–R6) | Hedef |
+|--------|--------------------------|-----------------|-------|
+| Repo verify | ✓ | ~100% | koru |
+| Saha / üretim | **~50–75** | R2–R6 sözleşme ✓ | **100%** |
+
+Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 + ayarlar yüzeyi 10 + kapalıyken güvenli 15 + üretim kapısı 15 (taban 20).
+
+## Başlangıç kırılımı
+
+| Boyut | Saha % (yaklaşık) | Eksik |
+|-------|-------------------|-------|
+| Program R0–R6 + Intel zincir | ~95–100 (repo) | Günlük `LERTIVAINT_DEVTOOLS_STRICT` kapalı |
+| B11 health saha | ~45–60 | Canlı Explorer attach smoke |
+| E11 inspect fixture | ~50–65 | Operatör fixture probe kaydı |
+| C11 competitor bundle | ~50–60 | Tam C11 zincir günlük |
+| Üretim kapısı | ~15–25 | Strict + UI ack + localhost |
+
+**Günlük beta örnek (katalog + UI, strict kapalı):** 20+10+10+10+10+15+0 = **75%** (üst sınır ~90).
+
+---
+
+## DT-0 — Ölçüm + belge (bu dal)
+
+| # | İş | Çıktı | Verify |
+|---|-----|--------|--------|
+| DT-0.1 | Bu plan + matris | `docs/CPF8_DEVTOOLS_FIELD_100_PLAN.md` | `verify-cpf8-devtools-field-100-plan.mjs` |
+| DT-0.2 | `CPF8_DEVTOOLS_100.md` plan referansı | operatör tek giriş | R0 baseline |
+| DT-0.3 | `CODE_GAPS` güncel saha bandı | ~50–75% yazar | — |
+
+**Kapanış DT-0:** plan kontratı yeşil.
+
+---
+
+## DT-1 — Tek komut saha zinciri
+
+| # | İş | Verify |
+|---|-----|--------|
+| DT-1.1 | `verify-cpf8-devtools.mjs` → R0–R6 + C11 | `verify-cpf8-devtools.mjs` |
+| DT-1.2 | Intel operatör script aynı sırayı kullanır | `mac-explorer-cpf8-intel-field-signoff-smoke.sh` · `verify-cpf8-intel-field-chain.mjs` |
+
+**Kontrat DT-1.2:** `cpf8-intel-field-chain-v1`
+
+---
+
+## DT-2 — B11 saha üretim doğrulaması
+
+| # | İş | Hedef |
+|---|-----|--------|
+| DT-2.1 | `verify-b11-devtools-smoke.mjs` günlük dmg + operatör JSON | ~80% |
+
+**Kontrat (gelecek):** `cpf8-devtools-dt2-b11-production-v1`
+
+---
+
+## DT-3 — E11 inspect fixture saha
+
+| # | İş | Hedef |
+|---|-----|--------|
+| DT-3.1 | Operatör `cpf8-e11-field-last.json` tam fixture probe | ~85% |
+
+**Kontrat (gelecek):** `cpf8-devtools-dt3-e11-production-v1`
+
+---
+
+## DT-4 — C11 competitor saha
+
+| # | İş | Hedef |
+|---|-----|--------|
+| DT-4.1 | `verify-c11-devtools-competitor.mjs` + operatör kayıt | ~88% |
+
+**Kontrat (gelecek):** `cpf8-devtools-dt4-c11-production-v1`
+
+---
+
+## DT-5 — Üretim kapısı günlük sürücüde
+
+| # | İş | Hedef |
+|---|-----|--------|
+| DT-5.1 | `LERTIVAINT_DEVTOOLS_STRICT=1` + operatör R5 JSON | ~95% |
+
+**Kontrat (gelecek):** `cpf8-devtools-dt5-production-gate-v1` (R5 ile hizalı)
+
+---
+
+## DT-6 — Çapraz platform saha %100 signoff
+
+| # | İş | Durum |
+|---|-----|--------|
+| DT-6.1 | R6 + competitor + operatör kayıtları | ✓ repo program |
+| DT-6.2 | Operatör: `field_completeness_percent` ≥ 95 | saha |
+
+**Kontrat (gelecek):** `cpf8-devtools-field-100-signoff-v1`
+
+---
+
+## Sıra ve bağımlılık
+
+```text
+DT-0 (belge) → DT-1 (zincir) → DT-2 (B11) ║ DT-3 (E11) ║ DT-4 (C11)
+                              ↘ DT-5 (strict gate) ↙
+                                        DT-6 (100 signoff)
+```
+
+## Operatör hızlı ölçüm
+
+```js
+await window.__TAURI__.core.invoke('shell_export_devtools_parity_status_json')
+```
+
+```bash
+node scripts/verify-cpf8-devtools.mjs
+bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```

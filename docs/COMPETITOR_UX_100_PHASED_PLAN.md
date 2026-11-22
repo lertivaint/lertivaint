@@ -262,6 +262,8 @@ Ek regresyon:
 
 **Saha planı:** [CPF7_EXTENSIONS_FIELD_100_PLAN.md](CPF7_EXTENSIONS_FIELD_100_PLAN.md) (`cpf7-extensions-field-100-plan-v1`) — EX-0…EX-6.
 
+**Sıradaki saha planı:** [CPF8_DEVTOOLS_FIELD_100_PLAN.md](CPF8_DEVTOOLS_FIELD_100_PLAN.md) (`cpf8-devtools-field-100-plan-v1`) — DT-0…DT-6.
+
 **Tanım %100:** [EXTENSIONS_COMPETITOR_PARITY.md](EXTENSIONS_COMPETITOR_PARITY.md) — hedef MV3 alt kümesi **tam çalışır** (sideload + güncelleme politikası); kurumsal politika listesi.
 
 | # | İş | Çıktı |

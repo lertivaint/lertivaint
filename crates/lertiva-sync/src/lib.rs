@@ -327,6 +327,71 @@ pub fn auth_stub_documented() -> bool {
         .is_file()
 }
 
+/// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı (CPF-9 SP-6).
+pub fn cpf9_sync_field_tier(
+    strict_enabled: bool,
+    production_ready: bool,
+    program_floor_ready: bool,
+) -> &'static str {
+    if production_ready && strict_enabled {
+        "production_gate"
+    } else if program_floor_ready {
+        if cfg!(target_os = "macos") {
+            "beta_daily"
+        } else {
+            "ci_matrix"
+        }
+    } else {
+        "catalog_stub"
+    }
+}
+
+/// CPF-9 SP-0…SP-6 rubrik (SP-2+ saha katmanları).
+pub fn cpf9_field_completeness_percent(
+    sp2_b13_ready: bool,
+    sp3_pwa_ready: bool,
+    sp4_c13_ready: bool,
+    sp5_strict_ready: bool,
+    cpf9r7_program_ready: bool,
+    two_device_roundtrip_ready: bool,
+) -> u8 {
+    let mut score = 15u8;
+    if two_device_roundtrip_ready {
+        score = score.saturating_add(10);
+    }
+    if sp2_b13_ready {
+        score = score.saturating_add(20);
+    }
+    if sp3_pwa_ready {
+        score = score.saturating_add(15);
+    }
+    if sp4_c13_ready {
+        score = score.saturating_add(15);
+    }
+    if sp5_strict_ready {
+        score = score.saturating_add(15);
+    }
+    if cpf9r7_program_ready {
+        score = score.saturating_add(10);
+    }
+    score.min(100)
+}
+
+pub fn cpf9_field_completeness_ceiling() -> u8 {
+    cpf9_field_completeness_percent(true, true, true, true, true, true)
+}
+
+pub const CPF9_FIELD_MACOS_DAILY_MIN_PERCENT: u8 = 95;
+pub const CPF9_FIELD_CI_MATRIX_MIN_PERCENT: u8 = 80;
+pub const CPF9_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT: u8 = 90;
+
+pub fn cpf9_field_100_operator_targets_met(macos: u8, ci_matrix: u8) -> bool {
+    macos >= CPF9_FIELD_MACOS_DAILY_MIN_PERCENT
+        && ci_matrix >= CPF9_FIELD_CI_MATRIX_MIN_PERCENT
+        && (u16::from(macos) + u16::from(ci_matrix)) / 2
+            >= u16::from(CPF9_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT)
+}
+
 pub fn evaluate_sync_pwa_production_gate() -> SyncPwaProductionGate {
     let pwa_enabled = pwa_enabled();
     let pwa_acknowledged = pwa_acknowledged();
@@ -499,5 +564,12 @@ mod tests {
         assert_eq!(imported, fx.expected_imported);
         assert_eq!(on_b, fx.expected_on_b);
         clear_reading_list();
+    }
+
+    #[test]
+    fn cpf9_field_rubric() {
+        assert_eq!(cpf9_field_completeness_ceiling(), 100);
+        assert!(cpf9_field_100_operator_targets_met(96, 85));
+        assert!(!cpf9_field_100_operator_targets_met(94, 85));
     }
 }

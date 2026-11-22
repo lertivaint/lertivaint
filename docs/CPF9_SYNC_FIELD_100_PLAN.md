@@ -88,12 +88,12 @@ Rubrik (hedef max 100, kademeli): roundtrip fixture 15 + yerel okuma listesi 15 
 
 ## SP-6 — Çapraz platform saha %100 signoff
 
-| # | İş | Durum |
+| # | İş | Verify |
 |---|-----|--------|
-| SP-6.1 | SP-0…SP-5 + CPF-9R-7 program bundle | repo (gelecek) |
-| SP-6.2 | Operatör: `field_completeness_percent` ≥ 95 | saha |
+| SP-6.1 | SP-0…SP-5 + CPF-9R-7 program bundle | `verify-cpf9-sync-sp6-field-100-signoff.mjs` |
+| SP-6.2 | Operatör: `field_completeness_percent` ≥ 95 | `mac-explorer-cpf9-sync-field-100-signoff.sh` |
 
-**Kontrat (gelecek):** `cpf9-sync-field-100-signoff-v1`
+**Kontrat:** `cpf9-sync-field-100-signoff-v1` · **Kayıt:** `cpf9-sync-field-100-signoff-last.json` · **Status:** `cpf9-sync-status-last.json` (`shell_export_sync_pwa_parity_status_json`)
 
 ---
 

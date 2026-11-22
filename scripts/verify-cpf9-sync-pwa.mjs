@@ -27,6 +27,12 @@ if (!lib.includes('SHELL_SYNC_CPF9_CONTRACT: &str = "cpf9-sync-pwa-v1"')) {
 if (!lib.includes("shell_sync_pwa_parity_status")) {
   errors.push("lib.rs: shell_sync_pwa_parity_status command missing");
 }
+if (!lib.includes("shell_export_sync_pwa_parity_status_json")) {
+  errors.push("lib.rs: shell_export_sync_pwa_parity_status_json command missing");
+}
+if (!lib.includes("field_completeness_percent")) {
+  errors.push("lib.rs: Sync/PWA field_completeness_percent missing");
+}
 
 if (!mainJs.includes('CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1"')) {
   errors.push("main.js: CPF9_SYNC_PWA_CONTRACT missing");
@@ -85,6 +91,10 @@ execSync("node scripts/verify-cpf9-sync-sp4-c13-production-gate.mjs", {
   cwd: root,
 });
 execSync("node scripts/verify-cpf9-sync-sp5-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+execSync("node scripts/verify-cpf9-sync-sp6-field-100-signoff.mjs", {
   stdio: "inherit",
   cwd: root,
 });

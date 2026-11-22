@@ -1,0 +1,8 @@
+{
+  "contract": "cpf9-sync-field-100-signoff-v1",
+  "sp0_through_sp5_wired": true,
+  "cpf9r7_program_bundle": true,
+  "field_ceiling_100": true,
+  "cross_platform_targets": true,
+  "operator_signoff_record": true
+}

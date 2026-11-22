@@ -44,12 +44,14 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf9-sync-production-gate-field-v1")) {
     errors.push("plan doc: missing cpf9-sync-production-gate-field-v1");
   }
-  for (const future of [
-    "cpf9-sync-field-100-signoff-v1",
-  ]) {
-    if (!plan.includes(future)) {
-      errors.push(`plan doc: missing future ${future}`);
-    }
+  if (!plan.includes("cpf9-sync-field-100-signoff-v1")) {
+    errors.push("plan doc: missing cpf9-sync-field-100-signoff-v1");
+  }
+  if (!plan.includes("verify-cpf9-sync-sp6-field-100-signoff.mjs")) {
+    errors.push("plan doc: missing verify-cpf9-sync-sp6-field-100-signoff.mjs");
+  }
+  if (!plan.includes("mac-explorer-cpf9-sync-field-100-signoff.sh")) {
+    errors.push("plan doc: missing mac-explorer-cpf9-sync-field-100-signoff.sh");
   }
   for (const phase of ["SP-0", "SP-1", "SP-2", "SP-3", "SP-4", "SP-5", "SP-6"]) {
     if (!plan.includes(phase)) {

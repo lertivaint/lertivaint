@@ -40,7 +40,8 @@ const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
 const OSR_SCROLL_JANK_WINDOW_SECS: f64 = 60.0;
 static OSR_SCROLL_JANK_EVENTS: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
-pub(crate) const OSR_JANK_FRAME_BUDGET_MS: u32 = lertiva_core::perf_budget::OSR_JANK_FRAME_BUDGET_MS;
+pub(crate) const OSR_JANK_FRAME_BUDGET_MS: u32 =
+    lertiva_core::perf_budget::OSR_JANK_FRAME_BUDGET_MS;
 pub(crate) const OSR_INTEL_SCROLL_JANK_MAX_PER_MIN: u32 =
     lertiva_core::perf_budget::OSR_INTEL_SCROLL_JANK_MAX_PER_MIN;
 /// Intel Big Sur CPU-OSR: smoke alt sınır (IPC + paint maliyeti).
@@ -178,9 +179,7 @@ fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
         BridgeError::NoReply | BridgeError::SpawnFailed => true,
         BridgeError::Core(e) => {
             let m = e.to_string();
-            m.contains("Broken pipe")
-                || m.contains("broken pipe")
-                || m.contains("Unexpected EOF")
+            m.contains("Broken pipe") || m.contains("broken pipe") || m.contains("Unexpected EOF")
         }
         _ => false,
     }
@@ -1897,6 +1896,8 @@ struct ShellDistributionParityStatus {
 struct ShellSyncPwaParityStatus {
     shell_fix_wave: String,
     sync_cpf9_contract: String,
+    field_tier: String,
+    field_completeness_percent: u8,
     reading_list_schema: String,
     local_only_default: bool,
     cloud_sync_enabled: bool,
@@ -4119,8 +4120,7 @@ fn shell_distribution_parity_status() -> ShellDistributionParityStatus {
     }
 }
 
-#[tauri::command]
-fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
+fn build_shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
     let gate = lertiva_sync::evaluate_sync_pwa_production_gate();
     let auth = lertiva_sync::auth_stub_status();
     let pwa = lertiva_sync::pwa_install_status();
@@ -4131,9 +4131,26 @@ fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
             expected_imported: 2,
             expected_on_b: 2,
         });
+    let sp2 = lertiva_shell::cpf9_sync_sp2_b13_production_ready();
+    let sp3 = lertiva_shell::cpf9_sync_sp3_pwa_production_ready();
+    let sp4 = lertiva_shell::cpf9_sync_sp4_c13_production_ready();
+    let sp5 = lertiva_shell::cpf9_sync_sp5_production_gate_ready();
+    let cpf9r7 = lertiva_shell::cpf9r7_competitor_contract_ready();
+    let roundtrip = lertiva_sync::cpf9_two_device_roundtrip_ready();
+    let program_floor = sp2 && sp3;
+    let field_tier = lertiva_sync::cpf9_sync_field_tier(
+        gate.strict_enabled,
+        gate.production_ready,
+        program_floor,
+    )
+    .to_string();
+    let field_pct =
+        lertiva_sync::cpf9_field_completeness_percent(sp2, sp3, sp4, sp5, cpf9r7, roundtrip);
     ShellSyncPwaParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         sync_cpf9_contract: SHELL_SYNC_CPF9_CONTRACT.to_string(),
+        field_tier,
+        field_completeness_percent: field_pct,
         reading_list_schema: lertiva_sync::READING_LIST_SCHEMA.to_string(),
         local_only_default: gate.local_only_default,
         cloud_sync_enabled: gate.cloud_sync_enabled,
@@ -4142,12 +4159,28 @@ fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
         auth_stub_documented: gate.auth_stub_documented,
         roundtrip_profile_a: fixture.profile_a,
         roundtrip_profile_b: fixture.profile_b,
-        two_device_roundtrip_ready: lertiva_sync::cpf9_two_device_roundtrip_ready(),
+        two_device_roundtrip_ready: roundtrip,
         local_first_default: lertiva_sync::cpf9_local_first_default(),
         pwa_install_eligible: pwa.eligible,
         production_gate_ready: gate.production_ready,
         auth_provider: auth.provider,
     }
+}
+
+#[tauri::command]
+fn shell_sync_pwa_parity_status() -> ShellSyncPwaParityStatus {
+    build_shell_sync_pwa_parity_status()
+}
+
+#[tauri::command]
+fn shell_export_sync_pwa_parity_status_json() -> Result<String, String> {
+    let st = build_shell_sync_pwa_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf9-sync-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
@@ -4469,9 +4502,7 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
 
 /// Saha: Terminal’den `cat` ile okunabilir son sandbox JSON (CPF-5R-0).
 #[tauri::command]
-fn shell_export_sandbox_parity_status_json(
-    state: State<AppState>,
-) -> Result<String, String> {
+fn shell_export_sandbox_parity_status_json(state: State<AppState>) -> Result<String, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
     let site_pp = renderer.site_per_process_status();
@@ -5175,8 +5206,7 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
     let paint_tick_hz = osr_paint_tick_hz_estimate();
     let live_frame_hz = osr_live_frame_hz_estimate();
     let fused_hz = cpf3_fused_hz_estimate(paint_tick_hz, live_frame_hz, compositor_hz);
-    let scroll_jank_within_budget =
-        scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize;
+    let scroll_jank_within_budget = scroll_jank_count <= OSR_INTEL_SCROLL_JANK_MAX_PER_MIN as usize;
     let felt_fluidity_estimate_percent = cpf3_felt_fluidity_estimate_percent(
         &matrix_profile,
         fused_hz,
@@ -5191,7 +5221,8 @@ fn shell_osr_fluidity_status() -> OsrFluidityStatus {
         matrix_profile,
         arch,
         chrome_reference_hz: CHROME_REFERENCE_FLUIDITY_HZ,
-        submit_to_present_budget_ms: lertiva_core::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS,
+        submit_to_present_budget_ms:
+            lertiva_core::perf_budget::OSR_FRAME_SUBMIT_TO_PRESENT_BUDGET_MS,
         felt_fluidity_estimate_percent,
         intel_felt_tier_contract: CPF3_FLUIDITY_INTEL_FELT_TIER_CONTRACT.to_string(),
         intel_felt_mid_hz: OSR_FLUIDITY_INTEL_FELT_MID_HZ,
@@ -5260,9 +5291,7 @@ fn explorer_support_dir() -> Option<std::path::PathBuf> {
     let home = std::env::var_os("HOME")?;
     #[cfg(target_os = "macos")]
     {
-        return Some(
-            std::path::PathBuf::from(home).join("Library/Application Support/lertivaint"),
-        );
+        return Some(std::path::PathBuf::from(home).join("Library/Application Support/lertivaint"));
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -9048,6 +9077,7 @@ pub fn run() {
             shell_devtools_parity_status,
             shell_export_devtools_parity_status_json,
             shell_sync_pwa_parity_status,
+            shell_export_sync_pwa_parity_status_json,
             shell_distribution_parity_status,
             shell_lertiva_parity_status,
             shell_mobile_parity_status,
@@ -9444,10 +9474,7 @@ mod ui_locale_tests {
     #[test]
     fn cpf3_intel_arm64_present_field_waiver_on_x86_64() {
         std::env::set_var("LERTIVAINT_SMOKE_CPU_ARCH", "x86_64");
-        std::env::set_var(
-            "LERTIVAINT_SMOKE_MATRIX_PROFILE",
-            "intel_big_sur_embedded",
-        );
+        std::env::set_var("LERTIVAINT_SMOKE_MATRIX_PROFILE", "intel_big_sur_embedded");
         let st = super::shell_osr_fluidity_status();
         assert!(st.intel_arm64_present_field_waiver);
         assert_eq!(
@@ -9674,14 +9701,7 @@ mod ui_locale_tests {
     #[test]
     fn cpf5_sandbox_baseline_field_rubric() {
         let pct = lertiva_core::sandbox::cpf5_field_completeness_percent(
-            true,
-            true,
-            true,
-            1,
-            false,
-            false,
-            true,
-            true,
+            true, true, true, 1, false, false, true, true,
         );
         assert!(
             (45..=60).contains(&pct),

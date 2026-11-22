@@ -140,6 +140,16 @@ const libRecovery = fs.readFileSync(libRs, "utf8");
 if (!libRecovery.includes("cold-restart-2")) {
   errors.push("lib.rs: navigate cold-restart-2 missing");
 }
+if (libRecovery.includes("lertiva_bridge::macos_cef_bundle::")) {
+  errors.push("lib.rs: macos_cef_bundle is private — use lertiva_bridge public re-exports");
+}
+const bridgeLib = fs.readFileSync(
+  path.join(root, "crates/lertiva-bridge/src/lib.rs"),
+  "utf8",
+);
+if (!bridgeLib.includes("resolve_macos_cef_bundle_root")) {
+  errors.push("lertiva-bridge: resolve_macos_cef_bundle_root re-export missing");
+}
 
 if (errors.length) {
   console.error("verify-cpf0-ship-lock: FAIL");

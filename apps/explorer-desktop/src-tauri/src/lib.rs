@@ -4673,9 +4673,9 @@ fn shell_export_web_compat_parity_status_json() -> Result<String, String> {
 fn cef_subprocess_helper_path() -> Option<String> {
     #[cfg(target_os = "macos")]
     {
-        let root = lertiva_bridge::macos_cef_bundle::resolve_macos_cef_bundle_root()?;
-        let manifest = lertiva_bridge::macos_cef_bundle::load_macos_cef_bundle_manifest()?;
-        lertiva_bridge::macos_cef_bundle::resolve_macos_cef_subprocess_helper(&root, &manifest)
+        let root = lertiva_bridge::resolve_macos_cef_bundle_root()?;
+        let manifest = lertiva_bridge::load_macos_cef_bundle_manifest()?;
+        lertiva_bridge::resolve_macos_cef_subprocess_helper(&root, &manifest)
             .map(|p| p.to_string_lossy().into_owned())
     }
     #[cfg(not(target_os = "macos"))]

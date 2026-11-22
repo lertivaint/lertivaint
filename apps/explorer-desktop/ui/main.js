@@ -1618,6 +1618,7 @@ async function paintCompositorPresentTick(r) {
   if (osrStage) {
     osrStage.dataset.osrCompositorLiveOnly = "1";
   }
+  notifyOsrFluidityLiveFrame();
   return true;
 }
 
@@ -1754,6 +1755,14 @@ let osrLiveGeneration = 0;
 const OSR_LIVE_IDLE_MS = 400;
 /** CPF-3: aktif OSR ~60 Hz hedefi (Intel CPU-OSR profili). */
 const OSR_LIVE_ACTIVE_MS = 16;
+/** CPF-3R-7 — kabuk canlı kare → fused Hz (`shell_osr_fluidity_live_frame`). */
+const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT =
+  "cpf3-fluidity-osr-compositor-fusion-v1";
+
+function notifyOsrFluidityLiveFrame() {
+  void invoke("shell_osr_fluidity_live_frame").catch(() => {});
+}
+
 /** CPF-3R-1 — wheel paint coalesce (~60 Hz). */
 const OSR_WHEEL_COALESCE_MS = 16;
 /** CPF-3R-1 — refresh_tab burst after navigate commit. */
@@ -1869,6 +1878,7 @@ async function applyRenderPreview(r) {
   if (!(await paintOsrFromRender(r))) {
     return;
   }
+  notifyOsrFluidityLiveFrame();
   if (renderStatus && !renderStatus.classList.contains("hidden")) {
     renderStatus.textContent = t("render-status-line", {
       backend: r.paint_backend,

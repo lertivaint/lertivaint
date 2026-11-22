@@ -1,10 +1,10 @@
-//! CPF-3R-10 — OSR akıcılık program kapanışı (R-0…R-3 + B5).
+//! CPF-3R-10 — OSR akıcılık program kapanışı (R-0…R-7 + B5).
 
 use serde::Deserialize;
 
 pub const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT: &str = "cpf3-fluidity-program-complete-v1";
-/// R-0…R-3 dalga verify zinciri (R-10 bu kapı).
-pub const CPF3_FLUIDITY_PROGRAM_PHASES: usize = 5;
+/// R-0…R-7 dalga verify zinciri (R-10 bu kapı).
+pub const CPF3_FLUIDITY_PROGRAM_PHASES: usize = 8;
 pub const CPF3_FLUIDITY_INTEL_HZ_PERCENT: u8 = 100;
 pub const CPF3_FLUIDITY_SCROLL_JANK_PERCENT: u8 = 100;
 pub const CPF3_FLUIDITY_ARM64_PRESENT_PERCENT: u8 = 100;
@@ -15,6 +15,8 @@ pub const CPF3_FLUIDITY_FELT_TARGET_PERCENT: u8 = 98;
 pub struct Cpf3FluidityProgramCompleteFixture {
     pub contract: String,
     pub aggregates_r0_through_r3: bool,
+    #[serde(default)]
+    pub aggregates_r0_through_r7: bool,
     pub program_complete_gate: bool,
     pub b5_osr_competitor: bool,
     pub intel_hz_percent: u8,
@@ -51,7 +53,7 @@ fn fluidity_plan_documented() -> bool {
         "/../../docs/CPF3_FLUIDITY_100.md"
     ));
     DOC.contains("verify-cpf3-fluidity-100-program-complete.mjs")
-        && DOC.contains("verify-cpf3-fluidity-100-r3.mjs")
+        && DOC.contains("verify-cpf3-fluidity-100-r7.mjs")
         && DOC.contains("data-cpf3-fluidity-program-ready")
 }
 
@@ -61,7 +63,11 @@ fn program_complete_script_documented() -> bool {
         "/../../scripts/verify-cpf3-fluidity-100-program-complete.mjs"
     ));
     SCRIPT.contains("verify-b5-osr-product.mjs")
-        && SCRIPT.contains("verify-cpf3-fluidity-100-r3.mjs")
+        && SCRIPT.contains("verify-cpf3-fluidity-100-r7.mjs")
+}
+
+fn aggregates_r0_through_r7_fixture(fx: &Cpf3FluidityProgramCompleteFixture) -> bool {
+    fx.aggregates_r0_through_r7 || fx.aggregates_r0_through_r3
 }
 
 fn b5_osr_competitor_documented() -> bool {
@@ -78,7 +84,7 @@ pub fn cpf3_fluidity_program_complete_ready() -> bool {
         return false;
     };
     fx.contract == CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT
-        && fx.aggregates_r0_through_r3
+        && aggregates_r0_through_r7_fixture(&fx)
         && fx.program_complete_gate
         && fx.b5_osr_competitor
         && fx.intel_hz_percent == CPF3_FLUIDITY_INTEL_HZ_PERCENT
@@ -96,7 +102,9 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT.to_string());
-    let aggregates_r0_through_r3_ready = fixture.as_ref().is_some_and(|f| f.aggregates_r0_through_r3)
+    let aggregates_r0_through_r3_ready = fixture
+        .as_ref()
+        .is_some_and(|f| aggregates_r0_through_r7_fixture(f))
         && fluidity_plan_documented();
     let b5_osr_competitor_ready =
         fixture.as_ref().is_some_and(|f| f.b5_osr_competitor) && b5_osr_competitor_documented();
@@ -153,6 +161,8 @@ mod tests {
             ("r3", "verify-cpf3-fluidity-100-r3.mjs"),
             ("r4", "verify-cpf3-fluidity-100-r4.mjs"),
             ("r5", "verify-cpf3-fluidity-100-r5.mjs"),
+            ("r6", "verify-cpf3-fluidity-100-r6.mjs"),
+            ("r7", "verify-cpf3-fluidity-100-r7.mjs"),
         ] {
             assert!(
                 root.join(format!("scripts/{script}")).is_file(),

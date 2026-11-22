@@ -28,7 +28,8 @@
 | **R-3** | arm64 Hz / compositor present | `verify-cpf3-fluidity-100-r3.mjs` ✓ · Intel field waiver ✓ |
 | **R-4** | Rakip rubriği + baseline telemetri | `verify-cpf3-fluidity-100-r4.mjs` ✓ · `mac-explorer-osr-fluidity-competitor-baseline-smoke.sh` |
 | **R-5** | Intel Hz katmanı + SPA scroll golden | `verify-cpf3-fluidity-100-r5.mjs` ✓ · `mac-explorer-osr-spa-scroll-golden-smoke.sh` |
-| **R-6** | arm64 Chrome 60 Hz + Intel compositor waiver | `verify-cpf3-fluidity-100-r6.mjs` · `mac-explorer-osr-arm64-chrome-60-smoke.sh` |
+| **R-6** | arm64 Chrome 60 Hz + Intel compositor waiver | `verify-cpf3-fluidity-100-r6.mjs` ✓ · `mac-explorer-osr-arm64-chrome-60-smoke.sh` |
+| **R-7** | OSR + compositor-live fused Hz | `verify-cpf3-fluidity-100-r7.mjs` · `mac-explorer-osr-fluidity-fusion-smoke.sh` |
 | **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
@@ -63,6 +64,17 @@ bash scripts/mac-explorer-osr-arm64-chrome-60-smoke.sh "/Applications/Lertivaint
 ```
 
 **Kontrat:** `cpf3-fluidity-arm64-chrome-60-v1` — `compositor_present_hz_estimate` ≥ **60** (`arm64_chrome_hz_within_budget`); R-3 kontratı **55 Hz** taban olarak kalır. **Intel x86_64:** `intel_arm64_present_field_waiver` + `cpf3-fluidity-intel-arm64-field-waiver-v1`; saha kanıtı `testdata/osr/cpf3-fluidity-intel-field-r5-signoff-v1.json` (R-5 felt aspirational, compositor Hz yok).
+
+## R-7 — OSR + compositor-live birleşik Hz
+
+```bash
+node scripts/verify-cpf3-fluidity-100-r7.mjs
+bash scripts/mac-explorer-osr-fluidity-fusion-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
+
+Operatör: MDN scroll → **Hz → Durum** — compositor-only yolda `live_frame_hz_estimate` yükselir, `intel_felt_tier` fused ile hesaplanır.
 
 ## R-0 — Hz + jank smoke
 
@@ -106,6 +118,6 @@ node scripts/verify-cpf3-fluidity-100-program-complete.mjs
 bash scripts/mac-explorer-osr-fluidity-program-complete-smoke.sh
 ```
 
-**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-3 + `fluidity_competitor_gate` + B5.
+**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5.
 
 Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).

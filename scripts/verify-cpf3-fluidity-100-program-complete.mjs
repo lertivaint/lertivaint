@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** CPF-3R-10 — OSR akıcılık %100 program kapanış (R-0…R-3 + B5). */
+/** CPF-3R-10 — OSR akıcılık %100 program kapanış (R-0…R-7 + B5). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -70,7 +70,12 @@ if (!fs.existsSync(fixture)) {
   errors.push("cpf3-fluidity-program-complete-fixture.json missing");
 } else {
   const fx = JSON.parse(fs.readFileSync(fixture, "utf8"));
-  for (const key of ["aggregates_r0_through_r3", "program_complete_gate", "b5_osr_competitor"]) {
+  for (const key of [
+    "aggregates_r0_through_r3",
+    "aggregates_r0_through_r7",
+    "program_complete_gate",
+    "b5_osr_competitor",
+  ]) {
     if (!fx[key]) errors.push(`fixture: ${key}`);
   }
 }
@@ -86,21 +91,11 @@ if (errors.length) {
   process.exit(1);
 }
 
-const waveScripts = [
-  "verify-cpf3-fluidity-100-r0.mjs",
-  "verify-cpf3-fluidity-100-r1.mjs",
-  "verify-cpf3-fluidity-100-r2.mjs",
-  "verify-cpf3-fluidity-100-r3.mjs",
-];
-
-for (const script of waveScripts) {
-  try {
-    execSync(`node scripts/${script}`, { cwd: root, stdio: "pipe" });
-  } catch (e) {
-    console.error(`verify-cpf3-fluidity-100-program-complete: FAIL — ${script}`);
-    console.error(String(e.stderr || e.stdout || e));
-    process.exit(1);
-  }
+try {
+  execSync("node scripts/verify-cpf3-fluidity-100-r7.mjs", { cwd: root, stdio: "inherit" });
+} catch (e) {
+  console.error("verify-cpf3-fluidity-100-program-complete: FAIL — verify-cpf3-fluidity-100-r7.mjs");
+  process.exit(1);
 }
 
 try {

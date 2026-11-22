@@ -1,0 +1,8 @@
+{
+  "contract": "cpf3-fluidity-osr-compositor-fusion-v1",
+  "window_secs": 2,
+  "live_frame_ipc": "shell_osr_fluidity_live_frame",
+  "fused_hz_rule": "max(paint_tick_hz, live_frame_hz, compositor_present_hz)",
+  "matrix_profiles": ["intel_big_sur_embedded", "apple_silicon_compositor"],
+  "depends_on": "cpf3-fluidity-arm64-chrome-60-v1"
+}

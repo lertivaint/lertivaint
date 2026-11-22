@@ -445,6 +445,9 @@ pub fn run_main() -> Result<(), BrowserError> {
     if let Err(e) = lertiva_core::linux_seccomp::try_apply_linux_renderer_seccomp() {
         eprintln!("explorer-renderer: linux seccomp skipped: {e}");
     }
+    if let Err(e) = lertiva_core::windows_sandbox::try_apply_windows_renderer_job_object() {
+        eprintln!("explorer-renderer: windows job object skipped: {e}");
+    }
     #[cfg(feature = "cef-embed")]
     {
         if let Err(e) = lertiva_cef_shim::cef_subprocess_early_exit_if_needed() {

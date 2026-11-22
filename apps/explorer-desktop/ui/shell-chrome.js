@@ -362,6 +362,7 @@ function cpf5SandboxTierLine(sb, translate) {
     linux_capability_matrix: "shell-settings-sandbox-tier-linux",
     linux_seccomp_production: "shell-settings-sandbox-tier-linux-seccomp",
     windows_stub: "shell-settings-sandbox-tier-windows-stub",
+    windows_job_production: "shell-settings-sandbox-tier-windows-job",
     macos_stub: "shell-settings-sandbox-tier-macos-stub",
   };
   const tierKey = tierById[tier];

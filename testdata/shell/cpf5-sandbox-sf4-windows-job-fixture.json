@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5-sandbox-sf4-windows-job-v1",
+  "windows_sandbox_module": true,
+  "renderer_attach_hook": true,
+  "platform_phase_windows_job": true,
+  "adr_469": true
+}

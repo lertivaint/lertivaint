@@ -5,7 +5,7 @@ Linux üretim kapısı: [SANDBOX_CAPABILITIES.md](SANDBOX_CAPABILITIES.md) + `LI
 | Platform | Faz | Gate stub | Ürün hedefi |
 |----------|-----|-----------|-------------|
 | **Linux** | B4 ✓ | `verify-b4-sandbox-linux-parity.mjs` | capability + (B4.1) seccomp BPF |
-| **Windows** | B4 stub | `windows-stub-gate` — AppContainer / job object ADR | B4.2 |
+| **Windows** | B4.2 SF-4 ✓ job | `windows-job-object` — ADR-469; AppContainer sonraki | B4.3 AppContainer |
 | **macOS** | B4 stub → ürün UD5.1 | `macos-stub-gate` + `macos-renderer-seatbelt.sb` + `LERTIVAINT_MACOS_SEATBELT_RENDERER` | B4.2 tam profil |
 
 Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub etiketi döner (CI Linux’ta linux-matrix).

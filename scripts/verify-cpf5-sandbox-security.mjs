@@ -85,6 +85,10 @@ execSync("node scripts/verify-cpf5-sandbox-sf3-linux-seccomp.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf5-sandbox-sf4-windows-job.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 const fieldVerifies = [
   "verify-cpf5-sandbox-r1-macos-ui.mjs",
   "verify-cpf5-sandbox-r2-cef-helper-field.mjs",

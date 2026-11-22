@@ -26,12 +26,21 @@ pub struct Cpf5R2WindowsSandboxStatus {
     pub platform_stub_label: String,
 }
 
+fn platform_stub_label() -> String {
+    match lertiva_core::sandbox::platform_sandbox_phase() {
+        lertiva_core::sandbox::PlatformSandboxPhase::WindowsJobObject => {
+            "windows-job-object".to_string()
+        }
+        _ => "windows-stub".to_string(),
+    }
+}
+
 fn windows_stub_roadmap_ready() -> bool {
     const ROADMAP: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/SANDBOX_PLATFORM_ROADMAP.md"
     ));
-    ROADMAP.contains("windows-stub-gate") && ROADMAP.contains("AppContainer")
+    ROADMAP.contains("windows-job-object") && ROADMAP.contains("ADR-469")
 }
 
 pub fn cpf5r2_windows_sandbox_fixture() -> Option<Cpf5R2WindowsSandboxFixture> {
@@ -57,7 +66,7 @@ pub fn cpf5r2_windows_sandbox_status() -> Cpf5R2WindowsSandboxStatus {
             && site_per_process_model_ready(),
         ipc_site_slots_surface_ready: ready(|f| f.ipc_site_slots_surface),
         settings_security_row_ready: ready(|f| f.settings_security_row),
-        platform_stub_label: "windows-stub".to_string(),
+        platform_stub_label: platform_stub_label(),
     }
 }
 

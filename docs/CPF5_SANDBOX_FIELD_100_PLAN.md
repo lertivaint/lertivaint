@@ -79,15 +79,17 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 ---
 
-## SF-4 — Windows AppContainer / job object
+## SF-4 — Windows AppContainer / job object ✓ kod
 
-| # | İş | Verify |
+| # | İş | Durum |
 |---|-----|--------|
-| SF-4.1 | ADR: AppContainer + restricted token + job object sınırları | `docs/adr/` |
-| SF-4.2 | `PlatformSandboxPhase::WindowsStub` → `WindowsJobObject` (feature flag) | `verify-cpf5r2-windows-sandbox.mjs` sıkılaştırma |
-| SF-4.3 | Explorer Win CI smoke (opsiyonel self-hosted) | yeni `verify-b4-windows-sandbox-product.mjs` |
+| SF-4.1 | ADR-469: Job Object + AppContainer yolu | ✓ |
+| SF-4.2 | `WindowsJobObject` faz + `windows_sandbox.rs` attach | ✓ |
+| SF-4.3 | `verify-b4-windows-sandbox-product.mjs` (Win smoke opsiyonel) | ✓ |
 
-**Hedef:** Windows saha **~80%** (stub’tan çıkış).
+**Kontrat:** `cpf5-sandbox-sf4-windows-job-v1` · **Verify:** `verify-cpf5-sandbox-sf4-windows-job.mjs`
+
+**Hedef:** Windows saha **~80%** · AppContainer daraltma B4.3.
 
 ---
 

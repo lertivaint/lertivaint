@@ -5553,6 +5553,12 @@ async function bootstrapShellSession() {
         dt.field_completeness_percent ?? 0,
       );
       document.documentElement.dataset.cpf8DevToolsFieldR1 = "1";
+      document.documentElement.dataset.cpf8B11FieldR2 =
+        dt.inspect_fixture_catalog_ready &&
+        dt.c11_fixture_floor_ready &&
+        dt.settings_engine_surface_ready
+          ? "1"
+          : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =

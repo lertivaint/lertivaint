@@ -192,6 +192,8 @@ shell-settings-devtools-localhost-off = Uzaktan hata ayıklama: KAPALI · Ayarla
 shell-settings-devtools-localhost-building = Uzaktan hata ayıklama: bağlama politikası bekleniyor
 shell-settings-devtools-production-on = DevTools üretim kapısı: AÇIK (strict + UI onayı)
 shell-settings-devtools-production-off = DevTools üretim kapısı: günlük sürücüde KAPALI (LERTIVAINT_DEVTOOLS_STRICT)
+shell-settings-devtools-b11-field = B11 health saha (R2): localhost port { $port } · çalışma başına { $b11 } test (cpf8-b11-field-last.json)
+shell-settings-devtools-b11-field-missing = B11 health saha: katalog veya verify-b11 bağlı değil (cpf8r0)
 
 shell-settings-extensions-field-summary = Uzantı saha kapsamı: { $tier } · %{ $pct }
 shell-settings-extensions-tier-beta-daily = günlük beta (Intel)

@@ -191,6 +191,8 @@ shell-settings-devtools-b11-field = B11 health field (R2): localhost port { $por
 shell-settings-devtools-b11-field-missing = B11 health field: catalog or verify-b11 not wired (cpf8r0)
 shell-settings-devtools-e11-field = E11 program field (R3): inspect fixture selector { $selector } (cpf8-e11-field-last.json)
 shell-settings-devtools-e11-field-missing = E11 program field: inspect catalog or secure defaults missing (verify-e11-devtools)
+shell-settings-devtools-c11-field = C11 competitor field (R4): B11 + PF11B bundle (cpf8-c11-field-last.json)
+shell-settings-devtools-c11-field-missing = C11 competitor field: fixture floor or settings surface missing (verify-c11)
 
 shell-settings-extensions-field-summary = Extensions field coverage: { $tier } · { $pct }%
 shell-settings-extensions-tier-beta-daily = daily beta (Intel)

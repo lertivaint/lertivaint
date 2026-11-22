@@ -94,6 +94,14 @@ function cpf8DevToolsE11FieldLine(dt, translate) {
   return translate("shell-settings-devtools-e11-field", { selector: sel });
 }
 
+/** CPF-8 program R4 — C11 competitor bundle saha. */
+function cpf8DevToolsC11FieldLine(dt, translate) {
+  if (!dt.c11_fixture_floor_ready || !dt.settings_engine_surface_ready) {
+    return translate("shell-settings-devtools-c11-field-missing");
+  }
+  return translate("shell-settings-devtools-c11-field");
+}
+
 function cpf8DevToolsTechnicalLine(dt) {
   const portBit = `port=${dt.default_port ?? 9222}`;
   const inspectBit = dt.inspect_fixture_catalog_ready ? "inspect=1" : "inspect=0";
@@ -4646,6 +4654,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf8DevToolsLocalhostLine(dtParity, t));
         lines.push(cpf8DevToolsB11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsE11FieldLine(dtParity, t));
+        lines.push(cpf8DevToolsC11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateLine(dtParity, t));
         lines.push(cpf8DevToolsTechnicalLine(dtParity));
         const dtFieldTier = dtParity.field_tier ?? "unknown";
@@ -4663,6 +4672,10 @@ export async function refreshSettingsPanel() {
           dtParity.inspect_fixture_catalog_ready &&
           dtParity.secure_defaults_floor_ready &&
           dtParity.defaults_secure_when_off
+            ? "1"
+            : "0";
+        document.documentElement.dataset.cpf8C11FieldR4 =
+          dtParity.c11_fixture_floor_ready && dtParity.settings_engine_surface_ready
             ? "1"
             : "0";
         if (dtParity.baseline_contract) {

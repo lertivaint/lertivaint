@@ -196,6 +196,8 @@ shell-settings-devtools-b11-field = B11 health saha (R2): localhost port { $port
 shell-settings-devtools-b11-field-missing = B11 health saha: katalog veya verify-b11 bağlı değil (cpf8r0)
 shell-settings-devtools-e11-field = E11 program saha (R3): inspect seçici { $selector } (cpf8-e11-field-last.json)
 shell-settings-devtools-e11-field-missing = E11 program saha: inspect katalog veya güvenli varsayılan eksik (verify-e11-devtools)
+shell-settings-devtools-c11-field = C11 rakip saha (R4): B11 + PF11B paketi (cpf8-c11-field-last.json)
+shell-settings-devtools-c11-field-missing = C11 rakip saha: fixture tabanı veya ayarlar yüzeyi eksik (verify-c11)
 
 shell-settings-extensions-field-summary = Uzantı saha kapsamı: { $tier } · %{ $pct }
 shell-settings-extensions-tier-beta-daily = günlük beta (Intel)

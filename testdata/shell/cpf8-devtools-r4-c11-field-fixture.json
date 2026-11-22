@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-r4-c11-field-v1",
+  "mac_field_smoke_script": true,
+  "field_probe_script": true,
+  "operator_record_json": true
+}

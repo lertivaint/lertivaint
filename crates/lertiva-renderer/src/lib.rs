@@ -442,6 +442,9 @@ pub fn run_main() -> Result<(), BrowserError> {
     if let Err(e) = lertiva_core::macos_seatbelt::try_apply_macos_renderer_seatbelt() {
         eprintln!("explorer-renderer: macos seatbelt skipped: {e}");
     }
+    if let Err(e) = lertiva_core::linux_seccomp::try_apply_linux_renderer_seccomp() {
+        eprintln!("explorer-renderer: linux seccomp skipped: {e}");
+    }
     #[cfg(feature = "cef-embed")]
     {
         if let Err(e) = lertiva_cef_shim::cef_subprocess_early_exit_if_needed() {

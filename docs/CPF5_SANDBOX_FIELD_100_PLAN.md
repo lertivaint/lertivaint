@@ -65,15 +65,17 @@ Rubrik (max 100): taban 25 + CEF 10 + helper 10 + site-isolation 10 + enforce 15
 
 ---
 
-## SF-3 — Linux B4.1 seccomp BPF üretim
+## SF-3 — Linux B4.1 seccomp BPF üretim ✓ kod
 
-| # | İş | Verify |
+| # | İş | Durum |
 |---|-----|--------|
-| SF-3.1 | Renderer child’da `PR_SET_NO_NEW_PRIVS` + BPF attach (minimal allowlist) | `bpf_renderer_minimal_spec_ready` + entegrasyon test |
-| SF-3.2 | `LERTIVAINT_SECCOMP_PROFILE=bpf-renderer-minimal` günlük Linux release default | `verify-b4-sandbox-linux-parity.mjs` genişletme |
-| SF-3.3 | `field_tier`: `linux_capability_matrix` → `linux_seccomp_production` | r0 baseline fixture |
+| SF-3.1 | `linux_seccomp.rs` — `PR_SET_NO_NEW_PRIVS` + BPF attach (`explorer-renderer`) | ✓ |
+| SF-3.2 | Varsayılan profil: `bpf-renderer-minimal` (enforce / production sandbox ayarı) | ✓ |
+| SF-3.3 | `field_tier`: `linux_seccomp_production` | ✓ |
 
-**Hedef:** Linux platform saha **~90–95%** (matrix + enforce path).
+**Kontrat:** `cpf5-sandbox-sf3-linux-seccomp-v1` · **Verify:** `verify-cpf5-sandbox-sf3-linux-seccomp.mjs`
+
+**Hedef:** Linux saha **~90–95%** (enforce + matris). Sıkı BPF allowlist: `LERTIVAINT_SECCOMP_BPF_STRICT` (sonraki daraltma).
 
 ---
 

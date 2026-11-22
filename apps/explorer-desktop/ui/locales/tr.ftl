@@ -135,6 +135,7 @@ shell-settings-sandbox-field-summary = Saha kapsamı: { $tier } · { $pct }%
 shell-settings-sandbox-tier-beta-daily = günlük beta (enforce kasıtlı kapalı)
 shell-settings-sandbox-tier-production = üretim sandbox
 shell-settings-sandbox-tier-linux = Linux yetenek matrisi
+shell-settings-sandbox-tier-linux-seccomp = Linux seccomp üretim (BPF bağlı)
 shell-settings-sandbox-tier-windows-stub = Windows sandbox (planlı)
 shell-settings-sandbox-tier-macos-stub = macOS stub
 shell-settings-sandbox-tier-unknown = katman { $tier }

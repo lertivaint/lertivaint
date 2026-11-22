@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5-sandbox-sf3-linux-seccomp-v1",
+  "linux_seccomp_module": true,
+  "renderer_attach_hook": true,
+  "field_tier_linux_seccomp": true,
+  "b4_doc_v1_attach": true
+}

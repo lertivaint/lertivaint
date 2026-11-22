@@ -24,10 +24,24 @@ pub const BPF_RENDERER_MINIMAL_SYSCALLS: &[&str] = &[
     "sched_yield",
 ];
 
+fn linux_seccomp_production_default_enabled() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        sandbox_enforcement_effective() || sandbox_enforcement_enabled()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = ();
+        false
+    }
+}
+
 /// Active seccomp profile label (`LERTIVAINT_SECCOMP_PROFILE` or default).
 pub fn linux_seccomp_profile_label() -> &'static str {
     match std::env::var("LERTIVAINT_SECCOMP_PROFILE") {
         Ok(v) if v == "bpf-renderer-minimal" => "bpf-renderer-minimal",
+        Ok(v) if v == "capability-only" => "capability-only",
+        Err(_) if linux_seccomp_production_default_enabled() => "bpf-renderer-minimal",
         _ => "capability-only",
     }
 }
@@ -176,6 +190,25 @@ pub fn sync_production_sandbox_process_env(enabled: bool) {
         PRODUCTION_SANDBOX_PREF_ENV,
         if enabled { "1" } else { "0" },
     );
+    #[cfg(target_os = "linux")]
+    {
+        if std::env::var("LERTIVAINT_SECCOMP_PROFILE").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_SECCOMP_PROFILE",
+                if enabled {
+                    "bpf-renderer-minimal"
+                } else {
+                    "capability-only"
+                },
+            );
+        }
+        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_SANDBOX_ENFORCE",
+                if enabled { "1" } else { "0" },
+            );
+        }
+    }
     #[cfg(target_os = "macos")]
     {
         if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
@@ -222,18 +255,28 @@ pub fn macos_seatbelt_effective() -> bool {
 
 /// Saha özet bandı: kontrat fixture vs günlük beta vs tam sandbox.
 pub fn sandbox_field_tier() -> &'static str {
-    match platform_sandbox_phase() {
-        PlatformSandboxPhase::LinuxCapabilityMatrix => "linux_capability_matrix",
-        PlatformSandboxPhase::WindowsStub => "windows_stub",
-        PlatformSandboxPhase::MacOsStub => {
-            if sandbox_enforcement_effective() && macos_seatbelt_effective() {
-                "production_sandbox"
-            } else if macos_desktop_beta_enabled() || macos_embedded_cef_in_app() {
-                "beta_daily"
-            } else {
-                "macos_stub"
-            }
+    #[cfg(target_os = "linux")]
+    {
+        if crate::linux_seccomp::linux_seccomp_production_requested() {
+            return "linux_seccomp_production";
         }
+        return "linux_capability_matrix";
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        return match platform_sandbox_phase() {
+            PlatformSandboxPhase::LinuxCapabilityMatrix => "linux_capability_matrix",
+            PlatformSandboxPhase::WindowsStub => "windows_stub",
+            PlatformSandboxPhase::MacOsStub => {
+                if sandbox_enforcement_effective() && macos_seatbelt_effective() {
+                    "production_sandbox"
+                } else if macos_desktop_beta_enabled() || macos_embedded_cef_in_app() {
+                    "beta_daily"
+                } else {
+                    "macos_stub"
+                }
+            }
+        };
     }
 }
 

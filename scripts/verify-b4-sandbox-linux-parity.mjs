@@ -28,6 +28,10 @@ if (!rs.includes("LINUX_CAPABILITY_MATRIX") || !rs.includes("platform_sandbox_ph
   console.error("verify-b4-sandbox-linux-parity: sandbox.rs matrix API");
   process.exit(1);
 }
+if (!existsSync("crates/lertiva-core/src/linux_seccomp.rs")) {
+  console.error("verify-b4-sandbox-linux-parity: linux_seccomp.rs missing");
+  process.exit(1);
+}
 
 execSync("node scripts/verify-e4-sandbox.mjs", { stdio: "inherit" });
 execSync("cargo test -p lertiva-core b4_ -q", { stdio: "inherit" });

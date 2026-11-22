@@ -376,6 +376,8 @@ const PASSTHROUGH: &[&str] = &[
     "LERTIVAINT_OBJECT_STORE_PRESIGN",
     "LERTIVAINT_OBJECT_STORE_PRESIGN_TEMPLATE",
     "LERTIVAINT_S3_ENDPOINT",
+    "LERTIVAINT_SECCOMP_PROFILE",
+    "LERTIVAINT_SECCOMP_ATTACH",
 ];
 
 pub fn production_renderer_profile_catalog() -> &'static [(&'static str, &'static str)] {
@@ -729,6 +731,12 @@ fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
     }
     if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
         cmd.env("LERTIVAINT_SANDBOX_ENFORCE", "1");
+    }
+    #[cfg(target_os = "linux")]
+    if std::env::var("LERTIVAINT_SECCOMP_PROFILE").is_err()
+        && lertiva_core::sandbox::sandbox_enforcement_enabled()
+    {
+        cmd.env("LERTIVAINT_SECCOMP_PROFILE", "bpf-renderer-minimal");
     }
     apply_macos_seatbelt_renderer_default(cmd);
     if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {

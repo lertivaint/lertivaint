@@ -61,6 +61,17 @@ function cpf5SandboxSeatbeltLine(sb, translate) {
   return translate("shell-settings-sandbox-seatbelt-profile-missing");
 }
 
+function cpf5SandboxSiteIsolationLine(sb, translate) {
+  const slots = sb.active_site_slots ?? 0;
+  if (slots >= 2) {
+    return translate("shell-settings-sandbox-sites-isolated", { count: slots });
+  }
+  if (slots === 1) {
+    return translate("shell-settings-sandbox-sites-single");
+  }
+  return translate("shell-settings-sandbox-sites-none");
+}
+
 function cpf5SandboxHelperLine(sb, translate) {
   if (!sb.cef_subprocess_helper_ready) {
     return translate("shell-settings-sandbox-helper-missing");
@@ -4160,6 +4171,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf5SandboxEnforceLine(sb, t));
         lines.push(cpf5SandboxSeatbeltLine(sb, t));
         lines.push(cpf5SandboxHelperLine(sb, t));
+        lines.push(cpf5SandboxSiteIsolationLine(sb, t));
         lines.push(cpf5SandboxTechnicalLine(sb));
         document.documentElement.dataset.cpf5r4SdlSettingsSurface = "1";
         document.documentElement.dataset.cpf5r0SettingsSurface = "1";

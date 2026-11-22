@@ -182,6 +182,8 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 
 R2 helper saha (tek başına): `bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"` → `~/Library/Application Support/lertivaint/cpf5-cef-helper-smoke-last.json`.
 
+R3 site isolation: `bash scripts/mac-explorer-cpf5-site-isolation-smoke.sh "/Applications/Lertivaint Explorer.app"`; günlük shell’de `active_site_slots` ≥ 2 için `example.com` + `iana.org` gibi iki origin sekmesi.
+
 Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
 
 Sonraki faz: CPF-6 web uyumluluk — `verify-cpf6-web-compat.mjs` … `verify-cpf6r7-program-signoff.mjs`.

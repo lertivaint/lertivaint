@@ -26,6 +26,7 @@ mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
 mod cpf5_sandbox_r2_cef_helper;
+mod cpf5_sandbox_r3_site_isolation;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
 mod cpf5r2_windows_sandbox;
@@ -211,6 +212,11 @@ pub use cpf4r7_signoff::{
 pub use cpf5_sandbox_r2_cef_helper::{
     cpf5_sandbox_r2_cef_helper_field_ready, cpf5_sandbox_r2_cef_helper_status,
     Cpf5SandboxR2CefHelperStatus, CPF5_SANDBOX_R2_CEF_FIELD_CONTRACT,
+};
+pub use cpf5_sandbox_r3_site_isolation::{
+    cpf5_sandbox_r3_site_isolation_field_ready, cpf5_sandbox_r3_site_isolation_status,
+    Cpf5SandboxR3SiteIsolationStatus, CPF5_SANDBOX_R3_MIN_ACTIVE_SITE_SLOTS,
+    CPF5_SANDBOX_R3_SITE_FIELD_CONTRACT,
 };
 pub use cpf5r0_sandbox::{
     cpf5r0_competitor_contract_ready, cpf5r0_sandbox_status, Cpf5R0SandboxStatus,

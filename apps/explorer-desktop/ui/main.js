@@ -5565,6 +5565,8 @@ async function bootstrapShellSession() {
         dt.defaults_secure_when_off
           ? "1"
           : "0";
+      document.documentElement.dataset.cpf8C11FieldR4 =
+        dt.c11_fixture_floor_ready && dt.settings_engine_surface_ready ? "1" : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =

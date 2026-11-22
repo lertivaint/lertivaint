@@ -80,5 +80,9 @@ execSync("node scripts/verify-cpf8-devtools-r3-e11-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-r4-c11-field.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c11-devtools-competitor.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf8-devtools: ok");

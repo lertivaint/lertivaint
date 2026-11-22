@@ -17,7 +17,8 @@
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, inspect/secure/localhost (tr/en) | `verify-cpf8-devtools-r1-macos-ui.mjs` + `e2e/cpf8-devtools-r1-macos-ui.spec.mjs` |
 | **R2** | B11 saha | `verify-b11-devtools-smoke.mjs` + operatör JSON | `mac-explorer-cpf8-b11-field-smoke.sh` · `verify-cpf8-devtools-r2-b11-field.mjs` |
 | **R3** | E11 saha | `verify-e11-devtools.mjs` + inspect fixture probe | `mac-explorer-cpf8-e11-field-smoke.sh` · `verify-cpf8-devtools-r3-e11-field.mjs` |
-| **R4…R6** | (plan) | saha smokes + program kapanış | — |
+| **R4** | C11 saha | `verify-c11-devtools-competitor.mjs` bundle | `mac-explorer-cpf8-c11-field-smoke.sh` · `verify-cpf8-devtools-r4-c11-field.mjs` |
+| **R5…R6** | (plan) | üretim kapısı + program kapanış | — |
 
 ## R0 alanları (`shell_devtools_parity_status`)
 
@@ -36,4 +37,6 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-e11-field-last.json` — `mac-explorer-cpf8-e11-field-smoke.sh` (E11 + `testdata/devtools/cpf8-inspect-fixture.json` probe; `.app` isteğe bağlı).
 
-Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 + R1 + R2 + R3 + C11 + mevcut CPF-8R zinciri.
+**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-c11-field-last.json` — `mac-explorer-cpf8-c11-field-smoke.sh` (C11 competitor bundle; `.app` isteğe bağlı).
+
+Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → R0 + R1 + R2 + R3 + R4 + C11 + mevcut CPF-8R zinciri.

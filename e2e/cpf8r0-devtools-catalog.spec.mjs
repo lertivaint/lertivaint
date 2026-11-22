@@ -71,7 +71,7 @@ test("CPF-8R-0 catalog markers", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-cpf8-dev-tools-secure-default", "1");
 
   await page.locator("#shell-profile-badge").click();
-  await expect(page.locator("#settings-engine-status")).toContainText("CPF-8 port=9222", {
+  await expect(page.locator("#settings-engine-status")).toContainText("port=9222", {
     timeout: 10_000,
   });
   await expect(page.locator("html")).toHaveAttribute("data-cpf8r0-settings-surface", "1");

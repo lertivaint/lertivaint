@@ -5552,6 +5552,7 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf8FieldCompleteness = String(
         dt.field_completeness_percent ?? 0,
       );
+      document.documentElement.dataset.cpf8DevToolsFieldR1 = "1";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =

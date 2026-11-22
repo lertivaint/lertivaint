@@ -20,6 +20,7 @@ echo "app: ${APP}"
 PROBE_JSON="$(node "${ROOT}/scripts/mac-explorer-cpf7-runtime-host-field-probe.mjs")"
 MVP_ID="$(node -e "console.log(JSON.parse(process.argv[1]).mvp_extension_id)" "${PROBE_JSON}")"
 B10_COUNT="$(node -e "console.log(JSON.parse(process.argv[1]).b10_test_count)" "${PROBE_JSON}")"
+PRODUCT_SMOKE_FULL="$(node -e "console.log(JSON.parse(process.argv[1]).product_smoke_field_full)" "${PROBE_JSON}")"
 
 if [[ ! -x "${PRODUCT_SMOKE}" ]]; then
   echo "HATA: missing ${PRODUCT_SMOKE}"
@@ -38,8 +39,8 @@ fi
 
 mkdir -p "${RECORD_DIR}"
 CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
-  MVP_ID="${MVP_ID}" B10_COUNT="${B10_COUNT}" SMOKE_OK="${SMOKE_OK}" \
-  RECORD_FILE="${RECORD_FILE}" node -e "
+  MVP_ID="${MVP_ID}" B10_COUNT="${B10_COUNT}" PRODUCT_SMOKE_FULL="${PRODUCT_SMOKE_FULL}" \
+  SMOKE_OK="${SMOKE_OK}" RECORD_FILE="${RECORD_FILE}" node -e "
   const fs = require('fs');
   const record = {
     contract: process.env.CONTRACT,
@@ -47,6 +48,7 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
     app_present: process.env.APP_PRESENT === '1',
     mvp_extension_id: process.env.MVP_ID,
     b10_test_count: Number(process.env.B10_COUNT),
+    product_smoke_field_full: process.env.PRODUCT_SMOKE_FULL === 'true',
     product_smoke_exit: Number(process.env.SMOKE_OK),
     product_smoke_passed: process.env.SMOKE_OK === '0',
     recorded_at_ms: Date.now(),

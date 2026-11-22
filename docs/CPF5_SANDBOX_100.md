@@ -14,7 +14,7 @@
 | Faz | Dalga hedefi | İş | Verify |
 |-----|--------------|-----|--------|
 | **R0** | Baz çizgi | Effective sandbox IPC + saha rubrik + export JSON | `verify-cpf5-sandbox-r0-baseline.mjs` |
-| **R1** | Dürüst UI | Ayarlar: beta vs ürün metni, helper yolu | `verify-cpf5r1-macos-sandbox.mjs` + UI |
+| **R1** | Dürüst UI | Ayarlar: tier/saha %, enforce/seatbelt, helper basename (tr/en) | `verify-cpf5-sandbox-r1-macos-ui.mjs` + `verify-cpf5r1-macos-sandbox.mjs` |
 | **R2** | CEF helper saha | `.app` helper spawn smoke | `mac-explorer-cpf5-cef-helper-smoke.sh` (plan) |
 | **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | multi-tab smoke |
 | **R4** | Güvenlik paneli | mixed content + izinler his %100 | `verify-cpf5r3-security-panel.mjs` |

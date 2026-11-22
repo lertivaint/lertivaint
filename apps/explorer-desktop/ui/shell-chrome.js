@@ -15,6 +15,87 @@ function isProductNewtabLocation(location) {
   );
 }
 
+/** CPF-5R-1 — dürüst sandbox / seatbelt özeti (verify-cpf5-sandbox-r1-macos-ui.mjs). */
+function cpf5HelperBasename(filePath) {
+  if (!filePath) {
+    return "";
+  }
+  const parts = String(filePath).split(/[/\\]/);
+  return parts[parts.length - 1] || String(filePath);
+}
+
+function cpf5SandboxTierLine(sb, translate) {
+  const tier = sb.field_tier ?? "unknown";
+  const pct = sb.field_completeness_percent ?? 0;
+  const tierById = {
+    beta_daily: "shell-settings-sandbox-tier-beta-daily",
+    production_sandbox: "shell-settings-sandbox-tier-production",
+    linux_capability_matrix: "shell-settings-sandbox-tier-linux",
+    windows_stub: "shell-settings-sandbox-tier-windows-stub",
+    macos_stub: "shell-settings-sandbox-tier-macos-stub",
+  };
+  const tierKey = tierById[tier];
+  const tierText = tierKey
+    ? translate(tierKey)
+    : translate("shell-settings-sandbox-tier-unknown", { tier });
+  return translate("shell-settings-sandbox-field-summary", { tier: tierText, pct });
+}
+
+function cpf5SandboxEnforceLine(sb, translate) {
+  if (sb.sandbox_enforce_effective) {
+    return translate("shell-settings-sandbox-enforce-on");
+  }
+  if (sb.macos_desktop_beta || sb.macos_embedded_cef_in_app) {
+    return translate("shell-settings-sandbox-enforce-beta-off");
+  }
+  return translate("shell-settings-sandbox-enforce-off");
+}
+
+function cpf5SandboxSeatbeltLine(sb, translate) {
+  if (sb.macos_seatbelt_effective) {
+    return translate("shell-settings-sandbox-seatbelt-on");
+  }
+  if (sb.macos_seatbelt_profile_ready) {
+    return translate("shell-settings-sandbox-seatbelt-beta-off");
+  }
+  return translate("shell-settings-sandbox-seatbelt-profile-missing");
+}
+
+function cpf5SandboxHelperLine(sb, translate) {
+  if (!sb.cef_subprocess_helper_ready) {
+    return translate("shell-settings-sandbox-helper-missing");
+  }
+  const base = cpf5HelperBasename(sb.cef_subprocess_helper_path);
+  if (base) {
+    return translate("shell-settings-sandbox-helper-ready-path", { name: base });
+  }
+  return translate("shell-settings-sandbox-helper-ready");
+}
+
+function cpf5SandboxTechnicalLine(sb) {
+  const seatbelt = sb.macos_seatbelt_profile_ready ? "seatbelt-profile" : "seatbelt-off";
+  const winStub = sb.windows_stub_roadmap_ready ? "windows-stub" : "windows-off";
+  const sdlBits = [
+    sb.sdl_audit_strict ? "audit" : null,
+    sb.sdl_deny_strict ? "deny" : null,
+    sb.sdl_threat_review_recorded ? "threat" : null,
+    sb.sdl_bounty_sla_acknowledged ? "bounty" : null,
+  ]
+    .filter(Boolean)
+    .join("+");
+  return [
+    `CPF-5 ${sb.platform_phase}`,
+    winStub,
+    `sites=${sb.active_site_slots ?? 0}`,
+    `kinds=${sb.permission_kind_count ?? 0}`,
+    `SDL=${sdlBits || "off"}`,
+    `prod=${sb.sdl_production_ready ? "1" : "0"}`,
+    seatbelt,
+    `helper=${sb.cef_subprocess_helper_ready ? "1" : "0"}`,
+    `perms=${sb.site_permission_override_count ?? 0}`,
+  ].join(" · ");
+}
+
 function tabStripTitle(tab, tabList = []) {
   const navLoading =
     tab.is_active && document.documentElement.dataset.shellNavLoading === "1";
@@ -4071,29 +4152,32 @@ export async function refreshSettingsPanel() {
       lines.push(t("shell-settings-engine-sandbox", { phase: eng.sandbox_roadmap_phase }));
       try {
         const sb = await invoke("shell_sandbox_parity_status");
-        const seatbelt = sb.macos_seatbelt_profile_ready ? "seatbelt-profile" : "seatbelt-off";
-        const winStub = sb.windows_stub_roadmap_ready ? "windows-stub" : "windows-off";
-        const sdlBits = [
-          sb.sdl_audit_strict ? "audit" : null,
-          sb.sdl_deny_strict ? "deny" : null,
-          sb.sdl_threat_review_recorded ? "threat" : null,
-          sb.sdl_bounty_sla_acknowledged ? "bounty" : null,
-        ]
-          .filter(Boolean)
-          .join("+");
         const fieldTier = sb.field_tier ?? "unknown";
         const fieldPct = sb.field_completeness_percent ?? 0;
         const enforceEff = sb.sandbox_enforce_effective ? "1" : "0";
         const seatbeltEff = sb.macos_seatbelt_effective ? "1" : "0";
-        lines.push(
-          `CPF-5 ${sb.platform_phase} · tier=${fieldTier} · saha=${fieldPct}% · enforce=${enforceEff} · seatbelt=${seatbeltEff} · ${sb.linux_seccomp_profile} · ${winStub} · sites=${sb.active_site_slots ?? 0} · kinds=${sb.permission_kind_count ?? 0} · SDL=${sdlBits || "off"} · prod=${sb.sdl_production_ready ? "1" : "0"} · ${seatbelt} · helper=${sb.cef_subprocess_helper_ready ? "1" : "0"} · perms=${sb.site_permission_override_count}`,
-        );
+        lines.push(cpf5SandboxTierLine(sb, t));
+        lines.push(cpf5SandboxEnforceLine(sb, t));
+        lines.push(cpf5SandboxSeatbeltLine(sb, t));
+        lines.push(cpf5SandboxHelperLine(sb, t));
+        lines.push(cpf5SandboxTechnicalLine(sb));
         document.documentElement.dataset.cpf5r4SdlSettingsSurface = "1";
         document.documentElement.dataset.cpf5r0SettingsSurface = "1";
+        document.documentElement.dataset.cpf5FieldTier = fieldTier;
+        document.documentElement.dataset.cpf5FieldCompleteness = String(fieldPct);
+        document.documentElement.dataset.cpf5SandboxEnforceEffective = enforceEff;
+        document.documentElement.dataset.cpf5MacosSeatbeltEffective = seatbeltEff;
+        if (sb.baseline_contract) {
+          document.documentElement.dataset.cpf5BaselineContract = sb.baseline_contract;
+        }
         if (engineStatus) {
           engineStatus.dataset.cpf5r0PlatformContract =
             sb.cpf5r0_platform_contract ?? "cpf5r0-platform-v1";
           engineStatus.dataset.cpf5CapabilityRows = String(sb.capability_row_count ?? 0);
+          engineStatus.dataset.cpf5FieldTier = fieldTier;
+          engineStatus.dataset.cpf5FieldCompleteness = String(fieldPct);
+          engineStatus.dataset.cpf5SandboxEnforceEffective = enforceEff;
+          engineStatus.dataset.cpf5MacosSeatbeltEffective = seatbeltEff;
         }
       } catch {
         /* pre-cpf5 builds */

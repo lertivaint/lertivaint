@@ -15,6 +15,7 @@ pub struct Cpf5R1MacosSandboxFixture {
     pub macos_seatbelt_profile: bool,
     pub macos_stub_roadmap_surface: bool,
     pub settings_security_row: bool,
+    pub settings_field_tier_honest_ui: bool,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
@@ -25,6 +26,7 @@ pub struct Cpf5R1MacosSandboxStatus {
     pub macos_seatbelt_profile_ready: bool,
     pub macos_stub_roadmap_ready: bool,
     pub settings_security_row_ready: bool,
+    pub settings_field_tier_honest_ui_ready: bool,
     pub cef_subprocess_env: String,
 }
 
@@ -53,6 +55,28 @@ pub fn cpf5r1_macos_sandbox_fixture() -> Option<Cpf5R1MacosSandboxFixture> {
     serde_json::from_str(EMBED).ok()
 }
 
+fn settings_field_tier_honest_ui_ready() -> bool {
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-chrome.js"
+    ));
+    const EN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/locales/en.ftl"
+    ));
+    const TR: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/locales/tr.ftl"
+    ));
+    JS.contains("cpf5SandboxTierLine")
+        && JS.contains("cpf5SandboxEnforceLine")
+        && JS.contains("cpf5SandboxSeatbeltLine")
+        && JS.contains("cpf5SandboxHelperLine")
+        && JS.contains("dataset.cpf5FieldTier")
+        && EN.contains("shell-settings-sandbox-field-summary")
+        && TR.contains("shell-settings-sandbox-tier-beta-daily")
+}
+
 pub fn cpf5r1_macos_sandbox_status() -> Cpf5R1MacosSandboxStatus {
     let fixture = cpf5r1_macos_sandbox_fixture();
     let contract = fixture
@@ -69,6 +93,8 @@ pub fn cpf5r1_macos_sandbox_status() -> Cpf5R1MacosSandboxStatus {
         macos_stub_roadmap_ready: ready(|f| f.macos_stub_roadmap_surface)
             && macos_stub_roadmap_surface_ready(),
         settings_security_row_ready: ready(|f| f.settings_security_row),
+        settings_field_tier_honest_ui_ready: ready(|f| f.settings_field_tier_honest_ui)
+            && settings_field_tier_honest_ui_ready(),
         cef_subprocess_env: CEF_SUBPROCESS_ENV.to_string(),
     }
 }
@@ -80,6 +106,7 @@ pub fn cpf5r1_competitor_contract_ready() -> bool {
         && st.macos_seatbelt_profile_ready
         && st.macos_stub_roadmap_ready
         && st.settings_security_row_ready
+        && st.settings_field_tier_honest_ui_ready
 }
 
 #[cfg(test)]

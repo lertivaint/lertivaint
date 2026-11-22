@@ -76,6 +76,10 @@ if (errors.length) {
   process.exit(1);
 }
 
+execSync("node scripts/verify-cpf6-web-compat-field-100-plan.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-c9-web-compat-competitor.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf6-web-compat-r0-baseline.mjs", {
   stdio: "inherit",

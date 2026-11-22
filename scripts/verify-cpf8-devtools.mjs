@@ -76,6 +76,10 @@ execSync("node scripts/verify-cpf8-devtools-r1-macos-ui.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-dt2-b11-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf8-devtools-r2-b11-field.mjs", {
   stdio: "inherit",
   cwd: root,

@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-dt2-b11-production-v1",
+  "devtools_product_ci_release": true,
+  "r2_field_operator_scripts": true,
+  "field_product_smoke_env": true
+}

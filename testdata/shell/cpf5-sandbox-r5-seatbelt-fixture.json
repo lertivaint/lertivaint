@@ -1,0 +1,8 @@
+{
+  "contract": "cpf5-sandbox-r5-seatbelt-field-v1",
+  "mac_field_smoke_script": true,
+  "mock_smoke_script": true,
+  "operator_record_json": true,
+  "seatbelt_profile_gate": true,
+  "optin_env_documented": true
+}

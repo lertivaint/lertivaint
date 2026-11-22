@@ -18,7 +18,7 @@
 | **R2** | CEF helper saha | `.app` helper spawn smoke + operatör JSON | `mac-explorer-cpf5-cef-helper-smoke.sh` · `verify-cpf5-sandbox-r2-cef-helper-field.mjs` |
 | **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | `mac-explorer-cpf5-site-isolation-smoke.sh` · `verify-cpf5-sandbox-r3-site-isolation-field.mjs` |
 | **R4** | Güvenlik paneli | mixed content + site izinleri (Ayarlar + ⋮ panel) | `mac-explorer-cpf5-security-panel-field-smoke.sh` · `verify-cpf5-sandbox-r4-security-panel-field.mjs` · `verify-cpf5r3-security-panel.mjs` |
-| **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + ADR | seatbelt smoke |
+| **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + profil | `mac-explorer-cpf5-seatbelt-field-smoke.sh` · `verify-cpf5-sandbox-r5-seatbelt-field.mjs` |
 | **R6** | Kapanış | CPF-5R-7 + saha imza | `verify-cpf5r7-program-signoff.mjs` |
 
 ## R0 alanları (`shell_sandbox_parity_status`)
@@ -38,6 +38,7 @@ node scripts/verify-cpf5-sandbox-r0-baseline.mjs
 node scripts/verify-cpf5-sandbox-r2-cef-helper-field.mjs
 node scripts/verify-cpf5-sandbox-r3-site-isolation-field.mjs
 node scripts/verify-cpf5-sandbox-r4-security-panel-field.mjs
+node scripts/verify-cpf5-sandbox-r5-seatbelt-field.mjs
 bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-site-isolation-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
@@ -48,6 +49,8 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-site-isolation-smoke-last.json` — günlük Explorer’da `shell_sandbox_parity_status.active_site_slots` ≥ 2 (iki farklı origin sekmesi).
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-security-panel-smoke-last.json` — `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.sh`; günlük: Ayarlar → Motor ve güvenlik (mixed content + izin satırları), ⋮ → Site izinleri paneli.
+
+**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-seatbelt-smoke-last.json` — günlük `macos_seatbelt_effective: false`; gelişmiş saha: `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` **ve** `LERTIVAINT_SANDBOX_ENFORCE=1` ile Explorer yeniden başlat, IPC’de `macos_seatbelt_effective: true` doğrula (`docs/macos-renderer-seatbelt.sb`).
 
 Web Inspector:
 

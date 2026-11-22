@@ -142,6 +142,8 @@ shell-settings-sandbox-enforce-off = Süreç sandbox: zorunlu değil
 shell-settings-sandbox-seatbelt-on = macOS seatbelt: renderer helper’da aktif
 shell-settings-sandbox-seatbelt-beta-off = macOS seatbelt: profil pakette; zorunluluk için opt-in
 shell-settings-sandbox-seatbelt-profile-missing = macOS seatbelt: profil henüz pakette değil
+shell-settings-sandbox-seatbelt-optin-active = macOS seatbelt: opt-in aktif (LERTIVAINT_MACOS_SEATBELT_RENDERER=1)
+shell-settings-sandbox-seatbelt-optin-hint = macOS seatbelt: yalnızca opt-in — gelişmiş saha için LERTIVAINT_MACOS_SEATBELT_RENDERER=1 ve LERTIVAINT_SANDBOX_ENFORCE=1 (günlük dmg ikisi de kapalı)
 shell-settings-sandbox-helper-missing = CEF alt süreç helper: pakette yok
 shell-settings-sandbox-helper-ready = CEF alt süreç helper: pakette ve yolda
 shell-settings-sandbox-helper-ready-path = CEF alt süreç helper: { $name }

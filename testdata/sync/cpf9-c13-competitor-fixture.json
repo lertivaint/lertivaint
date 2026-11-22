@@ -1,0 +1,6 @@
+{
+  "competitor_doc": "docs/SYNC_COMPETITOR_PARITY.md",
+  "c13_verify_script": "scripts/verify-c13-sync-competitor.mjs",
+  "pf13_finish_script": "scripts/verify-product-finish-pf13-sync.mjs",
+  "rust_gate_test": "c13_sync_competitor_gate"
+}

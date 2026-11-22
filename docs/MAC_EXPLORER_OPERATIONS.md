@@ -184,6 +184,8 @@ R2 helper saha (tek başına): `bash scripts/mac-explorer-cpf5-cef-helper-smoke.
 
 R3 site isolation: `bash scripts/mac-explorer-cpf5-site-isolation-smoke.sh "/Applications/Lertivaint Explorer.app"`; günlük shell’de `active_site_slots` ≥ 2 için `example.com` + `iana.org` gibi iki origin sekmesi.
 
+R4 güvenlik paneli: `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.sh` → `cpf5-security-panel-smoke-last.json`; günlük ⋮ → Site izinleri + Ayarlar izin satırları.
+
 Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
 
 Sonraki faz: CPF-6 web uyumluluk — `verify-cpf6-web-compat.mjs` … `verify-cpf6r7-program-signoff.mjs`.

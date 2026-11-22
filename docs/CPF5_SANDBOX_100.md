@@ -17,7 +17,7 @@
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, enforce/seatbelt, helper basename (tr/en) | `verify-cpf5-sandbox-r1-macos-ui.mjs` + `verify-cpf5r1-macos-sandbox.mjs` |
 | **R2** | CEF helper saha | `.app` helper spawn smoke + operatör JSON | `mac-explorer-cpf5-cef-helper-smoke.sh` · `verify-cpf5-sandbox-r2-cef-helper-field.mjs` |
 | **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | `mac-explorer-cpf5-site-isolation-smoke.sh` · `verify-cpf5-sandbox-r3-site-isolation-field.mjs` |
-| **R4** | Güvenlik paneli | mixed content + izinler his %100 | `verify-cpf5r3-security-panel.mjs` |
+| **R4** | Güvenlik paneli | mixed content + site izinleri (Ayarlar + ⋮ panel) | `mac-explorer-cpf5-security-panel-field-smoke.sh` · `verify-cpf5-sandbox-r4-security-panel-field.mjs` · `verify-cpf5r3-security-panel.mjs` |
 | **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + ADR | seatbelt smoke |
 | **R6** | Kapanış | CPF-5R-7 + saha imza | `verify-cpf5r7-program-signoff.mjs` |
 
@@ -37,6 +37,7 @@
 node scripts/verify-cpf5-sandbox-r0-baseline.mjs
 node scripts/verify-cpf5-sandbox-r2-cef-helper-field.mjs
 node scripts/verify-cpf5-sandbox-r3-site-isolation-field.mjs
+node scripts/verify-cpf5-sandbox-r4-security-panel-field.mjs
 bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-site-isolation-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
@@ -45,6 +46,8 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-cef-helper-smoke-last.json` (`mac-explorer-cpf5-cef-helper-smoke.sh`).
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-site-isolation-smoke-last.json` — günlük Explorer’da `shell_sandbox_parity_status.active_site_slots` ≥ 2 (iki farklı origin sekmesi).
+
+**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-security-panel-smoke-last.json` — `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.sh`; günlük: Ayarlar → Motor ve güvenlik (mixed content + izin satırları), ⋮ → Site izinleri paneli.
 
 Web Inspector:
 

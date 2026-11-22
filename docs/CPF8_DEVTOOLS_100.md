@@ -21,6 +21,8 @@
 | **R5** | Üretim kapısı | `gate_ready_localhost_opt_in` + strict env dokümanı | `mac-explorer-cpf8-production-gate-field-smoke.sh` · `verify-cpf8-devtools-r5-production-gate-field.mjs` |
 | **R6** | Program kapanış | R0–R5 saha bundle + CPF-8R-7 | `mac-explorer-cpf8-devtools-program-r6-signoff.sh` · `verify-cpf8-devtools-r6-program-signoff.mjs` · `e2e/cpf8-devtools-r6-program-signoff.spec.mjs` |
 
+**Kabuk CSP (R0):** Web Inspector açıkken Tauri `invoke` için `apps/explorer-desktop/src-tauri/tauri.conf.json` → `connect-src 'self' ipc: http://ipc.localhost` (bkz. [Tauri CSP](https://v2.tauri.app/security/csp/)).
+
 ## R0 alanları (`shell_devtools_parity_status`)
 
 | Alan | Anlam |

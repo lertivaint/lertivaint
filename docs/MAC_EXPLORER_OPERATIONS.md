@@ -30,6 +30,8 @@ await window.__TAURI__.core.invoke('shell_runtime_diag')
 
 Beklenen: `EXPLORER_SHELL_FIX_WAVE` vitrin/manifest ile aynı; `shell_boot_complete` / güncel `main.js` cache. Probe exit **2** ise üstteki Publish bloğunu tekrarla.
 
+**Geliştirici konsolu + IPC:** `tauri.conf.json` CSP `connect-src` içinde `ipc:` ve `http://ipc.localhost` olmalı; yoksa konsolda `Refused to connect to ipc://localhost/...` görünür ve Tauri `postMessage` yoluna düşer. Kısayol: ⌥⌘I → Console’da `invoke` deneyin; CSP ihlali olmamalı.
+
 ## Siyah ekran / `renderer exited without navigation_committed`
 
 1. Zombie süreçleri kapat: Activity Monitor → `Lertivaint Explorer` / `Renderer` / `Helper`

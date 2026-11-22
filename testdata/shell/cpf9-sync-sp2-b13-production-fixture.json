@@ -1,0 +1,6 @@
+{
+  "contract": "cpf9-sync-sp2-b13-production-v1",
+  "sync_product_ci_release": true,
+  "b13_field_operator_scripts": true,
+  "roundtrip_field_full_env": true
+}

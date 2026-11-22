@@ -9,11 +9,14 @@
 
 **Operatör export (gelecek):** `~/Library/Application Support/lertivaint/cpf9-sync-status-last.json` (`shell_export_sync_pwa_parity_status_json`).
 
+**SP-2 B13 saha:** `cpf9-sync-sp2-b13-production-v1` · kayıt `~/Library/Application Support/lertivaint/cpf9-b13-field-last.json` · tam round-trip için `CPF9_B13_FIELD_ROUNDTRIP_FULL=1`.
+
 ## Verify zinciri
 
 | İş | Script |
 |----|--------|
-| Program + C13/B13 | `node scripts/verify-cpf9-sync-pwa.mjs` |
+| Program + SP-2 B13 + C13 | `node scripts/verify-cpf9-sync-pwa.mjs` |
+| SP-2 üretim kapısı | `node scripts/verify-cpf9-sync-sp2-b13-production-gate.mjs` |
 | Competitor kapanış | `node scripts/verify-cpf9r7-program-signoff.mjs` |
 | Saha planı | `node scripts/verify-cpf9-sync-field-100-plan.mjs` |
 | Intel günlük | `bash scripts/mac-explorer-cpf9-intel-field-signoff-smoke.sh` |

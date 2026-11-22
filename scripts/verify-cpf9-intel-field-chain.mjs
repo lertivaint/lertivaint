@@ -20,6 +20,9 @@ if (!fs.existsSync(intelPath)) {
   if (!intel.includes("verify-cpf9r7-program-signoff.mjs")) {
     errors.push(`${intelRel}: must invoke verify-cpf9r7-program-signoff.mjs`);
   }
+  if (!intel.includes("mac-explorer-cpf9-b13-field-smoke.sh")) {
+    errors.push(`${intelRel}: must invoke mac-explorer-cpf9-b13-field-smoke.sh`);
+  }
   const duplicateVerifies = [
     "verify-c13-sync-competitor.mjs",
     "verify-b13-sync-mvp.mjs",

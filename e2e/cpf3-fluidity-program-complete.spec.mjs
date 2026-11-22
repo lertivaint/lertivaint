@@ -46,7 +46,7 @@ test.beforeEach(async ({ page }) => {
               arm64_present_percent: 100,
               felt_fluidity_target_percent: 98,
               cpf3_fluidity_program_ready: true,
-              cpf3_fluidity_phase_count: 5,
+              cpf3_fluidity_phase_count: 8,
             };
           }
           if (cmd === "shell_snapshot") return shell;
@@ -65,7 +65,7 @@ test("CPF-3 fluidity program-complete markers", async ({ page }) => {
     { timeout: 15_000 },
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-program-ready", "1");
-  await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-phase-count", "5");
+  await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-phase-count", "8");
   await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-intel-hz-percent", "100");
   await expect(page.locator("html")).toHaveAttribute(
     "data-cpf3-fluidity-scroll-jank-percent",

@@ -68,11 +68,11 @@ Rubrik (hedef max 100, kademeli): roundtrip fixture 15 + yerel okuma listesi 15 
 
 ## SP-4 — C13 competitor saha
 
-| # | İş | Hedef |
+| # | İş | Verify |
 |---|-----|--------|
-| SP-4.1 | `verify-c13-sync-competitor.mjs` + operatör bundle kayıt | ~70% |
+| SP-4.1 | C13 bundle + operatör kayıt | `verify-cpf9-sync-sp4-c13-production-gate.mjs` · `mac-explorer-cpf9-c13-field-smoke.sh` |
 
-**Kontrat (gelecek):** `cpf9-sync-sp4-c13-production-v1`
+**Kontrat:** `cpf9-sync-sp4-c13-production-v1` · **Saha:** `cpf9-sync-c13-field-v1` · **Tam mod:** `CPF9_C13_FIELD_COMPETITOR_FULL=1`
 
 ---
 

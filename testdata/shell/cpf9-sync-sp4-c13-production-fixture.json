@@ -1,0 +1,6 @@
+{
+  "contract": "cpf9-sync-sp4-c13-production-v1",
+  "c13_competitor_verify_bundle": true,
+  "c13_field_operator_scripts": true,
+  "competitor_field_full_env": true
+}

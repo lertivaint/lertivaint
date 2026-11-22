@@ -1004,6 +1004,20 @@
           <p class="shell-settings-hint" data-i18n="shell-settings-production-web-compat-hint">
             Saves with Settings; applies release strict gate in this process.
           </p>
+          <label class="shell-settings-checkbox">
+            <input
+              type="checkbox"
+              id="settings-production-extensions"
+              data-cpf7-production-extensions-toggle="1"
+              checked
+            />
+            <span data-i18n="shell-settings-production-extensions"
+              >Extensions production gate (strict + sideload ack)</span
+            >
+          </label>
+          <p class="shell-settings-hint" data-i18n="shell-settings-production-extensions-hint">
+            Saves with Settings; applies LERTIVAINT_EXTENSIONS_STRICT in this process.
+          </p>
           <p
             id="settings-engine-status"
             class="settings-engine-status"

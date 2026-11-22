@@ -92,6 +92,9 @@ pub struct ShellSettings {
     /// CPF-6 WC-2 — web uyumluluk üretim kapısı (`LERTIVAINT_WEB_COMPAT_STRICT` + ack).
     #[serde(default = "default_production_web_compat_enabled")]
     pub production_web_compat_enabled: bool,
+    /// CPF-7 EX-2 — uzantılar üretim kapısı (`LERTIVAINT_EXTENSIONS_STRICT` + sideload ack).
+    #[serde(default = "default_production_extensions_enabled")]
+    pub production_extensions_enabled: bool,
 }
 
 fn default_production_sandbox_enabled() -> bool {
@@ -99,6 +102,10 @@ fn default_production_sandbox_enabled() -> bool {
 }
 
 fn default_production_web_compat_enabled() -> bool {
+    true
+}
+
+fn default_production_extensions_enabled() -> bool {
     true
 }
 
@@ -194,6 +201,7 @@ impl Default for ShellSettings {
             tab_shift_chord_keyboard_shortcut: true,
             production_sandbox_enabled: true,
             production_web_compat_enabled: true,
+            production_extensions_enabled: true,
         }
     }
 }

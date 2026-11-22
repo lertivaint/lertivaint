@@ -48,11 +48,11 @@ Rubrik (max 100): referans golden 10 + MV3 API 10 + ürün smoke 10 + runtime ho
 
 ## EX-2 — Üretim kapısı günlük sürücüde
 
-| # | İş | Hedef |
-|---|-----|--------|
-| EX-2.1 | Ayarlar + env: `LERTIVAINT_EXTENSIONS_STRICT` + sideload ack | `production_gate` tier |
+| # | İş | Hedef | Verify |
+|---|-----|--------|--------|
+| EX-2.1 | `production_extensions_enabled` + `sync_production_extensions_process_env` | ✓ | `verify-cpf7-extensions-ex2-production-gate.mjs` (`cpf7-extensions-ex2-production-v1`) |
 
-**Hedef saha:** ~55% → **~65%**.
+**Hedef saha:** ~55% → **~65%** (`production_gate` tier).
 
 ---
 

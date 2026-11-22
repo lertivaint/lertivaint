@@ -19,6 +19,8 @@ pub const ENTERPRISE_API_V1: &str = "enterprise-v1";
 pub const BUILTIN_POLICY_LIST_ID: &str = "lertivaint.policy-list";
 /// CPF-7 competitor golden manifest hedefi (`verify-cpf7-extensions-mv3.mjs`).
 pub const CPF7_REFERENCE_GOLDEN_COUNT: usize = 5;
+/// CPF-7 EX-2 — ayarlar + persist önceliği (`ShellSettings.production_extensions_enabled`).
+pub const PRODUCTION_EXTENSIONS_PREF_ENV: &str = "LERTIVAINT_PRODUCTION_EXTENSIONS";
 
 const CPF7_REFERENCE_GOLDEN_JSON: &str =
     include_str!("../../../testdata/extensions/cpf7-reference-golden.json");
@@ -35,16 +37,39 @@ pub struct ExtensionsProductionGate {
     pub production_ready: bool,
 }
 
+/// Ayarlar paneli + persist; EX-2 dmg varsayılan açık.
+pub fn production_extensions_preference_enabled() -> bool {
+    std::env::var(PRODUCTION_EXTENSIONS_PREF_ENV)
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(true)
+}
+
+/// Explorer sürecine ayar yaz (`shell_update_settings` / persist yükleme).
+pub fn sync_production_extensions_process_env(enabled: bool) {
+    std::env::set_var(
+        PRODUCTION_EXTENSIONS_PREF_ENV,
+        if enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_EXTENSIONS_STRICT",
+        if enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_EXTENSION_SIDELOAD_ACK",
+        if enabled { "1" } else { "0" },
+    );
+}
+
 pub fn strict_enabled() -> bool {
     std::env::var("LERTIVAINT_EXTENSIONS_STRICT")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+        .unwrap_or_else(|_| production_extensions_preference_enabled())
 }
 
 pub fn sideload_acknowledged() -> bool {
     std::env::var("LERTIVAINT_EXTENSION_SIDELOAD_ACK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(false)
+        .unwrap_or_else(|_| production_extensions_preference_enabled())
 }
 
 /// UD6.1 — kullanıcı sideload onayı (kurumsal panel).
@@ -238,6 +263,7 @@ mod tests {
     #[test]
     fn ud61_sideload_ack_toggles_env() {
         let _guard = ENV_LOCK.lock().unwrap();
+        std::env::set_var(PRODUCTION_EXTENSIONS_PREF_ENV, "0");
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
         set_sideload_acknowledged(true);
         assert!(sideload_acknowledged());
@@ -333,6 +359,22 @@ mod tests {
         assert!(gate.production_ready);
         std::env::remove_var("LERTIVAINT_EXTENSIONS_STRICT");
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+        sync_production_extensions_process_env(false);
+    }
+
+    #[test]
+    fn ex2_production_extensions_pref_defaults_strict() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        std::env::remove_var("LERTIVAINT_EXTENSIONS_STRICT");
+        std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
+        std::env::remove_var(PRODUCTION_EXTENSIONS_PREF_ENV);
+        assert!(production_extensions_preference_enabled());
+        assert!(strict_enabled());
+        sync_production_extensions_process_env(false);
+        assert!(!strict_enabled());
+        sync_production_extensions_process_env(true);
+        assert!(strict_enabled());
+        assert!(sideload_acknowledged());
     }
 
     #[test]
@@ -355,6 +397,7 @@ mod tests {
     #[test]
     fn ud72_runtime_host_after_sideload_ack() {
         let _guard = ENV_LOCK.lock().unwrap();
+        std::env::set_var(PRODUCTION_EXTENSIONS_PREF_ENV, "0");
         std::env::remove_var("LERTIVAINT_EXTENSION_SIDELOAD_ACK");
         let blocked = extension_runtime_host_status();
         assert!(!blocked.host_ready);
@@ -372,9 +415,8 @@ mod tests {
         assert!(tier == "beta_daily" || tier == "ci_matrix");
         let pct = cpf7_field_completeness_percent(true, true, true, true, true, true, true, true);
         assert_eq!(pct, 100);
-        let low = cpf7_field_completeness_percent(
-            false, false, false, false, false, false, false, false,
-        );
+        let low =
+            cpf7_field_completeness_percent(false, false, false, false, false, false, false, false);
         assert_eq!(low, 15);
     }
 }

@@ -5380,6 +5380,12 @@ async function bootstrapShellSession() {
       if (wc.settings_wpt_subset_surface_ready) {
         document.documentElement.dataset.cpf6r3SettingsSurface = "1";
       }
+      document.documentElement.dataset.cpf6GoldenFiftyFieldR4 = wc.golden_fifty_catalog_ready
+        ? "1"
+        : "0";
+      if (wc.golden_fifty_catalog_ready) {
+        document.documentElement.dataset.cpf6r4SettingsSurface = "1";
+      }
       document.documentElement.dataset.cpf6r4GoldenFiftyContract =
         wc.cpf6r4_golden_fifty_contract ?? CPF6R4_GOLDEN_FIFTY_CONTRACT;
       document.documentElement.dataset.cpf6GoldenFiftyReady = wc.golden_fifty_catalog_ready

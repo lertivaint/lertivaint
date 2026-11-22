@@ -17,7 +17,7 @@
 | **R1** | Dürüst UI | Ayarlar: tier/saha %, katalog, golden, üretim kapısı (tr/en) | `verify-cpf6-web-compat-r1-macos-ui.mjs` + `e2e/cpf6-web-compat-r1-macos-ui.spec.mjs` |
 | **R2** | Golden smoke saha | Mac alt küme bundled renderer smoke + operatör JSON | `mac-explorer-cpf6-golden-field-smoke.sh` · `verify-cpf6-web-compat-r2-golden-field.mjs` |
 | **R3** | WPT alt küme saha | Manifest + CI `wpt-subset-gate` + operatör JSON | `mac-explorer-cpf6-wpt-field-smoke.sh` · `verify-cpf6-web-compat-r3-wpt-field.mjs` |
-| **R4** | Golden 50 saha | (planlı) canlı 50 URL kataloğu | `verify-cpf6-web-compat-r4-golden-fifty-field.mjs` |
+| **R4** | Golden 50 saha | 50 URL katalog + alt küme bundled smoke | `mac-explorer-cpf6-golden-fifty-field-smoke.sh` · `verify-cpf6-web-compat-r4-golden-fifty-field.mjs` |
 | **R5** | Kırılma raporu saha | (planlı) GitHub issue şablonu + saha JSON | `verify-cpf6-web-compat-r5-breakage-field.mjs` |
 | **R6** | Program kapanış | R0–R5 + `verify-cpf6r7-program-signoff.mjs` | `verify-cpf6-web-compat-r6-program-signoff.mjs` |
 
@@ -33,6 +33,8 @@
 **R2 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-smoke-last.json` — varsayılan `CPF6_GOLDEN_FIELD_URL_LIMIT=3` (`mac-explorer-cpf6-golden-field-smoke.sh`). Tam matris: `mac-explorer-golden-url-smoke.sh`.
 
 **R3 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-wpt-field-last.json` — varsayılan `CPF6_WPT_FIELD_TEST_LIMIT=5` (`mac-explorer-cpf6-wpt-field-smoke.sh`). Tam WPT koşusu değil; manifest + `verify-cpf6-wpt-subset.mjs` saha kaydı.
+
+**R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-golden-fifty-field-last.json` — varsayılan `CPF6_GOLDEN_FIFTY_FIELD_URL_LIMIT=10` (`mac-explorer-cpf6-golden-fifty-field-smoke.sh`). Tam 50 URL matrisi: `mac-explorer-golden-url-smoke.sh`.
 
 ## Intel daily (R0)
 

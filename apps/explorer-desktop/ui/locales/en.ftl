@@ -149,6 +149,7 @@ shell-settings-sandbox-mixed-content-policy = Mixed content: active subresources
 shell-settings-sandbox-mixed-content-production = Mixed content: strict production policy path
 shell-settings-sandbox-perms-catalog-missing = Site permissions: catalog not ready
 shell-settings-sandbox-perms-ready = Site permissions: { $kinds } kinds · { $overrides } overrides (⋮ → Site permissions)
+shell-settings-sandbox-program-field = CPF-5 program field: { $tier } · { $pct }% (R0–R6 verify + cpf5-sandbox-status-last.json)
 shell-fluidity-diag-heading = Shell fluidity diagnostics
 shell-fluidity-diag-hint = CPF-3 field readout; no Safari Develop menu. Shortcut: ⌥⌘I opens the web inspector.
 shell-fluidity-diag-refresh = Fluidity status

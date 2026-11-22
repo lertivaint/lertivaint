@@ -154,6 +154,7 @@ shell-settings-sandbox-mixed-content-policy = Mixed content: HTTPS’te aktif al
 shell-settings-sandbox-mixed-content-production = Mixed content: üretim politika yolu sıkı
 shell-settings-sandbox-perms-catalog-missing = Site izinleri: katalog hazır değil
 shell-settings-sandbox-perms-ready = Site izinleri: { $kinds } tür · { $overrides } override (⋮ → Site izinleri)
+shell-settings-sandbox-program-field = CPF-5 program saha: { $tier } · %{ $pct } (R0–R6 verify + cpf5-sandbox-status-last.json)
 shell-fluidity-diag-heading = Kabuk akıcılık diagnostik
 shell-fluidity-diag-hint = CPF-3 saha ölçümü; Safari Geliştir menüsü gerekmez. Kısayol: ⌥⌘I geliştirici konsolu.
 shell-fluidity-diag-refresh = Akıcılık durumu

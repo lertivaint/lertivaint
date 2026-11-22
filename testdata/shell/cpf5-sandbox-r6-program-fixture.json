@@ -1,0 +1,7 @@
+{
+  "contract": "cpf5-sandbox-r6-program-v1",
+  "aggregates_r0_r5_field": true,
+  "program_verify_bundle": true,
+  "operator_record_json": true,
+  "cpf5r7_competitor_signoff": true
+}

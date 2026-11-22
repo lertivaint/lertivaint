@@ -188,6 +188,8 @@ R4 güvenlik paneli: `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.
 
 R5 seatbelt: `bash scripts/mac-explorer-cpf5-seatbelt-field-smoke.sh` → `cpf5-seatbelt-smoke-last.json`; opt-in saha: `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + `LERTIVAINT_SANDBOX_ENFORCE=1`.
 
+R6 program kapanış: `bash scripts/mac-explorer-cpf5-sandbox-program-r6-signoff.sh` → `cpf5-sandbox-program-signoff-last.json`; repo: `node scripts/verify-cpf5-sandbox-r6-program-signoff.mjs`.
+
 Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
 
 Sonraki faz: CPF-6 web uyumluluk — `verify-cpf6-web-compat.mjs` … `verify-cpf6r7-program-signoff.mjs`.

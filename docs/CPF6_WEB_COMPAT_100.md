@@ -1,6 +1,6 @@
 # CPF-6 Web uyumluluk — %100 program (R0–R6)
 
-**Kontrat:** `cpf6-web-compat-v1` · **Baz çizgi:** `cpf6-web-compat-baseline-v1` (CPF-6R-0) · **Saha %100 plan:** [CPF6_WEB_COMPAT_FIELD_100_PLAN.md](CPF6_WEB_COMPAT_FIELD_100_PLAN.md) (`cpf6-web-compat-field-100-plan-v1`)
+**Kontrat:** `cpf6-web-compat-v1` · **Baz çizgi:** `cpf6-web-compat-baseline-v1` (CPF-6R-0) · **Saha %100 plan:** [CPF6_WEB_COMPAT_FIELD_100_PLAN.md](CPF6_WEB_COMPAT_FIELD_100_PLAN.md) (`cpf6-web-compat-field-100-plan-v1`) · **Saha %100 signoff (WC-6):** `cpf6-web-compat-field-100-signoff-v1`
 
 | Katman | Açıklama |
 |--------|----------|
@@ -39,6 +39,8 @@
 **R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-breakage-field-last.json` — WC-5.2 saha signoff için `CPF6_BREAKAGE_REGRESSION_URL` (opsiyonel `CPF6_BREAKAGE_FIXTURE_ID`) (`mac-explorer-cpf6-breakage-field-smoke.sh`). Issue: `web-compat-regression.yml`.
 
 **R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-web-compat-program-signoff-last.json` (`cpf6-web-compat-r6-program-v1`) — `mac-explorer-cpf6-web-compat-program-r6-signoff.sh` R0–R5 artefakt özetini yazar; competitor: `node scripts/verify-cpf6r7-program-signoff.mjs`.
+
+**WC-6 (saha %100) operatör:** `bash scripts/mac-explorer-cpf6-web-compat-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` · dosya: `cpf6-web-compat-field-100-signoff-last.json` — macOS `field_completeness_percent` + `field_tier`; önce Explorer’da `shell_export_web_compat_parity_status_json` → `cpf6-web-compat-status-last.json`.
 
 ## Intel daily
 

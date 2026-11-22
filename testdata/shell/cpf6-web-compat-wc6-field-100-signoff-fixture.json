@@ -1,0 +1,8 @@
+{
+  "contract": "cpf6-web-compat-field-100-signoff-v1",
+  "wc0_through_wc5_wired": true,
+  "r6_program_bundle": true,
+  "field_ceiling_100": true,
+  "cross_platform_targets": true,
+  "operator_signoff_record": true
+}

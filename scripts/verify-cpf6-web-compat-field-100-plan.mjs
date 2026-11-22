@@ -33,7 +33,7 @@ if (!fs.existsSync(planPath)) {
     errors.push("plan doc: missing cpf6-web-compat-wc5-breakage-production-v1");
   }
   if (!plan.includes("cpf6-web-compat-field-100-signoff-v1")) {
-    errors.push("plan doc: missing future cpf6-web-compat-field-100-signoff-v1");
+    errors.push("plan doc: missing cpf6-web-compat-field-100-signoff-v1");
   }
   for (const phase of ["WC-0", "WC-1", "WC-2", "WC-3", "WC-4", "WC-5", "WC-6"]) {
     if (!plan.includes(phase)) {

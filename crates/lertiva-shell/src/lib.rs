@@ -51,6 +51,7 @@ mod cpf6_web_compat_wc2_production;
 mod cpf6_web_compat_wc3_wpt_production;
 mod cpf6_web_compat_wc4_golden_fifty_production;
 mod cpf6_web_compat_wc5_breakage_production;
+mod cpf6_web_compat_wc6_field_100_signoff;
 mod cpf6r0_web_compat;
 mod cpf6r1_golden_smoke;
 mod cpf6r2_breakage_report;
@@ -353,6 +354,10 @@ pub use cpf6_web_compat_wc5_breakage_production::{
     cpf6_web_compat_wc5_breakage_production_status,
     Cpf6WebCompatWc5BreakageProductionStatus, CPF6_BREAKAGE_FIXTURE_ID_ENV,
     CPF6_BREAKAGE_REGRESSION_URL_ENV, CPF6_WEB_COMPAT_WC5_BREAKAGE_PRODUCTION_CONTRACT,
+};
+pub use cpf6_web_compat_wc6_field_100_signoff::{
+    cpf6_web_compat_wc6_field_100_ready, cpf6_web_compat_wc6_field_100_status,
+    Cpf6WebCompatWc6Field100Status, CPF6_WEB_COMPAT_FIELD_100_SIGNOFF_CONTRACT,
 };
 pub use cpf6_web_compat_r6_program_signoff::{
     cpf6_web_compat_r6_program_field_ready, cpf6_web_compat_r6_program_status,

@@ -100,14 +100,16 @@ Rubrik (max 100): katalog 30 + golden alt küme 20 + golden smoke 10 + WPT yüze
 
 ---
 
-## WC-6 — Çapraz platform saha %100 signoff
+## WC-6 — Çapraz platform saha %100 signoff ✓ kod
 
 | # | İş | Durum |
 |---|-----|--------|
-| WC-6.1 | R6 + competitor + operatör kayıtları | ✓ repo program |
-| WC-6.2 | Operatör hedef: `field_completeness_percent` ≥ 95 | saha |
+| WC-6.1 | WC-0…WC-5 + R6/R7 program bundle repo | ✓ |
+| WC-6.2 | Operatör: `field_completeness_percent` ≥ 95, `production_gate` | saha |
 
-**Kontrat (gelecek):** `cpf6-web-compat-field-100-signoff-v1`
+**Kontrat:** `cpf6-web-compat-field-100-signoff-v1` · **Verify:** `verify-cpf6-web-compat-wc6-field-100-signoff.mjs`
+
+**Kapanış (saha / operatör):** `mac-explorer-cpf6-web-compat-field-100-signoff.sh` → `cpf6-web-compat-field-100-signoff-last.json`; önce `shell_export_web_compat_parity_status_json` → `cpf6-web-compat-status-last.json`.
 
 ---
 

@@ -23,6 +23,9 @@ if (!fs.existsSync(intelPath)) {
   if (!intel.includes("mac-explorer-cpf6-web-compat-program-r6-signoff.sh")) {
     errors.push(`${intelRel}: must invoke mac-explorer-cpf6-web-compat-program-r6-signoff.sh`);
   }
+  if (!intel.includes("mac-explorer-cpf6-web-compat-field-100-signoff.sh")) {
+    errors.push(`${intelRel}: must invoke mac-explorer-cpf6-web-compat-field-100-signoff.sh`);
+  }
   for (const smoke of [
     "mac-explorer-cpf6-golden-field-smoke.sh",
     "mac-explorer-cpf6-wpt-field-smoke.sh",

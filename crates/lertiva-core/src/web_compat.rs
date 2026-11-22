@@ -208,6 +208,27 @@ pub fn cpf6_field_completeness_percent(
     score.min(100)
 }
 
+/// WC-6 — rubrik tavanı (saha %100 hedef).
+pub fn cpf6_field_completeness_ceiling() -> u8 {
+    100
+}
+
+/// macOS günlük dmg signoff eşiği (WC-6.2).
+pub const CPF6_FIELD_MACOS_DAILY_MIN_PERCENT: u8 = 95;
+
+/// Linux/CI matrix rubrik tabanı (non-mac).
+pub const CPF6_FIELD_CI_MATRIX_MIN_PERCENT: u8 = 80;
+
+/// İki platform ortalaması (WC-6 çapraz kontrol).
+pub const CPF6_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT: u8 = 90;
+
+pub fn cpf6_field_100_operator_targets_met(macos: u8, ci_matrix: u8) -> bool {
+    macos >= CPF6_FIELD_MACOS_DAILY_MIN_PERCENT
+        && ci_matrix >= CPF6_FIELD_CI_MATRIX_MIN_PERCENT
+        && (u16::from(macos) + u16::from(ci_matrix)) / 2
+            >= u16::from(CPF6_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT)
+}
+
 pub fn evaluate_web_compat_production_gate() -> WebCompatProductionGate {
     let fixture_count = load_fixture_count().unwrap_or(0);
     let fixtures_valid = validate_fixtures()
@@ -276,6 +297,17 @@ mod tests {
         assert!(!strict_enabled());
         sync_production_web_compat_process_env(true);
         assert!(strict_enabled());
+    }
+
+    #[test]
+    fn wc6_field_completeness_ceiling_is_100() {
+        assert_eq!(cpf6_field_completeness_ceiling(), 100);
+    }
+
+    #[test]
+    fn wc6_field_100_operator_targets() {
+        assert!(cpf6_field_100_operator_targets_met(96, 85));
+        assert!(!cpf6_field_100_operator_targets_met(94, 85));
     }
 
     #[test]

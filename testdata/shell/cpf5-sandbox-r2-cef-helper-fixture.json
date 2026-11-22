@@ -1,0 +1,6 @@
+{
+  "contract": "cpf5-sandbox-r2-cef-field-v1",
+  "mac_field_smoke_script": true,
+  "spawn_probe_script": true,
+  "operator_record_json": true
+}

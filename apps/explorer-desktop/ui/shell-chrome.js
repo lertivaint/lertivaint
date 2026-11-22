@@ -4792,6 +4792,20 @@ export function initShellFluidityDiagSurface() {
     }
   });
 
+  document.getElementById("shell-fluidity-diag-cursor")?.addEventListener("click", async () => {
+    try {
+      showJson(t("shell-fluidity-diag-cursor-title"), await invoke("shell_developer_cursor_bundle"));
+      try {
+        const path = await invoke("shell_export_developer_cursor_bundle_json");
+        if (out) out.textContent += `\n\n(${path})`;
+      } catch {
+        /* export optional */
+      }
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
   document.getElementById("shell-fluidity-diag-refresh")?.addEventListener("click", async () => {
     try {
       const st = await invoke("shell_osr_fluidity_status");

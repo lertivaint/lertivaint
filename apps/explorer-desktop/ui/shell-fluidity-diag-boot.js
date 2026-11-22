@@ -58,6 +58,7 @@
       '<pre id="shell-fluidity-diag-overlay-body" class="shell-fluidity-diag-output"></pre>' +
       '<div class="shell-fluidity-diag-overlay-actions">' +
       '<button type="button" id="shell-fluidity-diag-overlay-runtime" class="chrome-action">Runtime</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-cursor" class="chrome-action">Cursor</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-engine" class="chrome-action">Motor</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-status" class="chrome-action">Akıcılık</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-baseline" class="chrome-action">Baseline</button>' +
@@ -85,6 +86,18 @@
         const runtime = await tauriInvoke("shell_runtime_diag");
         showJson("shell_runtime_diag", runtime);
         const path = await tauriInvoke("shell_export_runtime_diag_json");
+        const suffix = `\n\n(dosya: ${path})`;
+        lastDiagClipboard += suffix;
+        if (body) body.textContent += suffix;
+      } catch (err) {
+        if (body) body.textContent = String(err);
+      }
+    });
+    root.querySelector("#shell-fluidity-diag-overlay-cursor")?.addEventListener("click", async () => {
+      try {
+        const bundle = await tauriInvoke("shell_developer_cursor_bundle");
+        showJson("shell_developer_cursor_bundle", bundle);
+        const path = await tauriInvoke("shell_export_developer_cursor_bundle_json");
         const suffix = `\n\n(dosya: ${path})`;
         lastDiagClipboard += suffix;
         if (body) body.textContent += suffix;

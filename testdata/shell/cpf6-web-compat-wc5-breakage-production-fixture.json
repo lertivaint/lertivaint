@@ -1,0 +1,6 @@
+{
+  "contract": "cpf6-web-compat-wc5-breakage-production-v1",
+  "breakage_issue_template_release": true,
+  "r5_field_operator_scripts": true,
+  "regression_url_env": true
+}

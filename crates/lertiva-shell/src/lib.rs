@@ -77,6 +77,7 @@ mod cpf7r7_signoff;
 mod cpf8_devtools_dt2_b11_production;
 mod cpf8_devtools_dt3_e11_production;
 mod cpf8_devtools_dt4_c11_production;
+mod cpf8_devtools_dt5_production_gate;
 mod cpf8_devtools_r0_baseline;
 mod cpf8_devtools_r1_macos_ui;
 mod cpf8_devtools_r2_b11_field;
@@ -484,6 +485,11 @@ pub use cpf8_devtools_dt4_c11_production::{
     cpf8_devtools_dt4_c11_production_ready, cpf8_devtools_dt4_c11_production_status,
     Cpf8DevToolsDt4C11ProductionStatus, CPF8_C11_FIELD_COMPETITOR_FULL_ENV,
     CPF8_DEVTOOLS_DT4_C11_PRODUCTION_CONTRACT,
+};
+pub use cpf8_devtools_dt5_production_gate::{
+    cpf8_devtools_dt5_production_gate_ready, cpf8_devtools_dt5_production_gate_status,
+    Cpf8DevToolsDt5ProductionGateStatus, CPF8_DEVTOOLS_DT5_PRODUCTION_GATE_CONTRACT,
+    CPF8_PRODUCTION_GATE_FIELD_FULL_ENV,
 };
 pub use cpf8_devtools_r0_baseline::{
     cpf8_devtools_r0_baseline_gate_ready, cpf8_devtools_r0_baseline_status,

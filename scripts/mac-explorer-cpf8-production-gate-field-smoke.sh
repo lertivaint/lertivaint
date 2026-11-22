@@ -15,8 +15,12 @@ RECORD_FILE="${RECORD_DIR}/cpf8-production-gate-field-last.json"
 echo "=== mac-explorer-cpf8-production-gate-field-smoke ==="
 echo "contract: ${CONTRACT}"
 echo "app: ${APP}"
+# DT-5 tam strict yolu: CPF8_PRODUCTION_GATE_FIELD_FULL=1 (LERTIVAINT_DEVTOOLS_STRICT=1 saha)
 
-PROBE_JSON="$(node "${ROOT}/scripts/mac-explorer-cpf8-production-gate-field-probe.mjs")"
+PROBE_JSON="$(
+  CPF8_PRODUCTION_GATE_FIELD_FULL="${CPF8_PRODUCTION_GATE_FIELD_FULL:-}" \
+    node "${ROOT}/scripts/mac-explorer-cpf8-production-gate-field-probe.mjs"
+)"
 
 cargo test -p lertiva-core gate_ready_localhost_opt_in --quiet
 SMOKE_OK=$?
@@ -40,6 +44,8 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
     strict_env_var: probe.strict_env_var,
     production_gate_test: probe.production_gate_test,
     ipc_command: probe.ipc_command,
+    production_gate_field_full: probe.production_gate_field_full === true,
+    strict_env_required_for_full: probe.strict_env_required_for_full === true,
     gate_smoke_exit: Number(process.env.SMOKE_OK),
     gate_smoke_passed: process.env.SMOKE_OK === '0',
     recorded_at_ms: Date.now(),

@@ -76,13 +76,13 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 ---
 
-## DT-5 — Üretim kapısı günlük sürücüde
+## DT-5 — Üretim kapısı günlük sürücüde ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| DT-5.1 | `LERTIVAINT_DEVTOOLS_STRICT=1` + operatör R5 JSON | ~95% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| DT-5.1 | Operatör `cpf8-production-gate-field-last.json` — tam strict: `CPF8_PRODUCTION_GATE_FIELD_FULL=1` (`LERTIVAINT_DEVTOOLS_STRICT=1`) | saha | `verify-cpf8-devtools-dt5-production-gate.mjs` (`cpf8-devtools-dt5-production-gate-v1`) |
 
-**Kontrat (gelecek):** `cpf8-devtools-dt5-production-gate-v1` (R5 ile hizalı)
+**Hedef saha:** ~88% → **~95%** (`production_gate_field_full` + Rust `gate_ready_localhost_opt_in`).
 
 ---
 

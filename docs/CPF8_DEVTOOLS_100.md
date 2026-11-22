@@ -40,7 +40,7 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-c11-field-last.json` — `mac-explorer-cpf8-c11-field-smoke.sh` (C11 competitor bundle; `.app` isteğe bağlı). Tam bundle (DT-4): `CPF8_C11_FIELD_COMPETITOR_FULL=1`.
 
-**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-production-gate-field-last.json` — `mac-explorer-cpf8-production-gate-field-smoke.sh` (`LERTIVAINT_DEVTOOLS_STRICT` dokümantasyonu + Rust gate testi).
+**R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf8-production-gate-field-last.json` — `mac-explorer-cpf8-production-gate-field-smoke.sh` (`LERTIVAINT_DEVTOOLS_STRICT` dokümantasyonu + Rust gate testi). Tam strict (DT-5): `CPF8_PRODUCTION_GATE_FIELD_FULL=1`.
 
 **R6 program kontratı:** `cpf8-devtools-r6-program-v1` — operatör dosyası `~/Library/Application Support/lertivaint/cpf8-devtools-program-signoff-last.json` (`mac-explorer-cpf8-devtools-program-r6-signoff.sh`); competitor: `verify-cpf8r7-program-signoff.mjs`.
 

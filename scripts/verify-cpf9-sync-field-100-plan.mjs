@@ -20,8 +20,13 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf9-intel-field-chain-v1")) {
     errors.push("plan doc: missing cpf9-intel-field-chain-v1");
   }
+  if (!plan.includes("verify-cpf9-sync-sp2-b13-production-gate.mjs")) {
+    errors.push("plan doc: missing verify-cpf9-sync-sp2-b13-production-gate.mjs");
+  }
+  if (!plan.includes("cpf9-sync-b13-field-v1")) {
+    errors.push("plan doc: missing cpf9-sync-b13-field-v1");
+  }
   for (const future of [
-    "cpf9-sync-sp2-b13-production-v1",
     "cpf9-sync-sp3-pwa-production-v1",
     "cpf9-sync-sp4-c13-production-v1",
     "cpf9-sync-sp5-production-gate-v1",

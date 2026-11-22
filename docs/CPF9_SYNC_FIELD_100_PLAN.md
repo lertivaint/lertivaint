@@ -48,11 +48,11 @@ Rubrik (hedef max 100, kademeli): roundtrip fixture 15 + yerel okuma listesi 15 
 
 ## SP-2 — B13 round-trip saha
 
-| # | İş | Hedef |
+| # | İş | Verify |
 |---|-----|--------|
-| SP-2.1 | Operatör iki cihaz JSON + `verify-b13-sync-mvp.mjs` | ~40% |
+| SP-2.1 | Operatör iki cihaz JSON + B13 smoke | `verify-cpf9-sync-sp2-b13-production-gate.mjs` · `mac-explorer-cpf9-b13-field-smoke.sh` |
 
-**Kontrat (gelecek):** `cpf9-sync-sp2-b13-production-v1`
+**Kontrat:** `cpf9-sync-sp2-b13-production-v1` · **Saha:** `cpf9-sync-b13-field-v1` · **Tam mod:** `CPF9_B13_FIELD_ROUNDTRIP_FULL=1`
 
 ---
 

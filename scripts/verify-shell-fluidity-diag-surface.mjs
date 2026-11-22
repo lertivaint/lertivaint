@@ -64,6 +64,18 @@ if (!html.includes("id=\"shell-fluidity-diag-overflow\"")) {
 if (!lib.includes("fn shell_export_osr_fluidity_status_json")) {
   errors.push("lib.rs: shell_export_osr_fluidity_status_json");
 }
+if (!lib.includes("fn shell_export_runtime_diag_json")) {
+  errors.push("lib.rs: shell_export_runtime_diag_json");
+}
+if (!lib.includes("devtools_console_readonly")) {
+  errors.push("lib.rs: devtools_console_readonly");
+}
+if (!boot.includes("shell_runtime_diag")) {
+  errors.push("shell-fluidity-diag-boot.js: shell_runtime_diag");
+}
+if (!boot.includes("shell-fluidity-diag-overlay-runtime")) {
+  errors.push("shell-fluidity-diag-boot.js: runtime button");
+}
 if (!cargo.includes('features = ["devtools"]')) {
   errors.push("Cargo.toml: tauri devtools feature");
 }

@@ -22,15 +22,18 @@ bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.ap
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-Web Inspector → Console (terminal değil):
+**Runtime diag (önerilen — ship konsoluna yapıştırma yok):**
 
-```js
-await window.__TAURI__.core.invoke('shell_runtime_diag')
-```
+1. Explorer içinde **⌥⌘I** (veya overflow menü **Hz** / Ayarlar → Kabuk akıcılık diagnostik).
+2. **Runtime** — `shell_runtime_diag` + `~/Library/Application Support/lertivaint/explorer-runtime-diag-last.json`
+3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
+4. **Kopyala** — panoya JSON
 
-Beklenen: `EXPLORER_SHELL_FIX_WAVE` vitrin/manifest ile aynı; `shell_boot_complete` / güncel `main.js` cache. Probe exit **2** ise üstteki Publish bloğunu tekrarla.
+Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 
-**Geliştirici konsolu + IPC:** `tauri.conf.json` CSP `connect-src` içinde `ipc:` ve `http://ipc.localhost` olmalı; yoksa konsolda `Refused to connect to ipc://localhost/...` görünür ve Tauri `postMessage` yoluna düşer. Kısayol: ⌥⌘I → Console’da `invoke` deneyin; CSP ihlali olmamalı.
+Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`; `devtools_console_readonly: true`. Probe exit **2** ise üstteki Publish bloğunu tekrarla.
+
+**Web Inspector:** Ağ/DOM için overlay’den **Inspector**. Ship WKWebView’da konsola `invoke` **yapıştırılamaz** (salt okunur). CSP: `ipc:` + `http://ipc.localhost` (⌥⌘I panelindeki invoke çalışmalı).
 
 ## Siyah ekran / `renderer exited without navigation_committed`
 

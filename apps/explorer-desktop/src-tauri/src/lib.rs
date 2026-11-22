@@ -2643,6 +2643,9 @@ struct ShellRuntimeDiagView {
     osr_compositor_hw_present: bool,
     osr_compositor_window_present: bool,
     osr_compositor_surface_live: bool,
+    last_renderer_nav_error: Option<String>,
+    /// Ship WKWebView — Inspector konsoluna yapıştırma yok; kabuk paneli kullanın.
+    devtools_console_readonly: bool,
 }
 
 fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
@@ -2664,7 +2667,32 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_compositor_hw_present: compositor.hw_present,
         osr_compositor_window_present: compositor.window_present,
         osr_compositor_surface_live: compositor.surface_live,
+        last_renderer_nav_error: last_renderer_nav_err(),
+        devtools_console_readonly: true,
     }
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellRuntimeDiagExport {
+    runtime: ShellRuntimeDiagView,
+    engine: ShellEngineStatusView,
+}
+
+/// Geliştirici paneli — Web Inspector konsolu ship’te salt okunur.
+#[tauri::command]
+fn shell_export_runtime_diag_json(state: State<AppState>) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let export = ShellRuntimeDiagExport {
+        runtime: shell_runtime_diag_view(&shell),
+        engine: shell_engine_status(),
+    };
+    let json = serde_json::to_string_pretty(&export).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("explorer-runtime-diag-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn shell_tab_probe_enabled() -> bool {
@@ -9085,6 +9113,7 @@ pub fn run() {
             macos_beta_sites,
             shell_build_identity,
             shell_runtime_diag,
+            shell_export_runtime_diag_json,
             shell_tab_probe_new,
             shell_engine_status,
             shell_open_external_url,

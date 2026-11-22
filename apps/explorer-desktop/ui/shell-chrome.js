@@ -4769,6 +4769,29 @@ export function initShellFluidityDiagSurface() {
     out.textContent = `${title}\n${JSON.stringify(data, null, 2)}`;
   };
 
+  document.getElementById("shell-fluidity-diag-runtime")?.addEventListener("click", async () => {
+    try {
+      const runtime = await invoke("shell_runtime_diag");
+      showJson(t("shell-fluidity-diag-runtime-title"), runtime);
+      try {
+        const path = await invoke("shell_export_runtime_diag_json");
+        if (out) out.textContent += `\n\n(${path})`;
+      } catch {
+        /* export optional */
+      }
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
+  document.getElementById("shell-fluidity-diag-engine")?.addEventListener("click", async () => {
+    try {
+      showJson(t("shell-fluidity-diag-engine-title"), await invoke("shell_engine_status"));
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
   document.getElementById("shell-fluidity-diag-refresh")?.addEventListener("click", async () => {
     try {
       const st = await invoke("shell_osr_fluidity_status");

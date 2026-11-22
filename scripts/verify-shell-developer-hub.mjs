@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/** Ayarlar → Geliştirici hub (CPF-8 operatör yüzeyi). */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const errors = [];
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+const html = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/index.html"),
+  "utf8",
+);
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+const shellChrome = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"),
+  "utf8",
+);
+
+const required = [
+  'SHELL_DEVELOPER_HUB_CONTRACT: &str = "shell-developer-hub-v1"',
+  "fn shell_developer_hub_status",
+  "fn build_shell_developer_hub_status",
+];
+
+for (const needle of required) {
+  if (!lib.includes(needle)) errors.push(`lib.rs: missing ${needle}`);
+}
+
+if (!html.includes('data-shell-developer-hub-contract="shell-developer-hub-v1"')) {
+  errors.push("index.html: developer hub contract");
+}
+if (!html.includes("id=\"shell-developer-hub-refresh\"")) {
+  errors.push("index.html: hub refresh button");
+}
+
+if (!mainJs.includes("initShellDeveloperHub")) {
+  errors.push("main.js: initShellDeveloperHub");
+}
+if (!shellChrome.includes("export function initShellDeveloperHub")) {
+  errors.push("shell-chrome.js: initShellDeveloperHub");
+}
+
+if (errors.length) {
+  console.error("verify-shell-developer-hub: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log("verify-shell-developer-hub: ok");

@@ -37,6 +37,8 @@ pub const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT: &str =
 pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
 /// Cursor / Cloud Agent operatör paketi (`verify-shell-developer-cursor-bundle.mjs`).
 pub const SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT: &str = "shell-developer-cursor-bundle-v1";
+/// Ayarlar → Geliştirici hub özet yüzeyi (`verify-shell-developer-hub.mjs`).
+pub const SHELL_DEVELOPER_HUB_CONTRACT: &str = "shell-developer-hub-v1";
 const CHROME_REFERENCE_FLUIDITY_HZ: f64 = 60.0;
 const CPF3_RUBRIC_SCENARIO_COUNT: u8 = 3;
 const OSR_FLUIDITY_WINDOW_SECS: f64 = 2.0;
@@ -2860,6 +2862,56 @@ fn shell_export_developer_cursor_bundle_json(state: State<AppState>) -> Result<S
     let path = dir.join("explorer-developer-cursor-bundle-last.json");
     std::fs::write(&path, &json).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().into_owned())
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDeveloperHubStatus {
+    contract: String,
+    shell_fix_wave: String,
+    app_version: String,
+    cef_runtime_ready: bool,
+    devtools_console_readonly: bool,
+    last_renderer_nav_error: Option<String>,
+    fluidity_felt_estimate_percent: u8,
+    fluidity_intel_felt_tier: String,
+    parity_gaps: Vec<DeveloperParityGap>,
+    cursor_bundle_contract: String,
+    cursor_bundle_export_filename: String,
+    shortcuts: ShellDeveloperHubShortcuts,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellDeveloperHubShortcuts {
+    developer_panel: String,
+    fluidity_panel: String,
+}
+
+fn build_shell_developer_hub_status(state: &AppState) -> Result<ShellDeveloperHubStatus, String> {
+    let bundle = build_shell_developer_cursor_bundle(state)?;
+    Ok(ShellDeveloperHubStatus {
+        contract: SHELL_DEVELOPER_HUB_CONTRACT.to_string(),
+        shell_fix_wave: bundle.shell_fix_wave,
+        app_version: bundle.app_version,
+        cef_runtime_ready: bundle.runtime.cef_runtime_ready,
+        devtools_console_readonly: bundle.runtime.devtools_console_readonly,
+        last_renderer_nav_error: bundle.engine.last_renderer_nav_error,
+        fluidity_felt_estimate_percent: bundle.fluidity_felt_estimate_percent,
+        fluidity_intel_felt_tier: bundle.fluidity_intel_felt_tier,
+        parity_gaps: bundle.parity_gaps,
+        cursor_bundle_contract: bundle.contract,
+        cursor_bundle_export_filename: "explorer-developer-cursor-bundle-last.json".into(),
+        shortcuts: ShellDeveloperHubShortcuts {
+            developer_panel: "⌥⌘I".into(),
+            fluidity_panel: "⌥⌘F".into(),
+        },
+    })
+}
+
+#[tauri::command]
+fn shell_developer_hub_status(state: State<AppState>) -> Result<ShellDeveloperHubStatus, String> {
+    build_shell_developer_hub_status(&state)
 }
 
 /// Geliştirici paneli — Web Inspector konsolu ship’te salt okunur.
@@ -9299,6 +9351,7 @@ pub fn run() {
             shell_export_runtime_diag_json,
             shell_developer_cursor_bundle,
             shell_export_developer_cursor_bundle_json,
+            shell_developer_hub_status,
             shell_tab_probe_new,
             shell_engine_status,
             shell_open_external_url,

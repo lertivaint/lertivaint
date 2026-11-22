@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -42,4 +43,6 @@ if (errors.length) {
   for (const e of errors) console.error(`  - ${e}`);
   process.exit(1);
 }
+execSync("node scripts/verify-shell-developer-hub.mjs", { stdio: "inherit", cwd: root });
+
 console.log("verify-shell-developer-cursor-bundle: ok");

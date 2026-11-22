@@ -235,6 +235,8 @@ Ek regresyon:
 
 **Bağımlılık:** CPF-1; CPF-4 (izin UI).
 
+**Intel daily (CPF-6):** `bash scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf6-intel-field-chain-v1`)
+
 ---
 
 ## CPF-6 — Web uyumluluk: ürün matrisi (%45 ürün → %100)

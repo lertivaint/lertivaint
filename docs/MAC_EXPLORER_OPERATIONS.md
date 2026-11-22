@@ -219,10 +219,14 @@ Tek komut repo: `node scripts/verify-cpf5-sandbox-security.mjs` (SF-0…SF-6 + R
 CPF-6 web uyumluluk (Intel, CPF-5 signoff sonrası):
 
 ```bash
-node scripts/verify-cpf6-web-compat-r0-baseline.mjs
+bash scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Repo only:
+
+```bash
 node scripts/verify-cpf6-web-compat.mjs
-node scripts/verify-cpf6r0-web-compat-catalog.mjs
-# … verify-cpf6r7-program-signoff.mjs
+node scripts/verify-cpf6-intel-field-chain.mjs
 ```
 
 R0 operatör: `shell_export_web_compat_parity_status_json` → `cpf6-web-compat-status-last.json` (`docs/CPF6_WEB_COMPAT_100.md`).

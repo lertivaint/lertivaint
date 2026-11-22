@@ -1,0 +1,48 @@
+# CPF-6 Web uyumluluk — %100 program (R0–R6)
+
+**Kontrat:** `cpf6-web-compat-v1` · **Baz çizgi:** `cpf6-web-compat-baseline-v1` (CPF-6R-0)
+
+| Katman | Açıklama |
+|--------|----------|
+| C4 + CPF-6R-0…7 | Repo verify — fixture / WPT / golden smoke |
+| Saha | `shell_web_compat_parity_status` → `field_tier`, `field_completeness_percent` |
+
+**Operatör dosyası:** `~/Library/Application Support/lertivaint/cpf6-web-compat-status-last.json` (`shell_export_web_compat_parity_status_json`).
+
+## Fazlar
+
+| Faz | Dalga hedefi | İş | Verify |
+|-----|--------------|-----|--------|
+| **R0** | Baz çizgi | Field tier + saha rubrik + export JSON | `verify-cpf6-web-compat-r0-baseline.mjs` |
+| **R1** | Dürüst UI | (planlı) Ayarlar motor satırı tr/en | `verify-cpf6-web-compat-r1-macos-ui.mjs` |
+| **R2** | Golden smoke saha | (planlı) Mac bundled golden URL smoke | `verify-cpf6-web-compat-r2-golden-field.mjs` |
+| **R3** | WPT alt küme saha | (planlı) WPT manifest + ayarlar yüzeyi | `verify-cpf6-web-compat-r3-wpt-field.mjs` |
+| **R4** | Golden 50 saha | (planlı) canlı 50 URL kataloğu | `verify-cpf6-web-compat-r4-golden-fifty-field.mjs` |
+| **R5** | Kırılma raporu saha | (planlı) GitHub issue şablonu + saha JSON | `verify-cpf6-web-compat-r5-breakage-field.mjs` |
+| **R6** | Program kapanış | R0–R5 + `verify-cpf6r7-program-signoff.mjs` | `verify-cpf6-web-compat-r6-program-signoff.mjs` |
+
+## R0 alanları (`shell_web_compat_parity_status`)
+
+| Alan | Anlam |
+|------|--------|
+| `field_tier` | `beta_daily` \| `ci_matrix` \| `production_gate` \| `catalog_stub` |
+| `field_completeness_percent` | Operatör rubrik 0–100 (~50–70 beta Intel) |
+| `fixture_count` / `golden_live_url_count` | Katalog + alt küme |
+| `production_gate_ready` | Strict env (`LERTIVAINT_WEB_COMPAT_STRICT=1` + ack) |
+
+## Intel daily (R0)
+
+```bash
+node scripts/verify-cpf6-web-compat-r0-baseline.mjs
+node scripts/verify-cpf6-web-compat.mjs
+```
+
+Web Inspector:
+
+```js
+await window.__TAURI__.core.invoke('shell_export_web_compat_parity_status_json')
+```
+
+## Bağımlılık
+
+CPF-5 sandbox saha yeşil → CPF-6 golden/WPT saha. C9 fixture tabanı → R0 katalog.

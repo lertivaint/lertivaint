@@ -192,7 +192,16 @@ R6 program kapanış: `bash scripts/mac-explorer-cpf5-sandbox-program-r6-signoff
 
 Tek tek repo: `node scripts/verify-cpf5-sandbox-security.mjs` … `verify-cpf5r7-program-signoff.mjs` (`scripts/cpf0-ship-lock-verify.sh` ile aynı sıra).
 
-Sonraki faz: CPF-6 web uyumluluk — `verify-cpf6-web-compat.mjs` … `verify-cpf6r7-program-signoff.mjs`.
+CPF-6 web uyumluluk (Intel, CPF-5 signoff sonrası):
+
+```bash
+node scripts/verify-cpf6-web-compat-r0-baseline.mjs
+node scripts/verify-cpf6-web-compat.mjs
+node scripts/verify-cpf6r0-web-compat-catalog.mjs
+# … verify-cpf6r7-program-signoff.mjs
+```
+
+R0 operatör: `shell_export_web_compat_parity_status_json` → `cpf6-web-compat-status-last.json` (`docs/CPF6_WEB_COMPAT_100.md`).
 
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
 

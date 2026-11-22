@@ -129,6 +129,60 @@ pub fn distinct_fixture_categories() -> usize {
     cats.len()
 }
 
+/// Saha özet bandı: günlük beta vs strict üretim kapısı.
+pub fn web_compat_field_tier(strict_enabled: bool, production_ready: bool, fixtures_valid: bool) -> &'static str {
+    if production_ready && strict_enabled {
+        "production_gate"
+    } else if fixtures_valid {
+        if cfg!(target_os = "macos") {
+            "beta_daily"
+        } else {
+            "ci_matrix"
+        }
+    } else {
+        "catalog_stub"
+    }
+}
+
+/// CPF-6 program R0 rubrik (~40–55 beta Intel günlük sürücü).
+pub fn cpf6_field_completeness_percent(
+    fixture_catalog_ready: bool,
+    c9_fixture_floor_ready: bool,
+    golden_live_subset_ready: bool,
+    golden_smoke_script_ready: bool,
+    settings_breakage_report_surface_ready: bool,
+    settings_wpt_subset_surface_ready: bool,
+    golden_fifty_catalog_ready: bool,
+    production_gate_ready: bool,
+) -> u8 {
+    let mut score = 20u8;
+    if fixture_catalog_ready {
+        score = score.saturating_add(10);
+    }
+    if c9_fixture_floor_ready {
+        score = score.saturating_add(10);
+    }
+    if golden_live_subset_ready {
+        score = score.saturating_add(10);
+    }
+    if golden_smoke_script_ready {
+        score = score.saturating_add(10);
+    }
+    if settings_breakage_report_surface_ready {
+        score = score.saturating_add(10);
+    }
+    if settings_wpt_subset_surface_ready {
+        score = score.saturating_add(10);
+    }
+    if golden_fifty_catalog_ready {
+        score = score.saturating_add(10);
+    }
+    if production_gate_ready {
+        score = score.saturating_add(10);
+    }
+    score.min(100)
+}
+
 pub fn evaluate_web_compat_production_gate() -> WebCompatProductionGate {
     let fixture_count = load_fixture_count().unwrap_or(0);
     let fixtures_valid = validate_fixtures()
@@ -174,6 +228,13 @@ mod tests {
     fn cpf6_fixture_catalog_meets_c9_minimum() {
         let n = validate_fixtures().expect("fixtures");
         assert!(n >= C9_COMPETITOR_FIXTURE_MIN);
+    }
+
+    #[test]
+    fn cpf6_field_tier_and_rubric() {
+        assert!(!web_compat_field_tier(false, false, false).is_empty());
+        let pct = cpf6_field_completeness_percent(true, true, true, true, true, true, true, false);
+        assert!(pct >= 50 && pct <= 100);
     }
 
     #[test]

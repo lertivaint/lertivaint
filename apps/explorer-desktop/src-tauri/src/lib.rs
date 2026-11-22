@@ -379,6 +379,7 @@ pub(crate) const SHELL_CPF5R4_SDL_CONTRACT: &str = "cpf5r4-sdl-v1";
 pub(crate) const SHELL_CPF5R7_SIGNOFF_CONTRACT: &str = "cpf5r7-signoff-v1";
 /// CPF-6 web uyumluluk sözleşmesi; `verify-cpf6-web-compat.mjs` ile hizalı.
 pub(crate) const SHELL_WEB_COMPAT_CPF6_CONTRACT: &str = "cpf6-web-compat-v1";
+pub(crate) const SHELL_WEB_COMPAT_BASELINE_CONTRACT: &str = "cpf6-web-compat-baseline-v1";
 /// CPF-6R-0 fixture kataloğu; `verify-cpf6r0-web-compat-catalog.mjs` ile hizalı.
 pub(crate) const SHELL_CPF6R0_WEB_COMPAT_CONTRACT: &str = "cpf6r0-catalog-v1";
 /// CPF-6R-1 golden URL smoke; `verify-cpf6r1-golden-smoke.mjs` ile hizalı.
@@ -1735,6 +1736,9 @@ struct ShellSandboxParityStatus {
 struct ShellWebCompatParityStatus {
     shell_fix_wave: String,
     web_compat_cpf6_contract: String,
+    baseline_contract: String,
+    field_tier: String,
+    field_completeness_percent: u8,
     cpf6r0_catalog_contract: String,
     cpf6r1_golden_smoke_contract: String,
     cpf6r2_breakage_report_contract: String,
@@ -4206,17 +4210,37 @@ fn shell_extensions_parity_status() -> ShellExtensionsParityStatus {
     }
 }
 
-#[tauri::command]
-fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
+fn build_shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
     let gate = lertiva_core::web_compat::evaluate_web_compat_production_gate();
     let r0 = lertiva_shell::cpf6r0_web_compat_status();
     let r1 = lertiva_shell::cpf6r1_golden_smoke_status();
     let r2 = lertiva_shell::cpf6r2_breakage_report_status();
     let r3 = lertiva_shell::cpf6r3_wpt_subset_status();
     let r4 = lertiva_shell::cpf6r4_golden_fifty_status();
+    let breakage_settings =
+        r2.settings_report_surface_ready && r2.github_issue_template_ready && r2.breakage_doc_ready;
+    let field_tier = lertiva_core::web_compat::web_compat_field_tier(
+        gate.strict_enabled,
+        gate.production_ready,
+        gate.fixtures_valid,
+    )
+    .to_string();
+    let field_pct = lertiva_core::web_compat::cpf6_field_completeness_percent(
+        r0.fixture_catalog_ready,
+        r0.c9_fixture_floor_ready,
+        r0.golden_live_subset_ready,
+        r1.golden_smoke_script_ready,
+        breakage_settings,
+        r3.settings_wpt_surface_ready,
+        r4.golden_fifty_catalog_ready,
+        gate.production_ready,
+    );
     ShellWebCompatParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         web_compat_cpf6_contract: SHELL_WEB_COMPAT_CPF6_CONTRACT.to_string(),
+        baseline_contract: SHELL_WEB_COMPAT_BASELINE_CONTRACT.to_string(),
+        field_tier,
+        field_completeness_percent: field_pct,
         cpf6r0_catalog_contract: SHELL_CPF6R0_WEB_COMPAT_CONTRACT.to_string(),
         cpf6r1_golden_smoke_contract: SHELL_CPF6R1_GOLDEN_SMOKE_CONTRACT.to_string(),
         cpf6r2_breakage_report_contract: SHELL_CPF6R2_BREAKAGE_REPORT_CONTRACT.to_string(),
@@ -4247,6 +4271,22 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
         fixtures_valid: gate.fixtures_valid,
         production_gate_ready: gate.production_ready,
     }
+}
+
+#[tauri::command]
+fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
+    build_shell_web_compat_parity_status()
+}
+
+#[tauri::command]
+fn shell_export_web_compat_parity_status_json() -> Result<String, String> {
+    let st = build_shell_web_compat_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf6-web-compat-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn cef_subprocess_helper_path() -> Option<String> {
@@ -8917,6 +8957,7 @@ pub fn run() {
             shell_sandbox_parity_status,
             shell_export_sandbox_parity_status_json,
             shell_web_compat_parity_status,
+            shell_export_web_compat_parity_status_json,
             shell_extensions_parity_status,
             shell_devtools_parity_status,
             shell_sync_pwa_parity_status,
@@ -9600,7 +9641,14 @@ mod ui_locale_tests {
     #[test]
     fn cpf6_web_compat_parity_contract() {
         assert_eq!(super::SHELL_WEB_COMPAT_CPF6_CONTRACT, "cpf6-web-compat-v1");
+        assert_eq!(
+            super::SHELL_WEB_COMPAT_BASELINE_CONTRACT,
+            "cpf6-web-compat-baseline-v1"
+        );
         assert!(!super::cpf6_golden_live_urls().is_empty());
+        let st = super::build_shell_web_compat_parity_status();
+        assert_eq!(st.baseline_contract, "cpf6-web-compat-baseline-v1");
+        assert!(!st.field_tier.is_empty());
     }
 
     #[test]

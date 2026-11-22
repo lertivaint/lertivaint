@@ -1,0 +1,6 @@
+{
+  "contract": "cpf8-devtools-dt4-c11-production-v1",
+  "c11_competitor_verify_bundle": true,
+  "r4_field_operator_scripts": true,
+  "competitor_field_full_env": true
+}

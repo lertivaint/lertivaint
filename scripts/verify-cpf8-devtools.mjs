@@ -92,6 +92,10 @@ execSync("node scripts/verify-cpf8-devtools-r3-e11-field.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-dt4-c11-production-gate.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 execSync("node scripts/verify-cpf8-devtools-r4-c11-field.mjs", {
   stdio: "inherit",
   cwd: root,

@@ -15,8 +15,12 @@ RECORD_FILE="${RECORD_DIR}/cpf8-c11-field-last.json"
 echo "=== mac-explorer-cpf8-c11-field-smoke ==="
 echo "contract: ${CONTRACT}"
 echo "app: ${APP}"
+# DT-4 tam bundle: CPF8_C11_FIELD_COMPETITOR_FULL=1 (opsiyonel)
 
-PROBE_JSON="$(node "${ROOT}/scripts/mac-explorer-cpf8-c11-field-probe.mjs")"
+PROBE_JSON="$(
+  CPF8_C11_FIELD_COMPETITOR_FULL="${CPF8_C11_FIELD_COMPETITOR_FULL:-}" \
+    node "${ROOT}/scripts/mac-explorer-cpf8-c11-field-probe.mjs"
+)"
 
 node "${ROOT}/scripts/verify-c11-devtools-competitor.mjs"
 SMOKE_OK=$?
@@ -40,6 +44,7 @@ CONTRACT="${CONTRACT}" APP_PATH="${APP_PATH}" APP_PRESENT="${APP_PRESENT}" \
     c11_smoke_script: probe.c11_smoke_script,
     pf11b_smoke_script: probe.pf11b_smoke_script,
     competitor_doc: probe.competitor_doc,
+    c11_competitor_field_full: probe.c11_competitor_field_full === true,
     c11_smoke_exit: Number(process.env.SMOKE_OK),
     c11_smoke_passed: process.env.SMOKE_OK === '0',
     recorded_at_ms: Date.now(),

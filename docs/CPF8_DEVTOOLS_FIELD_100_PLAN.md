@@ -66,13 +66,13 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 ---
 
-## DT-4 — C11 competitor saha
+## DT-4 — C11 competitor saha ✓ kod
 
-| # | İş | Hedef |
-|---|-----|--------|
-| DT-4.1 | `verify-c11-devtools-competitor.mjs` + operatör kayıt | ~88% |
+| # | İş | Durum | Verify |
+|---|-----|--------|--------|
+| DT-4.1 | Operatör `cpf8-c11-field-last.json` — tam bundle: `CPF8_C11_FIELD_COMPETITOR_FULL=1` | saha | `verify-cpf8-devtools-dt4-c11-production-gate.mjs` (`cpf8-devtools-dt4-c11-production-v1`) |
 
-**Kontrat (gelecek):** `cpf8-devtools-dt4-c11-production-v1`
+**Hedef saha:** ~85% → **~88%** (`c11_competitor_field_full` + B11/PF11B bundle).
 
 ---
 

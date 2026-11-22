@@ -64,6 +64,16 @@ if (!fs.existsSync(path.join(root, "e2e/cpf5r2-windows-sandbox-settings.spec.mjs
 if (!fs.readFileSync(path.join(root, "docs/SHELL_COMPETITOR_PARITY.md"), "utf8").includes("CPF-5R-2")) {
   errors.push("SHELL_COMPETITOR_PARITY.md: CPF-5R-2 row missing");
 }
+if (!fs.existsSync(path.join(root, "crates/lertiva-core/src/windows_sandbox.rs"))) {
+  errors.push("windows_sandbox.rs missing (SF-4)");
+}
+if (
+  !fs
+    .readFileSync(path.join(root, "crates/lertiva-core/src/sandbox.rs"), "utf8")
+    .includes("WindowsJobObject")
+) {
+  errors.push("sandbox.rs: WindowsJobObject phase missing");
+}
 
 if (errors.length) {
   console.error("verify-cpf5r2-windows-sandbox: FAIL");

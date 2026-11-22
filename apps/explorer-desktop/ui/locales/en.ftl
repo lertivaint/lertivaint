@@ -132,6 +132,7 @@ shell-settings-sandbox-tier-production = production sandbox
 shell-settings-sandbox-tier-linux = Linux capability matrix
 shell-settings-sandbox-tier-linux-seccomp = Linux seccomp production (BPF attached)
 shell-settings-sandbox-tier-windows-stub = Windows sandbox (planned)
+shell-settings-sandbox-tier-windows-job = Windows job object production
 shell-settings-sandbox-tier-macos-stub = macOS stub
 shell-settings-sandbox-tier-unknown = tier { $tier }
 shell-settings-sandbox-enforce-on = Process sandbox: enforced in child renderer

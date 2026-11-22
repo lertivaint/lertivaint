@@ -60,6 +60,7 @@ pub fn platform_stub_gate_v2_ready() -> bool {
 pub enum PlatformSandboxPhase {
     LinuxCapabilityMatrix,
     WindowsStub,
+    WindowsJobObject,
     MacOsStub,
 }
 
@@ -70,7 +71,11 @@ pub fn platform_sandbox_phase() -> PlatformSandboxPhase {
     }
     #[cfg(target_os = "windows")]
     {
-        PlatformSandboxPhase::WindowsStub
+        if crate::windows_sandbox::windows_job_object_requested() {
+            PlatformSandboxPhase::WindowsJobObject
+        } else {
+            PlatformSandboxPhase::WindowsStub
+        }
     }
     #[cfg(target_os = "macos")]
     {
@@ -209,6 +214,21 @@ pub fn sync_production_sandbox_process_env(enabled: bool) {
             );
         }
     }
+    #[cfg(target_os = "windows")]
+    {
+        if std::env::var(crate::windows_sandbox::WINDOWS_JOB_OBJECT_ENV).is_err() {
+            std::env::set_var(
+                crate::windows_sandbox::WINDOWS_JOB_OBJECT_ENV,
+                if enabled { "1" } else { "0" },
+            );
+        }
+        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_SANDBOX_ENFORCE",
+                if enabled { "1" } else { "0" },
+            );
+        }
+    }
     #[cfg(target_os = "macos")]
     {
         if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
@@ -262,11 +282,20 @@ pub fn sandbox_field_tier() -> &'static str {
         }
         return "linux_capability_matrix";
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "windows")]
+    {
+        if crate::windows_sandbox::windows_sandbox_production_requested() {
+            return "windows_job_production";
+        }
+        return "windows_stub";
+    }
+    #[cfg(all(not(target_os = "linux"), not(target_os = "windows")))]
     {
         return match platform_sandbox_phase() {
             PlatformSandboxPhase::LinuxCapabilityMatrix => "linux_capability_matrix",
-            PlatformSandboxPhase::WindowsStub => "windows_stub",
+            PlatformSandboxPhase::WindowsStub | PlatformSandboxPhase::WindowsJobObject => {
+                "windows_stub"
+            }
             PlatformSandboxPhase::MacOsStub => {
                 if sandbox_enforcement_effective() && macos_seatbelt_effective() {
                     "production_sandbox"

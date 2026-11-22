@@ -31,6 +31,7 @@ mod cpf5_sandbox_r4_security_panel;
 mod cpf5_sandbox_r5_seatbelt;
 mod cpf5_sandbox_sf2_production;
 mod cpf5_sandbox_sf3_linux_seccomp;
+mod cpf5_sandbox_sf4_windows_job;
 mod cpf5_sandbox_r6_program_signoff;
 mod cpf5r0_sandbox;
 mod cpf5r1_macos_sandbox;
@@ -259,6 +260,10 @@ pub use cpf5_sandbox_sf2_production::{
 pub use cpf5_sandbox_sf3_linux_seccomp::{
     cpf5_sandbox_sf3_linux_seccomp_ready, cpf5_sandbox_sf3_linux_seccomp_status,
     Cpf5SandboxSf3LinuxSeccompStatus, CPF5_SANDBOX_SF3_LINUX_SECCOMP_CONTRACT,
+};
+pub use cpf5_sandbox_sf4_windows_job::{
+    cpf5_sandbox_sf4_windows_job_ready, cpf5_sandbox_sf4_windows_job_status,
+    Cpf5SandboxSf4WindowsJobStatus, CPF5_SANDBOX_SF4_WINDOWS_JOB_CONTRACT,
 };
 pub use cpf5_sandbox_r6_program_signoff::{
     cpf5_sandbox_r6_program_field_ready, cpf5_sandbox_r6_program_status,

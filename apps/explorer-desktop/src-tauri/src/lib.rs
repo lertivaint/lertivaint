@@ -1935,6 +1935,7 @@ fn platform_sandbox_phase_label(
             "linux-capability-matrix"
         }
         lertiva_core::sandbox::PlatformSandboxPhase::WindowsStub => "windows-stub",
+        lertiva_core::sandbox::PlatformSandboxPhase::WindowsJobObject => "windows-job-object",
         lertiva_core::sandbox::PlatformSandboxPhase::MacOsStub => "macos-cef-helper",
     }
 }

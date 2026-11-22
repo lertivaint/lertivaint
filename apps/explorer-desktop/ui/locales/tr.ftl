@@ -137,6 +137,7 @@ shell-settings-sandbox-tier-production = üretim sandbox
 shell-settings-sandbox-tier-linux = Linux yetenek matrisi
 shell-settings-sandbox-tier-linux-seccomp = Linux seccomp üretim (BPF bağlı)
 shell-settings-sandbox-tier-windows-stub = Windows sandbox (planlı)
+shell-settings-sandbox-tier-windows-job = Windows job object üretim
 shell-settings-sandbox-tier-macos-stub = macOS stub
 shell-settings-sandbox-tier-unknown = katman { $tier }
 shell-settings-sandbox-enforce-on = Süreç sandbox: renderer child’da zorunlu

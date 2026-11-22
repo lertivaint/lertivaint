@@ -54,5 +54,9 @@ execSync("node scripts/verify-cpf7-extensions-r6-program-signoff.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf7-extensions-ex6-field-100-signoff.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log("verify-cpf7-extensions: ok");

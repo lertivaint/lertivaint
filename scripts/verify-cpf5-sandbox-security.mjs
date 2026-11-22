@@ -73,19 +73,7 @@ if (errors.length) {
 
 execSync("node scripts/verify-b4-sandbox-linux-parity.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf5-sandbox-r0-baseline.mjs", { stdio: "inherit", cwd: root });
-execSync("node scripts/verify-cpf5-sandbox-r2-cef-helper-field.mjs", {
-  stdio: "inherit",
-  cwd: root,
-});
-execSync("node scripts/verify-cpf5-sandbox-r3-site-isolation-field.mjs", {
-  stdio: "inherit",
-  cwd: root,
-});
-execSync("node scripts/verify-cpf5-sandbox-r4-security-panel-field.mjs", {
-  stdio: "inherit",
-  cwd: root,
-});
-execSync("node scripts/verify-cpf5-sandbox-r5-seatbelt-field.mjs", {
+execSync("node scripts/verify-cpf5-sandbox-r6-program-signoff.mjs", {
   stdio: "inherit",
   cwd: root,
 });

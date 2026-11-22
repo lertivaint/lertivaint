@@ -1,6 +1,6 @@
 # CPF-5 Sandbox — %100 program (R0–R6)
 
-**Kontrat:** `cpf5-sandbox-v1` · **Baz çizgi:** `cpf5-sandbox-baseline-v1` (CPF-5R-0)
+**Kontrat:** `cpf5-sandbox-v1` · **Baz çizgi:** `cpf5-sandbox-baseline-v1` (CPF-5R-0) · **Program kapanış:** `cpf5-sandbox-r6-program-v1`
 
 | Katman | Açıklama |
 |--------|----------|
@@ -19,7 +19,7 @@
 | **R3** | Site isolation | 2 origin, `active_site_slots` ≥ 2 | `mac-explorer-cpf5-site-isolation-smoke.sh` · `verify-cpf5-sandbox-r3-site-isolation-field.mjs` |
 | **R4** | Güvenlik paneli | mixed content + site izinleri (Ayarlar + ⋮ panel) | `mac-explorer-cpf5-security-panel-field-smoke.sh` · `verify-cpf5-sandbox-r4-security-panel-field.mjs` · `verify-cpf5r3-security-panel.mjs` |
 | **R5** | Seatbelt kademeli | opt-in `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` + profil | `mac-explorer-cpf5-seatbelt-field-smoke.sh` · `verify-cpf5-sandbox-r5-seatbelt-field.mjs` |
-| **R6** | Kapanış | CPF-5R-7 + saha imza | `verify-cpf5r7-program-signoff.mjs` |
+| **R6** | Program kapanış | R0–R5 aggregate + CPF-5R-7 competitor zinciri | `verify-cpf5-sandbox-r6-program-signoff.mjs` · `mac-explorer-cpf5-sandbox-program-r6-signoff.sh` · `verify-cpf5r7-program-signoff.mjs` |
 
 ## R0 alanları (`shell_sandbox_parity_status`)
 
@@ -34,13 +34,8 @@
 ## Intel daily
 
 ```bash
-node scripts/verify-cpf5-sandbox-r0-baseline.mjs
-node scripts/verify-cpf5-sandbox-r2-cef-helper-field.mjs
-node scripts/verify-cpf5-sandbox-r3-site-isolation-field.mjs
-node scripts/verify-cpf5-sandbox-r4-security-panel-field.mjs
-node scripts/verify-cpf5-sandbox-r5-seatbelt-field.mjs
-bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"
-bash scripts/mac-explorer-cpf5-site-isolation-smoke.sh "/Applications/Lertivaint Explorer.app"
+node scripts/verify-cpf5-sandbox-r6-program-signoff.mjs
+bash scripts/mac-explorer-cpf5-sandbox-program-r6-signoff.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
@@ -51,6 +46,8 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 **R4 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-security-panel-smoke-last.json` — `bash scripts/mac-explorer-cpf5-security-panel-field-smoke.sh`; günlük: Ayarlar → Motor ve güvenlik (mixed content + izin satırları), ⋮ → Site izinleri paneli.
 
 **R5 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-seatbelt-smoke-last.json` — günlük `macos_seatbelt_effective: false`; gelişmiş saha: `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` **ve** `LERTIVAINT_SANDBOX_ENFORCE=1` ile Explorer yeniden başlat, IPC’de `macos_seatbelt_effective: true` doğrula (`docs/macos-renderer-seatbelt.sb`).
+
+**R6 operatör dosyası:** `~/Library/Application Support/lertivaint/cpf5-sandbox-program-signoff-last.json` — R0–R5 saha JSON’larının varlık özeti + `verify-cpf5r7-program-signoff.mjs` referansı (`mac-explorer-cpf5-sandbox-program-r6-signoff.sh`).
 
 Web Inspector:
 

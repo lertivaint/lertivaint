@@ -72,6 +72,12 @@ function cpf5SandboxSeatbeltOptInLine(sb, translate) {
   return translate("shell-settings-sandbox-seatbelt-optin-hint");
 }
 
+function cpf5SandboxProgramFieldLine(sb, translate) {
+  const pct = sb.field_completeness_percent ?? 0;
+  const tier = sb.field_tier ?? "unknown";
+  return translate("shell-settings-sandbox-program-field", { tier, pct });
+}
+
 function cpf5SandboxMixedContentLine(sb, translate) {
   if (sb.sdl_production_ready) {
     return translate("shell-settings-sandbox-mixed-content-production");
@@ -4205,7 +4211,9 @@ export async function refreshSettingsPanel() {
         lines.push(cpf5SandboxSiteIsolationLine(sb, t));
         lines.push(cpf5SandboxMixedContentLine(sb, t));
         lines.push(cpf5SandboxPermissionsLine(sb, t));
+        lines.push(cpf5SandboxProgramFieldLine(sb, t));
         lines.push(cpf5SandboxTechnicalLine(sb));
+        document.documentElement.dataset.cpf5SandboxProgramR6 = "1";
         document.documentElement.dataset.cpf5SecurityPanelField =
           sb.settings_hub_embed_ready && sb.site_permission_catalog_ready ? "1" : "0";
         document.documentElement.dataset.cpf5r4SdlSettingsSurface = "1";

@@ -38,10 +38,15 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "shell_sandbox_parity_status") {
             return {
               sandbox_cpf5_contract: "cpf5-sandbox-v1",
+              baseline_contract: "cpf5-sandbox-baseline-v1",
               cpf5r0_platform_contract: "cpf5r0-platform-v1",
               platform_phase: "linux-capability-matrix",
               linux_seccomp_profile: "capability-only",
               sandbox_enforcement_enabled: false,
+              sandbox_enforce_effective: false,
+              macos_seatbelt_effective: false,
+              field_tier: "linux_capability_matrix",
+              field_completeness_percent: 55,
               platform_stub_gate_ready: true,
               linux_capability_matrix_ready: true,
               seccomp_profile_ready: true,

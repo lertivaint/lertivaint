@@ -12,6 +12,8 @@ Kod: `lertiva_core::sandbox::platform_sandbox_phase()` — Linux dışında stub
 
 **CPF-5:** Explorer kabuğu `shell_sandbox_parity_status` ile üretim sandbox özetini IPC’ler; ayarlar panelinde görünür.
 
+**CPF-5R-0 baz (saha):** `cpf5-sandbox-baseline-v1` — `field_tier`, `field_completeness_percent`, `shell_export_sandbox_parity_status_json` → `docs/CPF5_SANDBOX_100.md` · `verify-cpf5-sandbox-r0-baseline.mjs`.
+
 **CPF-5R-0:** Linux capability matrisi (6 satır) + stub kapı v2 + seccomp etiketi; dalga `0.0.88-cpf5r0-sandbox-platform` · `verify-cpf5r0-sandbox-platform.mjs`.
 
 **CPF-5R-1:** macOS `cef_subprocess_helper` sözleşmesi (ADR-014) + `macos-renderer-seatbelt.sb`; dalga `0.0.89-cpf5r1-macos-sandbox` · `verify-cpf5r1-macos-sandbox.mjs`.

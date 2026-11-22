@@ -364,6 +364,7 @@ pub(crate) const SHELL_CPF4R6_WINDOWS_CONTRACT: &str = "cpf4r6-windows-v1";
 pub(crate) const SHELL_CPF4R7_SIGNOFF_CONTRACT: &str = "cpf4r7-signoff-v1";
 /// CPF-5 sandbox ürün sözleşmesi; `verify-cpf5-sandbox-security.mjs` ile hizalı.
 pub(crate) const SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1";
+pub(crate) const SHELL_SANDBOX_BASELINE_CONTRACT: &str = "cpf5-sandbox-baseline-v1";
 /// CPF-5R-0 platform sandbox matrisi; `verify-cpf5r0-sandbox-platform.mjs` ile hizalı.
 pub(crate) const SHELL_CPF5R0_SANDBOX_CONTRACT: &str = "cpf5r0-platform-v1";
 /// CPF-5R-1 macOS CEF helper + seatbelt; `verify-cpf5r1-macos-sandbox.mjs` ile hizalı.
@@ -1687,6 +1688,9 @@ struct ShellChromeParityStatus {
 struct ShellSandboxParityStatus {
     shell_fix_wave: String,
     sandbox_cpf5_contract: String,
+    baseline_contract: String,
+    arch: String,
+    matrix_profile: String,
     cpf5r0_platform_contract: String,
     cpf5r1_macos_contract: String,
     cpf5r2_windows_contract: String,
@@ -1695,6 +1699,13 @@ struct ShellSandboxParityStatus {
     platform_phase: String,
     linux_seccomp_profile: String,
     sandbox_enforcement_enabled: bool,
+    sandbox_enforce_effective: bool,
+    macos_seatbelt_effective: bool,
+    macos_desktop_beta: bool,
+    macos_embedded_cef_in_app: bool,
+    cef_subprocess_helper_path: Option<String>,
+    field_tier: String,
+    field_completeness_percent: u8,
     platform_stub_gate_ready: bool,
     linux_capability_matrix_ready: bool,
     seccomp_profile_ready: bool,
@@ -4238,10 +4249,24 @@ fn shell_web_compat_parity_status() -> ShellWebCompatParityStatus {
     }
 }
 
-#[tauri::command]
-fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxParityStatus, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+fn cef_subprocess_helper_path() -> Option<String> {
+    #[cfg(target_os = "macos")]
+    {
+        let root = lertiva_bridge::macos_cef_bundle::resolve_macos_cef_bundle_root()?;
+        let manifest = lertiva_bridge::macos_cef_bundle::load_macos_cef_bundle_manifest()?;
+        lertiva_bridge::macos_cef_bundle::resolve_macos_cef_subprocess_helper(&root, &manifest)
+            .map(|p| p.to_string_lossy().into_owned())
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        None
+    }
+}
+
+fn build_shell_sandbox_parity_status(
+    shell: &ShellState,
+    site_pp: &lertiva_core::sandbox::SitePerProcessStatus,
+) -> ShellSandboxParityStatus {
     let perms = shell.site_permissions_panel();
     let phase = lertiva_core::sandbox::platform_sandbox_phase();
     let r0 = lertiva_shell::cpf5r0_sandbox_status();
@@ -4249,10 +4274,26 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
     let r2 = lertiva_shell::cpf5r2_windows_sandbox_status();
     let r3 = lertiva_shell::cpf5r3_security_panel_status();
     let r4 = lertiva_shell::cpf5r4_sdl_release_status();
-    let site_pp = renderer.site_per_process_status();
-    Ok(ShellSandboxParityStatus {
+    let cef_runtime = cef_bundle_staged();
+    let enforce_effective = lertiva_core::sandbox::sandbox_enforcement_effective();
+    let seatbelt_effective = lertiva_core::sandbox::macos_seatbelt_effective();
+    let field_pct = lertiva_core::sandbox::cpf5_field_completeness_percent(
+        cef_runtime,
+        r1.cef_subprocess_helper_ready,
+        site_pp.enforced,
+        site_pp.active_site_slots,
+        enforce_effective,
+        seatbelt_effective,
+        r4.sdl_production_ready,
+        r3.site_permission_catalog_ready,
+    );
+    let (arch, matrix_profile) = explorer_smoke_matrix_fields();
+    ShellSandboxParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         sandbox_cpf5_contract: SHELL_SANDBOX_CPF5_CONTRACT.to_string(),
+        baseline_contract: SHELL_SANDBOX_BASELINE_CONTRACT.to_string(),
+        arch,
+        matrix_profile,
         cpf5r0_platform_contract: SHELL_CPF5R0_SANDBOX_CONTRACT.to_string(),
         cpf5r1_macos_contract: SHELL_CPF5R1_MACOS_CONTRACT.to_string(),
         cpf5r2_windows_contract: SHELL_CPF5R2_WINDOWS_CONTRACT.to_string(),
@@ -4261,6 +4302,13 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         platform_phase: platform_sandbox_phase_label(phase).to_string(),
         linux_seccomp_profile: lertiva_core::sandbox::linux_seccomp_profile_label().to_string(),
         sandbox_enforcement_enabled: lertiva_core::sandbox::sandbox_enforcement_enabled(),
+        sandbox_enforce_effective: enforce_effective,
+        macos_seatbelt_effective: seatbelt_effective,
+        macos_desktop_beta: lertiva_core::sandbox::macos_desktop_beta_enabled(),
+        macos_embedded_cef_in_app: lertiva_core::sandbox::macos_embedded_cef_in_app(),
+        cef_subprocess_helper_path: cef_subprocess_helper_path(),
+        field_tier: lertiva_core::sandbox::sandbox_field_tier().to_string(),
+        field_completeness_percent: field_pct,
         platform_stub_gate_ready: r0.platform_stub_gate_ready,
         linux_capability_matrix_ready: r0.linux_capability_matrix_ready,
         seccomp_profile_ready: r0.seccomp_profile_ready,
@@ -4283,7 +4331,32 @@ fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxPar
         site_permission_override_count: perms.override_count,
         settings_hub_embed_ready: r3.settings_hub_embed_ready,
         tab_count: shell.tabs.len(),
-    })
+    }
+}
+
+#[tauri::command]
+fn shell_sandbox_parity_status(state: State<AppState>) -> Result<ShellSandboxParityStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let site_pp = renderer.site_per_process_status();
+    Ok(build_shell_sandbox_parity_status(&shell, &site_pp))
+}
+
+/// Saha: Terminal’den `cat` ile okunabilir son sandbox JSON (CPF-5R-0).
+#[tauri::command]
+fn shell_export_sandbox_parity_status_json(
+    state: State<AppState>,
+) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let site_pp = renderer.site_per_process_status();
+    let st = build_shell_sandbox_parity_status(&shell, &site_pp);
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf5-sandbox-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -8842,6 +8915,7 @@ pub fn run() {
             shell_open_secondary_window,
             shell_session_clean_shutdown,
             shell_sandbox_parity_status,
+            shell_export_sandbox_parity_status_json,
             shell_web_compat_parity_status,
             shell_extensions_parity_status,
             shell_devtools_parity_status,
@@ -9463,6 +9537,28 @@ mod ui_locale_tests {
     #[test]
     fn cpf5_sandbox_parity_contract() {
         assert_eq!(super::SHELL_SANDBOX_CPF5_CONTRACT, "cpf5-sandbox-v1");
+        assert_eq!(
+            super::SHELL_SANDBOX_BASELINE_CONTRACT,
+            "cpf5-sandbox-baseline-v1"
+        );
+    }
+
+    #[test]
+    fn cpf5_sandbox_baseline_field_rubric() {
+        let pct = lertiva_core::sandbox::cpf5_field_completeness_percent(
+            true,
+            true,
+            true,
+            1,
+            false,
+            false,
+            true,
+            true,
+        );
+        assert!(
+            (45..=60).contains(&pct),
+            "beta_daily band expected ~40-55 got {pct}"
+        );
     }
 
     #[test]

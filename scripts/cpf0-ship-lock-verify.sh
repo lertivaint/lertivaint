@@ -8,6 +8,7 @@ cd "${ROOT}"
 node scripts/verify-cpf0-ship-lock.mjs
 node scripts/verify-shell-cursor-operator-matrix.mjs
 node scripts/verify-cpf-intel-field-program-chain.mjs
+node scripts/verify-shell-intel-field-program-chain.mjs
 node scripts/verify-cpf2-osr-100-r0.mjs
 node scripts/verify-cpf2-osr-100-r1.mjs
 node scripts/verify-cpf2-osr-100-r2.mjs

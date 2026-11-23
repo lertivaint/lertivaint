@@ -50,6 +50,7 @@ for (const needle of [
   "verify-b2-shell-e2e.mjs",
   "verify-cpfshellc2programkapanis-program-signoff.mjs",
   "verify-cpfshellb2programkapanis-program-signoff.mjs",
+  "verify-shell-intel-field-program-chain.mjs",
 ]) {
   if (!shipLock.includes(needle)) {
     errors.push(`cpf0-ship-lock-verify.sh: missing ${needle}`);

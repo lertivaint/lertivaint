@@ -63,6 +63,7 @@ fn shell_b2_program_kapanis_documented() -> bool {
     DOC.contains("CPF-SHELL-B2-PROGRAM-KAPANIS")
         && DOC.contains("verify-b2-shell-e2e.mjs")
         && DOC.contains("verify-cpfshellb2programkapanis-program-signoff.mjs")
+        && DOC.contains("verify-shell-intel-field-program-signoff.mjs")
 }
 
 fn shell_b2_program_kapanis_ship_lock_documented() -> bool {
@@ -74,6 +75,7 @@ fn shell_b2_program_kapanis_ship_lock_documented() -> bool {
         "verify-cpfshellc2programkapanis-program-signoff.mjs",
         "verify-b2-shell-e2e.mjs",
         "verify-cpfshellb2programkapanis-program-signoff.mjs",
+        "verify-shell-intel-field-program-chain.mjs",
     ]
     .iter()
     .all(|needle| SCRIPT.contains(needle))

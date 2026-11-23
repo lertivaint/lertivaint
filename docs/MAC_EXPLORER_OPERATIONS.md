@@ -448,6 +448,28 @@ node scripts/verify-cpf-intel-field-program-chain.mjs
 node scripts/verify-cpfprogramr7-program-signoff.mjs
 ```
 
+## Shell Intel program kapanışı (CPF Intel + kabuk C2→B2)
+
+**Kontrat:** `shell-intel-field-program-chain-v1`
+
+**Tam repo kapısı (uzun — CPF Intel zinciri + kabuk program verify):**
+
+```bash
+node scripts/verify-shell-intel-field-program-signoff.mjs
+```
+
+Mac operatör (repo + `.app` kontrolü):
+
+```bash
+bash scripts/mac-explorer-shell-intel-field-program-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+```
+
+`cpf0-ship-lock-verify.sh` her ship’te **hızlı** `verify-shell-intel-field-program-chain.mjs` çalıştırır (tam Shell Intel zincirini tekrarlamaz).
+
+```bash
+node scripts/verify-shell-intel-field-program-chain.mjs
+```
+
 ## CPF-4 kabuk (Intel günlük sürücü)
 
 CPF-3 saha signoff sonrası:

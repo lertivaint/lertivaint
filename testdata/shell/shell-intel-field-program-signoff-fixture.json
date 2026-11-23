@@ -1,0 +1,5 @@
+{
+  "contract": "shell-intel-field-program-signoff-v1",
+  "depends_on": "cpf-intel-field-program-signoff-v1",
+  "terminal_shell_contract": "cpfshellb2programkapanis-signoff-v1"
+}

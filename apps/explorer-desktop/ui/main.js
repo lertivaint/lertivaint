@@ -4905,8 +4905,8 @@ initShellChrome({
   },
 });
 
-/** WKWebView: bootstrap (CEF snapshot) 45sn aşabilir; index.html watchdog yanlış alarm vermesin. */
-document.documentElement.dataset.shellBootComplete = "1";
+/** CPF-4 — boot sırasında erken shellBootComplete OSR/fluidity defer’i kırar; watchdog ayrı uzar. */
+document.documentElement.dataset.cpf4ShellBootInProgress = "cpf4-shell-boot-in-progress-v1";
 clearNavError();
 
 function initSessionRestoreBanner(restorePromptActive, meta = {}) {
@@ -6208,6 +6208,8 @@ void (async () => {
     await bootstrapShellSessionWithTimeout(25000);
     syncProductShellConsumerChrome();
     document.documentElement.dataset.shellBootComplete = "1";
+    delete document.documentElement.dataset.cpf4ShellBootInProgress;
+    document.documentElement.dataset.cpf4ShellBootChainReady = "cpf4-shell-boot-chain-v1";
     enableOsrProductionFluidity();
     clearNavError();
     void bootGuiOsrSmokePump();
@@ -6224,7 +6226,9 @@ void (async () => {
     console.warn("shellBoot", err);
     showNavError(String(err));
     document.documentElement.dataset.shellBootComplete = "1";
+    delete document.documentElement.dataset.cpf4ShellBootInProgress;
     document.documentElement.dataset.shellBootDegraded = "1";
+    enableOsrProductionFluidity();
   }
 })();
 

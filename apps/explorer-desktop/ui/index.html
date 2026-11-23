@@ -2069,11 +2069,17 @@
     <script>
       (function () {
         const WAVE = "0.0.128-cpfshellb2programkapanis-program-signoff";
-        const maxMs = 45000;
         const t0 = Date.now();
+        function bootWatchdogMaxMs(root) {
+          if (root.dataset.shellMainModuleActive === "1") {
+            return 120000;
+          }
+          return 45000;
+        }
         function tick() {
           const root = document.documentElement;
           if (root.dataset.shellBootComplete === "1") return;
+          const maxMs = bootWatchdogMaxMs(root);
           if (Date.now() - t0 > maxMs) {
             const err = document.getElementById("nav-error");
             if (err) {

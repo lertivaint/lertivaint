@@ -82,4 +82,9 @@ execSync("cargo test -p lertiva-core cpf8_inspect_fixture", {
   cwd: root,
 });
 
+execSync("node scripts/verify-cpf8-ed4-elements-shortcut.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log(`verify-cpf8-ed3-elements-dom-smoke: ok (${contract})`);

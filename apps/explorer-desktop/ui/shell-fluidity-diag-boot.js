@@ -182,7 +182,14 @@
     if (!ev.altKey || !ev.metaKey) return;
     if (ev.key.toLowerCase() === "i") {
       ev.preventDefault();
-      openOverlay(true);
+      const tryPage = window.__lertivaTryPageDevToolsShortcut;
+      if (typeof tryPage === "function") {
+        tryPage().then((opened) => {
+          if (!opened) openOverlay(true);
+        });
+      } else {
+        openOverlay(true);
+      }
       return;
     }
     if (ev.key.toLowerCase() === "f") {

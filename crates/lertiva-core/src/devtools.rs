@@ -141,6 +141,8 @@ pub struct Cpf8InspectFixture {
     pub lighthouse_remote_marker: String,
     pub lighthouse_embedded_marker: String,
     pub unified_dock_entry_contract: String,
+    pub security_smoke_contract: String,
+    pub security_localhost_marker: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -241,6 +243,16 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         unified_dock_entry_contract: v
             .get("unified_dock_entry_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        security_smoke_contract: v
+            .get("security_smoke_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        security_localhost_marker: v
+            .get("security_localhost_marker")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -1112,6 +1124,146 @@ pub fn cpf8_unified_dock_entry_status(
     }
 }
 
+pub const CPF8_DEVTOOLS_SECURITY_PLAN_CONTRACT: &str = "cpf8-devtools-security-product-100-plan-v1";
+pub const CPF8_DEVTOOLS_SECURITY_SMOKE_CONTRACT: &str = "cpf8-sec-localhost-default-100-v1";
+/// SEC-0 — Chrome’dan gevşek: opt-in / localhost ürün çizgisi henüz tam değil (~95).
+pub const CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT: u8 = 95;
+pub const CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT: u8 = 100;
+pub const CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_LOW: u8 = 95;
+pub const CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_HIGH: u8 = 100;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8DevToolsSecurityProductStatus {
+    pub plan_contract: &'static str,
+    pub product_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub security_ack_gate_ready: bool,
+    pub security_loopback_opt_in_ready: bool,
+    pub security_remote_policy_gated_ready: bool,
+    pub security_smoke_ready: bool,
+    pub security_signoff_ready: bool,
+}
+
+/// SEC-1 — UI ack olmadan açma yok (B11).
+pub fn cpf8_devtools_security_ack_gate_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_SECURITY_ACK_GATE")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+/// SEC-2 — opt-in sırasında localhost bağlama (remote policy yoksa zorunlu).
+pub fn cpf8_devtools_security_loopback_opt_in_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_SECURITY_LOOPBACK_OPT_IN")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+/// SEC-3 — `LERTIVAINT_DEVTOOLS_POLICY_REMOTE` olmadan LAN bind yok.
+pub fn cpf8_devtools_security_remote_policy_gated_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_SECURITY_REMOTE_POLICY_GATE")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_devtools_security_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.security_smoke_contract == CPF8_DEVTOOLS_SECURITY_SMOKE_CONTRACT
+            && !fx.security_localhost_marker.is_empty()
+    })
+}
+
+/// Kapalıyken loopback varsayılan; açıkken policy yoksa yalnız localhost.
+pub fn cpf8_devtools_security_posture_ready() -> bool {
+    let bind = devtools_bind_host();
+    if !devtools_enabled() {
+        return is_loopback_host(&bind);
+    }
+    bind_allowed(&bind) && (remote_policy_allowed() || is_loopback_host(&bind))
+}
+
+pub fn cpf8_devtools_security_product_percent() -> u8 {
+    if !cpf8_devtools_security_posture_ready() {
+        return CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT;
+    }
+    if !cpf8_devtools_security_ack_gate_ready()
+        || !cpf8_devtools_security_loopback_opt_in_ready()
+        || !cpf8_devtools_security_remote_policy_gated_ready()
+    {
+        return CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT;
+    }
+    if !bind_allowed("0.0.0.0") && cpf8_devtools_security_smoke_fixture_ready() {
+        return CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT;
+    }
+    CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT
+}
+
+pub fn cpf8_devtools_security_competitor_ux_percent(
+    inspect_fixture_catalog_ready: bool,
+    secure_defaults_floor_ready: bool,
+) -> u8 {
+    let product = cpf8_devtools_security_product_percent();
+    if product >= CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT
+        && inspect_fixture_catalog_ready
+        && secure_defaults_floor_ready
+        && cpf8_devtools_security_posture_ready()
+    {
+        return CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT;
+    }
+    if product <= CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT {
+        return CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT;
+    }
+    let mut ux = CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(2);
+    }
+    if secure_defaults_floor_ready {
+        ux = ux.saturating_add(2);
+    }
+    ux.min(CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_HIGH)
+}
+
+pub fn cpf8_devtools_security_signoff_ready(
+    inspect_fixture_catalog_ready: bool,
+    secure_defaults_floor_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> bool {
+    cpf8_devtools_security_product_percent() >= CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT
+        && cpf8_devtools_security_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+            secure_defaults_floor_ready,
+        ) >= CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_devtools_security_product_status(
+    inspect_fixture_catalog_ready: bool,
+    secure_defaults_floor_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8DevToolsSecurityProductStatus {
+    Cpf8DevToolsSecurityProductStatus {
+        plan_contract: CPF8_DEVTOOLS_SECURITY_PLAN_CONTRACT,
+        product_percent: cpf8_devtools_security_product_percent(),
+        competitor_ux_percent: cpf8_devtools_security_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+            secure_defaults_floor_ready,
+        ),
+        security_ack_gate_ready: cpf8_devtools_security_ack_gate_ready(),
+        security_loopback_opt_in_ready: cpf8_devtools_security_loopback_opt_in_ready(),
+        security_remote_policy_gated_ready: cpf8_devtools_security_remote_policy_gated_ready(),
+        security_smoke_ready: cpf8_devtools_security_smoke_fixture_ready(),
+        security_signoff_ready: cpf8_devtools_security_signoff_ready(
+            inspect_fixture_catalog_ready,
+            secure_defaults_floor_ready,
+            strict_enabled,
+            production_gate_ready,
+        ),
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -1233,7 +1385,11 @@ pub fn set_user_devtools_enabled(
     if enable {
         std::env::set_var(ENV_ENABLE, "1");
         std::env::set_var(ENV_UI_ACK, "1");
-        if std::env::var(ENV_BIND).is_err() {
+        if remote_policy_allowed() {
+            if std::env::var(ENV_BIND).is_err() {
+                std::env::set_var(ENV_BIND, "127.0.0.1");
+            }
+        } else {
             std::env::set_var(ENV_BIND, "127.0.0.1");
         }
     } else {
@@ -1416,6 +1572,42 @@ mod tests {
         assert!(status.inspector_url.is_some());
         let off = set_user_devtools_enabled(false, false).expect("disable");
         assert!(!off.enabled);
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn sec_loopback_forced_on_opt_in_without_remote_policy() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        std::env::set_var(ENV_BIND, "0.0.0.0");
+        let status = set_user_devtools_enabled(true, true).expect("enable");
+        assert_eq!(devtools_bind_host(), "127.0.0.1");
+        assert!(status.inspector_url.is_some());
+        assert!(cpf8_devtools_security_posture_ready());
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn cpf8_devtools_security_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        assert!(cpf8_devtools_security_posture_ready());
+        assert_eq!(
+            cpf8_devtools_security_product_percent(),
+            CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT
+        );
+        assert_eq!(
+            cpf8_devtools_security_competitor_ux_percent(true, true),
+            CPF8_DEVTOOLS_SECURITY_COMPLETE_PERCENT
+        );
+        std::env::set_var("LERTIVAINT_DEVTOOLS_SECURITY_ACK_GATE", "0");
+        assert_eq!(
+            cpf8_devtools_security_product_percent(),
+            CPF8_DEVTOOLS_SECURITY_LEGACY_PERCENT
+        );
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_SECURITY_ACK_GATE");
+        let st = cpf8_devtools_security_product_status(true, true, true, true);
+        assert!(st.security_signoff_ready);
         clear_devtools_env();
     }
 

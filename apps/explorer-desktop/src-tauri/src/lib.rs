@@ -1946,6 +1946,17 @@ struct ShellDevToolsParityStatus {
     unified_dock_entry_contract: String,
     unified_dock_saha_legacy_band_low: u8,
     unified_dock_saha_legacy_band_high: u8,
+    devtools_security_plan_contract: String,
+    devtools_security_product_percent: u8,
+    devtools_security_competitor_ux_percent: u8,
+    devtools_security_ack_gate_ready: bool,
+    devtools_security_loopback_opt_in_ready: bool,
+    devtools_security_remote_policy_gated_ready: bool,
+    devtools_security_smoke_ready: bool,
+    devtools_security_signoff_ready: bool,
+    devtools_security_smoke_contract: String,
+    devtools_security_saha_legacy_band_low: u8,
+    devtools_security_saha_legacy_band_high: u8,
 }
 
 #[derive(Serialize)]
@@ -2953,6 +2964,18 @@ fn build_shell_developer_cursor_bundle(
                 "legacy_external".into()
             },
             field_completeness_percent: devtools.unified_dock_competitor_ux_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 DevTools security".into(),
+            contract: devtools.devtools_security_plan_contract.clone(),
+            field_tier: if devtools.devtools_security_signoff_ready {
+                "localhost_strict".into()
+            } else if devtools.defaults_secure_when_off {
+                "secure_defaults".into()
+            } else {
+                "legacy_remote_bind".into()
+            },
+            field_completeness_percent: devtools.devtools_security_competitor_ux_percent,
         },
         DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
@@ -4773,6 +4796,12 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let security = lertiva_core::devtools::cpf8_devtools_security_product_status(
+        r0.inspect_fixture_catalog_ready,
+        r0.secure_defaults_floor_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4883,6 +4912,20 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
             lertiva_core::devtools::CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW,
         unified_dock_saha_legacy_band_high:
             lertiva_core::devtools::CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH,
+        devtools_security_plan_contract: security.plan_contract.to_string(),
+        devtools_security_product_percent: security.product_percent,
+        devtools_security_competitor_ux_percent: security.competitor_ux_percent,
+        devtools_security_ack_gate_ready: security.security_ack_gate_ready,
+        devtools_security_loopback_opt_in_ready: security.security_loopback_opt_in_ready,
+        devtools_security_remote_policy_gated_ready: security.security_remote_policy_gated_ready,
+        devtools_security_smoke_ready: security.security_smoke_ready,
+        devtools_security_signoff_ready: security.security_signoff_ready,
+        devtools_security_smoke_contract: lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SMOKE_CONTRACT
+            .to_string(),
+        devtools_security_saha_legacy_band_low:
+            lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_LOW,
+        devtools_security_saha_legacy_band_high:
+            lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_HIGH,
     }
 }
 

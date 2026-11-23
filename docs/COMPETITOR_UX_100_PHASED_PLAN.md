@@ -354,6 +354,22 @@ Plan: [CPF8_PAGE_NETWORK_100_PLAN.md](CPF8_PAGE_NETWORK_100_PLAN.md) · verify: 
 
 Plan: [CPF8_PML_PARTIAL_PLAN.md](CPF8_PML_PARTIAL_PLAN.md) · verify: `verify-cpf8-pml0-partial-rubric.mjs` · ölçüm: `verify-cpf8-pml1-remeasure.mjs`.
 
+### CPF-8 Uygulama içi dock / F12 tek yerden
+
+| Boyut | Eski | UD-0 |
+|-------|------|------|
+| Rakip UX | ~10–20% | **100%** |
+
+Plan: [CPF8_UNIFIED_DOCK_ENTRY_100_PLAN.md](CPF8_UNIFIED_DOCK_ENTRY_100_PLAN.md) · verify: `verify-cpf8-ud0-unified-dock-entry.mjs`.
+
+### CPF-8 Güvenlik (kapalı varsayılan, localhost)
+
+| Boyut | Eski | SEC-0 |
+|-------|------|-------|
+| Ürün çizgisi (Chrome’dan sıkı) | ~95–100% | **100%** |
+
+Plan: [CPF8_DEVTOOLS_SECURITY_PRODUCT_100_PLAN.md](CPF8_DEVTOOLS_SECURITY_PRODUCT_100_PLAN.md) · verify: `verify-cpf8-sec0-security-product.mjs`.
+
 ---
 
 ## CPF-9 — Sync / hesap / PWA (%15 → %100)

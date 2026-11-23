@@ -1020,6 +1020,19 @@ html[data-product-shell="premium-v2"] .toolbar-trailing .chrome-action-trailing:
   color: #202124;
 }
 
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .shell-settings-operator-only {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .chrome-shell-chrome-100-signoff,
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .chrome-shell-chrome-100-real-signoff {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .explorer-version {
+  display: none;
+}
+
 html[data-product-shell="premium-v2"] .toolbar-trailing .product-ribbon {
   display: inline-flex;
   margin: 0 4px 0 auto;

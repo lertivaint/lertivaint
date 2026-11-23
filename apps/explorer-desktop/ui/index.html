@@ -1028,6 +1028,7 @@
             role="status"
             aria-live="polite"
           ></p>
+          <div class="shell-settings-operator-only">
           <p class="shell-settings-field-label" data-i18n="shell-settings-engine-smoke-label">
             Web smoke URLs
           </p>
@@ -1035,7 +1036,6 @@
           <details
             id="shell-developer-hub-panel"
             class="devtools-panel shell-developer-hub-panel"
-            open
             data-shell-developer-hub-contract="shell-developer-hub-v1"
           >
             <summary data-i18n="shell-developer-hub-summary">Developer hub</summary>
@@ -1202,6 +1202,7 @@
               Hazır — önce MDN’de scroll, sonra «Akıcılık durumu».
             </pre>
           </div>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-privacy-group"
@@ -1299,6 +1300,13 @@
           data-settings-keywords="system hardware gpu startup background"
         >
           <legend data-i18n="shell-settings-system-heading">System</legend>
+          <label class="shell-settings-field shell-settings-check">
+            <input id="settings-show-operator-diag" type="checkbox" data-shell-operator-surface-toggle="1" />
+            <span data-i18n="shell-settings-show-operator-diag">Developer and operator details</span>
+          </label>
+          <p class="shell-settings-field-hint" data-i18n="shell-settings-show-operator-diag-hint">
+            Shows signoff diagnostics, smoke URLs, and the developer hub in Settings.
+          </p>
           <label class="shell-settings-field shell-settings-check">
             <input id="settings-continue-background" type="checkbox" checked />
             <span data-i18n="shell-settings-continue-background">Continue running in background</span>

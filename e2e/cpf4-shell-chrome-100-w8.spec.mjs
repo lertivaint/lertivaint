@@ -87,6 +87,11 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript(
     ({ shell, ui, session, restoreSnap, profiles, multiWindow, download, bookmark }) => {
+      try {
+        localStorage.setItem("lertivaint-shell-developer-surface", "1");
+      } catch {
+        /* private mode */
+      }
       window.__TAURI__ = {
         core: {
           invoke: async (cmd) => {

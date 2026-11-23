@@ -1,5 +1,32 @@
 import { t } from "./i18n.js";
 
+const SHELL_DEVELOPER_SURFACE_STORAGE = "lertivaint-shell-developer-surface";
+
+export function shellSettingsShowOperatorDiag() {
+  if (document.documentElement.dataset.shellDeveloperSurface === "1") return true;
+  try {
+    return localStorage.getItem(SHELL_DEVELOPER_SURFACE_STORAGE) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function setShellDeveloperSurface(enabled) {
+  document.documentElement.dataset.shellDeveloperSurface = enabled ? "1" : "0";
+  try {
+    if (enabled) localStorage.setItem(SHELL_DEVELOPER_SURFACE_STORAGE, "1");
+    else localStorage.removeItem(SHELL_DEVELOPER_SURFACE_STORAGE);
+  } catch {
+    /* private mode */
+  }
+}
+
+export function syncShellDeveloperSurfaceFromStorage() {
+  document.documentElement.dataset.shellDeveloperSurface = shellSettingsShowOperatorDiag()
+    ? "1"
+    : "0";
+}
+
 let tabsEl;
 let navErrorEl;
 let chromeShellSettings = {};
@@ -922,6 +949,7 @@ export function initShellChrome({
   bindTabsStripDnD();
   initChromeTabOverflowThumbnailHint();
   window.__lertivaSyncShellChromeView = renderShellChrome;
+  syncShellDeveloperSurfaceFromStorage();
 
   window.__lertivaShellActivateTab = onActivate;
   window.__lertivaShellCloseTab = onClose;
@@ -2747,7 +2775,8 @@ export function syncChromeShellChrome100ProgramSignoffPill(ready) {
     pill.setAttribute("role", "status");
     chrome.prepend(pill);
   }
-  pill.classList.toggle("hidden", !ready);
+  const showPill = ready && shellSettingsShowOperatorDiag();
+  pill.classList.toggle("hidden", !showPill);
   if (ready) {
     const pct = document.documentElement.getAttribute("data-cpf4-shell-chrome-100-felt-percent") ?? "100";
     pill.textContent = t("chrome-shell-chrome-100-program-ready", { percent: pct });
@@ -3436,7 +3465,8 @@ export function syncChromeShellChrome100RealSignoffPill(ready, pct) {
       chrome.prepend(pill);
     }
   }
-  pill.classList.toggle("hidden", !ready);
+  const showPill = ready && shellSettingsShowOperatorDiag();
+  pill.classList.toggle("hidden", !showPill);
   if (ready) {
     const percent = pct ?? cpf4ShellChrome100RealFeltRubricPercent();
     pill.textContent = t("chrome-shell-chrome-100-real-program-ready", { percent });
@@ -4509,6 +4539,18 @@ export async function refreshSettingsPanel() {
   if (productionExtensions) {
     productionExtensions.checked = settings.production_extensions_enabled !== false;
   }
+  const operatorSurfaceToggle = document.getElementById("settings-show-operator-diag");
+  if (operatorSurfaceToggle) {
+    if (operatorSurfaceToggle.dataset.shellOperatorBound !== "1") {
+      operatorSurfaceToggle.dataset.shellOperatorBound = "1";
+      operatorSurfaceToggle.addEventListener("change", () => {
+        setShellDeveloperSurface(operatorSurfaceToggle.checked);
+        window.__lertivaSyncChromeShellChrome100W14Markers?.();
+        void refreshSettingsPanel();
+      });
+    }
+    operatorSurfaceToggle.checked = shellSettingsShowOperatorDiag();
+  }
   if (profileSelect) {
     profileSelect.replaceChildren();
     for (const p of prof?.profiles ?? []) {
@@ -4722,7 +4764,23 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf8r0 builds */
       }
-      engineStatus.textContent = lines.join(" · ");
+      const operatorDiag = lines.join(" · ");
+      engineStatus.dataset.operatorDiagFull = operatorDiag;
+      if (shellSettingsShowOperatorDiag()) {
+        engineStatus.textContent = operatorDiag;
+      } else {
+        const prodSandbox = settings.production_sandbox_enabled !== false;
+        engineStatus.textContent = t("shell-settings-consumer-engine-status", {
+          version: eng.app_version,
+          content:
+            eng.content_mode === "osr_renderer"
+              ? t("shell-settings-consumer-content-osr")
+              : t("shell-settings-consumer-content-preview"),
+          security: prodSandbox
+            ? t("shell-settings-consumer-security-prod")
+            : t("shell-settings-consumer-security-beta"),
+        });
+      }
       engineSmoke.replaceChildren();
       const appendSmokeLink = (url) => {
         const li = document.createElement("li");

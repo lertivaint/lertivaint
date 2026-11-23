@@ -671,8 +671,8 @@
         >
           Change browser preferences and shortcuts. Press Escape to close.
         </p>
-        <div class="chrome-side-panel-header">
-          <span id="shell-settings-panel-title" data-i18n="shell-settings-title">Settings</span>
+        <div class="chrome-side-panel-header shell-settings-panel-header">
+          <span id="shell-settings-panel-title" class="shell-settings-panel-title" data-i18n="shell-settings-title">Settings</span>
           <button
             type="button"
             id="shell-settings-panel-close"
@@ -700,6 +700,8 @@
             />
           </label>
         </div>
+        <div class="shell-settings-layout" data-shell-settings-premium-layout="1">
+        <aside class="shell-settings-sidebar" data-i18n="shell-settings-nav-label" data-i18n-attr="aria-label" aria-label="Settings sections">
         <nav
           id="shell-settings-category-nav"
           class="shell-settings-category-nav"
@@ -788,6 +790,8 @@
             Profile
           </button>
         </nav>
+        </aside>
+        <div class="shell-settings-main">
         <script type="application/json" id="shell-settings-tree-manifest" data-cpf4-settings-tree-manifest="1">
           ["appearance","shortcuts","downloads","engine","privacy","sync","languages","system","profile"]
         </script>
@@ -1321,6 +1325,8 @@
             aria-live="polite"
           ></span>
         </fieldset>
+        </div>
+        </div>
       </div>
       <div
         id="find-bar"

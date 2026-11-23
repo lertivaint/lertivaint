@@ -50,6 +50,7 @@ if (!fs.readFileSync(mainJs, "utf8").includes("syncChromeShellChrome100W9Markers
 const htmlBody = fs.readFileSync(html, "utf8");
 for (const needle of [
   "shell-settings-category-nav",
+  "shell-settings-layout",
   "settings-profile-storage-path",
   "data-cpf4-shell-chrome-100-security-hub",
 ]) {

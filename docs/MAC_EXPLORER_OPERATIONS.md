@@ -302,6 +302,13 @@ bash scripts/mac-explorer-cpf8-dt3-e11-chain.sh
 bash scripts/mac-explorer-cpf8-dt3-e11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
 ```
 
+**DT-4 C11** (`cpf8-devtools-dt4-chain-v1`) — competitor bundle + `c11=1` motor satırı:
+
+```bash
+bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh
+bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
 Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):

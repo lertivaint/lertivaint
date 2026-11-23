@@ -108,6 +108,16 @@ Motor satırı `e11=1` = inspect katalog + güvenli varsayılan (DT-3 floor); Ch
 | # | İş | Durum | Verify |
 |---|-----|--------|--------|
 | DT-4.1 | Operatör `cpf8-c11-field-last.json` — tam bundle: `CPF8_C11_FIELD_COMPETITOR_FULL=1` | saha | `verify-cpf8-devtools-dt4-c11-production-gate.mjs` (`cpf8-devtools-dt4-c11-production-v1`) |
+| DT-4.2 | Tek komut: repo DT-4.1 + Mac C11 kaydı | saha | `mac-explorer-cpf8-dt4-c11-chain.sh` · `verify-cpf8-devtools-dt4-chain.mjs` |
+
+**Kontrat DT-4.2:** `cpf8-devtools-dt4-chain-v1`
+
+```bash
+bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh
+CPF8_C11_FIELD_COMPETITOR_FULL=1 bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Motor satırı `c11=1` = C11 fixture floor + ayarlar motor yüzeyi; tam bundle B11 + PF11B (`verify-c11-devtools-competitor.mjs`).
 
 **Hedef saha:** ~85% → **~88%** (`c11_competitor_field_full` + B11/PF11B bundle).
 

@@ -138,6 +138,12 @@ rm -rf "$HOME/Library/Application Support/lertivaint/cef" \
 
 Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI varsayılan `…/lertivaint/cef` profilini paylaşır — bozulmuş profil renderer’ı açılışta öldürür. Kabuk, ardışık `NoReply` sonrası otomatik `cef-recover` dizinine geçer (`navigate_tab cef-user-data-recover` trace).
 
+**OSR (Faz 2):** Soğuk açılışta debounced viewport sync boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`). Resize/DPR matrisi:
+
+```bash
+bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
+```
+
 3. Teşhis trace:
 
 ```bash

@@ -516,6 +516,17 @@ const OSR_DISPLAY_MAX_H = 1600;
 /** CPF-2: piksel titremesini birleştir — gereksiz set_view fırtınasını azaltır. */
 const OSR_VIEWPORT_QUANTUM = 4;
 const OSR_VIEWPORT_SYNC_MS = 200;
+/** CPF-2R-1 — debounced viewport sync only after boot / first paint (cold nav race). */
+let osrViewportPeriodicSyncEnabled = false;
+
+function enableOsrViewportPeriodicSync() {
+  if (osrViewportPeriodicSyncEnabled) {
+    return;
+  }
+  osrViewportPeriodicSyncEnabled = true;
+  document.documentElement.dataset.cpf2OsrBootViewportDefer = "cpf2-osr-boot-viewport-defer-v1";
+  scheduleOsrViewportSync({ repaint: true, force: true });
+}
 let lastOsrLayoutRender = null;
 let lastOsrViewportSyncKey = "";
 let osrViewportSyncTimer = null;
@@ -1328,7 +1339,10 @@ async function syncOsrViewportToShell({ repaint = false } = {}) {
   }
 }
 
-function scheduleOsrViewportSync({ repaint = false } = {}) {
+function scheduleOsrViewportSync({ repaint = false, force = false } = {}) {
+  if (!force && !osrViewportPeriodicSyncEnabled) {
+    return;
+  }
   if (osrViewportSyncTimer != null) {
     clearTimeout(osrViewportSyncTimer);
   }
@@ -1877,7 +1891,7 @@ async function paintOsrFromRender(r) {
     } else if (osrCanvas.classList.contains("osr-canvas--preview")) {
       osrCanvas.classList.remove("osr-canvas--preview");
     }
-    scheduleOsrViewportSync({ repaint: true });
+    scheduleOsrViewportSync({ repaint: true, force: true });
     return false;
   }
   return paintOsrPreviewFromRender(r);
@@ -4588,11 +4602,15 @@ function runNavigate(fn, { hintUrl } = {}) {
       const view = await fn();
       await applyNavigateView(navigateViewForApply(view));
       holdPending = viewNeedsAsyncRenderer(view);
+      if (!holdPending && renderMetaReadyForDisplay(view?.render)) {
+        enableOsrViewportPeriodicSync();
+      }
       if (holdPending) {
         try {
           const finalView = await pollNavigateViewUntilRender();
           await applyNavigateView(finalView);
           await kickOsrPaintBurst(finalView);
+          enableOsrViewportPeriodicSync();
           clearNavError();
         } catch (pollErr) {
           showNavError(String(pollErr));
@@ -4631,6 +4649,7 @@ function initShellRendererNavigateEvents() {
         await applyNavigateView(ready ? view : { ...view, render: null });
         if (ready) {
           await kickOsrPaintBurst(view);
+          enableOsrViewportPeriodicSync();
           clearNavError();
           stopNavPendingPaintPump();
           syncShellNavLoadingChrome(false);
@@ -6154,13 +6173,13 @@ void (async () => {
     watchOsrDprChanges();
     await refreshShellDeviceScale();
     await syncOsrViewportToShell();
-    scheduleOsrViewportSync();
     await bootstrapShellChromeMinimal();
     syncProductShellConsumerChrome();
     await promotePersistedWebTabAfterBoot();
     await bootstrapShellSessionWithTimeout(25000);
     syncProductShellConsumerChrome();
     document.documentElement.dataset.shellBootComplete = "1";
+    enableOsrViewportPeriodicSync();
     clearNavError();
     void bootGuiOsrSmokePump();
     try {

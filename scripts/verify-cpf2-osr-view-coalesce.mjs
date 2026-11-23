@@ -30,7 +30,13 @@ const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
 );
-for (const needle of ["OSR_VIEWPORT_QUANTUM", "quantizeOsrDim", "OSR_VIEWPORT_SYNC_MS"]) {
+for (const needle of [
+  "OSR_VIEWPORT_QUANTUM",
+  "quantizeOsrDim",
+  "OSR_VIEWPORT_SYNC_MS",
+  "enableOsrViewportPeriodicSync",
+  "cpf2-osr-boot-viewport-defer-v1",
+]) {
   if (!mainJs.includes(needle)) {
     errors.push(`main.js: missing ${needle}`);
   }

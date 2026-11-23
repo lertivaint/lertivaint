@@ -342,6 +342,9 @@ shell-settings-intel-field-program-operator = Intel field program: consumer={ $c
 shell-settings-shell-intel-field-program-ready = Shell Intel field program: CPF Intel + C2→B2 stack ✓
 shell-settings-shell-intel-field-program-building = Shell Intel field program: building (C2→B2 stack)
 shell-settings-shell-intel-field-program-operator = Shell Intel program: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
+shell-settings-intel-field-saha-suite-ready = Intel field suite: fast/full/mac modes + signoff record ready
+shell-settings-intel-field-saha-suite-building = Intel field suite: building (mac-explorer-intel-field-saha-suite.sh)
+shell-settings-intel-field-saha-suite-operator = Intel field suite: fast_chain={ $fast } · script={ $script } · modes={ $modes }
 shell-developer-hub-summary = Developer hub
 shell-developer-hub-hint = Parity summary and diagnostics — no Inspector console paste. Shortcuts ⌥⌘I panel, ⌥⌘F fluidity.
 shell-developer-hub-refresh = Refresh hub

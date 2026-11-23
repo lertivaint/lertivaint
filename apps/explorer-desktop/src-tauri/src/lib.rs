@@ -530,6 +530,8 @@ pub(crate) const SHELL_CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT: &str =
 /// Shell Intel saha programı; `verify-shell-intel-field-program-signoff.mjs`.
 pub(crate) const SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT: &str =
     "shell-intel-field-program-signoff-v1";
+/// Intel saha suite; `verify-intel-field-saha-suite.mjs`.
+pub(crate) const SHELL_INTEL_FIELD_SAHA_SUITE_CONTRACT: &str = "intel-field-saha-suite-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
@@ -1599,6 +1601,20 @@ struct ShellIntelFieldProgramParityStatus {
     shell_program_stack_ready: bool,
     cpf_intel_field_program_contract: String,
     terminal_shell_contract: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellIntelFieldSahaSuiteParityStatus {
+    shell_fix_wave: String,
+    intel_field_saha_suite_contract: String,
+    program_parity_gate_ready: bool,
+    intel_field_saha_suite_ready: bool,
+    shell_intel_field_program_ready: bool,
+    fast_chain_ready: bool,
+    suite_script_ready: bool,
+    depends_on: String,
+    suite_modes: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -5793,6 +5809,22 @@ fn shell_intel_field_program_parity_status() -> ShellIntelFieldProgramParityStat
         shell_program_stack_ready: st.shell_program_stack_ready,
         cpf_intel_field_program_contract: st.cpf_intel_field_program_contract.clone(),
         terminal_shell_contract: st.terminal_shell_contract.clone(),
+    }
+}
+
+#[tauri::command]
+fn shell_intel_field_saha_suite_parity_status() -> ShellIntelFieldSahaSuiteParityStatus {
+    let st = lertiva_shell::intel_field_saha_suite_status();
+    ShellIntelFieldSahaSuiteParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        intel_field_saha_suite_contract: SHELL_INTEL_FIELD_SAHA_SUITE_CONTRACT.to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        intel_field_saha_suite_ready: st.intel_field_saha_suite_ready,
+        shell_intel_field_program_ready: st.shell_intel_field_program_ready,
+        fast_chain_ready: st.fast_chain_ready,
+        suite_script_ready: st.suite_script_ready,
+        depends_on: st.depends_on.clone(),
+        suite_modes: st.suite_modes.clone(),
     }
 }
 
@@ -10117,6 +10149,7 @@ pub fn run() {
             shell_cpf_consumer_surface_parity_status,
             shell_cpf_intel_field_program_parity_status,
             shell_intel_field_program_parity_status,
+            shell_intel_field_saha_suite_parity_status,
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,

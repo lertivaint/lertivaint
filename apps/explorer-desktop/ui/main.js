@@ -179,6 +179,8 @@ export const CPF8_INTEL_FIELD_SIGNOFF_CONTRACT = "cpf8-intel-field-signoff-v1";
 export const CPF9_INTEL_FIELD_SIGNOFF_CONTRACT = "cpf9-intel-field-signoff-v1";
 /** CPF-10 Intel günlük sürücü — verify-cpf10-intel-field-signoff.mjs */
 export const CPF10_INTEL_FIELD_SIGNOFF_CONTRACT = "cpf10-intel-field-signoff-v1";
+/** CPF-11 Intel günlük sürücü — verify-cpf11-intel-field-signoff.mjs */
+export const CPF11_INTEL_FIELD_SIGNOFF_CONTRACT = "cpf11-intel-field-signoff-v1";
 /** CPF-C2-PROGRAM kabuk kapanışı — verify-cpfc2program-program-signoff.mjs */
 export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
 /** CPF-SHELL-CHROME-PROGRAM (4.7) — verify-cpfshellchromeprogram-program-signoff.mjs */
@@ -6142,6 +6144,18 @@ async function bootstrapShellSession() {
         cpf10Intel.cpf10_intel_field_chain_contract ?? "cpf10-intel-field-chain-v1";
     } catch (cpf10IntelErr) {
       console.warn("bootstrapShellSession cpf10 intel field signoff", cpf10IntelErr);
+    }
+    try {
+      const cpf11Intel = await invoke("shell_cpf11_intel_field_signoff_parity_status");
+      document.documentElement.dataset.cpf11IntelFieldSignoffContract =
+        cpf11Intel.cpf11_intel_field_signoff_contract ?? CPF11_INTEL_FIELD_SIGNOFF_CONTRACT;
+      document.documentElement.dataset.cpf11IntelFieldSignoffReady = cpf11Intel.cpf11_intel_field_signoff_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf11IntelFieldChain =
+        cpf11Intel.cpf11_intel_field_chain_contract ?? "cpf11-intel-field-chain-v1";
+    } catch (cpf11IntelErr) {
+      console.warn("bootstrapShellSession cpf11 intel field signoff", cpf11IntelErr);
     }
     try {
       const cpfc2program = await invoke("shell_cpf_c2_program_parity_status");

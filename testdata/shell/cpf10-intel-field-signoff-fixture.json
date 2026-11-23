@@ -1,0 +1,6 @@
+{
+  "contract": "cpf10-intel-field-signoff-v1",
+  "depends_on": "cpf9-intel-field-signoff-v1",
+  "distribution_contract": "cpf10-distribution-v1",
+  "program_signoff_contract": "cpf10r7-signoff-v1"
+}

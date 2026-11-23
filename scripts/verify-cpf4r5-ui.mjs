@@ -73,6 +73,8 @@ for (const needle of [
   "cpf4ShellBootInProgress",
   "cpf5-shell-boot-parity-v1",
   "cpf5ShellBootParityReady",
+  "cpf6-shell-boot-parity-v1",
+  "cpf6ShellBootParityReady",
 ]) {
   if (!mainJs.includes(needle)) {
     errors.push(`main.js: missing ${needle}`);

@@ -26,6 +26,8 @@ const trFtl = fs.readFileSync(
 );
 
 const fnNeedles = [
+  "pushCpf6WebCompatSettingsLines",
+  "cpf6-web-compat-consumer-surface-v1",
   "cpf6WebCompatTierLine",
   "cpf6WebCompatCatalogLine",
   "cpf6WebCompatGoldenLine",

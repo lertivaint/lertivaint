@@ -31,6 +31,9 @@ const BASE_SHELL = {
 };
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("lertivaint-shell-developer-surface", "1");
+  });
   await page.addInitScript((shell) => {
     window.__TAURI__ = {
       core: {
@@ -102,4 +105,20 @@ test("CPF-7 program R1 honest settings copy", async ({ page }) => {
   await expect(engine).toContainText("Uzantı saha kapsamı");
   await expect(engine).toContainText("5/5");
   await expect(engine).toContainText("extensions-technical");
+});
+
+test("CPF-7 consumer settings hide extensions technical", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem("lertivaint-shell-developer-surface");
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf7-extensions-consumer-surface",
+    "cpf7-extensions-consumer-surface-v1",
+    { timeout: 15_000 },
+  );
+  await page.locator("#shell-profile-badge").click();
+  const engine = page.locator("#settings-engine-status");
+  await expect(engine).not.toContainText("extensions-technical", { timeout: 10_000 });
+  await expect(engine).not.toContainText("Uzantı saha kapsamı");
 });

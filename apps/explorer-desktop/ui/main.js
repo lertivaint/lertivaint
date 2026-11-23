@@ -6216,6 +6216,9 @@ void (async () => {
     if (document.documentElement.dataset.cpf6FieldTier) {
       document.documentElement.dataset.cpf6ShellBootParityReady = "cpf6-shell-boot-parity-v1";
     }
+    if (document.documentElement.dataset.cpf7FieldTier) {
+      document.documentElement.dataset.cpf7ShellBootParityReady = "cpf7-shell-boot-parity-v1";
+    }
     enableOsrProductionFluidity();
     clearNavError();
     syncProductShellConsumerChrome();

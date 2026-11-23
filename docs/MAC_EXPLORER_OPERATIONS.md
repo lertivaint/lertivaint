@@ -144,6 +144,8 @@ Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERT
 
 **Web uyumluluk (Faz 6):** Boot parity (`cpf6-shell-boot-parity-v1`). Ayarlar → Motor: tüketici modda yalnızca katman + golden + üretim kapısı (`cpf6-web-compat-consumer-surface-v1`); WPT/golden-50/kırılma satırları operatör diagnostikte.
 
+**Uzantılar (Faz 7):** Boot parity (`cpf7-shell-boot-parity-v1`). Tüketici modda katman + golden + MV3 + üretim kapısı (`cpf7-extensions-consumer-surface-v1`); sideload/B10 saha ve `extensions-technical` operatör diagnostikte.
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

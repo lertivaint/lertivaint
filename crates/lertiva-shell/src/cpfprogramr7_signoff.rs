@@ -72,6 +72,20 @@ fn shell_chrome_program_complete_documented() -> bool {
         && SCRIPT.contains("verify-c2-shell-competitor.mjs")
 }
 
+fn intel_field_program_documented() -> bool {
+    const OPS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../docs/MAC_EXPLORER_OPERATIONS.md"
+    ));
+    const SHIP: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/cpf0-ship-lock-verify.sh"
+    ));
+    OPS.contains("verify-cpf-intel-field-program-signoff.mjs")
+        && OPS.contains("verify-cpf12-intel-field-signoff.mjs")
+        && SHIP.contains("verify-cpf-intel-field-program-chain.mjs")
+}
+
 pub fn cpfprogramr7_program_status() -> CpfProgramR7Status {
     let fixture = cpfprogramr7_signoff_fixture();
     let contract = fixture
@@ -107,7 +121,8 @@ pub fn cpfprogramr7_program_status() -> CpfProgramR7Status {
     let program_parity_gate_ready = gate_on(|f| f.program_parity_gate)
         && gate_on(|f| f.ship_lock_surface)
         && ship_lock_r7_documented()
-        && shell_chrome_program_complete_documented();
+        && shell_chrome_program_complete_documented()
+        && intel_field_program_documented();
 
     let cpf_program_r7_ready = aggregates_cpf4_through_cpf12_ready && program_parity_gate_ready;
 

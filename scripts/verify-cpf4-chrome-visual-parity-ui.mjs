@@ -36,6 +36,7 @@ const css = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/product-chrome-visual-parity.css"),
   "utf8",
 );
+const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
 if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel")) {
   errors.push("product-chrome-visual-parity.css: core chrome light rules missing");
 }
@@ -49,11 +50,12 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
+if (!html.includes("cpf4-chrome-visual-parity-v6")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v6+");
+}
 if (!html.includes('id="shell-settings-open-proxy"')) {
   errors.push("index.html: shell-settings-open-proxy missing");
 }
-
-const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
 if (!js.includes('scrollSettingsCategoryTarget("shell-settings-extensions-group")')) {
   errors.push("shell-chrome.js: extensions menu must scroll shell-settings-extensions-group");
 }
@@ -75,10 +77,15 @@ for (const needle of [
   "syncChromeSettingsPanelViewportMount",
   "syncChromeSettingsPaneChromeStyle",
   "resyncChromeSettingsEmbedIfOpen",
+  "chromeSettingsParityOpenPanelId",
+  "prepareChromeSettingsParityBeforeOpen",
 ]) {
   if (!js.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);
   }
+}
+if (!js.includes('chromeSettingsParityOpenPanelId(null) === "shell-settings-panel"')) {
+  errors.push("shell-chrome.js: W18 must resync chrome settings embed when open");
 }
 
 const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js"), "utf8");
@@ -103,9 +110,11 @@ if (runPlaywright) {
   if (process.env.CI) {
     execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
   }
+  const pwEnv = { ...process.env };
+  delete pwEnv.CI;
   execSync(
     "npx playwright test e2e/cpf4-chrome-visual-parity-ui.spec.mjs --config playwright.config.mjs",
-    { stdio: "inherit", cwd: root, env: { ...process.env, CI: process.env.CI || "1" } },
+    { stdio: "inherit", cwd: root, env: pwEnv },
   );
 }
 

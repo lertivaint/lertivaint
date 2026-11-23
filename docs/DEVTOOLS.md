@@ -37,6 +37,12 @@ Araç çubuğunda **DevTools** paneli: güvenlik uyarısını onaylamadan açıl
 
 Detay: [DEVTOOLS_PRODUCT_B11.md](DEVTOOLS_PRODUCT_B11.md).
 
+## Sayfa Elements (ED-1)
+
+Port açıkken Explorer kabuğu **Sayfa Elements inspector** (`shell_open_page_devtools`) ile aktif CEF sekmesine Chromium DevTools Frontend bağlar (harici Chrome gerekmez). Kabuk WK konsolu (`shell_open_web_inspector`) sayfa DOM'unu göstermez.
+
+Plan: [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md).
+
 ## Doğrulama
 
 ```bash

@@ -26,3 +26,4 @@ lertiva-integration-bootstrap = { path = "../../../integrations/lertiva-bootstra
 lertiva-osr-gpu = { path = "../../../crates/lertiva-osr-gpu" }
 lertiva-sync = { path = "../../../crates/lertiva-sync" }
 ureq = { version = "2", default-features = false, features = ["tls"] }
+url = "2"

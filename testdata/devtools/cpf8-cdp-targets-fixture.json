@@ -1,0 +1,19 @@
+[
+  {
+    "description": "",
+    "devtoolsFrontendUrl": "/devtools/inspector.html?ws=127.0.0.1:9222/devtools/page/AAAAAAAA",
+    "id": "AAAAAAAA",
+    "title": "Example Domain",
+    "type": "page",
+    "url": "https://example.com/",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/page/AAAAAAAA"
+  },
+  {
+    "description": "",
+    "id": "BBBBBBBB",
+    "title": "Service Worker",
+    "type": "service_worker",
+    "url": "https://example.com/sw.js",
+    "webSocketDebuggerUrl": "ws://127.0.0.1:9222/devtools/page/BBBBBBBB"
+  }
+]

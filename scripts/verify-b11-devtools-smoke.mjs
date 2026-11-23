@@ -39,7 +39,12 @@ for (const id of ["devtools-panel", "devtools-enable", "devtools-ack", "devtools
 }
 
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
-for (const needle of ["set_devtools_user_enabled", "devtools_health_check", "initDevToolsSettings"]) {
+for (const needle of [
+  "set_devtools_user_enabled",
+  "devtools_health_check",
+  "initDevToolsSettings",
+  "shell_open_page_devtools",
+]) {
   if (!mainJs.includes(needle)) {
     console.error(`verify-b11-devtools-smoke: main.js missing ${needle}`);
     process.exit(1);

@@ -488,6 +488,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
 pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
     "0.0.128-cpfshellb2programkapanis-program-signoff";
@@ -1885,6 +1886,16 @@ struct ShellDevToolsParityStatus {
 
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
+struct ShellPageDevtoolsOpenView {
+    window_label: String,
+    target_id: String,
+    target_title: String,
+    target_url: String,
+    frontend_url: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
 struct ShellMobileParityStatus {
     shell_fix_wave: String,
     mobile_cpf12_contract: String,
@@ -2840,6 +2851,7 @@ fn build_shell_developer_cursor_bundle(
             .into(),
         "node scripts/verify-cpf8-devtools.mjs".into(),
         "node scripts/verify-cpf8-ed0-elements-rubric.mjs".into(),
+        "node scripts/verify-cpf8-ed1-page-inspector.mjs".into(),
         "node scripts/verify-cpf9-sync-pwa.mjs".into(),
         "node scripts/verify-shell-developer-cursor-bundle.mjs".into(),
     ];
@@ -5735,6 +5747,74 @@ fn shell_open_web_inspector(app: AppHandle) -> Result<(), String> {
         .ok_or_else(|| "main window missing".to_string())?;
     win.open_devtools();
     Ok(())
+}
+
+fn fetch_devtools_json_list(bind_host: &str, port: u16) -> Result<String, String> {
+    let url = format!("http://{bind_host}:{port}/json/list");
+    let response = ureq::get(&url)
+        .call()
+        .map_err(|e| format!("devtools list request: {e}"))?;
+    let status = response.status();
+    if !(200..300).contains(&status) {
+        return Err(format!("devtools list http {status}"));
+    }
+    response
+        .into_string()
+        .map_err(|e| format!("devtools list body: {e}"))
+}
+
+fn shell_preferred_active_tab_url(state: &State<AppState>) -> Result<Option<String>, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(shell.active_tab().and_then(|tab| match &tab.kind {
+        TabKind::Web(url) => Some(url.clone()),
+        _ => None,
+    }))
+}
+
+/// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
+#[tauri::command]
+fn shell_open_page_devtools(
+    app: AppHandle,
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
+    let status = lertiva_core::devtools::devtools_status();
+    let preferred = shell_preferred_active_tab_url(&state)?;
+    let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
+    let view = lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref())
+        .map_err(|e| e.to_string())?;
+    let frontend = view
+        .frontend_url
+        .parse::<url::Url>()
+        .map_err(|e| format!("frontend url: {e}"))?;
+    if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
+        let _ = win.close();
+    }
+    let title = if view.target_title.is_empty() {
+        "Elements".to_string()
+    } else {
+        format!("Elements — {}", view.target_title)
+    };
+    WebviewWindowBuilder::new(
+        &app,
+        PAGE_DEVTOOLS_WINDOW_LABEL,
+        WebviewUrl::External(frontend),
+    )
+    .title(title)
+    .inner_size(960.0, 720.0)
+    .resizable(true)
+    .build()
+    .map_err(|e| e.to_string())?;
+    if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
+        let _ = win.set_focus();
+    }
+    Ok(ShellPageDevtoolsOpenView {
+        window_label: PAGE_DEVTOOLS_WINDOW_LABEL.to_string(),
+        target_id: view.target_id,
+        target_title: view.target_title,
+        target_url: view.target_url,
+        frontend_url: view.frontend_url,
+    })
 }
 
 #[tauri::command]
@@ -9447,6 +9527,7 @@ pub fn run() {
             shell_osr_fluidity_live_frame,
             shell_osr_fluidity_baseline_snapshot,
             shell_open_web_inspector,
+            shell_open_page_devtools,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

@@ -99,4 +99,9 @@ execSync("cargo test -p lertiva-core cpf8_elements_ed0_rubric", {
   cwd: root,
 });
 
+execSync("node scripts/verify-cpf8-ed1-page-inspector.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log(`verify-cpf8-ed0-elements-rubric: ok (${contract})`);

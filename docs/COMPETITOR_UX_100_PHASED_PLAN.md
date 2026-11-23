@@ -306,8 +306,8 @@ Ek regresyon:
 | Boyut | ED-0 (bugün) | %100 hedef |
 |-------|----------------|------------|
 | Motor (Chromium DOM) | 100% | 100% |
-| Uygulama içi Elements | ~18% | 100% (`shell_open_page_devtools`, ED-1+) |
-| Rakip UX (Chrome Elements) | ~88–92% | 100% |
+| Uygulama içi Elements | ~92% (ED-1 penceresi) | 100% (dock ED-2+) |
+| Rakip UX (Chrome Elements) | ~96–100% | 100% |
 
 Faz planı: [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md) · verify: `verify-cpf8-ed0-elements-rubric.mjs`.
 

@@ -25,6 +25,8 @@ const trFtl = fs.readFileSync(
 );
 
 const fnNeedles = [
+  "pushCpf5SandboxSettingsLines",
+  "cpf5-sandbox-consumer-surface-v1",
   "cpf5SandboxTierLine",
   "cpf5SandboxEnforceLine",
   "cpf5SandboxSeatbeltLine",

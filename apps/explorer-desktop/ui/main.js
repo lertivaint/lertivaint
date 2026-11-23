@@ -6210,8 +6210,16 @@ void (async () => {
     document.documentElement.dataset.shellBootComplete = "1";
     delete document.documentElement.dataset.cpf4ShellBootInProgress;
     document.documentElement.dataset.cpf4ShellBootChainReady = "cpf4-shell-boot-chain-v1";
+    if (document.documentElement.dataset.cpf5FieldTier) {
+      document.documentElement.dataset.cpf5ShellBootParityReady = "cpf5-shell-boot-parity-v1";
+    }
     enableOsrProductionFluidity();
     clearNavError();
+    syncProductShellConsumerChrome();
+    const settingsPanel = document.getElementById("shell-settings-panel");
+    if (settingsPanel && !settingsPanel.classList.contains("hidden")) {
+      void refreshSettingsPanel();
+    }
     void bootGuiOsrSmokePump();
     try {
       await initLocaleDependentUi();

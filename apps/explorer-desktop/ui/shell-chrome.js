@@ -67,6 +67,10 @@ export function syncProductShellConsumerChrome() {
       pill.classList.add("hidden");
     }
   }
+
+  document.documentElement.dataset.cpf5SandboxConsumerSurface = operator
+    ? "0"
+    : "cpf5-sandbox-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -736,6 +740,28 @@ function cpf5SandboxHelperLine(sb, translate) {
     return translate("shell-settings-sandbox-helper-ready-path", { name: base });
   }
   return translate("shell-settings-sandbox-helper-ready");
+}
+
+/** CPF-5 — Ayarlar → Motor: tüketici Chrome-benzeri özet vs operatör teknik blok. */
+export function pushCpf5SandboxSettingsLines(lines, sb, translate) {
+  lines.push(cpf5SandboxTierLine(sb, translate));
+  lines.push(cpf5SandboxEnforceLine(sb, translate));
+  lines.push(cpf5SandboxSeatbeltLine(sb, translate));
+  const seatbeltOptIn = cpf5SandboxSeatbeltOptInLine(sb, translate);
+  if (seatbeltOptIn) {
+    lines.push(seatbeltOptIn);
+  }
+  const operator = shellSettingsShowOperatorDiag();
+  if (operator) {
+    lines.push(cpf5SandboxHelperLine(sb, translate));
+  }
+  lines.push(cpf5SandboxSiteIsolationLine(sb, translate));
+  lines.push(cpf5SandboxMixedContentLine(sb, translate));
+  lines.push(cpf5SandboxPermissionsLine(sb, translate));
+  if (operator) {
+    lines.push(cpf5SandboxProgramFieldLine(sb, translate));
+    lines.push(cpf5SandboxTechnicalLine(sb));
+  }
 }
 
 function cpf5SandboxTechnicalLine(sb) {
@@ -4861,19 +4887,7 @@ export async function refreshSettingsPanel() {
         const fieldPct = sb.field_completeness_percent ?? 0;
         const enforceEff = sb.sandbox_enforce_effective ? "1" : "0";
         const seatbeltEff = sb.macos_seatbelt_effective ? "1" : "0";
-        lines.push(cpf5SandboxTierLine(sb, t));
-        lines.push(cpf5SandboxEnforceLine(sb, t));
-        lines.push(cpf5SandboxSeatbeltLine(sb, t));
-        const seatbeltOptIn = cpf5SandboxSeatbeltOptInLine(sb, t);
-        if (seatbeltOptIn) {
-          lines.push(seatbeltOptIn);
-        }
-        lines.push(cpf5SandboxHelperLine(sb, t));
-        lines.push(cpf5SandboxSiteIsolationLine(sb, t));
-        lines.push(cpf5SandboxMixedContentLine(sb, t));
-        lines.push(cpf5SandboxPermissionsLine(sb, t));
-        lines.push(cpf5SandboxProgramFieldLine(sb, t));
-        lines.push(cpf5SandboxTechnicalLine(sb));
+        pushCpf5SandboxSettingsLines(lines, sb, t);
         document.documentElement.dataset.cpf5SandboxProgramR6 = "1";
         document.documentElement.dataset.cpf5SecurityPanelField =
           sb.settings_hub_embed_ready && sb.site_permission_catalog_ready ? "1" : "0";

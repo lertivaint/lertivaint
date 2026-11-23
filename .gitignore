@@ -21,6 +21,9 @@ target/
 .parcel-cache/
 *.tsbuildinfo
 
+# Local dev sidecars
+.local/
+
 # Environment and secrets
 .env
 .env.*

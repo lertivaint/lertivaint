@@ -2,6 +2,22 @@
 
 **Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.128-cpfshellb2programkapanis-program-signoff` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
 
+## Cursor operatör matrisi (A–E) — repo doğrulama
+
+Tüm yollar main’de; ship sonrası hub’da beş kanal:
+
+| | Kanal | Env (özet) |
+|---|--------|------------|
+| A | Relay | `LERTIVAINT_CURSOR_AGENT_RELAY_URL` |
+| B | GitHub issue | `LERTIVAINT_GITHUB_PAT_FILE`, `LERTIVAINT_CURSOR_AGENT_GITHUB_ISSUE` |
+| C | Slack/Linear | `LERTIVAINT_CURSOR_AGENT_WEBHOOK_URL`, `_WEBHOOK_KIND` |
+| D | MCP localhost | `LERTIVAINT_CURSOR_MCP_LOCAL_ENABLE` + `node scripts/mcp-local-bridge.mjs` |
+| E | Cursor API | `CURSOR_API_KEY` / key file |
+
+```bash
+node scripts/verify-shell-cursor-operator-matrix.mjs
+```
+
 ## Publish → Applications
 
 ```bash

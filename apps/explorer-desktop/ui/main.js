@@ -41,6 +41,7 @@ import {
   syncChromeShellChrome100W14Markers,
   openChromeTabSearch,
   syncChromeShellChrome100SecondaryWindowChrome,
+  syncProductShellConsumerChrome,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
@@ -6155,8 +6156,10 @@ void (async () => {
     await syncOsrViewportToShell();
     scheduleOsrViewportSync();
     await bootstrapShellChromeMinimal();
+    syncProductShellConsumerChrome();
     await promotePersistedWebTabAfterBoot();
     await bootstrapShellSessionWithTimeout(25000);
+    syncProductShellConsumerChrome();
     document.documentElement.dataset.shellBootComplete = "1";
     clearNavError();
     void bootGuiOsrSmokePump();

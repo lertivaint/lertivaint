@@ -177,10 +177,21 @@
     btn?.click();
   }
 
+  function operatorSurfaceEnabled() {
+    return document.documentElement.dataset.shellDeveloperSurface === "1";
+  }
+
   function wireToolbar() {
     const wire = (btn) => {
       if (!btn || btn.dataset.wired === "1") return;
       btn.dataset.wired = "1";
+      if (!operatorSurfaceEnabled()) {
+        btn.classList.add("hidden");
+        btn.setAttribute("aria-hidden", "true");
+        return;
+      }
+      btn.classList.remove("hidden");
+      btn.removeAttribute("aria-hidden");
       btn.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();

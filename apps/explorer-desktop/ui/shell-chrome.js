@@ -19,12 +19,54 @@ export function setShellDeveloperSurface(enabled) {
   } catch {
     /* private mode */
   }
+  syncProductShellConsumerChrome();
 }
 
 export function syncShellDeveloperSurfaceFromStorage() {
   document.documentElement.dataset.shellDeveloperSurface = shellSettingsShowOperatorDiag()
     ? "1"
     : "0";
+  syncProductShellConsumerChrome();
+}
+
+/** CPF-4R-5 / günlük sürücü — Chrome gibi tüketici kabuk (operatör diagnostik kapalı). */
+export function syncProductShellConsumerChrome() {
+  const operator = shellSettingsShowOperatorDiag();
+  document.documentElement.dataset.cpf4ProductConsumerShell = operator
+    ? "0"
+    : "cpf4-product-consumer-shell-v1";
+
+  const hideUnlessOperator = (id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("hidden", !operator);
+    if (operator) {
+      el.removeAttribute("aria-hidden");
+    } else {
+      el.setAttribute("aria-hidden", "true");
+    }
+  };
+
+  hideUnlessOperator("chrome-multi-window-golden-roster");
+  hideUnlessOperator("shell-fluidity-diag-overflow");
+  hideUnlessOperator("shell-fluidity-diag-toolbar");
+
+  const chip = document.getElementById("chrome-a11y-audit-chip");
+  if (chip && !operator) {
+    chip.classList.add("visually-hidden");
+    chip.setAttribute("aria-hidden", "true");
+    chip.removeAttribute("data-cpf4-shell-chrome-a11y-audit-chip-ready");
+  }
+
+  for (const pillId of [
+    "chrome-shell-chrome-100-signoff",
+    "chrome-shell-chrome-100-real-signoff",
+  ]) {
+    const pill = document.getElementById(pillId);
+    if (pill && !operator) {
+      pill.classList.add("hidden");
+    }
+  }
 }
 
 let tabsEl;
@@ -3170,6 +3212,13 @@ function syncChromeShellChrome100W10ContractMarkers() {
 export function syncChromeShellChrome100MultiWindowGoldenRoster(mw = {}) {
   const roster = document.getElementById("chrome-multi-window-golden-roster");
   if (!roster) return;
+  if (!shellSettingsShowOperatorDiag()) {
+    roster.classList.add("hidden");
+    roster.setAttribute("aria-hidden", "true");
+    return;
+  }
+  roster.classList.remove("hidden");
+  roster.removeAttribute("aria-hidden");
   const root = document.documentElement;
   const count =
     mw.window_count ?? (root.dataset.cpf4r6WindowCount != null ? Number(root.dataset.cpf4r6WindowCount) : 1);
@@ -4065,10 +4114,13 @@ export function initChromeA11yAuditStatus(meta = {}) {
       status.textContent = "WCAG AA shell audit ready";
     }
   }
-  if (chip && meta.wcag_audit_ready) {
+  if (chip && meta.wcag_audit_ready && shellSettingsShowOperatorDiag()) {
     chip.classList.remove("visually-hidden");
     chip.removeAttribute("aria-hidden");
     chip.setAttribute("data-cpf4-shell-chrome-a11y-audit-chip-ready", "1");
+  } else if (chip) {
+    chip.classList.add("visually-hidden");
+    chip.setAttribute("aria-hidden", "true");
   }
   document.documentElement.setAttribute("data-cpf4-shell-chrome-a11y-audit-status-ready", "1");
 }

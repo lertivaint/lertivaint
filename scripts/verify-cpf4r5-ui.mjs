@@ -60,6 +60,8 @@ for (const needle of [
   "CPF4R5_SIDE_PANEL_SCRIM_ID",
   "syncChromeSidePanelScrim",
   "markCpf4r5TabStripPolish",
+  "syncProductShellConsumerChrome",
+  "cpf4-product-consumer-shell-v1",
 ]) {
   if (!baseChrome.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

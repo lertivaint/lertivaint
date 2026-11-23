@@ -91,6 +91,16 @@ launchctl setenv LERTIVAINT_CURSOR_WEBHOOK_TOKEN "…"
 
 Geliştirici hub → **Slack / Linear’a gönder**. Sözleşme: `integrations/cursor-team-webhook/README.md`.
 
+### Cursor agent — seçenek D (localhost MCP, geliştirici)
+
+Yalnızca loopback HTTP köprüsü; Cloud Agent erişemez.
+
+```bash
+launchctl setenv LERTIVAINT_CURSOR_MCP_LOCAL_URL "http://127.0.0.1:9780/lertivaint/explorer-operator"
+```
+
+Geliştirici hub → **MCP localhost (geliştirici)**. Sözleşme: `integrations/cursor-mcp-local/README.md`.
+
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 
 Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`; `devtools_console_readonly: true`. Probe exit **2** ise üstteki Publish bloğunu tekrarla.

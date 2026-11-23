@@ -572,6 +572,8 @@ bash scripts/mac-explorer-intel-field-saha-suite.sh --all "/Applications/Lertiva
 
 ## CPF-4 kabuk (Intel günlük sürücü)
 
+**Kontrat:** `cpf4-intel-field-signoff-v1` · zincir: `cpf4-intel-field-chain-v1` · IPC: `shell_cpf4_intel_field_signoff_parity_status` · üst kapı: `intel-field-saha-suite-v1` + CPF-3 saha signoff.
+
 CPF-3 saha signoff sonrası:
 
 ```bash

@@ -532,6 +532,8 @@ pub(crate) const SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT: &str =
     "shell-intel-field-program-signoff-v1";
 /// Intel saha suite; `verify-intel-field-saha-suite.mjs`.
 pub(crate) const SHELL_INTEL_FIELD_SAHA_SUITE_CONTRACT: &str = "intel-field-saha-suite-v1";
+/// CPF-4 Intel günlük sürücü; `verify-cpf4-intel-field-signoff.mjs`.
+pub(crate) const SHELL_CPF4_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf4-intel-field-signoff-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
@@ -1615,6 +1617,24 @@ struct ShellIntelFieldSahaSuiteParityStatus {
     suite_script_ready: bool,
     depends_on: String,
     suite_modes: Vec<String>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf4IntelFieldSignoffParityStatus {
+    shell_fix_wave: String,
+    cpf4_intel_field_signoff_contract: String,
+    cpf4_intel_field_chain_contract: String,
+    program_parity_gate_ready: bool,
+    cpf4_intel_field_signoff_ready: bool,
+    cpf3_field_signoff_ready: bool,
+    cpf4_shell_parity_ready: bool,
+    cpf4r7_program_ready: bool,
+    intel_field_saha_suite_ready: bool,
+    daily_rubric_ready: bool,
+    depends_on: String,
+    program_signoff_contract: String,
+    daily_rubric_min_percent: u8,
 }
 
 #[derive(Serialize)]
@@ -5825,6 +5845,26 @@ fn shell_intel_field_saha_suite_parity_status() -> ShellIntelFieldSahaSuiteParit
         suite_script_ready: st.suite_script_ready,
         depends_on: st.depends_on.clone(),
         suite_modes: st.suite_modes.clone(),
+    }
+}
+
+#[tauri::command]
+fn shell_cpf4_intel_field_signoff_parity_status() -> ShellCpf4IntelFieldSignoffParityStatus {
+    let st = lertiva_shell::cpf4_intel_field_signoff_status();
+    ShellCpf4IntelFieldSignoffParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf4_intel_field_signoff_contract: SHELL_CPF4_INTEL_FIELD_SIGNOFF_CONTRACT.to_string(),
+        cpf4_intel_field_chain_contract: st.intel_field_program_chain_contract.clone(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        cpf4_intel_field_signoff_ready: st.cpf4_intel_field_signoff_ready,
+        cpf3_field_signoff_ready: st.cpf3_field_signoff_ready,
+        cpf4_shell_parity_ready: st.cpf4_shell_parity_ready,
+        cpf4r7_program_ready: st.cpf4r7_program_ready,
+        intel_field_saha_suite_ready: st.intel_field_saha_suite_ready,
+        daily_rubric_ready: st.daily_rubric_ready,
+        depends_on: st.depends_on.clone(),
+        program_signoff_contract: st.program_signoff_contract.clone(),
+        daily_rubric_min_percent: st.daily_rubric_min_percent,
     }
 }
 
@@ -10150,6 +10190,7 @@ pub fn run() {
             shell_cpf_intel_field_program_parity_status,
             shell_intel_field_program_parity_status,
             shell_intel_field_saha_suite_parity_status,
+            shell_cpf4_intel_field_signoff_parity_status,
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,

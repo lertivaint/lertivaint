@@ -5,10 +5,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-cpf7-intel-field-signoff-smoke ==="
-echo "contract: cpf7-extensions-v1 + cpf7-extensions-r6-program-v1"
+echo "contract: cpf7-intel-field-signoff-v1 (CPF-6 → CPF-7)"
 
-node "${ROOT}/scripts/verify-cpf7-extensions.mjs"
-node "${ROOT}/scripts/verify-cpf7r7-program-signoff.mjs"
+node "${ROOT}/scripts/verify-cpf7-intel-field-signoff.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: Mac extensions field (not macOS)"

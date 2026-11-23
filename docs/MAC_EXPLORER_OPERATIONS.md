@@ -243,16 +243,18 @@ Ship zinciri (`cpf0-ship-lock-verify.sh`) önce `verify-shell-cursor-operator-ma
 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 
-Intel daily / saha zinciri (EX-0 plan + R0…R6):
+Intel daily / saha zinciri (CPF-6 sonrası, EX-0 plan + R0…R6):
 
 ```bash
+bash scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf7-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf7-intel-field-signoff.mjs
 ```
 
 Repo only:
 
 ```bash
-node scripts/verify-cpf7-extensions.mjs
+node scripts/verify-cpf7-intel-field-signoff.mjs
 node scripts/verify-cpf7-intel-field-chain.mjs
 ```
 

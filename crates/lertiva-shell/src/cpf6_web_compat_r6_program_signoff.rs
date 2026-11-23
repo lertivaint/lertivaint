@@ -71,7 +71,8 @@ fn operator_record_documented() -> bool {
         && DOC.contains("mac-explorer-cpf6-web-compat-program-r6-signoff.sh")
         && DOC.contains("mac-explorer-cpf6-intel-field-signoff-smoke.sh")
         && DOC.contains("cpf6-intel-field-chain-v1")
-        && INTEL.contains("verify-cpf6-web-compat.mjs")
+        && (INTEL.contains("verify-cpf6-web-compat.mjs")
+            || INTEL.contains("verify-cpf6-intel-field-signoff.mjs"))
         && INTEL.contains("mac-explorer-cpf6-web-compat-program-r6-signoff.sh")
 }
 

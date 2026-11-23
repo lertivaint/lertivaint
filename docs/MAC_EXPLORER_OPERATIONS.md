@@ -288,6 +288,13 @@ bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh
 bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
 ```
 
+**DT-2 B11** (`cpf8-devtools-dt2-chain-v1`) — Explorer’da DevTools opt-in + **Sağlık kontrolü**, sonra:
+
+```bash
+bash scripts/mac-explorer-cpf8-dt2-b11-chain.sh
+bash scripts/mac-explorer-cpf8-dt2-b11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
 Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):

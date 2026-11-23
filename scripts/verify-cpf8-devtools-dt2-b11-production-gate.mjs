@@ -50,5 +50,9 @@ execSync("cargo test -p lertiva-shell cpf8_devtools_dt2_", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-dt2-chain.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(`verify-cpf8-devtools-dt2-b11-production-gate: ok (${contract})`);

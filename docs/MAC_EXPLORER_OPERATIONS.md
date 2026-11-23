@@ -483,7 +483,14 @@ bash scripts/mac-explorer-intel-field-saha-suite.sh --full
 
 # Mac .app ile tüm Intel saha smokeleri
 bash scripts/mac-explorer-intel-field-saha-suite.sh --mac "/Applications/Lertivaint Explorer.app"
+
+# Tam repo + Mac smokeler (tek sefer, .app gerekli)
+bash scripts/mac-explorer-intel-field-saha-suite.sh --all "/Applications/Lertivaint Explorer.app"
 ```
+
+**GitHub Actions (macOS runner):** Actions → `intel-field-saha-suite` → `workflow_dispatch` → `mode=all` (PR merge sonrası veya workflow dalında).
+
+**Yerel Mac worker (önerilen tam saha):** `docs/MAC_WORKER_SETUP.md` — `agent worker start` sonrası cloud agent bu Mac’te `--all` çalıştırabilir.
 
 ## CPF-4 kabuk (Intel günlük sürücü)
 

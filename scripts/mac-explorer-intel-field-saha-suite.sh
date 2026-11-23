@@ -12,6 +12,7 @@ for arg in "$@"; do
     --fast) MODE="fast" ;;
     --full) MODE="full" ;;
     --mac) MODE="mac" ;;
+    --all) MODE="all" ;;
     *.app | */*.app)
       APP="${arg}"
       ;;
@@ -20,6 +21,7 @@ for arg in "$@"; do
       echo "  fast (default): operator matrix + Intel chain verify'ları"
       echo "  full: verify-shell-intel-field-program-signoff.mjs (uzun)"
       echo "  mac: Darwin + .app — CPF-3…12 Intel smokes + shell Intel smoke"
+      echo "  all: --full then --mac (Darwin + .app)"
       exit 0
       ;;
   esac
@@ -91,11 +93,24 @@ for script in "${FAST_CHAINS[@]}"; do
   run_node "${id}" "${script}"
 done
 
-if [[ "${MODE}" == "full" ]]; then
+if [[ "${MODE}" == "full" || "${MODE}" == "all" ]]; then
   run_node "shell-intel-field-program-signoff" "verify-shell-intel-field-program-signoff.mjs"
 fi
 
-if [[ "${MODE}" == "mac" ]] || [[ "${MODE}" == "full" && "${PLATFORM}" == "Darwin" && -d "${APP}" ]]; then
+MAC_MODE=false
+if [[ "${MODE}" == "mac" ]]; then
+  MAC_MODE=true
+elif [[ "${MODE}" == "all" && "${PLATFORM}" == "Darwin" ]]; then
+  MAC_MODE=true
+elif [[ "${MODE}" == "full" && "${PLATFORM}" == "Darwin" && -d "${APP}" ]]; then
+  MAC_MODE=true
+fi
+
+if [[ "${MODE}" == "all" && "${PLATFORM}" != "Darwin" ]]; then
+  echo "skip: --all Mac smokeleri (Linux/CI — yalnızca --full repo kapısı çalıştırıldı)"
+fi
+
+if [[ "${MAC_MODE}" == "true" ]]; then
   if [[ "${PLATFORM}" != "Darwin" ]]; then
     record_step "mac-smokes" 0 "not Darwin"
     FAILED=1

@@ -200,7 +200,10 @@ function cpf8DevToolsTechnicalLine(dt) {
   const ed0Bit = dt.elements_dom_plan_contract ? "ed0=1" : "ed0=0";
   const elementsBit = `elements=${dt.elements_competitor_ux_percent ?? 0}`;
   const inAppBit = `in_app=${dt.elements_in_app_percent ?? 0}`;
-  const pageInspBit = dt.page_inspector_in_app_ready ? "page_insp=1" : "page_insp=0";
+  const pageInspBit =
+    dt.page_inspector_in_app_ready && (dt.elements_in_app_percent ?? 0) >= 92
+      ? "page_insp=1"
+      : "page_insp=0";
   return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${elementsBit} · ${inAppBit} · ${pageInspBit}`;
 }
 

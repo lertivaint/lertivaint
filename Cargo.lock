@@ -1034,6 +1034,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-updater",
  "ureq",
+ "url",
 ]
 
 [[package]]

@@ -26,15 +26,15 @@
 
 ---
 
-## ED-1 — Sıfır sürtünmeli sayfa inspector’ı (~18% → ~92% in-app)
+## ED-1 — Sıfır sürtünmeli sayfa inspector’ı (~18% → ~92% in-app) ✓
 
-| # | İş |
-|---|-----|
-| 1.1 | `GET 127.0.0.1:9222/json/list` → aktif sekme `webSocketDebuggerUrl` |
-| 1.2 | `shell_open_page_devtools(tab_id?)` — policy gate |
-| 1.3 | Ayarlar: “Kabuk konsolu” vs “Sayfa (Elements)” ayrımı |
+| # | İş | Durum |
+|---|-----|--------|
+| 1.1 | `GET …/json/list` → aktif sekme `webSocketDebuggerUrl` | ✓ |
+| 1.2 | `shell_open_page_devtools` — opt-in + localhost gate | ✓ `page-devtools` penceresi |
+| 1.3 | Ayarlar: kabuk vs sayfa ipucu + **Sayfa Elements inspector** | ✓ |
 
-**Verify:** `verify-cpf8-ed1-page-inspector.mjs` (gelecek) · `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP=1` ile rubrik `page_inspector_in_app_ready`.
+**Verify:** `verify-cpf8-ed1-page-inspector.mjs` (`cpf8-ed1-page-inspector-v1`). Rubrik: `elements_in_app_percent` = 92; kapatmak için `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP=0`.
 
 ---
 

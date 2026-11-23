@@ -6978,6 +6978,7 @@ async function initPwaSyncSettings() {
 async function initDevToolsSettings() {
   const applyBtn = document.getElementById("devtools-apply");
   const healthBtn = document.getElementById("devtools-health");
+  const openPageBtn = document.getElementById("devtools-open-page");
   const statusEl = document.getElementById("devtools-status-line");
   const toggle = document.getElementById("devtools-enable");
   const ack = document.getElementById("devtools-ack");
@@ -7033,6 +7034,7 @@ async function initDevToolsSettings() {
     statusEl.textContent = s.inspector_url
       ? t("devtools-status-on", { url: s.inspector_url })
       : t("devtools-status-blocked");
+    await syncOpenPageInspectorUi();
   };
 
   applyBtn.addEventListener("click", async () => {
@@ -7061,6 +7063,35 @@ async function initDevToolsSettings() {
     }
   });
 
+  const syncOpenPageInspectorUi = async () => {
+    if (!openPageBtn) return;
+    try {
+      const s = await invoke("devtools_status");
+      openPageBtn.disabled = !s.enabled;
+    } catch {
+      openPageBtn.disabled = true;
+    }
+  };
+
+  openPageBtn?.addEventListener("click", async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!s.enabled) {
+        showNavError(t("devtools-open-page-disabled"));
+        return;
+      }
+      const opened = await invoke("shell_open_page_devtools");
+      clearNavError();
+      statusEl.textContent = t("devtools-open-page-opened", {
+        title: opened.target_title || opened.target_url,
+      });
+      await refreshSettingsPanel();
+      window.__lertivaRefreshDeveloperHub?.();
+    } catch (err) {
+      showNavError(String(err));
+    }
+  });
+
   healthBtn?.addEventListener("click", async () => {
     try {
       const h = await invoke("devtools_health_check");
@@ -7073,4 +7104,5 @@ async function initDevToolsSettings() {
   });
 
   await refreshStatus();
+  await syncOpenPageInspectorUi();
 }

@@ -40,7 +40,11 @@ for (const needle of ["initDevToolsSettings", "devtools_health_check", "set_devt
   }
 }
 
-for (const needle of ["cpf8_inspect_fixture", "cpf8_defaults_secure_when_off"]) {
+for (const needle of [
+  "cpf8_inspect_fixture",
+  "cpf8_defaults_secure_when_off",
+  "page_inspector_frontend_view",
+]) {
   if (!devtoolsRs.includes(needle)) {
     errors.push(`devtools.rs: missing ${needle}`);
   }

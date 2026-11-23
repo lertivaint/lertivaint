@@ -1,7 +1,7 @@
 //! E11 — CEF/Chromium remote debugging (opt-in, localhost-first).
 //! B11 — kullanıcı ayarı, health smoke, varsayılan kapalı.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::process::Command;
 use std::time::Duration;
@@ -138,11 +138,142 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
 }
 
 pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
-pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-1";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-2";
 /// Chromium/CEF — sayfa DOM/CDP motoru rakiple aynı çekirdek.
 pub const CPF8_ELEMENTS_ENGINE_PERCENT: u8 = 100;
 /// ED-0: uzaktan attach; gömülü sayfa inspector henüz yok.
 pub const CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT: u8 = 18;
+/// ED-1: ayrı pencerede DevTools Frontend (Elements).
+pub const CPF8_ELEMENTS_IN_APP_ED1_PERCENT: u8 = 92;
+/// Pinned DevTools Frontend rev for CEF remote debugging attach.
+pub const CPF8_DEVTOOLS_FRONTEND_SERVE_REV: &str = "69332626163f6871335e8bd9e9b737e5b52dd082";
+const CPF8_CDP_TARGETS_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/devtools/cpf8-cdp-targets-fixture.json");
+
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DevtoolsCdpTarget {
+    pub id: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub url: String,
+    pub web_socket_debugger_url: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct PageInspectorFrontendView {
+    pub target_id: String,
+    pub target_title: String,
+    pub target_url: String,
+    pub frontend_url: String,
+    pub web_socket_debugger_url: String,
+}
+
+#[derive(Debug, thiserror::Error, PartialEq, Eq)]
+pub enum PageInspectorError {
+    #[error("devtools disabled")]
+    Disabled,
+    #[error("devtools bind not allowed")]
+    BindNotAllowed,
+    #[error("no page CDP target")]
+    NoPageTarget,
+    #[error("invalid webSocketDebuggerUrl")]
+    InvalidWebSocketUrl,
+}
+
+pub fn normalize_url_for_devtools_match(url: &str) -> String {
+    let trimmed = url.trim().trim_end_matches('/');
+    trimmed.to_ascii_lowercase()
+}
+
+pub fn parse_devtools_cdp_targets(json: &str) -> Result<Vec<DevtoolsCdpTarget>, serde_json::Error> {
+    serde_json::from_str(json)
+}
+
+pub fn select_devtools_page_target<'a>(
+    targets: &'a [DevtoolsCdpTarget],
+    preferred_url: Option<&str>,
+) -> Option<&'a DevtoolsCdpTarget> {
+    let pages: Vec<&DevtoolsCdpTarget> = targets.iter().filter(|t| t.kind == "page").collect();
+    if pages.is_empty() {
+        return None;
+    }
+    if let Some(pref) = preferred_url {
+        let want = normalize_url_for_devtools_match(pref);
+        if let Some(found) = pages
+            .iter()
+            .find(|t| normalize_url_for_devtools_match(&t.url) == want)
+        {
+            return Some(found);
+        }
+    }
+    pages.first().copied()
+}
+
+fn percent_encode_inspector_ws_param(host_path: &str) -> String {
+    let mut out = String::with_capacity(host_path.len());
+    for b in host_path.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b':' | b'/' => {
+                out.push(b as char);
+            }
+            _ => {
+                use std::fmt::Write as _;
+                let _ = write!(out, "%{b:02X}");
+            }
+        }
+    }
+    out
+}
+
+pub fn inspector_frontend_url(web_socket_debugger_url: &str) -> Result<String, PageInspectorError> {
+    if web_socket_debugger_url.is_empty() {
+        return Err(PageInspectorError::InvalidWebSocketUrl);
+    }
+    let host_path = web_socket_debugger_url
+        .strip_prefix("ws://")
+        .or_else(|| web_socket_debugger_url.strip_prefix("wss://"))
+        .unwrap_or(web_socket_debugger_url);
+    if host_path.is_empty() {
+        return Err(PageInspectorError::InvalidWebSocketUrl);
+    }
+    let ws = percent_encode_inspector_ws_param(host_path);
+    Ok(format!(
+        "https://chrome-devtools-frontend.appspot.com/serve_rev/@{}/inspector.html?ws={ws}",
+        CPF8_DEVTOOLS_FRONTEND_SERVE_REV
+    ))
+}
+
+pub fn page_inspector_frontend_view(
+    targets_json: &str,
+    preferred_url: Option<&str>,
+) -> Result<PageInspectorFrontendView, PageInspectorError> {
+    let targets =
+        parse_devtools_cdp_targets(targets_json).map_err(|_| PageInspectorError::NoPageTarget)?;
+    let target = select_devtools_page_target(&targets, preferred_url)
+        .ok_or(PageInspectorError::NoPageTarget)?;
+    let frontend_url = inspector_frontend_url(&target.web_socket_debugger_url)?;
+    Ok(PageInspectorFrontendView {
+        target_id: target.id.clone(),
+        target_title: target.title.clone(),
+        target_url: target.url.clone(),
+        frontend_url,
+        web_socket_debugger_url: target.web_socket_debugger_url.clone(),
+    })
+}
+
+pub fn page_inspector_user_gate() -> Result<(), PageInspectorError> {
+    if !devtools_enabled() {
+        return Err(PageInspectorError::Disabled);
+    }
+    if !bind_allowed(&devtools_bind_host()) {
+        return Err(PageInspectorError::BindNotAllowed);
+    }
+    Ok(())
+}
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -158,14 +289,23 @@ pub struct Cpf8ElementsDomStatus {
 
 /// ED-1 — gömülü sayfa inspector (`shell_open_page_devtools`).
 pub fn cpf8_page_inspector_in_app_ready() -> bool {
-    std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP")
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_page_inspector_dock_ready() -> bool {
+    std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK")
         .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
         .unwrap_or(false)
 }
 
 pub fn cpf8_elements_in_app_percent() -> u8 {
+    if cpf8_page_inspector_dock_ready() {
+        return 96;
+    }
     if cpf8_page_inspector_in_app_ready() {
-        return 100;
+        return CPF8_ELEMENTS_IN_APP_ED1_PERCENT;
     }
     CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT
 }
@@ -567,18 +707,37 @@ mod tests {
     fn cpf8_elements_ed0_rubric() {
         let _g = ENV_LOCK.lock().expect("env lock");
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK");
         assert_eq!(CPF8_ELEMENTS_ENGINE_PERCENT, 100);
-        assert_eq!(cpf8_elements_in_app_percent(), 18);
-        assert_eq!(cpf8_elements_competitor_ux_percent(true), 90);
-        assert!(!cpf8_page_inspector_in_app_ready());
+        assert!(cpf8_page_inspector_in_app_ready());
+        assert_eq!(
+            cpf8_elements_in_app_percent(),
+            CPF8_ELEMENTS_IN_APP_ED1_PERCENT
+        );
+        assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
         let st = cpf8_elements_dom_status(true);
         assert_eq!(st.plan_contract, CPF8_ELEMENTS_DOM_PLAN_CONTRACT);
-        assert!(st.remote_attach_only);
-        assert_eq!(st.next_phase, "ED-1");
-        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP", "1");
-        assert!(cpf8_page_inspector_in_app_ready());
-        assert_eq!(cpf8_elements_in_app_percent(), 100);
-        assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
+        assert!(!st.remote_attach_only);
+        assert_eq!(st.next_phase, "ED-2");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP", "0");
+        assert!(!cpf8_page_inspector_in_app_ready());
+        assert_eq!(cpf8_elements_in_app_percent(), 18);
+        assert_eq!(cpf8_elements_competitor_ux_percent(true), 90);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP");
+    }
+
+    #[test]
+    fn cpf8_page_inspector_cdp_fixture() {
+        let targets = parse_devtools_cdp_targets(CPF8_CDP_TARGETS_FIXTURE_JSON).expect("json");
+        let picked =
+            select_devtools_page_target(&targets, Some("https://example.com/")).expect("page");
+        assert_eq!(picked.id, "AAAAAAAA");
+        let view =
+            page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None).expect("frontend");
+        assert!(view
+            .frontend_url
+            .contains("chrome-devtools-frontend.appspot.com"));
+        assert!(view.frontend_url.contains("devtools/page/AAAAAAAA"));
+        assert!(inspector_frontend_url("").is_err());
     }
 }

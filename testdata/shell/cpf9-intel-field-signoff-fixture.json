@@ -2,5 +2,6 @@
   "contract": "cpf9-intel-field-signoff-v1",
   "depends_on": "cpf8-intel-field-signoff-v1",
   "sync_pwa_contract": "cpf9-sync-pwa-v1",
-  "program_signoff_contract": "cpf9r7-signoff-v1"
+  "program_signoff_contract": "cpf9r7-signoff-v1",
+  "program_parity_gate": true
 }

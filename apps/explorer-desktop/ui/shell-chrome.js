@@ -1203,6 +1203,41 @@ function cpf8IntelFieldTechnicalLine(cpf8Intel) {
   return `cpf8-intel-field-technical · ${gate} · ${ready} · ${prog}`;
 }
 
+export function cpf9IntelFieldSignoffDailyLine(cpf9Intel, translate) {
+  if (!cpf9Intel?.cpf9_intel_field_signoff_ready) {
+    return translate("shell-settings-cpf9-intel-field-building");
+  }
+  return translate("shell-settings-cpf9-intel-field-ready");
+}
+
+function cpf9IntelFieldSignoffOperatorLine(cpf9Intel, translate) {
+  const cpf8 = cpf9Intel.cpf8_intel_field_signoff_ready ? "1" : "0";
+  const sync = cpf9Intel.sync_field_signoff_ready ? "1" : "0";
+  const r7 = cpf9Intel.cpf9r7_program_ready ? "1" : "0";
+  return translate("shell-settings-cpf9-intel-field-operator", { cpf8, sync, r7 });
+}
+
+function cpf9IntelFieldTechnicalLine(cpf9Intel) {
+  const gate = cpf9Intel.program_parity_gate_ready ? "gate=1" : "gate=0";
+  const ready = cpf9Intel.cpf9_intel_field_signoff_ready ? "cpf9=1" : "cpf9=0";
+  const prog = cpf9Intel.cpf9_sync_pwa_program_ready ? "sync_prog=1" : "sync_prog=0";
+  return `cpf9-intel-field-technical · ${gate} · ${ready} · ${prog}`;
+}
+
+/** CPF-9 Intel günlük sürücü — Ayarlar operatör satırları. */
+export function pushCpf9IntelFieldSignoffLines(lines, cpf9Intel, translate) {
+  if (!cpf9Intel) {
+    return;
+  }
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf9IntelFieldSignoffDailyLine(cpf9Intel, translate));
+  lines.push(cpf9IntelFieldSignoffOperatorLine(cpf9Intel, translate));
+  lines.push(cpf9IntelFieldTechnicalLine(cpf9Intel));
+}
+
 /** CPF-8 Intel günlük sürücü — Ayarlar operatör satırları. */
 export function pushCpf8IntelFieldSignoffLines(lines, cpf8Intel, translate) {
   if (!cpf8Intel) {
@@ -5988,6 +6023,12 @@ export async function refreshSettingsPanel() {
         pushCpf8IntelFieldSignoffLines(lines, cpf8Intel, t);
       } catch {
         /* pre-cpf8 intel field signoff */
+      }
+      try {
+        const cpf9Intel = await invoke("shell_cpf9_intel_field_signoff_parity_status");
+        pushCpf9IntelFieldSignoffLines(lines, cpf9Intel, t);
+      } catch {
+        /* pre-cpf9 intel field signoff */
       }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;

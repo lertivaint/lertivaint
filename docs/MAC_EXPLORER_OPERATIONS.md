@@ -400,6 +400,8 @@ Kabuk tazeleme sonrası saha: ayarlardan DevTools opt-in → localhost port smok
 
 ## CPF-9 Sync / PWA (Intel daily + repo)
 
+**Kontrat:** `cpf9-intel-field-signoff-v1` · zincir: `cpf9-intel-field-chain-v1` · IPC: `shell_cpf9_intel_field_signoff_parity_status` · üst kapı: `cpf8-intel-field-signoff-v1` + Sync/PWA saha + CPF9R-7.
+
 Intel daily / saha zinciri (CPF-8 sonrası, SP-0 plan + SP-2…SP-6):
 
 ```bash

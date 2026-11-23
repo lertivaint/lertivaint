@@ -1,0 +1,6 @@
+{
+  "contract": "cpf4-intel-field-signoff-v1",
+  "depends_on": "cpf3-fluidity-field-100-signoff-v1",
+  "daily_rubric_min_percent": 74,
+  "program_signoff_contract": "cpf4r7-signoff-v1"
+}

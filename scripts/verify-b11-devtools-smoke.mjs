@@ -39,14 +39,17 @@ for (const id of ["devtools-panel", "devtools-enable", "devtools-ack", "devtools
 }
 
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
+const dockJs = readFileSync("apps/explorer-desktop/ui/shell-devtools-dock.js", "utf8");
+const shellUi = `${mainJs}\n${dockJs}`;
 for (const needle of [
   "set_devtools_user_enabled",
   "devtools_health_check",
   "initDevToolsSettings",
   "shell_open_page_devtools",
 ]) {
-  if (!mainJs.includes(needle)) {
-    console.error(`verify-b11-devtools-smoke: main.js missing ${needle}`);
+  const haystack = needle === "shell_open_page_devtools" ? shellUi : mainJs;
+  if (!haystack.includes(needle)) {
+    console.error(`verify-b11-devtools-smoke: shell UI missing ${needle}`);
     process.exit(1);
   }
 }

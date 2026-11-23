@@ -360,6 +360,8 @@ Beklenen: `cpf8-devtools-field-100-signoff-last.json`, motor satırı `dt6=1` ve
 
 Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
+**Kontrat:** `cpf8-intel-field-signoff-v1` · zincir: `cpf8-intel-field-chain-v1` · IPC: `shell_cpf8_intel_field_signoff_parity_status` · üst kapı: `cpf7-intel-field-signoff-v1` + DevTools saha + CPF8R-7.
+
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):
 
 ```bash

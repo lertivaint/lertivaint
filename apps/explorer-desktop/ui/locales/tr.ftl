@@ -354,6 +354,10 @@ shell-settings-cpf6-intel-field-operator = CPF-6 Intel günlük: cpf5={ $cpf5 } 
 shell-settings-cpf7-intel-field-ready = CPF-7 Intel günlük sürücü: CPF-6 Intel + uzantılar saha + R-7 ✓
 shell-settings-cpf7-intel-field-building = CPF-7 Intel günlük sürücü: kurulumda (verify-cpf7-intel-field-signoff.mjs)
 shell-settings-cpf7-intel-field-operator = CPF-7 Intel günlük: cpf6={ $cpf6 } · ext={ $ext } · r7={ $r7 }
+
+shell-settings-cpf8-intel-field-ready = CPF-8 Intel günlük sürücü: CPF-7 Intel + DevTools saha + R-7 ✓
+shell-settings-cpf8-intel-field-building = CPF-8 Intel günlük sürücü: kurulumda (verify-cpf8-intel-field-signoff.mjs)
+shell-settings-cpf8-intel-field-operator = CPF-8 Intel günlük: cpf7={ $cpf7 } · dt={ $dt } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel günlük sürücü: CPF-4 Intel + sandbox saha + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel günlük sürücü: kurulumda (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel günlük: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

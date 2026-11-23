@@ -7083,6 +7083,7 @@ async function initDevToolsSettings() {
       : t("devtools-status-blocked");
     await syncOpenPageInspectorUi();
     await window.__lertivaSyncDevToolsDockButtons?.();
+    await window.__lertivaSyncToolbarDevToolsBtn?.();
   };
 
   applyBtn.addEventListener("click", async () => {
@@ -7141,25 +7142,6 @@ async function initDevToolsSettings() {
     }
   };
 
-  openPageBtn?.addEventListener("click", async () => {
-    try {
-      const s = await invoke("devtools_status");
-      if (!s.enabled) {
-        showNavError(t("devtools-open-page-disabled"));
-        return;
-      }
-      const opened = await invoke("shell_open_page_devtools");
-      clearNavError();
-      statusEl.textContent = t("devtools-open-page-opened", {
-        title: opened.target_title || opened.target_url,
-      });
-      await refreshSettingsPanel();
-      window.__lertivaRefreshDeveloperHub?.();
-    } catch (err) {
-      showNavError(String(err));
-    }
-  });
-
   healthBtn?.addEventListener("click", async () => {
     try {
       const h = await invoke("devtools_health_check");
@@ -7177,6 +7159,26 @@ async function initDevToolsSettings() {
     showNavError,
     clearNavError,
     navigateToUrl: (url) => navigate(url),
+  });
+
+  const mountPageDevToolsDock = () => dockApi.mountDock?.();
+  window.__lertivaMountPageDevToolsDock = mountPageDevToolsDock;
+  document.documentElement.dataset.cpf8UnifiedDockUd0 = "1";
+
+  openPageBtn?.addEventListener("click", () => {
+    mountPageDevToolsDock()
+      ?.then(() => {
+        clearNavError();
+        statusEl.textContent = t("devtools-open-page-opened");
+        refreshSettingsPanel().catch(() => {});
+        window.__lertivaRefreshDeveloperHub?.();
+      })
+      .catch((err) => showNavError(String(err)));
+  });
+
+  const toolbarDevToolsBtn = document.getElementById("shell-page-devtools-toolbar");
+  toolbarDevToolsBtn?.addEventListener("click", () => {
+    mountPageDevToolsDock()?.catch((err) => showNavError(String(err)));
   });
 
   initPageDevToolsShortcuts({

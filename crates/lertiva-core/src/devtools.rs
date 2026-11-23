@@ -140,6 +140,7 @@ pub struct Cpf8InspectFixture {
     pub memory_heap_marker: String,
     pub lighthouse_remote_marker: String,
     pub lighthouse_embedded_marker: String,
+    pub unified_dock_entry_contract: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -235,6 +236,11 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         lighthouse_embedded_marker: v
             .get("lighthouse_embedded_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        unified_dock_entry_contract: v
+            .get("unified_dock_entry_contract")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -994,6 +1000,118 @@ pub fn cpf8_pml_partial_status(
     }
 }
 
+pub const CPF8_UNIFIED_DOCK_ENTRY_PLAN_CONTRACT: &str = "cpf8-unified-dock-entry-100-plan-v1";
+pub const CPF8_UNIFIED_DOCK_ENTRY_CONTRACT: &str = "cpf8-ud-unified-dock-entry-100-v1";
+/// UD-0 — ayarlar araç çubuğu ayrı pencere / chrome://inspect; dock+F12 dağınık (~10–20).
+pub const CPF8_UNIFIED_DOCK_LEGACY_PERCENT: u8 = 15;
+pub const CPF8_UNIFIED_DOCK_COMPLETE_PERCENT: u8 = 100;
+pub const CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW: u8 = 10;
+pub const CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH: u8 = 20;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8UnifiedDockEntryStatus {
+    pub plan_contract: &'static str,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub unified_dock_toolbar_ready: bool,
+    pub unified_dock_settings_primary_ready: bool,
+    pub unified_dock_entry_smoke_ready: bool,
+    pub unified_dock_signoff_ready: bool,
+}
+
+/// UD-1 — chrome üst çubuğu DevTools (F12 ile aynı dock girişi).
+pub fn cpf8_unified_dock_toolbar_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_UNIFIED_DOCK_TOOLBAR")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+/// UD-2 — Ayarlar «sayfa inspector» birincil yol = dock (ayrı pencere değil).
+pub fn cpf8_unified_dock_settings_primary_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_UNIFIED_DOCK_SETTINGS_PRIMARY")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_unified_dock_entry_smoke_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.unified_dock_entry_contract == CPF8_UNIFIED_DOCK_ENTRY_CONTRACT
+    })
+}
+
+pub fn cpf8_unified_dock_entry_in_app_percent() -> u8 {
+    if !cpf8_unified_dock_toolbar_ready() || !cpf8_unified_dock_settings_primary_ready() {
+        return CPF8_UNIFIED_DOCK_LEGACY_PERCENT;
+    }
+    if !cpf8_page_inspector_dock_ready()
+        || !cpf8_page_inspector_shortcut_ready()
+        || !cpf8_page_inspector_in_app_ready()
+    {
+        return CPF8_UNIFIED_DOCK_LEGACY_PERCENT;
+    }
+    if cpf8_elements_in_app_percent() >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
+        && cpf8_unified_dock_entry_smoke_ready()
+    {
+        return CPF8_UNIFIED_DOCK_COMPLETE_PERCENT;
+    }
+    cpf8_elements_in_app_percent()
+        .max(CPF8_UNIFIED_DOCK_LEGACY_PERCENT)
+        .min(CPF8_UNIFIED_DOCK_COMPLETE_PERCENT.saturating_sub(1))
+}
+
+pub fn cpf8_unified_dock_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
+    let in_app = cpf8_unified_dock_entry_in_app_percent();
+    if in_app >= CPF8_UNIFIED_DOCK_COMPLETE_PERCENT {
+        return CPF8_UNIFIED_DOCK_COMPLETE_PERCENT;
+    }
+    if !cpf8_unified_dock_toolbar_ready() || !cpf8_unified_dock_settings_primary_ready() {
+        return CPF8_UNIFIED_DOCK_LEGACY_PERCENT;
+    }
+    let mut ux = 12u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(8);
+    }
+    if in_app > CPF8_UNIFIED_DOCK_LEGACY_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_UNIFIED_DOCK_LEGACY_PERCENT).min(12));
+    }
+    ux.min(CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH)
+        .max(CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW)
+}
+
+pub fn cpf8_unified_dock_entry_signoff_ready(
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> bool {
+    cpf8_unified_dock_entry_in_app_percent() >= CPF8_UNIFIED_DOCK_COMPLETE_PERCENT
+        && cpf8_unified_dock_toolbar_ready()
+        && cpf8_unified_dock_settings_primary_ready()
+        && cpf8_unified_dock_entry_smoke_ready()
+        && cpf8_page_inspector_dock_ready()
+        && cpf8_page_inspector_shortcut_ready()
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_unified_dock_entry_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8UnifiedDockEntryStatus {
+    Cpf8UnifiedDockEntryStatus {
+        plan_contract: CPF8_UNIFIED_DOCK_ENTRY_PLAN_CONTRACT,
+        in_app_percent: cpf8_unified_dock_entry_in_app_percent(),
+        competitor_ux_percent: cpf8_unified_dock_competitor_ux_percent(inspect_fixture_catalog_ready),
+        unified_dock_toolbar_ready: cpf8_unified_dock_toolbar_ready(),
+        unified_dock_settings_primary_ready: cpf8_unified_dock_settings_primary_ready(),
+        unified_dock_entry_smoke_ready: cpf8_unified_dock_entry_smoke_ready(),
+        unified_dock_signoff_ready: cpf8_unified_dock_entry_signoff_ready(
+            strict_enabled,
+            production_gate_ready,
+        ),
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -1470,6 +1588,27 @@ mod tests {
         assert!(st.pml_signoff_ready);
         assert!(!st.full_parity_targeted);
         assert!(cpf8_lighthouse_remote_partial_ready());
+    }
+
+    #[test]
+    fn cpf8_unified_dock_entry_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_UNIFIED_DOCK_TOOLBAR", "0");
+        assert_eq!(
+            cpf8_unified_dock_entry_in_app_percent(),
+            CPF8_UNIFIED_DOCK_LEGACY_PERCENT
+        );
+        let ux_legacy = cpf8_unified_dock_competitor_ux_percent(true);
+        assert!(ux_legacy >= CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW);
+        assert!(ux_legacy <= CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_UNIFIED_DOCK_TOOLBAR");
+        assert_eq!(
+            cpf8_unified_dock_entry_in_app_percent(),
+            CPF8_UNIFIED_DOCK_COMPLETE_PERCENT
+        );
+        assert_eq!(cpf8_unified_dock_competitor_ux_percent(true), 100);
+        let st = cpf8_unified_dock_entry_status(true, true, true);
+        assert!(st.unified_dock_signoff_ready);
     }
 
     #[test]

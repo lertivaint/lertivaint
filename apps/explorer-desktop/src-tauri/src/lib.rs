@@ -1936,6 +1936,16 @@ struct ShellDevToolsParityStatus {
     pml_remeasure_contract: String,
     pml_saha_legacy_band_low: u8,
     pml_saha_legacy_band_high: u8,
+    unified_dock_entry_plan_contract: String,
+    unified_dock_entry_in_app_percent: u8,
+    unified_dock_competitor_ux_percent: u8,
+    unified_dock_toolbar_ready: bool,
+    unified_dock_settings_primary_ready: bool,
+    unified_dock_entry_smoke_ready: bool,
+    unified_dock_signoff_ready: bool,
+    unified_dock_entry_contract: String,
+    unified_dock_saha_legacy_band_low: u8,
+    unified_dock_saha_legacy_band_high: u8,
 }
 
 #[derive(Serialize)]
@@ -2933,6 +2943,18 @@ fn build_shell_developer_cursor_bundle(
             field_completeness_percent: devtools.pml_competitor_ux_percent,
         },
         DeveloperParityGap {
+            program: "CPF-8 Dock/F12 entry".into(),
+            contract: devtools.unified_dock_entry_plan_contract.clone(),
+            field_tier: if devtools.unified_dock_signoff_ready {
+                "unified_dock".into()
+            } else if devtools.unified_dock_toolbar_ready {
+                "unified_dock_partial".into()
+            } else {
+                "legacy_external".into()
+            },
+            field_completeness_percent: devtools.unified_dock_competitor_ux_percent,
+        },
+        DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
             contract: sync.sync_cpf9_contract.clone(),
             field_tier: sync.field_tier.clone(),
@@ -2970,11 +2992,11 @@ fn build_shell_developer_cursor_bundle(
             operator_mitigation: "Quit Explorer (⌘Q) before golden smoke; preflight exit 8".into(),
         },
     ];
-    if devtools.elements_remote_attach_only {
+    if devtools.elements_remote_attach_only && !devtools.unified_dock_signoff_ready {
         known_issues.push(DeveloperKnownIssue {
             id: "cpf8-elements-external-attach".into(),
             summary: "Page Elements/DOM needs external Chrome attach to localhost inspector port".into(),
-            operator_mitigation: "Settings → DevTools → enable port → chrome://inspect — in-app page inspector ships in ED-1".into(),
+            operator_mitigation: "Settings → DevTools → enable port → chrome://inspect — or use toolbar DevTools / F12 dock when UD-0 is enabled".into(),
         });
     }
     Ok(ShellDeveloperCursorBundle {
@@ -4746,6 +4768,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let unified_dock = lertiva_core::devtools::cpf8_unified_dock_entry_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4843,6 +4870,19 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         pml_remeasure_contract: lertiva_core::devtools::CPF8_PML_REMEASURE_CONTRACT.to_string(),
         pml_saha_legacy_band_low: lertiva_core::devtools::CPF8_PML_SAHA_LEGACY_BAND_LOW,
         pml_saha_legacy_band_high: lertiva_core::devtools::CPF8_PML_SAHA_LEGACY_BAND_HIGH,
+        unified_dock_entry_plan_contract: unified_dock.plan_contract.to_string(),
+        unified_dock_entry_in_app_percent: unified_dock.in_app_percent,
+        unified_dock_competitor_ux_percent: unified_dock.competitor_ux_percent,
+        unified_dock_toolbar_ready: unified_dock.unified_dock_toolbar_ready,
+        unified_dock_settings_primary_ready: unified_dock.unified_dock_settings_primary_ready,
+        unified_dock_entry_smoke_ready: unified_dock.unified_dock_entry_smoke_ready,
+        unified_dock_signoff_ready: unified_dock.unified_dock_signoff_ready,
+        unified_dock_entry_contract: lertiva_core::devtools::CPF8_UNIFIED_DOCK_ENTRY_CONTRACT
+            .to_string(),
+        unified_dock_saha_legacy_band_low:
+            lertiva_core::devtools::CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW,
+        unified_dock_saha_legacy_band_high:
+            lertiva_core::devtools::CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH,
     }
 }
 

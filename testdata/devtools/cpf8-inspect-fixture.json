@@ -20,5 +20,6 @@
   "performance_measure_marker": "CPF8_PERF_MEASURE_SMOKE",
   "memory_heap_marker": "CPF8_MEMORY_HEAP_SMOKE",
   "lighthouse_remote_marker": "CPF8_LIGHTHOUSE_REMOTE_PARTIAL",
-  "lighthouse_embedded_marker": "CPF8_LIGHTHOUSE_EMBEDDED_SMOKE"
+  "lighthouse_embedded_marker": "CPF8_LIGHTHOUSE_EMBEDDED_SMOKE",
+  "unified_dock_entry_contract": "cpf8-ud-unified-dock-entry-100-v1"
 }

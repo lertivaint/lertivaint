@@ -155,6 +155,7 @@ export function initDevToolsDock({
       inspectHint.classList.remove("hidden");
     }
     await syncDockButtons();
+    await syncToolbarDevToolsBtn();
   };
 
   const applyDomSmokeMeta = async () => {
@@ -254,8 +255,17 @@ export function initDevToolsDock({
   };
 
   window.__lertivaSyncDevToolsDockButtons = syncDockButtons;
+  window.__lertivaMountPageDevToolsDock = mountDock;
+
+  const syncToolbarDevToolsBtn = async () => {
+    const toolbarBtn = document.getElementById("shell-page-devtools-toolbar");
+    if (!toolbarBtn) return;
+    toolbarBtn.disabled = await gateDisabled();
+  };
+  syncToolbarDevToolsBtn().catch(() => {});
+  window.__lertivaSyncToolbarDevToolsBtn = syncToolbarDevToolsBtn;
 
   applyDomSmokeMeta().catch(() => {});
 
-  return { mountDock, syncDockButtons, applyDomSmokeMeta, openSmokeFixture };
+  return { mountDock, syncDockButtons, applyDomSmokeMeta, openSmokeFixture, syncToolbarDevToolsBtn };
 }

@@ -31,6 +31,9 @@ const BASE_SHELL = {
 };
 
 test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("lertivaint-shell-developer-surface", "1");
+  });
   await page.addInitScript((shell) => {
     window.__TAURI__ = {
       core: {
@@ -95,4 +98,20 @@ test("CPF-6 program R1 honest settings copy", async ({ page }) => {
   await expect(engine).toContainText("Saha kapsamı");
   await expect(engine).toContainText("120");
   await expect(engine).toContainText("web-compat-technical");
+});
+
+test("CPF-6 consumer settings hide web-compat technical", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.removeItem("lertivaint-shell-developer-surface");
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf6-web-compat-consumer-surface",
+    "cpf6-web-compat-consumer-surface-v1",
+    { timeout: 15_000 },
+  );
+  await page.locator("#shell-profile-badge").click();
+  const engine = page.locator("#settings-engine-status");
+  await expect(engine).not.toContainText("web-compat-technical", { timeout: 10_000 });
+  await expect(engine).not.toContainText("Saha kapsamı");
 });

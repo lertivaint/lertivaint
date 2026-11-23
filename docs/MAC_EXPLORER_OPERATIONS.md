@@ -142,6 +142,8 @@ Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERT
 
 **Sandbox (Faz 5):** Boot sonrası parity dataset (`cpf5-shell-boot-parity-v1`). Ayarlar → Motor: tüketici modda CEF helper / program / teknik satırları gizli (`cpf5-sandbox-consumer-surface-v1`); üretim sandbox toggle ve enforce/seatbelt özeti görünür.
 
+**Web uyumluluk (Faz 6):** Boot parity (`cpf6-shell-boot-parity-v1`). Ayarlar → Motor: tüketici modda yalnızca katman + golden + üretim kapısı (`cpf6-web-compat-consumer-surface-v1`); WPT/golden-50/kırılma satırları operatör diagnostikte.
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

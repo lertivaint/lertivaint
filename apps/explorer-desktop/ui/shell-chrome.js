@@ -71,6 +71,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf5SandboxConsumerSurface = operator
     ? "0"
     : "cpf5-sandbox-consumer-surface-v1";
+  document.documentElement.dataset.cpf6WebCompatConsumerSurface = operator
+    ? "0"
+    : "cpf6-web-compat-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -588,6 +591,24 @@ function cpf6WebCompatProductionGateLine(wc, translate) {
     return translate("shell-settings-web-compat-production-on");
   }
   return translate("shell-settings-web-compat-production-off");
+}
+
+/** CPF-6 — Ayarlar: tüketici web uyumluluk özeti vs operatör saha satırları. */
+export function pushCpf6WebCompatSettingsLines(lines, wc, translate) {
+  lines.push(cpf6WebCompatTierLine(wc, translate));
+  lines.push(cpf6WebCompatGoldenLine(wc, translate));
+  lines.push(cpf6WebCompatProductionGateLine(wc, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf6WebCompatCatalogLine(wc, translate));
+  lines.push(cpf6WebCompatGoldenSmokeFieldLine(wc, translate));
+  lines.push(cpf6WebCompatWptFieldLine(wc, translate));
+  lines.push(cpf6WebCompatGoldenFiftyFieldLine(wc, translate));
+  lines.push(cpf6WebCompatBreakageFieldLine(wc, translate));
+  lines.push(cpf6WebCompatProgramFieldLine(wc, translate));
+  lines.push(cpf6WebCompatTechnicalLine(wc));
 }
 
 function cpf6WebCompatTechnicalLine(wc) {
@@ -4917,16 +4938,7 @@ export async function refreshSettingsPanel() {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
         const wcFieldPct = wcParity.field_completeness_percent ?? 0;
-        lines.push(cpf6WebCompatTierLine(wcParity, t));
-        lines.push(cpf6WebCompatCatalogLine(wcParity, t));
-        lines.push(cpf6WebCompatGoldenLine(wcParity, t));
-        lines.push(cpf6WebCompatGoldenSmokeFieldLine(wcParity, t));
-        lines.push(cpf6WebCompatWptFieldLine(wcParity, t));
-        lines.push(cpf6WebCompatGoldenFiftyFieldLine(wcParity, t));
-        lines.push(cpf6WebCompatBreakageFieldLine(wcParity, t));
-        lines.push(cpf6WebCompatProgramFieldLine(wcParity, t));
-        lines.push(cpf6WebCompatProductionGateLine(wcParity, t));
-        lines.push(cpf6WebCompatTechnicalLine(wcParity));
+        pushCpf6WebCompatSettingsLines(lines, wcParity, t);
         document.documentElement.dataset.cpf6GoldenSmokeFieldR2 = wcParity.golden_smoke_script_ready
           ? "1"
           : "0";
@@ -5076,16 +5088,22 @@ export async function refreshSettingsPanel() {
         engineStatus.textContent = operatorDiag;
       } else {
         const prodSandbox = settings.production_sandbox_enabled !== false;
-        engineStatus.textContent = t("shell-settings-consumer-engine-status", {
-          version: eng.app_version,
-          content:
-            eng.content_mode === "osr_renderer"
-              ? t("shell-settings-consumer-content-osr")
-              : t("shell-settings-consumer-content-preview"),
-          security: prodSandbox
-            ? t("shell-settings-consumer-security-prod")
-            : t("shell-settings-consumer-security-beta"),
-        });
+        const consumerParts = [
+          t("shell-settings-consumer-engine-status", {
+            version: eng.app_version,
+            content:
+              eng.content_mode === "osr_renderer"
+                ? t("shell-settings-consumer-content-osr")
+                : t("shell-settings-consumer-content-preview"),
+            security: prodSandbox
+              ? t("shell-settings-consumer-security-prod")
+              : t("shell-settings-consumer-security-beta"),
+          }),
+        ];
+        if (wcParity) {
+          consumerParts.push(cpf6WebCompatGoldenLine(wcParity, t));
+        }
+        engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }
       engineSmoke.replaceChildren();
       const appendSmokeLink = (url) => {

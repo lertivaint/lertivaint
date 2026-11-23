@@ -11,5 +11,7 @@
   "iframe_selector": "iframe#smoke-frame",
   "inspect_mode_hint": "Elements select (inspect) — light DOM, ::shadow inner, iframe document",
   "console_smoke_contract": "cpf8-cn-page-console-100-v1",
-  "console_smoke_global": "CPF8_CONSOLE_SMOKE"
+  "console_smoke_global": "CPF8_CONSOLE_SMOKE",
+  "sources_smoke_contract": "cpf8-sb-sources-breakpoint-100-v1",
+  "sources_breakpoint_marker": "CPF8_SOURCES_BREAKPOINT_SMOKE"
 }

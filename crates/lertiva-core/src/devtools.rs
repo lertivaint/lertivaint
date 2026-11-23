@@ -131,6 +131,8 @@ pub struct Cpf8InspectFixture {
     pub inspect_mode_hint: String,
     pub console_smoke_contract: String,
     pub console_smoke_global: String,
+    pub sources_smoke_contract: String,
+    pub sources_breakpoint_marker: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -181,6 +183,16 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         console_smoke_global: v
             .get("console_smoke_global")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        sources_smoke_contract: v
+            .get("sources_smoke_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        sources_breakpoint_marker: v
+            .get("sources_breakpoint_marker")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -577,6 +589,109 @@ pub fn cpf8_page_console_status(
     }
 }
 
+pub const CPF8_PAGE_SOURCES_PLAN_CONTRACT: &str = "cpf8-page-sources-100-plan-v1";
+pub const CPF8_SOURCES_SMOKE_CONTRACT: &str = "cpf8-sb-sources-breakpoint-100-v1";
+pub const CPF8_SOURCES_ENGINE_PERCENT: u8 = 100;
+/// SB-0 — uzaktan attach; tek tık Sources/breakpoint yok (~80–85).
+pub const CPF8_SOURCES_IN_APP_LEGACY_PERCENT: u8 = 82;
+pub const CPF8_SOURCES_IN_APP_COMPLETE_PERCENT: u8 = 100;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8PageSourcesStatus {
+    pub plan_contract: &'static str,
+    pub engine_percent: u8,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub page_sources_panel_ready: bool,
+    pub sources_breakpoint_smoke_ready: bool,
+    pub page_sources_shortcut_ready: bool,
+    pub sources_signoff_ready: bool,
+}
+
+pub fn cpf8_page_sources_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_SOURCES_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_sources_breakpoint_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.sources_smoke_contract == CPF8_SOURCES_SMOKE_CONTRACT
+            && !fx.sources_breakpoint_marker.is_empty()
+    })
+}
+
+/// SB-4 — ⌥⌘S sayfa Sources dock (breakpoint akışı).
+pub fn cpf8_page_sources_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_SOURCES_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_page_sources_in_app_percent() -> u8 {
+    if !cpf8_page_sources_panel_ready() {
+        return CPF8_SOURCES_IN_APP_LEGACY_PERCENT;
+    }
+    if !cpf8_page_inspector_in_app_ready() {
+        return CPF8_SOURCES_IN_APP_LEGACY_PERCENT;
+    }
+    let elements = cpf8_elements_in_app_percent();
+    if elements >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
+        && cpf8_sources_breakpoint_smoke_fixture_ready()
+        && cpf8_page_sources_shortcut_ready()
+    {
+        return CPF8_SOURCES_IN_APP_COMPLETE_PERCENT;
+    }
+    elements.max(CPF8_SOURCES_IN_APP_LEGACY_PERCENT)
+}
+
+pub fn cpf8_page_sources_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
+    let in_app = cpf8_page_sources_in_app_percent();
+    if in_app >= 100 {
+        return 100;
+    }
+    let mut ux = 65u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(20);
+    }
+    if in_app > CPF8_SOURCES_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_SOURCES_IN_APP_LEGACY_PERCENT).min(13));
+    } else if in_app == CPF8_SOURCES_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add(13);
+    }
+    ux.min(100)
+}
+
+pub fn cpf8_page_sources_signoff_ready(
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> bool {
+    cpf8_page_sources_in_app_percent() >= CPF8_SOURCES_IN_APP_COMPLETE_PERCENT
+        && cpf8_page_sources_panel_ready()
+        && cpf8_sources_breakpoint_smoke_fixture_ready()
+        && cpf8_page_sources_shortcut_ready()
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_page_sources_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8PageSourcesStatus {
+    Cpf8PageSourcesStatus {
+        plan_contract: CPF8_PAGE_SOURCES_PLAN_CONTRACT,
+        engine_percent: CPF8_SOURCES_ENGINE_PERCENT,
+        in_app_percent: cpf8_page_sources_in_app_percent(),
+        competitor_ux_percent: cpf8_page_sources_competitor_ux_percent(inspect_fixture_catalog_ready),
+        page_sources_panel_ready: cpf8_page_sources_panel_ready(),
+        sources_breakpoint_smoke_ready: cpf8_sources_breakpoint_smoke_fixture_ready(),
+        page_sources_shortcut_ready: cpf8_page_sources_shortcut_ready(),
+        sources_signoff_ready: cpf8_page_sources_signoff_ready(strict_enabled, production_gate_ready),
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -927,6 +1042,7 @@ mod tests {
         assert_eq!(fx.dom_smoke_contract, CPF8_ELEMENTS_DOM_SMOKE_CONTRACT);
         assert!(cpf8_inspect_dom_smoke_fixture_ready());
         assert!(cpf8_console_smoke_fixture_ready());
+        assert!(cpf8_sources_breakpoint_smoke_fixture_ready());
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
     }
@@ -997,6 +1113,22 @@ mod tests {
     }
 
     #[test]
+    fn cpf8_page_sources_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_SOURCES_PANEL", "0");
+        assert_eq!(
+            cpf8_page_sources_in_app_percent(),
+            CPF8_SOURCES_IN_APP_LEGACY_PERCENT
+        );
+        assert_eq!(cpf8_page_sources_competitor_ux_percent(true), 98);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_SOURCES_PANEL");
+        assert_eq!(cpf8_page_sources_in_app_percent(), 100);
+        assert_eq!(cpf8_page_sources_competitor_ux_percent(true), 100);
+        let st = cpf8_page_sources_status(true, true, true);
+        assert!(st.sources_signoff_ready);
+    }
+
+    #[test]
     fn cpf8_page_inspector_cdp_fixture() {
         let targets = parse_devtools_cdp_targets(CPF8_CDP_TARGETS_FIXTURE_JSON).expect("json");
         let picked =
@@ -1015,5 +1147,11 @@ mod tests {
         )
         .expect("console panel");
         assert!(console_url.contains("panel=console"));
+        let sources_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("sources"),
+        )
+        .expect("sources panel");
+        assert!(sources_url.contains("panel=sources"));
     }
 }

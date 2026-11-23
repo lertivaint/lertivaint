@@ -1902,6 +1902,15 @@ struct ShellDevToolsParityStatus {
     page_console_shortcut_ready: bool,
     console_signoff_ready: bool,
     console_smoke_contract: String,
+    page_sources_plan_contract: String,
+    sources_engine_percent: u8,
+    sources_in_app_percent: u8,
+    sources_competitor_ux_percent: u8,
+    page_sources_panel_ready: bool,
+    sources_breakpoint_smoke_ready: bool,
+    page_sources_shortcut_ready: bool,
+    sources_signoff_ready: bool,
+    sources_smoke_contract: String,
 }
 
 #[derive(Serialize)]
@@ -2867,6 +2876,16 @@ fn build_shell_developer_cursor_bundle(
                 "legacy_attach".into()
             },
             field_completeness_percent: devtools.console_competitor_ux_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 Sources/Breakpoint".into(),
+            contract: devtools.page_sources_plan_contract.clone(),
+            field_tier: if devtools.page_sources_panel_ready {
+                "in_app_sources".into()
+            } else {
+                "remote_breakpoint".into()
+            },
+            field_completeness_percent: devtools.sources_competitor_ux_percent,
         },
         DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
@@ -4667,6 +4686,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let sources = lertiva_core::devtools::cpf8_page_sources_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4730,6 +4754,15 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         page_console_shortcut_ready: console.page_console_shortcut_ready,
         console_signoff_ready: console.console_signoff_ready,
         console_smoke_contract: lertiva_core::devtools::CPF8_CONSOLE_SMOKE_CONTRACT.to_string(),
+        page_sources_plan_contract: sources.plan_contract.to_string(),
+        sources_engine_percent: sources.engine_percent,
+        sources_in_app_percent: sources.in_app_percent,
+        sources_competitor_ux_percent: sources.competitor_ux_percent,
+        page_sources_panel_ready: sources.page_sources_panel_ready,
+        sources_breakpoint_smoke_ready: sources.sources_breakpoint_smoke_ready,
+        page_sources_shortcut_ready: sources.page_sources_shortcut_ready,
+        sources_signoff_ready: sources.sources_signoff_ready,
+        sources_smoke_contract: lertiva_core::devtools::CPF8_SOURCES_SMOKE_CONTRACT.to_string(),
     }
 }
 
@@ -5889,6 +5922,12 @@ fn shell_page_console_frontend(state: State<AppState>) -> Result<ShellPageDevtoo
     shell_page_devtools_open_view(&state, Some("console"))
 }
 
+/// SB-1 — sayfa Sources paneli (breakpoint).
+#[tauri::command]
+fn shell_page_sources_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("sources"))
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
@@ -5907,6 +5946,7 @@ fn shell_open_page_devtools(
     }
     let panel_label = match panel_ref {
         Some("console") => "Console",
+        Some("sources") => "Sources",
         _ => "Elements",
     };
     let title = if view.target_title.is_empty() {
@@ -9643,6 +9683,7 @@ pub fn run() {
             shell_open_page_devtools,
             shell_page_devtools_frontend,
             shell_page_console_frontend,
+            shell_page_sources_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

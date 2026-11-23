@@ -42,6 +42,7 @@ import {
   openChromeTabSearch,
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
+import { initDevToolsDock } from "./shell-devtools-dock.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
 
@@ -5587,6 +5588,9 @@ async function bootstrapShellSession() {
         dt.elements_competitor_ux_percent ?? 0,
       );
       document.documentElement.dataset.cpf8ElementsInApp = String(dt.elements_in_app_percent ?? 0);
+      document.documentElement.dataset.cpf8ElementsDockEd2 = dt.page_inspector_dock_ready
+        ? "1"
+        : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
@@ -7035,6 +7039,7 @@ async function initDevToolsSettings() {
       ? t("devtools-status-on", { url: s.inspector_url })
       : t("devtools-status-blocked");
     await syncOpenPageInspectorUi();
+    await window.__lertivaSyncDevToolsDockButtons?.();
   };
 
   applyBtn.addEventListener("click", async () => {
@@ -7103,6 +7108,18 @@ async function initDevToolsSettings() {
     }
   });
 
+  const dockApi = initDevToolsDock({
+    invoke,
+    translate: t,
+    showNavError,
+    clearNavError,
+  });
+
+  const syncInspectorChrome = async () => {
+    await syncOpenPageInspectorUi();
+    await dockApi.syncDockButtons?.();
+  };
+
   await refreshStatus();
-  await syncOpenPageInspectorUi();
+  await syncInspectorChrome();
 }

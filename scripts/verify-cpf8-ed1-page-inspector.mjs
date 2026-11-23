@@ -87,4 +87,9 @@ execSync("cargo test -p lertiva-core cpf8_page_inspector", {
   cwd: root,
 });
 
+execSync("node scripts/verify-cpf8-ed2-devtools-dock.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log(`verify-cpf8-ed1-page-inspector: ok (${contract})`);

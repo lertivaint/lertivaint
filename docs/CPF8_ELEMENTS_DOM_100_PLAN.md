@@ -38,9 +38,15 @@
 
 ---
 
-## ED-2 — Dock / bölünmüş görünüm (~92% → ~96%)
+## ED-2 — Dock / bölünmüş görünüm (~92% → ~96%) ✓
 
-CPF-8.1 [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md): yeniden boyutlanabilir inspector bölgesi.
+| # | İş | Durum |
+|---|-----|--------|
+| 2.1 | `viewport-page` + `devtools-dock` (resize) | ✓ |
+| 2.2 | `shell_page_devtools_frontend` + dock iframe | ✓ |
+| 2.3 | Sekme değişince mismatch + **Bu sekmeye bağlan** | ✓ |
+
+**Verify:** `verify-cpf8-ed2-devtools-dock.mjs` (`cpf8-ed2-devtools-dock-v1`). Rubrik: `elements_in_app_percent` = 96; kapatmak için `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK=0`.
 
 ---
 

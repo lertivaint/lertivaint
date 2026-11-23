@@ -1678,6 +1678,12 @@ html[data-product-shell="premium-v2"] .viewport {
   position: relative;
 }
 
+html[data-product-shell="premium-v2"] .viewport-page {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
 html[data-product-shell="premium-v2"] .viewport #osr-stage:not(.hidden) {
   position: absolute;
   inset: 0;

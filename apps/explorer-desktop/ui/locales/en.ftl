@@ -365,6 +365,10 @@ shell-settings-cpf10-intel-field-operator = CPF-10 Intel daily: cpf9={ $cpf9 } �
 shell-settings-cpf11-intel-field-ready = CPF-11 Intel daily driver: CPF-10 Intel + Lertiva field + R-7 ✓
 shell-settings-cpf11-intel-field-building = CPF-11 Intel daily driver: building (verify-cpf11-intel-field-signoff.mjs)
 shell-settings-cpf11-intel-field-operator = CPF-11 Intel daily: cpf10={ $cpf10 } · lertiva={ $lertiva } · r7={ $r7 }
+
+shell-settings-cpf12-intel-field-ready = CPF-12 Intel daily driver: CPF-11 Intel + mobile field + R-7 (CPF-1…12) ✓
+shell-settings-cpf12-intel-field-building = CPF-12 Intel daily driver: building (verify-cpf12-intel-field-signoff.mjs)
+shell-settings-cpf12-intel-field-operator = CPF-12 Intel daily: cpf11={ $cpf11 } · mobile={ $mobile } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel daily driver: CPF-4 Intel + sandbox field + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel daily driver: building (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel daily: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

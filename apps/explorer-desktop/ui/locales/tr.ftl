@@ -370,6 +370,10 @@ shell-settings-cpf10-intel-field-operator = CPF-10 Intel günlük: cpf9={ $cpf9 
 shell-settings-cpf11-intel-field-ready = CPF-11 Intel günlük sürücü: CPF-10 Intel + Lertiva saha + R-7 ✓
 shell-settings-cpf11-intel-field-building = CPF-11 Intel günlük sürücü: kurulumda (verify-cpf11-intel-field-signoff.mjs)
 shell-settings-cpf11-intel-field-operator = CPF-11 Intel günlük: cpf10={ $cpf10 } · lertiva={ $lertiva } · r7={ $r7 }
+
+shell-settings-cpf12-intel-field-ready = CPF-12 Intel günlük sürücü: CPF-11 Intel + mobil saha + R-7 (CPF-1…12) ✓
+shell-settings-cpf12-intel-field-building = CPF-12 Intel günlük sürücü: kurulumda (verify-cpf12-intel-field-signoff.mjs)
+shell-settings-cpf12-intel-field-operator = CPF-12 Intel günlük: cpf11={ $cpf11 } · mobile={ $mobile } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel günlük sürücü: CPF-4 Intel + sandbox saha + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel günlük sürücü: kurulumda (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel günlük: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

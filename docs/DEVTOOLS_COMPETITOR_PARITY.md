@@ -6,6 +6,7 @@ Chromium gömülü panel **değil**; CEF remote debugging + güvenlik = ölçek 
 |---------|-------|
 | Varsayılan kapalı | ✓ |
 | Kullanıcı opt-in port | ✓ B11 |
+| Güvenlik (localhost, Chrome’dan sıkı) | ✓ SEC %100 rubrik |
 | Güvenlik uyarısı dokümante | ✓ |
 | Health smoke port açık | ✓ `verify-b11` |
 

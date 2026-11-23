@@ -70,3 +70,8 @@ execSync("cargo test -p lertiva-core cpf8_unified_dock_entry", {
 });
 
 console.log(`verify-cpf8-ud0-unified-dock-entry: ok (${contract})`);
+
+execSync("node scripts/verify-cpf8-sec0-security-product.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});

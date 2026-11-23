@@ -49,6 +49,8 @@ import {
   cpf11LertivaCompletenessPct,
   cpf12MobileFieldTier,
   cpf12MobileCompletenessPct,
+  flashChromeSettingsAutosaveStatus,
+  syncChromeSettingsHardwareRelaunch,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
@@ -6560,7 +6562,15 @@ window.__lertivaShellCreateProfile = async () => {
   }
 };
 
-window.__lertivaShellSaveSettings = async () => {
+window.__lertivaShellSaveSettings = async (opts = {}) => {
+  const auto = opts.auto === true;
+  const uiLanguageEl = document.getElementById("settings-ui-language");
+  const priorLocale =
+    document.documentElement.lang === "en"
+      ? "en"
+      : document.documentElement.lang === "tr"
+        ? "tr"
+        : "system";
   const homepage = document.getElementById("settings-homepage")?.value?.trim() ?? "";
   const searchEngine = document.getElementById("settings-search-engine")?.value ?? "default_host";
   const bookmarkBarVisible = document.getElementById("settings-bookmark-bar")?.checked ?? true;
@@ -6625,11 +6635,41 @@ window.__lertivaShellSaveSettings = async () => {
           document.getElementById("settings-production-web-compat")?.checked !== false,
         production_extensions_enabled:
           document.getElementById("settings-production-extensions")?.checked !== false,
+        hardware_acceleration_enabled:
+          document.getElementById("settings-hardware-accel")?.checked !== false,
+        continue_running_in_background:
+          document.getElementById("settings-continue-background")?.checked !== false,
       },
     });
     renderShellChrome(shell);
+    const nextLocale = uiLanguageEl?.value ?? "system";
+    try {
+      if (nextLocale === "system") {
+        localStorage.removeItem("lertivaint.locale");
+      } else if (nextLocale === "en" || nextLocale === "tr") {
+        localStorage.setItem("lertivaint.locale", nextLocale);
+      }
+      const spellOn = document.getElementById("settings-spellcheck")?.checked !== false;
+      localStorage.setItem("lertivaint.spellcheck", spellOn ? "1" : "0");
+    } catch {
+      /* private mode */
+    }
     const saveStatus = document.getElementById("shell-settings-save-status");
-    if (saveStatus) saveStatus.textContent = t("shell-settings-saved-status");
+    syncChromeSettingsHardwareRelaunch();
+    if (auto) {
+      flashChromeSettingsAutosaveStatus();
+    } else if (saveStatus) {
+      saveStatus.textContent = t("shell-settings-saved-status");
+    }
+    if (
+      auto &&
+      nextLocale !== "system" &&
+      (nextLocale === "en" || nextLocale === "tr") &&
+      nextLocale !== priorLocale
+    ) {
+      window.location.reload();
+      return;
+    }
     clearNavError();
   } catch (err) {
     showNavError(String(err));

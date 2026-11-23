@@ -1,0 +1,7 @@
+{
+  "contract": "cpf-consumer-surface-program-v1",
+  "program_parity_gate": true,
+  "consumer_shell_chrome": true,
+  "consumer_boot_markers": true,
+  "consumer_r1_chain": true
+}

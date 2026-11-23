@@ -157,6 +157,8 @@ export const CPF12R7_SIGNOFF_CONTRACT = "cpf12r7-signoff-v1";
 export const CPF12_MOBILE_CONTRACT = "cpf12-mobile-v1";
 /** CPF-PROGRAM-R-7 master kapanış — verify-cpfprogramr7-program-signoff.mjs */
 export const CPFPROGRAMR7_SIGNOFF_CONTRACT = "cpfprogramr7-signoff-v1";
+/** CPF-4 ürün + CPF-5…12 tüketici yüzey — verify-cpf-consumer-surface-program.mjs */
+export const CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT = "cpf-consumer-surface-program-v1";
 /** CPF-C2-PROGRAM kabuk kapanışı — verify-cpfc2program-program-signoff.mjs */
 export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
 /** CPF-SHELL-CHROME-PROGRAM (4.7) — verify-cpfshellchromeprogram-program-signoff.mjs */
@@ -5984,6 +5986,20 @@ async function bootstrapShellSession() {
       console.warn("bootstrapShellSession cpf program R-7", cpfprogramErr);
     }
     try {
+      const consumer = await invoke("shell_cpf_consumer_surface_parity_status");
+      document.documentElement.dataset.cpfConsumerSurfaceProgramContract =
+        consumer.cpf_consumer_surface_program_contract ?? CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT;
+      document.documentElement.dataset.cpfConsumerSurfaceProgramReady =
+        consumer.consumer_surface_program_ready ? "1" : "0";
+      document.documentElement.dataset.cpfConsumerSurfacePhaseCount = String(
+        consumer.consumer_surface_phase_count ?? 9,
+      );
+      document.documentElement.dataset.cpfConsumerSurfaceLastWave =
+        consumer.consumer_surface_last_wave ?? "";
+    } catch (consumerErr) {
+      console.warn("bootstrapShellSession cpf consumer surface", consumerErr);
+    }
+    try {
       const cpfc2program = await invoke("shell_cpf_c2_program_parity_status");
       document.documentElement.dataset.cpfc2programSignoffContract =
         cpfc2program.cpfc2program_signoff_contract ?? CPFC2PROGRAM_SIGNOFF_CONTRACT;
@@ -6184,6 +6200,20 @@ async function bootGuiOsrSmokePump() {
   }
 }
 
+function markCpfConsumerSurfaceBootReady() {
+  const phases = [5, 6, 7, 8, 9, 10, 11, 12];
+  const allBoot = phases.every(
+    (n) => document.documentElement.dataset[`cpf${n}ShellBootParityReady`],
+  );
+  if (
+    allBoot &&
+    document.documentElement.dataset.cpf4ShellBootChainReady === "cpf4-shell-boot-chain-v1"
+  ) {
+    document.documentElement.dataset.cpfConsumerSurfaceBootReady =
+      "cpf-consumer-surface-boot-v1";
+  }
+}
+
 /** Big Sur (WKWebView / Safari 14): üst düzey `await` modülü parse edemez — IIFE kullan. */
 async function bootstrapShellSessionWithTimeout(ms) {
   return Promise.race([
@@ -6261,6 +6291,7 @@ void (async () => {
     if (document.documentElement.dataset.cpf12FieldTier) {
       document.documentElement.dataset.cpf12ShellBootParityReady = "cpf12-shell-boot-parity-v1";
     }
+    markCpfConsumerSurfaceBootReady();
     enableOsrProductionFluidity();
     clearNavError();
     syncProductShellConsumerChrome();

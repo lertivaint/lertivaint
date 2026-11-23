@@ -5,10 +5,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-cpf9-intel-field-signoff-smoke ==="
-echo "contract: cpf9-sync-pwa-v1 + cpf9r7-program-signoff-v1"
+echo "contract: cpf9-intel-field-signoff-v1 (CPF-8 → CPF-9)"
 
-node "${ROOT}/scripts/verify-cpf9-sync-pwa.mjs"
-node "${ROOT}/scripts/verify-cpf9r7-program-signoff.mjs"
+node "${ROOT}/scripts/verify-cpf9-intel-field-signoff.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: Mac Sync/PWA field (not macOS)"

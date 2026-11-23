@@ -316,6 +316,40 @@ node scripts/verify-cpf8r7-program-signoff.mjs
 
 Kabuk tazeleme sonrası saha: ayarlardan DevTools opt-in → localhost port smoke (`verify-b11-devtools-smoke`).
 
+## CPF-9 Sync / PWA (Intel daily + repo)
+
+Intel daily / saha zinciri (CPF-8 sonrası, SP-0 plan + SP-2…SP-6):
+
+```bash
+bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-cpf9-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf9-intel-field-signoff.mjs
+```
+
+Repo only:
+
+```bash
+node scripts/verify-cpf9-intel-field-signoff.mjs
+node scripts/verify-cpf9-intel-field-chain.mjs
+```
+
+**R0 saha export:** `shell_export_sync_pwa_parity_status_json` → `cpf9-sync-status-last.json`.
+
+SP-2 B13 saha: `bash scripts/mac-explorer-cpf9-b13-field-smoke.sh` → `cpf9-b13-field-last.json`.
+
+SP-3 PWA saha: `bash scripts/mac-explorer-cpf9-pwa-field-smoke.sh` → `cpf9-pwa-field-last.json`.
+
+SP-4 C13 saha: `bash scripts/mac-explorer-cpf9-c13-field-smoke.sh` → `cpf9-c13-field-last.json`.
+
+SP-5 üretim kapısı saha: `bash scripts/mac-explorer-cpf9-production-gate-field-smoke.sh` → `cpf9-production-gate-field-last.json`.
+
+SP-6 saha %100: `bash scripts/mac-explorer-cpf9-sync-field-100-signoff.sh` → `cpf9-sync-field-100-signoff-last.json`.
+
+```bash
+node scripts/verify-cpf9-sync-pwa.mjs
+node scripts/verify-cpf9r7-program-signoff.mjs
+```
+
 ## CPF-4 kabuk (Intel günlük sürücü)
 
 CPF-3 saha signoff sonrası:

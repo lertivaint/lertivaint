@@ -148,6 +148,41 @@ test("Chrome parity settings autosave without manual Save footer", async ({ page
   });
 });
 
+test("System toggles autosave without covering omnibox", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="system"]').click();
+  const layoutBefore = await page.evaluate(() => {
+    const panel = document.getElementById("shell-settings-panel");
+    const omnibox = document.getElementById("omnibox");
+    if (!panel || !omnibox) return null;
+    return {
+      panelTop: panel.getBoundingClientRect().top,
+      omniboxBottom: omnibox.getBoundingClientRect().bottom,
+      position: getComputedStyle(panel).position,
+    };
+  });
+  expect(layoutBefore?.position).toBe("absolute");
+  await page.locator("#settings-continue-background").click();
+  await page.waitForTimeout(500);
+  const layoutAfter = await page.evaluate(() => {
+    const panel = document.getElementById("shell-settings-panel");
+    const omnibox = document.getElementById("omnibox");
+    if (!panel || !omnibox) return null;
+    return {
+      panelTop: panel.getBoundingClientRect().top,
+      omniboxBottom: omnibox.getBoundingClientRect().bottom,
+      position: getComputedStyle(panel).position,
+      viewportMount: panel.dataset.chromeSettingsViewportMount === "1",
+    };
+  });
+  expect(layoutAfter?.position).toBe("absolute");
+  expect(layoutAfter?.viewportMount).toBe(true);
+  expect(layoutAfter.panelTop).toBeGreaterThanOrEqual(layoutAfter.omniboxBottom - 1);
+  expect(layoutAfter.panelTop).toBeGreaterThanOrEqual(layoutBefore.panelTop - 2);
+});
+
 test("Hardware acceleration toggle offers relaunch when pending", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

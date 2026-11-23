@@ -3430,6 +3430,24 @@ export const CHROME_SIDE_PANEL_INERT_TARGETS = [
   "#chrome-panels",
 ];
 
+/** chrome://settings embed: üst chrome etkileşimli kalır; yalnızca sayfa içeriği inert. */
+const CHROME_PARITY_SETTINGS_KEEP_ACTIVE = new Set([
+  "#bookmark-bar",
+  "#download-shelf-toolbar",
+  "#download-shelf",
+  ".tab-strip",
+  "#omnibox",
+  "#omnibox-suggestions",
+  "#nav-form-chrome",
+  "#address-bar",
+  "#toolbar-trailing",
+  "#nav-form-actions",
+  "#chrome-panels",
+]);
+
+const LERTIVA_CHROME_SETTINGS_INSET_VAR = "--lertiva-chrome-settings-inset-top";
+let chromeSettingsEmbedResizeBound = false;
+
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
   if (!toggleId) return;
@@ -3525,9 +3543,14 @@ export function syncChromeSidePanelDescribedBy(openPanelId) {
 
 export function syncChromeSidePanelInert(openPanelId) {
   const inert = openPanelId != null;
+  const settingsEmbed = chromeVisualParityFullPageSettings(openPanelId);
   for (const selector of CHROME_SIDE_PANEL_INERT_TARGETS) {
     const el = document.querySelector(selector);
     if (!el) continue;
+    if (inert && settingsEmbed && CHROME_PARITY_SETTINGS_KEEP_ACTIVE.has(selector)) {
+      el.removeAttribute("inert");
+      continue;
+    }
     if (inert) {
       el.setAttribute("inert", "");
     } else {
@@ -3604,11 +3627,37 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
   }
 }
 
-function chromeVisualParityFullPageSettings(openPanelId) {
+export function chromeVisualParityFullPageSettings(openPanelId) {
   return (
     openPanelId === "shell-settings-panel" &&
     document.documentElement.getAttribute("data-chrome-visual-parity") === "1"
   );
+}
+
+function ensureChromeSettingsEmbedResizeListener() {
+  if (chromeSettingsEmbedResizeBound) return;
+  chromeSettingsEmbedResizeBound = true;
+  window.addEventListener("resize", () => {
+    const open = document.documentElement.dataset.chromeSidePanelOpen;
+    if (open === "shell-settings-panel") {
+      syncChromeVisualParitySettingsEmbed(open);
+    }
+  });
+}
+
+/** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
+export function syncChromeVisualParitySettingsEmbed(openPanelId) {
+  const root = document.documentElement;
+  if (!chromeVisualParityFullPageSettings(openPanelId)) {
+    delete root.dataset.chromeSettingsEmbed;
+    root.style.removeProperty(LERTIVA_CHROME_SETTINGS_INSET_VAR);
+    return;
+  }
+  root.dataset.chromeSettingsEmbed = "1";
+  const chromeHeader = document.querySelector("header.chrome");
+  if (!chromeHeader) return;
+  const bottom = Math.ceil(chromeHeader.getBoundingClientRect().bottom);
+  root.style.setProperty(LERTIVA_CHROME_SETTINGS_INSET_VAR, `${bottom}px`);
 }
 
 function syncChromeSidePanelScrim(openPanelId) {
@@ -5431,6 +5480,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelA11yTheme(openPanelId);
   syncChromeSidePanelOpenFlag(openPanelId);
   syncChromeSidePanelScrim(openPanelId);
+  syncChromeVisualParitySettingsEmbed(openPanelId);
   syncChromeSidePanelAnnouncer(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
@@ -5530,6 +5580,7 @@ if (typeof document !== "undefined") {
 
 export function initChromeSidePanelA11y() {
   bindChromeSidePanelScrim();
+  ensureChromeSettingsEmbedResizeListener();
   document.documentElement.dataset.cpf4r5ToolbarDensity = CPF4R5_TOOLBAR_DENSITY;
   window.__lertivaDismissChromeSidePanel = dismissOpenChromeSidePanel;
   initToolbarTrailingChromeLayout();

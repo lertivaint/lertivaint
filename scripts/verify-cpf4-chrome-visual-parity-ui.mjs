@@ -39,6 +39,9 @@ const css = fs.readFileSync(
 if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel")) {
   errors.push("product-chrome-visual-parity.css: core chrome light rules missing");
 }
+if (!css.includes("data-chrome-settings-embed") || !css.includes("lertiva-chrome-settings-inset-top")) {
+  errors.push("product-chrome-visual-parity.css: chrome settings embed inset missing");
+}
 
 const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
 if (!js.includes('scrollSettingsCategoryTarget("shell-settings-extensions-group")')) {
@@ -53,6 +56,8 @@ for (const needle of [
   "openChromeDownloadsMenu",
   "openChromeExtensionsMenu",
   "chromeVisualParityFullPageSettings",
+  "syncChromeVisualParitySettingsEmbed",
+  "CHROME_PARITY_SETTINGS_KEEP_ACTIVE",
   "syncChromeSettingsCategoryPane",
   "chromeSettingsSinglePaneActive",
 ]) {

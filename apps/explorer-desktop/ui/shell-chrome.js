@@ -158,7 +158,12 @@ function cpf8DevToolsTechnicalLine(dt) {
     dt.c11_fixture_floor_ready &&
     dt.settings_engine_surface_ready;
   const b11Bit = b11Ready ? "b11=1" : "b11=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
+  const e11Ready =
+    dt.inspect_fixture_catalog_ready &&
+    dt.secure_defaults_floor_ready &&
+    dt.defaults_secure_when_off;
+  const e11Bit = e11Ready ? "e11=1" : "e11=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */

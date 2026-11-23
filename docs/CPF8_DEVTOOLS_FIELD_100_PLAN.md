@@ -88,6 +88,16 @@ Kabuk: Ayarlar → DevTools → **Sağlık kontrolü** (B11 TCP); motor satırı
 | # | İş | Durum | Verify |
 |---|-----|--------|--------|
 | DT-3.1 | Operatör `cpf8-e11-field-last.json` — tam fixture: `CPF8_E11_FIELD_INSPECT_FULL=1` | saha | `verify-cpf8-devtools-dt3-e11-production-gate.mjs` (`cpf8-devtools-dt3-e11-production-v1`) |
+| DT-3.2 | Tek komut: repo DT-3.1 + Mac E11 kaydı | saha | `mac-explorer-cpf8-dt3-e11-chain.sh` · `verify-cpf8-devtools-dt3-chain.mjs` |
+
+**Kontrat DT-3.2:** `cpf8-devtools-dt3-chain-v1`
+
+```bash
+bash scripts/mac-explorer-cpf8-dt3-e11-chain.sh
+CPF8_E11_FIELD_INSPECT_FULL=1 bash scripts/mac-explorer-cpf8-dt3-e11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Motor satırı `e11=1` = inspect katalog + güvenli varsayılan (DT-3 floor); Chrome inspect için `testdata/devtools/cpf8-inspect-fixture.json` URL + port 9222.
 
 **Hedef saha:** ~80% → **~85%** (`inspect_fixture_field_full` + `expected_title_substring`).
 

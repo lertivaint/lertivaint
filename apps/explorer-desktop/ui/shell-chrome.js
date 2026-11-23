@@ -4086,11 +4086,44 @@ export function syncChromeShellChrome100W8Markers(ui = {}) {
 
 const CPF4_SHELL_CHROME_100_W9_CONTRACT = "cpf4-shell-chrome-100-w9-v1";
 const CPF4_SHELL_CHROME_100_SETTINGS_DEPTH = "settings-category-depth-v1";
+const CHROME_SETTINGS_DEFAULT_PANE = "shell-settings-appearance-group";
+
+function chromeSettingsSinglePaneActive() {
+  return document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
+}
+
+function activeSettingsCategoryTargetId() {
+  const active = document.querySelector(
+    ".shell-settings-category-btn.shell-settings-category-active",
+  );
+  return active?.getAttribute("data-settings-category-target") ?? CHROME_SETTINGS_DEFAULT_PANE;
+}
+
+/** chrome://settings — yalnızca seçili kategori fieldset'i görünür (arama boşken). */
+function syncChromeSettingsCategoryPane(targetId) {
+  if (!chromeSettingsSinglePaneActive()) return;
+  const pane = targetId || activeSettingsCategoryTargetId();
+  const search = document.getElementById("settings-search-input");
+  if (search?.value?.trim()) return;
+  for (const fieldset of document.querySelectorAll("#shell-settings-body > fieldset")) {
+    const show = fieldset.id === pane;
+    fieldset.hidden = !show;
+    fieldset.setAttribute("data-chrome-settings-pane-visible", show ? "1" : "0");
+  }
+  const body = document.getElementById("shell-settings-body");
+  body?.scrollTo(0, 0);
+  document.documentElement.setAttribute("data-chrome-settings-active-pane", pane);
+  document.documentElement.setAttribute("data-chrome-settings-single-pane", "1");
+}
 
 function scrollSettingsCategoryTarget(targetId) {
   const el = document.getElementById(targetId);
   if (!el) return;
-  el.scrollIntoView({ block: "start", behavior: "smooth" });
+  if (chromeSettingsSinglePaneActive()) {
+    syncChromeSettingsCategoryPane(targetId);
+  } else {
+    el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
   for (const btn of document.querySelectorAll(".shell-settings-category-btn")) {
     btn.classList.toggle(
       "shell-settings-category-active",
@@ -5672,7 +5705,25 @@ export function applySettingsSearchFilter(query) {
   const q = normalizeSettingsSearchText(query.trim());
   const fieldsets = document.querySelectorAll("#shell-settings-body > fieldset");
   let visible = 0;
+  const singlePane = chromeSettingsSinglePaneActive();
+  if (singlePane && !q) {
+    syncChromeSettingsCategoryPane(activeSettingsCategoryTargetId());
+    for (const fieldset of fieldsets) {
+      if (!fieldset.hidden) {
+        fieldset.setAttribute("data-settings-search-visible", "1");
+        visible += 1;
+      } else {
+        fieldset.setAttribute("data-settings-search-visible", "0");
+      }
+    }
+  } else if (singlePane && q) {
+    document.documentElement.removeAttribute("data-chrome-settings-active-pane");
+    document.documentElement.setAttribute("data-chrome-settings-single-pane", "0");
+  }
   for (const fieldset of fieldsets) {
+    if (singlePane && !q) {
+      continue;
+    }
     if (!q) {
       fieldset.hidden = false;
       fieldset.setAttribute("data-settings-search-visible", "1");
@@ -6533,6 +6584,9 @@ export function initChromeSidePanels({
     const search = document.getElementById("settings-search-input");
     if (search) search.value = "";
     applySettingsSearchFilter("");
+    if (chromeSettingsSinglePaneActive()) {
+      scrollSettingsCategoryTarget(CHROME_SETTINGS_DEFAULT_PANE);
+    }
     await onSettingsRefresh?.();
     await onPermissionsRefresh?.();
   };
@@ -6706,6 +6760,13 @@ export function openSitePermissionsPanel() {
 
 export function openShellSettingsPanel() {
   toggleSidePanel("shell-settings-panel", true);
+  if (chromeSettingsSinglePaneActive()) {
+    window.requestAnimationFrame(() => {
+      const search = document.getElementById("settings-search-input");
+      if (search?.value?.trim()) return;
+      scrollSettingsCategoryTarget(activeSettingsCategoryTargetId());
+    });
+  }
 }
 
 export function openChromeDownloadsFromMenu() {

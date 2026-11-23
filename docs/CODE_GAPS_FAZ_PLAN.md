@@ -21,6 +21,7 @@
 | Web uyumluluk | ~50–70% saha ([CPF6_WEB_COMPAT_FIELD_100_PLAN](CPF6_WEB_COMPAT_FIELD_100_PLAN.md)) | **E9** ✓ + **CPF-6 R0–R6** program ✓ | **WC-2…WC-6** strict gate, golden 50, WPT/kırılma saha → %100 | Program %100; günlük strict kapalı |
 | Uzantılar | ~90–100% saha ([CPF7_EXTENSIONS_FIELD_100_PLAN](CPF7_EXTENSIONS_FIELD_100_PLAN.md)) | **E10** ✓ + **CPF-7 R0–R6** + **EX-0…EX-6** repo ✓ | Günlük dmg: export + EX-6 signoff → saha ≥95% | Program kapıları tamam |
 | DevTools | ~50–75% saha ([CPF8_DEVTOOLS_FIELD_100_PLAN](CPF8_DEVTOOLS_FIELD_100_PLAN.md)) | **E11** ✓ + **CPF-8 R0–R6** program ✓ | **DT-2…DT-6** saha üretim + signoff → %100 | Program kapıları; günlük strict kapalı |
+| Elements/DOM rakip UX | motor 100% · in-app ~18% ([CPF8_ELEMENTS_DOM_100_PLAN](CPF8_ELEMENTS_DOM_100_PLAN.md)) | **ED-0** rubrik ✓ | **ED-1…ED-4** gömülü sayfa inspector | Harici Chrome attach |
 | Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |
 | Sync / PWA | ~0–25% saha ([CPF9_SYNC_FIELD_100_PLAN](CPF9_SYNC_FIELD_100_PLAN.md)) | **E13** ✓ + **CPF-9R** program ✓ | **SP-2…SP-6** round-trip/PWA/strict saha → %100 | Program verify; günlük strict kapalı |
 

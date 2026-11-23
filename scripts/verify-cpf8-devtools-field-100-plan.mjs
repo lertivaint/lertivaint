@@ -86,5 +86,9 @@ execSync("node scripts/verify-cpf8-intel-field-chain.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-ed0-elements-rubric.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(`verify-cpf8-devtools-field-100-plan: ok (${contract})`);

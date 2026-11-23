@@ -137,6 +137,68 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
     !devtools_enabled() && is_loopback_host(&devtools_bind_host())
 }
 
+pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-1";
+/// Chromium/CEF — sayfa DOM/CDP motoru rakiple aynı çekirdek.
+pub const CPF8_ELEMENTS_ENGINE_PERCENT: u8 = 100;
+/// ED-0: uzaktan attach; gömülü sayfa inspector henüz yok.
+pub const CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT: u8 = 18;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8ElementsDomStatus {
+    pub plan_contract: &'static str,
+    pub engine_percent: u8,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub page_inspector_in_app_ready: bool,
+    pub remote_attach_only: bool,
+    pub next_phase: &'static str,
+}
+
+/// ED-1 — gömülü sayfa inspector (`shell_open_page_devtools`).
+pub fn cpf8_page_inspector_in_app_ready() -> bool {
+    std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_elements_in_app_percent() -> u8 {
+    if cpf8_page_inspector_in_app_ready() {
+        return 100;
+    }
+    CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT
+}
+
+/// Rakip Elements UX: motor tam; harici attach katalog ile ~90; in-app ED-1+ ile yükselir.
+pub fn cpf8_elements_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
+    let in_app = cpf8_elements_in_app_percent();
+    if in_app >= 100 {
+        return 100;
+    }
+    let mut ux = 70u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(20);
+    }
+    if in_app > CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT).min(10));
+    }
+    ux.min(100)
+}
+
+pub fn cpf8_elements_dom_status(inspect_fixture_catalog_ready: bool) -> Cpf8ElementsDomStatus {
+    let in_app = cpf8_elements_in_app_percent();
+    Cpf8ElementsDomStatus {
+        plan_contract: CPF8_ELEMENTS_DOM_PLAN_CONTRACT,
+        engine_percent: CPF8_ELEMENTS_ENGINE_PERCENT,
+        in_app_percent: in_app,
+        competitor_ux_percent: cpf8_elements_competitor_ux_percent(inspect_fixture_catalog_ready),
+        page_inspector_in_app_ready: cpf8_page_inspector_in_app_ready(),
+        remote_attach_only: !cpf8_page_inspector_in_app_ready(),
+        next_phase: CPF8_ELEMENTS_DOM_NEXT_PHASE,
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -499,5 +561,24 @@ mod tests {
         assert_eq!(cpf8_field_completeness_ceiling(), 90);
         assert!(cpf8_field_100_operator_targets_met(96, 85));
         assert!(!cpf8_field_100_operator_targets_met(90, 85));
+    }
+
+    #[test]
+    fn cpf8_elements_ed0_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP");
+        assert_eq!(CPF8_ELEMENTS_ENGINE_PERCENT, 100);
+        assert_eq!(cpf8_elements_in_app_percent(), 18);
+        assert_eq!(cpf8_elements_competitor_ux_percent(true), 90);
+        assert!(!cpf8_page_inspector_in_app_ready());
+        let st = cpf8_elements_dom_status(true);
+        assert_eq!(st.plan_contract, CPF8_ELEMENTS_DOM_PLAN_CONTRACT);
+        assert!(st.remote_attach_only);
+        assert_eq!(st.next_phase, "ED-1");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP", "1");
+        assert!(cpf8_page_inspector_in_app_ready());
+        assert_eq!(cpf8_elements_in_app_percent(), 100);
+        assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP");
     }
 }

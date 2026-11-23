@@ -31,9 +31,11 @@ const fnNeedles = [
   "cpf8DevToolsSecureLine",
   "cpf8DevToolsLocalhostLine",
   "cpf8DevToolsProductionGateLine",
+  "cpf8DevToolsElementsDomLine",
   "cpf8DevToolsTechnicalLine",
   "dataset.cpf8FieldTier",
   "dataset.cpf8DevToolsFieldR1",
+  "dataset.cpf8ElementsDomEd0",
 ];
 
 for (const needle of fnNeedles) {
@@ -59,6 +61,7 @@ const ftlKeys = [
   "shell-settings-devtools-secure-ready",
   "shell-settings-devtools-localhost-off",
   "shell-settings-devtools-production-off",
+  "shell-settings-devtools-elements-remote-attach",
 ];
 
 for (const key of ftlKeys) {

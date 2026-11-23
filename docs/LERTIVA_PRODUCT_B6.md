@@ -22,4 +22,8 @@ cargo test -p lertiva-shell b6_lertiva_zip_arc_page_roundtrip
 bash scripts/run-lertiva-roundtrip-smoke.sh
 node scripts/verify-cpf11-lertiva-integration.mjs
 node scripts/verify-b6-lertiva-roundtrip.mjs
+node scripts/verify-cpf11-intel-field-signoff.mjs
+node scripts/verify-cpf11-intel-field-chain.mjs
 ```
+
+Mac operatör: `bash scripts/mac-explorer-cpf11-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf11-intel-field-chain-v1`).

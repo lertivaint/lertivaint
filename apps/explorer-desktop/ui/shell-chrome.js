@@ -86,6 +86,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf10DistributionConsumerSurface = operator
     ? "0"
     : "cpf10-distribution-consumer-surface-v1";
+  document.documentElement.dataset.cpf11LertivaConsumerSurface = operator
+    ? "0"
+    : "cpf11-lertiva-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -801,6 +804,117 @@ export function pushCpf10DistributionSettingsLines(lines, dist, translate) {
   lines.push(cpf10DistributionMatrixLine(dist, translate));
   lines.push(cpf10DistributionProgramFieldLine(dist, translate));
   lines.push(cpf10DistributionTechnicalLine(dist));
+}
+
+export function cpf11LertivaFieldTier(lv) {
+  if (lv.production_gate_ready) {
+    return "production_gate";
+  }
+  if (lv.zip_arc_page_contract_ready) {
+    return "beta_daily";
+  }
+  return "catalog_stub";
+}
+
+export function cpf11LertivaCompletenessPct(lv) {
+  let score = 25;
+  if (lv.zip_arc_page_registered) {
+    score += 25;
+  }
+  if (lv.zip_arc_page_contract_ready) {
+    score += 20;
+  }
+  if (lv.integration_server_auth) {
+    score += 15;
+  }
+  if (lv.object_store_presign_prod) {
+    score += 10;
+  }
+  if (lv.production_gate_ready) {
+    score += 5;
+  }
+  return Math.min(100, score);
+}
+
+function cpf11LertivaFieldTierLine(lv, translate) {
+  const tier = cpf11LertivaFieldTier(lv);
+  const pct = cpf11LertivaCompletenessPct(lv);
+  const tierById = {
+    beta_daily: "shell-settings-lertiva-tier-beta-daily",
+    ci_matrix: "shell-settings-lertiva-tier-ci-matrix",
+    production_gate: "shell-settings-lertiva-tier-production-gate",
+    catalog_stub: "shell-settings-lertiva-tier-catalog-stub",
+  };
+  const tierLabel = translate(tierById[tier] ?? "shell-settings-lertiva-tier-unknown", { tier });
+  return translate("shell-settings-lertiva-field-summary", { tier: tierLabel, pct });
+}
+
+function cpf11LertivaProductsLine(lv, translate) {
+  const count = lv.registered_handler_count ?? 0;
+  const need = lv.required_handler_count ?? 3;
+  const products = (lv.product_ids ?? ["zip", "arc", "page"]).join(", ");
+  if (lv.zip_arc_page_registered) {
+    return translate("shell-settings-lertiva-products-ready", { products, count, need });
+  }
+  return translate("shell-settings-lertiva-products-building", { products, count, need });
+}
+
+function cpf11LertivaDeepLinkLine(lv, translate) {
+  const scheme = lv.deep_link_scheme ?? "lertiva";
+  return translate("shell-settings-lertiva-deeplink", { scheme });
+}
+
+function cpf11LertivaPresignLine(lv, translate) {
+  if (lv.object_store_presign_prod) {
+    return translate("shell-settings-lertiva-presign-ready");
+  }
+  return translate("shell-settings-lertiva-presign-missing");
+}
+
+function cpf11LertivaAuthLine(lv, translate) {
+  if (lv.integration_server_auth) {
+    return translate("shell-settings-lertiva-auth-ready");
+  }
+  return translate("shell-settings-lertiva-auth-missing");
+}
+
+function cpf11LertivaProductionGateLine(lv, translate) {
+  if (lv.production_gate_ready) {
+    return translate("shell-settings-lertiva-production-on");
+  }
+  return translate("shell-settings-lertiva-production-off");
+}
+
+function cpf11LertivaProgramFieldLine(lv, translate) {
+  const pct = cpf11LertivaCompletenessPct(lv);
+  const tier = cpf11LertivaFieldTier(lv);
+  return translate("shell-settings-lertiva-program-field", { tier, pct });
+}
+
+function cpf11LertivaTechnicalLine(lv) {
+  const count = lv.registered_handler_count ?? 0;
+  const need = lv.required_handler_count ?? 3;
+  const contract = lv.zip_arc_page_contract_ready ? "contract=1" : "contract=0";
+  const presign = lv.object_store_presign_prod ? "presign=1" : "presign=0";
+  const auth = lv.integration_server_auth ? "auth=1" : "auth=0";
+  const zip = lv.zip_arc_page_registered ? "zip_arc_page=1" : "zip_arc_page=0";
+  return `lertiva-technical · ${zip} · handlers=${count}/${need} · ${contract} · ${presign} · ${auth}`;
+}
+
+/** CPF-11 — Ayarlar: tüketici Lertiva özeti vs operatör saha satırları. */
+export function pushCpf11LertivaSettingsLines(lines, lv, translate) {
+  lines.push(cpf11LertivaFieldTierLine(lv, translate));
+  lines.push(cpf11LertivaProductsLine(lv, translate));
+  lines.push(cpf11LertivaProductionGateLine(lv, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf11LertivaDeepLinkLine(lv, translate));
+  lines.push(cpf11LertivaPresignLine(lv, translate));
+  lines.push(cpf11LertivaAuthLine(lv, translate));
+  lines.push(cpf11LertivaProgramFieldLine(lv, translate));
+  lines.push(cpf11LertivaTechnicalLine(lv));
 }
 
 /** CPF-9 — Ayarlar: tüketici Sync/PWA özeti vs operatör saha satırları. */
@@ -5211,6 +5325,7 @@ export async function refreshSettingsPanel() {
       let dtParity = null;
       let syncParity = null;
       let distParity = null;
+      let lvParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -5359,6 +5474,20 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf10 distribution parity */
       }
+      try {
+        lvParity = await invoke("shell_lertiva_parity_status");
+        pushCpf11LertivaSettingsLines(lines, lvParity, t);
+        const lvFieldTier = cpf11LertivaFieldTier(lvParity);
+        const lvFieldPct = cpf11LertivaCompletenessPct(lvParity);
+        document.documentElement.dataset.cpf11FieldTier = lvFieldTier;
+        document.documentElement.dataset.cpf11FieldCompleteness = String(lvFieldPct);
+        document.documentElement.dataset.cpf11LertivaFieldR1 = "1";
+        if (lvParity.lertiva_cpf11_contract) {
+          document.documentElement.dataset.cpf11LertivaContract = lvParity.lertiva_cpf11_contract;
+        }
+      } catch {
+        /* pre-cpf11 lertiva parity */
+      }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;
       if (shellSettingsShowOperatorDiag()) {
@@ -5391,6 +5520,9 @@ export async function refreshSettingsPanel() {
         }
         if (distParity) {
           consumerParts.push(cpf10DistributionVitrinLine(distParity, t));
+        }
+        if (lvParity) {
+          consumerParts.push(cpf11LertivaProductsLine(lvParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

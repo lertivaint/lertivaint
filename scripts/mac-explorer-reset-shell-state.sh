@@ -17,6 +17,22 @@ APP_IDS=(
 )
 
 removed=0
+RESET_CEF="${LERTIVAINT_RESET_CEF:-0}"
+
+if [[ "${RESET_CEF}" == "1" ]] || [[ "${RESET_CEF}" == "true" ]]; then
+  echo "[reset-shell-state] Explorer süreçleri sonlandırılıyor (⌘Q / pkill)…"
+  osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
+  sleep 1
+  pkill -f "Lertivaint Explorer Renderer" 2>/dev/null || true
+  pkill -f "Lertivaint Explorer Helper" 2>/dev/null || true
+  for cef_dir in "${LERTIVAINT_SUPPORT}/cef" "${LERTIVAINT_SUPPORT}/cef-recover"; do
+    if [[ -d "${cef_dir}" ]]; then
+      echo "[reset-shell-state] CEF önbelleği siliniyor: ${cef_dir}"
+      rm -rf "${cef_dir}"
+      removed=$((removed + 1))
+    fi
+  done
+fi
 remove_if_file() {
   local path="$1"
   if [[ -f "${path}" ]]; then

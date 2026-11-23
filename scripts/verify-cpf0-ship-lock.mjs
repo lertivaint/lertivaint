@@ -147,6 +147,16 @@ const libRecovery = fs.readFileSync(libRs, "utf8");
 if (!libRecovery.includes("cold-restart-2")) {
   errors.push("lib.rs: navigate cold-restart-2 missing");
 }
+if (!libRecovery.includes("cef-user-data-recover")) {
+  errors.push("lib.rs: cef-user-data-recover missing");
+}
+const resetSh = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-reset-shell-state.sh"),
+  "utf8",
+);
+if (!resetSh.includes("LERTIVAINT_RESET_CEF")) {
+  errors.push("mac-explorer-reset-shell-state.sh: LERTIVAINT_RESET_CEF missing");
+}
 if (libRecovery.includes("lertiva_bridge::macos_cef_bundle::")) {
   errors.push("lib.rs: macos_cef_bundle is private — use lertiva_bridge public re-exports");
 }

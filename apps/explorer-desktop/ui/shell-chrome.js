@@ -83,6 +83,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf9SyncConsumerSurface = operator
     ? "0"
     : "cpf9-sync-consumer-surface-v1";
+  document.documentElement.dataset.cpf10DistributionConsumerSurface = operator
+    ? "0"
+    : "cpf10-distribution-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -675,6 +678,129 @@ function cpf9SyncTechnicalLine(sync) {
   const rt = sync.two_device_roundtrip_ready ? "roundtrip=1" : "roundtrip=0";
   const auth = sync.auth_stub_documented ? "auth=1" : "auth=0";
   return `sync-technical · ${local} · ${cloud} · ${rt} · ${auth} · schema=${schema}`;
+}
+
+export function cpf10DistributionFieldTier(dist) {
+  if (dist.production_gate_ready) {
+    return "production_gate";
+  }
+  if (dist.distribution_contract_ready) {
+    return "beta_daily";
+  }
+  return "catalog_stub";
+}
+
+export function cpf10DistributionCompletenessPct(dist) {
+  let score = 25;
+  if (dist.vitrin_origin_ready) {
+    score += 20;
+  }
+  if (dist.updater_pubkey_synced) {
+    score += 15;
+  }
+  if (dist.updater_runtime_configured) {
+    score += 15;
+  }
+  if (dist.release_matrix_documented) {
+    score += 15;
+  }
+  if (dist.distribution_contract_ready) {
+    score += 10;
+  }
+  return Math.min(100, score);
+}
+
+function cpf10DistributionFieldTierLine(dist, translate) {
+  const tier = cpf10DistributionFieldTier(dist);
+  const pct = cpf10DistributionCompletenessPct(dist);
+  const tierById = {
+    beta_daily: "shell-settings-distribution-tier-beta-daily",
+    ci_matrix: "shell-settings-distribution-tier-ci-matrix",
+    production_gate: "shell-settings-distribution-tier-production-gate",
+    catalog_stub: "shell-settings-distribution-tier-catalog-stub",
+  };
+  const tierLabel = translate(tierById[tier] ?? "shell-settings-distribution-tier-unknown", {
+    tier,
+  });
+  return translate("shell-settings-distribution-field-summary", { tier: tierLabel, pct });
+}
+
+function cpf10DistributionChannelLine(dist, translate) {
+  const channel = dist.release_channel ?? "stable";
+  const version = dist.app_version ?? "0.0.0";
+  if (dist.channel_stable_compatible) {
+    return translate("shell-settings-distribution-channel-ready", { channel, version });
+  }
+  return translate("shell-settings-distribution-channel-legacy", { channel, version });
+}
+
+function cpf10DistributionVitrinLine(dist, translate) {
+  const origin = dist.prod_origin ?? "https://lertivault.xyz";
+  if (dist.vitrin_origin_ready) {
+    return translate("shell-settings-distribution-vitrin-ready", { origin });
+  }
+  return translate("shell-settings-distribution-vitrin-building", { origin });
+}
+
+function cpf10DistributionUpdaterLine(dist, translate) {
+  if (dist.updater_runtime_configured && dist.updater_pubkey_synced) {
+    return translate("shell-settings-distribution-updater-ready");
+  }
+  if (dist.updater_pubkey_synced) {
+    return translate("shell-settings-distribution-updater-pubkey-only");
+  }
+  return translate("shell-settings-distribution-updater-missing");
+}
+
+function cpf10DistributionProductionGateLine(dist, translate) {
+  if (dist.production_gate_ready) {
+    return translate("shell-settings-distribution-production-on");
+  }
+  return translate("shell-settings-distribution-production-off");
+}
+
+function cpf10DistributionManifestLine(dist, translate) {
+  const path = dist.updater_manifest_path ?? "/releases/updater.json";
+  return translate("shell-settings-distribution-manifest", { path });
+}
+
+function cpf10DistributionMatrixLine(dist, translate) {
+  if (dist.release_matrix_documented) {
+    return translate("shell-settings-distribution-matrix-ready");
+  }
+  return translate("shell-settings-distribution-matrix-missing");
+}
+
+function cpf10DistributionProgramFieldLine(dist, translate) {
+  const pct = cpf10DistributionCompletenessPct(dist);
+  const tier = cpf10DistributionFieldTier(dist);
+  return translate("shell-settings-distribution-program-field", { tier, pct });
+}
+
+function cpf10DistributionTechnicalLine(dist) {
+  const contract = dist.distribution_contract_ready ? "contract=1" : "contract=0";
+  const vitrin = dist.vitrin_origin_ready ? "vitrin=1" : "vitrin=0";
+  const pubkey = dist.updater_pubkey_synced ? "pubkey=1" : "pubkey=0";
+  const updater = dist.updater_runtime_configured ? "updater=1" : "updater=0";
+  const matrix = dist.release_matrix_documented ? "matrix=1" : "matrix=0";
+  return `distribution-technical · ${contract} · ${vitrin} · ${pubkey} · ${updater} · ${matrix}`;
+}
+
+/** CPF-10 — Ayarlar: tüketici dağıtım özeti vs operatör saha satırları. */
+export function pushCpf10DistributionSettingsLines(lines, dist, translate) {
+  lines.push(cpf10DistributionFieldTierLine(dist, translate));
+  lines.push(cpf10DistributionChannelLine(dist, translate));
+  lines.push(cpf10DistributionVitrinLine(dist, translate));
+  lines.push(cpf10DistributionUpdaterLine(dist, translate));
+  lines.push(cpf10DistributionProductionGateLine(dist, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf10DistributionManifestLine(dist, translate));
+  lines.push(cpf10DistributionMatrixLine(dist, translate));
+  lines.push(cpf10DistributionProgramFieldLine(dist, translate));
+  lines.push(cpf10DistributionTechnicalLine(dist));
 }
 
 /** CPF-9 — Ayarlar: tüketici Sync/PWA özeti vs operatör saha satırları. */
@@ -5084,6 +5210,7 @@ export async function refreshSettingsPanel() {
       let extParity = null;
       let dtParity = null;
       let syncParity = null;
+      let distParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -5217,6 +5344,21 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf9 sync parity */
       }
+      try {
+        distParity = await invoke("shell_distribution_parity_status");
+        pushCpf10DistributionSettingsLines(lines, distParity, t);
+        const distFieldTier = cpf10DistributionFieldTier(distParity);
+        const distFieldPct = cpf10DistributionCompletenessPct(distParity);
+        document.documentElement.dataset.cpf10FieldTier = distFieldTier;
+        document.documentElement.dataset.cpf10FieldCompleteness = String(distFieldPct);
+        document.documentElement.dataset.cpf10DistributionFieldR1 = "1";
+        if (distParity.distribution_cpf10_contract) {
+          document.documentElement.dataset.cpf10DistributionContract =
+            distParity.distribution_cpf10_contract;
+        }
+      } catch {
+        /* pre-cpf10 distribution parity */
+      }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;
       if (shellSettingsShowOperatorDiag()) {
@@ -5246,6 +5388,9 @@ export async function refreshSettingsPanel() {
         }
         if (syncParity) {
           consumerParts.push(cpf9SyncLocalFirstLine(syncParity, t));
+        }
+        if (distParity) {
+          consumerParts.push(cpf10DistributionVitrinLine(distParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

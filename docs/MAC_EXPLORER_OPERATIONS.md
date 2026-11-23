@@ -150,6 +150,8 @@ Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERT
 
 **Sync/PWA (Faz 9):** Boot parity (`cpf9-shell-boot-parity-v1`). Tüketici modda katman + yerel-önce + PWA + üretim kapısı (`cpf9-sync-consumer-surface-v1`); B13 round-trip ve `sync-technical` operatör diagnostikte.
 
+**Dağıtım (Faz 10):** Boot parity (`cpf10-shell-boot-parity-v1`). Tüketici modda kanal + vitrin + updater + üretim kapısı (`cpf10-distribution-consumer-surface-v1`); manifest/matris ve `distribution-technical` operatör diagnostikte.
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

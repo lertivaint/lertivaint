@@ -42,6 +42,8 @@ import {
   openChromeTabSearch,
   syncChromeShellChrome100SecondaryWindowChrome,
   syncProductShellConsumerChrome,
+  cpf10DistributionFieldTier,
+  cpf10DistributionCompletenessPct,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
@@ -5854,6 +5856,11 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf10DistributionReady = dist.distribution_contract_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf10FieldTier = cpf10DistributionFieldTier(dist);
+      document.documentElement.dataset.cpf10FieldCompleteness = String(
+        cpf10DistributionCompletenessPct(dist),
+      );
+      document.documentElement.dataset.cpf10DistributionFieldR1 = "1";
     } catch (distErr) {
       console.warn("bootstrapShellSession distribution", distErr);
     }
@@ -6229,6 +6236,10 @@ void (async () => {
     }
     if (document.documentElement.dataset.cpf9FieldTier) {
       document.documentElement.dataset.cpf9ShellBootParityReady = "cpf9-shell-boot-parity-v1";
+    }
+    if (document.documentElement.dataset.cpf10FieldTier) {
+      document.documentElement.dataset.cpf10ShellBootParityReady =
+        "cpf10-shell-boot-parity-v1";
     }
     enableOsrProductionFluidity();
     clearNavError();

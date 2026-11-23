@@ -319,7 +319,10 @@ Kayıt: günlük golden smoke + `SHELL_DAILY_DRIVER_CHECKLIST` rubrik ≥74.
 git pull origin main   # #1062+ (kill-restore env lock deadlock düzeltmesi)
 bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf5-intel-field-signoff.mjs
 ```
+
+Repo kapısı CPF-4 intel field verify’ı içerir; Mac smokes sonrası `cpf5-sandbox-field-100-signoff-last.json`.
 
 R2 helper saha (tek başına): `bash scripts/mac-explorer-cpf5-cef-helper-smoke.sh "/Applications/Lertivaint Explorer.app"` → `~/Library/Application Support/lertivaint/cpf5-cef-helper-smoke-last.json`.
 

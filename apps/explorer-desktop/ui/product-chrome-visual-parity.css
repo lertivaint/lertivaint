@@ -74,6 +74,8 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome
   header.chrome {
   position: relative;
   z-index: 27001;
+  flex-shrink: 0;
+  visibility: visible;
 }
 
 html[data-chrome-visual-parity="1"] .chrome-settings-depth-chip {

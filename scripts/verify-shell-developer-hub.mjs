@@ -46,6 +46,12 @@ if (!html.includes("id=\"shell-developer-hub-cursor-launch\"")) {
 if (!html.includes("id=\"shell-developer-hub-cursor-goal\"")) {
   errors.push("index.html: hub cursor goal textarea");
 }
+if (!html.includes("id=\"shell-developer-hub-github-issue\"")) {
+  errors.push("index.html: hub github issue button");
+}
+if (!lib.includes("fn shell_post_cursor_bundle_github_issue")) {
+  errors.push("lib.rs: shell_post_cursor_bundle_github_issue");
+}
 if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
   errors.push("lib.rs: shell_launch_cursor_cloud_agent");
 }

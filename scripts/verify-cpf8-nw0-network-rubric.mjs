@@ -58,3 +58,5 @@ if (errors.length) {
 execSync("cargo test -p lertiva-core cpf8_page_network", { stdio: "inherit", cwd: root });
 
 console.log(`verify-cpf8-nw0-network-rubric: ok (${contract})`);
+
+execSync("node scripts/verify-cpf8-pml0-partial-rubric.mjs", { stdio: "inherit", cwd: root });

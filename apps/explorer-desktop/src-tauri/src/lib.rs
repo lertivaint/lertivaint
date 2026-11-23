@@ -1920,6 +1920,17 @@ struct ShellDevToolsParityStatus {
     page_network_shortcut_ready: bool,
     network_signoff_ready: bool,
     network_smoke_contract: String,
+    pml_partial_plan_contract: String,
+    pml_engine_percent: u8,
+    pml_in_app_percent: u8,
+    pml_competitor_ux_percent: u8,
+    pml_profiling_panel_ready: bool,
+    pml_smoke_ready: bool,
+    pml_shortcut_ready: bool,
+    lighthouse_remote_partial_ready: bool,
+    pml_signoff_ready: bool,
+    pml_full_parity_targeted: bool,
+    pml_smoke_contract: String,
 }
 
 #[derive(Serialize)]
@@ -2905,6 +2916,16 @@ fn build_shell_developer_cursor_bundle(
                 "remote_network".into()
             },
             field_completeness_percent: devtools.network_competitor_ux_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 Perf/Memory/Lighthouse".into(),
+            contract: devtools.pml_partial_plan_contract.clone(),
+            field_tier: if devtools.pml_profiling_panel_ready {
+                "in_app_profiling_partial".into()
+            } else {
+                "remote_profiling".into()
+            },
+            field_completeness_percent: devtools.pml_competitor_ux_percent,
         },
         DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
@@ -4715,6 +4736,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let pml = lertiva_core::devtools::cpf8_pml_partial_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4796,6 +4822,17 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         page_network_shortcut_ready: network.page_network_shortcut_ready,
         network_signoff_ready: network.network_signoff_ready,
         network_smoke_contract: lertiva_core::devtools::CPF8_NETWORK_SMOKE_CONTRACT.to_string(),
+        pml_partial_plan_contract: pml.plan_contract.to_string(),
+        pml_engine_percent: pml.engine_percent,
+        pml_in_app_percent: pml.in_app_percent,
+        pml_competitor_ux_percent: pml.competitor_ux_percent,
+        pml_profiling_panel_ready: pml.pml_profiling_panel_ready,
+        pml_smoke_ready: pml.pml_smoke_ready,
+        pml_shortcut_ready: pml.pml_shortcut_ready,
+        lighthouse_remote_partial_ready: pml.lighthouse_remote_partial_ready,
+        pml_signoff_ready: pml.pml_signoff_ready,
+        pml_full_parity_targeted: pml.full_parity_targeted,
+        pml_smoke_contract: lertiva_core::devtools::CPF8_PML_SMOKE_CONTRACT.to_string(),
     }
 }
 
@@ -5967,6 +6004,18 @@ fn shell_page_network_frontend(state: State<AppState>) -> Result<ShellPageDevtoo
     shell_page_devtools_open_view(&state, Some("network"))
 }
 
+/// PML-1 — sayfa Performance paneli (kısmi parity).
+#[tauri::command]
+fn shell_page_performance_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("performance"))
+}
+
+/// PML-1 — sayfa Memory paneli (kısmi parity).
+#[tauri::command]
+fn shell_page_memory_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("memory"))
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
@@ -5987,6 +6036,8 @@ fn shell_open_page_devtools(
         Some("console") => "Console",
         Some("sources") => "Sources",
         Some("network") => "Network",
+        Some("performance") => "Performance",
+        Some("memory") => "Memory",
         _ => "Elements",
     };
     let title = if view.target_title.is_empty() {
@@ -9725,6 +9776,8 @@ pub fn run() {
             shell_page_console_frontend,
             shell_page_sources_frontend,
             shell_page_network_frontend,
+            shell_page_performance_frontend,
+            shell_page_memory_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

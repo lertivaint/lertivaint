@@ -15,5 +15,9 @@
   "sources_smoke_contract": "cpf8-sb-sources-breakpoint-100-v1",
   "sources_breakpoint_marker": "CPF8_SOURCES_BREAKPOINT_SMOKE",
   "network_smoke_contract": "cpf8-nw-page-network-100-v1",
-  "network_fetch_marker": "CPF8_NETWORK_FETCH_SMOKE"
+  "network_fetch_marker": "CPF8_NETWORK_FETCH_SMOKE",
+  "pml_smoke_contract": "cpf8-pml-partial-v1",
+  "performance_measure_marker": "CPF8_PERF_MEASURE_SMOKE",
+  "memory_heap_marker": "CPF8_MEMORY_HEAP_SMOKE",
+  "lighthouse_remote_marker": "CPF8_LIGHTHOUSE_REMOTE_PARTIAL"
 }

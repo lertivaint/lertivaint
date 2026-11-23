@@ -35,6 +35,11 @@
     void cpf8SourcesBreakpointSmoke;
     window.CPF8_NETWORK_SMOKE = "cpf8-nw-page-network-100-v1";
     fetch("data:text/plain,CPF8_NETWORK_FETCH_SMOKE").catch(() => {});
+    performance.mark("cpf8-pml-start");
+    performance.measure("CPF8_PERF_MEASURE_SMOKE", "cpf8-pml-start");
+    window.CPF8_MEMORY_HEAP_SMOKE =
+      typeof performance.memory !== "undefined" ? performance.memory.usedJSHeapSize : 0;
+    window.CPF8_LIGHTHOUSE_REMOTE_PARTIAL = "cpf8-pml-partial-v1";
     const host = document.getElementById("shadow-host");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML =

@@ -677,6 +677,12 @@ devtools-network-shortcut-hint = ⌥⌘N — sayfa Network dock (inspector portu
 shell-settings-devtools-network-legacy = Sayfa Network (NW-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — harici attach / dock yok (CEF sürümüne bağlı)
 shell-settings-devtools-network-ready = Sayfa Network: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — Network paneli kabukta
 shell-settings-devtools-network-signoff = Sayfa Network programı: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — NW kısayol + DT-5 strict signoff
+devtools-dock-page-performance = Performance dock (bölünmüş görünüm)
+devtools-dock-page-memory = Memory dock (bölünmüş görünüm)
+devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M — Performance / Memory dock. Lighthouse yalnızca uzaktan (tam parity hedeflenmiyor).
+shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — uzaktan kısmi; Lighthouse remote={ $lh }
+shell-settings-devtools-pml-ready = Perf/Memory kısmi: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% (tavan 72%) — Lighthouse remote={ $lh }
+shell-settings-devtools-pml-signoff = PML program signoff: motor { $engine }% · uygulama içi { $inApp }% · UX { $ux }% — tam parity yok; Lighthouse remote={ $lh }
 shell-settings-devtools-console-legacy = Sayfa Console (CN-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — dock gelene kadar harici attach
 shell-settings-devtools-console-ready = Sayfa Console: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — Console paneli kabukta
 shell-settings-devtools-console-signoff = Sayfa Console programı: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — CN kısayol + DT-5 strict signoff

@@ -35,7 +35,9 @@ test.beforeEach(async ({ page }) => {
     window.__TAURI__ = {
       core: {
         invoke: async (cmd) => {
-          if (cmd === "shell_snapshot") return shell;
+          if (cmd === "shell_snapshot" || cmd === "shell_update_settings") {
+            return shell;
+          }
           return shell;
         },
       },
@@ -169,7 +171,14 @@ test("System toggles autosave without covering omnibox", async ({ page }) => {
   });
   expect(layoutBefore?.position).toBe("absolute");
   await page.locator("#settings-continue-background").click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
+  await expect(page.locator(".tab-strip")).toBeVisible();
+  await expect(page.locator("#omnibox")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-side-panel-open",
+    "shell-settings-panel",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-chrome-settings-embed", "1");
   const layoutAfter = await page.evaluate(() => {
     const panel = document.getElementById("shell-settings-panel");
     const omnibox = document.getElementById("omnibox");

@@ -3205,8 +3205,10 @@ export function renderShellChrome(shell) {
 /** Otomatik kayıt / renderShellChrome sonrası ayarlar embed düzenini korur. */
 export function resyncChromeSettingsEmbedIfOpen() {
   if (chromeSettingsParityOpenPanelId(null) !== "shell-settings-panel") return;
+  syncChromeSidePanelOpenFlag("shell-settings-panel");
   syncChromeVisualParitySettingsEmbed("shell-settings-panel");
   scheduleChromeSettingsEmbedLayoutSync("shell-settings-panel");
+  syncChromeSidePanelInert("shell-settings-panel");
   if (chromeSettingsSinglePaneActive()) {
     const search = document.getElementById("settings-search-input");
     if (!search?.value?.trim()) {
@@ -3651,6 +3653,7 @@ export function syncChromeSidePanelDialogRole(openPanelId) {
 }
 
 export function syncChromeSidePanelOpenFlag(openPanelId) {
+  openPanelId = chromeSettingsParityOpenPanelId(openPanelId);
   if (openPanelId) {
     document.documentElement.dataset.chromeSidePanelOpen = openPanelId;
   } else {
@@ -3688,8 +3691,11 @@ function measureChromeShellBottomPx() {
 }
 
 function scheduleChromeSettingsEmbedLayoutSync(openPanelId) {
+  openPanelId = chromeSettingsParityOpenPanelId(openPanelId);
   if (!chromeVisualParityFullPageSettings(openPanelId)) {
-    syncChromeVisualParitySettingsEmbed(openPanelId);
+    if (chromeSettingsParityOpenPanelId(null) !== "shell-settings-panel") {
+      syncChromeVisualParitySettingsEmbed(openPanelId);
+    }
     return;
   }
   const tick = () => syncChromeVisualParitySettingsEmbed(openPanelId);
@@ -5377,8 +5383,14 @@ export function syncChromeShellChrome100W18Markers(meta = {}) {
   syncChromeShellChrome100W18ContractMarkers();
   window.__lertivaSyncChromeShellChrome100W18Markers = syncChromeShellChrome100W18Markers;
   initChromeA11yFocusVisibleMap();
-  const openPanel = document.querySelector(".chrome-side-panel:not(.hidden)")?.id ?? null;
-  syncChromeSidePanelA11y(openPanel);
+  if (chromeSettingsParityOpenPanelId(null) === "shell-settings-panel") {
+    resyncChromeSettingsEmbedIfOpen();
+  } else {
+    const openPanel = chromeSettingsParityOpenPanelId(
+      document.querySelector(".chrome-side-panel:not(.hidden)")?.id ?? null,
+    );
+    syncChromeSidePanelA11y(openPanel);
+  }
   initChromeA11yAuditStatus(meta);
   const root = document.documentElement;
   const pct = cpf4ShellChromeA11yAdvancedParityPercent();
@@ -5592,6 +5604,7 @@ export function syncChromeShellChrome100W20Markers(meta = {}, mw = {}) {
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
+  openPanelId = chromeSettingsParityOpenPanelId(openPanelId);
   if (chromeVisualParityFullPageSettings(openPanelId)) {
     syncChromeVisualParitySettingsEmbed(openPanelId);
   }

@@ -84,6 +84,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | Intel saha suite (`shell_intel_field_saha_suite_parity_status`) | ✓ | `verify-intel-field-saha-suite.mjs` · `mac-explorer-intel-field-saha-suite.sh` |
 | CPF-4 Intel günlük sürücü (`shell_cpf4_intel_field_signoff_parity_status`) | ✓ | `mac-explorer-cpf4-intel-field-signoff-smoke.sh` · `verify-cpf4-intel-field-signoff.mjs` (+ Intel saha suite + CPF-3 + R-7) · zincir: `cpf4-intel-field-chain-v1` |
 | CPF-5 Intel günlük sürücü (`shell_cpf5_intel_field_signoff_parity_status`) | ✓ | `mac-explorer-cpf5-intel-field-signoff-smoke.sh` · `verify-cpf5-intel-field-signoff.mjs` (+ CPF-4 Intel + sandbox + R-7) · zincir: `cpf5-intel-field-chain-v1` |
+| CPF-6 Intel günlük sürücü (`shell_cpf6_intel_field_signoff_parity_status`) | ✓ | `mac-explorer-cpf6-intel-field-signoff-smoke.sh` · `verify-cpf6-intel-field-signoff.mjs` (+ CPF-5 Intel + web compat + R-7) · zincir: `cpf6-intel-field-chain-v1` |
 | Shell Intel saha programı (`shell_intel_field_program_parity_status`) | ✓ | `verify-shell-intel-field-program-signoff.mjs` (+ CPF Intel + C2→B2 stack) |
 | Shell Intel CPF + kabuk stack (`shell-intel-field-program-chain-v1`) | ✓ | `mac-explorer-shell-intel-field-program-signoff-smoke.sh` · `verify-shell-intel-field-program-signoff.mjs` · ship: `verify-shell-intel-field-program-chain.mjs` |
 | CPF-C2-PROGRAM (`shell_cpf_c2_program_parity_status`) | ✓ | `verify-cpfc2program-program-signoff.mjs` |

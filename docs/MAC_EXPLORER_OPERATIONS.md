@@ -613,6 +613,8 @@ Tek komut repo: `node scripts/verify-cpf5-sandbox-security.mjs` (SF-0…SF-6 + R
 
 CPF-6 web uyumluluk (Intel, CPF-5 signoff sonrası):
 
+**Kontrat:** `cpf6-intel-field-signoff-v1` · zincir: `cpf6-intel-field-chain-v1` · IPC: `shell_cpf6_intel_field_signoff_parity_status` · üst kapı: `cpf5-intel-field-signoff-v1` + web compat saha + CPF6R-7.
+
 ```bash
 bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-cpf6-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"

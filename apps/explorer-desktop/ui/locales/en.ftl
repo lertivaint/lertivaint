@@ -342,6 +342,9 @@ shell-settings-intel-field-program-operator = Intel field program: consumer={ $c
 shell-settings-shell-intel-field-program-ready = Shell Intel field program: CPF Intel + C2→B2 stack ✓
 shell-settings-shell-intel-field-program-building = Shell Intel field program: building (C2→B2 stack)
 shell-settings-shell-intel-field-program-operator = Shell Intel program: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
+shell-settings-cpf6-intel-field-ready = CPF-6 Intel daily driver: CPF-5 Intel + web compat field + R-7 ✓
+shell-settings-cpf6-intel-field-building = CPF-6 Intel daily driver: building (verify-cpf6-intel-field-signoff.mjs)
+shell-settings-cpf6-intel-field-operator = CPF-6 Intel daily: cpf5={ $cpf5 } · wc={ $wc } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel daily driver: CPF-4 Intel + sandbox field + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel daily driver: building (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel daily: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

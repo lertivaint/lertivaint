@@ -1880,6 +1880,7 @@ struct ShellDevToolsParityStatus {
     elements_in_app_percent: u8,
     elements_competitor_ux_percent: u8,
     page_inspector_in_app_ready: bool,
+    page_inspector_dock_ready: bool,
     elements_remote_attach_only: bool,
     elements_dom_next_phase: String,
 }
@@ -1892,6 +1893,7 @@ struct ShellPageDevtoolsOpenView {
     target_title: String,
     target_url: String,
     frontend_url: String,
+    dock_ready: bool,
 }
 
 #[derive(Serialize)]
@@ -2852,6 +2854,7 @@ fn build_shell_developer_cursor_bundle(
         "node scripts/verify-cpf8-devtools.mjs".into(),
         "node scripts/verify-cpf8-ed0-elements-rubric.mjs".into(),
         "node scripts/verify-cpf8-ed1-page-inspector.mjs".into(),
+        "node scripts/verify-cpf8-ed2-devtools-dock.mjs".into(),
         "node scripts/verify-cpf9-sync-pwa.mjs".into(),
         "node scripts/verify-shell-developer-cursor-bundle.mjs".into(),
     ];
@@ -4653,6 +4656,7 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         elements_in_app_percent: elements.in_app_percent,
         elements_competitor_ux_percent: elements.competitor_ux_percent,
         page_inspector_in_app_ready: elements.page_inspector_in_app_ready,
+        page_inspector_dock_ready: lertiva_core::devtools::cpf8_page_inspector_dock_ready(),
         elements_remote_attach_only: elements.remote_attach_only,
         elements_dom_next_phase: elements.next_phase.to_string(),
     }
@@ -5771,18 +5775,44 @@ fn shell_preferred_active_tab_url(state: &State<AppState>) -> Result<Option<Stri
     }))
 }
 
+fn resolve_shell_page_devtools_view(
+    state: &State<AppState>,
+) -> Result<lertiva_core::devtools::PageInspectorFrontendView, String> {
+    lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
+    let status = lertiva_core::devtools::devtools_status();
+    let preferred = shell_preferred_active_tab_url(state)?;
+    let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
+    lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref())
+        .map_err(|e| e.to_string())
+}
+
+fn shell_page_devtools_open_view(
+    state: &State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    let view = resolve_shell_page_devtools_view(state)?;
+    Ok(ShellPageDevtoolsOpenView {
+        window_label: PAGE_DEVTOOLS_WINDOW_LABEL.to_string(),
+        target_id: view.target_id,
+        target_title: view.target_title,
+        target_url: view.target_url,
+        frontend_url: view.frontend_url,
+        dock_ready: lertiva_core::devtools::cpf8_page_inspector_dock_ready(),
+    })
+}
+
+/// ED-2 — dock iframe için DevTools Frontend URL (pencere açmaz).
+#[tauri::command]
+fn shell_page_devtools_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state)
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
     app: AppHandle,
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
-    let status = lertiva_core::devtools::devtools_status();
-    let preferred = shell_preferred_active_tab_url(&state)?;
-    let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
-    let view = lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref())
-        .map_err(|e| e.to_string())?;
+    let view = resolve_shell_page_devtools_view(&state)?;
     let frontend = view
         .frontend_url
         .parse::<url::Url>()
@@ -5808,13 +5838,7 @@ fn shell_open_page_devtools(
     if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
         let _ = win.set_focus();
     }
-    Ok(ShellPageDevtoolsOpenView {
-        window_label: PAGE_DEVTOOLS_WINDOW_LABEL.to_string(),
-        target_id: view.target_id,
-        target_title: view.target_title,
-        target_url: view.target_url,
-        frontend_url: view.frontend_url,
-    })
+    Ok(shell_page_devtools_open_view(&state)?)
 }
 
 #[tauri::command]
@@ -9528,6 +9552,7 @@ pub fn run() {
             shell_osr_fluidity_baseline_snapshot,
             shell_open_web_inspector,
             shell_open_page_devtools,
+            shell_page_devtools_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

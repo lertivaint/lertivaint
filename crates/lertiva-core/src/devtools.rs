@@ -138,7 +138,9 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
 }
 
 pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
-pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-2";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-3";
+/// ED-2: inspector kabuk içinde dock (resize).
+pub const CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT: u8 = 96;
 /// Chromium/CEF — sayfa DOM/CDP motoru rakiple aynı çekirdek.
 pub const CPF8_ELEMENTS_ENGINE_PERCENT: u8 = 100;
 /// ED-0: uzaktan attach; gömülü sayfa inspector henüz yok.
@@ -295,19 +297,19 @@ pub fn cpf8_page_inspector_in_app_ready() -> bool {
 }
 
 pub fn cpf8_page_inspector_dock_ready() -> bool {
-    std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK")
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
         .unwrap_or(false)
 }
 
 pub fn cpf8_elements_in_app_percent() -> u8 {
+    if !cpf8_page_inspector_in_app_ready() {
+        return CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT;
+    }
     if cpf8_page_inspector_dock_ready() {
-        return 96;
+        return CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT;
     }
-    if cpf8_page_inspector_in_app_ready() {
-        return CPF8_ELEMENTS_IN_APP_ED1_PERCENT;
-    }
-    CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT
+    CPF8_ELEMENTS_IN_APP_ED1_PERCENT
 }
 
 /// Rakip Elements UX: motor tam; harici attach katalog ile ~90; in-app ED-1+ ile yükselir.
@@ -710,15 +712,20 @@ mod tests {
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK");
         assert_eq!(CPF8_ELEMENTS_ENGINE_PERCENT, 100);
         assert!(cpf8_page_inspector_in_app_ready());
+        assert!(cpf8_page_inspector_dock_ready());
         assert_eq!(
             cpf8_elements_in_app_percent(),
-            CPF8_ELEMENTS_IN_APP_ED1_PERCENT
+            CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT
         );
         assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
         let st = cpf8_elements_dom_status(true);
         assert_eq!(st.plan_contract, CPF8_ELEMENTS_DOM_PLAN_CONTRACT);
         assert!(!st.remote_attach_only);
-        assert_eq!(st.next_phase, "ED-2");
+        assert_eq!(st.next_phase, "ED-3");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK", "0");
+        assert!(!cpf8_page_inspector_dock_ready());
+        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED1_PERCENT);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP", "0");
         assert!(!cpf8_page_inspector_in_app_ready());
         assert_eq!(cpf8_elements_in_app_percent(), 18);

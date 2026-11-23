@@ -204,7 +204,10 @@ function cpf8DevToolsTechnicalLine(dt) {
     dt.page_inspector_in_app_ready && (dt.elements_in_app_percent ?? 0) >= 92
       ? "page_insp=1"
       : "page_insp=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${elementsBit} · ${inAppBit} · ${pageInspBit}`;
+  const dockBit =
+    dt.page_inspector_dock_ready && (dt.elements_in_app_percent ?? 0) >= 96 ? "dock=1" : "dock=0";
+  const ed2Bit = dt.page_inspector_dock_ready ? "ed2=1" : "ed2=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${elementsBit} · ${inAppBit} · ${pageInspBit} · ${dockBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
@@ -1807,6 +1810,8 @@ function updateShellProfileBadge(shellProfiles) {
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
   const prepared = prepareShellChromeView(shell);
+  window.__lertivaActiveTabUrl = prepared.active_location ?? "";
+  window.__lertivaDevToolsDockOnTabChange?.(prepared.active_location ?? "");
   const tabList = prepared.tabs;
   chromeShellSettings = prepared?.settings ?? {};
   syncChromeSidePanelToggleKeyShortcuts();

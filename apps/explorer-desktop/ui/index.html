@@ -1560,10 +1560,17 @@
             >
               Sayfa Elements inspector
             </button>
+            <button
+              type="button"
+              id="devtools-dock-page"
+              class="devtools-dock-page"
+              data-i18n="devtools-dock-page-elements"
+            >
+              Elements dock
+            </button>
           </div>
           <p class="devtools-shell-vs-page" data-i18n="devtools-shell-vs-page-hint">
-            Kabuk konsolu (⌥⌘I) sayfa DOM'unu göstermez; Elements için bu düğme veya aşağıdaki
-            inspector penceresi.
+            Kabuk konsolu (⌥⌘I) sayfa DOM'u değildir; Elements için ayrı pencere veya dock.
           </p>
           <p
             id="devtools-status-line"
@@ -1733,7 +1740,8 @@
         <pre id="integration-json"></pre>
       </details>
     </aside>
-    <main class="viewport">
+    <main class="viewport" id="viewport-main">
+      <div class="viewport-page" id="viewport-page">
       <figure id="osr-stage" class="osr-stage hidden">
         <canvas
           id="osr-canvas"
@@ -1766,6 +1774,37 @@
         data-i18n-attr="title"
         src="start.html"
       ></iframe>
+      </div>
+      <section
+        id="devtools-dock"
+        class="devtools-dock hidden"
+        data-i18n="devtools-dock-aria"
+        data-i18n-attr="aria-label"
+        aria-label="Sayfa Elements inspector dock"
+      >
+        <header class="devtools-dock-toolbar">
+          <span id="devtools-dock-target" class="devtools-dock-target" role="status"></span>
+          <p id="devtools-dock-mismatch" class="devtools-dock-mismatch hidden" role="alert"></p>
+          <div class="devtools-dock-actions">
+            <button type="button" id="devtools-dock-reattach" data-i18n="devtools-dock-reattach">
+              Bu sekmeye bağlan
+            </button>
+            <button type="button" id="devtools-dock-popout" data-i18n="devtools-dock-popout">
+              Ayrı pencerede aç
+            </button>
+            <button type="button" id="devtools-dock-close" data-i18n="devtools-dock-close">
+              Kapat
+            </button>
+          </div>
+        </header>
+        <iframe
+          id="devtools-dock-frame"
+          class="devtools-dock-frame"
+          title="Page Elements"
+          data-i18n="devtools-dock-frame-title"
+          data-i18n-attr="title"
+        ></iframe>
+      </section>
     </main>
     <footer
       id="chrome-link-status"

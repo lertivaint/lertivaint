@@ -1288,8 +1288,80 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   flex: 1;
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: stretch;
   min-height: 0;
+}
+
+.viewport-page {
+  flex: 1 1 auto;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 120px;
+  min-width: 0;
+}
+
+.devtools-dock {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  max-height: min(70vh, 720px);
+  height: 42vh;
+  resize: vertical;
+  overflow: hidden;
+  border-top: 1px solid var(--chrome-border, #2a2f3f);
+  background: #0b0d12;
+}
+
+.devtools-dock.hidden {
+  display: none;
+}
+
+.devtools-dock-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-bottom: 1px solid var(--chrome-border, #2a2f3f);
+  background: rgb(9 11 16 / 0.85);
+}
+
+.devtools-dock-target {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #c9d1d9;
+}
+
+.devtools-dock-mismatch {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 11px;
+  color: #f0b429;
+}
+
+.devtools-dock-mismatch.hidden {
+  display: none;
+}
+
+.devtools-dock-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.devtools-dock-frame {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: none;
+  background: #fff;
 }
 
 #content {

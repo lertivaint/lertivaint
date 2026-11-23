@@ -4874,23 +4874,48 @@ if (typeof window !== "undefined") {
   });
 }
 
+/** Kritik yol: sekme/omnibox çiz + oturum banner; CPF-1R-2 erken CEF promote için. */
+let cachedBootShellSnap = null;
+async function bootstrapShellChromeMinimal() {
+  if (cachedBootShellSnap) {
+    return cachedBootShellSnap;
+  }
+  await shellWindowLabel();
+  const snap = await invoke("shell_snapshot");
+  cachedBootShellSnap = snap;
+  renderShellChrome(prepareShellChromeView(snap));
+  try {
+    const restore = await invoke("shell_session_restore_snapshot");
+    document.documentElement.dataset.cpf4SessionTabs = String(restore.tab_count ?? 0);
+    document.documentElement.dataset.cpf4SessionPersistVersion = String(
+      restore.persist_version ?? 0,
+    );
+    document.documentElement.dataset.cpf4ChromeParityContract = CPF4_CHROME_KEYBOARD_CONTRACT;
+  } catch (restoreErr) {
+    console.warn("bootstrapShellChromeMinimal restore", restoreErr);
+  }
+  try {
+    const sess = await invoke("shell_session_restore_parity_status");
+    const tabCount =
+      sess.session_telemetry_tab_count ??
+      Number(document.documentElement.dataset.cpf4SessionTabs ?? 0);
+    const persistVersion = Number(
+      document.documentElement.dataset.cpf4SessionPersistVersion ?? 0,
+    );
+    initSessionRestoreBanner(Boolean(sess.restore_prompt_active), {
+      tabCount,
+      persistVersion,
+    });
+  } catch (sessErr) {
+    console.warn("bootstrapShellChromeMinimal session banner", sessErr);
+  }
+  return snap;
+}
+
 async function bootstrapShellSession() {
   try {
-    await shellWindowLabel();
-    const snap = await invoke("shell_snapshot");
+    const snap = await bootstrapShellChromeMinimal();
     const shell = prepareShellChromeView(snap);
-    renderShellChrome(shell);
-    try {
-      const restore = await invoke("shell_session_restore_snapshot");
-      document.documentElement.dataset.cpf4SessionTabs = String(restore.tab_count ?? 0);
-      document.documentElement.dataset.cpf4SessionPersistVersion = String(
-        restore.persist_version ?? 0,
-      );
-      document.documentElement.dataset.cpf4ChromeParityContract =
-        CPF4_CHROME_KEYBOARD_CONTRACT;
-    } catch (restoreErr) {
-      console.warn("bootstrapShellSession restore", restoreErr);
-    }
     try {
       const chrome = await invoke("shell_chrome_parity_status");
       document.documentElement.dataset.cpf4ChromeParityContract =
@@ -5992,6 +6017,21 @@ async function bootstrapShellSession() {
     omnibox.value = omniboxDisplayLocation(loc);
     updateOmniboxPageInfo(loc);
     syncShellNtpState(loc);
+    if (engineGateCefPromoted) {
+      try {
+        const lateView = await invoke("shell_current_navigate_view");
+        if (renderMetaReadyForDisplay(lateView?.render)) {
+          await applyNavigateView(lateView);
+        } else if (viewNeedsAsyncRenderer(lateView)) {
+          const finalView = await pollNavigateViewUntilRender();
+          await applyNavigateView(finalView);
+        }
+      } catch (lateErr) {
+        console.warn("bootstrapShellSession late cef view", lateErr);
+      }
+      clearNavError();
+      return;
+    }
     let view;
     try {
       view = await invoke("shell_current_navigate_view");
@@ -6081,6 +6121,9 @@ async function bootstrapShellSessionWithTimeout(ms) {
 
 /** Persist edilmiş https sekmesi: engine gate’ten önce bootstrap’ta CEF navigate tetikle. */
 async function promotePersistedWebTabAfterBoot() {
+  if (engineGateCefPromoted) {
+    return;
+  }
   try {
     const eng = await invoke("shell_engine_status");
     const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
@@ -6095,6 +6138,7 @@ async function promotePersistedWebTabAfterBoot() {
     await syncOsrViewportToShell();
     engineGateCefPromoted = true;
     await runNavigate(() => invoke("shell_promote_cef_osr"), { hintUrl: loc });
+    document.documentElement.dataset.cpf1MotorEarlyCefPromote = "cpf1-motor-early-cef-promote-v1";
     clearNavError();
   } catch (err) {
     engineGateCefPromoted = false;
@@ -6110,8 +6154,9 @@ void (async () => {
     await refreshShellDeviceScale();
     await syncOsrViewportToShell();
     scheduleOsrViewportSync();
-    await bootstrapShellSessionWithTimeout(25000);
+    await bootstrapShellChromeMinimal();
     await promotePersistedWebTabAfterBoot();
+    await bootstrapShellSessionWithTimeout(25000);
     document.documentElement.dataset.shellBootComplete = "1";
     clearNavError();
     void bootGuiOsrSmokePump();

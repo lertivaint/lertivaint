@@ -4800,6 +4800,27 @@ export function initShellDeveloperHub() {
       if (statusLine) statusLine.textContent = String(err);
     }
   });
+  document.getElementById("shell-developer-hub-github-issue")?.addEventListener("click", async () => {
+    try {
+      const pre = await invoke("shell_cursor_github_issue_preflight");
+      if (!pre.github_pat_configured || !pre.github_issue_configured) {
+        if (statusLine) statusLine.textContent = pre.setup_hint;
+        return;
+      }
+      const goalEl = document.getElementById("shell-developer-hub-cursor-goal");
+      const goalRaw = goalEl instanceof HTMLTextAreaElement ? goalEl.value.trim() : "";
+      const posted = await invoke("shell_post_cursor_bundle_github_issue", {
+        goal: goalRaw || null,
+      });
+      if (statusLine) {
+        statusLine.textContent = t("shell-developer-hub-github-issue-posted", {
+          url: posted.comment_url ?? posted.issue_url,
+        });
+      }
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  });
   document.getElementById("shell-developer-hub-cursor-launch")?.addEventListener("click", async () => {
     try {
       const pre = await invoke("shell_cursor_agent_preflight");

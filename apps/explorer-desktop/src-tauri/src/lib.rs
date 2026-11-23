@@ -1,8 +1,13 @@
 mod cursor_cloud_agent;
+mod cursor_github_issue;
 
 use cursor_cloud_agent::{
     cursor_agent_preflight, launch_cursor_cloud_agent, ShellCursorAgentLaunchResult,
     ShellCursorAgentPreflight,
+};
+use cursor_github_issue::{
+    github_issue_preflight, post_cursor_bundle_github_issue, ShellCursorGithubIssuePreflight,
+    ShellCursorGithubIssueResult,
 };
 use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
@@ -2890,6 +2895,31 @@ fn shell_launch_cursor_cloud_agent(
     if let Some(url) = result.agent_url.as_deref() {
         let _ = shell_open_external_url(url.to_string());
     }
+    Ok(result)
+}
+
+#[tauri::command]
+fn shell_cursor_github_issue_preflight() -> ShellCursorGithubIssuePreflight {
+    github_issue_preflight()
+}
+
+#[tauri::command]
+fn shell_post_cursor_bundle_github_issue(
+    state: State<AppState>,
+    goal: Option<String>,
+) -> Result<ShellCursorGithubIssueResult, String> {
+    let bundle = build_shell_developer_cursor_bundle(&state)?;
+    let json = serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("explorer-developer-cursor-bundle-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    let result = post_cursor_bundle_github_issue(&json, &path, goal.as_deref())?;
+    let open_url = result
+        .comment_url
+        .clone()
+        .unwrap_or_else(|| result.issue_url.clone());
+    let _ = shell_open_external_url(open_url);
     Ok(result)
 }
 
@@ -9382,6 +9412,8 @@ pub fn run() {
             shell_export_developer_cursor_bundle_json,
             shell_cursor_agent_preflight,
             shell_launch_cursor_cloud_agent,
+            shell_cursor_github_issue_preflight,
+            shell_post_cursor_bundle_github_issue,
             shell_developer_hub_status,
             shell_tab_probe_new,
             shell_engine_status,

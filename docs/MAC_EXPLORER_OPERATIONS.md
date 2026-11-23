@@ -63,6 +63,20 @@ launchctl setenv LERTIVAINT_CURSOR_API_KEY_FILE "$HOME/Library/Application Suppo
 
 Ref: [Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints) · [CLI auth](https://cursor.com/docs/cli/reference/authentication)
 
+### Cursor agent — seçenek B (GitHub issue yorumu)
+
+Özel operatör issue’sına bundle + `@cursor` (Cloud Agent GitHub tetiklemesi). Fine-grained PAT: **Issues** read/write.
+
+```bash
+chmod 600 ~/Library/Application\ Support/lertivaint/.github-pat
+# PAT tek satır
+launchctl setenv LERTIVAINT_GITHUB_PAT_FILE "$HOME/Library/Application Support/lertivaint/.github-pat"
+launchctl setenv LERTIVAINT_CURSOR_AGENT_GITHUB_ISSUE "123"   # operatör issue no
+# İsteğe bağlı: launchctl setenv LERTIVAINT_CURSOR_AGENT_GITHUB_REPO "lertivaint/lertivaint"
+```
+
+Geliştirici hub → **Bundle’ı GitHub issue’a yaz**. Tarayıcıda yorum açılır. Sözleşme: `integrations/cursor-github-issue/README.md`.
+
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 
 Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`; `devtools_console_readonly: true`. Probe exit **2** ise üstteki Publish bloğunu tekrarla.

@@ -56,6 +56,19 @@ const relayDoc = path.join(root, "integrations/cursor-agent-relay/README.md");
 if (!fs.existsSync(relayDoc) || !fs.readFileSync(relayDoc, "utf8").includes("shell-cursor-agent-relay-v1")) {
   errors.push("integrations/cursor-agent-relay/README.md: relay contract");
 }
+const githubIssueRs = path.join(root, "apps/explorer-desktop/src-tauri/src/cursor_github_issue.rs");
+if (!fs.existsSync(githubIssueRs)) {
+  errors.push("cursor_github_issue.rs: missing");
+} else {
+  const gh = fs.readFileSync(githubIssueRs, "utf8");
+  if (!gh.includes("shell-cursor-agent-github-issue-v1")) {
+    errors.push("cursor_github_issue.rs: missing github issue contract");
+  }
+}
+const githubDoc = path.join(root, "integrations/cursor-github-issue/README.md");
+if (!fs.existsSync(githubDoc)) {
+  errors.push("integrations/cursor-github-issue/README.md: missing");
+}
 
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle invoke");

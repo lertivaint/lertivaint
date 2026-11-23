@@ -6605,7 +6605,7 @@ fn fetch_devtools_json_list(bind_host: &str, port: u16) -> Result<String, String
 fn shell_preferred_active_tab_url(state: &State<AppState>) -> Result<Option<String>, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
     Ok(shell.active_tab().and_then(|tab| match &tab.kind {
-        TabKind::Web(url) => Some(url.clone()),
+        TabKind::Web(url) => Some(url.to_string()),
         _ => None,
     }))
 }
@@ -6736,7 +6736,7 @@ fn shell_open_page_devtools(
     if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
         let _ = win.set_focus();
     }
-    Ok(shell_page_devtools_open_view(&state)?)
+    Ok(shell_page_devtools_open_view(&state, panel_ref)?)
 }
 
 #[tauri::command]

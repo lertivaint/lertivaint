@@ -14,11 +14,16 @@ if (!fs.existsSync(intelPath)) {
   errors.push(`missing ${intelRel}`);
 } else {
   const intel = fs.readFileSync(intelPath, "utf8");
-  if (!intel.includes("verify-cpf5-sandbox-security.mjs")) {
-    errors.push(`${intelRel}: must invoke verify-cpf5-sandbox-security.mjs`);
-  }
-  if (!intel.includes("verify-cpf5r7-program-signoff.mjs")) {
-    errors.push(`${intelRel}: must invoke verify-cpf5r7-program-signoff.mjs`);
+  const usesIntelAggregator = intel.includes("verify-cpf5-intel-field-signoff.mjs");
+  if (!usesIntelAggregator) {
+    if (!intel.includes("verify-cpf5-sandbox-security.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf5-sandbox-security.mjs or verify-cpf5-intel-field-signoff.mjs`);
+    }
+    if (!intel.includes("verify-cpf5r7-program-signoff.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf5r7-program-signoff.mjs or verify-cpf5-intel-field-signoff.mjs`);
+    }
+  } else if (!fs.existsSync(path.join(root, "scripts/verify-cpf5-intel-field-signoff.mjs"))) {
+    errors.push("verify-cpf5-intel-field-signoff.mjs missing");
   }
   if (!intel.includes("mac-explorer-cpf5-sandbox-field-100-signoff.sh")) {
     errors.push(`${intelRel}: must invoke mac-explorer-cpf5-sandbox-field-100-signoff.sh`);

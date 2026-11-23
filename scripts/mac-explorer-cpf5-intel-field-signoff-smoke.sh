@@ -5,10 +5,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-cpf5-intel-field-signoff-smoke ==="
-echo "contract: cpf5-sandbox-field-100-signoff-v1 + cpf5-sandbox-r6-program-v1"
+echo "contract: cpf5-intel-field-signoff-v1 (CPF-4 → CPF-5)"
 
-node "${ROOT}/scripts/verify-cpf5-sandbox-security.mjs"
-node "${ROOT}/scripts/verify-cpf5r7-program-signoff.mjs"
+node "${ROOT}/scripts/verify-cpf5-intel-field-signoff.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: Mac golden (not macOS)"

@@ -26,6 +26,8 @@ const trFtl = fs.readFileSync(
 );
 
 const fnNeedles = [
+  "pushCpf7ExtensionsSettingsLines",
+  "cpf7-extensions-consumer-surface-v1",
   "cpf7ExtensionsFieldTierLine",
   "cpf7ExtensionsGoldenLine",
   "cpf7ExtensionsMvpLine",

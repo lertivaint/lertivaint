@@ -74,6 +74,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf6WebCompatConsumerSurface = operator
     ? "0"
     : "cpf6-web-compat-consumer-surface-v1";
+  document.documentElement.dataset.cpf7ExtensionsConsumerSurface = operator
+    ? "0"
+    : "cpf7-extensions-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -537,6 +540,26 @@ function cpf7ExtensionsProductionGateLine(ext, translate) {
     return translate("shell-settings-extensions-production-on");
   }
   return translate("shell-settings-extensions-production-off");
+}
+
+/** CPF-7 — Ayarlar: tüketici uzantı özeti vs operatör saha satırları. */
+export function pushCpf7ExtensionsSettingsLines(lines, ext, translate) {
+  lines.push(cpf7ExtensionsFieldTierLine(ext, translate));
+  lines.push(cpf7ExtensionsGoldenLine(ext, translate));
+  lines.push(cpf7ExtensionsMvpLine(ext, translate));
+  lines.push(cpf7ExtensionsProductionGateLine(ext, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf7ExtensionsRuntimeHostLine(ext, translate));
+  lines.push(cpf7ExtensionsRuntimeHostFieldLine(ext, translate));
+  lines.push(cpf7ExtensionsSideloadLine(ext, translate));
+  lines.push(cpf7ExtensionsSideloadFieldLine(ext, translate));
+  lines.push(cpf7ExtensionsGoldenGreenLine(ext, translate));
+  lines.push(cpf7ExtensionsGoldenGreenFieldLine(ext, translate));
+  lines.push(cpf7ExtensionsProgramFieldLine(ext, translate));
+  lines.push(cpf7ExtensionsTechnicalLine(ext));
 }
 
 function cpf7ExtensionsTechnicalLine(ext) {
@@ -4934,6 +4957,7 @@ export async function refreshSettingsPanel() {
         /* pre-cpf5 builds */
       }
       let wcParity = null;
+      let extParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -4972,8 +4996,8 @@ export async function refreshSettingsPanel() {
         /* pre-cpf6 builds */
       }
       try {
-        const extParity = await invoke("shell_extensions_parity_status");
-        lines.push(cpf7ExtensionsFieldTierLine(extParity, t));
+        extParity = await invoke("shell_extensions_parity_status");
+        pushCpf7ExtensionsSettingsLines(lines, extParity, t);
         const extFieldTier = extParity.field_tier ?? "unknown";
         const extFieldPct = extParity.field_completeness_percent ?? 0;
         document.documentElement.dataset.cpf7FieldTier = extFieldTier;
@@ -4981,17 +5005,6 @@ export async function refreshSettingsPanel() {
         if (extParity.baseline_contract) {
           document.documentElement.dataset.cpf7BaselineContract = extParity.baseline_contract;
         }
-        lines.push(cpf7ExtensionsGoldenLine(extParity, t));
-        lines.push(cpf7ExtensionsMvpLine(extParity, t));
-        lines.push(cpf7ExtensionsRuntimeHostLine(extParity, t));
-        lines.push(cpf7ExtensionsRuntimeHostFieldLine(extParity, t));
-        lines.push(cpf7ExtensionsSideloadLine(extParity, t));
-        lines.push(cpf7ExtensionsSideloadFieldLine(extParity, t));
-        lines.push(cpf7ExtensionsGoldenGreenLine(extParity, t));
-        lines.push(cpf7ExtensionsGoldenGreenFieldLine(extParity, t));
-        lines.push(cpf7ExtensionsProgramFieldLine(extParity, t));
-        lines.push(cpf7ExtensionsProductionGateLine(extParity, t));
-        lines.push(cpf7ExtensionsTechnicalLine(extParity));
         document.documentElement.dataset.cpf7ExtensionsFieldR1 = "1";
         document.documentElement.dataset.cpf7ExtensionsProgramR6 = "1";
         document.documentElement.dataset.cpf7RuntimeHostFieldR2 =
@@ -5102,6 +5115,9 @@ export async function refreshSettingsPanel() {
         ];
         if (wcParity) {
           consumerParts.push(cpf6WebCompatGoldenLine(wcParity, t));
+        }
+        if (extParity) {
+          consumerParts.push(cpf7ExtensionsGoldenLine(extParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

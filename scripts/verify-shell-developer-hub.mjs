@@ -52,6 +52,12 @@ if (!html.includes("id=\"shell-developer-hub-github-issue\"")) {
 if (!lib.includes("fn shell_post_cursor_bundle_github_issue")) {
   errors.push("lib.rs: shell_post_cursor_bundle_github_issue");
 }
+if (!html.includes("id=\"shell-developer-hub-team-webhook\"")) {
+  errors.push("index.html: hub team webhook button");
+}
+if (!lib.includes("fn shell_post_cursor_bundle_team_webhook")) {
+  errors.push("lib.rs: shell_post_cursor_bundle_team_webhook");
+}
 if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
   errors.push("lib.rs: shell_launch_cursor_cloud_agent");
 }

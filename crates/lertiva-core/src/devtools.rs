@@ -129,6 +129,8 @@ pub struct Cpf8InspectFixture {
     pub shadow_inner_selector: String,
     pub iframe_selector: String,
     pub inspect_mode_hint: String,
+    pub console_smoke_contract: String,
+    pub console_smoke_global: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -169,6 +171,16 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         inspect_mode_hint: v
             .get("inspect_mode_hint")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        console_smoke_contract: v
+            .get("console_smoke_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        console_smoke_global: v
+            .get("console_smoke_global")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -292,7 +304,10 @@ fn percent_encode_inspector_ws_param(host_path: &str) -> String {
     out
 }
 
-pub fn inspector_frontend_url(web_socket_debugger_url: &str) -> Result<String, PageInspectorError> {
+pub fn inspector_frontend_url(
+    web_socket_debugger_url: &str,
+    panel: Option<&str>,
+) -> Result<String, PageInspectorError> {
     if web_socket_debugger_url.is_empty() {
         return Err(PageInspectorError::InvalidWebSocketUrl);
     }
@@ -304,21 +319,29 @@ pub fn inspector_frontend_url(web_socket_debugger_url: &str) -> Result<String, P
         return Err(PageInspectorError::InvalidWebSocketUrl);
     }
     let ws = percent_encode_inspector_ws_param(host_path);
-    Ok(format!(
+    let mut url = format!(
         "https://chrome-devtools-frontend.appspot.com/serve_rev/@{}/inspector.html?ws={ws}",
         CPF8_DEVTOOLS_FRONTEND_SERVE_REV
-    ))
+    );
+    if let Some(panel) = panel.filter(|p| !p.is_empty()) {
+        if matches!(panel, "console" | "elements" | "network" | "sources") {
+            url.push_str("&panel=");
+            url.push_str(panel);
+        }
+    }
+    Ok(url)
 }
 
 pub fn page_inspector_frontend_view(
     targets_json: &str,
     preferred_url: Option<&str>,
+    panel: Option<&str>,
 ) -> Result<PageInspectorFrontendView, PageInspectorError> {
     let targets =
         parse_devtools_cdp_targets(targets_json).map_err(|_| PageInspectorError::NoPageTarget)?;
     let target = select_devtools_page_target(&targets, preferred_url)
         .ok_or(PageInspectorError::NoPageTarget)?;
-    let frontend_url = inspector_frontend_url(&target.web_socket_debugger_url)?;
+    let frontend_url = inspector_frontend_url(&target.web_socket_debugger_url, panel)?;
     Ok(PageInspectorFrontendView {
         target_id: target.id.clone(),
         target_title: target.title.clone(),
@@ -448,6 +471,109 @@ pub fn cpf8_elements_dom_status(
         elements_dom_signoff_ready: cpf8_elements_dom_signoff_ready(strict_enabled, production_gate_ready),
         remote_attach_only: !cpf8_page_inspector_in_app_ready(),
         next_phase: cpf8_elements_dom_next_phase(),
+    }
+}
+
+pub const CPF8_PAGE_CONSOLE_PLAN_CONTRACT: &str = "cpf8-page-console-100-plan-v1";
+pub const CPF8_CONSOLE_SMOKE_CONTRACT: &str = "cpf8-cn-page-console-100-v1";
+pub const CPF8_CONSOLE_ENGINE_PERCENT: u8 = 100;
+/// CN-0 — sayfa Console harici attach / panel yok bandı (~88–92).
+pub const CPF8_CONSOLE_IN_APP_LEGACY_PERCENT: u8 = 90;
+pub const CPF8_CONSOLE_IN_APP_COMPLETE_PERCENT: u8 = 100;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8PageConsoleStatus {
+    pub plan_contract: &'static str,
+    pub engine_percent: u8,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub page_console_panel_ready: bool,
+    pub console_smoke_ready: bool,
+    pub page_console_shortcut_ready: bool,
+    pub console_signoff_ready: bool,
+}
+
+/// CN-1+ — DevTools Frontend `panel=console`.
+pub fn cpf8_page_console_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_console_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.console_smoke_contract == CPF8_CONSOLE_SMOKE_CONTRACT && !fx.console_smoke_global.is_empty()
+    })
+}
+
+/// CN-4 — ⌥⌘J sayfa Console dock.
+pub fn cpf8_page_console_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_page_console_in_app_percent() -> u8 {
+    if !cpf8_page_console_panel_ready() {
+        return CPF8_CONSOLE_IN_APP_LEGACY_PERCENT;
+    }
+    if !cpf8_page_inspector_in_app_ready() {
+        return CPF8_CONSOLE_IN_APP_LEGACY_PERCENT;
+    }
+    let elements = cpf8_elements_in_app_percent();
+    if elements >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
+        && cpf8_console_smoke_fixture_ready()
+        && cpf8_page_console_shortcut_ready()
+    {
+        return CPF8_CONSOLE_IN_APP_COMPLETE_PERCENT;
+    }
+    elements.max(CPF8_CONSOLE_IN_APP_LEGACY_PERCENT)
+}
+
+pub fn cpf8_page_console_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
+    let in_app = cpf8_page_console_in_app_percent();
+    if in_app >= 100 {
+        return 100;
+    }
+    let mut ux = 70u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(20);
+    }
+    if in_app > CPF8_CONSOLE_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_CONSOLE_IN_APP_LEGACY_PERCENT).min(10));
+    } else if in_app == CPF8_CONSOLE_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add(10);
+    }
+    ux.min(100)
+}
+
+pub fn cpf8_page_console_signoff_ready(
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> bool {
+    cpf8_page_console_in_app_percent() >= CPF8_CONSOLE_IN_APP_COMPLETE_PERCENT
+        && cpf8_page_console_panel_ready()
+        && cpf8_console_smoke_fixture_ready()
+        && cpf8_page_console_shortcut_ready()
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_page_console_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8PageConsoleStatus {
+    Cpf8PageConsoleStatus {
+        plan_contract: CPF8_PAGE_CONSOLE_PLAN_CONTRACT,
+        engine_percent: CPF8_CONSOLE_ENGINE_PERCENT,
+        in_app_percent: cpf8_page_console_in_app_percent(),
+        competitor_ux_percent: cpf8_page_console_competitor_ux_percent(inspect_fixture_catalog_ready),
+        page_console_panel_ready: cpf8_page_console_panel_ready(),
+        console_smoke_ready: cpf8_console_smoke_fixture_ready(),
+        page_console_shortcut_ready: cpf8_page_console_shortcut_ready(),
+        console_signoff_ready: cpf8_page_console_signoff_ready(strict_enabled, production_gate_ready),
     }
 }
 
@@ -800,6 +926,7 @@ mod tests {
         assert_eq!(fx.selector, "h1");
         assert_eq!(fx.dom_smoke_contract, CPF8_ELEMENTS_DOM_SMOKE_CONTRACT);
         assert!(cpf8_inspect_dom_smoke_fixture_ready());
+        assert!(cpf8_console_smoke_fixture_ready());
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
     }
@@ -856,17 +983,37 @@ mod tests {
     }
 
     #[test]
+    fn cpf8_page_console_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_PANEL", "0");
+        assert_eq!(cpf8_page_console_in_app_percent(), CPF8_CONSOLE_IN_APP_LEGACY_PERCENT);
+        assert_eq!(cpf8_page_console_competitor_ux_percent(true), 100);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_PANEL");
+        assert!(cpf8_page_console_panel_ready());
+        assert_eq!(cpf8_page_console_in_app_percent(), 100);
+        assert_eq!(cpf8_page_console_competitor_ux_percent(true), 100);
+        let st = cpf8_page_console_status(true, true, true);
+        assert!(st.console_signoff_ready);
+    }
+
+    #[test]
     fn cpf8_page_inspector_cdp_fixture() {
         let targets = parse_devtools_cdp_targets(CPF8_CDP_TARGETS_FIXTURE_JSON).expect("json");
         let picked =
             select_devtools_page_target(&targets, Some("https://example.com/")).expect("page");
         assert_eq!(picked.id, "AAAAAAAA");
         let view =
-            page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None).expect("frontend");
+            page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None, None).expect("frontend");
         assert!(view
             .frontend_url
             .contains("chrome-devtools-frontend.appspot.com"));
         assert!(view.frontend_url.contains("devtools/page/AAAAAAAA"));
-        assert!(inspector_frontend_url("").is_err());
+        assert!(inspector_frontend_url("", None).is_err());
+        let console_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("console"),
+        )
+        .expect("console panel");
+        assert!(console_url.contains("panel=console"));
     }
 }

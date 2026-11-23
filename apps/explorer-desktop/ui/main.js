@@ -5599,6 +5599,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf8ElementsDomSignoff = dt.elements_dom_signoff_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf8ConsoleInApp = String(dt.console_in_app_percent ?? 0);
+      document.documentElement.dataset.cpf8ConsoleCompetitorUx = String(
+        dt.console_competitor_ux_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf8PageConsoleCn4 =
+        dt.page_console_shortcut_ready && (dt.console_in_app_percent ?? 0) >= 100 ? "1" : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
@@ -7149,6 +7155,7 @@ async function initDevToolsSettings() {
   initPageDevToolsShortcuts({
     invoke,
     mountPageInspector: () => dockApi.mountDock?.(),
+    mountPageConsole: () => dockApi.mountDock?.("console"),
     showNavError,
   });
 

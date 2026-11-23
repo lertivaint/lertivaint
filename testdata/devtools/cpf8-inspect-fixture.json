@@ -9,5 +9,7 @@
   "shadow_host_selector": "#shadow-host",
   "shadow_inner_selector": "#inner-title",
   "iframe_selector": "iframe#smoke-frame",
-  "inspect_mode_hint": "Elements select (inspect) — light DOM, ::shadow inner, iframe document"
+  "inspect_mode_hint": "Elements select (inspect) — light DOM, ::shadow inner, iframe document",
+  "console_smoke_contract": "cpf8-cn-page-console-100-v1",
+  "console_smoke_global": "CPF8_CONSOLE_SMOKE"
 }

@@ -26,6 +26,8 @@
     <div id="shadow-host" aria-label="shadow host"></div>
   </body>
   <script>
+    window.CPF8_CONSOLE_SMOKE = "cpf8-cn-page-console-100-v1";
+    console.log("CPF-8 page console smoke");
     const host = document.getElementById("shadow-host");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML =

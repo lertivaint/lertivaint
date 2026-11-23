@@ -1893,6 +1893,15 @@ struct ShellDevToolsParityStatus {
     elements_dom_shortcut_contract: String,
     elements_remote_attach_only: bool,
     elements_dom_next_phase: String,
+    page_console_plan_contract: String,
+    console_engine_percent: u8,
+    console_in_app_percent: u8,
+    console_competitor_ux_percent: u8,
+    page_console_panel_ready: bool,
+    console_smoke_ready: bool,
+    page_console_shortcut_ready: bool,
+    console_signoff_ready: bool,
+    console_smoke_contract: String,
 }
 
 #[derive(Serialize)]
@@ -2848,6 +2857,16 @@ fn build_shell_developer_cursor_bundle(
                 "remote_attach".into()
             },
             field_completeness_percent: devtools.elements_competitor_ux_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 Page Console".into(),
+            contract: devtools.page_console_plan_contract.clone(),
+            field_tier: if devtools.page_console_panel_ready {
+                "in_app_console".into()
+            } else {
+                "legacy_attach".into()
+            },
+            field_completeness_percent: devtools.console_competitor_ux_percent,
         },
         DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
@@ -4643,6 +4662,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let console = lertiva_core::devtools::cpf8_page_console_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4697,6 +4721,15 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
             .to_string(),
         elements_remote_attach_only: elements.remote_attach_only,
         elements_dom_next_phase: elements.next_phase.to_string(),
+        page_console_plan_contract: console.plan_contract.to_string(),
+        console_engine_percent: console.engine_percent,
+        console_in_app_percent: console.in_app_percent,
+        console_competitor_ux_percent: console.competitor_ux_percent,
+        page_console_panel_ready: console.page_console_panel_ready,
+        console_smoke_ready: console.console_smoke_ready,
+        page_console_shortcut_ready: console.page_console_shortcut_ready,
+        console_signoff_ready: console.console_signoff_ready,
+        console_smoke_contract: lertiva_core::devtools::CPF8_CONSOLE_SMOKE_CONTRACT.to_string(),
     }
 }
 
@@ -5815,19 +5848,21 @@ fn shell_preferred_active_tab_url(state: &State<AppState>) -> Result<Option<Stri
 
 fn resolve_shell_page_devtools_view(
     state: &State<AppState>,
+    panel: Option<&str>,
 ) -> Result<lertiva_core::devtools::PageInspectorFrontendView, String> {
     lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
     let status = lertiva_core::devtools::devtools_status();
     let preferred = shell_preferred_active_tab_url(state)?;
     let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
-    lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref())
+    lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref(), panel)
         .map_err(|e| e.to_string())
 }
 
 fn shell_page_devtools_open_view(
     state: &State<AppState>,
+    panel: Option<&str>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    let view = resolve_shell_page_devtools_view(state)?;
+    let view = resolve_shell_page_devtools_view(state, panel)?;
     Ok(ShellPageDevtoolsOpenView {
         window_label: PAGE_DEVTOOLS_WINDOW_LABEL.to_string(),
         target_id: view.target_id,
@@ -5840,8 +5875,18 @@ fn shell_page_devtools_open_view(
 
 /// ED-2 — dock iframe için DevTools Frontend URL (pencere açmaz).
 #[tauri::command]
-fn shell_page_devtools_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state)
+fn shell_page_devtools_frontend(
+    state: State<AppState>,
+    panel: Option<String>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    let panel = panel.as_deref();
+    shell_page_devtools_open_view(&state, panel)
+}
+
+/// CN-1 — sayfa Console paneli (dock).
+#[tauri::command]
+fn shell_page_console_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("console"))
 }
 
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
@@ -5849,8 +5894,10 @@ fn shell_page_devtools_frontend(state: State<AppState>) -> Result<ShellPageDevto
 fn shell_open_page_devtools(
     app: AppHandle,
     state: State<AppState>,
+    panel: Option<String>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    let view = resolve_shell_page_devtools_view(&state)?;
+    let panel_ref = panel.as_deref();
+    let view = resolve_shell_page_devtools_view(&state, panel_ref)?;
     let frontend = view
         .frontend_url
         .parse::<url::Url>()
@@ -5858,10 +5905,14 @@ fn shell_open_page_devtools(
     if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
         let _ = win.close();
     }
+    let panel_label = match panel_ref {
+        Some("console") => "Console",
+        _ => "Elements",
+    };
     let title = if view.target_title.is_empty() {
-        "Elements".to_string()
+        panel_label.to_string()
     } else {
-        format!("Elements — {}", view.target_title)
+        format!("{panel_label} — {}", view.target_title)
     };
     WebviewWindowBuilder::new(
         &app,
@@ -9591,6 +9642,7 @@ pub fn run() {
             shell_open_web_inspector,
             shell_open_page_devtools,
             shell_page_devtools_frontend,
+            shell_page_console_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

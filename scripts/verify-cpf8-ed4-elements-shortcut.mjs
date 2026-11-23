@@ -55,4 +55,9 @@ execSync("cargo test -p lertiva-core cpf8_elements_ed0", {
   cwd: root,
 });
 
+execSync("node scripts/verify-cpf8-cn0-console-rubric.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log(`verify-cpf8-ed4-elements-shortcut: ok (${contract})`);

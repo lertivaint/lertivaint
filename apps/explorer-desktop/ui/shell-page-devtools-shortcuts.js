@@ -2,7 +2,12 @@
 
 export const CPF8_ED4_ELEMENTS_SHORTCUT_CONTRACT = "cpf8-ed4-elements-shortcut-v1";
 
-export function initPageDevToolsShortcuts({ invoke, mountPageInspector, showNavError }) {
+export function initPageDevToolsShortcuts({
+  invoke,
+  mountPageInspector,
+  mountPageConsole,
+  showNavError,
+}) {
   const tryOpenPageInspector = async () => {
     try {
       const s = await invoke("devtools_status");
@@ -19,15 +24,36 @@ export function initPageDevToolsShortcuts({ invoke, mountPageInspector, showNavE
     }
   };
 
+  const tryOpenPageConsole = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!s?.enabled) {
+        return false;
+      }
+      await mountPageConsole?.();
+      document.documentElement.dataset.cpf8PageConsoleShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
   window.__lertivaTryPageDevToolsShortcut = tryOpenPageInspector;
+  window.__lertivaTryPageConsoleShortcut = tryOpenPageConsole;
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
     if (ev.key === "F12") {
       ev.preventDefault();
       tryOpenPageInspector();
+      return;
+    }
+    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "j") {
+      ev.preventDefault();
+      tryOpenPageConsole();
     }
   });
 
-  return { tryOpenPageInspector };
+  return { tryOpenPageInspector, tryOpenPageConsole };
 }

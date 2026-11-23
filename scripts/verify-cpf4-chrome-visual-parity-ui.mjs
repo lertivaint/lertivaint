@@ -42,9 +42,12 @@ if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel"))
 if (
   !css.includes("chrome-settings-card") ||
   !css.includes("shell-settings-chrome-relaunch") ||
-  !css.includes("position: fixed !important")
+  (!css.includes("position: fixed !important") && !css.includes("position: absolute !important"))
 ) {
   errors.push("product-chrome-visual-parity.css: chrome settings embed surface rules missing");
+}
+if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
+  errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
 if (!html.includes('id="shell-settings-open-proxy"')) {
   errors.push("index.html: shell-settings-open-proxy missing");

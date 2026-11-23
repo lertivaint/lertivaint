@@ -72,7 +72,8 @@ test("Settings panel is viewport-embedded full-bleed surface", async ({ page }) 
     (el) => el.parentElement?.tagName ?? "",
   );
   expect(parentTag).toBe("MAIN");
-  await expect(page.locator("#shell-settings-panel")).toHaveCSS("position", "fixed");
+  const position = await page.locator("#shell-settings-panel").evaluate((el) => getComputedStyle(el).position);
+  expect(["absolute", "fixed"]).toContain(position);
   await expect(page.locator("#shell-settings-panel")).toHaveCSS("border-radius", "0px");
   await expect(page.locator("#shell-settings-panel-title")).toBeHidden();
 });
@@ -94,13 +95,25 @@ test("Settings embed keeps tab strip and omnibox visible", async ({ page }) => {
   const layout = await page.evaluate(() => {
     const panel = document.getElementById("shell-settings-panel");
     const strip = document.querySelector(".tab-strip");
-    if (!panel || !strip) return null;
+    const omnibox = document.getElementById("omnibox");
+    if (!panel || !strip || !omnibox) return null;
     const panelBox = panel.getBoundingClientRect();
     const stripBox = strip.getBoundingClientRect();
-    return { panelTop: panelBox.top, stripBottom: stripBox.bottom };
+    const omniboxBox = omnibox.getBoundingClientRect();
+    return {
+      panelTop: panelBox.top,
+      stripBottom: stripBox.bottom,
+      omniboxBottom: omniboxBox.bottom,
+      viewportMount: panel.dataset.chromeSettingsViewportMount === "1",
+      parentTag: panel.parentElement?.tagName ?? "",
+    };
   });
   expect(layout).not.toBeNull();
+  expect(layout.parentTag).toBe("MAIN");
+  expect(layout.viewportMount).toBe(true);
   expect(layout.panelTop).toBeGreaterThanOrEqual(layout.stripBottom - 1);
+  expect(layout.panelTop).toBeGreaterThanOrEqual(layout.omniboxBottom - 1);
+  await expect(page.locator("#chrome-settings-depth-chip")).toBeHidden();
 });
 
 test("Settings sidebar shows one category at a time", async ({ page }) => {

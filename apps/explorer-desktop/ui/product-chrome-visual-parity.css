@@ -74,6 +74,24 @@ html[data-chrome-settings-embed="1"] header.chrome {
   z-index: 27001;
 }
 
+html[data-chrome-visual-parity="1"] .chrome-settings-depth-chip {
+  display: none !important;
+}
+
+/* Viewport mount — panel yalnızca içerik alanında; header/tabs ile çakışmaz */
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-settings-embed="1"]
+  main.viewport
+  > #shell-settings-panel.shell-settings-panel:not(.hidden),
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-panel.shell-settings-panel[data-chrome-settings-viewport-mount="1"]:not(.hidden) {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 20 !important;
+}
+
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel.shell-settings-panel,
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
   #shell-settings-panel.chrome-side-panel.shell-settings-panel:not(.hidden) {

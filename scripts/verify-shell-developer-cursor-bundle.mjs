@@ -12,6 +12,10 @@ const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
+const cursorAgent = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/cursor_cloud_agent.rs"),
+  "utf8",
+);
 const boot = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/shell-fluidity-diag-boot.js"),
   "utf8",
@@ -26,12 +30,21 @@ const required = [
   "renderer-exited-concurrent-smoke",
   "parity_gaps",
   "verify_commands",
+  "fn shell_cursor_agent_preflight",
+  "fn shell_launch_cursor_cloud_agent",
 ];
 
 for (const needle of required) {
   if (!lib.includes(needle)) {
     errors.push(`lib.rs: missing ${needle}`);
   }
+}
+
+if (!lib.includes("mod cursor_cloud_agent")) {
+  errors.push("lib.rs: missing mod cursor_cloud_agent");
+}
+if (!cursorAgent.includes('SHELL_CURSOR_AGENT_LAUNCH_CONTRACT: &str = "shell-cursor-agent-launch-v1"')) {
+  errors.push("cursor_cloud_agent.rs: missing launch contract");
 }
 
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {

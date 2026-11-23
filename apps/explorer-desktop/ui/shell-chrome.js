@@ -4800,6 +4800,24 @@ export function initShellDeveloperHub() {
       if (statusLine) statusLine.textContent = String(err);
     }
   });
+  document.getElementById("shell-developer-hub-cursor-launch")?.addEventListener("click", async () => {
+    try {
+      const pre = await invoke("shell_cursor_agent_preflight");
+      if (!pre.api_key_configured) {
+        if (statusLine) statusLine.textContent = pre.setup_hint;
+        return;
+      }
+      const launched = await invoke("shell_launch_cursor_cloud_agent", { goal: null });
+      if (statusLine) {
+        statusLine.textContent = t("shell-developer-hub-cursor-launched", {
+          id: launched.agent_id ?? "—",
+          url: launched.agent_url ?? "—",
+        });
+      }
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  });
   document.getElementById("shell-developer-hub-overlay")?.addEventListener("click", () => {
     window.__lertivaOpenFluidityDiag?.();
   });

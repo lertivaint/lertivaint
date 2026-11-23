@@ -30,6 +30,27 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 2. **Runtime** — `shell_runtime_diag` + `~/Library/Application Support/lertivaint/explorer-runtime-diag-last.json`
 3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
 4. **Cursor** — `shell_developer_cursor_bundle` + `~/Library/Application Support/lertivaint/explorer-developer-cursor-bundle-last.json` (parity % + verify komutları — Cloud Agent’a ekleyin)
+5. **Cursor agent (API)** — Ayarlar → Motor → Geliştirici hub → **Cursor agent başlat (API)**. `CURSOR_API_KEY` gerekir (Dashboard → API Keys). Tarayıcıda agent sayfası açılır.
+
+### Cursor API key (GUI Explorer)
+
+Ship `.app` kabukta ortam değişkeni yoksa agent başlatılamaz. Bir kez:
+
+```bash
+# Terminal — oturum için
+export CURSOR_API_KEY="…"
+open -a "Lertivaint Explorer"
+
+# Kalıcı (yeniden girişten sonra): dosya yolu
+mkdir -p ~/Library/Application\ Support/lertivaint
+chmod 600 ~/Library/Application\ Support/lertivaint/.cursor-api-key
+# anahtarı dosyaya yazın (tek satır)
+launchctl setenv LERTIVAINT_CURSOR_API_KEY_FILE "$HOME/Library/Application Support/lertivaint/.cursor-api-key"
+```
+
+İsteğe bağlı: `LERTIVAINT_CURSOR_AGENT_MACHINE` = My Machines worker adı; `LERTIVAINT_CURSOR_AGENT_REPO_URL` / `LERTIVAINT_CURSOR_AGENT_REF` (varsayılan `lertivaint` / `main`). Yerel CLI: `curl https://cursor.com/install | bash` → `agent --version` (sadece preflight; cloud başlatma HTTP API).
+
+Ref: [Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints) · [CLI auth](https://cursor.com/docs/cli/reference/authentication)
 5. **Kopyala** — panoya JSON
 
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`

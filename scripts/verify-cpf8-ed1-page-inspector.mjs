@@ -60,12 +60,17 @@ const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
 );
+const dockJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-devtools-dock.js"),
+  "utf8",
+);
 const indexHtml = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/index.html"),
   "utf8",
 );
-if (!mainJs.includes("shell_open_page_devtools")) {
-  errors.push("main.js: shell_open_page_devtools missing");
+const pageDevtoolsWiring = `${mainJs}\n${dockJs}`;
+if (!pageDevtoolsWiring.includes("shell_open_page_devtools")) {
+  errors.push("shell UI: shell_open_page_devtools missing (main.js or shell-devtools-dock.js)");
 }
 if (!indexHtml.includes("devtools-open-page")) {
   errors.push("index.html: devtools-open-page button missing");

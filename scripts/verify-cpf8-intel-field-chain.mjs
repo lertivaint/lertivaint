@@ -14,11 +14,16 @@ if (!fs.existsSync(intelPath)) {
   errors.push(`missing ${intelRel}`);
 } else {
   const intel = fs.readFileSync(intelPath, "utf8");
-  if (!intel.includes("verify-cpf8-devtools.mjs")) {
-    errors.push(`${intelRel}: must invoke verify-cpf8-devtools.mjs`);
-  }
-  if (!intel.includes("verify-cpf8r7-program-signoff.mjs")) {
-    errors.push(`${intelRel}: must invoke verify-cpf8r7-program-signoff.mjs`);
+  const usesIntelAggregator = intel.includes("verify-cpf8-intel-field-signoff.mjs");
+  if (!usesIntelAggregator) {
+    if (!intel.includes("verify-cpf8-devtools.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf8-devtools.mjs or verify-cpf8-intel-field-signoff.mjs`);
+    }
+    if (!intel.includes("verify-cpf8r7-program-signoff.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf8r7-program-signoff.mjs or verify-cpf8-intel-field-signoff.mjs`);
+    }
+  } else if (!fs.existsSync(path.join(root, "scripts/verify-cpf8-intel-field-signoff.mjs"))) {
+    errors.push("verify-cpf8-intel-field-signoff.mjs missing");
   }
   if (!intel.includes("mac-explorer-cpf8-devtools-program-r6-signoff.sh")) {
     errors.push(`${intelRel}: must invoke mac-explorer-cpf8-devtools-program-r6-signoff.sh`);

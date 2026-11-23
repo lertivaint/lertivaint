@@ -5,10 +5,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-cpf8-intel-field-signoff-smoke ==="
-echo "contract: cpf8-devtools-v1 + cpf8-devtools-r6-program-v1"
+echo "contract: cpf8-intel-field-signoff-v1 (CPF-7 → CPF-8)"
 
-node "${ROOT}/scripts/verify-cpf8-devtools.mjs"
-node "${ROOT}/scripts/verify-cpf8r7-program-signoff.mjs"
+node "${ROOT}/scripts/verify-cpf8-intel-field-signoff.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: Mac DevTools field (not macOS)"

@@ -280,7 +280,20 @@ R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-sign
 
 ## CPF-8 DevTools (Intel daily + repo)
 
-**Tek komut:** `bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf8-intel-field-chain-v1`).
+Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):
+
+```bash
+bash scripts/mac-explorer-cpf7-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf8-intel-field-signoff.mjs
+```
+
+Repo only:
+
+```bash
+node scripts/verify-cpf8-intel-field-signoff.mjs
+node scripts/verify-cpf8-intel-field-chain.mjs
+```
 
 **R0 saha export:** `shell_export_devtools_parity_status_json` → `cpf8-devtools-status-last.json`.
 

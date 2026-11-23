@@ -542,6 +542,7 @@ pub(crate) const SHELL_CPF7_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf7-intel-fie
 pub(crate) const SHELL_CPF8_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf8-intel-field-signoff-v1";
 pub(crate) const SHELL_CPF9_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf9-intel-field-signoff-v1";
 pub(crate) const SHELL_CPF10_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf10-intel-field-signoff-v1";
+pub(crate) const SHELL_CPF11_INTEL_FIELD_SIGNOFF_CONTRACT: &str = "cpf11-intel-field-signoff-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
@@ -1744,6 +1745,23 @@ struct ShellCpf10IntelFieldSignoffParityStatus {
     cpf10r7_program_ready: bool,
     depends_on: String,
     distribution_contract: String,
+    program_signoff_contract: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf11IntelFieldSignoffParityStatus {
+    shell_fix_wave: String,
+    cpf11_intel_field_signoff_contract: String,
+    cpf11_intel_field_chain_contract: String,
+    program_parity_gate_ready: bool,
+    cpf11_intel_field_signoff_ready: bool,
+    cpf10_intel_field_signoff_ready: bool,
+    lertiva_field_signoff_ready: bool,
+    cpf11_lertiva_program_ready: bool,
+    cpf11r7_program_ready: bool,
+    depends_on: String,
+    lertiva_contract: String,
     program_signoff_contract: String,
 }
 
@@ -6093,6 +6111,25 @@ fn shell_cpf10_intel_field_signoff_parity_status() -> ShellCpf10IntelFieldSignof
 }
 
 #[tauri::command]
+fn shell_cpf11_intel_field_signoff_parity_status() -> ShellCpf11IntelFieldSignoffParityStatus {
+    let st = lertiva_shell::cpf11_intel_field_signoff_status();
+    ShellCpf11IntelFieldSignoffParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf11_intel_field_signoff_contract: SHELL_CPF11_INTEL_FIELD_SIGNOFF_CONTRACT.to_string(),
+        cpf11_intel_field_chain_contract: st.intel_field_program_chain_contract.clone(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        cpf11_intel_field_signoff_ready: st.cpf11_intel_field_signoff_ready,
+        cpf10_intel_field_signoff_ready: st.cpf10_intel_field_signoff_ready,
+        lertiva_field_signoff_ready: st.lertiva_field_signoff_ready,
+        cpf11_lertiva_program_ready: st.cpf11_lertiva_program_ready,
+        cpf11r7_program_ready: st.cpf11r7_program_ready,
+        depends_on: st.depends_on.clone(),
+        lertiva_contract: st.lertiva_contract.clone(),
+        program_signoff_contract: st.program_signoff_contract.clone(),
+    }
+}
+
+#[tauri::command]
 fn shell_cpf_program_r7_parity_status() -> ShellCpfProgramR7ParityStatus {
     let st = lertiva_shell::cpfprogramr7_program_status();
     ShellCpfProgramR7ParityStatus {
@@ -10421,6 +10458,7 @@ pub fn run() {
             shell_cpf8_intel_field_signoff_parity_status,
             shell_cpf9_intel_field_signoff_parity_status,
             shell_cpf10_intel_field_signoff_parity_status,
+            shell_cpf11_intel_field_signoff_parity_status,
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,

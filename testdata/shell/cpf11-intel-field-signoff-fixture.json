@@ -2,5 +2,6 @@
   "contract": "cpf11-intel-field-signoff-v1",
   "depends_on": "cpf10-intel-field-signoff-v1",
   "lertiva_contract": "cpf11-lertiva-v1",
-  "program_signoff_contract": "cpf11r7-signoff-v1"
+  "program_signoff_contract": "cpf11r7-signoff-v1",
+  "program_parity_gate": true
 }

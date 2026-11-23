@@ -463,6 +463,8 @@ node scripts/verify-e7-distribution.mjs
 
 ## CPF-11 Lertiva (Intel daily + repo)
 
+**Kontrat:** `cpf11-intel-field-signoff-v1` · zincir: `cpf11-intel-field-chain-v1` · IPC: `shell_cpf11_intel_field_signoff_parity_status` · üst kapı: `cpf10-intel-field-signoff-v1` + Lertiva saha + CPF11R-7.
+
 Intel daily / saha zinciri (CPF-10 sonrası, C6/B6 + Zip/Arc/Page):
 
 ```bash

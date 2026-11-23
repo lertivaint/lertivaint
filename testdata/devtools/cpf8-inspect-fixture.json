@@ -2,5 +2,12 @@
   "comment": "CPF-8 smoke hedefi — DevTools attach + temel DOM inspect (CI health + operatör)",
   "url": "https://example.com/",
   "selector": "h1",
-  "expected_title_substring": "Example"
+  "expected_title_substring": "Example",
+  "dom_smoke_contract": "cpf8-ed3-elements-dom-smoke-v1",
+  "local_smoke_relative_path": "fixtures/cpf8-dom-inspect-smoke.html",
+  "light_selector": "#smoke-root",
+  "shadow_host_selector": "#shadow-host",
+  "shadow_inner_selector": "#inner-title",
+  "iframe_selector": "iframe#smoke-frame",
+  "inspect_mode_hint": "Elements select (inspect) — light DOM, ::shadow inner, iframe document"
 }

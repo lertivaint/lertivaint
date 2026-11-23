@@ -207,7 +207,10 @@ function cpf8DevToolsTechnicalLine(dt) {
   const dockBit =
     dt.page_inspector_dock_ready && (dt.elements_in_app_percent ?? 0) >= 96 ? "dock=1" : "dock=0";
   const ed2Bit = dt.page_inspector_dock_ready ? "ed2=1" : "ed2=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${elementsBit} · ${inAppBit} · ${pageInspBit} · ${dockBit}`;
+  const ed3Bit =
+    dt.page_inspector_depth_ready && dt.elements_dom_smoke_ready ? "ed3=1" : "ed3=0";
+  const smokeBit = dt.elements_dom_smoke_ready ? "smoke=1" : "smoke=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${smokeBit} · ${elementsBit} · ${inAppBit} · ${pageInspBit} · ${dockBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */

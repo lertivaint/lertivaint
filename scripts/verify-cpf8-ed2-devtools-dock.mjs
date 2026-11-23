@@ -53,4 +53,9 @@ if (errors.length) {
 
 execSync("cargo test -p lertiva-core cpf8_elements_ed0", { stdio: "inherit", cwd: root });
 
+execSync("node scripts/verify-cpf8-ed3-elements-dom-smoke.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
+
 console.log(`verify-cpf8-ed2-devtools-dock: ok (${contract})`);

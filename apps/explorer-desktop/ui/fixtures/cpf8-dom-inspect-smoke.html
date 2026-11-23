@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-cpf8-dom-smoke="cpf8-ed3-elements-dom-smoke-v1">
+  <head>
+    <meta charset="UTF-8" />
+    <title>CPF-8 Elements DOM smoke</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 1.5rem;
+      }
+      #shadow-host {
+        padding: 0.75rem;
+        border: 2px dashed #1a73e8;
+        margin: 1rem 0;
+      }
+      iframe {
+        width: 100%;
+        min-height: 120px;
+        border: 1px solid #dadce0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 id="smoke-root">CPF-8 DOM inspect smoke</h1>
+    <p>Use Elements pick (inspect mode) on light DOM, shadow inner, and iframe document.</p>
+    <div id="shadow-host" aria-label="shadow host"></div>
+  </body>
+  <script>
+    const host = document.getElementById("shadow-host");
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML =
+      '<p id="inner-title">Shadow inner node for ED-3 smoke</p>' +
+      '<iframe id="smoke-frame" title="iframe smoke" srcdoc="' +
+      "&lt;p id=&quot;iframe-body&quot;&gt;iframe document body&lt;/p&gt;" +
+      '"></iframe>';
+  </script>
+</html>

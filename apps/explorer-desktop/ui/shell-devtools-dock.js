@@ -60,11 +60,24 @@ export function syncDevToolsDockTabMismatch(translate, activeTabUrl) {
   }
 }
 
-export function initDevToolsDock({ invoke, translate, showNavError, clearNavError }) {
+function localSmokeFixtureUrl(relativePath) {
+  const rel = (relativePath || "fixtures/cpf8-dom-inspect-smoke.html").trim();
+  return new URL(rel, window.location.href).href;
+}
+
+export function initDevToolsDock({
+  invoke,
+  translate,
+  showNavError,
+  clearNavError,
+  navigateToUrl,
+}) {
   const dockBtn = document.getElementById("devtools-dock-page");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
+  const smokeBtn = document.getElementById("devtools-dock-smoke-fixture");
+  const inspectHint = document.getElementById("devtools-dock-inspect-hint");
 
   const gateDisabled = async () => {
     try {
@@ -90,11 +103,59 @@ export function initDevToolsDock({ invoke, translate, showNavError, clearNavErro
     setDockOpen(true);
     showDockTarget(view, translate);
     document.documentElement.dataset.cpf8ElementsDockEd2 = "1";
+    if (inspectHint?.dataset.inspectHint) {
+      inspectHint.textContent = translate("devtools-dock-inspect-hint", {
+        hint: inspectHint.dataset.inspectHint,
+      });
+      inspectHint.classList.remove("hidden");
+    }
     await syncDockButtons();
+  };
+
+  const applyDomSmokeMeta = async () => {
+    try {
+      const dt = await invoke("shell_devtools_parity_status");
+      const rel = dt.inspect_fixture_local_smoke_path || "";
+      if (rel) {
+        smokeBtn?.setAttribute("data-smoke-path", rel);
+      }
+      if (dt.inspect_mode_hint && inspectHint) {
+        inspectHint.dataset.inspectHint = dt.inspect_mode_hint;
+      }
+      document.documentElement.dataset.cpf8ElementsDomEd3 =
+        dt.page_inspector_depth_ready && dt.elements_dom_smoke_ready ? "1" : "0";
+    } catch {
+      /* parity optional */
+    }
+  };
+
+  const openSmokeFixture = async () => {
+    if (await gateDisabled()) {
+      showNavError(translate("devtools-open-page-disabled"));
+      return;
+    }
+    const rel =
+      smokeBtn?.getAttribute("data-smoke-path") || "fixtures/cpf8-dom-inspect-smoke.html";
+    const url = localSmokeFixtureUrl(rel);
+    if (typeof navigateToUrl === "function") {
+      await navigateToUrl(url);
+    } else if (window.__lertivaShellNavigateUrl) {
+      await window.__lertivaShellNavigateUrl(url);
+    } else {
+      showNavError(translate("devtools-dock-smoke-nav-missing"));
+      return;
+    }
+    clearNavError();
+    document.documentElement.dataset.cpf8DomSmokeOpened = "1";
+    await mountDock();
   };
 
   dockBtn?.addEventListener("click", () => {
     mountDock().catch((err) => showNavError(String(err)));
+  });
+
+  smokeBtn?.addEventListener("click", () => {
+    openSmokeFixture().catch((err) => showNavError(String(err)));
   });
 
   reattachBtn?.addEventListener("click", () => {
@@ -125,5 +186,7 @@ export function initDevToolsDock({ invoke, translate, showNavError, clearNavErro
 
   window.__lertivaSyncDevToolsDockButtons = syncDockButtons;
 
-  return { mountDock, syncDockButtons };
+  applyDomSmokeMeta().catch(() => {});
+
+  return { mountDock, syncDockButtons, applyDomSmokeMeta, openSmokeFixture };
 }

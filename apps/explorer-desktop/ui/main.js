@@ -5591,6 +5591,8 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf8ElementsDockEd2 = dt.page_inspector_dock_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf8ElementsDomEd3 =
+        dt.page_inspector_depth_ready && dt.elements_dom_smoke_ready ? "1" : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
@@ -6983,6 +6985,8 @@ async function initDevToolsSettings() {
   const applyBtn = document.getElementById("devtools-apply");
   const healthBtn = document.getElementById("devtools-health");
   const openPageBtn = document.getElementById("devtools-open-page");
+  const domSmokeBtn = document.getElementById("devtools-dom-smoke-fixture");
+  const domSmokeLine = document.getElementById("devtools-dom-smoke-line");
   const statusEl = document.getElementById("devtools-status-line");
   const toggle = document.getElementById("devtools-enable");
   const ack = document.getElementById("devtools-ack");
@@ -7073,8 +7077,28 @@ async function initDevToolsSettings() {
     try {
       const s = await invoke("devtools_status");
       openPageBtn.disabled = !s.enabled;
+      if (domSmokeBtn) domSmokeBtn.disabled = !s.enabled;
     } catch {
       openPageBtn.disabled = true;
+      if (domSmokeBtn) domSmokeBtn.disabled = true;
+    }
+  };
+
+  const refreshDomSmokeLine = async () => {
+    if (!domSmokeLine) return;
+    try {
+      const dt = await invoke("shell_devtools_parity_status");
+      if (dt.elements_dom_smoke_ready) {
+        domSmokeLine.textContent = t("devtools-dom-smoke-line", {
+          shadow: dt.inspect_fixture_shadow_selector || "—",
+          iframe: dt.inspect_fixture_iframe_selector || "—",
+        });
+        domSmokeLine.classList.remove("hidden");
+      } else {
+        domSmokeLine.classList.add("hidden");
+      }
+    } catch {
+      domSmokeLine.classList.add("hidden");
     }
   };
 
@@ -7113,11 +7137,18 @@ async function initDevToolsSettings() {
     translate: t,
     showNavError,
     clearNavError,
+    navigateToUrl: (url) => navigate(url),
+  });
+
+  domSmokeBtn?.addEventListener("click", () => {
+    dockApi.openSmokeFixture?.().catch((err) => showNavError(String(err)));
   });
 
   const syncInspectorChrome = async () => {
     await syncOpenPageInspectorUi();
     await dockApi.syncDockButtons?.();
+    await refreshDomSmokeLine();
+    await dockApi.applyDomSmokeMeta?.();
   };
 
   await refreshStatus();

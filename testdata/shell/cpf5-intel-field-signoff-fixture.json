@@ -2,5 +2,6 @@
   "contract": "cpf5-intel-field-signoff-v1",
   "depends_on": "cpf4-intel-field-signoff-v1",
   "sandbox_field_contract": "cpf5-sandbox-field-100-signoff-v1",
-  "program_signoff_contract": "cpf5-sandbox-r6-program-v1"
+  "program_signoff_contract": "cpf5-sandbox-r6-program-v1",
+  "program_parity_gate": true
 }

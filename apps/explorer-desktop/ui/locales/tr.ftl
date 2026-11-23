@@ -347,6 +347,9 @@ shell-settings-intel-field-program-operator = Intel saha programı: consumer={ $
 shell-settings-shell-intel-field-program-ready = Shell Intel saha programı: CPF Intel + C2→B2 stack ✓
 shell-settings-shell-intel-field-program-building = Shell Intel saha programı: kurulumda (C2→B2 stack)
 shell-settings-shell-intel-field-program-operator = Shell Intel programı: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
+shell-settings-cpf5-intel-field-ready = CPF-5 Intel günlük sürücü: CPF-4 Intel + sandbox saha + R-7 ✓
+shell-settings-cpf5-intel-field-building = CPF-5 Intel günlük sürücü: kurulumda (verify-cpf5-intel-field-signoff.mjs)
+shell-settings-cpf5-intel-field-operator = CPF-5 Intel günlük: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }
 shell-settings-cpf4-intel-field-ready = CPF-4 Intel günlük sürücü: CPF-3 saha + kabuk R-7 + saha suite ✓
 shell-settings-cpf4-intel-field-building = CPF-4 Intel günlük sürücü: kurulumda (verify-cpf4-intel-field-signoff.mjs)
 shell-settings-cpf4-intel-field-operator = CPF-4 Intel günlük: cpf3={ $cpf3 } · r7={ $r7 } · saha={ $saha }

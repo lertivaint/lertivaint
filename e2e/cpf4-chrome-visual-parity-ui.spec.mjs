@@ -63,3 +63,14 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await expect(menu.locator('[data-shell-action="newTab"]')).toBeVisible();
   await expect(menu.locator(".chrome-overflow-lertiva-only", { visible: true })).toHaveCount(0);
 });
+
+test("Overflow extensions opens extensions settings category", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openChromeExtensionsMenu"]').click();
+  await expect(page.locator("#shell-settings-panel")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf4-shell-chrome-100-settings-category",
+    "extensions",
+  );
+});

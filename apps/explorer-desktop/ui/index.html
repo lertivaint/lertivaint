@@ -811,6 +811,15 @@
           <button
             type="button"
             class="shell-settings-category-btn"
+            data-settings-category="extensions"
+            data-settings-category-target="shell-settings-extensions-group"
+            data-i18n="shell-settings-category-extensions"
+          >
+            Extensions
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
             data-settings-category="engine"
             data-settings-category-target="shell-settings-engine-group"
             data-i18n="shell-settings-category-engine"
@@ -866,7 +875,7 @@
         </aside>
         <div class="shell-settings-main">
         <script type="application/json" id="shell-settings-tree-manifest" data-cpf4-settings-tree-manifest="1">
-          ["appearance","shortcuts","downloads","engine","privacy","sync","languages","system","profile"]
+          ["appearance","shortcuts","downloads","extensions","engine","privacy","sync","languages","system","profile"]
         </script>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
         <fieldset
@@ -1045,6 +1054,45 @@
               >Enter on a failed download row retries</span
             >
           </label>
+        </fieldset>
+        <fieldset
+          id="shell-settings-extensions-group"
+          class="shell-settings-extensions-group"
+          data-settings-category="extensions"
+          data-settings-keywords="extensions uzantılar sideload webextension mv3"
+        >
+          <legend data-i18n="shell-settings-category-extensions">Extensions</legend>
+          <p class="devtools-warning" data-i18n="extensions-sideload-warning">
+            Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
+          </p>
+          <label class="devtools-row">
+            <input type="checkbox" id="extensions-ack" name="extensions-ack" />
+            <span data-i18n="extensions-ack-label">Sideload riskini kabul ediyorum</span>
+          </label>
+          <button type="button" id="extensions-apply" data-i18n="extensions-apply">Onayı kaydet</button>
+          <ul
+            id="extensions-policy-list"
+            class="extensions-policy-list"
+            aria-label="policy list"
+          ></ul>
+          <p
+            id="extensions-status"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="extensions-status-idle"
+          >
+            Hazır
+          </p>
+          <p
+            id="extensions-runtime-host"
+            class="devtools-status"
+            role="status"
+            aria-live="polite"
+            data-i18n="extensions-runtime-host-idle"
+          >
+            Runtime host bekleniyor
+          </p>
         </fieldset>
         <fieldset
           id="shell-settings-engine-group"
@@ -1553,40 +1601,14 @@
           <p class="feature-panels-hub-lead" data-i18n="feature-panels-hub-lead"></p>
           <ul id="feature-panels-pills" class="feature-panels-pills" role="list"></ul>
         </div>
-        <details id="extensions-panel" class="devtools-panel extensions-panel">
-          <summary data-i18n="extensions-panel-summary">Uzantılar</summary>
-          <p class="devtools-warning" data-i18n="extensions-sideload-warning">
-            Kurumsal sideload yalnızca IT onayı ile. WebExtension mağazası kapalıdır.
-          </p>
-          <label class="devtools-row">
-            <input type="checkbox" id="extensions-ack" name="extensions-ack" />
-            <span data-i18n="extensions-ack-label">Sideload riskini kabul ediyorum</span>
-          </label>
-          <button type="button" id="extensions-apply" data-i18n="extensions-apply">Onayı kaydet</button>
-          <ul
-            id="extensions-policy-list"
-            class="extensions-policy-list"
-            aria-label="policy list"
-          ></ul>
-          <p
-            id="extensions-status"
-            class="devtools-status"
-            role="status"
-            aria-live="polite"
-            data-i18n="extensions-status-idle"
-          >
-            Hazır
-          </p>
-          <p
-            id="extensions-runtime-host"
-            class="devtools-status"
-            role="status"
-            aria-live="polite"
-            data-i18n="extensions-runtime-host-idle"
-          >
-            Runtime host bekleniyor
-          </p>
-        </details>
+        <p
+          id="extensions-panel"
+          class="devtools-panel extensions-panel shell-settings-extensions-legacy-hint"
+          data-i18n="shell-settings-extensions-hub-hint"
+          hidden
+        >
+          Extensions are managed in Settings → Extensions (overflow menu).
+        </p>
         <details id="devtools-panel" class="devtools-panel">
           <summary data-i18n="devtools-panel-summary">DevTools</summary>
           <p class="devtools-warning" data-i18n="devtools-security-warning">

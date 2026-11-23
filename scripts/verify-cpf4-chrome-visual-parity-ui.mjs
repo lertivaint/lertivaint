@@ -41,11 +41,18 @@ if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel"))
 }
 
 const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
+if (!js.includes('scrollSettingsCategoryTarget("shell-settings-extensions-group")')) {
+  errors.push("shell-chrome.js: extensions menu must scroll shell-settings-extensions-group");
+}
+if (!html.includes('id="shell-settings-extensions-group"')) {
+  errors.push("index.html: shell-settings-extensions-group missing");
+}
 for (const needle of [
   "openChromeDownloadsFromMenu",
   "openChromeExtensionsFromMenu",
   "openChromeDownloadsMenu",
   "openChromeExtensionsMenu",
+  "chromeVisualParityFullPageSettings",
 ]) {
   if (!js.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

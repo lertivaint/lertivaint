@@ -27,6 +27,7 @@ import {
   chromeMultiWindowKeyboardShortcutEnabled,
   openSitePermissionsPanel,
   openShellSettingsPanel,
+  openChromeExtensionsFromMenu,
   applyChromeShellChrome100W4SessionBanner,
   syncChromeShellChrome100W4Markers,
   syncChromeShellChrome100W5Markers,
@@ -7156,15 +7157,18 @@ async function initFeaturePanelsHub() {
         btn.textContent = `${label} · ${state}`;
         btn.title = row.detail;
         btn.addEventListener("click", () => {
+          if (row.id === "extensions") {
+            openChromeExtensionsFromMenu();
+            return;
+          }
           const panelMap = {
-            extensions: "extensions-panel",
             devtools: "devtools-panel",
             pwa_sync: "pwa-sync-panel",
             mobile: "mobile-panel",
           };
           const id = panelMap[row.id];
           const panel = id ? document.getElementById(id) : null;
-          if (panel) {
+          if (panel && typeof panel.open === "boolean") {
             panel.open = true;
             panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
           }

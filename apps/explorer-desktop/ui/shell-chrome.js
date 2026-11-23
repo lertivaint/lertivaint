@@ -3579,8 +3579,16 @@ export function syncChromeSidePanelDialogRole(openPanelId) {
     if (!panel) continue;
     const visible = openPanelId != null && panelId === openPanelId;
     if (visible) {
-      panel.setAttribute("role", "dialog");
-      panel.setAttribute("aria-modal", "true");
+      const chromeSettingsFullPage =
+        panelId === "shell-settings-panel" &&
+        document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
+      if (chromeSettingsFullPage) {
+        panel.setAttribute("role", "region");
+        panel.removeAttribute("aria-modal");
+      } else {
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+      }
     } else {
       panel.setAttribute("role", "region");
       panel.removeAttribute("aria-modal");
@@ -3596,10 +3604,17 @@ export function syncChromeSidePanelOpenFlag(openPanelId) {
   }
 }
 
+function chromeVisualParityFullPageSettings(openPanelId) {
+  return (
+    openPanelId === "shell-settings-panel" &&
+    document.documentElement.getAttribute("data-chrome-visual-parity") === "1"
+  );
+}
+
 function syncChromeSidePanelScrim(openPanelId) {
   const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
   if (!scrim) return;
-  const open = Boolean(openPanelId);
+  const open = Boolean(openPanelId) && !chromeVisualParityFullPageSettings(openPanelId);
   scrim.classList.toggle("hidden", !open);
   scrim.setAttribute("aria-hidden", open ? "false" : "true");
   document.documentElement.dataset.cpf4r5SidePanelScrim = open ? "1" : "0";
@@ -6705,7 +6720,7 @@ export function openChromeDownloadsFromMenu() {
 export function openChromeExtensionsFromMenu() {
   openShellSettingsPanel();
   window.requestAnimationFrame(() => {
-    scrollSettingsCategoryTarget("shell-settings-engine-group");
+    scrollSettingsCategoryTarget("shell-settings-extensions-group");
   });
 }
 

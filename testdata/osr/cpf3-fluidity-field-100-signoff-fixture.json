@@ -1,0 +1,8 @@
+{
+  "contract": "cpf3-fluidity-field-100-signoff-v1",
+  "intel_hz_min_percent": 95,
+  "scroll_jank_min_percent": 95,
+  "arm64_present_min_percent": 95,
+  "felt_fluidity_min_percent": 98,
+  "cursor_operator_matrix_required": true
+}

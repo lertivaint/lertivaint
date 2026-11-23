@@ -233,9 +233,13 @@ Kısa zincir (CPF-7 öncesi motor/OSR his doğrulaması):
 bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/mac-explorer-osr-scroll-jank-smoke.sh
 node scripts/verify-cpf3-fluidity-100-program-complete.mjs
+bash scripts/mac-explorer-cpf3-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"
+# Repo-only (CI): node scripts/verify-cpf3-field-100-signoff.mjs
 ```
 
-Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: ok`. x86_64’te `mac-explorer-app-gui-osr-smoke` atlanır (arm64 zorunlu).
+Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: ok`; `verify-cpf3-field-100-signoff: ok`; signoff → `cpf3-fluidity-field-100-signoff-last.json`. x86_64’te `mac-explorer-app-gui-osr-smoke` atlanır (arm64 zorunlu).
+
+Ship zinciri (`cpf0-ship-lock-verify.sh`) önce `verify-shell-cursor-operator-matrix.mjs` çalıştırır (A–E hub).
 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 

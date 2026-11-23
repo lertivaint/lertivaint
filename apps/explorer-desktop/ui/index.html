@@ -1568,10 +1568,23 @@
             >
               Elements dock
             </button>
+            <button
+              type="button"
+              id="devtools-dom-smoke-fixture"
+              class="devtools-dom-smoke-fixture"
+              data-i18n="devtools-dom-smoke-fixture"
+            >
+              DOM smoke fixture
+            </button>
           </div>
           <p class="devtools-shell-vs-page" data-i18n="devtools-shell-vs-page-hint">
             Kabuk konsolu (⌥⌘I) sayfa DOM'u değildir; Elements için ayrı pencere veya dock.
           </p>
+          <p
+            id="devtools-dom-smoke-line"
+            class="devtools-dom-smoke-line hidden"
+            data-i18n="devtools-dom-smoke-line"
+          ></p>
           <p
             id="devtools-status-line"
             class="devtools-status"
@@ -1785,7 +1798,15 @@
         <header class="devtools-dock-toolbar">
           <span id="devtools-dock-target" class="devtools-dock-target" role="status"></span>
           <p id="devtools-dock-mismatch" class="devtools-dock-mismatch hidden" role="alert"></p>
+          <p id="devtools-dock-inspect-hint" class="devtools-dock-inspect-hint hidden" role="note"></p>
           <div class="devtools-dock-actions">
+            <button
+              type="button"
+              id="devtools-dock-smoke-fixture"
+              data-i18n="devtools-dock-smoke-fixture"
+            >
+              DOM smoke
+            </button>
             <button type="button" id="devtools-dock-reattach" data-i18n="devtools-dock-reattach">
               Bu sekmeye bağlan
             </button>

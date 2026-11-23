@@ -1350,6 +1350,19 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   display: none;
 }
 
+.devtools-dock-inspect-hint,
+.devtools-dom-smoke-line {
+  margin: 0.35rem 0 0;
+  font-size: 11px;
+  color: #5f6368;
+  line-height: 1.35;
+}
+
+.devtools-dock-inspect-hint.hidden,
+.devtools-dom-smoke-line.hidden {
+  display: none;
+}
+
 .devtools-dock-actions {
   display: flex;
   flex-wrap: wrap;

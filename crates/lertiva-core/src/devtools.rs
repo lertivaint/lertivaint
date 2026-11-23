@@ -122,6 +122,13 @@ pub struct Cpf8InspectFixture {
     pub url: String,
     pub selector: String,
     pub expected_title_substring: String,
+    pub dom_smoke_contract: String,
+    pub local_smoke_relative_path: String,
+    pub light_selector: String,
+    pub shadow_host_selector: String,
+    pub shadow_inner_selector: String,
+    pub iframe_selector: String,
+    pub inspect_mode_hint: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -130,6 +137,53 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
         url: v.get("url")?.as_str()?.to_string(),
         selector: v.get("selector")?.as_str()?.to_string(),
         expected_title_substring: v.get("expected_title_substring")?.as_str()?.to_string(),
+        dom_smoke_contract: v
+            .get("dom_smoke_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        local_smoke_relative_path: v
+            .get("local_smoke_relative_path")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        light_selector: v
+            .get("light_selector")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        shadow_host_selector: v
+            .get("shadow_host_selector")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        shadow_inner_selector: v
+            .get("shadow_inner_selector")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        iframe_selector: v
+            .get("iframe_selector")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        inspect_mode_hint: v
+            .get("inspect_mode_hint")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+    })
+}
+
+pub fn cpf8_inspect_dom_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.dom_smoke_contract == CPF8_ELEMENTS_DOM_SMOKE_CONTRACT
+            && !fx.local_smoke_relative_path.is_empty()
+            && !fx.light_selector.is_empty()
+            && !fx.shadow_host_selector.is_empty()
+            && !fx.shadow_inner_selector.is_empty()
+            && !fx.iframe_selector.is_empty()
+            && !fx.inspect_mode_hint.is_empty()
     })
 }
 
@@ -138,9 +192,12 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
 }
 
 pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
-pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-3";
+pub const CPF8_ELEMENTS_DOM_SMOKE_CONTRACT: &str = "cpf8-ed3-elements-dom-smoke-v1";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-4";
 /// ED-2: inspector kabuk içinde dock (resize).
 pub const CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT: u8 = 96;
+/// ED-3: inspect mode depth + shadow/iframe smoke fixture.
+pub const CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT: u8 = 99;
 /// Chromium/CEF — sayfa DOM/CDP motoru rakiple aynı çekirdek.
 pub const CPF8_ELEMENTS_ENGINE_PERCENT: u8 = 100;
 /// ED-0: uzaktan attach; gömülü sayfa inspector henüz yok.
@@ -285,6 +342,8 @@ pub struct Cpf8ElementsDomStatus {
     pub in_app_percent: u8,
     pub competitor_ux_percent: u8,
     pub page_inspector_in_app_ready: bool,
+    pub page_inspector_depth_ready: bool,
+    pub elements_dom_smoke_ready: bool,
     pub remote_attach_only: bool,
     pub next_phase: &'static str,
 }
@@ -302,14 +361,24 @@ pub fn cpf8_page_inspector_dock_ready() -> bool {
         .unwrap_or(false)
 }
 
+/// ED-3 — shadow/iframe smoke + inspect derinliği (dock üstü).
+pub fn cpf8_page_inspector_depth_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
 pub fn cpf8_elements_in_app_percent() -> u8 {
     if !cpf8_page_inspector_in_app_ready() {
         return CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT;
     }
-    if cpf8_page_inspector_dock_ready() {
-        return CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT;
+    if !cpf8_page_inspector_dock_ready() {
+        return CPF8_ELEMENTS_IN_APP_ED1_PERCENT;
     }
-    CPF8_ELEMENTS_IN_APP_ED1_PERCENT
+    if cpf8_page_inspector_depth_ready() && cpf8_inspect_dom_smoke_fixture_ready() {
+        return CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT;
+    }
+    CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT
 }
 
 /// Rakip Elements UX: motor tam; harici attach katalog ile ~90; in-app ED-1+ ile yükselir.
@@ -336,6 +405,8 @@ pub fn cpf8_elements_dom_status(inspect_fixture_catalog_ready: bool) -> Cpf8Elem
         in_app_percent: in_app,
         competitor_ux_percent: cpf8_elements_competitor_ux_percent(inspect_fixture_catalog_ready),
         page_inspector_in_app_ready: cpf8_page_inspector_in_app_ready(),
+        page_inspector_depth_ready: cpf8_page_inspector_depth_ready(),
+        elements_dom_smoke_ready: cpf8_inspect_dom_smoke_fixture_ready(),
         remote_attach_only: !cpf8_page_inspector_in_app_ready(),
         next_phase: CPF8_ELEMENTS_DOM_NEXT_PHASE,
     }
@@ -688,6 +759,8 @@ mod tests {
         let fx = cpf8_inspect_fixture().expect("fixture");
         assert_eq!(fx.url, "https://example.com/");
         assert_eq!(fx.selector, "h1");
+        assert_eq!(fx.dom_smoke_contract, CPF8_ELEMENTS_DOM_SMOKE_CONTRACT);
+        assert!(cpf8_inspect_dom_smoke_fixture_ready());
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
     }
@@ -715,13 +788,18 @@ mod tests {
         assert!(cpf8_page_inspector_dock_ready());
         assert_eq!(
             cpf8_elements_in_app_percent(),
-            CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT
+            CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT
         );
         assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
         let st = cpf8_elements_dom_status(true);
         assert_eq!(st.plan_contract, CPF8_ELEMENTS_DOM_PLAN_CONTRACT);
+        assert!(st.page_inspector_depth_ready);
+        assert!(st.elements_dom_smoke_ready);
         assert!(!st.remote_attach_only);
-        assert_eq!(st.next_phase, "ED-3");
+        assert_eq!(st.next_phase, "ED-4");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH", "0");
+        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK", "0");
         assert!(!cpf8_page_inspector_dock_ready());
         assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED1_PERCENT);

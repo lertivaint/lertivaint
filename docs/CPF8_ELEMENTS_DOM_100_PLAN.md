@@ -50,9 +50,15 @@
 
 ---
 
-## ED-3 — Elements derinlik + DOM smoke (~96% → ~99%)
+## ED-3 — Elements derinlik + DOM smoke (~96% → ~99%) ✓
 
-Inspect mode, shadow/iframe fixture; `verify-cpf8-ed3-elements-dom-smoke.mjs`.
+| # | İş | Durum |
+|---|-----|--------|
+| 3.1 | `fixtures/cpf8-dom-inspect-smoke.html` (light + shadow + iframe) | ✓ |
+| 3.2 | `cpf8-inspect-fixture.json` DOM smoke kontratı + seçiciler | ✓ |
+| 3.3 | Dock/ayarlar: **DOM smoke** → fixture + dock attach | ✓ |
+
+**Verify:** `verify-cpf8-ed3-elements-dom-smoke.mjs` (`cpf8-ed3-elements-dom-smoke-v1`). Rubrik: `elements_in_app_percent` = 99; kapatmak için `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH=0`.
 
 ---
 

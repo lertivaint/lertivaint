@@ -1881,6 +1881,13 @@ struct ShellDevToolsParityStatus {
     elements_competitor_ux_percent: u8,
     page_inspector_in_app_ready: bool,
     page_inspector_dock_ready: bool,
+    page_inspector_depth_ready: bool,
+    elements_dom_smoke_ready: bool,
+    elements_dom_smoke_contract: String,
+    inspect_fixture_local_smoke_path: String,
+    inspect_fixture_shadow_selector: String,
+    inspect_fixture_iframe_selector: String,
+    inspect_mode_hint: String,
     elements_remote_attach_only: bool,
     elements_dom_next_phase: String,
 }
@@ -4630,6 +4637,7 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
     );
     let elements =
         lertiva_core::devtools::cpf8_elements_dom_status(r0.inspect_fixture_catalog_ready);
+    let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         devtools_cpf8_contract: SHELL_DEVTOOLS_CPF8_CONTRACT.to_string(),
@@ -4657,6 +4665,26 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         elements_competitor_ux_percent: elements.competitor_ux_percent,
         page_inspector_in_app_ready: elements.page_inspector_in_app_ready,
         page_inspector_dock_ready: lertiva_core::devtools::cpf8_page_inspector_dock_ready(),
+        page_inspector_depth_ready: elements.page_inspector_depth_ready,
+        elements_dom_smoke_ready: elements.elements_dom_smoke_ready,
+        elements_dom_smoke_contract: lertiva_core::devtools::CPF8_ELEMENTS_DOM_SMOKE_CONTRACT
+            .to_string(),
+        inspect_fixture_local_smoke_path: inspect_dom
+            .as_ref()
+            .map(|fx| fx.local_smoke_relative_path.clone())
+            .unwrap_or_default(),
+        inspect_fixture_shadow_selector: inspect_dom
+            .as_ref()
+            .map(|fx| fx.shadow_inner_selector.clone())
+            .unwrap_or_default(),
+        inspect_fixture_iframe_selector: inspect_dom
+            .as_ref()
+            .map(|fx| fx.iframe_selector.clone())
+            .unwrap_or_default(),
+        inspect_mode_hint: inspect_dom
+            .as_ref()
+            .map(|fx| fx.inspect_mode_hint.clone())
+            .unwrap_or_default(),
         elements_remote_attach_only: elements.remote_attach_only,
         elements_dom_next_phase: elements.next_phase.to_string(),
     }

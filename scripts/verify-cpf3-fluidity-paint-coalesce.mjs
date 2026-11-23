@@ -39,6 +39,10 @@ for (const needle of [
   "scheduleOsrPaintAfterInput();",
   "startOsrRefreshPaintBurst",
   "OSR_WHEEL_COALESCE_MS",
+  "enableOsrFluidityProductionCoalesce",
+  "enableOsrProductionFluidity",
+  "cpf3-fluidity-boot-paint-defer-v1",
+  "osrFluidityCoalesceEnabled",
 ]) {
   if (!mainJs.includes(needle)) {
     errors.push(`main.js: missing ${needle}`);

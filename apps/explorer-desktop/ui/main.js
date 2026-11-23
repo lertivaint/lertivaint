@@ -518,6 +518,8 @@ const OSR_VIEWPORT_QUANTUM = 4;
 const OSR_VIEWPORT_SYNC_MS = 200;
 /** CPF-2R-1 — debounced viewport sync only after boot / first paint (cold nav race). */
 let osrViewportPeriodicSyncEnabled = false;
+/** CPF-3R-1 — wheel coalesce + refresh burst after boot (paint_tick vs navigation_committed). */
+let osrFluidityCoalesceEnabled = false;
 
 function enableOsrViewportPeriodicSync() {
   if (osrViewportPeriodicSyncEnabled) {
@@ -526,6 +528,20 @@ function enableOsrViewportPeriodicSync() {
   osrViewportPeriodicSyncEnabled = true;
   document.documentElement.dataset.cpf2OsrBootViewportDefer = "cpf2-osr-boot-viewport-defer-v1";
   scheduleOsrViewportSync({ repaint: true, force: true });
+}
+
+function enableOsrFluidityProductionCoalesce() {
+  if (osrFluidityCoalesceEnabled) {
+    return;
+  }
+  osrFluidityCoalesceEnabled = true;
+  document.documentElement.dataset.cpf3FluidityBootPaintDefer = "cpf3-fluidity-boot-paint-defer-v1";
+}
+
+/** CPF-2 viewport debounce + CPF-3 wheel/burst coalesce — cold boot sonrası. */
+function enableOsrProductionFluidity() {
+  enableOsrViewportPeriodicSync();
+  enableOsrFluidityProductionCoalesce();
 }
 let lastOsrLayoutRender = null;
 let lastOsrViewportSyncKey = "";
@@ -1194,6 +1210,9 @@ async function reportWheelScrollJankSample(durationMs) {
 }
 
 function scheduleOsrPaintAfterInput() {
+  if (!osrFluidityCoalesceEnabled) {
+    return;
+  }
   const now = performance.now();
   if (now - osrWheelPaintGateMs < OSR_WHEEL_COALESCE_MS) {
     return;
@@ -3371,7 +3390,7 @@ async function applyNavigateView(view) {
         renderStatus.classList.remove("hidden");
       }
       if (awaitingOsrPaint && view?.render) {
-        void kickOsrPaintBurst(view);
+        void kickOsrPaintBurst(view, { force: true });
       }
     } else {
       osrStage.classList.add("hidden");
@@ -4470,7 +4489,14 @@ async function pollNavigateViewUntilRender() {
   throw new Error(t("nav-error-timeout", { detail: "CEF renderer" }));
 }
 
-async function kickOsrPaintBurst(view, { ticks = 48, intervalMs = 16 } = {}) {
+async function kickOsrPaintBurst(view, { ticks = 48, intervalMs = 16, force = false } = {}) {
+  if (
+    !force &&
+    !osrFluidityCoalesceEnabled &&
+    document.documentElement.dataset.shellBootComplete !== "1"
+  ) {
+    return;
+  }
   const r = view?.render;
   const webCef =
     view?.tab_kind === "web" &&
@@ -4503,6 +4529,9 @@ async function kickOsrPaintBurst(view, { ticks = 48, intervalMs = 16 } = {}) {
 }
 
 function startOsrRefreshPaintBurst() {
+  if (!osrFluidityCoalesceEnabled) {
+    return;
+  }
   void kickOsrPaintBurst(
     {
       tab_kind: "web",
@@ -4603,14 +4632,14 @@ function runNavigate(fn, { hintUrl } = {}) {
       await applyNavigateView(navigateViewForApply(view));
       holdPending = viewNeedsAsyncRenderer(view);
       if (!holdPending && renderMetaReadyForDisplay(view?.render)) {
-        enableOsrViewportPeriodicSync();
+        enableOsrProductionFluidity();
       }
       if (holdPending) {
         try {
           const finalView = await pollNavigateViewUntilRender();
           await applyNavigateView(finalView);
-          await kickOsrPaintBurst(finalView);
-          enableOsrViewportPeriodicSync();
+          await kickOsrPaintBurst(finalView, { force: true });
+          enableOsrProductionFluidity();
           clearNavError();
         } catch (pollErr) {
           showNavError(String(pollErr));
@@ -4648,8 +4677,8 @@ function initShellRendererNavigateEvents() {
       try {
         await applyNavigateView(ready ? view : { ...view, render: null });
         if (ready) {
-          await kickOsrPaintBurst(view);
-          enableOsrViewportPeriodicSync();
+          await kickOsrPaintBurst(view, { force: true });
+          enableOsrProductionFluidity();
           clearNavError();
           stopNavPendingPaintPump();
           syncShellNavLoadingChrome(false);
@@ -6179,7 +6208,7 @@ void (async () => {
     await bootstrapShellSessionWithTimeout(25000);
     syncProductShellConsumerChrome();
     document.documentElement.dataset.shellBootComplete = "1";
-    enableOsrViewportPeriodicSync();
+    enableOsrProductionFluidity();
     clearNavError();
     void bootGuiOsrSmokePump();
     try {

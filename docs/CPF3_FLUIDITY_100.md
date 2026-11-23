@@ -93,6 +93,8 @@ node scripts/verify-cpf3-fluidity-100-r1.mjs
 
 **Kontrat:** `cpf3-fluidity-paint-coalesce-v1` — `OSR_WHEEL_COALESCE_MS` (16), `OSR_REFRESH_PAINT_BURST_*` (56×16 ms), `scheduleOsrPaintAfterInput` + `startOsrRefreshPaintBurst` varsayılan; `shell_osr_fluidity_status.production_coalesce_ready`.
 
+**Boot:** CPF-2 ile birlikte `enableOsrProductionFluidity()` — wheel coalesce ve yenileme burst’ü `cpf3-fluidity-boot-paint-defer-v1` ile boot / ilk commit sonrası; cold nav sırasında yalnızca `navPending` pump ve `kickOsrPaintBurst({ force: true })`.
+
 ## R-2 — Intel scroll jank
 
 ```bash

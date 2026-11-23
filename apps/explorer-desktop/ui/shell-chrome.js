@@ -6533,6 +6533,8 @@ export function initChromeSidePanels({
   window.__lertivaRegisterShellAction?.("openHistoryPanel", openHistory);
   window.__lertivaRegisterShellAction?.("openSitePermissionsPanel", openSitePermissions);
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
+  window.__lertivaRegisterShellAction?.("openChromeDownloadsMenu", openChromeDownloadsFromMenu);
+  window.__lertivaRegisterShellAction?.("openChromeExtensionsMenu", openChromeExtensionsFromMenu);
   document.getElementById("shell-settings-save")?.addEventListener("click", () =>
     window.__lertivaShellSaveSettings?.(),
   );
@@ -6689,6 +6691,22 @@ export function openSitePermissionsPanel() {
 
 export function openShellSettingsPanel() {
   toggleSidePanel("shell-settings-panel", true);
+}
+
+export function openChromeDownloadsFromMenu() {
+  const target =
+    document.getElementById("download-shelf-toolbar") ?? document.getElementById("download-shelf");
+  target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  if (target && typeof target.focus === "function") {
+    target.focus({ preventScroll: true });
+  }
+}
+
+export function openChromeExtensionsFromMenu() {
+  openShellSettingsPanel();
+  window.requestAnimationFrame(() => {
+    scrollSettingsCategoryTarget("shell-settings-engine-group");
+  });
 }
 
 const CPF4_SHELL_CHROME_100_W22_CONTRACT = "cpf4-shell-chrome-100-w22-v1";

@@ -25,6 +25,7 @@
 | **W17** | Persist/telemetry %100: kill→restore golden, CTA, crash telemetri | persist **%100** | `verify-cpf4-shell-chrome-100-wave17.mjs` |
 | **W18** | a11y %100: WCAG AA audit, VoiceOver tour, yan panel bundle, focus-visible haritası | a11y **%100** | `verify-cpf4-shell-chrome-100-wave18.mjs` |
 | **W19** | Profil/ayar %100: Chrome ölçeği sync, görünüm (UI scale/tema), tam ayar ağacı (W5/W9) | ayar derinliği **%100** | `verify-cpf4-shell-chrome-100-wave19.mjs` |
+| **Visual** | Günlük sürücü görsel parity: açık overflow + chrome://settings benzeri tam sayfa ayarlar (`data-chrome-visual-parity`) | Chrome hissi | `verify-cpf4-chrome-visual-parity-ui.mjs` |
 | **W20** | Çoklu pencere %100: sekme↔pencere sürükle, pencere hover önizlemesi (W6/W10 golden) | çoklu pencere **%100** | `verify-cpf4-shell-chrome-100-wave20.mjs` |
 | **W21** | İndirme / bookmark %100: Chrome raf derinliği + Firefox çubuğu (CPF-4.3–4.4, W7) | indirme/bookmark **%100** | `verify-cpf4-shell-chrome-100-wave21.mjs` |
 

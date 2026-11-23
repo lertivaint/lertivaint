@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/** CPF-4 Chrome görsel parity — açık overflow + tam sayfa ayarlar (premium-v2 üzerine). */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { execSync } from "node:child_process";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const contract = "cpf4-chrome-visual-parity-v1";
+const errors = [];
+
+for (const rel of [
+  "apps/explorer-desktop/ui/product-chrome-visual-parity.css",
+  "apps/explorer-desktop/ui/index.html",
+  "apps/explorer-desktop/ui/shell-chrome.js",
+  "apps/explorer-desktop/ui/main.js",
+  "e2e/cpf4-chrome-visual-parity-ui.spec.mjs",
+]) {
+  if (!fs.existsSync(path.join(root, rel))) {
+    errors.push(`missing ${rel}`);
+  }
+}
+
+const html = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/index.html"), "utf8");
+if (!html.includes('data-chrome-visual-parity="1"')) {
+  errors.push("index.html: data-chrome-visual-parity=1 missing");
+}
+if (!html.includes("product-chrome-visual-parity.css")) {
+  errors.push("index.html: product-chrome-visual-parity.css link missing");
+}
+if (!html.includes("chrome-overflow-chrome-catalog")) {
+  errors.push("index.html: chrome-overflow-chrome-catalog menu missing");
+}
+
+const css = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/product-chrome-visual-parity.css"),
+  "utf8",
+);
+if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel")) {
+  errors.push("product-chrome-visual-parity.css: core chrome light rules missing");
+}
+
+const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
+for (const needle of [
+  "openChromeDownloadsFromMenu",
+  "openChromeExtensionsFromMenu",
+  "openChromeDownloadsMenu",
+  "openChromeExtensionsMenu",
+]) {
+  if (!js.includes(needle)) {
+    errors.push(`shell-chrome.js: missing ${needle}`);
+  }
+}
+
+const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js"), "utf8");
+if (!mainJs.includes("cpf4ChromeVisualParityContract")) {
+  errors.push("main.js: cpf4ChromeVisualParity bootstrap marker missing");
+}
+
+if (errors.length) {
+  console.error("verify-cpf4-chrome-visual-parity-ui: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+
+let runPlaywright = false;
+try {
+  execSync("bash scripts/playwright-smoke-available.sh", { stdio: "pipe", cwd: root });
+  runPlaywright = fs.existsSync(path.join(root, "playwright.config.mjs"));
+} catch {
+  console.warn("verify-cpf4-chrome-visual-parity-ui: Playwright atlandı");
+}
+if (runPlaywright) {
+  if (process.env.CI) {
+    execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
+  }
+  execSync(
+    "npx playwright test e2e/cpf4-chrome-visual-parity-ui.spec.mjs --config playwright.config.mjs",
+    { stdio: "inherit", cwd: root, env: { ...process.env, CI: process.env.CI || "1" } },
+  );
+}
+
+console.log(`verify-cpf4-chrome-visual-parity-ui: ok (${contract})`);

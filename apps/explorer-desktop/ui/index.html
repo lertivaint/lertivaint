@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-product-shell="premium-v2">
+<html lang="tr" data-product-shell="premium-v2" data-chrome-visual-parity="1">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,6 +7,10 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="stylesheet" href="styles.css?v=0.0.128-cpfshellb2programkapanis-program-signoff" />
     <link rel="stylesheet" href="product-premium.css?v=0.0.128-cpfshellb2programkapanis-program-signoff" />
+    <link
+      rel="stylesheet"
+      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v1"
+    />
   </head>
   <body>
     <a href="#content" class="skip-link" data-i18n="skip-to-content" data-i18n-attr="text"
@@ -295,17 +299,46 @@
             data-i18n-attr="aria-label"
             aria-label="Tarayıcı menüsü"
           >
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="home">
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="newTab"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">+</span>
+              <span class="chrome-overflow-label" data-i18n="chrome-menu-new-tab">Yeni sekme</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openNewWindow"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">▢</span>
+              <span class="chrome-overflow-label" data-i18n="window-new">Yeni pencere</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog chrome-overflow-item-disabled"
+              aria-disabled="true"
+              disabled
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">◐</span>
+              <span class="chrome-overflow-label" data-i18n="chrome-menu-incognito">Yeni gizli pencere</span>
+            </button>
+            <div class="chrome-overflow-sep chrome-overflow-chrome-catalog" role="separator"></div>
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="home">
               <span class="chrome-overflow-icon" aria-hidden="true">⌂</span>
               <span class="chrome-overflow-label" data-i18n="nav-home">Ana sayfa</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="openNewWindow">
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="openNewWindow">
               <span class="chrome-overflow-icon" aria-hidden="true">▢</span>
               <span class="chrome-overflow-label" data-i18n="window-new">Yeni pencere</span>
             </button>
             <div
               id="chrome-multi-window-golden-roster"
-              class="chrome-multi-window-golden-roster"
+              class="chrome-multi-window-golden-roster chrome-overflow-lertiva-only"
               role="group"
               aria-labelledby="chrome-window-roster-heading"
               data-cpf4-shell-chrome-100-multi-window-golden="1"
@@ -335,51 +368,79 @@
                 data-cpf4-chrome-tab-between-windows="1"
               ></ul>
             </div>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="createBookmarkFolder">
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openChromeDownloadsMenu"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">↓</span>
+              <span class="chrome-overflow-label" data-i18n="chrome-menu-downloads">İndirilenler</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openChromeExtensionsMenu"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">🧩</span>
+              <span class="chrome-overflow-label" data-i18n="chrome-menu-extensions">Uzantılar</span>
+            </button>
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="createBookmarkFolder">
               <span class="chrome-overflow-icon" aria-hidden="true">📁+</span>
               <span class="chrome-overflow-label" data-i18n="bookmark-folder-add">Yeni klasör</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="openHistoryPanel">
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openHistoryPanel"
+            >
               <span class="chrome-overflow-icon" aria-hidden="true">⌚</span>
               <span class="chrome-overflow-label" data-i18n="history-panel-toggle">Geçmiş</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="openSitePermissionsPanel">
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="openSitePermissionsPanel">
               <span class="chrome-overflow-icon" aria-hidden="true">🔒</span>
               <span class="chrome-overflow-label" data-i18n="site-permissions-toggle">Site izinleri</span>
             </button>
             <button
               type="button"
               role="menuitem"
-              class="chrome-overflow-item"
+              class="chrome-overflow-item chrome-overflow-lertiva-only"
               id="shell-fluidity-diag-overflow"
               data-i18n="shell-fluidity-diag-overflow"
             >
               <span class="chrome-overflow-icon" aria-hidden="true">Hz</span>
               <span class="chrome-overflow-label">Akıcılık diagnostik</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="openShellSettingsPanel">
-              <span class="chrome-overflow-icon" aria-hidden="true">⚙</span>
-              <span class="chrome-overflow-label" data-i18n="shell-settings-toggle">Ayarlar</span>
-            </button>
-            <div class="chrome-overflow-sep" role="separator"></div>
             <button
               type="button"
               role="menuitem"
-              class="chrome-overflow-item chrome-overflow-item-premium"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openShellSettingsPanel"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">⚙</span>
+              <span class="chrome-overflow-label" data-i18n="shell-settings-toggle">Ayarlar</span>
+            </button>
+            <div class="chrome-overflow-sep chrome-overflow-lertiva-only" role="separator"></div>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-item-premium chrome-overflow-lertiva-only"
               data-overflow-vitrin="https://lertivault.xyz"
             >
               <span class="chrome-overflow-icon chrome-overflow-icon-premium" aria-hidden="true">◆</span>
               <span class="chrome-overflow-label" data-i18n="product-channel-premium">Premium</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="tabGroupAdd">
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="tabGroupAdd">
               <span class="chrome-overflow-icon" aria-hidden="true">⊞</span>
               <span class="chrome-overflow-label" data-i18n="tab-group-add">Sekmeleri grupla</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="tabPinActive">
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="tabPinActive">
               <span class="chrome-overflow-icon" aria-hidden="true">📌</span>
               <span class="chrome-overflow-label" data-i18n="tab-pin-active">Sekmeyi sabitle</span>
             </button>
-            <button type="button" role="menuitem" class="chrome-overflow-item" data-shell-action="downloadActive">
+            <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="downloadActive">
               <span class="chrome-overflow-icon" aria-hidden="true">⬇</span>
               <span class="chrome-overflow-label" data-i18n="download-active">Sayfayı indir</span>
             </button>

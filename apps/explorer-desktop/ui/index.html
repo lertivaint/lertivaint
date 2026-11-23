@@ -1452,7 +1452,9 @@
         >
           <legend data-i18n="shell-settings-system-heading">System</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="system">
-            <label class="chrome-settings-row chrome-settings-row-toggle">
+            <label
+              class="chrome-settings-row chrome-settings-row-toggle shell-settings-operator-only"
+            >
               <span class="chrome-settings-row-label" data-i18n="shell-settings-show-operator-diag"
                 >Developer and operator details</span
               >
@@ -1463,7 +1465,10 @@
                 data-shell-operator-surface-toggle="1"
               />
             </label>
-            <p class="chrome-settings-row-desc" data-i18n="shell-settings-show-operator-diag-hint">
+            <p
+              class="chrome-settings-row-desc shell-settings-operator-only"
+              data-i18n="shell-settings-show-operator-diag-hint"
+            >
               Shows signoff diagnostics, smoke URLs, and the developer hub in Settings.
             </p>
             <label class="chrome-settings-row chrome-settings-row-toggle">

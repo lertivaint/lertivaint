@@ -74,32 +74,35 @@ html[data-chrome-settings-embed="1"] header.chrome {
   z-index: 27001;
 }
 
-html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel.shell-settings-panel {
-  position: fixed;
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel.shell-settings-panel,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-panel.chrome-side-panel.shell-settings-panel:not(.hidden) {
+  position: fixed !important;
   top: var(--lertiva-chrome-settings-inset-top, 88px);
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 26000;
+  z-index: 26000 !important;
   animation: none !important;
   transform: none !important;
   width: 100% !important;
   max-width: none !important;
   max-height: none !important;
-  margin: 0;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: #fff;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: #fff !important;
   color: #202124;
-  box-shadow: none;
+  box-shadow: none !important;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-panel-header {
   flex-shrink: 0;
-  padding: 16px 24px 8px;
+  padding: 20px 24px 0;
   margin: 0;
   max-width: 980px;
   width: 100%;
@@ -108,23 +111,31 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-panel-title {
-  font-size: 1.75rem;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #202124;
+  display: none !important;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .chrome-side-panel-close {
-  color: #5f6368;
-  font-size: 1.5rem;
+  display: none !important;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-search-wrap {
-  padding: 0 24px 12px;
+  padding: 0 24px 16px;
   max-width: 980px;
   width: 100%;
   margin-inline: auto;
-  background: transparent;
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-search-field > span:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel #settings-search-input {
@@ -262,10 +273,11 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-panel-header {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  align-items: center;
-  gap: 12px;
+  display: block;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-search-field {
+  position: relative;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-autosave-status {
@@ -386,6 +398,103 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-sett
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-chrome-relaunch:hover {
   background: #f1f3f4;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-settings-embed="1"] main.viewport #content,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-settings-embed="1"] main.viewport #osr-stage {
+  visibility: hidden;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-check
+  input[type="checkbox"]:not(.chrome-settings-switch) {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: #dadce0;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  border: none;
+  vertical-align: middle;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-check
+  input[type="checkbox"]:not(.chrome-settings-switch)::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 30%);
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-check
+  input[type="checkbox"]:not(.chrome-settings-switch):checked {
+  background: #1a73e8;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-check
+  input[type="checkbox"]:not(.chrome-settings-switch):checked::after {
+  transform: translateX(16px);
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-field:not(.shell-settings-check) {
+  padding: 12px 0;
+  border-bottom: 1px solid #e8eaed;
+  gap: 8px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset.chrome-settings-pane,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset
+  .chrome-settings-card {
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  margin-top: 4px;
+  max-width: 720px;
+  background: #fff;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset.chrome-settings-pane {
+  padding: 4px 20px 12px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset.chrome-settings-pane
+  legend {
+  padding: 12px 0 8px;
+  margin: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  .shell-settings-check {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: row-reverse;
+  padding: 12px 0;
+  border-bottom: 1px solid #e8eaed;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-side-panel-scrim:not(.hidden) {

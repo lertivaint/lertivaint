@@ -4995,6 +4995,11 @@ async function bootstrapShellChromeMinimal() {
 
 async function bootstrapShellSession() {
   try {
+    const root = document.documentElement;
+    if (root.dataset.chromeVisualParity === "1") {
+      root.dataset.cpf4ChromeVisualParityReady = "1";
+      root.dataset.cpf4ChromeVisualParityContract = "cpf4-chrome-visual-parity-v1";
+    }
     const snap = await bootstrapShellChromeMinimal();
     const shell = prepareShellChromeView(snap);
     try {

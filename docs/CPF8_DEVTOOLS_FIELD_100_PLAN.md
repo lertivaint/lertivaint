@@ -149,6 +149,16 @@ Motor satırı `dt5=1` = üretim kapısı + localhost + kapalı varsayılan güv
 |---|-----|--------|--------|
 | DT-6.1 | R6 + DT-0…DT-5 zincir + mock smoke | ✓ repo | `verify-cpf8-devtools-dt6-field-100-signoff.mjs` (`cpf8-devtools-field-100-signoff-v1`) |
 | DT-6.2 | Operatör: `field_completeness_percent` ≥ 95 (`cpf8-devtools-field-100-signoff-last.json`) | saha | `mac-explorer-cpf8-devtools-field-100-signoff.sh` |
+| DT-6.3 | Tek komut: DT-2…DT-5 kontrat + DT-6.1 + isteğe bağlı DT-6.2 | saha | `mac-explorer-cpf8-dt6-field-100-chain.sh` · `verify-cpf8-devtools-dt6-chain.mjs` |
+
+**Kontrat DT-6.3:** `cpf8-devtools-dt6-chain-v1`
+
+```bash
+bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh
+bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Motor satırı `dt6=1` = DT-2…DT-5 floor bitleri + `field>=95` (`CPF8_FIELD_MACOS_DAILY_MIN_PERCENT` ile hizalı).
 
 **Hedef saha:** operatör rubrik ~95+ (günlük tavan ~90; strict + export ile ölçüm).
 

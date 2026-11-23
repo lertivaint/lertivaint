@@ -316,6 +316,15 @@ bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh
 CPF8_PRODUCTION_GATE_FIELD_FULL=1 bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
 ```
 
+**DT-6 saha %100** (`cpf8-devtools-dt6-chain-v1`) — önce hub veya Inspector’dan `shell_export_devtools_parity_status_json`, sonra:
+
+```bash
+bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh
+bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Beklenen: `cpf8-devtools-field-100-signoff-last.json`, motor satırı `dt6=1` ve `field>=95`.
+
 Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):

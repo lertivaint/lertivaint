@@ -257,13 +257,135 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
   background: #1765cc;
 }
 
-html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel > .shell-settings-actions-group {
-  flex-shrink: 0;
-  max-width: 980px;
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-actions-group {
+  display: none !important;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-panel-header {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-autosave-status {
+  font-size: 0.8125rem;
+  color: #188038;
+  min-height: 1.25rem;
+  text-align: right;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-autosave-status:empty {
+  visibility: hidden;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-card {
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  background: #fff;
+  margin-top: 8px;
+  max-width: 720px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  margin: 0;
+  border: 0;
+  background: transparent;
   width: 100%;
-  margin: 0 auto;
-  padding: 0 24px 24px;
-  border-top: none;
+  text-align: left;
+  font: inherit;
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row + .chrome-settings-row,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-desc + .chrome-settings-row {
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-label {
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-desc {
+  margin: 0;
+  padding: 0 20px 12px;
+  font-size: 0.75rem;
+  color: #5f6368;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-link {
+  cursor: pointer;
+  color: #1a73e8;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-link::after {
+  content: "↗";
+  margin-left: auto;
+  color: #5f6368;
+  font-size: 0.875rem;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-switch {
+  appearance: none;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: #dadce0;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 30%);
+  transition: transform 0.15s ease;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-switch:checked {
+  background: #1a73e8;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-switch:checked::after {
+  transform: translateX(16px);
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-chrome-relaunch {
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #1a73e8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-settings-chrome-relaunch:hover {
+  background: #f1f3f4;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-side-panel-scrim:not(.hidden) {

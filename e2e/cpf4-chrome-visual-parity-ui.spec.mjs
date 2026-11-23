@@ -109,6 +109,32 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   );
 });
 
+test("Chrome parity settings autosave without manual Save footer", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await expect(page.locator("#shell-settings-actions-group")).toHaveCSS("display", "none");
+  await page.locator('#shell-settings-category-nav [data-settings-category="system"]').click();
+  const continueBg = page.locator("#settings-continue-background");
+  await continueBg.setChecked(!((await continueBg.isChecked())));
+  await expect(page.locator("#shell-settings-save-status")).toHaveText(/Kaydedildi|Saved/, {
+    timeout: 5000,
+  });
+});
+
+test("Hardware acceleration toggle offers relaunch when pending", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="system"]').click();
+  const hw = page.locator("#settings-hardware-accel");
+  await hw.setChecked(!(await hw.isChecked()));
+  await expect(page.locator("#shell-settings-hw-accel-relaunch")).toBeVisible({
+    timeout: 5000,
+  });
+  await expect(page.locator("html")).toHaveAttribute("data-chrome-settings-hw-accel-pending", "1");
+});
+
 test("Overflow extensions opens extensions settings category", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

@@ -10119,6 +10119,30 @@ fn ui_locale() -> String {
     normalize_ui_locale(raw.trim()).to_string()
 }
 
+#[tauri::command]
+fn shell_app_relaunch(app: AppHandle) {
+    app.restart();
+}
+
+#[tauri::command]
+fn shell_open_system_proxy_settings() -> Result<(), String> {
+    if cfg!(target_os = "macos") {
+        std::process::Command::new("open")
+            .arg("/System/Library/PreferencePanes/Network.prefPane")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    if cfg!(target_os = "windows") {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "ms-settings:network-proxy"])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    Err("Open system proxy settings is not wired on this platform yet.".into())
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct UpdaterConfigView {
@@ -10609,6 +10633,8 @@ pub fn run() {
             shell_toggle_tab_audio_mute,
             shell_reopen_closed_tab,
             ui_locale,
+            shell_app_relaunch,
+            shell_open_system_proxy_settings,
             updater_config,
             check_for_update,
             lertiva_production_gate,

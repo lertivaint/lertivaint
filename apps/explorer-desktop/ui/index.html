@@ -746,6 +746,12 @@
         </p>
         <div class="chrome-side-panel-header shell-settings-panel-header">
           <span id="shell-settings-panel-title" class="shell-settings-panel-title" data-i18n="shell-settings-title">Settings</span>
+          <span
+            id="shell-settings-save-status"
+            class="shell-settings-save-status shell-settings-autosave-status"
+            role="status"
+            aria-live="polite"
+          ></span>
           <button
             type="button"
             id="shell-settings-panel-close"
@@ -1445,21 +1451,67 @@
           data-settings-keywords="system hardware gpu startup background"
         >
           <legend data-i18n="shell-settings-system-heading">System</legend>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-show-operator-diag" type="checkbox" data-shell-operator-surface-toggle="1" />
-            <span data-i18n="shell-settings-show-operator-diag">Developer and operator details</span>
-          </label>
-          <p class="shell-settings-field-hint" data-i18n="shell-settings-show-operator-diag-hint">
-            Shows signoff diagnostics, smoke URLs, and the developer hub in Settings.
-          </p>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-continue-background" type="checkbox" checked />
-            <span data-i18n="shell-settings-continue-background">Continue running in background</span>
-          </label>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-hardware-accel" type="checkbox" checked />
-            <span data-i18n="shell-settings-hardware-accel">Use hardware acceleration when available</span>
-          </label>
+          <div class="chrome-settings-card" data-chrome-settings-card="system">
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-show-operator-diag"
+                >Developer and operator details</span
+              >
+              <input
+                id="settings-show-operator-diag"
+                type="checkbox"
+                class="chrome-settings-switch"
+                data-shell-operator-surface-toggle="1"
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-show-operator-diag-hint">
+              Shows signoff diagnostics, smoke URLs, and the developer hub in Settings.
+            </p>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span
+                class="chrome-settings-row-label"
+                data-i18n="shell-settings-continue-background"
+                >Continue running in background</span
+              >
+              <input
+                id="settings-continue-background"
+                type="checkbox"
+                class="chrome-settings-switch"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-continue-background-hint">
+              Keep Explorer available after all windows are closed.
+            </p>
+            <div class="chrome-settings-row chrome-settings-row-toggle" id="shell-settings-hw-accel-row">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-hardware-accel"
+                >Use hardware acceleration when available</span
+              >
+              <span class="chrome-settings-row-trailing">
+                <button
+                  type="button"
+                  id="shell-settings-hw-accel-relaunch"
+                  class="shell-settings-chrome-relaunch hidden"
+                  data-i18n="shell-settings-relaunch"
+                >
+                  Relaunch
+                </button>
+                <input
+                  id="settings-hardware-accel"
+                  type="checkbox"
+                  class="chrome-settings-switch"
+                  checked
+                />
+              </span>
+            </div>
+            <button
+              type="button"
+              id="shell-settings-open-proxy"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-i18n="shell-settings-open-system-proxy"
+            >
+              Open your computer&apos;s proxy settings
+            </button>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-profile-group"
@@ -1514,12 +1566,6 @@
           <button type="button" id="shell-settings-save" class="chrome-action shell-settings-save" data-i18n="shell-settings-save">
             Save
           </button>
-          <span
-            id="shell-settings-save-status"
-            class="shell-settings-save-status"
-            role="status"
-            aria-live="polite"
-          ></span>
         </fieldset>
         </div>
         </div>

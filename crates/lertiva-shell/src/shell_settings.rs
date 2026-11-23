@@ -95,6 +95,20 @@ pub struct ShellSettings {
     /// CPF-7 EX-2 — uzantılar üretim kapısı (`LERTIVAINT_EXTENSIONS_STRICT` + sideload ack).
     #[serde(default = "default_production_extensions_enabled")]
     pub production_extensions_enabled: bool,
+    /// chrome://settings/system — GPU hızlandırma tercihi (yeniden başlatma gerektirir).
+    #[serde(default = "default_hardware_acceleration_enabled")]
+    pub hardware_acceleration_enabled: bool,
+    /// Uygulama kapatıldığında arka planda çalışmaya devam et.
+    #[serde(default = "default_continue_running_in_background")]
+    pub continue_running_in_background: bool,
+}
+
+fn default_hardware_acceleration_enabled() -> bool {
+    true
+}
+
+fn default_continue_running_in_background() -> bool {
+    true
 }
 
 fn default_production_sandbox_enabled() -> bool {
@@ -202,6 +216,8 @@ impl Default for ShellSettings {
             production_sandbox_enabled: true,
             production_web_compat_enabled: true,
             production_extensions_enabled: true,
+            hardware_acceleration_enabled: true,
+            continue_running_in_background: true,
         }
     }
 }
@@ -318,6 +334,22 @@ mod tests {
     fn s18_startup_mode_default_restore() {
         let settings = ShellSettings::default();
         assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
+    }
+
+    #[test]
+    fn shell_settings_system_defaults_deserialize() {
+        let defaults = ShellSettings::default();
+        assert!(defaults.hardware_acceleration_enabled);
+        assert!(defaults.continue_running_in_background);
+        let json = serde_json::to_string(&ShellSettings {
+            hardware_acceleration_enabled: false,
+            continue_running_in_background: false,
+            ..defaults
+        })
+        .expect("serialize settings");
+        let parsed: ShellSettings = serde_json::from_str(&json).expect("deserialize settings");
+        assert!(!parsed.hardware_acceleration_enabled);
+        assert!(!parsed.continue_running_in_background);
     }
 
     #[test]

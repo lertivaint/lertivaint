@@ -43,6 +43,7 @@ import {
   syncChromeShellChrome100SecondaryWindowChrome,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
+import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
 
@@ -5593,6 +5594,11 @@ async function bootstrapShellSession() {
         : "0";
       document.documentElement.dataset.cpf8ElementsDomEd3 =
         dt.page_inspector_depth_ready && dt.elements_dom_smoke_ready ? "1" : "0";
+      document.documentElement.dataset.cpf8ElementsDomEd4 =
+        dt.page_inspector_shortcut_ready && (dt.elements_in_app_percent ?? 0) >= 100 ? "1" : "0";
+      document.documentElement.dataset.cpf8ElementsDomSignoff = dt.elements_dom_signoff_ready
+        ? "1"
+        : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
@@ -7138,6 +7144,12 @@ async function initDevToolsSettings() {
     showNavError,
     clearNavError,
     navigateToUrl: (url) => navigate(url),
+  });
+
+  initPageDevToolsShortcuts({
+    invoke,
+    mountPageInspector: () => dockApi.mountDock?.(),
+    showNavError,
   });
 
   domSmokeBtn?.addEventListener("click", () => {

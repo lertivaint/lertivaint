@@ -193,11 +193,15 @@ pub fn cpf8_defaults_secure_when_off() -> bool {
 
 pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
 pub const CPF8_ELEMENTS_DOM_SMOKE_CONTRACT: &str = "cpf8-ed3-elements-dom-smoke-v1";
-pub const CPF8_ELEMENTS_DOM_NEXT_PHASE: &str = "ED-4";
+pub const CPF8_ELEMENTS_DOM_SHORTCUT_CONTRACT: &str = "cpf8-ed4-elements-shortcut-v1";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE_ED4: &str = "ED-4";
+pub const CPF8_ELEMENTS_DOM_NEXT_PHASE_COMPLETE: &str = "complete";
 /// ED-2: inspector kabuk içinde dock (resize).
 pub const CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT: u8 = 96;
 /// ED-3: inspect mode depth + shadow/iframe smoke fixture.
 pub const CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT: u8 = 99;
+/// ED-4: F12 / ⌥⌘I → sayfa inspector (dock).
+pub const CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT: u8 = 100;
 /// Chromium/CEF — sayfa DOM/CDP motoru rakiple aynı çekirdek.
 pub const CPF8_ELEMENTS_ENGINE_PERCENT: u8 = 100;
 /// ED-0: uzaktan attach; gömülü sayfa inspector henüz yok.
@@ -344,6 +348,8 @@ pub struct Cpf8ElementsDomStatus {
     pub page_inspector_in_app_ready: bool,
     pub page_inspector_depth_ready: bool,
     pub elements_dom_smoke_ready: bool,
+    pub page_inspector_shortcut_ready: bool,
+    pub elements_dom_signoff_ready: bool,
     pub remote_attach_only: bool,
     pub next_phase: &'static str,
 }
@@ -368,6 +374,30 @@ pub fn cpf8_page_inspector_depth_ready() -> bool {
         .unwrap_or(false)
 }
 
+/// ED-4 — F12 ve ⌥⌘I sayfa Elements kısayolları.
+pub fn cpf8_page_inspector_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_elements_dom_next_phase() -> &'static str {
+    if cpf8_elements_in_app_percent() >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT {
+        CPF8_ELEMENTS_DOM_NEXT_PHASE_COMPLETE
+    } else {
+        CPF8_ELEMENTS_DOM_NEXT_PHASE_ED4
+    }
+}
+
+/// DT-5 strict + üretim kapısı ile Elements/DOM program kapanışı.
+pub fn cpf8_elements_dom_signoff_ready(strict_enabled: bool, production_gate_ready: bool) -> bool {
+    cpf8_elements_in_app_percent() >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
+        && cpf8_page_inspector_shortcut_ready()
+        && cpf8_inspect_dom_smoke_fixture_ready()
+        && strict_enabled
+        && production_gate_ready
+}
+
 pub fn cpf8_elements_in_app_percent() -> u8 {
     if !cpf8_page_inspector_in_app_ready() {
         return CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT;
@@ -376,6 +406,9 @@ pub fn cpf8_elements_in_app_percent() -> u8 {
         return CPF8_ELEMENTS_IN_APP_ED1_PERCENT;
     }
     if cpf8_page_inspector_depth_ready() && cpf8_inspect_dom_smoke_fixture_ready() {
+        if cpf8_page_inspector_shortcut_ready() {
+            return CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT;
+        }
         return CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT;
     }
     CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT
@@ -397,7 +430,11 @@ pub fn cpf8_elements_competitor_ux_percent(inspect_fixture_catalog_ready: bool) 
     ux.min(100)
 }
 
-pub fn cpf8_elements_dom_status(inspect_fixture_catalog_ready: bool) -> Cpf8ElementsDomStatus {
+pub fn cpf8_elements_dom_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8ElementsDomStatus {
     let in_app = cpf8_elements_in_app_percent();
     Cpf8ElementsDomStatus {
         plan_contract: CPF8_ELEMENTS_DOM_PLAN_CONTRACT,
@@ -407,8 +444,10 @@ pub fn cpf8_elements_dom_status(inspect_fixture_catalog_ready: bool) -> Cpf8Elem
         page_inspector_in_app_ready: cpf8_page_inspector_in_app_ready(),
         page_inspector_depth_ready: cpf8_page_inspector_depth_ready(),
         elements_dom_smoke_ready: cpf8_inspect_dom_smoke_fixture_ready(),
+        page_inspector_shortcut_ready: cpf8_page_inspector_shortcut_ready(),
+        elements_dom_signoff_ready: cpf8_elements_dom_signoff_ready(strict_enabled, production_gate_ready),
         remote_attach_only: !cpf8_page_inspector_in_app_ready(),
-        next_phase: CPF8_ELEMENTS_DOM_NEXT_PHASE,
+        next_phase: cpf8_elements_dom_next_phase(),
     }
 }
 
@@ -788,15 +827,20 @@ mod tests {
         assert!(cpf8_page_inspector_dock_ready());
         assert_eq!(
             cpf8_elements_in_app_percent(),
-            CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT
+            CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
         );
         assert_eq!(cpf8_elements_competitor_ux_percent(true), 100);
-        let st = cpf8_elements_dom_status(true);
+        let st = cpf8_elements_dom_status(true, true, true);
         assert_eq!(st.plan_contract, CPF8_ELEMENTS_DOM_PLAN_CONTRACT);
         assert!(st.page_inspector_depth_ready);
         assert!(st.elements_dom_smoke_ready);
+        assert!(st.page_inspector_shortcut_ready);
+        assert!(st.elements_dom_signoff_ready);
         assert!(!st.remote_attach_only);
-        assert_eq!(st.next_phase, "ED-4");
+        assert_eq!(st.next_phase, CPF8_ELEMENTS_DOM_NEXT_PHASE_COMPLETE);
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT", "0");
+        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH", "0");
         assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH");

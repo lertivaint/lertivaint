@@ -2,11 +2,11 @@
 
 **Kontrat:** `cpf8-elements-dom-100-plan-v1` · **Ölçüm:** `shell_devtools_parity_status` → `elements_engine_percent`, `elements_in_app_percent`, `elements_competitor_ux_percent`
 
-| Boyut | Bugün (ED-0) | Hedef |
+| Boyut | ED-4 (bugün) | Hedef |
 |-------|----------------|-------|
 | Motor (Chromium/CEF DOM) | **100%** | 100% |
-| Uygulama içi Elements çekmecesi | **~18%** (uzaktan attach) | 100% |
-| Rakip UX (Chrome Elements) | **~88–92%** | 100% |
+| Uygulama içi Elements çekmecesi | **100%** (dock + kısayollar) | 100% |
+| Rakip UX (Chrome Elements) | **100%** (strict signoff ile) | 100% |
 
 **Neden gömülü panel yok (kısa):** CPF-8 önce güvenli remote debugging (9222, opt-in) ile kapandı; kabuk Tauri + sayfa CEF ayrımında tam DevTools Frontend henüz kabula bağlanmadı. `shell_open_web_inspector` yalnızca **kabuk** WK konsoludur — **sayfa DOM** değildir.
 
@@ -62,9 +62,17 @@
 
 ---
 
-## ED-4 — Kısayol + strict signoff (%100)
+## ED-4 — Kısayol + strict signoff (%100) ✓
 
-F12 / ⌥⌘I → sayfa inspector; DT-5 strict ile birleşik kapanış.
+| # | İş | Durum |
+|---|-----|--------|
+| 4.1 | **F12** → `shell_page_devtools_frontend` dock | ✓ |
+| 4.2 | **⌥⌘I** — port açıksa dock, değilse mevcut runtime paneli | ✓ |
+| 4.3 | Rubrik **100%** + `elements_dom_signoff_ready` (DT-5 strict + üretim kapısı) | ✓ |
+
+**Verify:** `verify-cpf8-ed4-elements-shortcut.mjs` (`cpf8-ed4-elements-shortcut-v1`). Kısayolu kapatmak: `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT=0`.
+
+**Program durumu:** `elements_dom_next_phase` = `complete`.
 
 ---
 

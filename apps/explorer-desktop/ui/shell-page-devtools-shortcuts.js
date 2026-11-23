@@ -1,0 +1,33 @@
+/** CPF-8 ED-4 — F12 / delegated ⌥⌘I → sayfa Elements dock (verify-cpf8-ed4-elements-shortcut.mjs). */
+
+export const CPF8_ED4_ELEMENTS_SHORTCUT_CONTRACT = "cpf8-ed4-elements-shortcut-v1";
+
+export function initPageDevToolsShortcuts({ invoke, mountPageInspector, showNavError }) {
+  const tryOpenPageInspector = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!s?.enabled) {
+        return false;
+      }
+      await mountPageInspector?.();
+      document.documentElement.dataset.cpf8PageInspectorShortcut = "1";
+      document.documentElement.dataset.cpf8Ed4ElementsShortcut = CPF8_ED4_ELEMENTS_SHORTCUT_CONTRACT;
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
+  window.__lertivaTryPageDevToolsShortcut = tryOpenPageInspector;
+
+  document.addEventListener("keydown", (ev) => {
+    if (ev.defaultPrevented) return;
+    if (ev.key === "F12") {
+      ev.preventDefault();
+      tryOpenPageInspector();
+    }
+  });
+
+  return { tryOpenPageInspector };
+}

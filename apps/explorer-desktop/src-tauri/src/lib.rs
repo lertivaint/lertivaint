@@ -1888,6 +1888,9 @@ struct ShellDevToolsParityStatus {
     inspect_fixture_shadow_selector: String,
     inspect_fixture_iframe_selector: String,
     inspect_mode_hint: String,
+    page_inspector_shortcut_ready: bool,
+    elements_dom_signoff_ready: bool,
+    elements_dom_shortcut_contract: String,
     elements_remote_attach_only: bool,
     elements_dom_next_phase: String,
 }
@@ -4635,8 +4638,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         defaults_secure,
         gate.production_ready,
     );
-    let elements =
-        lertiva_core::devtools::cpf8_elements_dom_status(r0.inspect_fixture_catalog_ready);
+    let elements = lertiva_core::devtools::cpf8_elements_dom_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4685,6 +4691,10 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
             .as_ref()
             .map(|fx| fx.inspect_mode_hint.clone())
             .unwrap_or_default(),
+        page_inspector_shortcut_ready: elements.page_inspector_shortcut_ready,
+        elements_dom_signoff_ready: elements.elements_dom_signoff_ready,
+        elements_dom_shortcut_contract: lertiva_core::devtools::CPF8_ELEMENTS_DOM_SHORTCUT_CONTRACT
+            .to_string(),
         elements_remote_attach_only: elements.remote_attach_only,
         elements_dom_next_phase: elements.next_phase.to_string(),
     }

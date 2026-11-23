@@ -4800,6 +4800,25 @@ export function initShellDeveloperHub() {
       if (statusLine) statusLine.textContent = String(err);
     }
   });
+  document.getElementById("shell-developer-hub-mcp-local")?.addEventListener("click", async () => {
+    try {
+      const pre = await invoke("shell_cursor_mcp_local_preflight");
+      if (!pre.mcp_local_url_configured) {
+        if (statusLine) statusLine.textContent = pre.setup_hint;
+        return;
+      }
+      const goalEl = document.getElementById("shell-developer-hub-cursor-goal");
+      const goalRaw = goalEl instanceof HTMLTextAreaElement ? goalEl.value.trim() : "";
+      const out = await invoke("shell_forward_bundle_mcp_local", { goal: goalRaw || null });
+      if (statusLine) {
+        statusLine.textContent = t("shell-developer-hub-mcp-local-ok", {
+          preview: out.response_preview,
+        });
+      }
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  });
   document.getElementById("shell-developer-hub-team-webhook")?.addEventListener("click", async () => {
     try {
       const pre = await invoke("shell_cursor_webhook_preflight");

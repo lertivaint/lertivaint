@@ -78,6 +78,10 @@ if (!fs.existsSync(webhookRs)) {
 if (!fs.existsSync(path.join(root, "integrations/cursor-team-webhook/README.md"))) {
   errors.push("integrations/cursor-team-webhook/README.md: missing");
 }
+const mcpRs = path.join(root, "apps/explorer-desktop/src-tauri/src/cursor_mcp_local.rs");
+if (!fs.existsSync(mcpRs) || !fs.readFileSync(mcpRs, "utf8").includes("shell-cursor-mcp-local-v1")) {
+  errors.push("cursor_mcp_local.rs: contract");
+}
 
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle invoke");

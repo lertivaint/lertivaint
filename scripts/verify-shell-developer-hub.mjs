@@ -58,6 +58,12 @@ if (!html.includes("id=\"shell-developer-hub-team-webhook\"")) {
 if (!lib.includes("fn shell_post_cursor_bundle_team_webhook")) {
   errors.push("lib.rs: shell_post_cursor_bundle_team_webhook");
 }
+if (!html.includes("id=\"shell-developer-hub-mcp-local\"")) {
+  errors.push("index.html: hub mcp local button");
+}
+if (!lib.includes("fn shell_forward_bundle_mcp_local")) {
+  errors.push("lib.rs: shell_forward_bundle_mcp_local");
+}
 if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
   errors.push("lib.rs: shell_launch_cursor_cloud_agent");
 }

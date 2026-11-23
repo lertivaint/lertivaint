@@ -1,6 +1,7 @@
 mod cursor_cloud_agent;
 mod cursor_github_issue;
 mod cursor_team_webhook;
+mod cursor_mcp_local;
 
 use cursor_cloud_agent::{
     cursor_agent_preflight, launch_cursor_cloud_agent, ShellCursorAgentLaunchResult,
@@ -13,6 +14,10 @@ use cursor_github_issue::{
 use cursor_team_webhook::{
     post_cursor_bundle_team_webhook, webhook_preflight, ShellCursorWebhookPreflight,
     ShellCursorWebhookResult,
+};
+use cursor_mcp_local::{
+    forward_bundle_mcp_local, mcp_local_preflight, ShellCursorMcpLocalPreflight,
+    ShellCursorMcpLocalResult,
 };
 use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
@@ -2949,6 +2954,30 @@ fn shell_post_cursor_bundle_team_webhook(
         let _ = shell_open_external_url(url.to_string());
     }
     Ok(result)
+}
+
+#[tauri::command]
+fn shell_cursor_mcp_local_preflight() -> ShellCursorMcpLocalPreflight {
+    mcp_local_preflight()
+}
+
+#[tauri::command]
+fn shell_forward_bundle_mcp_local(
+    state: State<AppState>,
+    goal: Option<String>,
+) -> Result<ShellCursorMcpLocalResult, String> {
+    let bundle = build_shell_developer_cursor_bundle(&state)?;
+    let json = serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("explorer-developer-cursor-bundle-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    let tools = [
+        "shell_runtime_diag",
+        "shell_engine_status",
+        "shell_developer_hub_status",
+    ];
+    forward_bundle_mcp_local(&json, &path, goal.as_deref(), &tools)
 }
 
 #[derive(Serialize)]
@@ -9444,6 +9473,8 @@ pub fn run() {
             shell_post_cursor_bundle_github_issue,
             shell_cursor_webhook_preflight,
             shell_post_cursor_bundle_team_webhook,
+            shell_cursor_mcp_local_preflight,
+            shell_forward_bundle_mcp_local,
             shell_developer_hub_status,
             shell_tab_probe_new,
             shell_engine_status,

@@ -116,6 +116,8 @@ bash scripts/mac-explorer-osr-arm64-fluidity-present-smoke.sh
 ```bash
 node scripts/verify-cpf3-fluidity-100-program-complete.mjs
 bash scripts/mac-explorer-osr-fluidity-program-complete-smoke.sh
+bash scripts/mac-explorer-cpf3-field-100-signoff.sh
+node scripts/verify-cpf3-field-100-signoff.mjs
 ```
 
 **Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5.

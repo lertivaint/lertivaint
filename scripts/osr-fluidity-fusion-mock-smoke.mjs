@@ -3,6 +3,7 @@
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
+import { runExplorerDesktopTestOrSkip } from "./lib/explorer-desktop-cargo-probe.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -11,14 +12,10 @@ execFileSync("node", [join(root, "scripts/verify-cpf3-fluidity-osr-compositor-fu
   stdio: "inherit",
 });
 
-const testOut = execFileSync(
-  "cargo",
-  ["test", "-p", "explorer-desktop", "cpf3_fused_fluidity", "--quiet"],
-  { cwd: root, encoding: "utf8" },
+runExplorerDesktopTestOrSkip(
+  "osr-fluidity-fusion-mock-smoke",
+  "cpf3_fused_fluidity",
+  root,
 );
-if (!testOut.includes("test result: ok")) {
-  console.error("osr-fluidity-fusion-mock-smoke: FAIL rust test");
-  process.exit(1);
-}
 
 console.log("osr-fluidity-fusion-mock-smoke: ok");

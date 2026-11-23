@@ -136,6 +136,13 @@ const bundledSmoke = fs.readFileSync(
 if (!bundledSmoke.includes("mac-explorer-smoke-preflight.sh")) {
   errors.push("bundled-renderer-smoke: missing smoke preflight");
 }
+const shipLock = fs.readFileSync(
+  path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
+  "utf8",
+);
+if (!shipLock.includes("verify-shell-cursor-operator-matrix.mjs")) {
+  errors.push("cpf0-ship-lock-verify.sh: missing verify-shell-cursor-operator-matrix.mjs");
+}
 const libRecovery = fs.readFileSync(libRs, "utf8");
 if (!libRecovery.includes("cold-restart-2")) {
   errors.push("lib.rs: navigate cold-restart-2 missing");

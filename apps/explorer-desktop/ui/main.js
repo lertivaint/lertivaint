@@ -5611,6 +5611,12 @@ async function bootstrapShellSession() {
       );
       document.documentElement.dataset.cpf8PageSourcesSb4 =
         dt.page_sources_shortcut_ready && (dt.sources_in_app_percent ?? 0) >= 100 ? "1" : "0";
+      document.documentElement.dataset.cpf8NetworkInApp = String(dt.network_in_app_percent ?? 0);
+      document.documentElement.dataset.cpf8NetworkCompetitorUx = String(
+        dt.network_competitor_ux_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf8PageNetworkNw4 =
+        dt.page_network_shortcut_ready && (dt.network_in_app_percent ?? 0) >= 100 ? "1" : "0";
       document.documentElement.dataset.cpf8r0CatalogContract =
         dt.cpf8r0_catalog_contract ?? CPF8R0_DEVTOOLS_CATALOG_CONTRACT;
       document.documentElement.dataset.cpf8InspectFixtureCatalogReady =
@@ -7163,6 +7169,7 @@ async function initDevToolsSettings() {
     mountPageInspector: () => dockApi.mountDock?.(),
     mountPageConsole: () => dockApi.mountDock?.("console"),
     mountPageSources: () => dockApi.mountDock?.("sources"),
+    mountPageNetwork: () => dockApi.mountDock?.("network"),
     showNavError,
   });
 

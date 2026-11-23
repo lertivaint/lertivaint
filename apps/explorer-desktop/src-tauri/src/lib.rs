@@ -1911,6 +1911,15 @@ struct ShellDevToolsParityStatus {
     page_sources_shortcut_ready: bool,
     sources_signoff_ready: bool,
     sources_smoke_contract: String,
+    page_network_plan_contract: String,
+    network_engine_percent: u8,
+    network_in_app_percent: u8,
+    network_competitor_ux_percent: u8,
+    page_network_panel_ready: bool,
+    network_smoke_ready: bool,
+    page_network_shortcut_ready: bool,
+    network_signoff_ready: bool,
+    network_smoke_contract: String,
 }
 
 #[derive(Serialize)]
@@ -2886,6 +2895,16 @@ fn build_shell_developer_cursor_bundle(
                 "remote_breakpoint".into()
             },
             field_completeness_percent: devtools.sources_competitor_ux_percent,
+        },
+        DeveloperParityGap {
+            program: "CPF-8 Page Network".into(),
+            contract: devtools.page_network_plan_contract.clone(),
+            field_tier: if devtools.page_network_panel_ready {
+                "in_app_network".into()
+            } else {
+                "remote_network".into()
+            },
+            field_completeness_percent: devtools.network_competitor_ux_percent,
         },
         DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
@@ -4691,6 +4710,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let network = lertiva_core::devtools::cpf8_page_network_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4763,6 +4787,15 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         page_sources_shortcut_ready: sources.page_sources_shortcut_ready,
         sources_signoff_ready: sources.sources_signoff_ready,
         sources_smoke_contract: lertiva_core::devtools::CPF8_SOURCES_SMOKE_CONTRACT.to_string(),
+        page_network_plan_contract: network.plan_contract.to_string(),
+        network_engine_percent: network.engine_percent,
+        network_in_app_percent: network.in_app_percent,
+        network_competitor_ux_percent: network.competitor_ux_percent,
+        page_network_panel_ready: network.page_network_panel_ready,
+        network_smoke_ready: network.network_smoke_ready,
+        page_network_shortcut_ready: network.page_network_shortcut_ready,
+        network_signoff_ready: network.network_signoff_ready,
+        network_smoke_contract: lertiva_core::devtools::CPF8_NETWORK_SMOKE_CONTRACT.to_string(),
     }
 }
 
@@ -5928,6 +5961,12 @@ fn shell_page_sources_frontend(state: State<AppState>) -> Result<ShellPageDevtoo
     shell_page_devtools_open_view(&state, Some("sources"))
 }
 
+/// NW-1 — sayfa Network paneli (dock).
+#[tauri::command]
+fn shell_page_network_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("network"))
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
@@ -5947,6 +5986,7 @@ fn shell_open_page_devtools(
     let panel_label = match panel_ref {
         Some("console") => "Console",
         Some("sources") => "Sources",
+        Some("network") => "Network",
         _ => "Elements",
     };
     let title = if view.target_title.is_empty() {
@@ -9684,6 +9724,7 @@ pub fn run() {
             shell_page_devtools_frontend,
             shell_page_console_frontend,
             shell_page_sources_frontend,
+            shell_page_network_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

@@ -7,6 +7,7 @@ export function initPageDevToolsShortcuts({
   mountPageInspector,
   mountPageConsole,
   mountPageSources,
+  mountPageNetwork,
   showNavError,
 }) {
   const tryOpenPageInspector = async () => {
@@ -55,9 +56,25 @@ export function initPageDevToolsShortcuts({
     }
   };
 
+  const tryOpenPageNetwork = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!s?.enabled) {
+        return false;
+      }
+      await mountPageNetwork?.();
+      document.documentElement.dataset.cpf8PageNetworkShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
   window.__lertivaTryPageDevToolsShortcut = tryOpenPageInspector;
   window.__lertivaTryPageConsoleShortcut = tryOpenPageConsole;
   window.__lertivaTryPageSourcesShortcut = tryOpenPageSources;
+  window.__lertivaTryPageNetworkShortcut = tryOpenPageNetwork;
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
@@ -74,8 +91,18 @@ export function initPageDevToolsShortcuts({
     if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "s") {
       ev.preventDefault();
       tryOpenPageSources();
+      return;
+    }
+    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "n") {
+      ev.preventDefault();
+      tryOpenPageNetwork();
     }
   });
 
-  return { tryOpenPageInspector, tryOpenPageConsole, tryOpenPageSources };
+  return {
+    tryOpenPageInspector,
+    tryOpenPageConsole,
+    tryOpenPageSources,
+    tryOpenPageNetwork,
+  };
 }

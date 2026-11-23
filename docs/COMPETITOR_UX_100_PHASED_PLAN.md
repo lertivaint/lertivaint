@@ -331,6 +331,16 @@ Plan: [CPF8_PAGE_CONSOLE_100_PLAN.md](CPF8_PAGE_CONSOLE_100_PLAN.md) · verify: 
 
 Plan: [CPF8_PAGE_SOURCES_100_PLAN.md](CPF8_PAGE_SOURCES_100_PLAN.md) · verify: `verify-cpf8-sb0-sources-rubric.mjs`.
 
+### CPF-8 Page Network (rakip UX bandı)
+
+| Boyut | Eski NW-0 | NW-4 (bugün) |
+|-------|-----------|----------------|
+| Motor (CEF Network) | ~75–85% (sürüme bağlı) | **100%** hedef (`panel=network`) |
+| Uygulama içi Network | harici attach | **100%** (dock) |
+| Rakip UX | ~92–97% | **100%** |
+
+Plan: [CPF8_PAGE_NETWORK_100_PLAN.md](CPF8_PAGE_NETWORK_100_PLAN.md) · verify: `verify-cpf8-nw0-network-rubric.mjs`.
+
 ---
 
 ## CPF-9 — Sync / hesap / PWA (%15 → %100)

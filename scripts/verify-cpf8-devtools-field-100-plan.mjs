@@ -47,6 +47,9 @@ if (!fs.existsSync(planPath)) {
   if (!plan.includes("cpf8-devtools-dt4-chain-v1")) {
     errors.push("plan doc: missing cpf8-devtools-dt4-chain-v1");
   }
+  if (!plan.includes("cpf8-devtools-dt5-chain-v1")) {
+    errors.push("plan doc: missing cpf8-devtools-dt5-chain-v1");
+  }
   for (const phase of ["DT-0", "DT-1", "DT-2", "DT-3", "DT-4", "DT-5", "DT-6"]) {
     if (!plan.includes(phase)) {
       errors.push(`plan doc: missing phase section ${phase}`);

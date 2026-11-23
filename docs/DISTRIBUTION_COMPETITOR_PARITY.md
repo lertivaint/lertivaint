@@ -12,3 +12,7 @@ Chrome güncelleme kanalı beklentisi: imzalı artefakt, Tauri updater manifest,
 **CPF-10:** `shell_distribution_parity_status` + vitrin fixture `testdata/distribution/cpf10-updater-fixture.json`.
 
 **Kapanış:** `verify-c7-distribution-competitor.mjs` + `node scripts/verify-cpf10-distribution.mjs`
+
+**Intel günlük (CPF-9 sonrası):** `bash scripts/mac-explorer-cpf10-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"`
+
+**Kontrat:** `cpf10-intel-field-chain-v1` · **Verify:** `node scripts/verify-cpf10-intel-field-chain.mjs` · **Repo kapısı:** `node scripts/verify-cpf10-intel-field-signoff.mjs`

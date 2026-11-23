@@ -27,4 +27,8 @@ Bkz. [SIGNED_RELEASE.md](SIGNED_RELEASE.md): `WINDOWS_*`, `APPLE_*`, `UPDATER_SI
 ```bash
 node scripts/verify-cpf10-distribution.mjs
 node scripts/verify-e7-distribution.mjs
+node scripts/verify-cpf10-intel-field-signoff.mjs
+node scripts/verify-cpf10-intel-field-chain.mjs
 ```
+
+Mac operatör: `bash scripts/mac-explorer-cpf10-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf10-intel-field-chain-v1`).

@@ -53,6 +53,8 @@ for (const needle of [
   "openChromeDownloadsMenu",
   "openChromeExtensionsMenu",
   "chromeVisualParityFullPageSettings",
+  "syncChromeSettingsCategoryPane",
+  "chromeSettingsSinglePaneActive",
 ]) {
   if (!js.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

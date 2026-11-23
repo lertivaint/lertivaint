@@ -64,6 +64,21 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await expect(menu.locator(".chrome-overflow-lertiva-only", { visible: true })).toHaveCount(0);
 });
 
+test("Settings sidebar shows one category at a time", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await expect(page.locator("#shell-settings-appearance-group")).toBeVisible();
+  await expect(page.locator("#shell-settings-system-group")).toBeHidden();
+  await page.locator('#shell-settings-category-nav [data-settings-category="system"]').click();
+  await expect(page.locator("#shell-settings-system-group")).toBeVisible();
+  await expect(page.locator("#shell-settings-appearance-group")).toBeHidden();
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-chrome-settings-active-pane",
+    "shell-settings-system-group",
+  );
+});
+
 test("Overflow extensions opens extensions settings category", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

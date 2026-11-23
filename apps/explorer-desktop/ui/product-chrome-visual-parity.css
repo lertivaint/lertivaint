@@ -181,6 +181,14 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-main {
   background: transparent;
   color: #202124;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-input,

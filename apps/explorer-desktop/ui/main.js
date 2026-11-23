@@ -52,7 +52,7 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js";
+} from "./shell-chrome.js?v=0.0.129-cpf4-chrome-settings-embed-autosave-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -6644,6 +6644,9 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
     });
     renderShellChrome(shell);
     resyncChromeSettingsEmbedIfOpen();
+    requestAnimationFrame(() => {
+      resyncChromeSettingsEmbedIfOpen();
+    });
     const nextLocale = uiLanguageEl?.value ?? "system";
     try {
       if (nextLocale === "system") {

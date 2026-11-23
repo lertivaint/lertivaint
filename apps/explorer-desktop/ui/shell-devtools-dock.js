@@ -75,6 +75,7 @@ export function initDevToolsDock({
   const dockBtn = document.getElementById("devtools-dock-page");
   const consoleDockBtn = document.getElementById("devtools-dock-console");
   const sourcesDockBtn = document.getElementById("devtools-dock-sources");
+  const networkDockBtn = document.getElementById("devtools-dock-network");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -95,6 +96,7 @@ export function initDevToolsDock({
     if (dockBtn) dockBtn.disabled = disabled;
     if (consoleDockBtn) consoleDockBtn.disabled = disabled;
     if (sourcesDockBtn) sourcesDockBtn.disabled = disabled;
+    if (networkDockBtn) networkDockBtn.disabled = disabled;
   };
 
   const mountDock = async (panel) => {
@@ -107,6 +109,8 @@ export function initDevToolsDock({
       view = await invoke("shell_page_console_frontend");
     } else if (panel === "sources") {
       view = await invoke("shell_page_sources_frontend");
+    } else if (panel === "network") {
+      view = await invoke("shell_page_network_frontend");
     } else {
       view = await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
     }
@@ -119,6 +123,9 @@ export function initDevToolsDock({
     }
     if (panel === "sources") {
       document.documentElement.dataset.cpf8SourcesDockSb1 = "1";
+    }
+    if (panel === "network") {
+      document.documentElement.dataset.cpf8NetworkDockNw1 = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -177,6 +184,10 @@ export function initDevToolsDock({
 
   sourcesDockBtn?.addEventListener("click", () => {
     mountDock("sources").catch((err) => showNavError(String(err)));
+  });
+
+  networkDockBtn?.addEventListener("click", () => {
+    mountDock("network").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

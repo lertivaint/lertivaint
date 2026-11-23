@@ -33,6 +33,8 @@
       return "CPF8_SOURCES_BREAKPOINT_SMOKE";
     }
     void cpf8SourcesBreakpointSmoke;
+    window.CPF8_NETWORK_SMOKE = "cpf8-nw-page-network-100-v1";
+    fetch("data:text/plain,CPF8_NETWORK_FETCH_SMOKE").catch(() => {});
     const host = document.getElementById("shadow-host");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML =

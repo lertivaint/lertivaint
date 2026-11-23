@@ -49,6 +49,18 @@ test.beforeEach(async ({ page }) => {
               cpf_c2_program_last_wave: "0.0.128-cpfshellb2programkapanis-program-signoff",
             };
           }
+          if (cmd === "shell_cpf_shell_c2_program_kapanis_parity_status") {
+            return {
+              cpfshellc2programkapanis_signoff_contract: "cpfshellc2programkapanis-signoff-v1",
+              program_parity_gate_ready: true,
+              cpf_shell_real_competitor_program_ready: true,
+              c2_shell_competitor_ready: true,
+              shell_competitor_parity_kapanis_footer_ready: true,
+              cpf_shell_c2_program_kapanis_ready: true,
+              cpf_shell_c2_program_kapanis_last_wave:
+                "0.0.128-cpfshellb2programkapanis-program-signoff",
+            };
+          }
           if (cmd === "shell_snapshot") return shell;
           return shell;
         },

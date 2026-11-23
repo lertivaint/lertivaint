@@ -13,3 +13,7 @@ Safari/Chrome mobil %100 değil; program tanımı = Android MVP ship gate + iOS 
 **CPF-12:** `shell_mobile_parity_status` + ship fixture `testdata/mobile/cpf12-ship-fixture.json`.
 
 **Kapanış:** `verify-c12-mobile-competitor.mjs` + `node scripts/verify-cpf12-mobile.mjs` + `c12_competitor_mobile_parity`
+
+**Intel günlük (CPF-11 sonrası, CPF-1…12 kapanış):** `bash scripts/mac-explorer-cpf12-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"`
+
+**Kontrat:** `cpf12-intel-field-chain-v1` · **Verify:** `node scripts/verify-cpf12-intel-field-chain.mjs` · **Repo kapısı:** `node scripts/verify-cpf12-intel-field-signoff.mjs`

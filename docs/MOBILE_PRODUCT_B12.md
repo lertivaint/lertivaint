@@ -13,7 +13,11 @@
 ```bash
 bash scripts/run-mobile-product-smoke.sh
 node scripts/verify-b12-mobile-ship-gate.mjs
+node scripts/verify-cpf12-intel-field-signoff.mjs
+node scripts/verify-cpf12-intel-field-chain.mjs
 ```
+
+Mac operatör: `bash scripts/mac-explorer-cpf12-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"` (`cpf12-intel-field-chain-v1`).
 
 E12 tabanı: `node scripts/verify-e12-mobile.mjs`.
 

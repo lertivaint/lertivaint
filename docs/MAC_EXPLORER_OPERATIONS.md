@@ -399,6 +399,32 @@ node scripts/verify-cpf11-lertiva-integration.mjs
 node scripts/verify-cpf11r7-program-signoff.mjs
 ```
 
+## CPF-12 Mobil (Intel daily + repo — program 1…12 kapanış)
+
+Intel daily / saha zinciri (CPF-11 sonrası, C12/B12 ship):
+
+```bash
+bash scripts/mac-explorer-cpf11-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-cpf12-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf12-intel-field-signoff.mjs
+```
+
+**Tam Intel zincir (repo):** `node scripts/verify-cpf12-intel-field-signoff.mjs` (CPF-3…12 dahil).
+
+Repo only:
+
+```bash
+node scripts/verify-cpf12-intel-field-signoff.mjs
+node scripts/verify-cpf12-intel-field-chain.mjs
+```
+
+Mac (`.app` gerekli): `run-mobile-product-smoke.sh` (smoke içinde).
+
+```bash
+node scripts/verify-cpf12-mobile.mjs
+node scripts/verify-cpf12r7-program-signoff.mjs
+```
+
 ## CPF-4 kabuk (Intel günlük sürücü)
 
 CPF-3 saha signoff sonrası:

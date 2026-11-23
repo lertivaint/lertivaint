@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+/** CPF-12 Intel günlük zincirin mobil aggregator ile hizası. */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const contract = "cpf12-intel-field-chain-v1";
+const errors = [];
+
+const intelRel = "scripts/mac-explorer-cpf12-intel-field-signoff-smoke.sh";
+const intelPath = path.join(root, intelRel);
+if (!fs.existsSync(intelPath)) {
+  errors.push(`missing ${intelRel}`);
+} else {
+  const intel = fs.readFileSync(intelPath, "utf8");
+  const usesIntelAggregator = intel.includes("verify-cpf12-intel-field-signoff.mjs");
+  if (!usesIntelAggregator) {
+    if (!intel.includes("verify-cpf12-mobile.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf12-mobile.mjs or verify-cpf12-intel-field-signoff.mjs`);
+    }
+    if (!intel.includes("verify-cpf12r7-program-signoff.mjs")) {
+      errors.push(`${intelRel}: must invoke verify-cpf12r7-program-signoff.mjs or verify-cpf12-intel-field-signoff.mjs`);
+    }
+  } else if (!fs.existsSync(path.join(root, "scripts/verify-cpf12-intel-field-signoff.mjs"))) {
+    errors.push("verify-cpf12-intel-field-signoff.mjs missing");
+  }
+  if (!intel.includes("run-mobile-product-smoke.sh")) {
+    errors.push(`${intelRel}: must invoke run-mobile-product-smoke.sh on Mac`);
+  }
+  const duplicateVerifies = [
+    "verify-c12-mobile-competitor.mjs",
+    "verify-b12-mobile-ship-gate.mjs",
+  ];
+  for (const dup of duplicateVerifies) {
+    if (intel.includes(dup)) {
+      errors.push(`${intelRel}: must not duplicate ${dup} (use verify-cpf12-mobile.mjs)`);
+    }
+  }
+}
+
+for (const doc of ["docs/MOBILE_COMPETITOR_PARITY.md", "docs/MOBILE_PRODUCT_B12.md"]) {
+  const docPath = path.join(root, doc);
+  if (!fs.existsSync(docPath)) {
+    errors.push(`missing ${doc}`);
+  } else {
+    const text = fs.readFileSync(docPath, "utf8");
+    if (!text.includes(intelRel.replace("scripts/", ""))) {
+      errors.push(`${doc}: Intel field script reference missing`);
+    }
+    if (!text.includes(contract)) {
+      errors.push(`${doc}: missing ${contract}`);
+    }
+  }
+}
+
+if (errors.length) {
+  console.error("verify-cpf12-intel-field-chain: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+
+console.log(`verify-cpf12-intel-field-chain: ok (${contract})`);

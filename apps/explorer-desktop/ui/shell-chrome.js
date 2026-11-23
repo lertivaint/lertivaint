@@ -4803,11 +4803,15 @@ export function initShellDeveloperHub() {
   document.getElementById("shell-developer-hub-cursor-launch")?.addEventListener("click", async () => {
     try {
       const pre = await invoke("shell_cursor_agent_preflight");
-      if (!pre.api_key_configured) {
+      if (pre.preferred_launch_method === "none") {
         if (statusLine) statusLine.textContent = pre.setup_hint;
         return;
       }
-      const launched = await invoke("shell_launch_cursor_cloud_agent", { goal: null });
+      const goalEl = document.getElementById("shell-developer-hub-cursor-goal");
+      const goalRaw = goalEl instanceof HTMLTextAreaElement ? goalEl.value.trim() : "";
+      const launched = await invoke("shell_launch_cursor_cloud_agent", {
+        goal: goalRaw || null,
+      });
       if (statusLine) {
         statusLine.textContent = t("shell-developer-hub-cursor-launched", {
           id: launched.agent_id ?? "—",

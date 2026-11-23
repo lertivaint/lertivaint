@@ -43,6 +43,9 @@ if (!html.includes("id=\"shell-developer-hub-refresh\"")) {
 if (!html.includes("id=\"shell-developer-hub-cursor-launch\"")) {
   errors.push("index.html: hub cursor launch button");
 }
+if (!html.includes("id=\"shell-developer-hub-cursor-goal\"")) {
+  errors.push("index.html: hub cursor goal textarea");
+}
 if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
   errors.push("lib.rs: shell_launch_cursor_cloud_agent");
 }

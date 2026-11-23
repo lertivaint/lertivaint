@@ -1,7 +1,7 @@
 mod cursor_cloud_agent;
 mod cursor_github_issue;
-mod cursor_team_webhook;
 mod cursor_mcp_local;
+mod cursor_team_webhook;
 
 use cursor_cloud_agent::{
     cursor_agent_preflight, launch_cursor_cloud_agent, ShellCursorAgentLaunchResult,
@@ -11,13 +11,13 @@ use cursor_github_issue::{
     github_issue_preflight, post_cursor_bundle_github_issue, ShellCursorGithubIssuePreflight,
     ShellCursorGithubIssueResult,
 };
-use cursor_team_webhook::{
-    post_cursor_bundle_team_webhook, webhook_preflight, ShellCursorWebhookPreflight,
-    ShellCursorWebhookResult,
-};
 use cursor_mcp_local::{
     forward_bundle_mcp_local, mcp_local_preflight, ShellCursorMcpLocalPreflight,
     ShellCursorMcpLocalResult,
+};
+use cursor_team_webhook::{
+    post_cursor_bundle_team_webhook, webhook_preflight, ShellCursorWebhookPreflight,
+    ShellCursorWebhookResult,
 };
 use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
@@ -1874,6 +1874,13 @@ struct ShellDevToolsParityStatus {
     defaults_secure_when_off: bool,
     inspector_url: Option<String>,
     production_gate_ready: bool,
+    elements_dom_plan_contract: String,
+    elements_engine_percent: u8,
+    elements_in_app_percent: u8,
+    elements_competitor_ux_percent: u8,
+    page_inspector_in_app_ready: bool,
+    elements_remote_attach_only: bool,
+    elements_dom_next_phase: String,
 }
 
 #[derive(Serialize)]
@@ -2760,7 +2767,9 @@ struct ShellDeveloperCursorBundle {
     known_issues: Vec<DeveloperKnownIssue>,
 }
 
-fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDeveloperCursorBundle, String> {
+fn build_shell_developer_cursor_bundle(
+    state: &AppState,
+) -> Result<ShellDeveloperCursorBundle, String> {
     let runtime = {
         let shell = state.shell.lock().map_err(|e| e.to_string())?;
         shell_runtime_diag_view(&shell)
@@ -2808,6 +2817,16 @@ fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDevelope
             field_completeness_percent: devtools.field_completeness_percent,
         },
         DeveloperParityGap {
+            program: "CPF-8 Elements/DOM".into(),
+            contract: devtools.elements_dom_plan_contract.clone(),
+            field_tier: if devtools.page_inspector_in_app_ready {
+                "in_app_elements".into()
+            } else {
+                "remote_attach".into()
+            },
+            field_completeness_percent: devtools.elements_competitor_ux_percent,
+        },
+        DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
             contract: sync.sync_cpf9_contract.clone(),
             field_tier: sync.field_tier.clone(),
@@ -2820,6 +2839,7 @@ fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDevelope
         "bash scripts/mac-explorer-golden-url-smoke.sh \"/Applications/Lertivaint Explorer.app\""
             .into(),
         "node scripts/verify-cpf8-devtools.mjs".into(),
+        "node scripts/verify-cpf8-ed0-elements-rubric.mjs".into(),
         "node scripts/verify-cpf9-sync-pwa.mjs".into(),
         "node scripts/verify-shell-developer-cursor-bundle.mjs".into(),
     ];
@@ -2830,7 +2850,7 @@ fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDevelope
         "cpf9-sync-status-last.json".into(),
         "cpf3-fluidity-status-last.json".into(),
     ];
-    let known_issues = vec![
+    let mut known_issues = vec![
         DeveloperKnownIssue {
             id: "devtools-console-readonly".into(),
             summary: "Ship WKWebView Inspector console cannot paste invoke".into(),
@@ -2839,10 +2859,16 @@ fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDevelope
         DeveloperKnownIssue {
             id: "renderer-exited-concurrent-smoke".into(),
             summary: "Terminal bundled smoke while Explorer GUI is open".into(),
-            operator_mitigation: "Quit Explorer (⌘Q) before golden smoke; preflight exit 8"
-                .into(),
+            operator_mitigation: "Quit Explorer (⌘Q) before golden smoke; preflight exit 8".into(),
         },
     ];
+    if devtools.elements_remote_attach_only {
+        known_issues.push(DeveloperKnownIssue {
+            id: "cpf8-elements-external-attach".into(),
+            summary: "Page Elements/DOM needs external Chrome attach to localhost inspector port".into(),
+            operator_mitigation: "Settings → DevTools → enable port → chrome://inspect — in-app page inspector ships in ED-1".into(),
+        });
+    }
     Ok(ShellDeveloperCursorBundle {
         contract: SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT.to_string(),
         generated_at_unix_ms: std::time::SystemTime::now()
@@ -2863,14 +2889,17 @@ fn build_shell_developer_cursor_bundle(state: &AppState) -> Result<ShellDevelope
             default_branch: "main".into(),
             agent_playbook: "AGENTS.md".into(),
             cloud_branch_pattern: "cursor/<descriptive-name>-7ba5".into(),
-            cursor_cloud_agents_note: "Attach explorer-developer-cursor-bundle-last.json to Cursor Cloud Agent".into(),
+            cursor_cloud_agents_note:
+                "Attach explorer-developer-cursor-bundle-last.json to Cursor Cloud Agent".into(),
         },
         known_issues,
     })
 }
 
 #[tauri::command]
-fn shell_developer_cursor_bundle(state: State<AppState>) -> Result<ShellDeveloperCursorBundle, String> {
+fn shell_developer_cursor_bundle(
+    state: State<AppState>,
+) -> Result<ShellDeveloperCursorBundle, String> {
     build_shell_developer_cursor_bundle(&state)
 }
 
@@ -4584,6 +4613,8 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         defaults_secure,
         gate.production_ready,
     );
+    let elements =
+        lertiva_core::devtools::cpf8_elements_dom_status(r0.inspect_fixture_catalog_ready);
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         devtools_cpf8_contract: SHELL_DEVTOOLS_CPF8_CONTRACT.to_string(),
@@ -4605,6 +4636,13 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         defaults_secure_when_off: defaults_secure,
         inspector_url: status.inspector_url,
         production_gate_ready: gate.production_ready,
+        elements_dom_plan_contract: elements.plan_contract.to_string(),
+        elements_engine_percent: elements.engine_percent,
+        elements_in_app_percent: elements.in_app_percent,
+        elements_competitor_ux_percent: elements.competitor_ux_percent,
+        page_inspector_in_app_ready: elements.page_inspector_in_app_ready,
+        elements_remote_attach_only: elements.remote_attach_only,
+        elements_dom_next_phase: elements.next_phase.to_string(),
     }
 }
 

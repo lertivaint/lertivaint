@@ -1,0 +1,68 @@
+# CPF-8 Elements/DOM — rakip UX %100 planı (ED-0…ED-4)
+
+**Kontrat:** `cpf8-elements-dom-100-plan-v1` · **Ölçüm:** `shell_devtools_parity_status` → `elements_engine_percent`, `elements_in_app_percent`, `elements_competitor_ux_percent`
+
+| Boyut | Bugün (ED-0) | Hedef |
+|-------|----------------|-------|
+| Motor (Chromium/CEF DOM) | **100%** | 100% |
+| Uygulama içi Elements çekmecesi | **~18%** (uzaktan attach) | 100% |
+| Rakip UX (Chrome Elements) | **~88–92%** | 100% |
+
+**Neden gömülü panel yok (kısa):** CPF-8 önce güvenli remote debugging (9222, opt-in) ile kapandı; kabuk Tauri + sayfa CEF ayrımında tam DevTools Frontend henüz kabula bağlanmadı. `shell_open_web_inspector` yalnızca **kabuk** WK konsoludur — **sayfa DOM** değildir.
+
+Üst plan: [CPF8_DEVTOOLS_FIELD_100_PLAN.md](CPF8_DEVTOOLS_FIELD_100_PLAN.md) (DT-0…DT-6) · Rakip ölçek C: [DEVTOOLS_COMPETITOR_PARITY.md](DEVTOOLS_COMPETITOR_PARITY.md).
+
+---
+
+## ED-0 — Ölçüm ve boşluk kilidi ✓ (bu dal)
+
+| # | İş | Çıktı |
+|---|-----|--------|
+| 0.1 | Bu plan + COMPETITOR_UX Elements satırı | `docs/CPF8_ELEMENTS_DOM_100_PLAN.md` |
+| 0.2 | IPC alanları + `cpf8_elements_dom_status` | `lertiva-core` + `shell_devtools_parity_status` |
+| 0.3 | Developer Hub: bilinen sorun + parity gap “CPF-8 Elements/DOM” | `shell_developer_cursor_bundle` |
+
+**Verify:** `node scripts/verify-cpf8-ed0-elements-rubric.mjs`
+
+---
+
+## ED-1 — Sıfır sürtünmeli sayfa inspector’ı (~18% → ~92% in-app)
+
+| # | İş |
+|---|-----|
+| 1.1 | `GET 127.0.0.1:9222/json/list` → aktif sekme `webSocketDebuggerUrl` |
+| 1.2 | `shell_open_page_devtools(tab_id?)` — policy gate |
+| 1.3 | Ayarlar: “Kabuk konsolu” vs “Sayfa (Elements)” ayrımı |
+
+**Verify:** `verify-cpf8-ed1-page-inspector.mjs` (gelecek) · `LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP=1` ile rubrik `page_inspector_in_app_ready`.
+
+---
+
+## ED-2 — Dock / bölünmüş görünüm (~92% → ~96%)
+
+CPF-8.1 [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md): yeniden boyutlanabilir inspector bölgesi.
+
+---
+
+## ED-3 — Elements derinlik + DOM smoke (~96% → ~99%)
+
+Inspect mode, shadow/iframe fixture; `verify-cpf8-ed3-elements-dom-smoke.mjs`.
+
+---
+
+## ED-4 — Kısayol + strict signoff (%100)
+
+F12 / ⌥⌘I → sayfa inspector; DT-5 strict ile birleşik kapanış.
+
+---
+
+## Rubrik (ED-0)
+
+| Alan | Anlam |
+|------|--------|
+| `elements_engine_percent` | CEF/Chromium DOM motoru (sabit 100) |
+| `elements_in_app_percent` | Gömülü sayfa Elements UX (ED-0: 18) |
+| `elements_competitor_ux_percent` | Rakip bandı (~90 katalog hazır + harici attach) |
+| `page_inspector_in_app_ready` | `shell_open_page_devtools` hazır (ED-1) |
+| `elements_remote_attach_only` | true iken harici Chrome gerekli |
+| `elements_dom_next_phase` | Sıradaki faz (`ED-1`) |

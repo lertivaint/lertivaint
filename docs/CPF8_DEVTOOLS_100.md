@@ -33,6 +33,13 @@
 | `field_completeness_percent` | Operatör rubrik 0–100 (~50–75 beta Intel) |
 | `inspect_fixture_catalog_ready` | CPF-8R-0 DOM inspect fixture |
 | `production_gate_ready` | Strict env (`LERTIVAINT_DEVTOOLS_STRICT=1` + UI ack + localhost) |
+| `elements_engine_percent` | Chromium/CEF DOM motoru (ED-0: 100) |
+| `elements_in_app_percent` | Gömülü sayfa Elements UX (ED-0: ~18) |
+| `elements_competitor_ux_percent` | Rakip Elements bandı (ED-0: ~90 katalog ile) |
+| `page_inspector_in_app_ready` | `shell_open_page_devtools` (ED-1) |
+| `elements_dom_next_phase` | Sıradaki faz (`ED-1`) |
+
+**Elements/DOM %100 plan:** [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md) (`cpf8-elements-dom-100-plan-v1`).
 
 ## Competitor zinciri
 

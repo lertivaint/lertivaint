@@ -2,6 +2,8 @@
 
 **Kontrat:** `cpf8-devtools-field-100-plan-v1` · **Ölçüm:** `shell_devtools_parity_status.field_completeness_percent` (`cpf8_field_completeness_percent`)
 
+**Elements/DOM rakip UX:** [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md) (`cpf8-elements-dom-100-plan-v1`, ED-0…ED-4).
+
 | Katman | Bugün (tipik günlük dmg) | Program (R0–R6) | Hedef |
 |--------|--------------------------|-----------------|-------|
 | Repo verify | ✓ | ~100% | koru |

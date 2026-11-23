@@ -136,6 +136,26 @@ function cpf8DevToolsC11FieldLine(dt, translate) {
   return translate("shell-settings-devtools-c11-field");
 }
 
+/** CPF-8 ED-0 — Elements/DOM motor vs uygulama içi rakip UX (cpf8-ed0-elements-rubric). */
+function cpf8DevToolsElementsDomLine(dt, translate) {
+  const engine = dt.elements_engine_percent ?? 100;
+  const inApp = dt.elements_in_app_percent ?? 0;
+  const ux = dt.elements_competitor_ux_percent ?? 0;
+  const next = dt.elements_dom_next_phase ?? "ED-1";
+  if (dt.page_inspector_in_app_ready) {
+    return translate("shell-settings-devtools-elements-in-app-ready", { engine, inApp, ux });
+  }
+  if (dt.elements_remote_attach_only !== false) {
+    return translate("shell-settings-devtools-elements-remote-attach", {
+      engine,
+      inApp,
+      ux,
+      next,
+    });
+  }
+  return translate("shell-settings-devtools-elements-building", { engine, ux, next });
+}
+
 /** CPF-8 program R5 — strict üretim kapısı saha (verify-cpf8-devtools-r5-production-gate-field.mjs). */
 function cpf8DevToolsProductionGateFieldLine(dt, translate) {
   if (!dt.defaults_secure_when_off || !dt.localhost_only) {
@@ -177,7 +197,11 @@ function cpf8DevToolsTechnicalLine(dt) {
     dt.production_gate_ready &&
     (dt.field_completeness_percent ?? 0) >= macosMin;
   const dt6Bit = dt6Ready ? "dt6=1" : "dt6=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
+  const ed0Bit = dt.elements_dom_plan_contract ? "ed0=1" : "ed0=0";
+  const elementsBit = `elements=${dt.elements_competitor_ux_percent ?? 0}`;
+  const inAppBit = `in_app=${dt.elements_in_app_percent ?? 0}`;
+  const pageInspBit = dt.page_inspector_in_app_ready ? "page_insp=1" : "page_insp=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${elementsBit} · ${inAppBit} · ${pageInspBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
@@ -4756,6 +4780,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf8DevToolsB11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsE11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsC11FieldLine(dtParity, t));
+        lines.push(cpf8DevToolsElementsDomLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateFieldLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateLine(dtParity, t));
         lines.push(cpf8DevToolsTechnicalLine(dtParity));
@@ -4783,6 +4808,14 @@ export async function refreshSettingsPanel() {
             : "0";
         document.documentElement.dataset.cpf8ProductionGateFieldR5 =
           dtParity.defaults_secure_when_off && dtParity.localhost_only ? "1" : "0";
+        document.documentElement.dataset.cpf8ElementsDomEd0 =
+          dtParity.elements_dom_plan_contract ? "1" : "0";
+        document.documentElement.dataset.cpf8ElementsCompetitorUx = String(
+          dtParity.elements_competitor_ux_percent ?? 0,
+        );
+        document.documentElement.dataset.cpf8ElementsInApp = String(
+          dtParity.elements_in_app_percent ?? 0,
+        );
         if (dtParity.baseline_contract) {
           document.documentElement.dataset.cpf8BaselineContract = dtParity.baseline_contract;
         }

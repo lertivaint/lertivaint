@@ -7048,6 +7048,8 @@ async function initDevToolsSettings() {
       }
       await refreshStatus();
       window.__lertivaRefreshFeaturePanelsHub?.();
+      await refreshSettingsPanel();
+      window.__lertivaRefreshDeveloperHub?.();
     } catch (err) {
       showNavError(String(err));
     }

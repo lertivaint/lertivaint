@@ -39,6 +39,15 @@ if (!lib.includes("fn shell_open_web_inspector")) {
 if (!chrome.includes("initShellFluidityDiagSurface")) {
   errors.push("shell-chrome.js: initShellFluidityDiagSurface");
 }
+if (!html.includes("id=\"shell-fluidity-diag-devtools\"")) {
+  errors.push("index.html: devtools parity button");
+}
+if (!chrome.includes("shell_devtools_parity_status")) {
+  errors.push("shell-chrome.js: devtools parity diag invoke");
+}
+if (!lib.includes("fn shell_export_devtools_parity_status_json")) {
+  errors.push("lib.rs: shell_export_devtools_parity_status_json");
+}
 const boot = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/shell-fluidity-diag-boot.js"),
   "utf8",

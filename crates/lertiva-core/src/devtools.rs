@@ -143,6 +143,8 @@ pub struct Cpf8InspectFixture {
     pub unified_dock_entry_contract: String,
     pub security_smoke_contract: String,
     pub security_localhost_marker: String,
+    pub shell_dev_console_contract: String,
+    pub shell_dev_console_marker: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -253,6 +255,16 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         security_localhost_marker: v
             .get("security_localhost_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        shell_dev_console_contract: v
+            .get("shell_dev_console_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        shell_dev_console_marker: v
+            .get("shell_dev_console_marker")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -1264,6 +1276,112 @@ pub fn cpf8_devtools_security_product_status(
     }
 }
 
+pub const CPF8_SHELL_DEV_CONSOLE_PLAN_CONTRACT: &str = "cpf8-shell-dev-console-100-plan-v1";
+pub const CPF8_SHELL_DEV_CONSOLE_SMOKE_CONTRACT: &str = "cpf8-sc-shell-dev-console-100-v1";
+/// SC-0 — tek «Geliştirici konsolu» = kabuk WebView; sayfa DevTools karışık (~35–45).
+pub const CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT: u8 = 40;
+pub const CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT: u8 = 100;
+pub const CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW: u8 = 35;
+pub const CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH: u8 = 45;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8ShellDevConsoleStatus {
+    pub plan_contract: &'static str,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub shell_dev_console_dual_entry_ready: bool,
+    pub shell_dev_console_smoke_ready: bool,
+    pub shell_webview_inspector_labeled: bool,
+    pub shell_dev_console_signoff_ready: bool,
+}
+
+pub fn cpf8_shell_dev_console_dual_entry_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_SHELL_DEV_CONSOLE_DUAL_ENTRY")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_shell_dev_console_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.shell_dev_console_contract == CPF8_SHELL_DEV_CONSOLE_SMOKE_CONTRACT
+            && !fx.shell_dev_console_marker.is_empty()
+    })
+}
+
+pub fn cpf8_shell_webview_inspector_labeled_ready() -> bool {
+    cpf8_shell_dev_console_dual_entry_ready()
+}
+
+pub fn cpf8_shell_dev_console_in_app_percent() -> u8 {
+    if !cpf8_shell_dev_console_dual_entry_ready() {
+        return CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT;
+    }
+    if !cpf8_page_inspector_dock_ready() {
+        return CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT;
+    }
+    if cpf8_shell_dev_console_smoke_fixture_ready()
+        && cpf8_shell_webview_inspector_labeled_ready()
+        && cpf8_unified_dock_settings_primary_ready()
+    {
+        return CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT;
+    }
+    CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT.saturating_add(10).min(99)
+}
+
+pub fn cpf8_shell_dev_console_competitor_ux_percent(
+    inspect_fixture_catalog_ready: bool,
+) -> u8 {
+    let in_app = cpf8_shell_dev_console_in_app_percent();
+    if in_app >= CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT && inspect_fixture_catalog_ready {
+        return CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT;
+    }
+    if !cpf8_shell_dev_console_dual_entry_ready() {
+        return CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT;
+    }
+    let mut ux = 32u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(8);
+    }
+    if in_app > CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT).min(10));
+    }
+    ux.min(CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH)
+        .max(CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW)
+}
+
+pub fn cpf8_shell_dev_console_signoff_ready(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> bool {
+    cpf8_shell_dev_console_in_app_percent() >= CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT
+        && cpf8_shell_dev_console_competitor_ux_percent(inspect_fixture_catalog_ready)
+            >= CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_shell_dev_console_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8ShellDevConsoleStatus {
+    Cpf8ShellDevConsoleStatus {
+        plan_contract: CPF8_SHELL_DEV_CONSOLE_PLAN_CONTRACT,
+        in_app_percent: cpf8_shell_dev_console_in_app_percent(),
+        competitor_ux_percent: cpf8_shell_dev_console_competitor_ux_percent(inspect_fixture_catalog_ready),
+        shell_dev_console_dual_entry_ready: cpf8_shell_dev_console_dual_entry_ready(),
+        shell_dev_console_smoke_ready: cpf8_shell_dev_console_smoke_fixture_ready(),
+        shell_webview_inspector_labeled: cpf8_shell_webview_inspector_labeled_ready(),
+        shell_dev_console_signoff_ready: cpf8_shell_dev_console_signoff_ready(
+            inspect_fixture_catalog_ready,
+            strict_enabled,
+            production_gate_ready,
+        ),
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -1584,6 +1702,26 @@ mod tests {
         assert_eq!(devtools_bind_host(), "127.0.0.1");
         assert!(status.inspector_url.is_some());
         assert!(cpf8_devtools_security_posture_ready());
+        clear_devtools_env();
+    }
+
+    #[test]
+    fn cpf8_shell_dev_console_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        std::env::set_var("LERTIVAINT_DEVTOOLS_SHELL_DEV_CONSOLE_DUAL_ENTRY", "0");
+        assert_eq!(
+            cpf8_shell_dev_console_in_app_percent(),
+            CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT
+        );
+        let ux_legacy = cpf8_shell_dev_console_competitor_ux_percent(true);
+        assert!(ux_legacy >= CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW);
+        assert!(ux_legacy <= CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_SHELL_DEV_CONSOLE_DUAL_ENTRY");
+        assert_eq!(cpf8_shell_dev_console_in_app_percent(), 100);
+        assert_eq!(cpf8_shell_dev_console_competitor_ux_percent(true), 100);
+        let st = cpf8_shell_dev_console_status(true, true, true);
+        assert!(st.shell_dev_console_signoff_ready);
         clear_devtools_env();
     }
 

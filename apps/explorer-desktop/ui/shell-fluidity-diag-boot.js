@@ -63,7 +63,8 @@
       '<button type="button" id="shell-fluidity-diag-overlay-status" class="chrome-action">Akıcılık</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-baseline" class="chrome-action">Baseline</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-copy" class="chrome-action">Kopyala</button>' +
-      '<button type="button" id="shell-fluidity-diag-overlay-inspector" class="chrome-action">Inspector</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-page-devtools" class="chrome-action">Sayfa DevTools</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-shell-inspector" class="chrome-action">Kabuk inspector</button>' +
       "</div></div>";
     document.body.appendChild(root);
 
@@ -137,12 +138,27 @@
     root.querySelector("#shell-fluidity-diag-overlay-copy")?.addEventListener("click", () => {
       copyLastDiagText(body);
     });
-    root.querySelector("#shell-fluidity-diag-overlay-inspector")?.addEventListener("click", async () => {
+    root.querySelector("#shell-fluidity-diag-overlay-shell-inspector")?.addEventListener("click", async () => {
       try {
-        await tauriInvoke("shell_open_web_inspector");
+        if (typeof window.__lertivaOpenShellWebInspector === "function") {
+          await window.__lertivaOpenShellWebInspector();
+        } else {
+          await tauriInvoke("shell_open_web_inspector");
+        }
         if (body) {
           body.textContent += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
           lastDiagClipboard += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
+        }
+      } catch (err) {
+        if (body) body.textContent = String(err);
+      }
+    });
+    root.querySelector("#shell-fluidity-diag-overlay-page-devtools")?.addEventListener("click", async () => {
+      try {
+        if (typeof window.__lertivaOpenFluidityPageDevTools === "function") {
+          await window.__lertivaOpenFluidityPageDevTools();
+        } else if (body) {
+          body.textContent += "\n\n(sayfa DevTools henüz hazır değil — inspector portunu açın)";
         }
       } catch (err) {
         if (body) body.textContent = String(err);

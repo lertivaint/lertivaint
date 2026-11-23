@@ -57,3 +57,8 @@ execSync("cargo test -p lertiva-core cpf8_devtools_security", { stdio: "inherit"
 execSync("cargo test -p lertiva-core sec_loopback", { stdio: "inherit", cwd: root });
 
 console.log(`verify-cpf8-sec0-security-product: ok (${contract})`);
+
+execSync("node scripts/verify-cpf8-sc0-shell-dev-console.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});

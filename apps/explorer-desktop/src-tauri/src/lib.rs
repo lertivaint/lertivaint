@@ -1957,6 +1957,16 @@ struct ShellDevToolsParityStatus {
     devtools_security_smoke_contract: String,
     devtools_security_saha_legacy_band_low: u8,
     devtools_security_saha_legacy_band_high: u8,
+    shell_dev_console_plan_contract: String,
+    shell_dev_console_in_app_percent: u8,
+    shell_dev_console_competitor_ux_percent: u8,
+    shell_dev_console_dual_entry_ready: bool,
+    shell_dev_console_smoke_ready: bool,
+    shell_webview_inspector_labeled: bool,
+    shell_dev_console_signoff_ready: bool,
+    shell_dev_console_smoke_contract: String,
+    shell_dev_console_saha_legacy_band_low: u8,
+    shell_dev_console_saha_legacy_band_high: u8,
 }
 
 #[derive(Serialize)]
@@ -2978,6 +2988,18 @@ fn build_shell_developer_cursor_bundle(
             field_completeness_percent: devtools.devtools_security_competitor_ux_percent,
         },
         DeveloperParityGap {
+            program: "CPF-8 Shell dev console".into(),
+            contract: devtools.shell_dev_console_plan_contract.clone(),
+            field_tier: if devtools.shell_dev_console_signoff_ready {
+                "dual_entry".into()
+            } else if devtools.shell_dev_console_dual_entry_ready {
+                "dual_entry_partial".into()
+            } else {
+                "webview_only".into()
+            },
+            field_completeness_percent: devtools.shell_dev_console_competitor_ux_percent,
+        },
+        DeveloperParityGap {
             program: "CPF-9 Sync/PWA".into(),
             contract: sync.sync_cpf9_contract.clone(),
             field_tier: sync.field_tier.clone(),
@@ -3007,7 +3029,7 @@ fn build_shell_developer_cursor_bundle(
         DeveloperKnownIssue {
             id: "devtools-console-readonly".into(),
             summary: "Ship WKWebView Inspector console cannot paste invoke".into(),
-            operator_mitigation: "Use ⌥⌘I developer panel → Runtime / Cursor bundle".into(),
+            operator_mitigation: "Fluidity → Shell WebView inspector for shell UI; Page DevTools dock for CEF page DOM (SC-0)".into(),
         },
         DeveloperKnownIssue {
             id: "renderer-exited-concurrent-smoke".into(),
@@ -4802,6 +4824,11 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         gate.strict_enabled,
         gate.production_ready,
     );
+    let shell_dev_console = lertiva_core::devtools::cpf8_shell_dev_console_status(
+        r0.inspect_fixture_catalog_ready,
+        gate.strict_enabled,
+        gate.production_ready,
+    );
     let inspect_dom = lertiva_core::devtools::cpf8_inspect_fixture();
     ShellDevToolsParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -4926,6 +4953,19 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
             lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_LOW,
         devtools_security_saha_legacy_band_high:
             lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_HIGH,
+        shell_dev_console_plan_contract: shell_dev_console.plan_contract.to_string(),
+        shell_dev_console_in_app_percent: shell_dev_console.in_app_percent,
+        shell_dev_console_competitor_ux_percent: shell_dev_console.competitor_ux_percent,
+        shell_dev_console_dual_entry_ready: shell_dev_console.shell_dev_console_dual_entry_ready,
+        shell_dev_console_smoke_ready: shell_dev_console.shell_dev_console_smoke_ready,
+        shell_webview_inspector_labeled: shell_dev_console.shell_webview_inspector_labeled,
+        shell_dev_console_signoff_ready: shell_dev_console.shell_dev_console_signoff_ready,
+        shell_dev_console_smoke_contract: lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SMOKE_CONTRACT
+            .to_string(),
+        shell_dev_console_saha_legacy_band_low:
+            lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW,
+        shell_dev_console_saha_legacy_band_high:
+            lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH,
     }
 }
 

@@ -96,6 +96,8 @@ LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.
 | 2.2 | `clear_persisted_osr_on_cef_boot` tutarlılığı | `explorer-desktop` lib.rs |
 | 2.3 | Trace: ilk committed &lt; 30s | `LERTIVAINT_EXPLORER_TRACE=1 mac-explorer-launch-trace.sh` |
 | 2.4 | Taze CEF profili × N bundled smoke | `mac-explorer-cold-boot-bundled-smoke.sh` (`cpf1-motor-cold-boot-v1`) |
+| 2.5 | Persist HTTPS: CEF promote **parity bootstrap’tan önce** (OSR iframe ile ezilmez) | `cpf1-motor-early-cef-promote-v1` (`main.js`) |
+| 2.6 | `NoReply` sonrası otomatik `cef-recover` profili | CPF-0 + `renderer_navigate_tab_with_recovery` |
 
 **Kabul:** 10 ardışık soğuk açılış, 10/10 `navigation_committed` (HTTPS veya NTP kontratı).
 

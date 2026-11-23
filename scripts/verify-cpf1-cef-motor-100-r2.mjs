@@ -44,6 +44,17 @@ const libRs = fs.readFileSync(path.join(root, "apps/explorer-desktop/src-tauri/s
 if (!libRs.includes("clear_persisted_osr_on_cef_boot")) {
   errors.push("explorer-desktop: clear_persisted_osr_on_cef_boot");
 }
+if (!libRs.includes("cef-user-data-recover")) {
+  errors.push("explorer-desktop: cef-user-data-recover (CPF-0)");
+}
+
+const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js"), "utf8");
+if (!mainJs.includes("bootstrapShellChromeMinimal")) {
+  errors.push("main.js: bootstrapShellChromeMinimal");
+}
+if (!mainJs.includes("cpf1-motor-early-cef-promote-v1")) {
+  errors.push("main.js: cpf1-motor-early-cef-promote-v1");
+}
 
 const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
 if (!ops.includes("mac-explorer-cold-boot-bundled-smoke.sh")) {

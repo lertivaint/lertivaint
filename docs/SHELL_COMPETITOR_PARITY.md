@@ -78,6 +78,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-12R-7 program kapanışı (`shell_cpf12r_program_parity_status`) | ✓ | `verify-cpf12r7-program-signoff.mjs` |
 | CPF-12 mobil (`shell_mobile_parity_status`) | ✓ | `verify-cpf12-mobile.mjs` |
 | CPF-PROGRAM-R-7 master (`shell_cpf_program_r7_parity_status`) | ✓ | `verify-cpfprogramr7-program-signoff.mjs` |
+| Intel CPF-3…12 + PROGRAM-R-7 (`cpf-intel-field-program-chain-v1`) | ✓ | `mac-explorer-cpf-intel-field-program-signoff-smoke.sh` · `verify-cpf-intel-field-program-signoff.mjs` · ship: `verify-cpf-intel-field-program-chain.mjs` |
 | CPF-C2-PROGRAM (`shell_cpf_c2_program_parity_status`) | ✓ | `verify-cpfc2program-program-signoff.mjs` |
 | CPF-SHELL-CHROME-PROGRAM (`shell_cpf_shell_chrome_program_parity_status`) | ✓ | `verify-cpfshellchromeprogram-program-signoff.mjs` |
 | CPF-SHELL-PROGRAM-KAPANIS (`shell_cpf_shell_program_kapanis_parity_status`) | ✓ | `verify-cpfshellprogramkapanis-program-signoff.mjs` |

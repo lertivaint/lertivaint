@@ -77,6 +77,9 @@ for (const script of [
 if (!shipLock.includes("verify-cpfprogramr7-program-signoff.mjs")) {
   errors.push("cpf0-ship-lock-verify.sh: missing verify-cpfprogramr7-program-signoff.mjs");
 }
+if (!shipLock.includes("verify-cpf-intel-field-program-chain.mjs")) {
+  errors.push("cpf0-ship-lock-verify.sh: missing verify-cpf-intel-field-program-chain.mjs");
+}
 
 const fixture = path.join(root, "testdata/shell/cpfprogramr7-signoff-fixture.json");
 if (!fs.existsSync(fixture)) {

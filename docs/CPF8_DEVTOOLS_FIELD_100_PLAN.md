@@ -68,6 +68,16 @@ bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh --mac-smoke "/Applications/
 | # | İş | Durum | Verify |
 |---|-----|--------|--------|
 | DT-2.1 | `run-devtools-product-smoke.sh` + operatör JSON; tam ürün: `CPF8_B11_FIELD_PRODUCT_SMOKE=1` | saha | `verify-cpf8-devtools-dt2-b11-production-gate.mjs` (`cpf8-devtools-dt2-b11-production-v1`) |
+| DT-2.2 | Tek komut: repo DT-2.1 + Mac B11 kaydı | saha | `mac-explorer-cpf8-dt2-b11-chain.sh` · `verify-cpf8-devtools-dt2-chain.mjs` |
+
+**Kontrat DT-2.2:** `cpf8-devtools-dt2-chain-v1`
+
+```bash
+bash scripts/mac-explorer-cpf8-dt2-b11-chain.sh
+CPF8_B11_FIELD_PRODUCT_SMOKE=1 bash scripts/mac-explorer-cpf8-dt2-b11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Kabuk: Ayarlar → DevTools → **Sağlık kontrolü** (B11 TCP); motor satırı `b11=1` (DT-2 saha hazır katalog).
 
 **Hedef saha:** ~65% → **~80%** (`b11_product_smoke_field_full` + `devtools-product` CI).
 

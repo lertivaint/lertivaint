@@ -7059,6 +7059,8 @@ async function initDevToolsSettings() {
     try {
       const h = await invoke("devtools_health_check");
       statusEl.textContent = formatHealth(h);
+      await refreshSettingsPanel();
+      window.__lertivaRefreshDeveloperHub?.();
     } catch (err) {
       showNavError(String(err));
     }

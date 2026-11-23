@@ -344,6 +344,9 @@ shell-settings-consumer-surface-program-operator = CPF tüketici yüzey program�
 shell-settings-intel-field-program-ready = CPF Intel saha programı: tüketici yüzeyler + CPF-12 Intel + PROGRAM-R-7 ✓
 shell-settings-intel-field-program-building = CPF Intel saha programı: kurulumda (CPF-3…12 zinciri)
 shell-settings-intel-field-program-operator = Intel saha programı: consumer={ $consumer } · r7={ $r7 } · cpf12={ $c12 }
+shell-settings-shell-intel-field-program-ready = Shell Intel saha programı: CPF Intel + C2→B2 stack ✓
+shell-settings-shell-intel-field-program-building = Shell Intel saha programı: kurulumda (C2→B2 stack)
+shell-settings-shell-intel-field-program-operator = Shell Intel programı: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
 shell-developer-hub-summary = Geliştirici hub
 shell-developer-hub-hint = Parity özeti ve diagnostik; Inspector konsoluna yapıştırma gerekmez. Kısayol ⌥⌘I panel, ⌥⌘F akıcılık.
 shell-developer-hub-refresh = Hub yenile

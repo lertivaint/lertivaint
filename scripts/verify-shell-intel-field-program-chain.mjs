@@ -57,7 +57,15 @@ for (const doc of ["docs/MAC_EXPLORER_OPERATIONS.md", "docs/SHELL_COMPETITOR_PAR
     if (!text.includes("verify-shell-intel-field-program-signoff.mjs")) {
       errors.push(`${doc}: missing verify-shell-intel-field-program-signoff.mjs`);
     }
+    if (!text.includes("shell_intel_field_program_parity_status")) {
+      errors.push(`${doc}: missing shell_intel_field_program_parity_status`);
+    }
   }
+}
+
+const signoffRs = path.join(root, "crates/lertiva-shell/src/shell_intel_field_program_signoff.rs");
+if (!fs.existsSync(signoffRs)) {
+  errors.push("shell_intel_field_program_signoff.rs missing");
 }
 
 if (errors.length) {

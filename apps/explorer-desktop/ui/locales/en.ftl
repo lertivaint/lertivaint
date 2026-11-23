@@ -339,6 +339,9 @@ shell-settings-consumer-surface-program-operator = CPF consumer surface program:
 shell-settings-intel-field-program-ready = CPF Intel field program: consumer surfaces + CPF-12 Intel + PROGRAM-R-7 ✓
 shell-settings-intel-field-program-building = CPF Intel field program: building (CPF-3…12 chain)
 shell-settings-intel-field-program-operator = Intel field program: consumer={ $consumer } · r7={ $r7 } · cpf12={ $c12 }
+shell-settings-shell-intel-field-program-ready = Shell Intel field program: CPF Intel + C2→B2 stack ✓
+shell-settings-shell-intel-field-program-building = Shell Intel field program: building (C2→B2 stack)
+shell-settings-shell-intel-field-program-operator = Shell Intel program: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
 shell-developer-hub-summary = Developer hub
 shell-developer-hub-hint = Parity summary and diagnostics — no Inspector console paste. Shortcuts ⌥⌘I panel, ⌥⌘F fluidity.
 shell-developer-hub-refresh = Refresh hub

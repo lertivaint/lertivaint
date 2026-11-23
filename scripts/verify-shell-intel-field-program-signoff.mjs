@@ -14,10 +14,60 @@ for (const rel of [
   "scripts/mac-explorer-shell-intel-field-program-signoff-smoke.sh",
   "scripts/verify-cpf-intel-field-program-signoff.mjs",
   "scripts/verify-cpfshellb2programkapanis-program-signoff.mjs",
+  "crates/lertiva-shell/src/shell_intel_field_program_signoff.rs",
   "docs/SHELL_COMPETITOR_PARITY.md",
 ]) {
   if (!fs.existsSync(path.join(root, rel))) {
     errors.push(`missing ${rel}`);
+  }
+}
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+const shellChrome = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"),
+  "utf8",
+);
+
+if (!lib.includes("shell_intel_field_program_parity_status")) {
+  errors.push("lib.rs: shell_intel_field_program_parity_status missing");
+}
+if (!lib.includes(contract)) {
+  errors.push(`lib.rs: ${contract} missing`);
+}
+for (const field of [
+  "shell_intel_field_program_ready",
+  "cpf_intel_field_program_ready",
+  "cpf_shell_b2_program_kapanis_ready",
+]) {
+  if (!lib.includes(field)) {
+    errors.push(`lib.rs: ShellIntelFieldProgramParityStatus missing ${field}`);
+  }
+}
+
+if (!mainJs.includes(`SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT = "${contract}"`)) {
+  errors.push("main.js: SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT missing");
+}
+if (!mainJs.includes("shell_intel_field_program_parity_status")) {
+  errors.push("main.js: shell intel field program bootstrap missing");
+}
+if (!mainJs.includes("dataset.shellIntelFieldProgramReady")) {
+  errors.push("main.js: shellIntelFieldProgramReady marker missing");
+}
+
+for (const needle of [
+  "pushShellIntelFieldProgramLines",
+  "shell-intel-field-technical",
+  "shellIntelFieldProgramDailyLine",
+]) {
+  if (!shellChrome.includes(needle)) {
+    errors.push(`shell-chrome.js: missing ${needle}`);
   }
 }
 
@@ -33,6 +83,9 @@ if (fixture.contract !== contract) {
 if (fixture.depends_on !== "cpf-intel-field-program-signoff-v1") {
   errors.push("fixture depends_on cpf intel field program");
 }
+if (fixture.terminal_shell_contract !== "cpfshellb2programkapanis-signoff-v1") {
+  errors.push("fixture terminal_shell_contract cpfshellb2");
+}
 
 const smoke = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-shell-intel-field-program-signoff-smoke.sh"),
@@ -45,6 +98,19 @@ if (!smoke.includes("verify-shell-intel-field-program-signoff.mjs")) {
 const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
 if (!ops.includes("verify-shell-intel-field-program-signoff.mjs")) {
   errors.push("MAC_EXPLORER_OPERATIONS.md: shell intel field program verify");
+}
+if (!ops.includes("shell_intel_field_program_parity_status")) {
+  errors.push("MAC_EXPLORER_OPERATIONS.md: shell_intel_field_program_parity_status");
+}
+
+const shellDoc = path.join(root, "docs/SHELL_COMPETITOR_PARITY.md");
+if (!fs.readFileSync(shellDoc, "utf8").includes("shell_intel_field_program_parity_status")) {
+  errors.push("SHELL_COMPETITOR_PARITY.md: shell intel field program row missing");
+}
+
+const e2e = path.join(root, "e2e/shell-intel-field-program-signoff.spec.mjs");
+if (!fs.existsSync(e2e)) {
+  errors.push("shell-intel-field-program-signoff e2e missing");
 }
 
 if (errors.length) {
@@ -73,6 +139,28 @@ const shellStack = [
 
 for (const script of shellStack) {
   execSync(`node scripts/${script}`, { cwd: root, stdio: "inherit" });
+}
+
+execSync("cargo test -p lertiva-shell shell_intel_field_program_ --quiet", {
+  stdio: "inherit",
+  cwd: root,
+});
+
+let runPlaywright = false;
+try {
+  execSync("bash scripts/playwright-smoke-available.sh", { stdio: "pipe", cwd: root });
+  runPlaywright = fs.existsSync(path.join(root, "playwright.config.mjs"));
+} catch {
+  console.warn("verify-shell-intel-field-program-signoff: Playwright atlandı");
+}
+if (runPlaywright) {
+  if (process.env.CI) {
+    execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
+  }
+  execSync(
+    "npx playwright test e2e/shell-intel-field-program-signoff.spec.mjs --config playwright.config.mjs",
+    { stdio: "inherit", cwd: root, env: { ...process.env, CI: process.env.CI || "1" } },
+  );
 }
 
 console.log(`verify-shell-intel-field-program-signoff: ok (${contract})`);

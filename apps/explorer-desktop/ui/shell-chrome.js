@@ -1065,6 +1065,40 @@ function cpfIntelFieldTechnicalLine(intel) {
   return `intel-field-technical · ${gate} · ${ready}`;
 }
 
+function shellIntelFieldProgramDailyLine(shellIntel, translate) {
+  if (!shellIntel?.shell_intel_field_program_ready) {
+    return translate("shell-settings-shell-intel-field-program-building");
+  }
+  return translate("shell-settings-shell-intel-field-program-ready");
+}
+
+function shellIntelFieldProgramOperatorLine(shellIntel, translate) {
+  const cpf = shellIntel.cpf_intel_field_program_ready ? "1" : "0";
+  const stack = shellIntel.shell_program_stack_ready ? "1" : "0";
+  const b2 = shellIntel.cpf_shell_b2_program_kapanis_ready ? "1" : "0";
+  return translate("shell-settings-shell-intel-field-program-operator", { cpf, stack, b2 });
+}
+
+function shellIntelFieldTechnicalLine(shellIntel) {
+  const gate = shellIntel.program_parity_gate_ready ? "gate=1" : "gate=0";
+  const ready = shellIntel.shell_intel_field_program_ready ? "program=1" : "program=0";
+  return `shell-intel-field-technical · ${gate} · ${ready}`;
+}
+
+/** Shell Intel saha programı — Ayarlar operatör satırları. */
+export function pushShellIntelFieldProgramLines(lines, shellIntel, translate) {
+  if (!shellIntel) {
+    return;
+  }
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(shellIntelFieldProgramDailyLine(shellIntel, translate));
+  lines.push(shellIntelFieldProgramOperatorLine(shellIntel, translate));
+  lines.push(shellIntelFieldTechnicalLine(shellIntel));
+}
+
 /** CPF Intel saha programı — Ayarlar operatör satırları. */
 export function pushCpfIntelFieldProgramLines(lines, intel, translate) {
   if (!intel) {
@@ -5706,6 +5740,12 @@ export async function refreshSettingsPanel() {
         pushCpfIntelFieldProgramLines(lines, intelProgram, t);
       } catch {
         /* pre-cpf intel field program */
+      }
+      try {
+        const shellIntelProgram = await invoke("shell_intel_field_program_parity_status");
+        pushShellIntelFieldProgramLines(lines, shellIntelProgram, t);
+      } catch {
+        /* pre-shell intel field program */
       }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;

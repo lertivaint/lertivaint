@@ -528,7 +528,7 @@ node scripts/verify-cpfprogramr7-program-signoff.mjs
 
 ## Shell Intel program kapanışı (CPF Intel + kabuk C2→B2)
 
-**Kontrat:** `shell-intel-field-program-chain-v1`
+**Kontrat:** `shell-intel-field-program-chain-v1` · IPC: `shell_intel_field_program_parity_status` · üst kapı: `shell-intel-field-program-signoff-v1` (CPF Intel saha programı + kabuk C2→B2 stack).
 
 **Tam repo kapısı (uzun — CPF Intel zinciri + kabuk program verify):**
 

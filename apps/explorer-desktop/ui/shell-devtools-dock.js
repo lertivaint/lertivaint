@@ -73,6 +73,7 @@ export function initDevToolsDock({
   navigateToUrl,
 }) {
   const dockBtn = document.getElementById("devtools-dock-page");
+  const consoleDockBtn = document.getElementById("devtools-dock-console");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -91,18 +92,25 @@ export function initDevToolsDock({
   const syncDockButtons = async () => {
     const disabled = await gateDisabled();
     if (dockBtn) dockBtn.disabled = disabled;
+    if (consoleDockBtn) consoleDockBtn.disabled = disabled;
   };
 
-  const mountDock = async () => {
+  const mountDock = async (panel) => {
     if (await gateDisabled()) {
       showNavError(translate("devtools-open-page-disabled"));
       return;
     }
-    const view = await invoke("shell_page_devtools_frontend");
+    const view =
+      panel === "console"
+        ? await invoke("shell_page_console_frontend")
+        : await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
     clearNavError();
     setDockOpen(true);
     showDockTarget(view, translate);
     document.documentElement.dataset.cpf8ElementsDockEd2 = "1";
+    if (panel === "console") {
+      document.documentElement.dataset.cpf8ConsoleDockCn1 = "1";
+    }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
         hint: inspectHint.dataset.inspectHint,
@@ -152,6 +160,10 @@ export function initDevToolsDock({
 
   dockBtn?.addEventListener("click", () => {
     mountDock().catch((err) => showNavError(String(err)));
+  });
+
+  consoleDockBtn?.addEventListener("click", () => {
+    mountDock("console").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

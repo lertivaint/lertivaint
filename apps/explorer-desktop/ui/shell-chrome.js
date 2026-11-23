@@ -137,6 +137,19 @@ function cpf8DevToolsC11FieldLine(dt, translate) {
 }
 
 /** CPF-8 ED-0 — Elements/DOM motor vs uygulama içi rakip UX (cpf8-ed0-elements-rubric). */
+function cpf8DevToolsPageConsoleLine(dt, translate) {
+  const engine = dt.console_engine_percent ?? 100;
+  const inApp = dt.console_in_app_percent ?? 0;
+  const ux = dt.console_competitor_ux_percent ?? 0;
+  if (dt.console_signoff_ready) {
+    return translate("shell-settings-devtools-console-signoff", { engine, inApp, ux });
+  }
+  if (dt.page_console_panel_ready && inApp >= 100) {
+    return translate("shell-settings-devtools-console-ready", { engine, inApp, ux });
+  }
+  return translate("shell-settings-devtools-console-legacy", { engine, inApp, ux });
+}
+
 function cpf8DevToolsElementsDomLine(dt, translate) {
   const engine = dt.elements_engine_percent ?? 100;
   const inApp = dt.elements_in_app_percent ?? 0;
@@ -216,7 +229,11 @@ function cpf8DevToolsTechnicalLine(dt) {
     dt.page_inspector_shortcut_ready && (dt.elements_in_app_percent ?? 0) >= 100 ? "ed4=1" : "ed4=0";
   const signoffBit = dt.elements_dom_signoff_ready ? "ed_signoff=1" : "ed_signoff=0";
   const smokeBit = dt.elements_dom_smoke_ready ? "smoke=1" : "smoke=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${elementsBit} · ${inAppBit} · ${pageInspBit} · ${dockBit}`;
+  const cnBit =
+    dt.page_console_shortcut_ready && (dt.console_in_app_percent ?? 0) >= 100 ? "cn4=1" : "cn4=0";
+  const consoleBit = `console=${dt.console_competitor_ux_percent ?? 0}`;
+  const consoleInAppBit = `console_in_app=${dt.console_in_app_percent ?? 0}`;
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${cnBit} · ${elementsBit} · ${inAppBit} · ${consoleBit} · ${consoleInAppBit} · ${pageInspBit} · ${dockBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
@@ -4797,6 +4814,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf8DevToolsB11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsE11FieldLine(dtParity, t));
         lines.push(cpf8DevToolsC11FieldLine(dtParity, t));
+        lines.push(cpf8DevToolsPageConsoleLine(dtParity, t));
         lines.push(cpf8DevToolsElementsDomLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateFieldLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateLine(dtParity, t));

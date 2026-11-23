@@ -311,6 +311,16 @@ Ek regresyon:
 
 Faz planı: [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md) · verify: `verify-cpf8-ed0-elements-rubric.mjs`.
 
+### CPF-8 Page Console (rakip UX bandı)
+
+| Boyut | Eski CN-0 | CN-4 (bugün) |
+|-------|-----------|----------------|
+| Motor (CEF Console) | 100% | 100% |
+| Uygulama içi Console | ~88–92% (harici attach) | **100%** (`panel=console` + dock) |
+| Rakip UX | ~90–100% | **100%** |
+
+Plan: [CPF8_PAGE_CONSOLE_100_PLAN.md](CPF8_PAGE_CONSOLE_100_PLAN.md) · verify: `verify-cpf8-cn0-console-rubric.mjs`.
+
 ---
 
 ## CPF-9 — Sync / hesap / PWA (%15 → %100)

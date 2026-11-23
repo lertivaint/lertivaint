@@ -5579,6 +5579,9 @@ export function syncChromeShellChrome100W20Markers(meta = {}, mw = {}) {
 }
 
 export function syncChromeSidePanelA11y(openPanelId) {
+  if (chromeVisualParityFullPageSettings(openPanelId)) {
+    syncChromeVisualParitySettingsEmbed(openPanelId);
+  }
   syncChromeSidePanelWaveMarkers();
   syncChromeSidePanelToggleExpanded(openPanelId);
   syncChromeSidePanelToggleHasPopup();

@@ -86,6 +86,10 @@ test("Settings embed keeps tab strip and omnibox visible", async ({ page }) => {
   await expect(page.locator(".tab-strip")).toBeVisible();
   await expect(page.locator("#omnibox")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-chrome-settings-embed", "1");
+  const headerZ = await page.locator("header.chrome").evaluate(
+    (el) => getComputedStyle(el).zIndex,
+  );
+  expect(Number.parseInt(headerZ, 10)).toBeGreaterThanOrEqual(27001);
   const chromeActive = await page.evaluate(() => {
     const strip = document.querySelector(".tab-strip");
     const omnibox = document.getElementById("omnibox");

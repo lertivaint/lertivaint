@@ -69,7 +69,9 @@ html[data-chrome-visual-parity="1"] .chrome-overflow-lertiva-only {
 }
 
 /* chrome://settings — üst chrome (sekme + omnibox) görünür; ayarlar içerik alanında */
-html[data-chrome-settings-embed="1"] header.chrome {
+html[data-chrome-settings-embed="1"] header.chrome,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-side-panel-open="shell-settings-panel"]
+  header.chrome {
   position: relative;
   z-index: 27001;
 }

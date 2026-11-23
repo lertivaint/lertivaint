@@ -128,6 +128,16 @@ Motor satırı `c11=1` = C11 fixture floor + ayarlar motor yüzeyi; tam bundle B
 | # | İş | Durum | Verify |
 |---|-----|--------|--------|
 | DT-5.1 | Operatör `cpf8-production-gate-field-last.json` — tam strict: `CPF8_PRODUCTION_GATE_FIELD_FULL=1` (`LERTIVAINT_DEVTOOLS_STRICT=1`) | saha | `verify-cpf8-devtools-dt5-production-gate.mjs` (`cpf8-devtools-dt5-production-gate-v1`) |
+| DT-5.2 | Tek komut: repo DT-5.1 + Mac R5 kaydı | saha | `mac-explorer-cpf8-dt5-production-gate-chain.sh` · `verify-cpf8-devtools-dt5-chain.mjs` |
+
+**Kontrat DT-5.2:** `cpf8-devtools-dt5-chain-v1`
+
+```bash
+bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh
+CPF8_PRODUCTION_GATE_FIELD_FULL=1 bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Motor satırı `dt5=1` = üretim kapısı + localhost + kapalı varsayılan güvenli; tam strict için `LERTIVAINT_DEVTOOLS_STRICT=1` ile başlatın (`strict=1` + `gate=1`).
 
 **Hedef saha:** ~88% → **~95%** (`production_gate_field_full` + Rust `gate_ready_localhost_opt_in`).
 

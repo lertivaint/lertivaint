@@ -309,6 +309,13 @@ bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh
 bash scripts/mac-explorer-cpf8-dt4-c11-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
 ```
 
+**DT-5 üretim kapısı** (`cpf8-devtools-dt5-chain-v1`) — DevTools opt-in + `dt5=1`; tam strict: `LERTIVAINT_DEVTOOLS_STRICT=1`:
+
+```bash
+bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh
+CPF8_PRODUCTION_GATE_FIELD_FULL=1 bash scripts/mac-explorer-cpf8-dt5-production-gate-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
 Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):

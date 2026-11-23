@@ -6863,8 +6863,9 @@ async function refreshEngineGateBanner() {
       if (!engineGateCefPromoted && !usesLocalStartPage(loc)) {
         engineGateCefPromoted = true;
         try {
-          const view = await invoke("shell_promote_cef_osr");
-          await applyNavigateView(view);
+          await syncOsrViewportToShell();
+          await runNavigate(() => invoke("shell_promote_cef_osr"), { hintUrl: loc });
+          clearNavError();
         } catch {
           engineGateCefPromoted = false;
         }

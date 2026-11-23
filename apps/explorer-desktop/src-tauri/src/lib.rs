@@ -210,6 +210,35 @@ fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
     }
 }
 
+fn lertivaint_support_dir() -> Option<std::path::PathBuf> {
+    #[cfg(target_os = "macos")]
+    {
+        std::env::var_os("HOME").map(|home| {
+            std::path::PathBuf::from(home).join("Library/Application Support/lertivaint")
+        })
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        if let Ok(xdg) = std::env::var("XDG_DATA_HOME") {
+            let trimmed = xdg.trim();
+            if !trimmed.is_empty() {
+                return Some(std::path::PathBuf::from(trimmed).join("lertivaint"));
+            }
+        }
+        std::env::var_os("HOME")
+            .map(|home| std::path::PathBuf::from(home).join(".local/share/lertivaint"))
+    }
+}
+
+/// Bozuk kalıcı CEF profilinden kurtar: smoke’un taze `LERTIVAINT_CEF_USER_DATA` davranışı.
+fn prepare_cef_user_data_recover_dir() -> Option<std::path::PathBuf> {
+    let dir = lertivaint_support_dir()?.join("cef-recover");
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).ok()?;
+    std::env::set_var("LERTIVAINT_CEF_USER_DATA", &dir);
+    Some(dir)
+}
+
 /// Kabuk: `NoReply` sonrası zombie helper temizliği (golden smoke GUI ile çakışması dahil).
 fn renderer_navigate_tab_with_recovery(
     host: &mut RendererHost,
@@ -227,6 +256,26 @@ fn renderer_navigate_tab_with_recovery(
             match host.navigate_tab(tab_id, url) {
                 Ok(nav) => Ok(nav),
                 Err(second) if renderer_navigate_recoverable(&second) => {
+                    if let Some(dir) = prepare_cef_user_data_recover_dir() {
+                        explorer_trace(&format!(
+                            "navigate_tab cef-user-data-recover dir={}",
+                            dir.display()
+                        ));
+                        host.restart_all_renderers();
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        match host.navigate_tab(tab_id, url) {
+                            Ok(nav) => return Ok(nav),
+                            Err(third) if renderer_navigate_recoverable(&third) => {
+                                explorer_trace(&format!(
+                                    "navigate_tab cold-restart-2 tab={tab_id} url={url} err={third}"
+                                ));
+                                host.restart_all_renderers();
+                                std::thread::sleep(std::time::Duration::from_millis(550));
+                                return host.navigate_tab(tab_id, url);
+                            }
+                            Err(e) => return Err(e),
+                        }
+                    }
                     explorer_trace(&format!(
                         "navigate_tab cold-restart-2 tab={tab_id} url={url} err={second}"
                     ));
@@ -4947,8 +4996,8 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         devtools_security_remote_policy_gated_ready: security.security_remote_policy_gated_ready,
         devtools_security_smoke_ready: security.security_smoke_ready,
         devtools_security_signoff_ready: security.security_signoff_ready,
-        devtools_security_smoke_contract: lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SMOKE_CONTRACT
-            .to_string(),
+        devtools_security_smoke_contract:
+            lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SMOKE_CONTRACT.to_string(),
         devtools_security_saha_legacy_band_low:
             lertiva_core::devtools::CPF8_DEVTOOLS_SECURITY_SAHA_LEGACY_BAND_LOW,
         devtools_security_saha_legacy_band_high:
@@ -4960,8 +5009,8 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         shell_dev_console_smoke_ready: shell_dev_console.shell_dev_console_smoke_ready,
         shell_webview_inspector_labeled: shell_dev_console.shell_webview_inspector_labeled,
         shell_dev_console_signoff_ready: shell_dev_console.shell_dev_console_signoff_ready,
-        shell_dev_console_smoke_contract: lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SMOKE_CONTRACT
-            .to_string(),
+        shell_dev_console_smoke_contract:
+            lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SMOKE_CONTRACT.to_string(),
         shell_dev_console_saha_legacy_band_low:
             lertiva_core::devtools::CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW,
         shell_dev_console_saha_legacy_band_high:
@@ -6121,25 +6170,33 @@ fn shell_page_devtools_frontend(
 
 /// CN-1 — sayfa Console paneli (dock).
 #[tauri::command]
-fn shell_page_console_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+fn shell_page_console_frontend(
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
     shell_page_devtools_open_view(&state, Some("console"))
 }
 
 /// SB-1 — sayfa Sources paneli (breakpoint).
 #[tauri::command]
-fn shell_page_sources_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+fn shell_page_sources_frontend(
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
     shell_page_devtools_open_view(&state, Some("sources"))
 }
 
 /// NW-1 — sayfa Network paneli (dock).
 #[tauri::command]
-fn shell_page_network_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+fn shell_page_network_frontend(
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
     shell_page_devtools_open_view(&state, Some("network"))
 }
 
 /// PML-1 — sayfa Performance paneli (kısmi parity).
 #[tauri::command]
-fn shell_page_performance_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+fn shell_page_performance_frontend(
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
     shell_page_devtools_open_view(&state, Some("performance"))
 }
 
@@ -6151,7 +6208,9 @@ fn shell_page_memory_frontend(state: State<AppState>) -> Result<ShellPageDevtool
 
 /// PML-5 — sayfa Lighthouse paneli (gömülü DevTools Frontend).
 #[tauri::command]
-fn shell_page_lighthouse_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+fn shell_page_lighthouse_frontend(
+    state: State<AppState>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
     shell_page_devtools_open_view(&state, Some("lighthouse"))
 }
 
@@ -10263,6 +10322,21 @@ mod ui_locale_tests {
         match prev {
             Some(v) => std::env::set_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE", v),
             None => std::env::remove_var("LERTIVAINT_SMOKE_ASSERT_SURFACE_VISIBLE"),
+        }
+    }
+
+    #[test]
+    fn cef_user_data_recover_sets_env() {
+        let prev = std::env::var("LERTIVAINT_CEF_USER_DATA").ok();
+        let dir = super::prepare_cef_user_data_recover_dir().expect("recover dir");
+        assert!(dir.ends_with("cef-recover"));
+        assert!(dir.is_dir());
+        let env = std::env::var("LERTIVAINT_CEF_USER_DATA").expect("env");
+        assert_eq!(env, dir.to_string_lossy());
+        let _ = std::fs::remove_dir_all(&dir);
+        match prev {
+            Some(v) => std::env::set_var("LERTIVAINT_CEF_USER_DATA", v),
+            None => std::env::remove_var("LERTIVAINT_CEF_USER_DATA"),
         }
     }
 

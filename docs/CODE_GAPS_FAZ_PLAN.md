@@ -25,7 +25,7 @@
 | Page Console rakip UX | motor 100% · in-app 100% ([CPF8_PAGE_CONSOLE_100_PLAN](CPF8_PAGE_CONSOLE_100_PLAN.md)) | **CN-0…CN-4** ✓ | strict signoff (DT-5) | `console_signoff_ready` |
 | Page Sources/breakpoint rakip UX | motor 100% · in-app 100% ([CPF8_PAGE_SOURCES_100_PLAN](CPF8_PAGE_SOURCES_100_PLAN.md)) | **SB-0…SB-4** ✓ | strict signoff (DT-5) | `sources_signoff_ready` |
 | Page Network rakip UX | motor 100% hedef · in-app 100% ([CPF8_PAGE_NETWORK_100_PLAN](CPF8_PAGE_NETWORK_100_PLAN.md)) | **NW-0…NW-4** ✓ | strict signoff (DT-5) | `network_signoff_ready` |
-| Perf/Memory/Lighthouse | motor ~58% · in-app/UX tavan 72% ([CPF8_PML_PARTIAL_PLAN](CPF8_PML_PARTIAL_PLAN.md)) | **PML-0…PML-4** ✓ | strict partial signoff | `pml_signoff_ready` · Lighthouse remote |
+| Perf/Memory/Lighthouse | motor ~58% · in-app/UX tavan 72% ([CPF8_PML_PARTIAL_PLAN](CPF8_PML_PARTIAL_PLAN.md)) | **PML-0…PML-5** ✓ | strict partial signoff | gömülü LH dock + `pml_signoff_ready` |
 | Mobil | ~0% | **E12** ✓ `lertiva-mobile`, gate | **B12** Android/iOS **ürün** build + smoke (Tauri mobile) | Safari seviyesi değil; MVP %100 |
 | Sync / PWA | ~0–25% saha ([CPF9_SYNC_FIELD_100_PLAN](CPF9_SYNC_FIELD_100_PLAN.md)) | **E13** ✓ + **CPF-9R** program ✓ | **SP-2…SP-6** round-trip/PWA/strict saha → %100 | Program verify; günlük strict kapalı |
 

@@ -24,8 +24,11 @@ for (const [file, needles] of [
   ],
   [
     path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
-    ["shell_page_performance_frontend", "lighthouse_embedded_panel_ready"],
-    ["shell_page_lighthouse_frontend", "panel=lighthouse"],
+    [
+      "shell_page_performance_frontend",
+      "shell_page_lighthouse_frontend",
+      "lighthouse_embedded_panel_ready",
+    ],
   ],
   [
     path.join(root, "apps/explorer-desktop/ui/shell-page-devtools-shortcuts.js"),
@@ -74,3 +77,5 @@ if (errors.length) {
 execSync("cargo test -p lertiva-core cpf8_pml_partial", { stdio: "inherit", cwd: root });
 
 console.log(`verify-cpf8-pml0-partial-rubric: ok (${contract})`);
+
+execSync("node scripts/verify-cpf8-pml1-remeasure.mjs", { stdio: "inherit", cwd: root });

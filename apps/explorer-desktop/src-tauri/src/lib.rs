@@ -1933,6 +1933,9 @@ struct ShellDevToolsParityStatus {
     pml_signoff_ready: bool,
     pml_full_parity_targeted: bool,
     pml_smoke_contract: String,
+    pml_remeasure_contract: String,
+    pml_saha_legacy_band_low: u8,
+    pml_saha_legacy_band_high: u8,
 }
 
 #[derive(Serialize)]
@@ -4837,6 +4840,9 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         pml_signoff_ready: pml.pml_signoff_ready,
         pml_full_parity_targeted: pml.full_parity_targeted,
         pml_smoke_contract: lertiva_core::devtools::CPF8_PML_SMOKE_CONTRACT.to_string(),
+        pml_remeasure_contract: lertiva_core::devtools::CPF8_PML_REMEASURE_CONTRACT.to_string(),
+        pml_saha_legacy_band_low: lertiva_core::devtools::CPF8_PML_SAHA_LEGACY_BAND_LOW,
+        pml_saha_legacy_band_high: lertiva_core::devtools::CPF8_PML_SAHA_LEGACY_BAND_HIGH,
     }
 }
 

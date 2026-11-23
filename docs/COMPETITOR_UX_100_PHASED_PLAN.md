@@ -343,14 +343,16 @@ Plan: [CPF8_PAGE_NETWORK_100_PLAN.md](CPF8_PAGE_NETWORK_100_PLAN.md) · verify: 
 
 ### CPF-8 Performance / Memory / Lighthouse (kısmi — tam %100 hedeflenmez)
 
-| Boyut | Eski PML-0 | PML-4 (bugün) |
-|-------|-----------|----------------|
-| Motor | ~45–60% | **58%** hedef |
-| Uygulama içi dock | uzaktan kısmi | **72%** tavan |
-| Rakip UX | ~55–60% | **72%** cap |
-| Lighthouse | remote işaret | **gömülü dock** + remote yedek (audit tavan 72%) |
+**Yeniden ölçüm (`cpf8-pml-remeasure-v1`):** tam parity hedeflenmez; remote ile kısmi eski band **~45–60%**.
 
-Plan: [CPF8_PML_PARTIAL_PLAN.md](CPF8_PML_PARTIAL_PLAN.md) · verify: `verify-cpf8-pml0-partial-rubric.mjs`.
+| Boyut | Eski saha (remote kısmi) | PML-5 (bugün) |
+|-------|-------------------------|----------------|
+| Motor | ~45–60% | **58%** |
+| Uygulama içi | ~52% (rubrik legacy) | **72%** tavan |
+| Rakip UX | ~60% (katalog + legacy) | **72%** cap |
+| Lighthouse | remote işaret | gömülü dock + remote yedek |
+
+Plan: [CPF8_PML_PARTIAL_PLAN.md](CPF8_PML_PARTIAL_PLAN.md) · verify: `verify-cpf8-pml0-partial-rubric.mjs` · ölçüm: `verify-cpf8-pml1-remeasure.mjs`.
 
 ---
 

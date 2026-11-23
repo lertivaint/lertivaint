@@ -848,6 +848,10 @@ pub fn cpf8_page_network_status(
 
 pub const CPF8_PML_PARTIAL_PLAN_CONTRACT: &str = "cpf8-pml-partial-plan-v1";
 pub const CPF8_PML_SMOKE_CONTRACT: &str = "cpf8-pml-partial-v1";
+pub const CPF8_PML_REMEASURE_CONTRACT: &str = "cpf8-pml-remeasure-v1";
+/// Saha ölçüm bandı (remote kısmi, tam parity hedeflenmez).
+pub const CPF8_PML_SAHA_LEGACY_BAND_LOW: u8 = 45;
+pub const CPF8_PML_SAHA_LEGACY_BAND_HIGH: u8 = 60;
 /// PML-0 — CEF/Lighthouse tam parity hedeflenmez (~45–60 motor bandı).
 pub const CPF8_PML_ENGINE_PERCENT: u8 = 58;
 pub const CPF8_PML_IN_APP_LEGACY_PERCENT: u8 = 52;
@@ -1450,14 +1454,44 @@ mod tests {
     fn cpf8_pml_partial_rubric() {
         let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PML_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL", "0");
         assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_LEGACY_PERCENT);
-        assert_eq!(cpf8_pml_competitor_ux_percent(true), 60);
+        let ux_legacy = cpf8_pml_competitor_ux_percent(true);
+        assert_eq!(ux_legacy, 60);
+        assert!(ux_legacy >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
+        assert!(ux_legacy <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
+        assert!(CPF8_PML_ENGINE_PERCENT >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
+        assert!(CPF8_PML_ENGINE_PERCENT <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
         assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_COMPLETE_PERCENT);
         assert_eq!(cpf8_pml_competitor_ux_percent(true), CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT);
         let st = cpf8_pml_partial_status(true, true, true);
         assert!(st.pml_signoff_ready);
         assert!(!st.full_parity_targeted);
+        assert!(cpf8_lighthouse_remote_partial_ready());
+    }
+
+    #[test]
+    fn cpf8_pml_remeasure_legacy_band() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PML_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT", "0");
+        let st = cpf8_pml_partial_status(true, false, false);
+        assert!(
+            st.in_app_percent >= CPF8_PML_SAHA_LEGACY_BAND_LOW
+                && st.in_app_percent <= CPF8_PML_SAHA_LEGACY_BAND_HIGH
+        );
+        assert!(
+            st.competitor_ux_percent >= CPF8_PML_SAHA_LEGACY_BAND_LOW
+                && st.competitor_ux_percent <= CPF8_PML_SAHA_LEGACY_BAND_HIGH
+        );
+        assert!(st.lighthouse_remote_partial_ready);
+        assert!(!st.full_parity_targeted);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT");
     }
 
     #[test]

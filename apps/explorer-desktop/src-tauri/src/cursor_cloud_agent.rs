@@ -1,5 +1,5 @@
-//! Cursor Cloud Agent launch (API + optional local `agent` CLI preflight).
-//! Secrets: `CURSOR_API_KEY` only (never commit). GUI apps may need `launchctl setenv`.
+//! Cursor Cloud Agent launch (relay option A or direct API option E).
+//! Secrets: `CURSOR_API_KEY` only on direct path (never commit). GUI apps may need `launchctl setenv`.
 
 use base64::Engine;
 use serde::{Deserialize, Serialize};
@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub const SHELL_CURSOR_AGENT_LAUNCH_CONTRACT: &str = "shell-cursor-agent-launch-v1";
+pub const SHELL_CURSOR_AGENT_RELAY_CONTRACT: &str = "shell-cursor-agent-relay-v1";
 const CURSOR_AGENTS_API: &str = "https://api.cursor.com/v1/agents";
 const DEFAULT_REPO_URL: &str = "https://github.com/lertivaint/lertivaint";
 const DEFAULT_STARTING_REF: &str = "main";
@@ -17,6 +18,9 @@ const DEFAULT_STARTING_REF: &str = "main";
 pub struct ShellCursorAgentPreflight {
     pub contract: String,
     pub api_key_configured: bool,
+    pub relay_url_configured: bool,
+    pub relay_url_host: Option<String>,
+    pub preferred_launch_method: String,
     pub agent_cli_found: bool,
     pub agent_cli_path: Option<String>,
     pub default_repo_url: String,
@@ -45,6 +49,33 @@ struct CreateAgentResponse {
 struct CreatedAgent {
     id: String,
     url: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RelayLaunchResponse {
+    agent_id: Option<String>,
+    agent_url: Option<String>,
+    error: Option<String>,
+}
+
+fn resolve_relay_url() -> Option<String> {
+    std::env::var("LERTIVAINT_CURSOR_AGENT_RELAY_URL")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty() && (s.starts_with("https://") || s.starts_with("http://")))
+}
+
+fn relay_bearer_token() -> Option<String> {
+    std::env::var("LERTIVAINT_CURSOR_RELAY_TOKEN")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+}
+
+pub fn relay_url_host_for_status(url: &str) -> Option<String> {
+    let after_scheme = url.split("://").nth(1)?;
+    let host = after_scheme.split('/').next()?;
+    Some(host.to_string())
 }
 
 fn resolve_api_key() -> Option<String> {
@@ -99,18 +130,33 @@ pub fn resolve_agent_cli() -> Option<PathBuf> {
 
 pub fn cursor_agent_preflight() -> ShellCursorAgentPreflight {
     let api_key_configured = resolve_api_key().is_some();
+    let relay_url = resolve_relay_url();
+    let relay_url_configured = relay_url.is_some();
+    let relay_url_host = relay_url.as_deref().and_then(relay_url_host_for_status);
+    let preferred_launch_method = if relay_url_configured {
+        "relay".into()
+    } else if api_key_configured {
+        "direct_api".into()
+    } else {
+        "none".into()
+    };
     let agent_cli_path = resolve_agent_cli().map(|p| p.to_string_lossy().into_owned());
     let machine_target = std::env::var("LERTIVAINT_CURSOR_AGENT_MACHINE")
         .ok()
         .filter(|s| !s.trim().is_empty());
-    let setup_hint = if api_key_configured {
+    let setup_hint = if relay_url_configured {
+        "Relay URL set — Explorer POSTs bundle to your endpoint (no CURSOR_API_KEY on ship)".into()
+    } else if api_key_configured {
         "CURSOR_API_KEY set — Explorer can POST /v1/agents".into()
     } else {
-        "Set CURSOR_API_KEY (Dashboard → API Keys). GUI app: launchctl setenv CURSOR_API_KEY … then restart Explorer, or LERTIVAINT_CURSOR_API_KEY_FILE=/path".into()
+        "Set LERTIVAINT_CURSOR_AGENT_RELAY_URL (option A) or CURSOR_API_KEY (option E). GUI: launchctl setenv … then restart Explorer".into()
     };
     ShellCursorAgentPreflight {
         contract: SHELL_CURSOR_AGENT_LAUNCH_CONTRACT.to_string(),
         api_key_configured,
+        relay_url_configured,
+        relay_url_host,
+        preferred_launch_method,
         agent_cli_found: agent_cli_path.is_some(),
         agent_cli_path,
         default_repo_url: std::env::var("LERTIVAINT_CURSOR_AGENT_REPO_URL")
@@ -162,14 +208,61 @@ fn basic_auth_header(api_key: &str) -> String {
     format!("Basic {token}")
 }
 
-pub fn launch_cursor_cloud_agent(
+fn launch_cursor_cloud_agent_via_relay(
     bundle_json: &str,
     bundle_path: &Path,
     user_goal: Option<&str>,
+    relay_url: &str,
 ) -> Result<ShellCursorAgentLaunchResult, String> {
-    let api_key = resolve_api_key().ok_or(
-        "CURSOR_API_KEY missing (or LERTIVAINT_CURSOR_API_KEY_FILE). See MAC_EXPLORER_OPERATIONS.md",
-    )?;
+    let prompt_text = build_cursor_agent_prompt(bundle_json, bundle_path, user_goal);
+    let prompt_chars = prompt_text.chars().count();
+    let body = json!({
+        "contract": SHELL_CURSOR_AGENT_RELAY_CONTRACT,
+        "bundle_json": bundle_json,
+        "bundle_path": bundle_path.to_string_lossy(),
+        "goal": user_goal,
+        "prompt_text": prompt_text,
+        "repo_url": repo_url(),
+        "starting_ref": starting_ref(),
+    });
+    let mut request = ureq::post(relay_url).set("Content-Type", "application/json");
+    if let Some(token) = relay_bearer_token() {
+        request = request.set("Authorization", &format!("Bearer {token}"));
+    }
+    let response = request
+        .send_string(&body.to_string())
+        .map_err(|e| format!("Cursor relay request failed: {e}"))?;
+    let status = response.status();
+    let text = response
+        .into_string()
+        .map_err(|e| format!("Cursor relay response body: {e}"))?;
+    if status != 200 && status != 201 {
+        return Err(format!(
+            "Cursor relay HTTP {status}: {}",
+            text.chars().take(500).collect::<String>()
+        ));
+    }
+    let parsed: RelayLaunchResponse =
+        serde_json::from_str(&text).map_err(|e| format!("Cursor relay JSON: {e} — {text}"))?;
+    if let Some(err) = parsed.error.filter(|e| !e.is_empty()) {
+        return Err(err);
+    }
+    Ok(ShellCursorAgentLaunchResult {
+        contract: SHELL_CURSOR_AGENT_LAUNCH_CONTRACT.to_string(),
+        launch_method: "operator_relay_v1".into(),
+        agent_id: parsed.agent_id,
+        agent_url: parsed.agent_url,
+        bundle_path: bundle_path.to_string_lossy().into_owned(),
+        prompt_chars,
+    })
+}
+
+fn launch_cursor_cloud_agent_direct(
+    bundle_json: &str,
+    bundle_path: &Path,
+    user_goal: Option<&str>,
+    api_key: &str,
+) -> Result<ShellCursorAgentLaunchResult, String> {
     let prompt_text = build_cursor_agent_prompt(bundle_json, bundle_path, user_goal);
     let prompt_chars = prompt_text.chars().count();
 
@@ -194,7 +287,7 @@ pub fn launch_cursor_cloud_agent(
         }
     }
 
-    let auth = basic_auth_header(&api_key);
+    let auth = basic_auth_header(api_key);
     let response = ureq::post(CURSOR_AGENTS_API)
         .set("Authorization", &auth)
         .set("Content-Type", "application/json")
@@ -226,6 +319,20 @@ pub fn launch_cursor_cloud_agent(
     })
 }
 
+pub fn launch_cursor_cloud_agent(
+    bundle_json: &str,
+    bundle_path: &Path,
+    user_goal: Option<&str>,
+) -> Result<ShellCursorAgentLaunchResult, String> {
+    if let Some(relay_url) = resolve_relay_url() {
+        return launch_cursor_cloud_agent_via_relay(bundle_json, bundle_path, user_goal, &relay_url);
+    }
+    let api_key = resolve_api_key().ok_or(
+        "No relay URL and no CURSOR_API_KEY. Set LERTIVAINT_CURSOR_AGENT_RELAY_URL or CURSOR_API_KEY. See MAC_EXPLORER_OPERATIONS.md",
+    )?;
+    launch_cursor_cloud_agent_direct(bundle_json, bundle_path, user_goal, &api_key)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -243,4 +350,11 @@ mod tests {
         let header = basic_auth_header("test-key");
         assert!(header.starts_with("Basic "));
     }
+
+    #[test]
+    fn relay_host_parsing() {
+        let host = relay_url_host_for_status("https://relay.example.com/v1/cursor-agent").unwrap();
+        assert_eq!(host, "relay.example.com");
+    }
+
 }

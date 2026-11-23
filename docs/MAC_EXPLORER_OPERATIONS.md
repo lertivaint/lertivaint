@@ -30,11 +30,22 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 2. **Runtime** — `shell_runtime_diag` + `~/Library/Application Support/lertivaint/explorer-runtime-diag-last.json`
 3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
 4. **Cursor** — `shell_developer_cursor_bundle` + `~/Library/Application Support/lertivaint/explorer-developer-cursor-bundle-last.json` (parity % + verify komutları — Cloud Agent’a ekleyin)
-5. **Cursor agent (API)** — Ayarlar → Motor → Geliştirici hub → **Cursor agent başlat (API)**. `CURSOR_API_KEY` gerekir (Dashboard → API Keys). Tarayıcıda agent sayfası açılır.
+5. **Cursor agent** — Geliştirici hub → **Cursor agent başlat** (isteğe bağlı hedef metni). **A)** relay URL veya **E)** doğrudan API anahtarı (aşağıda).
+6. **Kopyala** — panoya JSON
 
-### Cursor API key (GUI Explorer)
+### Cursor agent — seçenek A (relay, ship’te API key yok)
 
-Ship `.app` kabukta ortam değişkeni yoksa agent başlatılamaz. Bir kez:
+```bash
+launchctl setenv LERTIVAINT_CURSOR_AGENT_RELAY_URL "https://YOUR-RELAY/v1/cursor-agent"
+# İsteğe bağlı relay auth (Cursor key değil):
+launchctl setenv LERTIVAINT_CURSOR_RELAY_TOKEN "…"
+```
+
+Explorer `POST` gövdesi: `shell-cursor-agent-relay-v1` (`integrations/cursor-agent-relay/README.md`). Yanıt: `agent_url` → tarayıcı açılır.
+
+### Cursor agent — seçenek E (doğrudan API, Mac’te key)
+
+Ship `.app` kabukta ortam değişkeni yoksa doğrudan API başlatılamaz. Bir kez:
 
 ```bash
 # Terminal — oturum için
@@ -51,7 +62,6 @@ launchctl setenv LERTIVAINT_CURSOR_API_KEY_FILE "$HOME/Library/Application Suppo
 İsteğe bağlı: `LERTIVAINT_CURSOR_AGENT_MACHINE` = My Machines worker adı; `LERTIVAINT_CURSOR_AGENT_REPO_URL` / `LERTIVAINT_CURSOR_AGENT_REF` (varsayılan `lertivaint` / `main`). Yerel CLI: `curl https://cursor.com/install | bash` → `agent --version` (sadece preflight; cloud başlatma HTTP API).
 
 Ref: [Cloud Agents API](https://cursor.com/docs/cloud-agent/api/endpoints) · [CLI auth](https://cursor.com/docs/cli/reference/authentication)
-5. **Kopyala** — panoya JSON
 
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 

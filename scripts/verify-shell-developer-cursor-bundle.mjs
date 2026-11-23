@@ -46,6 +46,16 @@ if (!lib.includes("mod cursor_cloud_agent")) {
 if (!cursorAgent.includes('SHELL_CURSOR_AGENT_LAUNCH_CONTRACT: &str = "shell-cursor-agent-launch-v1"')) {
   errors.push("cursor_cloud_agent.rs: missing launch contract");
 }
+if (!cursorAgent.includes('SHELL_CURSOR_AGENT_RELAY_CONTRACT: &str = "shell-cursor-agent-relay-v1"')) {
+  errors.push("cursor_cloud_agent.rs: missing relay contract");
+}
+if (!cursorAgent.includes("LERTIVAINT_CURSOR_AGENT_RELAY_URL")) {
+  errors.push("cursor_cloud_agent.rs: missing relay env");
+}
+const relayDoc = path.join(root, "integrations/cursor-agent-relay/README.md");
+if (!fs.existsSync(relayDoc) || !fs.readFileSync(relayDoc, "utf8").includes("shell-cursor-agent-relay-v1")) {
+  errors.push("integrations/cursor-agent-relay/README.md: relay contract");
+}
 
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle invoke");

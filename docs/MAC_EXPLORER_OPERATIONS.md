@@ -586,6 +586,8 @@ Kayıt: günlük golden smoke + `SHELL_DAILY_DRIVER_CHECKLIST` rubrik ≥74.
 
 ## CPF-5 sandbox (Intel günlük sürücü, CPF-4 sonrası)
 
+**Kontrat:** `cpf5-intel-field-signoff-v1` · zincir: `cpf5-intel-field-chain-v1` · IPC: `shell_cpf5_intel_field_signoff_parity_status` · üst kapı: `cpf4-intel-field-signoff-v1` + sandbox saha + CPF5R-7.
+
 ```bash
 git pull origin main   # #1062+ (kill-restore env lock deadlock düzeltmesi)
 bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"

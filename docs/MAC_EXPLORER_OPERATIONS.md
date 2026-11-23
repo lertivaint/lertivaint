@@ -77,6 +77,20 @@ launchctl setenv LERTIVAINT_CURSOR_AGENT_GITHUB_ISSUE "123"   # operatör issue 
 
 Geliştirici hub → **Bundle’ı GitHub issue’a yaz**. Tarayıcıda yorum açılır. Sözleşme: `integrations/cursor-github-issue/README.md`.
 
+### Cursor agent — seçenek C (Slack / Linear webhook)
+
+Takım otomasyonu: Explorer özet + bundle excerpt’i webhook’a POST eder (secrets webhook’ta kalır).
+
+```bash
+launchctl setenv LERTIVAINT_CURSOR_AGENT_WEBHOOK_URL "https://hooks.slack.com/services/…"
+# veya Linear automation URL
+launchctl setenv LERTIVAINT_CURSOR_AGENT_WEBHOOK_KIND "slack"   # slack | linear | generic
+# İsteğe bağlı imza:
+launchctl setenv LERTIVAINT_CURSOR_WEBHOOK_TOKEN "…"
+```
+
+Geliştirici hub → **Slack / Linear’a gönder**. Sözleşme: `integrations/cursor-team-webhook/README.md`.
+
 Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"`
 
 Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`; `devtools_console_readonly: true`. Probe exit **2** ise üstteki Publish bloğunu tekrarla.

@@ -69,6 +69,15 @@ const githubDoc = path.join(root, "integrations/cursor-github-issue/README.md");
 if (!fs.existsSync(githubDoc)) {
   errors.push("integrations/cursor-github-issue/README.md: missing");
 }
+const webhookRs = path.join(root, "apps/explorer-desktop/src-tauri/src/cursor_team_webhook.rs");
+if (!fs.existsSync(webhookRs)) {
+  errors.push("cursor_team_webhook.rs: missing");
+} else if (!fs.readFileSync(webhookRs, "utf8").includes("shell-cursor-agent-webhook-v1")) {
+  errors.push("cursor_team_webhook.rs: webhook contract");
+}
+if (!fs.existsSync(path.join(root, "integrations/cursor-team-webhook/README.md"))) {
+  errors.push("integrations/cursor-team-webhook/README.md: missing");
+}
 
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle invoke");

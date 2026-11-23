@@ -57,5 +57,9 @@ execSync("cargo test -p lertiva-shell cpf8_devtools_dt6_", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-devtools-dt6-chain.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 
 console.log(`verify-cpf8-devtools-dt6-field-100-signoff: ok (${contract})`);

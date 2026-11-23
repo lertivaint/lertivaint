@@ -168,7 +168,16 @@ function cpf8DevToolsTechnicalLine(dt) {
   const dt5Ready =
     dt.production_gate_ready && dt.defaults_secure_when_off && dt.localhost_only;
   const dt5Bit = dt5Ready ? "dt5=1" : "dt5=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
+  const macosMin = 95;
+  const dt6Ready =
+    b11Ready &&
+    e11Ready &&
+    c11Ready &&
+    dt5Ready &&
+    dt.production_gate_ready &&
+    (dt.field_completeness_percent ?? 0) >= macosMin;
+  const dt6Bit = dt6Ready ? "dt6=1" : "dt6=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */

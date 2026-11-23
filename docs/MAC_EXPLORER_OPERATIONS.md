@@ -156,6 +156,8 @@ Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERT
 
 **Mobil (Faz 12):** Boot parity (`cpf12-shell-boot-parity-v1`). Tüketici modda katman + MVP platform + üretim kapısı (`cpf12-mobile-consumer-surface-v1`); APK/iOS/sync satırları ve `mobile-technical` operatör diagnostikte.
 
+**CPF tüketici yüzey programı (CPF-4 ürün + CPF-5…12):** Boot sonrası `cpf-consumer-surface-boot-v1` (tüm `cpf5`…`cpf12-shell-boot-parity-v1` + `cpf4-shell-boot-chain-v1`). IPC: `shell_cpf_consumer_surface_parity_status` · verify: `node scripts/verify-cpf-consumer-surface-program.mjs` · kontrat: `cpf-consumer-surface-program-v1`.
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

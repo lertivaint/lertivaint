@@ -521,6 +521,9 @@ pub(crate) const SHELL_CPF2_OSR_PROGRAM_CONTRACT: &str = "cpf2-osr-program-compl
 pub(crate) const SHELL_CPF3_FLUIDITY_PROGRAM_CONTRACT: &str = "cpf3-fluidity-program-complete-v1";
 /// CPF-PROGRAM-R-7 master kapanış; `verify-cpfprogramr7-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signoff-v1";
+/// CPF-4 ürün + CPF-5…12 tüketici yüzey programı; `verify-cpf-consumer-surface-program.mjs`.
+pub(crate) const SHELL_CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT: &str =
+    "cpf-consumer-surface-program-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
@@ -1544,6 +1547,22 @@ struct ShellCpf12rProgramParityStatus {
     cpf12r_program_ready: bool,
     cpf12r_phase_count: usize,
     cpf12r_program_last_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpfConsumerSurfaceParityStatus {
+    shell_fix_wave: String,
+    cpf_consumer_surface_program_contract: String,
+    program_parity_gate_ready: bool,
+    consumer_surface_program_ready: bool,
+    consumer_surface_phase_count: usize,
+    cpf4_product_consumer_ready: bool,
+    cpf5_through_cpf12_consumer_ready: bool,
+    consumer_shell_chrome_ready: bool,
+    consumer_boot_markers_ready: bool,
+    consumer_r1_chain_ready: bool,
+    consumer_surface_last_wave: String,
 }
 
 #[derive(Serialize)]
@@ -5684,6 +5703,25 @@ fn shell_cpf12r_program_parity_status() -> ShellCpf12rProgramParityStatus {
         cpf12r_program_ready: st.cpf12r_program_ready,
         cpf12r_phase_count: st.cpf12r_phase_count,
         cpf12r_program_last_wave: st.cpf12r_program_last_wave,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf_consumer_surface_parity_status() -> ShellCpfConsumerSurfaceParityStatus {
+    let st = lertiva_shell::cpf_consumer_surface_program_status();
+    ShellCpfConsumerSurfaceParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf_consumer_surface_program_contract: SHELL_CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT
+            .to_string(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        consumer_surface_program_ready: st.consumer_surface_program_ready,
+        consumer_surface_phase_count: st.consumer_surface_phase_count,
+        cpf4_product_consumer_ready: st.cpf4_product_consumer_ready,
+        cpf5_through_cpf12_consumer_ready: st.cpf5_through_cpf12_consumer_ready,
+        consumer_shell_chrome_ready: st.consumer_shell_chrome_ready,
+        consumer_boot_markers_ready: st.consumer_boot_markers_ready,
+        consumer_r1_chain_ready: st.consumer_r1_chain_ready,
+        consumer_surface_last_wave: st.consumer_surface_last_wave,
     }
 }
 
@@ -10005,6 +10043,7 @@ pub fn run() {
             shell_cpf10r_program_parity_status,
             shell_cpf11r_program_parity_status,
             shell_cpf12r_program_parity_status,
+            shell_cpf_consumer_surface_parity_status,
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,

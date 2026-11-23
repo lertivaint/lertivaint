@@ -338,6 +338,9 @@ shell-settings-mobile-sync-doc-missing = Paylaşılan sync: CPF-9 belge bağı e
 shell-settings-mobile-program-field = CPF-12 program sahası: { $tier } · { $pct }% (C12 verify + cpf12-ship-fixture.json)
 shell-settings-mobile-production-on = Mobil üretim kapısı: AÇIK (LERTIVAINT_MOBILE_STRICT)
 shell-settings-mobile-production-off = Mobil üretim kapısı: günlük sürücüde KAPALI (LERTIVAINT_MOBILE_STRICT)
+shell-settings-consumer-surface-program-ready = Günlük sürücü yüzeyleri: CPF-4 ürün + CPF-5…12 tüketici ({ $count } faz) ✓
+shell-settings-consumer-surface-program-building = Günlük sürücü yüzeyleri: kurulumda ({ $count } faz)
+shell-settings-consumer-surface-program-operator = CPF tüketici yüzey programı: { $count } faz · ready={ $ready } · wave={ $wave }
 shell-developer-hub-summary = Geliştirici hub
 shell-developer-hub-hint = Parity özeti ve diagnostik; Inspector konsoluna yapıştırma gerekmez. Kısayol ⌥⌘I panel, ⌥⌘F akıcılık.
 shell-developer-hub-refresh = Hub yenile

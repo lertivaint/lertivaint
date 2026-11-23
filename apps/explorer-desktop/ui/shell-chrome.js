@@ -1018,6 +1018,47 @@ function cpf12MobileTechnicalLine(mob) {
   return `mobile-technical · ${ship} · ${c12} · ${sync} · ${android} · ${ios} · parity=${parity} · competitor=${competitor}`;
 }
 
+export function cpfConsumerSurfaceDailyLine(consumer, translate) {
+  if (!consumer?.consumer_surface_program_ready) {
+    return translate("shell-settings-consumer-surface-program-building", {
+      count: consumer?.consumer_surface_phase_count ?? 9,
+    });
+  }
+  return translate("shell-settings-consumer-surface-program-ready", {
+    count: consumer.consumer_surface_phase_count ?? 9,
+  });
+}
+
+function cpfConsumerSurfaceProgramOperatorLine(consumer, translate) {
+  const ready = consumer.consumer_surface_program_ready ? "1" : "0";
+  return translate("shell-settings-consumer-surface-program-operator", {
+    count: consumer.consumer_surface_phase_count ?? 9,
+    ready,
+    wave: consumer.consumer_surface_last_wave ?? "",
+  });
+}
+
+function cpfConsumerSurfaceTechnicalLine(consumer) {
+  const chrome = consumer.consumer_shell_chrome_ready ? "chrome=1" : "chrome=0";
+  const boot = consumer.consumer_boot_markers_ready ? "boot=1" : "boot=0";
+  const r1 = consumer.consumer_r1_chain_ready ? "r1=1" : "r1=0";
+  return `consumer-surface-technical · ${chrome} · ${boot} · ${r1}`;
+}
+
+/** CPF tüketici yüzey programı — Ayarlar operatör satırları. */
+export function pushCpfConsumerSurfaceProgramLines(lines, consumer, translate) {
+  if (!consumer) {
+    return;
+  }
+  lines.push(cpfConsumerSurfaceDailyLine(consumer, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpfConsumerSurfaceProgramOperatorLine(consumer, translate));
+  lines.push(cpfConsumerSurfaceTechnicalLine(consumer));
+}
+
 /** CPF-12 — Ayarlar: tüketici mobil özeti vs operatör saha satırları. */
 export function pushCpf12MobileSettingsLines(lines, mob, translate) {
   lines.push(cpf12MobileFieldTierLine(mob, translate));
@@ -5620,6 +5661,12 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf12 mobile parity */
       }
+      try {
+        const consumerProgram = await invoke("shell_cpf_consumer_surface_parity_status");
+        pushCpfConsumerSurfaceProgramLines(lines, consumerProgram, t);
+      } catch {
+        /* pre-cpf consumer surface program */
+      }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;
       if (shellSettingsShowOperatorDiag()) {
@@ -5658,6 +5705,14 @@ export async function refreshSettingsPanel() {
         }
         if (mobParity) {
           consumerParts.push(cpf12MobileMvpLine(mobParity, t));
+        }
+        try {
+          const consumerProgram = await invoke("shell_cpf_consumer_surface_parity_status");
+          if (consumerProgram?.consumer_surface_program_ready) {
+            consumerParts.push(cpfConsumerSurfaceDailyLine(consumerProgram, t));
+          }
+        } catch {
+          /* consumer surface program */
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

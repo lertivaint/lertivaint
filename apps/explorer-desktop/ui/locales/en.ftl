@@ -333,6 +333,9 @@ shell-settings-mobile-sync-doc-missing = Shared sync: CPF-9 doc link missing
 shell-settings-mobile-program-field = CPF-12 program field: { $tier } · { $pct }% (C12 verify + cpf12-ship-fixture.json)
 shell-settings-mobile-production-on = Mobile production gate: ON (LERTIVAINT_MOBILE_STRICT)
 shell-settings-mobile-production-off = Mobile production gate: OFF on daily driver (LERTIVAINT_MOBILE_STRICT)
+shell-settings-consumer-surface-program-ready = Daily driver surfaces: CPF-4 product + CPF-5…12 consumer ({ $count } phases) ✓
+shell-settings-consumer-surface-program-building = Daily driver surfaces: building ({ $count } phases)
+shell-settings-consumer-surface-program-operator = CPF consumer surface program: { $count } phases · ready={ $ready } · wave={ $wave }
 shell-developer-hub-summary = Developer hub
 shell-developer-hub-hint = Parity summary and diagnostics — no Inspector console paste. Shortcuts ⌥⌘I panel, ⌥⌘F fluidity.
 shell-developer-hub-refresh = Refresh hub

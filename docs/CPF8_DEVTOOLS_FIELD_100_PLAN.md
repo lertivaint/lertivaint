@@ -33,6 +33,14 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 
 **Kapanış DT-0:** plan kontratı yeşil.
 
+### DT-0.4 — Operatör hızlı ölçüm (kabuk)
+
+| Yüzey | Eylem | Çıktı |
+|-------|--------|--------|
+| Akıcılık diag (⌥⌘F) | **DevTools saha %** | `cpf8-devtools-status-last.json` + `field_completeness_percent` |
+| Ayarlar → motor satırı | `devtools-technical` | `strict` / `gate` / `field=` bitleri (DT-5 strict için `LERTIVAINT_DEVTOOLS_STRICT=1`) |
+| Developer hub | Yenile | parity gap listesi (CPF-3…9 %) |
+
 ---
 
 ## DT-1 — Tek komut saha zinciri

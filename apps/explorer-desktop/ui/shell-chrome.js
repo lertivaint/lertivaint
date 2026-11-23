@@ -150,7 +150,10 @@ function cpf8DevToolsTechnicalLine(dt) {
   const inspectBit = dt.inspect_fixture_catalog_ready ? "inspect=1" : "inspect=0";
   const secureBit = dt.secure_defaults_floor_ready ? "secure=1" : "secure=0";
   const ackBit = dt.ui_acknowledged ? "ack=1" : "ack=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit}`;
+  const strictBit = dt.strict_enabled ? "strict=1" : "strict=0";
+  const gateBit = dt.production_gate_ready ? "gate=1" : "gate=0";
+  const fieldBit = `field=${dt.field_completeness_percent ?? 0}`;
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${strictBit} · ${gateBit} · ${fieldBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
@@ -324,10 +327,11 @@ function cpf6WebCompatProductionGateLine(wc, translate) {
 }
 
 function cpf6WebCompatTechnicalLine(wc) {
-  const report = wc.settings_breakage_report_surface_ready ? "breakage=1" : "breakage=0";
+  const reportBit = wc.settings_breakage_report_surface_ready ? "report=1" : "report=0";
+  const breakageBit = wc.settings_breakage_report_surface_ready ? "breakage=1" : "breakage=0";
   const wpt = wc.settings_wpt_subset_surface_ready ? `wpt=${wc.wpt_subset_count ?? 0}` : "wpt=0";
   const strict = wc.production_gate_ready ? "strict=1" : "strict=0";
-  return `web-compat-technical · ${strict} · ${report} · ${wpt}`;
+  return `web-compat-technical · ${strict} · ${reportBit} · ${breakageBit} · ${wpt}`;
 }
 
 function cpf6WebCompatGoldenSmokeFieldLine(wc, translate) {
@@ -4850,6 +4854,7 @@ export function initShellDeveloperHub() {
   document.getElementById("shell-developer-hub-refresh")?.addEventListener("click", () => {
     void renderHub();
   });
+  window.__lertivaRefreshDeveloperHub = renderHub;
   document.getElementById("shell-developer-hub-export")?.addEventListener("click", async () => {
     try {
       const path = await invoke("shell_export_developer_cursor_bundle_json");
@@ -4993,6 +4998,23 @@ export function initShellFluidityDiagSurface() {
       showJson(t("shell-fluidity-diag-cursor-title"), await invoke("shell_developer_cursor_bundle"));
       try {
         const path = await invoke("shell_export_developer_cursor_bundle_json");
+        if (out) out.textContent += `\n\n(${path})`;
+      } catch {
+        /* export optional */
+      }
+    } catch (err) {
+      if (out) out.textContent = String(err);
+    }
+  });
+
+  document.getElementById("shell-fluidity-diag-devtools")?.addEventListener("click", async () => {
+    try {
+      showJson(
+        t("shell-fluidity-diag-devtools-title"),
+        await invoke("shell_devtools_parity_status"),
+      );
+      try {
+        const path = await invoke("shell_export_devtools_parity_status_json");
         if (out) out.textContent += `\n\n(${path})`;
       } catch {
         /* export optional */

@@ -3720,6 +3720,9 @@ export function syncChromeSettingsPanelViewportMount(openPanelId) {
   if (parityViewportKeep) {
     openPanelId = "shell-settings-panel";
   }
+  const clearViewportMountMarker = () => {
+    delete panel.dataset.chromeSettingsViewportMount;
+  };
   if (!chromeVisualParityFullPageSettings(openPanelId)) {
     if (
       !parityViewportKeep &&
@@ -3728,17 +3731,27 @@ export function syncChromeSettingsPanelViewportMount(openPanelId) {
     ) {
       chromeSettingsPanelMountParent.appendChild(panel);
     }
+    if (!parityViewportKeep) {
+      clearViewportMountMarker();
+    }
     return;
   }
   const viewport = document.querySelector("main.viewport");
-  if (!viewport) return;
+  if (!viewport) {
+    clearViewportMountMarker();
+    return;
+  }
   if (panel.parentElement !== viewport) {
     if (!chromeSettingsPanelMountParent) {
       chromeSettingsPanelMountParent = panel.parentElement;
     }
     viewport.appendChild(panel);
   }
-  panel.dataset.chromeSettingsViewportMount = "1";
+  if (panel.parentElement === viewport) {
+    panel.dataset.chromeSettingsViewportMount = "1";
+  } else {
+    clearViewportMountMarker();
+  }
 }
 
 /** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
@@ -5705,6 +5718,12 @@ export function initChromeSidePanelA11y() {
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
 }
 
+function prepareChromeSettingsParityBeforeOpen(panelId) {
+  if (panelId !== "shell-settings-panel" || !chromeVisualParityFullPageSettings(panelId)) return;
+  syncChromeVisualParitySettingsEmbed(panelId);
+  syncChromeSettingsPanelViewportMount(panelId);
+}
+
 function toggleSidePanel(id, open) {
   bindChromeSidePanelScrim();
   const el = document.getElementById(id);
@@ -5714,6 +5733,7 @@ function toggleSidePanel(id, open) {
     document
       .querySelectorAll(".chrome-side-panel")
       .forEach((p) => p.classList.add("hidden"));
+    prepareChromeSettingsParityBeforeOpen(id);
     el.classList.remove("hidden");
     syncChromeSidePanelA11y(id);
     focusChromeSidePanelClose(el);

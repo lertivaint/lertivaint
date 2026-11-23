@@ -1,0 +1,100 @@
+name: intel-field-saha-suite
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "fast | full | mac | all (full then mac with pack .app)"
+        required: true
+        default: all
+        type: choice
+        options:
+          - fast
+          - full
+          - mac
+          - all
+      ref:
+        description: "Git ref (branch)"
+        required: false
+        default: cursor/shell-intel-field-program-signoff-7ba5
+
+concurrency:
+  group: intel-field-saha-${{ github.event.inputs.ref || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  saha-fast:
+  if: inputs.mode == 'fast'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - name: Intel saha suite (fast)
+        run: bash scripts/mac-explorer-intel-field-saha-suite.sh --fast
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intel-field-saha-suite-fast
+          path: ~/Library/Application Support/lertivaint/intel-field-saha-suite-last.json
+          if-no-files-found: warn
+
+  saha-macos:
+    if: inputs.mode != 'fast'
+    runs-on: macos-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+        if: inputs.mode == 'mac' || inputs.mode == 'all'
+      - uses: Swatinem/rust-cache@v2
+        if: inputs.mode == 'mac' || inputs.mode == 'all'
+      - name: Pack unsigned Explorer.app (mac smokes)
+        if: inputs.mode == 'mac' || inputs.mode == 'all'
+        run: |
+          set -euo pipefail
+          VERSION=$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')
+          mkdir -p pack
+          APP_ROOT="pack/Lertivaint Explorer.app"
+          mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources"
+          cargo build --release -p explorer-desktop
+          cp target/release/explorer-desktop "$APP_ROOT/Contents/MacOS/explorer-desktop"
+          chmod +x "$APP_ROOT/Contents/MacOS/explorer-desktop"
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="UTF-8"?>' \
+            '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+            '<plist version="1.0"><dict>' \
+            '<key>CFBundleExecutable</key><string>explorer-desktop</string>' \
+            '<key>CFBundleIdentifier</key><string>xyz.lertivault.explorer.dev</string>' \
+            '<key>CFBundleName</key><string>Lertivaint Explorer</string>' \
+            '<key>CFBundleVersion</key><string>'"$VERSION"'</string>' \
+            '<key>CFBundleShortVersionString</key><string>'"$VERSION"'</string>' \
+            '<key>CFBundlePackageType</key><string>APPL</string>' \
+            '</dict></plist>' > "$APP_ROOT/Contents/Info.plist"
+      - name: Intel saha suite (full)
+        if: inputs.mode == 'full' || inputs.mode == 'all'
+        run: bash scripts/mac-explorer-intel-field-saha-suite.sh --full
+      - name: Intel saha suite (mac)
+        if: inputs.mode == 'mac' || inputs.mode == 'all'
+        env:
+          LERTIVAINT_CPF5_HELPER_RELEASE_STRICT: "0"
+        run: bash scripts/mac-explorer-intel-field-saha-suite.sh --mac "$(pwd)/pack/Lertivaint Explorer.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intel-field-saha-suite-macos-${{ inputs.mode }}
+          path: ~/Library/Application Support/lertivaint/intel-field-saha-suite-last.json
+          if-no-files-found: warn

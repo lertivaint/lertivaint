@@ -86,6 +86,9 @@ if (!fs.existsSync(mcpRs) || !fs.readFileSync(mcpRs, "utf8").includes("shell-cur
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle invoke");
 }
+if (!fs.existsSync(path.join(root, "scripts/mcp-local-bridge.mjs"))) {
+  errors.push("scripts/mcp-local-bridge.mjs missing");
+}
 
 if (errors.length) {
   console.error("verify-shell-developer-cursor-bundle: FAIL");

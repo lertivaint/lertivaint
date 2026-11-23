@@ -46,8 +46,9 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 2. **Runtime** — `shell_runtime_diag` + `~/Library/Application Support/lertivaint/explorer-runtime-diag-last.json`
 3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
 4. **Cursor** — `shell_developer_cursor_bundle` + `~/Library/Application Support/lertivaint/explorer-developer-cursor-bundle-last.json` (parity % + verify komutları — Cloud Agent’a ekleyin)
-5. **Cursor agent** — Geliştirici hub → **Cursor agent başlat** (isteğe bağlı hedef metni). **A)** relay URL veya **E)** doğrudan API anahtarı (aşağıda).
-6. **Kopyala** — panoya JSON
+5. **DevTools saha %** — `shell_devtools_parity_status` + `~/Library/Application Support/lertivaint/cpf8-devtools-status-last.json` (`field_completeness_percent`, `strict`/`gate` için DT-5)
+6. **Cursor agent** — Geliştirici hub → **Cursor agent başlat** (isteğe bağlı hedef metni). **A)** relay URL veya **E)** doğrudan API anahtarı (aşağıda).
+7. **Kopyala** — panoya JSON
 
 ### Cursor agent — seçenek A (relay, ship’te API key yok)
 
@@ -279,6 +280,15 @@ R4 golden yeşil saha: `bash scripts/mac-explorer-cpf7-golden-green-field-smoke.
 R6 program kapanış: `bash scripts/mac-explorer-cpf7-extensions-program-r6-signoff.sh` → `cpf7-extensions-program-signoff-last.json`.
 
 ## CPF-8 DevTools (Intel daily + repo)
+
+**DT-1 tek komut** (`cpf8-devtools-dt1-chain-v1`):
+
+```bash
+bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh
+bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
+
+Geliştirici hub → **DevTools saha dışa aktar** (Ayarlar) — `cpf8-devtools-status-last.json`.
 
 Intel daily / saha zinciri (CPF-7 sonrası, DT-0 plan + R0…R6):
 

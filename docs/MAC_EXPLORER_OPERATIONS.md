@@ -436,6 +436,8 @@ node scripts/verify-cpf9r7-program-signoff.mjs
 
 ## CPF-10 Dağıtım (Intel daily + repo)
 
+**Kontrat:** `cpf10-intel-field-signoff-v1` · zincir: `cpf10-intel-field-chain-v1` · IPC: `shell_cpf10_intel_field_signoff_parity_status` · üst kapı: `cpf9-intel-field-signoff-v1` + dağıtım saha + CPF10R-7.
+
 Intel daily / saha zinciri (CPF-9 sonrası, vitrin + C7/B7 program):
 
 ```bash

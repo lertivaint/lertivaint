@@ -94,6 +94,7 @@ for script in "${FAST_CHAINS[@]}"; do
 done
 
 if [[ "${MODE}" == "full" || "${MODE}" == "all" ]]; then
+  run_node "cpf8-devtools-dt1-chain" "verify-cpf8-devtools-dt1-chain.mjs"
   run_node "shell-intel-field-program-signoff" "verify-shell-intel-field-program-signoff.mjs"
 fi
 

@@ -49,8 +49,17 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 |---|-----|--------|
 | DT-1.1 | `verify-cpf8-devtools.mjs` → R0–R6 + C11 | `verify-cpf8-devtools.mjs` |
 | DT-1.2 | Intel operatör script aynı sırayı kullanır | `mac-explorer-cpf8-intel-field-signoff-smoke.sh` · `verify-cpf8-intel-field-chain.mjs` |
+| DT-1.3 | Tek kabuk: repo zincir + isteğe bağlı Mac smokes | `mac-explorer-cpf8-dt1-devtools-chain.sh` · `verify-cpf8-devtools-dt1-chain.mjs` |
 
-**Kontrat DT-1.2:** `cpf8-intel-field-chain-v1`
+**Kontrat DT-1.2:** `cpf8-intel-field-chain-v1` · **DT-1.3:** `cpf8-devtools-dt1-chain-v1`
+
+```bash
+# Repo (her platform)
+bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh
+
+# Mac dmg yüklü — DT-1.1 + DT-1.2 saha smokes
+bash scripts/mac-explorer-cpf8-dt1-devtools-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+```
 
 ---
 

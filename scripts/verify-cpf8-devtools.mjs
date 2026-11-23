@@ -117,4 +117,8 @@ execSync("node scripts/verify-cpf8-devtools-dt6-field-100-signoff.mjs", {
   cwd: root,
 });
 execSync("node scripts/verify-c11-devtools-competitor.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-cpf8-devtools-dt1-chain.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf8-devtools: ok");

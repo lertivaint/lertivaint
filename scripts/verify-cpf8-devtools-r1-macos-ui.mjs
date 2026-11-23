@@ -26,6 +26,8 @@ const trFtl = fs.readFileSync(
 );
 
 const fnNeedles = [
+  "pushCpf8DevToolsSettingsLines",
+  "cpf8-devtools-consumer-surface-v1",
   "cpf8DevToolsFieldTierLine",
   "cpf8DevToolsInspectLine",
   "cpf8DevToolsSecureLine",

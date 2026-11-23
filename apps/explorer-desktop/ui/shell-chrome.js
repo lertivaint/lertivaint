@@ -77,6 +77,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf7ExtensionsConsumerSurface = operator
     ? "0"
     : "cpf7-extensions-consumer-surface-v1";
+  document.documentElement.dataset.cpf8DevtoolsConsumerSurface = operator
+    ? "0"
+    : "cpf8-devtools-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -327,6 +330,35 @@ function cpf8DevToolsElementsDomLine(dt, translate) {
     });
   }
   return translate("shell-settings-devtools-elements-building", { engine, ux, next });
+}
+
+/** CPF-8 — Ayarlar: tüketici DevTools özeti vs operatör saha satırları. */
+export function pushCpf8DevToolsSettingsLines(lines, dt, translate) {
+  const operator = shellSettingsShowOperatorDiag();
+  if (operator) {
+    lines.push(cpf8DevToolsProgramFieldLine(dt, translate));
+  }
+  lines.push(cpf8DevToolsFieldTierLine(dt, translate));
+  lines.push(cpf8DevToolsLocalhostLine(dt, translate));
+  lines.push(cpf8DevToolsProductionGateLine(dt, translate));
+  lines.push(cpf8DevToolsSecurityProductLine(dt, translate));
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf8DevToolsInspectLine(dt, translate));
+  lines.push(cpf8DevToolsSecureLine(dt, translate));
+  lines.push(cpf8DevToolsB11FieldLine(dt, translate));
+  lines.push(cpf8DevToolsE11FieldLine(dt, translate));
+  lines.push(cpf8DevToolsC11FieldLine(dt, translate));
+  lines.push(cpf8DevToolsPageConsoleLine(dt, translate));
+  lines.push(cpf8DevToolsPageSourcesLine(dt, translate));
+  lines.push(cpf8DevToolsPageNetworkLine(dt, translate));
+  lines.push(cpf8DevToolsPmlPartialLine(dt, translate));
+  lines.push(cpf8DevToolsUnifiedDockLine(dt, translate));
+  lines.push(cpf8DevToolsShellDevConsoleLine(dt, translate));
+  lines.push(cpf8DevToolsElementsDomLine(dt, translate));
+  lines.push(cpf8DevToolsProductionGateFieldLine(dt, translate));
+  lines.push(cpf8DevToolsTechnicalLine(dt));
 }
 
 /** CPF-8 program R5 — strict üretim kapısı saha (verify-cpf8-devtools-r5-production-gate-field.mjs). */
@@ -4958,6 +4990,7 @@ export async function refreshSettingsPanel() {
       }
       let wcParity = null;
       let extParity = null;
+      let dtParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -5034,26 +5067,8 @@ export async function refreshSettingsPanel() {
         /* pre-cpf7r0 builds */
       }
       try {
-        const dtParity = await invoke("shell_devtools_parity_status");
-        lines.push(cpf8DevToolsProgramFieldLine(dtParity, t));
-        lines.push(cpf8DevToolsFieldTierLine(dtParity, t));
-        lines.push(cpf8DevToolsInspectLine(dtParity, t));
-        lines.push(cpf8DevToolsSecureLine(dtParity, t));
-        lines.push(cpf8DevToolsLocalhostLine(dtParity, t));
-        lines.push(cpf8DevToolsB11FieldLine(dtParity, t));
-        lines.push(cpf8DevToolsE11FieldLine(dtParity, t));
-        lines.push(cpf8DevToolsC11FieldLine(dtParity, t));
-        lines.push(cpf8DevToolsPageConsoleLine(dtParity, t));
-        lines.push(cpf8DevToolsPageSourcesLine(dtParity, t));
-        lines.push(cpf8DevToolsPageNetworkLine(dtParity, t));
-        lines.push(cpf8DevToolsPmlPartialLine(dtParity, t));
-        lines.push(cpf8DevToolsUnifiedDockLine(dtParity, t));
-        lines.push(cpf8DevToolsSecurityProductLine(dtParity, t));
-        lines.push(cpf8DevToolsShellDevConsoleLine(dtParity, t));
-        lines.push(cpf8DevToolsElementsDomLine(dtParity, t));
-        lines.push(cpf8DevToolsProductionGateFieldLine(dtParity, t));
-        lines.push(cpf8DevToolsProductionGateLine(dtParity, t));
-        lines.push(cpf8DevToolsTechnicalLine(dtParity));
+        dtParity = await invoke("shell_devtools_parity_status");
+        pushCpf8DevToolsSettingsLines(lines, dtParity, t);
         const dtFieldTier = dtParity.field_tier ?? "unknown";
         const dtFieldPct = dtParity.field_completeness_percent ?? 0;
         document.documentElement.dataset.cpf8FieldTier = dtFieldTier;
@@ -5118,6 +5133,9 @@ export async function refreshSettingsPanel() {
         }
         if (extParity) {
           consumerParts.push(cpf7ExtensionsGoldenLine(extParity, t));
+        }
+        if (dtParity) {
+          consumerParts.push(cpf8DevToolsLocalhostLine(dtParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

@@ -90,3 +90,23 @@ test("CPF-8 program R1 honest settings copy", async ({ page }) => {
   await expect(engine).toContainText("devtools-technical");
   await expect(engine).toContainText("port=9222");
 });
+
+test("CPF-8 consumer settings hide devtools technical", async ({ page }) => {
+  await page.addInitScript(() => {
+    try {
+      localStorage.removeItem("lertivaint-shell-developer-surface");
+    } catch {
+      /* private mode */
+    }
+  });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf8-devtools-consumer-surface",
+    "cpf8-devtools-consumer-surface-v1",
+    { timeout: 15_000 },
+  );
+  await page.locator("#shell-profile-badge").click();
+  const engine = page.locator("#settings-engine-status");
+  await expect(engine).not.toContainText("devtools-technical", { timeout: 10_000 });
+  await expect(engine).not.toContainText("port=9222");
+});

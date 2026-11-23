@@ -5733,6 +5733,11 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf9RoundtripReady = sync.two_device_roundtrip_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf9FieldTier = sync.field_tier ?? "unknown";
+      document.documentElement.dataset.cpf9FieldCompleteness = String(
+        sync.field_completeness_percent ?? 0,
+      );
+      document.documentElement.dataset.cpf9SyncFieldR1 = "1";
     } catch (syncErr) {
       console.warn("bootstrapShellSession sync-pwa", syncErr);
     }
@@ -6221,6 +6226,9 @@ void (async () => {
     }
     if (document.documentElement.dataset.cpf8FieldTier) {
       document.documentElement.dataset.cpf8ShellBootParityReady = "cpf8-shell-boot-parity-v1";
+    }
+    if (document.documentElement.dataset.cpf9FieldTier) {
+      document.documentElement.dataset.cpf9ShellBootParityReady = "cpf9-shell-boot-parity-v1";
     }
     enableOsrProductionFluidity();
     clearNavError();

@@ -65,6 +65,7 @@ mod cpf7_extensions_ex5_golden_green_production;
 mod cpf7_extensions_ex6_field_100_signoff;
 mod cpf7_extensions_r0_baseline;
 mod cpf7_extensions_r1_macos_ui;
+mod cpf9_sync_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
@@ -439,6 +440,7 @@ pub use cpf7_extensions_r1_macos_ui::{
     cpf7_extensions_r1_field_ready, cpf7_extensions_r1_macos_ui_status,
     Cpf7ExtensionsR1MacosUiStatus, CPF7_EXTENSIONS_R1_FIELD_CONTRACT,
 };
+pub use cpf9_sync_r1_macos_ui::{cpf9_sync_r1_field_ready, cpf9_sync_r1_macos_ui_status};
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,
     Cpf7ExtensionsR2RuntimeHostFieldStatus, CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT,

@@ -80,6 +80,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf8DevtoolsConsumerSurface = operator
     ? "0"
     : "cpf8-devtools-consumer-surface-v1";
+  document.documentElement.dataset.cpf9SyncConsumerSurface = operator
+    ? "0"
+    : "cpf9-sync-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -600,6 +603,95 @@ function cpf7ExtensionsTechnicalLine(ext) {
   const sig = ext.rules_digest_gate_ready && ext.signature_valid ? "sig=1" : "sig=0";
   const strict = ext.strict_enabled ? "strict=1" : "strict=0";
   return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sig}`;
+}
+
+function cpf9SyncFieldTierLine(sync, translate) {
+  const tier = sync.field_tier ?? "unknown";
+  const pct = sync.field_completeness_percent ?? 0;
+  const tierById = {
+    beta_daily: "shell-settings-sync-tier-beta-daily",
+    ci_matrix: "shell-settings-sync-tier-ci-matrix",
+    production_gate: "shell-settings-sync-tier-production-gate",
+    catalog_stub: "shell-settings-sync-tier-catalog-stub",
+  };
+  const tierLabel = translate(tierById[tier] ?? "shell-settings-sync-tier-unknown", { tier });
+  return translate("shell-settings-sync-field-summary", { tier: tierLabel, pct });
+}
+
+function cpf9SyncLocalFirstLine(sync, translate) {
+  if (sync.local_first_default && !sync.cloud_sync_enabled) {
+    return translate("shell-settings-sync-local-first-on");
+  }
+  return translate("shell-settings-sync-local-first-off");
+}
+
+function cpf9SyncPwaLine(sync, translate) {
+  if (sync.pwa_install_eligible) {
+    return translate("shell-settings-sync-pwa-ready");
+  }
+  return translate("shell-settings-sync-pwa-building");
+}
+
+function cpf9SyncProductionGateLine(sync, translate) {
+  if (sync.production_gate_ready) {
+    return translate("shell-settings-sync-production-on");
+  }
+  return translate("shell-settings-sync-production-off");
+}
+
+function cpf9SyncRoundtripLine(sync, translate) {
+  const profileA = sync.roundtrip_profile_a ?? "device-a";
+  const profileB = sync.roundtrip_profile_b ?? "device-b";
+  if (sync.two_device_roundtrip_ready) {
+    return translate("shell-settings-sync-roundtrip-ready", { profileA, profileB });
+  }
+  return translate("shell-settings-sync-roundtrip-building", { profileA, profileB });
+}
+
+function cpf9SyncExportImportLine(sync, translate) {
+  if (sync.export_import_ready) {
+    return translate("shell-settings-sync-export-ready");
+  }
+  return translate("shell-settings-sync-export-missing");
+}
+
+function cpf9SyncOfflineLine(sync, translate) {
+  if (sync.offline_shell_ready) {
+    return translate("shell-settings-sync-offline-ready");
+  }
+  return translate("shell-settings-sync-offline-missing");
+}
+
+function cpf9SyncProgramFieldLine(sync, translate) {
+  const pct = sync.field_completeness_percent ?? 0;
+  const tier = sync.field_tier ?? "unknown";
+  return translate("shell-settings-sync-program-field", { tier, pct });
+}
+
+function cpf9SyncTechnicalLine(sync) {
+  const schema = sync.reading_list_schema ?? "reading-list-v1";
+  const local = sync.local_first_default ? "local=1" : "local=0";
+  const cloud = sync.cloud_sync_enabled ? "cloud=1" : "cloud=0";
+  const rt = sync.two_device_roundtrip_ready ? "roundtrip=1" : "roundtrip=0";
+  const auth = sync.auth_stub_documented ? "auth=1" : "auth=0";
+  return `sync-technical · ${local} · ${cloud} · ${rt} · ${auth} · schema=${schema}`;
+}
+
+/** CPF-9 — Ayarlar: tüketici Sync/PWA özeti vs operatör saha satırları. */
+export function pushCpf9SyncSettingsLines(lines, sync, translate) {
+  lines.push(cpf9SyncFieldTierLine(sync, translate));
+  lines.push(cpf9SyncLocalFirstLine(sync, translate));
+  lines.push(cpf9SyncPwaLine(sync, translate));
+  lines.push(cpf9SyncProductionGateLine(sync, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf9SyncRoundtripLine(sync, translate));
+  lines.push(cpf9SyncExportImportLine(sync, translate));
+  lines.push(cpf9SyncOfflineLine(sync, translate));
+  lines.push(cpf9SyncProgramFieldLine(sync, translate));
+  lines.push(cpf9SyncTechnicalLine(sync));
 }
 
 function cpf6WebCompatTierLine(wc, translate) {
@@ -4991,6 +5083,7 @@ export async function refreshSettingsPanel() {
       let wcParity = null;
       let extParity = null;
       let dtParity = null;
+      let syncParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -5110,6 +5203,20 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf8r0 builds */
       }
+      try {
+        syncParity = await invoke("shell_sync_pwa_parity_status");
+        pushCpf9SyncSettingsLines(lines, syncParity, t);
+        const syncFieldTier = syncParity.field_tier ?? "unknown";
+        const syncFieldPct = syncParity.field_completeness_percent ?? 0;
+        document.documentElement.dataset.cpf9FieldTier = syncFieldTier;
+        document.documentElement.dataset.cpf9FieldCompleteness = String(syncFieldPct);
+        document.documentElement.dataset.cpf9SyncFieldR1 = "1";
+        if (syncParity.sync_cpf9_contract) {
+          document.documentElement.dataset.cpf9SyncPwaContract = syncParity.sync_cpf9_contract;
+        }
+      } catch {
+        /* pre-cpf9 sync parity */
+      }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;
       if (shellSettingsShowOperatorDiag()) {
@@ -5136,6 +5243,9 @@ export async function refreshSettingsPanel() {
         }
         if (dtParity) {
           consumerParts.push(cpf8DevToolsLocalhostLine(dtParity, t));
+        }
+        if (syncParity) {
+          consumerParts.push(cpf9SyncLocalFirstLine(syncParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

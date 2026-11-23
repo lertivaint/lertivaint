@@ -30,6 +30,7 @@
 | SP-5 üretim kapısı | `node scripts/verify-cpf9-sync-sp5-production-gate.mjs` |
 | SP-6 saha %100 signoff | `node scripts/verify-cpf9-sync-sp6-field-100-signoff.mjs` |
 | Competitor kapanış | `node scripts/verify-cpf9r7-program-signoff.mjs` |
+| R1 macOS Ayarlar metni | `node scripts/verify-cpf9-sync-r1-macos-ui.mjs` |
 | Saha planı | `node scripts/verify-cpf9-sync-field-100-plan.mjs` |
 | Intel günlük | `bash scripts/mac-explorer-cpf9-intel-field-signoff-smoke.sh` |
 

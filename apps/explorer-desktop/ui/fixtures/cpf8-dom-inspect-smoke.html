@@ -27,7 +27,12 @@
   </body>
   <script>
     window.CPF8_CONSOLE_SMOKE = "cpf8-cn-page-console-100-v1";
+    window.CPF8_SOURCES_BREAKPOINT_SMOKE = "cpf8-sb-sources-breakpoint-100-v1";
     console.log("CPF-8 page console smoke");
+    function cpf8SourcesBreakpointSmoke() {
+      return "CPF8_SOURCES_BREAKPOINT_SMOKE";
+    }
+    void cpf8SourcesBreakpointSmoke;
     const host = document.getElementById("shadow-host");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML =

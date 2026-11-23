@@ -74,6 +74,7 @@ export function initDevToolsDock({
 }) {
   const dockBtn = document.getElementById("devtools-dock-page");
   const consoleDockBtn = document.getElementById("devtools-dock-console");
+  const sourcesDockBtn = document.getElementById("devtools-dock-sources");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -93,6 +94,7 @@ export function initDevToolsDock({
     const disabled = await gateDisabled();
     if (dockBtn) dockBtn.disabled = disabled;
     if (consoleDockBtn) consoleDockBtn.disabled = disabled;
+    if (sourcesDockBtn) sourcesDockBtn.disabled = disabled;
   };
 
   const mountDock = async (panel) => {
@@ -100,16 +102,23 @@ export function initDevToolsDock({
       showNavError(translate("devtools-open-page-disabled"));
       return;
     }
-    const view =
-      panel === "console"
-        ? await invoke("shell_page_console_frontend")
-        : await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
+    let view;
+    if (panel === "console") {
+      view = await invoke("shell_page_console_frontend");
+    } else if (panel === "sources") {
+      view = await invoke("shell_page_sources_frontend");
+    } else {
+      view = await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
+    }
     clearNavError();
     setDockOpen(true);
     showDockTarget(view, translate);
     document.documentElement.dataset.cpf8ElementsDockEd2 = "1";
     if (panel === "console") {
       document.documentElement.dataset.cpf8ConsoleDockCn1 = "1";
+    }
+    if (panel === "sources") {
+      document.documentElement.dataset.cpf8SourcesDockSb1 = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -164,6 +173,10 @@ export function initDevToolsDock({
 
   consoleDockBtn?.addEventListener("click", () => {
     mountDock("console").catch((err) => showNavError(String(err)));
+  });
+
+  sourcesDockBtn?.addEventListener("click", () => {
+    mountDock("sources").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

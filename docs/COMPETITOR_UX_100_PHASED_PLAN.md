@@ -321,6 +321,16 @@ Faz planı: [CPF8_ELEMENTS_DOM_100_PLAN.md](CPF8_ELEMENTS_DOM_100_PLAN.md) · ve
 
 Plan: [CPF8_PAGE_CONSOLE_100_PLAN.md](CPF8_PAGE_CONSOLE_100_PLAN.md) · verify: `verify-cpf8-cn0-console-rubric.mjs`.
 
+### CPF-8 Page Sources / Breakpoint (rakip UX bandı)
+
+| Boyut | Eski SB-0 | SB-4 (bugün) |
+|-------|-----------|----------------|
+| Motor (CEF Debugger) | 100% | 100% |
+| Uygulama içi Sources | ~80–85% (uzaktan attach) | **100%** (`panel=sources` + dock) |
+| Rakip UX | ~95–98% | **100%** |
+
+Plan: [CPF8_PAGE_SOURCES_100_PLAN.md](CPF8_PAGE_SOURCES_100_PLAN.md) · verify: `verify-cpf8-sb0-sources-rubric.mjs`.
+
 ---
 
 ## CPF-9 — Sync / hesap / PWA (%15 → %100)

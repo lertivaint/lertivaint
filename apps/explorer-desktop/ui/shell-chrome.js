@@ -4109,6 +4109,7 @@ function syncChromeSettingsCategoryPane(targetId) {
     const show = fieldset.id === pane;
     fieldset.hidden = !show;
     fieldset.setAttribute("data-chrome-settings-pane-visible", show ? "1" : "0");
+    fieldset.setAttribute("data-settings-search-visible", show ? "1" : "0");
   }
   const body = document.getElementById("shell-settings-body");
   body?.scrollTo(0, 0);

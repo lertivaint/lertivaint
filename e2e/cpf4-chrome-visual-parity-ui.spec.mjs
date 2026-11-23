@@ -69,6 +69,10 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   await page.locator("#chrome-overflow-toggle").click();
   await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
   await expect(page.locator("#shell-settings-appearance-group")).toBeVisible();
+  await expect(page.locator("#shell-settings-appearance-group")).toHaveAttribute(
+    "data-settings-search-visible",
+    "1",
+  );
   await expect(page.locator("#shell-settings-system-group")).toBeHidden();
   await page.locator('#shell-settings-category-nav [data-settings-category="system"]').click();
   await expect(page.locator("#shell-settings-system-group")).toBeVisible();

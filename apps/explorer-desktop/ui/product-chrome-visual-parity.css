@@ -143,14 +143,16 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
   padding: 0 24px 24px;
   grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
   gap: 24px;
-  border: none;
-  background: transparent;
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0;
+  overflow: visible;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-sidebar {
   padding: 8px 0;
-  border-right: none;
-  background: transparent;
+  border-right: none !important;
+  background: transparent !important;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-category-btn {
@@ -191,16 +193,47 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
   gap: 0;
 }
 
+/* premium-v2 search dimming (opacity 0.35) must not apply to the active chrome pane */
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset:not([hidden]) {
+  opacity: 1 !important;
+  border: none !important;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-body
+  > fieldset[data-chrome-settings-pane-visible="1"] {
+  opacity: 1 !important;
+}
+
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-input,
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel select.shell-settings-input {
   border: 1px solid #dadce0;
-  background: #fff;
-  color: #202124;
+  background: #fff !important;
+  color: #202124 !important;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel fieldset legend,
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-field > span:first-child {
+  color: #202124 !important;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel #shell-settings-body fieldset legend {
+  font-size: 1.125rem;
+  font-weight: 500;
+  padding-bottom: 12px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-field {
   color: #202124;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-hint {
+  color: #5f6368;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-save {

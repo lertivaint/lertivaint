@@ -76,6 +76,9 @@ export function initDevToolsDock({
   const consoleDockBtn = document.getElementById("devtools-dock-console");
   const sourcesDockBtn = document.getElementById("devtools-dock-sources");
   const networkDockBtn = document.getElementById("devtools-dock-network");
+  const performanceDockBtn = document.getElementById("devtools-dock-performance");
+  const memoryDockBtn = document.getElementById("devtools-dock-memory");
+  const lighthouseDockBtn = document.getElementById("devtools-dock-lighthouse");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -97,6 +100,9 @@ export function initDevToolsDock({
     if (consoleDockBtn) consoleDockBtn.disabled = disabled;
     if (sourcesDockBtn) sourcesDockBtn.disabled = disabled;
     if (networkDockBtn) networkDockBtn.disabled = disabled;
+    if (performanceDockBtn) performanceDockBtn.disabled = disabled;
+    if (memoryDockBtn) memoryDockBtn.disabled = disabled;
+    if (lighthouseDockBtn) lighthouseDockBtn.disabled = disabled;
   };
 
   const mountDock = async (panel) => {
@@ -111,6 +117,12 @@ export function initDevToolsDock({
       view = await invoke("shell_page_sources_frontend");
     } else if (panel === "network") {
       view = await invoke("shell_page_network_frontend");
+    } else if (panel === "performance") {
+      view = await invoke("shell_page_performance_frontend");
+    } else if (panel === "memory") {
+      view = await invoke("shell_page_memory_frontend");
+    } else if (panel === "lighthouse") {
+      view = await invoke("shell_page_lighthouse_frontend");
     } else {
       view = await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
     }
@@ -126,6 +138,15 @@ export function initDevToolsDock({
     }
     if (panel === "network") {
       document.documentElement.dataset.cpf8NetworkDockNw1 = "1";
+    }
+    if (panel === "performance") {
+      document.documentElement.dataset.cpf8PmlDockPerf = "1";
+    }
+    if (panel === "memory") {
+      document.documentElement.dataset.cpf8PmlDockMemory = "1";
+    }
+    if (panel === "lighthouse") {
+      document.documentElement.dataset.cpf8PmlDockLighthouse = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -188,6 +209,18 @@ export function initDevToolsDock({
 
   networkDockBtn?.addEventListener("click", () => {
     mountDock("network").catch((err) => showNavError(String(err)));
+  });
+
+  performanceDockBtn?.addEventListener("click", () => {
+    mountDock("performance").catch((err) => showNavError(String(err)));
+  });
+
+  memoryDockBtn?.addEventListener("click", () => {
+    mountDock("memory").catch((err) => showNavError(String(err)));
+  });
+
+  lighthouseDockBtn?.addEventListener("click", () => {
+    mountDock("lighthouse").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

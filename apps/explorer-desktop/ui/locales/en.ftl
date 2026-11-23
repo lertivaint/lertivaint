@@ -664,6 +664,13 @@ devtools-network-shortcut-hint = ⌥⌘N — page Network dock (when inspector p
 shell-settings-devtools-network-legacy = Page Network (NW-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — external attach / no dock (CEF build dependent)
 shell-settings-devtools-network-ready = Page Network: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Network panel in shell
 shell-settings-devtools-network-signoff = Page Network program: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — NW shortcuts + DT-5 strict signoff
+devtools-dock-page-performance = Performance dock (split view)
+devtools-dock-page-memory = Memory dock (split view)
+devtools-dock-page-lighthouse = Lighthouse dock (split view)
+devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit depth depends on CEF build).
+shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Lighthouse embedded={ $lh } · remote fallback={ $lhRemote }
+shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse partial: engine { $engine }% · in-app { $inApp }% · UX { $ux }% (cap 72%) — embedded LH={ $lh }
+shell-settings-devtools-pml-signoff = PML program signoff: engine { $engine }% · in-app { $inApp }% · UX { $ux }% — partial ceiling; embedded LH={ $lh } · remote={ $lhRemote }
 shell-settings-devtools-console-legacy = Page Console (CN-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — external attach until dock
 shell-settings-devtools-console-ready = Page Console: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Console panel in shell
 shell-settings-devtools-console-signoff = Page Console program: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — CN shortcuts + DT-5 strict signoff

@@ -135,6 +135,11 @@ pub struct Cpf8InspectFixture {
     pub sources_breakpoint_marker: String,
     pub network_smoke_contract: String,
     pub network_fetch_marker: String,
+    pub pml_smoke_contract: String,
+    pub performance_measure_marker: String,
+    pub memory_heap_marker: String,
+    pub lighthouse_remote_marker: String,
+    pub lighthouse_embedded_marker: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -205,6 +210,31 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         network_fetch_marker: v
             .get("network_fetch_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        pml_smoke_contract: v
+            .get("pml_smoke_contract")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        performance_measure_marker: v
+            .get("performance_measure_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        memory_heap_marker: v
+            .get("memory_heap_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        lighthouse_remote_marker: v
+            .get("lighthouse_remote_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        lighthouse_embedded_marker: v
+            .get("lighthouse_embedded_marker")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -348,7 +378,16 @@ pub fn inspector_frontend_url(
         CPF8_DEVTOOLS_FRONTEND_SERVE_REV
     );
     if let Some(panel) = panel.filter(|p| !p.is_empty()) {
-        if matches!(panel, "console" | "elements" | "network" | "sources") {
+        if matches!(
+            panel,
+            "console"
+                | "elements"
+                | "network"
+                | "sources"
+                | "performance"
+                | "memory"
+                | "lighthouse"
+        ) {
             url.push_str("&panel=");
             url.push_str(panel);
         }
@@ -807,6 +846,154 @@ pub fn cpf8_page_network_status(
     }
 }
 
+pub const CPF8_PML_PARTIAL_PLAN_CONTRACT: &str = "cpf8-pml-partial-plan-v1";
+pub const CPF8_PML_SMOKE_CONTRACT: &str = "cpf8-pml-partial-v1";
+pub const CPF8_PML_REMEASURE_CONTRACT: &str = "cpf8-pml-remeasure-v1";
+/// Saha ölçüm bandı (remote kısmi, tam parity hedeflenmez).
+pub const CPF8_PML_SAHA_LEGACY_BAND_LOW: u8 = 45;
+pub const CPF8_PML_SAHA_LEGACY_BAND_HIGH: u8 = 60;
+/// PML-0 — CEF/Lighthouse tam parity hedeflenmez (~45–60 motor bandı).
+pub const CPF8_PML_ENGINE_PERCENT: u8 = 58;
+pub const CPF8_PML_IN_APP_LEGACY_PERCENT: u8 = 52;
+/// PML-4 — in-app Performance/Memory/Lighthouse dock (audit derinliği sınırlı).
+pub const CPF8_PML_IN_APP_COMPLETE_PERCENT: u8 = 72;
+pub const CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT: u8 = 72;
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct Cpf8PmlPartialStatus {
+    pub plan_contract: &'static str,
+    pub engine_percent: u8,
+    pub in_app_percent: u8,
+    pub competitor_ux_percent: u8,
+    pub pml_profiling_panel_ready: bool,
+    pub pml_smoke_ready: bool,
+    pub pml_shortcut_ready: bool,
+    pub lighthouse_embedded_panel_ready: bool,
+    pub lighthouse_shortcut_ready: bool,
+    pub lighthouse_remote_partial_ready: bool,
+    pub pml_signoff_ready: bool,
+    pub full_parity_targeted: bool,
+}
+
+pub fn cpf8_pml_profiling_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PML_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_pml_smoke_fixture_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| {
+        fx.pml_smoke_contract == CPF8_PML_SMOKE_CONTRACT
+            && !fx.performance_measure_marker.is_empty()
+            && !fx.memory_heap_marker.is_empty()
+            && !fx.lighthouse_embedded_marker.is_empty()
+    })
+}
+
+pub fn cpf8_lighthouse_embedded_smoke_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| !fx.lighthouse_embedded_marker.is_empty())
+}
+
+/// PML-5 — `panel=lighthouse` dock (Chrome DevTools Frontend).
+pub fn cpf8_lighthouse_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+/// PML-5 — ⌥⌘L Lighthouse dock.
+pub fn cpf8_lighthouse_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_lighthouse_embedded_panel_ready() -> bool {
+    cpf8_lighthouse_panel_ready() && cpf8_lighthouse_embedded_smoke_ready()
+}
+
+pub fn cpf8_lighthouse_remote_partial_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| !fx.lighthouse_remote_marker.is_empty())
+}
+
+/// PML-4 — ⌥⌘P Performance dock; ⌥⌘M Memory dock.
+pub fn cpf8_pml_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_pml_in_app_percent() -> u8 {
+    if !cpf8_pml_profiling_panel_ready() {
+        return CPF8_PML_IN_APP_LEGACY_PERCENT;
+    }
+    if !cpf8_page_inspector_in_app_ready() {
+        return CPF8_PML_IN_APP_LEGACY_PERCENT;
+    }
+    let elements = cpf8_elements_in_app_percent();
+    if elements >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
+        && cpf8_pml_smoke_fixture_ready()
+        && cpf8_pml_shortcut_ready()
+        && cpf8_lighthouse_embedded_panel_ready()
+        && cpf8_lighthouse_shortcut_ready()
+    {
+        return CPF8_PML_IN_APP_COMPLETE_PERCENT;
+    }
+    elements
+        .max(CPF8_PML_IN_APP_LEGACY_PERCENT)
+        .min(CPF8_PML_IN_APP_COMPLETE_PERCENT)
+}
+
+pub fn cpf8_pml_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
+    let in_app = cpf8_pml_in_app_percent();
+    if in_app >= CPF8_PML_IN_APP_COMPLETE_PERCENT {
+        return CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT;
+    }
+    let mut ux = 33u8;
+    if inspect_fixture_catalog_ready {
+        ux = ux.saturating_add(15);
+    }
+    if in_app > CPF8_PML_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add((in_app - CPF8_PML_IN_APP_LEGACY_PERCENT).min(12));
+    } else if in_app == CPF8_PML_IN_APP_LEGACY_PERCENT {
+        ux = ux.saturating_add(12);
+    }
+    ux.min(CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT)
+}
+
+pub fn cpf8_pml_signoff_ready(strict_enabled: bool, production_gate_ready: bool) -> bool {
+    cpf8_pml_in_app_percent() >= CPF8_PML_IN_APP_COMPLETE_PERCENT
+        && cpf8_pml_profiling_panel_ready()
+        && cpf8_pml_smoke_fixture_ready()
+        && cpf8_pml_shortcut_ready()
+        && cpf8_lighthouse_embedded_panel_ready()
+        && cpf8_lighthouse_shortcut_ready()
+        && strict_enabled
+        && production_gate_ready
+}
+
+pub fn cpf8_pml_partial_status(
+    inspect_fixture_catalog_ready: bool,
+    strict_enabled: bool,
+    production_gate_ready: bool,
+) -> Cpf8PmlPartialStatus {
+    Cpf8PmlPartialStatus {
+        plan_contract: CPF8_PML_PARTIAL_PLAN_CONTRACT,
+        engine_percent: CPF8_PML_ENGINE_PERCENT,
+        in_app_percent: cpf8_pml_in_app_percent(),
+        competitor_ux_percent: cpf8_pml_competitor_ux_percent(inspect_fixture_catalog_ready),
+        pml_profiling_panel_ready: cpf8_pml_profiling_panel_ready(),
+        pml_smoke_ready: cpf8_pml_smoke_fixture_ready(),
+        pml_shortcut_ready: cpf8_pml_shortcut_ready(),
+        lighthouse_embedded_panel_ready: cpf8_lighthouse_embedded_panel_ready(),
+        lighthouse_shortcut_ready: cpf8_lighthouse_shortcut_ready(),
+        lighthouse_remote_partial_ready: cpf8_lighthouse_remote_partial_ready(),
+        pml_signoff_ready: cpf8_pml_signoff_ready(strict_enabled, production_gate_ready),
+        full_parity_targeted: false,
+    }
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -1159,6 +1346,9 @@ mod tests {
         assert!(cpf8_console_smoke_fixture_ready());
         assert!(cpf8_sources_breakpoint_smoke_fixture_ready());
         assert!(cpf8_network_smoke_fixture_ready());
+        assert!(cpf8_pml_smoke_fixture_ready());
+        assert!(cpf8_lighthouse_embedded_smoke_ready());
+        assert!(cpf8_lighthouse_remote_partial_ready());
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
     }
@@ -1261,6 +1451,50 @@ mod tests {
     }
 
     #[test]
+    fn cpf8_pml_partial_rubric() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PML_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL", "0");
+        assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_LEGACY_PERCENT);
+        let ux_legacy = cpf8_pml_competitor_ux_percent(true);
+        assert_eq!(ux_legacy, 60);
+        assert!(ux_legacy >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
+        assert!(ux_legacy <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
+        assert!(CPF8_PML_ENGINE_PERCENT >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
+        assert!(CPF8_PML_ENGINE_PERCENT <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
+        assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_COMPLETE_PERCENT);
+        assert_eq!(cpf8_pml_competitor_ux_percent(true), CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT);
+        let st = cpf8_pml_partial_status(true, true, true);
+        assert!(st.pml_signoff_ready);
+        assert!(!st.full_parity_targeted);
+        assert!(cpf8_lighthouse_remote_partial_ready());
+    }
+
+    #[test]
+    fn cpf8_pml_remeasure_legacy_band() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PML_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL", "0");
+        std::env::set_var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT", "0");
+        let st = cpf8_pml_partial_status(true, false, false);
+        assert!(
+            st.in_app_percent >= CPF8_PML_SAHA_LEGACY_BAND_LOW
+                && st.in_app_percent <= CPF8_PML_SAHA_LEGACY_BAND_HIGH
+        );
+        assert!(
+            st.competitor_ux_percent >= CPF8_PML_SAHA_LEGACY_BAND_LOW
+                && st.competitor_ux_percent <= CPF8_PML_SAHA_LEGACY_BAND_HIGH
+        );
+        assert!(st.lighthouse_remote_partial_ready);
+        assert!(!st.full_parity_targeted);
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
+        std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT");
+    }
+
+    #[test]
     fn cpf8_page_inspector_cdp_fixture() {
         let targets = parse_devtools_cdp_targets(CPF8_CDP_TARGETS_FIXTURE_JSON).expect("json");
         let picked =
@@ -1291,5 +1525,23 @@ mod tests {
         )
         .expect("network panel");
         assert!(network_url.contains("panel=network"));
+        let perf_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("performance"),
+        )
+        .expect("performance panel");
+        assert!(perf_url.contains("panel=performance"));
+        let memory_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("memory"),
+        )
+        .expect("memory panel");
+        assert!(memory_url.contains("panel=memory"));
+        let lighthouse_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("lighthouse"),
+        )
+        .expect("lighthouse panel");
+        assert!(lighthouse_url.contains("panel=lighthouse"));
     }
 }

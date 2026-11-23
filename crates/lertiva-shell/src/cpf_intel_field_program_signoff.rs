@@ -105,6 +105,8 @@ mod fs {
             "/../../scripts/verify-cpf12-intel-field-signoff.mjs"
         ));
         SCRIPT.contains("verify-cpf12-mobile.mjs")
+            && SCRIPT.contains("shell_cpf12_intel_field_signoff_parity_status")
+            && SCRIPT.contains("cpf12_intel_field_signoff.rs")
     }
 }
 

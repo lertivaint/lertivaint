@@ -275,6 +275,8 @@ Ship zinciri (`cpf0-ship-lock-verify.sh`) önce `verify-shell-cursor-operator-ma
 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 
+**Kontrat:** `cpf7-intel-field-signoff-v1` · zincir: `cpf7-intel-field-chain-v1` · IPC: `shell_cpf7_intel_field_signoff_parity_status` · üst kapı: `cpf6-intel-field-signoff-v1` + uzantılar saha + CPF7R-7.
+
 Intel daily / saha zinciri (CPF-6 sonrası, EX-0 plan + R0…R6):
 
 ```bash

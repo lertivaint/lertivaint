@@ -345,6 +345,10 @@ shell-settings-shell-intel-field-program-operator = Shell Intel program: cpf_int
 shell-settings-cpf6-intel-field-ready = CPF-6 Intel daily driver: CPF-5 Intel + web compat field + R-7 ✓
 shell-settings-cpf6-intel-field-building = CPF-6 Intel daily driver: building (verify-cpf6-intel-field-signoff.mjs)
 shell-settings-cpf6-intel-field-operator = CPF-6 Intel daily: cpf5={ $cpf5 } · wc={ $wc } · r7={ $r7 }
+
+shell-settings-cpf7-intel-field-ready = CPF-7 Intel daily driver: CPF-6 Intel + extensions field + R-7 ✓
+shell-settings-cpf7-intel-field-building = CPF-7 Intel daily driver: building (verify-cpf7-intel-field-signoff.mjs)
+shell-settings-cpf7-intel-field-operator = CPF-7 Intel daily: cpf6={ $cpf6 } · ext={ $ext } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel daily driver: CPF-4 Intel + sandbox field + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel daily driver: building (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel daily: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

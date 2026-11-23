@@ -350,6 +350,10 @@ shell-settings-shell-intel-field-program-operator = Shell Intel programı: cpf_i
 shell-settings-cpf6-intel-field-ready = CPF-6 Intel günlük sürücü: CPF-5 Intel + web uyumluluk saha + R-7 ✓
 shell-settings-cpf6-intel-field-building = CPF-6 Intel günlük sürücü: kurulumda (verify-cpf6-intel-field-signoff.mjs)
 shell-settings-cpf6-intel-field-operator = CPF-6 Intel günlük: cpf5={ $cpf5 } · wc={ $wc } · r7={ $r7 }
+
+shell-settings-cpf7-intel-field-ready = CPF-7 Intel günlük sürücü: CPF-6 Intel + uzantılar saha + R-7 ✓
+shell-settings-cpf7-intel-field-building = CPF-7 Intel günlük sürücü: kurulumda (verify-cpf7-intel-field-signoff.mjs)
+shell-settings-cpf7-intel-field-operator = CPF-7 Intel günlük: cpf6={ $cpf6 } · ext={ $ext } · r7={ $r7 }
 shell-settings-cpf5-intel-field-ready = CPF-5 Intel günlük sürücü: CPF-4 Intel + sandbox saha + R-7 ✓
 shell-settings-cpf5-intel-field-building = CPF-5 Intel günlük sürücü: kurulumda (verify-cpf5-intel-field-signoff.mjs)
 shell-settings-cpf5-intel-field-operator = CPF-5 Intel günlük: cpf4={ $cpf4 } · sandbox={ $sandbox } · r7={ $r7 }

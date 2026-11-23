@@ -342,6 +342,9 @@ shell-settings-intel-field-program-operator = Intel field program: consumer={ $c
 shell-settings-shell-intel-field-program-ready = Shell Intel field program: CPF Intel + C2→B2 stack ✓
 shell-settings-shell-intel-field-program-building = Shell Intel field program: building (C2→B2 stack)
 shell-settings-shell-intel-field-program-operator = Shell Intel program: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
+shell-settings-cpf4-intel-field-ready = CPF-4 Intel daily driver: CPF-3 field + shell R-7 + saha suite ✓
+shell-settings-cpf4-intel-field-building = CPF-4 Intel daily driver: building (verify-cpf4-intel-field-signoff.mjs)
+shell-settings-cpf4-intel-field-operator = CPF-4 Intel daily: cpf3={ $cpf3 } · r7={ $r7 } · saha={ $saha }
 shell-settings-intel-field-saha-suite-ready = Intel field suite: fast/full/mac modes + signoff record ready
 shell-settings-intel-field-saha-suite-building = Intel field suite: building (mac-explorer-intel-field-saha-suite.sh)
 shell-settings-intel-field-saha-suite-operator = Intel field suite: fast_chain={ $fast } · script={ $script } · modes={ $modes }

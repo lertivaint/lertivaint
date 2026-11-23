@@ -1,0 +1,5 @@
+{
+  "contract": "intel-field-saha-suite-v1",
+  "depends_on": "shell-intel-field-program-chain-v1",
+  "modes": ["fast", "full", "mac"]
+}

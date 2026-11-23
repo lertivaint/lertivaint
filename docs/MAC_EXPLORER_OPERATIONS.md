@@ -470,6 +470,21 @@ bash scripts/mac-explorer-shell-intel-field-program-signoff-smoke.sh "/Applicati
 node scripts/verify-shell-intel-field-program-chain.mjs
 ```
 
+## Intel saha suite (tek terminal + işaretleme)
+
+**Kontrat:** `intel-field-saha-suite-v1` — kayıt: `~/Library/Application Support/lertivaint/intel-field-saha-suite-last.json`
+
+```bash
+# Repo (hızlı — ship zincirleri + operator matrix)
+bash scripts/mac-explorer-intel-field-saha-suite.sh --fast
+
+# Tam repo kapısı (uzun)
+bash scripts/mac-explorer-intel-field-saha-suite.sh --full
+
+# Mac .app ile tüm Intel saha smokeleri
+bash scripts/mac-explorer-intel-field-saha-suite.sh --mac "/Applications/Lertivaint Explorer.app"
+```
+
 ## CPF-4 kabuk (Intel günlük sürücü)
 
 CPF-3 saha signoff sonrası:

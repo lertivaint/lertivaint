@@ -489,6 +489,8 @@ node scripts/verify-cpf11r7-program-signoff.mjs
 
 ## CPF-12 Mobil (Intel daily + repo — program 1…12 kapanış)
 
+**Kontrat:** `cpf12-intel-field-signoff-v1` · zincir: `cpf12-intel-field-chain-v1` · IPC: `shell_cpf12_intel_field_signoff_parity_status` · üst kapı: `cpf11-intel-field-signoff-v1` + mobil saha + CPF12R-7.
+
 Intel daily / saha zinciri (CPF-11 sonrası, C12/B12 ship):
 
 ```bash

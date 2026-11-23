@@ -165,6 +165,18 @@ function cpf8DevToolsPageNetworkLine(dt, translate) {
   return translate("shell-settings-devtools-network-legacy", { engine, inApp, ux });
 }
 
+function cpf8DevToolsShellDevConsoleLine(dt, translate) {
+  const inApp = dt.shell_dev_console_in_app_percent ?? 0;
+  const ux = dt.shell_dev_console_competitor_ux_percent ?? 0;
+  if (dt.shell_dev_console_signoff_ready) {
+    return translate("shell-settings-devtools-shell-dev-console-signoff", { inApp, ux });
+  }
+  if (dt.shell_dev_console_dual_entry_ready && inApp >= 100) {
+    return translate("shell-settings-devtools-shell-dev-console-ready", { inApp, ux });
+  }
+  return translate("shell-settings-devtools-shell-dev-console-legacy", { inApp, ux });
+}
+
 function cpf8DevToolsSecurityProductLine(dt, translate) {
   const ux = dt.devtools_security_competitor_ux_percent ?? 0;
   const product = dt.devtools_security_product_percent ?? 0;
@@ -354,7 +366,12 @@ function cpf8DevToolsTechnicalLine(dt) {
       ? "sec0=1"
       : "sec0=0";
   const secUxBit = `security=${dt.devtools_security_competitor_ux_percent ?? 0}`;
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${cnBit} · ${sbBit} · ${nwBit} · ${pmlBit} · ${lhBit} · ${lhRemoteBit} · ${udBit} · ${secBit} · ${elementsBit} · ${inAppBit} · ${consoleBit} · ${consoleInAppBit} · ${sourcesBit} · ${sourcesInAppBit} · ${networkBit} · ${networkInAppBit} · ${pmlUxBit} · ${pmlInAppBit} · ${unifiedUxBit} · ${unifiedInAppBit} · ${secUxBit} · ${pageInspBit} · ${dockBit}`;
+  const scBit =
+    dt.shell_dev_console_dual_entry_ready && (dt.shell_dev_console_in_app_percent ?? 0) >= 100
+      ? "sc0=1"
+      : "sc0=0";
+  const scUxBit = `shell_dev_console=${dt.shell_dev_console_competitor_ux_percent ?? 0}`;
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${cnBit} · ${sbBit} · ${nwBit} · ${pmlBit} · ${lhBit} · ${lhRemoteBit} · ${udBit} · ${secBit} · ${scBit} · ${elementsBit} · ${inAppBit} · ${consoleBit} · ${consoleInAppBit} · ${sourcesBit} · ${sourcesInAppBit} · ${networkBit} · ${networkInAppBit} · ${pmlUxBit} · ${pmlInAppBit} · ${unifiedUxBit} · ${unifiedInAppBit} · ${secUxBit} · ${scUxBit} · ${pageInspBit} · ${dockBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */
@@ -4941,6 +4958,7 @@ export async function refreshSettingsPanel() {
         lines.push(cpf8DevToolsPmlPartialLine(dtParity, t));
         lines.push(cpf8DevToolsUnifiedDockLine(dtParity, t));
         lines.push(cpf8DevToolsSecurityProductLine(dtParity, t));
+        lines.push(cpf8DevToolsShellDevConsoleLine(dtParity, t));
         lines.push(cpf8DevToolsElementsDomLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateFieldLine(dtParity, t));
         lines.push(cpf8DevToolsProductionGateLine(dtParity, t));
@@ -5266,14 +5284,6 @@ export function initShellFluidityDiagSurface() {
     try {
       const snap = await invoke("shell_osr_fluidity_baseline_snapshot");
       showJson(t("shell-fluidity-diag-baseline-title"), snap);
-    } catch (err) {
-      if (out) out.textContent = String(err);
-    }
-  });
-
-  document.getElementById("shell-fluidity-diag-inspector")?.addEventListener("click", async () => {
-    try {
-      await invoke("shell_open_web_inspector");
     } catch (err) {
       if (out) out.textContent = String(err);
     }

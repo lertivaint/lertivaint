@@ -370,6 +370,14 @@ Plan: [CPF8_UNIFIED_DOCK_ENTRY_100_PLAN.md](CPF8_UNIFIED_DOCK_ENTRY_100_PLAN.md)
 
 Plan: [CPF8_DEVTOOLS_SECURITY_PRODUCT_100_PLAN.md](CPF8_DEVTOOLS_SECURITY_PRODUCT_100_PLAN.md) · verify: `verify-cpf8-sec0-security-product.mjs`.
 
+### CPF-8 Geliştirici konsolu (fluidity diag)
+
+| Boyut | Eski | SC-0 |
+|-------|------|------|
+| Kabuk WebView vs sayfa DevTools | ~35–45% | **100%** |
+
+Plan: [CPF8_SHELL_DEV_CONSOLE_100_PLAN.md](CPF8_SHELL_DEV_CONSOLE_100_PLAN.md) · verify: `verify-cpf8-sc0-shell-dev-console.mjs`.
+
 ---
 
 ## CPF-9 — Sync / hesap / PWA (%15 → %100)

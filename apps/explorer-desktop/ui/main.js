@@ -44,6 +44,7 @@ import {
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
+import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
 
@@ -7197,11 +7198,22 @@ async function initDevToolsSettings() {
     dockApi.openSmokeFixture?.().catch((err) => showNavError(String(err)));
   });
 
+  const fluidityOut = document.getElementById("shell-fluidity-diag-output");
+  const shellDevConsole = registerShellDevConsoleRouting({
+    invoke,
+    showNavError,
+    translate: t,
+    writeStatus: (text) => {
+      if (fluidityOut) fluidityOut.textContent = text;
+    },
+  });
+
   const syncInspectorChrome = async () => {
     await syncOpenPageInspectorUi();
     await dockApi.syncDockButtons?.();
     await refreshDomSmokeLine();
     await dockApi.applyDomSmokeMeta?.();
+    await shellDevConsole.syncPageDevToolsButton?.();
   };
 
   await refreshStatus();

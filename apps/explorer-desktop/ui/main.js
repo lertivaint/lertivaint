@@ -4773,6 +4773,14 @@ async function checkVitrinUpdate(appVersion) {
   }
 }
 
+function shellConsumerVersionLabels() {
+  try {
+    return localStorage.getItem("lertivaint-shell-developer-surface") !== "1";
+  } catch {
+    return true;
+  }
+}
+
 async function syncProductVersionLabels() {
   try {
     const cfg = await invoke("updater_config");
@@ -4780,15 +4788,17 @@ async function syncProductVersionLabels() {
     let wave = "";
     try {
       const id = await invoke("shell_build_identity");
-      wave = id?.shell_fix_wave ? ` · ${id.shell_fix_wave}` : "";
       document.documentElement.dataset.shellFixWave = id?.shell_fix_wave ?? "";
+      if (!shellConsumerVersionLabels() && id?.shell_fix_wave) {
+        wave = ` · ${id.shell_fix_wave}`;
+      }
     } catch {
       /* pre-0.0.18 builds */
     }
     const ribbon = document.querySelector(".product-ribbon");
     if (ribbon) ribbon.textContent = `Premium · v${v}${wave}`;
     const ver = document.querySelector(".explorer-version");
-    if (ver) ver.textContent = `v${v}${wave}`;
+    if (ver) ver.textContent = shellConsumerVersionLabels() ? `v${v}` : `v${v}${wave}`;
     const startBadge = document.getElementById("start-version-badge");
     if (startBadge) startBadge.textContent = `Premium shell · v${v}`;
     try {

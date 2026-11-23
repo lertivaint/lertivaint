@@ -3199,6 +3199,20 @@ export function renderShellChrome(shell) {
   syncChromeShellChrome100W20Markers();
   syncChromeShellChrome100W21Markers();
   syncChromeShellChrome100W22Markers();
+  resyncChromeSettingsEmbedIfOpen();
+}
+
+/** Otomatik kayıt / renderShellChrome sonrası ayarlar embed düzenini korur. */
+export function resyncChromeSettingsEmbedIfOpen() {
+  if (chromeSettingsParityOpenPanelId(null) !== "shell-settings-panel") return;
+  syncChromeVisualParitySettingsEmbed("shell-settings-panel");
+  scheduleChromeSettingsEmbedLayoutSync("shell-settings-panel");
+  if (chromeSettingsSinglePaneActive()) {
+    const search = document.getElementById("settings-search-input");
+    if (!search?.value?.trim()) {
+      syncChromeSettingsCategoryPane(activeSettingsCategoryTargetId());
+    }
+  }
 }
 
 const NAV_ERROR_TAB_MAX = 32;
@@ -3685,12 +3699,30 @@ function scheduleChromeSettingsEmbedLayoutSync(openPanelId) {
   });
 }
 
+/** Açık chrome ayarları paneli için geçerli side-panel kimliği (yanlış null çağrılara karşı). */
+function chromeSettingsParityOpenPanelId(openPanelId) {
+  if (openPanelId === "shell-settings-panel") return openPanelId;
+  if (document.documentElement.getAttribute("data-chrome-visual-parity") !== "1") {
+    return openPanelId ?? null;
+  }
+  const panel = document.getElementById("shell-settings-panel");
+  if (!panel || panel.classList.contains("hidden")) return openPanelId ?? null;
+  return "shell-settings-panel";
+}
+
 /** chrome://settings — panel viewport’a taşınır (header modal/stacking kaçınır). */
 export function syncChromeSettingsPanelViewportMount(openPanelId) {
   const panel = document.getElementById("shell-settings-panel");
   if (!panel) return;
+  const parityViewportKeep =
+    document.documentElement.getAttribute("data-chrome-visual-parity") === "1" &&
+    !panel.classList.contains("hidden");
+  if (parityViewportKeep) {
+    openPanelId = "shell-settings-panel";
+  }
   if (!chromeVisualParityFullPageSettings(openPanelId)) {
     if (
+      !parityViewportKeep &&
       chromeSettingsPanelMountParent &&
       panel.parentElement !== chromeSettingsPanelMountParent
     ) {
@@ -3711,6 +3743,7 @@ export function syncChromeSettingsPanelViewportMount(openPanelId) {
 
 /** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
 export function syncChromeVisualParitySettingsEmbed(openPanelId) {
+  openPanelId = chromeSettingsParityOpenPanelId(openPanelId);
   const root = document.documentElement;
   if (!chromeVisualParityFullPageSettings(openPanelId)) {
     delete root.dataset.chromeSettingsEmbed;
@@ -5331,7 +5364,8 @@ export function syncChromeShellChrome100W18Markers(meta = {}) {
   syncChromeShellChrome100W18ContractMarkers();
   window.__lertivaSyncChromeShellChrome100W18Markers = syncChromeShellChrome100W18Markers;
   initChromeA11yFocusVisibleMap();
-  initChromeSidePanelA11y(null);
+  const openPanel = document.querySelector(".chrome-side-panel:not(.hidden)")?.id ?? null;
+  syncChromeSidePanelA11y(openPanel);
   initChromeA11yAuditStatus(meta);
   const root = document.documentElement;
   const pct = cpf4ShellChromeA11yAdvancedParityPercent();

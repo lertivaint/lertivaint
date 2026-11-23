@@ -74,6 +74,7 @@ for (const needle of [
   "syncChromeSettingsHardwareRelaunch",
   "syncChromeSettingsPanelViewportMount",
   "syncChromeSettingsPaneChromeStyle",
+  "resyncChromeSettingsEmbedIfOpen",
 ]) {
   if (!js.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

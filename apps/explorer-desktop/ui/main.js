@@ -50,6 +50,7 @@ import {
   cpf12MobileFieldTier,
   cpf12MobileCompletenessPct,
   flashChromeSettingsAutosaveStatus,
+  resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
@@ -6642,6 +6643,7 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
       },
     });
     renderShellChrome(shell);
+    resyncChromeSettingsEmbedIfOpen();
     const nextLocale = uiLanguageEl?.value ?? "system";
     try {
       if (nextLocale === "system") {

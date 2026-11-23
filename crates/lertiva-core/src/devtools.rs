@@ -139,6 +139,7 @@ pub struct Cpf8InspectFixture {
     pub performance_measure_marker: String,
     pub memory_heap_marker: String,
     pub lighthouse_remote_marker: String,
+    pub lighthouse_embedded_marker: String,
 }
 
 pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
@@ -229,6 +230,11 @@ pub fn cpf8_inspect_fixture() -> Option<Cpf8InspectFixture> {
             .to_string(),
         lighthouse_remote_marker: v
             .get("lighthouse_remote_marker")
+            .and_then(|x| x.as_str())
+            .unwrap_or_default()
+            .to_string(),
+        lighthouse_embedded_marker: v
+            .get("lighthouse_embedded_marker")
             .and_then(|x| x.as_str())
             .unwrap_or_default()
             .to_string(),
@@ -374,7 +380,13 @@ pub fn inspector_frontend_url(
     if let Some(panel) = panel.filter(|p| !p.is_empty()) {
         if matches!(
             panel,
-            "console" | "elements" | "network" | "sources" | "performance" | "memory"
+            "console"
+                | "elements"
+                | "network"
+                | "sources"
+                | "performance"
+                | "memory"
+                | "lighthouse"
         ) {
             url.push_str("&panel=");
             url.push_str(panel);
@@ -839,7 +851,7 @@ pub const CPF8_PML_SMOKE_CONTRACT: &str = "cpf8-pml-partial-v1";
 /// PML-0 — CEF/Lighthouse tam parity hedeflenmez (~45–60 motor bandı).
 pub const CPF8_PML_ENGINE_PERCENT: u8 = 58;
 pub const CPF8_PML_IN_APP_LEGACY_PERCENT: u8 = 52;
-/// PML-4 — in-app Performance/Memory dock; Lighthouse yalnızca remote kısmi.
+/// PML-4 — in-app Performance/Memory/Lighthouse dock (audit derinliği sınırlı).
 pub const CPF8_PML_IN_APP_COMPLETE_PERCENT: u8 = 72;
 pub const CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT: u8 = 72;
 
@@ -853,6 +865,8 @@ pub struct Cpf8PmlPartialStatus {
     pub pml_profiling_panel_ready: bool,
     pub pml_smoke_ready: bool,
     pub pml_shortcut_ready: bool,
+    pub lighthouse_embedded_panel_ready: bool,
+    pub lighthouse_shortcut_ready: bool,
     pub lighthouse_remote_partial_ready: bool,
     pub pml_signoff_ready: bool,
     pub full_parity_targeted: bool,
@@ -869,8 +883,30 @@ pub fn cpf8_pml_smoke_fixture_ready() -> bool {
         fx.pml_smoke_contract == CPF8_PML_SMOKE_CONTRACT
             && !fx.performance_measure_marker.is_empty()
             && !fx.memory_heap_marker.is_empty()
-            && !fx.lighthouse_remote_marker.is_empty()
+            && !fx.lighthouse_embedded_marker.is_empty()
     })
+}
+
+pub fn cpf8_lighthouse_embedded_smoke_ready() -> bool {
+    cpf8_inspect_fixture().is_some_and(|fx| !fx.lighthouse_embedded_marker.is_empty())
+}
+
+/// PML-5 — `panel=lighthouse` dock (Chrome DevTools Frontend).
+pub fn cpf8_lighthouse_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+/// PML-5 — ⌥⌘L Lighthouse dock.
+pub fn cpf8_lighthouse_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_lighthouse_embedded_panel_ready() -> bool {
+    cpf8_lighthouse_panel_ready() && cpf8_lighthouse_embedded_smoke_ready()
 }
 
 pub fn cpf8_lighthouse_remote_partial_ready() -> bool {
@@ -895,6 +931,8 @@ pub fn cpf8_pml_in_app_percent() -> u8 {
     if elements >= CPF8_ELEMENTS_IN_APP_ED4_SHORTCUT_PERCENT
         && cpf8_pml_smoke_fixture_ready()
         && cpf8_pml_shortcut_ready()
+        && cpf8_lighthouse_embedded_panel_ready()
+        && cpf8_lighthouse_shortcut_ready()
     {
         return CPF8_PML_IN_APP_COMPLETE_PERCENT;
     }
@@ -925,7 +963,8 @@ pub fn cpf8_pml_signoff_ready(strict_enabled: bool, production_gate_ready: bool)
         && cpf8_pml_profiling_panel_ready()
         && cpf8_pml_smoke_fixture_ready()
         && cpf8_pml_shortcut_ready()
-        && cpf8_lighthouse_remote_partial_ready()
+        && cpf8_lighthouse_embedded_panel_ready()
+        && cpf8_lighthouse_shortcut_ready()
         && strict_enabled
         && production_gate_ready
 }
@@ -943,6 +982,8 @@ pub fn cpf8_pml_partial_status(
         pml_profiling_panel_ready: cpf8_pml_profiling_panel_ready(),
         pml_smoke_ready: cpf8_pml_smoke_fixture_ready(),
         pml_shortcut_ready: cpf8_pml_shortcut_ready(),
+        lighthouse_embedded_panel_ready: cpf8_lighthouse_embedded_panel_ready(),
+        lighthouse_shortcut_ready: cpf8_lighthouse_shortcut_ready(),
         lighthouse_remote_partial_ready: cpf8_lighthouse_remote_partial_ready(),
         pml_signoff_ready: cpf8_pml_signoff_ready(strict_enabled, production_gate_ready),
         full_parity_targeted: false,
@@ -1302,6 +1343,7 @@ mod tests {
         assert!(cpf8_sources_breakpoint_smoke_fixture_ready());
         assert!(cpf8_network_smoke_fixture_ready());
         assert!(cpf8_pml_smoke_fixture_ready());
+        assert!(cpf8_lighthouse_embedded_smoke_ready());
         assert!(cpf8_lighthouse_remote_partial_ready());
         assert!(cpf8_defaults_secure_when_off());
         clear_devtools_env();
@@ -1461,5 +1503,11 @@ mod tests {
         )
         .expect("memory panel");
         assert!(memory_url.contains("panel=memory"));
+        let lighthouse_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("lighthouse"),
+        )
+        .expect("lighthouse panel");
+        assert!(lighthouse_url.contains("panel=lighthouse"));
     }
 }

@@ -19,5 +19,6 @@
   "pml_smoke_contract": "cpf8-pml-partial-v1",
   "performance_measure_marker": "CPF8_PERF_MEASURE_SMOKE",
   "memory_heap_marker": "CPF8_MEMORY_HEAP_SMOKE",
-  "lighthouse_remote_marker": "CPF8_LIGHTHOUSE_REMOTE_PARTIAL"
+  "lighthouse_remote_marker": "CPF8_LIGHTHOUSE_REMOTE_PARTIAL",
+  "lighthouse_embedded_marker": "CPF8_LIGHTHOUSE_EMBEDDED_SMOKE"
 }

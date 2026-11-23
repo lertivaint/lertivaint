@@ -169,14 +169,33 @@ function cpf8DevToolsPmlPartialLine(dt, translate) {
   const engine = dt.pml_engine_percent ?? 58;
   const inApp = dt.pml_in_app_percent ?? 0;
   const ux = dt.pml_competitor_ux_percent ?? 0;
-  const lh = dt.lighthouse_remote_partial_ready ? "1" : "0";
+  const lh = dt.lighthouse_embedded_panel_ready ? "1" : "0";
+  const lhRemote = dt.lighthouse_remote_partial_ready ? "1" : "0";
   if (dt.pml_signoff_ready) {
-    return translate("shell-settings-devtools-pml-signoff", { engine, inApp, ux, lh });
+    return translate("shell-settings-devtools-pml-signoff", {
+      engine,
+      inApp,
+      ux,
+      lh,
+      lhRemote,
+    });
   }
   if (dt.pml_profiling_panel_ready && inApp >= 72) {
-    return translate("shell-settings-devtools-pml-ready", { engine, inApp, ux, lh });
+    return translate("shell-settings-devtools-pml-ready", {
+      engine,
+      inApp,
+      ux,
+      lh,
+      lhRemote,
+    });
   }
-  return translate("shell-settings-devtools-pml-legacy", { engine, inApp, ux, lh });
+  return translate("shell-settings-devtools-pml-legacy", {
+    engine,
+    inApp,
+    ux,
+    lh,
+    lhRemote,
+  });
 }
 
 function cpf8DevToolsPageConsoleLine(dt, translate) {
@@ -287,8 +306,9 @@ function cpf8DevToolsTechnicalLine(dt) {
     dt.pml_shortcut_ready && (dt.pml_in_app_percent ?? 0) >= 72 ? "pml4=1" : "pml4=0";
   const pmlUxBit = `pml=${dt.pml_competitor_ux_percent ?? 0}`;
   const pmlInAppBit = `pml_in_app=${dt.pml_in_app_percent ?? 0}`;
-  const lhBit = dt.lighthouse_remote_partial_ready ? "lh_remote=1" : "lh_remote=0";
-  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${cnBit} · ${sbBit} · ${nwBit} · ${pmlBit} · ${lhBit} · ${elementsBit} · ${inAppBit} · ${consoleBit} · ${consoleInAppBit} · ${sourcesBit} · ${sourcesInAppBit} · ${networkBit} · ${networkInAppBit} · ${pmlUxBit} · ${pmlInAppBit} · ${pageInspBit} · ${dockBit}`;
+  const lhBit = dt.lighthouse_embedded_panel_ready ? "lh_embed=1" : "lh_embed=0";
+  const lhRemoteBit = dt.lighthouse_remote_partial_ready ? "lh_remote=1" : "lh_remote=0";
+  return `devtools-technical · ${portBit} · ${inspectBit} · ${secureBit} · ${ackBit} · ${b11Bit} · ${e11Bit} · ${c11Bit} · ${dt5Bit} · ${dt6Bit} · ${strictBit} · ${gateBit} · ${fieldBit} · ${ed0Bit} · ${ed2Bit} · ${ed3Bit} · ${ed4Bit} · ${signoffBit} · ${smokeBit} · ${cnBit} · ${sbBit} · ${nwBit} · ${pmlBit} · ${lhBit} · ${lhRemoteBit} · ${elementsBit} · ${inAppBit} · ${consoleBit} · ${consoleInAppBit} · ${sourcesBit} · ${sourcesInAppBit} · ${networkBit} · ${networkInAppBit} · ${pmlUxBit} · ${pmlInAppBit} · ${pageInspBit} · ${dockBit}`;
 }
 
 /** CPF-7 program R0 — extensions saha özeti (verify-cpf7-extensions-r0-baseline.mjs). */

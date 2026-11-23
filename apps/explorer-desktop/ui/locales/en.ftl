@@ -666,10 +666,11 @@ shell-settings-devtools-network-ready = Page Network: engine { $engine }% · in-
 shell-settings-devtools-network-signoff = Page Network program: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — NW shortcuts + DT-5 strict signoff
 devtools-dock-page-performance = Performance dock (split view)
 devtools-dock-page-memory = Memory dock (split view)
-devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M — Performance / Memory dock. Lighthouse is remote-only (full parity not targeted).
-shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — remote partial; Lighthouse remote={ $lh }
-shell-settings-devtools-pml-ready = Perf/Memory partial: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% (cap 72%) — Lighthouse remote={ $lh }
-shell-settings-devtools-pml-signoff = PML program signoff: engine { $engine }% · in-app { $inApp }% · UX { $ux }% — partial ceiling, not Chrome 100%; Lighthouse remote={ $lh }
+devtools-dock-page-lighthouse = Lighthouse dock (split view)
+devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit depth depends on CEF build).
+shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Lighthouse embedded={ $lh } · remote fallback={ $lhRemote }
+shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse partial: engine { $engine }% · in-app { $inApp }% · UX { $ux }% (cap 72%) — embedded LH={ $lh }
+shell-settings-devtools-pml-signoff = PML program signoff: engine { $engine }% · in-app { $inApp }% · UX { $ux }% — partial ceiling; embedded LH={ $lh } · remote={ $lhRemote }
 shell-settings-devtools-console-legacy = Page Console (CN-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — external attach until dock
 shell-settings-devtools-console-ready = Page Console: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Console panel in shell
 shell-settings-devtools-console-signoff = Page Console program: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — CN shortcuts + DT-5 strict signoff

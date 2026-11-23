@@ -78,6 +78,7 @@ export function initDevToolsDock({
   const networkDockBtn = document.getElementById("devtools-dock-network");
   const performanceDockBtn = document.getElementById("devtools-dock-performance");
   const memoryDockBtn = document.getElementById("devtools-dock-memory");
+  const lighthouseDockBtn = document.getElementById("devtools-dock-lighthouse");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -101,6 +102,7 @@ export function initDevToolsDock({
     if (networkDockBtn) networkDockBtn.disabled = disabled;
     if (performanceDockBtn) performanceDockBtn.disabled = disabled;
     if (memoryDockBtn) memoryDockBtn.disabled = disabled;
+    if (lighthouseDockBtn) lighthouseDockBtn.disabled = disabled;
   };
 
   const mountDock = async (panel) => {
@@ -119,6 +121,8 @@ export function initDevToolsDock({
       view = await invoke("shell_page_performance_frontend");
     } else if (panel === "memory") {
       view = await invoke("shell_page_memory_frontend");
+    } else if (panel === "lighthouse") {
+      view = await invoke("shell_page_lighthouse_frontend");
     } else {
       view = await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
     }
@@ -140,6 +144,9 @@ export function initDevToolsDock({
     }
     if (panel === "memory") {
       document.documentElement.dataset.cpf8PmlDockMemory = "1";
+    }
+    if (panel === "lighthouse") {
+      document.documentElement.dataset.cpf8PmlDockLighthouse = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -210,6 +217,10 @@ export function initDevToolsDock({
 
   memoryDockBtn?.addEventListener("click", () => {
     mountDock("memory").catch((err) => showNavError(String(err)));
+  });
+
+  lighthouseDockBtn?.addEventListener("click", () => {
+    mountDock("lighthouse").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

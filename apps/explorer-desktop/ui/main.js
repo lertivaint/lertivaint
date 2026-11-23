@@ -5622,6 +5622,13 @@ async function bootstrapShellSession() {
         dt.pml_competitor_ux_percent ?? 0,
       );
       document.documentElement.dataset.cpf8PmlSignoff = dt.pml_signoff_ready ? "1" : "0";
+      document.documentElement.dataset.cpf8LighthouseEmbeddedPanel = dt
+        .lighthouse_embedded_panel_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.cpf8LighthouseShortcut = dt.lighthouse_shortcut_ready
+        ? "1"
+        : "0";
       document.documentElement.dataset.cpf8LighthouseRemotePartial = dt.lighthouse_remote_partial_ready
         ? "1"
         : "0";
@@ -7180,6 +7187,7 @@ async function initDevToolsSettings() {
     mountPageNetwork: () => dockApi.mountDock?.("network"),
     mountPagePerformance: () => dockApi.mountDock?.("performance"),
     mountPageMemory: () => dockApi.mountDock?.("memory"),
+    mountPageLighthouse: () => dockApi.mountDock?.("lighthouse"),
     showNavError,
   });
 

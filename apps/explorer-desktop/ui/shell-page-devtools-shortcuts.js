@@ -10,6 +10,7 @@ export function initPageDevToolsShortcuts({
   mountPageNetwork,
   mountPagePerformance,
   mountPageMemory,
+  mountPageLighthouse,
   showNavError,
 }) {
   const tryOpenPageInspector = async () => {
@@ -104,7 +105,21 @@ export function initPageDevToolsShortcuts({
 
   window.__lertivaTryPageNetworkShortcut = tryOpenPageNetwork;
   window.__lertivaTryPagePerformanceShortcut = tryOpenPagePerformance;
+  const tryOpenPageLighthouse = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!s?.enabled) return false;
+      await mountPageLighthouse?.();
+      document.documentElement.dataset.cpf8PageLighthouseShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
   window.__lertivaTryPageMemoryShortcut = tryOpenPageMemory;
+  window.__lertivaTryPageLighthouseShortcut = tryOpenPageLighthouse;
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
@@ -136,6 +151,11 @@ export function initPageDevToolsShortcuts({
     if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "m") {
       ev.preventDefault();
       tryOpenPageMemory();
+      return;
+    }
+    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "l") {
+      ev.preventDefault();
+      tryOpenPageLighthouse();
     }
   });
 
@@ -146,5 +166,6 @@ export function initPageDevToolsShortcuts({
     tryOpenPageNetwork,
     tryOpenPagePerformance,
     tryOpenPageMemory,
+    tryOpenPageLighthouse,
   };
 }

@@ -40,6 +40,7 @@
     window.CPF8_MEMORY_HEAP_SMOKE =
       typeof performance.memory !== "undefined" ? performance.memory.usedJSHeapSize : 0;
     window.CPF8_LIGHTHOUSE_REMOTE_PARTIAL = "cpf8-pml-partial-v1";
+    window.CPF8_LIGHTHOUSE_EMBEDDED_SMOKE = "CPF8_LIGHTHOUSE_EMBEDDED_SMOKE";
     const host = document.getElementById("shadow-host");
     const root = host.attachShadow({ mode: "open" });
     root.innerHTML =

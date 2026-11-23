@@ -1927,6 +1927,8 @@ struct ShellDevToolsParityStatus {
     pml_profiling_panel_ready: bool,
     pml_smoke_ready: bool,
     pml_shortcut_ready: bool,
+    lighthouse_embedded_panel_ready: bool,
+    lighthouse_shortcut_ready: bool,
     lighthouse_remote_partial_ready: bool,
     pml_signoff_ready: bool,
     pml_full_parity_targeted: bool,
@@ -4829,6 +4831,8 @@ fn build_shell_devtools_parity_status() -> ShellDevToolsParityStatus {
         pml_profiling_panel_ready: pml.pml_profiling_panel_ready,
         pml_smoke_ready: pml.pml_smoke_ready,
         pml_shortcut_ready: pml.pml_shortcut_ready,
+        lighthouse_embedded_panel_ready: pml.lighthouse_embedded_panel_ready,
+        lighthouse_shortcut_ready: pml.lighthouse_shortcut_ready,
         lighthouse_remote_partial_ready: pml.lighthouse_remote_partial_ready,
         pml_signoff_ready: pml.pml_signoff_ready,
         pml_full_parity_targeted: pml.full_parity_targeted,
@@ -6016,6 +6020,12 @@ fn shell_page_memory_frontend(state: State<AppState>) -> Result<ShellPageDevtool
     shell_page_devtools_open_view(&state, Some("memory"))
 }
 
+/// PML-5 — sayfa Lighthouse paneli (gömülü DevTools Frontend).
+#[tauri::command]
+fn shell_page_lighthouse_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("lighthouse"))
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
@@ -6038,6 +6048,7 @@ fn shell_open_page_devtools(
         Some("network") => "Network",
         Some("performance") => "Performance",
         Some("memory") => "Memory",
+        Some("lighthouse") => "Lighthouse",
         _ => "Elements",
     };
     let title = if view.target_title.is_empty() {
@@ -9778,6 +9789,7 @@ pub fn run() {
             shell_page_network_frontend,
             shell_page_performance_frontend,
             shell_page_memory_frontend,
+            shell_page_lighthouse_frontend,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

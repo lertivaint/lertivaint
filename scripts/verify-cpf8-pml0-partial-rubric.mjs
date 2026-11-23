@@ -24,19 +24,21 @@ for (const [file, needles] of [
   ],
   [
     path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
-    ["shell_page_performance_frontend", "pml_competitor_ux_percent"],
+    ["shell_page_performance_frontend", "lighthouse_embedded_panel_ready"],
+    ["shell_page_lighthouse_frontend", "panel=lighthouse"],
   ],
   [
     path.join(root, "apps/explorer-desktop/ui/shell-page-devtools-shortcuts.js"),
     [
       "__lertivaTryPagePerformanceShortcut",
       "__lertivaTryPageMemoryShortcut",
-      'key.toLowerCase() === "p"',
+      "__lertivaTryPageLighthouseShortcut",
+      'key.toLowerCase() === "l"',
     ],
   ],
   [
     path.join(root, "apps/explorer-desktop/ui/shell-devtools-dock.js"),
-    ["devtools-dock-performance", "devtools-dock-memory"],
+    ["devtools-dock-performance", "devtools-dock-memory", "devtools-dock-lighthouse"],
   ],
   [path.join(root, "docs/CPF8_PML_PARTIAL_PLAN.md"), ["cpf8-pml-partial-plan-v1"]],
 ]) {
@@ -58,6 +60,7 @@ for (const key of [
   "performance_measure_marker",
   "memory_heap_marker",
   "lighthouse_remote_marker",
+  "lighthouse_embedded_marker",
 ]) {
   if (!fx[key]) errors.push(`inspect fixture ${key} missing`);
 }

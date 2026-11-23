@@ -54,6 +54,35 @@ for (const doc of ["docs/DISTRIBUTION_COMPETITOR_PARITY.md", "docs/DISTRIBUTION_
   }
 }
 
+const suiteSh = path.join(root, "scripts/mac-explorer-intel-field-saha-suite.sh");
+if (fs.existsSync(suiteSh)) {
+  const suite = fs.readFileSync(suiteSh, "utf8");
+  if (!suite.includes("mac-explorer-cpf10-intel-field-signoff-smoke.sh")) {
+    errors.push("mac-explorer-intel-field-saha-suite.sh: missing cpf10 intel smoke");
+  }
+}
+
+for (const doc of [
+  "docs/MAC_EXPLORER_OPERATIONS.md",
+  "docs/SHELL_COMPETITOR_PARITY.md",
+]) {
+  const docPath = path.join(root, doc);
+  if (fs.existsSync(docPath)) {
+    const text = fs.readFileSync(docPath, "utf8");
+    if (!text.includes("verify-cpf10-intel-field-signoff.mjs")) {
+      errors.push(`${doc}: missing verify-cpf10-intel-field-signoff.mjs`);
+    }
+    if (!text.includes("shell_cpf10_intel_field_signoff_parity_status")) {
+      errors.push(`${doc}: missing shell_cpf10_intel_field_signoff_parity_status`);
+    }
+  }
+}
+
+const signoffRs = path.join(root, "crates/lertiva-shell/src/cpf10_intel_field_signoff.rs");
+if (!fs.existsSync(signoffRs)) {
+  errors.push("cpf10_intel_field_signoff.rs missing");
+}
+
 if (errors.length) {
   console.error("verify-cpf10-intel-field-chain: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

@@ -48,6 +48,8 @@ node scripts/verify-cpf2-osr-100-r0.mjs
 node scripts/verify-cpf2-osr-100-r1.mjs
 ```
 
+**Boot:** debounced `scheduleOsrViewportSync` (`cpf2-osr-boot-viewport-defer-v1`) yalnızca `shellBootComplete` veya ilk OSR commit sonrası — soğuk açılışta `set_view` IPC fırtınası `navigation_committed` ile yarışmaz; açılışta yalnızca `syncOsrViewportToShell` (promote öncesi).
+
 ---
 
 ## R-2 — resize / son kare ghost

@@ -163,6 +163,8 @@ export const CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT = "cpf-consumer-surface-progr
 export const CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT = "cpf-intel-field-program-signoff-v1";
 /** Shell Intel saha programı — verify-shell-intel-field-program-signoff.mjs */
 export const SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT = "shell-intel-field-program-signoff-v1";
+/** Intel saha suite — verify-intel-field-saha-suite.mjs */
+export const INTEL_FIELD_SAHA_SUITE_CONTRACT = "intel-field-saha-suite-v1";
 /** CPF-C2-PROGRAM kabuk kapanışı — verify-cpfc2program-program-signoff.mjs */
 export const CPFC2PROGRAM_SIGNOFF_CONTRACT = "cpfc2program-signoff-v1";
 /** CPF-SHELL-CHROME-PROGRAM (4.7) — verify-cpfshellchromeprogram-program-signoff.mjs */
@@ -6029,6 +6031,19 @@ async function bootstrapShellSession() {
         "shell-intel-field-program-chain-v1";
     } catch (shellIntelErr) {
       console.warn("bootstrapShellSession shell intel field program", shellIntelErr);
+    }
+    try {
+      const sahaSuite = await invoke("shell_intel_field_saha_suite_parity_status");
+      document.documentElement.dataset.intelFieldSahaSuiteContract =
+        sahaSuite.intel_field_saha_suite_contract ?? INTEL_FIELD_SAHA_SUITE_CONTRACT;
+      document.documentElement.dataset.intelFieldSahaSuiteReady = sahaSuite.intel_field_saha_suite_ready
+        ? "1"
+        : "0";
+      document.documentElement.dataset.intelFieldSahaSuiteModes = (
+        sahaSuite.suite_modes ?? ["fast", "full", "mac"]
+      ).join(",");
+    } catch (sahaSuiteErr) {
+      console.warn("bootstrapShellSession intel field saha suite", sahaSuiteErr);
     }
     try {
       const cpfc2program = await invoke("shell_cpf_c2_program_parity_status");

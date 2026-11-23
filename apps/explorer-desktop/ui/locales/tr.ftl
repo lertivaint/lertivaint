@@ -347,6 +347,9 @@ shell-settings-intel-field-program-operator = Intel saha programı: consumer={ $
 shell-settings-shell-intel-field-program-ready = Shell Intel saha programı: CPF Intel + C2→B2 stack ✓
 shell-settings-shell-intel-field-program-building = Shell Intel saha programı: kurulumda (C2→B2 stack)
 shell-settings-shell-intel-field-program-operator = Shell Intel programı: cpf_intel={ $cpf } · stack={ $stack } · b2={ $b2 }
+shell-settings-intel-field-saha-suite-ready = Intel saha suite: fast/full/mac modları + signoff kaydı hazır
+shell-settings-intel-field-saha-suite-building = Intel saha suite: kurulumda (mac-explorer-intel-field-saha-suite.sh)
+shell-settings-intel-field-saha-suite-operator = Intel saha suite: fast_chain={ $fast } · script={ $script } · modes={ $modes }
 shell-developer-hub-summary = Geliştirici hub
 shell-developer-hub-hint = Parity özeti ve diagnostik; Inspector konsoluna yapıştırma gerekmez. Kısayol ⌥⌘I panel, ⌥⌘F akıcılık.
 shell-developer-hub-refresh = Hub yenile

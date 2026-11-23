@@ -550,7 +550,7 @@ node scripts/verify-shell-intel-field-program-chain.mjs
 
 ## Intel saha suite (tek terminal + işaretleme)
 
-**Kontrat:** `intel-field-saha-suite-v1` — kayıt: `~/Library/Application Support/lertivaint/intel-field-saha-suite-last.json`
+**Kontrat:** `intel-field-saha-suite-v1` — kayıt: `~/Library/Application Support/lertivaint/intel-field-saha-suite-last.json` · IPC: `shell_intel_field_saha_suite_parity_status` · repo kapısı: `node scripts/verify-intel-field-saha-suite.mjs`
 
 ```bash
 # Repo (hızlı — ship zincirleri + operator matrix)

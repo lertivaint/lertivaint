@@ -71,6 +71,8 @@ run_node() {
 echo "=== mac-explorer-intel-field-saha-suite ==="
 echo "contract: ${CONTRACT}  mode: ${MODE}  platform: ${PLATFORM}  app: ${APP}"
 
+run_node "intel-field-saha-suite" "verify-intel-field-saha-suite.mjs"
+
 run_node "operator-matrix" "verify-shell-cursor-operator-matrix.mjs"
 run_node "cpf3-field-100" "verify-cpf3-field-100-signoff.mjs"
 

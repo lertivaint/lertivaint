@@ -1085,6 +1085,37 @@ function shellIntelFieldTechnicalLine(shellIntel) {
   return `shell-intel-field-technical · ${gate} · ${ready}`;
 }
 
+function intelFieldSahaSuiteOperatorLine(suite, translate) {
+  const fast = suite.fast_chain_ready ? "1" : "0";
+  const script = suite.suite_script_ready ? "1" : "0";
+  const modes = (suite.suite_modes ?? []).join(",");
+  return translate("shell-settings-intel-field-saha-suite-operator", { fast, script, modes });
+}
+
+function intelFieldSahaSuiteTechnicalLine(suite) {
+  const ready = suite.intel_field_saha_suite_ready ? "suite=1" : "suite=0";
+  const shell = suite.shell_intel_field_program_ready ? "shell=1" : "shell=0";
+  return `intel-field-saha-technical · ${ready} · ${shell}`;
+}
+
+/** Intel saha suite — Ayarlar operatör satırları. */
+export function pushIntelFieldSahaSuiteLines(lines, suite, translate) {
+  if (!suite) {
+    return;
+  }
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  if (suite.intel_field_saha_suite_ready) {
+    lines.push(translate("shell-settings-intel-field-saha-suite-ready"));
+  } else {
+    lines.push(translate("shell-settings-intel-field-saha-suite-building"));
+  }
+  lines.push(intelFieldSahaSuiteOperatorLine(suite, translate));
+  lines.push(intelFieldSahaSuiteTechnicalLine(suite));
+}
+
 /** Shell Intel saha programı — Ayarlar operatör satırları. */
 export function pushShellIntelFieldProgramLines(lines, shellIntel, translate) {
   if (!shellIntel) {
@@ -5746,6 +5777,12 @@ export async function refreshSettingsPanel() {
         pushShellIntelFieldProgramLines(lines, shellIntelProgram, t);
       } catch {
         /* pre-shell intel field program */
+      }
+      try {
+        const sahaSuite = await invoke("shell_intel_field_saha_suite_parity_status");
+        pushIntelFieldSahaSuiteLines(lines, sahaSuite, t);
+      } catch {
+        /* pre-intel field saha suite */
       }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;

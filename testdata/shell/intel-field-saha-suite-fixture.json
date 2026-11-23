@@ -1,5 +1,7 @@
 {
   "contract": "intel-field-saha-suite-v1",
   "depends_on": "shell-intel-field-program-chain-v1",
-  "modes": ["fast", "full", "mac"]
+  "modes": ["fast", "full", "mac"],
+  "program_parity_gate": true,
+  "suite_script": true
 }

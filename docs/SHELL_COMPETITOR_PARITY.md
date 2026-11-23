@@ -81,6 +81,7 @@ Chrome/Firefox günlük sürücü **alt kümesi**; ölçek C %100.
 | CPF-PROGRAM-R-7 master (`shell_cpf_program_r7_parity_status`) | ✓ | `verify-cpfprogramr7-program-signoff.mjs` |
 | CPF Intel saha programı (`shell_cpf_intel_field_program_parity_status`) | ✓ | `verify-cpf-intel-field-program-signoff.mjs` (+ tüketici yüzey + PROGRAM-R-7) |
 | Intel CPF-3…12 + PROGRAM-R-7 (`cpf-intel-field-program-chain-v1`) | ✓ | `mac-explorer-cpf-intel-field-program-signoff-smoke.sh` · `verify-cpf-intel-field-program-signoff.mjs` · ship: `verify-cpf-intel-field-program-chain.mjs` |
+| Intel saha suite (`shell_intel_field_saha_suite_parity_status`) | ✓ | `verify-intel-field-saha-suite.mjs` · `mac-explorer-intel-field-saha-suite.sh` |
 | Shell Intel saha programı (`shell_intel_field_program_parity_status`) | ✓ | `verify-shell-intel-field-program-signoff.mjs` (+ CPF Intel + C2→B2 stack) |
 | Shell Intel CPF + kabuk stack (`shell-intel-field-program-chain-v1`) | ✓ | `mac-explorer-shell-intel-field-program-signoff-smoke.sh` · `verify-shell-intel-field-program-signoff.mjs` · ship: `verify-shell-intel-field-program-chain.mjs` |
 | CPF-C2-PROGRAM (`shell_cpf_c2_program_parity_status`) | ✓ | `verify-cpfc2program-program-signoff.mjs` |

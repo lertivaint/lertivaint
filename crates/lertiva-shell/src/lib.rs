@@ -75,6 +75,7 @@ mod shell_intel_field_program_signoff;
 mod intel_field_saha_suite;
 mod cpf4_intel_field_signoff;
 mod cpf5_intel_field_signoff;
+mod cpf6_intel_field_signoff;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
@@ -484,6 +485,10 @@ pub use cpf4_intel_field_signoff::{
 pub use cpf5_intel_field_signoff::{
     cpf5_intel_field_signoff_ready, cpf5_intel_field_signoff_status, Cpf5IntelFieldSignoffStatus,
     CPF5_INTEL_FIELD_CHAIN_CONTRACT, CPF5_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
+pub use cpf6_intel_field_signoff::{
+    cpf6_intel_field_signoff_ready, cpf6_intel_field_signoff_status, Cpf6IntelFieldSignoffStatus,
+    CPF6_INTEL_FIELD_CHAIN_CONTRACT, CPF6_INTEL_FIELD_SIGNOFF_CONTRACT,
 };
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,

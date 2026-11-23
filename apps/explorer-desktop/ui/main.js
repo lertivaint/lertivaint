@@ -46,6 +46,8 @@ import {
   cpf10DistributionCompletenessPct,
   cpf11LertivaFieldTier,
   cpf11LertivaCompletenessPct,
+  cpf12MobileFieldTier,
+  cpf12MobileCompletenessPct,
 } from "./shell-chrome.js";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
@@ -5933,6 +5935,11 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf12CompetitorReady = mob.competitor_contract_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf12FieldTier = cpf12MobileFieldTier(mob);
+      document.documentElement.dataset.cpf12FieldCompleteness = String(
+        cpf12MobileCompletenessPct(mob),
+      );
+      document.documentElement.dataset.cpf12MobileFieldR1 = "1";
     } catch (mobErr) {
       console.warn("bootstrapShellSession mobile", mobErr);
     }
@@ -6250,6 +6257,9 @@ void (async () => {
     }
     if (document.documentElement.dataset.cpf11FieldTier) {
       document.documentElement.dataset.cpf11ShellBootParityReady = "cpf11-shell-boot-parity-v1";
+    }
+    if (document.documentElement.dataset.cpf12FieldTier) {
+      document.documentElement.dataset.cpf12ShellBootParityReady = "cpf12-shell-boot-parity-v1";
     }
     enableOsrProductionFluidity();
     clearNavError();

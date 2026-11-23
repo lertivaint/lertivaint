@@ -154,6 +154,8 @@ Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERT
 
 **Lertiva (Faz 11):** Boot parity (`cpf11-shell-boot-parity-v1`). Tüketici modda katman + Zip/Arc/Page + üretim kapısı (`cpf11-lertiva-consumer-surface-v1`); presign/auth/deeplink ve `lertiva-technical` operatör diagnostikte.
 
+**Mobil (Faz 12):** Boot parity (`cpf12-shell-boot-parity-v1`). Tüketici modda katman + MVP platform + üretim kapısı (`cpf12-mobile-consumer-surface-v1`); APK/iOS/sync satırları ve `mobile-technical` operatör diagnostikte.
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

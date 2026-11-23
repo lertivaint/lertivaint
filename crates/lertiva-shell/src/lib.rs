@@ -68,6 +68,7 @@ mod cpf7_extensions_r1_macos_ui;
 mod cpf9_sync_r1_macos_ui;
 mod cpf10_distribution_r1_macos_ui;
 mod cpf11_lertiva_r1_macos_ui;
+mod cpf12_mobile_r1_macos_ui;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
@@ -448,6 +449,9 @@ pub use cpf10_distribution_r1_macos_ui::{
 };
 pub use cpf11_lertiva_r1_macos_ui::{
     cpf11_lertiva_r1_field_ready, cpf11_lertiva_r1_macos_ui_status,
+};
+pub use cpf12_mobile_r1_macos_ui::{
+    cpf12_mobile_r1_field_ready, cpf12_mobile_r1_macos_ui_status,
 };
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,

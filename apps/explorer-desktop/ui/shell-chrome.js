@@ -89,6 +89,9 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf11LertivaConsumerSurface = operator
     ? "0"
     : "cpf11-lertiva-consumer-surface-v1";
+  document.documentElement.dataset.cpf12MobileConsumerSurface = operator
+    ? "0"
+    : "cpf12-mobile-consumer-surface-v1";
 }
 
 let tabsEl;
@@ -915,6 +918,120 @@ export function pushCpf11LertivaSettingsLines(lines, lv, translate) {
   lines.push(cpf11LertivaAuthLine(lv, translate));
   lines.push(cpf11LertivaProgramFieldLine(lv, translate));
   lines.push(cpf11LertivaTechnicalLine(lv));
+}
+
+export function cpf12MobileFieldTier(mob) {
+  if (mob.production_gate_ready) {
+    return "production_gate";
+  }
+  if (mob.competitor_contract_ready || mob.parity_ship_ready) {
+    return "beta_daily";
+  }
+  return "catalog_stub";
+}
+
+export function cpf12MobileCompletenessPct(mob) {
+  let score = 15;
+  if (mob.parity_ship_ready) {
+    score += 20;
+  }
+  if (mob.competitor_contract_ready) {
+    score += 20;
+  }
+  if (mob.android_apk_gate_ready) {
+    score += 15;
+  }
+  if (mob.ios_pipeline_documented) {
+    score += 15;
+  }
+  if (mob.shared_sync_documented) {
+    score += 10;
+  }
+  if (mob.production_gate_ready) {
+    score += 5;
+  }
+  const ratioBoost = Math.round((mob.competitor_parity_done_ratio ?? 0) * 10);
+  return Math.min(100, score + ratioBoost);
+}
+
+function cpf12MobileFieldTierLine(mob, translate) {
+  const tier = cpf12MobileFieldTier(mob);
+  const pct = cpf12MobileCompletenessPct(mob);
+  const tierById = {
+    beta_daily: "shell-settings-mobile-tier-beta-daily",
+    ci_matrix: "shell-settings-mobile-tier-ci-matrix",
+    production_gate: "shell-settings-mobile-tier-production-gate",
+    catalog_stub: "shell-settings-mobile-tier-catalog-stub",
+  };
+  const tierLabel = translate(tierById[tier] ?? "shell-settings-mobile-tier-unknown", { tier });
+  return translate("shell-settings-mobile-field-summary", { tier: tierLabel, pct });
+}
+
+function cpf12MobileMvpLine(mob, translate) {
+  const platform = mob.mvp_platform ?? "android";
+  const pct = Math.round((mob.competitor_parity_done_ratio ?? 0) * 100);
+  if (mob.parity_ship_ready) {
+    return translate("shell-settings-mobile-mvp-ready", { platform, pct });
+  }
+  return translate("shell-settings-mobile-mvp-building", { platform, pct });
+}
+
+function cpf12MobileStrategyLine(mob, translate) {
+  const strategy = mob.strategy ?? "osr-stub";
+  return translate("shell-settings-mobile-strategy", { strategy });
+}
+
+function cpf12MobilePlatformGatesLine(mob, translate) {
+  const android = mob.android_apk_gate_ready ? "1" : "0";
+  const ios = mob.ios_pipeline_documented ? "1" : "0";
+  return translate("shell-settings-mobile-platform-gates", { android, ios });
+}
+
+function cpf12MobileSyncDocLine(mob, translate) {
+  if (mob.shared_sync_documented) {
+    return translate("shell-settings-mobile-sync-doc-ready");
+  }
+  return translate("shell-settings-mobile-sync-doc-missing");
+}
+
+function cpf12MobileProductionGateLine(mob, translate) {
+  if (mob.production_gate_ready) {
+    return translate("shell-settings-mobile-production-on");
+  }
+  return translate("shell-settings-mobile-production-off");
+}
+
+function cpf12MobileProgramFieldLine(mob, translate) {
+  const pct = cpf12MobileCompletenessPct(mob);
+  const tier = cpf12MobileFieldTier(mob);
+  return translate("shell-settings-mobile-program-field", { tier, pct });
+}
+
+function cpf12MobileTechnicalLine(mob) {
+  const ship = mob.parity_ship_ready ? "ship=1" : "ship=0";
+  const c12 = mob.competitor_contract_ready ? "c12=1" : "c12=0";
+  const sync = mob.shared_sync_documented ? "sync=1" : "sync=0";
+  const android = mob.android_apk_gate_ready ? "apk=1" : "apk=0";
+  const ios = mob.ios_pipeline_documented ? "ios=1" : "ios=0";
+  const parity = Math.round((mob.parity_done_ratio ?? 0) * 100);
+  const competitor = Math.round((mob.competitor_parity_done_ratio ?? 0) * 100);
+  return `mobile-technical · ${ship} · ${c12} · ${sync} · ${android} · ${ios} · parity=${parity} · competitor=${competitor}`;
+}
+
+/** CPF-12 — Ayarlar: tüketici mobil özeti vs operatör saha satırları. */
+export function pushCpf12MobileSettingsLines(lines, mob, translate) {
+  lines.push(cpf12MobileFieldTierLine(mob, translate));
+  lines.push(cpf12MobileMvpLine(mob, translate));
+  lines.push(cpf12MobileProductionGateLine(mob, translate));
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpf12MobileStrategyLine(mob, translate));
+  lines.push(cpf12MobilePlatformGatesLine(mob, translate));
+  lines.push(cpf12MobileSyncDocLine(mob, translate));
+  lines.push(cpf12MobileProgramFieldLine(mob, translate));
+  lines.push(cpf12MobileTechnicalLine(mob));
 }
 
 /** CPF-9 — Ayarlar: tüketici Sync/PWA özeti vs operatör saha satırları. */
@@ -5326,6 +5443,7 @@ export async function refreshSettingsPanel() {
       let syncParity = null;
       let distParity = null;
       let lvParity = null;
+      let mobParity = null;
       try {
         wcParity = await invoke("shell_web_compat_parity_status");
         const wcFieldTier = wcParity.field_tier ?? "unknown";
@@ -5488,6 +5606,20 @@ export async function refreshSettingsPanel() {
       } catch {
         /* pre-cpf11 lertiva parity */
       }
+      try {
+        mobParity = await invoke("shell_mobile_parity_status");
+        pushCpf12MobileSettingsLines(lines, mobParity, t);
+        const mobFieldTier = cpf12MobileFieldTier(mobParity);
+        const mobFieldPct = cpf12MobileCompletenessPct(mobParity);
+        document.documentElement.dataset.cpf12FieldTier = mobFieldTier;
+        document.documentElement.dataset.cpf12FieldCompleteness = String(mobFieldPct);
+        document.documentElement.dataset.cpf12MobileFieldR1 = "1";
+        if (mobParity.mobile_cpf12_contract) {
+          document.documentElement.dataset.cpf12MobileContract = mobParity.mobile_cpf12_contract;
+        }
+      } catch {
+        /* pre-cpf12 mobile parity */
+      }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;
       if (shellSettingsShowOperatorDiag()) {
@@ -5523,6 +5655,9 @@ export async function refreshSettingsPanel() {
         }
         if (lvParity) {
           consumerParts.push(cpf11LertivaProductsLine(lvParity, t));
+        }
+        if (mobParity) {
+          consumerParts.push(cpf12MobileMvpLine(mobParity, t));
         }
         engineStatus.textContent = consumerParts.filter(Boolean).join(" · ");
       }

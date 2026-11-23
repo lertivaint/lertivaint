@@ -64,6 +64,19 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await expect(menu.locator(".chrome-overflow-lertiva-only", { visible: true })).toHaveCount(0);
 });
 
+test("Settings panel is viewport-embedded full-bleed surface", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  const parentTag = await page.locator("#shell-settings-panel").evaluate(
+    (el) => el.parentElement?.tagName ?? "",
+  );
+  expect(parentTag).toBe("MAIN");
+  await expect(page.locator("#shell-settings-panel")).toHaveCSS("position", "fixed");
+  await expect(page.locator("#shell-settings-panel")).toHaveCSS("border-radius", "0px");
+  await expect(page.locator("#shell-settings-panel-title")).toBeHidden();
+});
+
 test("Settings embed keeps tab strip and omnibox visible", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

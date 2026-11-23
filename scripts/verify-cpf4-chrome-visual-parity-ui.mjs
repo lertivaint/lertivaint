@@ -39,8 +39,12 @@ const css = fs.readFileSync(
 if (!css.includes("background: #fff") || !css.includes("#shell-settings-panel")) {
   errors.push("product-chrome-visual-parity.css: core chrome light rules missing");
 }
-if (!css.includes("chrome-settings-card") || !css.includes("shell-settings-chrome-relaunch")) {
-  errors.push("product-chrome-visual-parity.css: chrome settings card/relaunch styles missing");
+if (
+  !css.includes("chrome-settings-card") ||
+  !css.includes("shell-settings-chrome-relaunch") ||
+  !css.includes("position: fixed !important")
+) {
+  errors.push("product-chrome-visual-parity.css: chrome settings embed surface rules missing");
 }
 if (!html.includes('id="shell-settings-open-proxy"')) {
   errors.push("index.html: shell-settings-open-proxy missing");
@@ -65,6 +69,8 @@ for (const needle of [
   "chromeSettingsSinglePaneActive",
   "initChromeSettingsInstantSave",
   "syncChromeSettingsHardwareRelaunch",
+  "syncChromeSettingsPanelViewportMount",
+  "syncChromeSettingsPaneChromeStyle",
 ]) {
   if (!js.includes(needle)) {
     errors.push(`shell-chrome.js: missing ${needle}`);

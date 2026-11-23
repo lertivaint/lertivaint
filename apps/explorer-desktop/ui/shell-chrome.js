@@ -3447,6 +3447,7 @@ const CHROME_PARITY_SETTINGS_KEEP_ACTIVE = new Set([
 
 const LERTIVA_CHROME_SETTINGS_INSET_VAR = "--lertiva-chrome-settings-inset-top";
 let chromeSettingsEmbedResizeBound = false;
+let chromeSettingsPanelMountParent = null;
 
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
@@ -3645,19 +3646,52 @@ function ensureChromeSettingsEmbedResizeListener() {
   });
 }
 
+/** chrome://settings — panel viewport’a taşınır (header modal/stacking kaçınır). */
+export function syncChromeSettingsPanelViewportMount(openPanelId) {
+  const panel = document.getElementById("shell-settings-panel");
+  if (!panel) return;
+  if (!chromeVisualParityFullPageSettings(openPanelId)) {
+    if (
+      chromeSettingsPanelMountParent &&
+      panel.parentElement !== chromeSettingsPanelMountParent
+    ) {
+      chromeSettingsPanelMountParent.appendChild(panel);
+    }
+    return;
+  }
+  const viewport = document.querySelector("main.viewport");
+  if (!viewport || panel.parentElement === viewport) return;
+  if (!chromeSettingsPanelMountParent) {
+    chromeSettingsPanelMountParent = panel.parentElement;
+  }
+  viewport.appendChild(panel);
+  panel.dataset.chromeSettingsViewportMount = "1";
+}
+
 /** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
 export function syncChromeVisualParitySettingsEmbed(openPanelId) {
   const root = document.documentElement;
   if (!chromeVisualParityFullPageSettings(openPanelId)) {
     delete root.dataset.chromeSettingsEmbed;
     root.style.removeProperty(LERTIVA_CHROME_SETTINGS_INSET_VAR);
+    syncChromeSettingsPanelViewportMount(null);
     return;
   }
+  syncChromeSettingsPanelViewportMount(openPanelId);
   root.dataset.chromeSettingsEmbed = "1";
   const chromeHeader = document.querySelector("header.chrome");
   if (!chromeHeader) return;
   const bottom = Math.ceil(chromeHeader.getBoundingClientRect().bottom);
   root.style.setProperty(LERTIVA_CHROME_SETTINGS_INSET_VAR, `${bottom}px`);
+}
+
+export function syncChromeSettingsPaneChromeStyle() {
+  if (!chromeSettingsSinglePaneActive()) return;
+  for (const fieldset of document.querySelectorAll("#shell-settings-body > fieldset")) {
+    if (fieldset.querySelector(".chrome-settings-card")) continue;
+    fieldset.classList.add("chrome-settings-pane");
+  }
+  document.documentElement.dataset.chromeSettingsPaneStyle = "1";
 }
 
 function syncChromeSidePanelScrim(openPanelId) {
@@ -5481,6 +5515,7 @@ export function syncChromeSidePanelA11y(openPanelId) {
   syncChromeSidePanelOpenFlag(openPanelId);
   syncChromeSidePanelScrim(openPanelId);
   syncChromeVisualParitySettingsEmbed(openPanelId);
+  syncChromeSettingsPaneChromeStyle();
   syncChromeSidePanelAnnouncer(openPanelId);
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y");
   window.__keyboardTourInvokeLog?.push("sync_side_panel_a11y_theme");
@@ -5581,6 +5616,7 @@ if (typeof document !== "undefined") {
 export function initChromeSidePanelA11y() {
   bindChromeSidePanelScrim();
   ensureChromeSettingsEmbedResizeListener();
+  syncChromeSettingsPaneChromeStyle();
   document.documentElement.dataset.cpf4r5ToolbarDensity = CPF4R5_TOOLBAR_DENSITY;
   window.__lertivaDismissChromeSidePanel = dismissOpenChromeSidePanel;
   initToolbarTrailingChromeLayout();

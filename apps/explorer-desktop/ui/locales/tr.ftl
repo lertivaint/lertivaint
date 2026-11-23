@@ -341,6 +341,9 @@ shell-settings-mobile-production-off = Mobil üretim kapısı: günlük sürüc�
 shell-settings-consumer-surface-program-ready = Günlük sürücü yüzeyleri: CPF-4 ürün + CPF-5…12 tüketici ({ $count } faz) ✓
 shell-settings-consumer-surface-program-building = Günlük sürücü yüzeyleri: kurulumda ({ $count } faz)
 shell-settings-consumer-surface-program-operator = CPF tüketici yüzey programı: { $count } faz · ready={ $ready } · wave={ $wave }
+shell-settings-intel-field-program-ready = CPF Intel saha programı: tüketici yüzeyler + CPF-12 Intel + PROGRAM-R-7 ✓
+shell-settings-intel-field-program-building = CPF Intel saha programı: kurulumda (CPF-3…12 zinciri)
+shell-settings-intel-field-program-operator = Intel saha programı: consumer={ $consumer } · r7={ $r7 } · cpf12={ $c12 }
 shell-developer-hub-summary = Geliştirici hub
 shell-developer-hub-hint = Parity özeti ve diagnostik; Inspector konsoluna yapıştırma gerekmez. Kısayol ⌥⌘I panel, ⌥⌘F akıcılık.
 shell-developer-hub-refresh = Hub yenile

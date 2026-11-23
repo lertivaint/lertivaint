@@ -1045,6 +1045,40 @@ function cpfConsumerSurfaceTechnicalLine(consumer) {
   return `consumer-surface-technical · ${chrome} · ${boot} · ${r1}`;
 }
 
+export function cpfIntelFieldProgramDailyLine(intel, translate) {
+  if (!intel?.cpf_intel_field_program_ready) {
+    return translate("shell-settings-intel-field-program-building");
+  }
+  return translate("shell-settings-intel-field-program-ready");
+}
+
+function cpfIntelFieldProgramOperatorLine(intel, translate) {
+  const consumer = intel.consumer_surface_program_ready ? "1" : "0";
+  const r7 = intel.cpf_program_r7_ready ? "1" : "0";
+  const c12 = intel.cpf12_intel_field_ready ? "1" : "0";
+  return translate("shell-settings-intel-field-program-operator", { consumer, r7, c12 });
+}
+
+function cpfIntelFieldTechnicalLine(intel) {
+  const gate = intel.program_parity_gate_ready ? "gate=1" : "gate=0";
+  const ready = intel.cpf_intel_field_program_ready ? "program=1" : "program=0";
+  return `intel-field-technical · ${gate} · ${ready}`;
+}
+
+/** CPF Intel saha programı — Ayarlar operatör satırları. */
+export function pushCpfIntelFieldProgramLines(lines, intel, translate) {
+  if (!intel) {
+    return;
+  }
+  const operator = shellSettingsShowOperatorDiag();
+  if (!operator) {
+    return;
+  }
+  lines.push(cpfIntelFieldProgramDailyLine(intel, translate));
+  lines.push(cpfIntelFieldProgramOperatorLine(intel, translate));
+  lines.push(cpfIntelFieldTechnicalLine(intel));
+}
+
 /** CPF tüketici yüzey programı — Ayarlar operatör satırları. */
 export function pushCpfConsumerSurfaceProgramLines(lines, consumer, translate) {
   if (!consumer) {
@@ -5666,6 +5700,12 @@ export async function refreshSettingsPanel() {
         pushCpfConsumerSurfaceProgramLines(lines, consumerProgram, t);
       } catch {
         /* pre-cpf consumer surface program */
+      }
+      try {
+        const intelProgram = await invoke("shell_cpf_intel_field_program_parity_status");
+        pushCpfIntelFieldProgramLines(lines, intelProgram, t);
+      } catch {
+        /* pre-cpf intel field program */
       }
       const operatorDiag = lines.join(" · ");
       engineStatus.dataset.operatorDiagFull = operatorDiag;

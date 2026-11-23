@@ -505,7 +505,7 @@ node scripts/verify-cpf12r7-program-signoff.mjs
 
 ## CPF Intel program kapanışı (CPF-3…12 + PROGRAM-R-7)
 
-**Kontrat:** `cpf-intel-field-program-chain-v1`
+**Kontrat:** `cpf-intel-field-program-chain-v1` · IPC: `shell_cpf_intel_field_program_parity_status` · üst kapı: `cpf-intel-field-program-signoff-v1` (tüketici yüzey programı + CPF-12 Intel + PROGRAM-R-7).
 
 **Tam repo kapısı (uzun):**
 

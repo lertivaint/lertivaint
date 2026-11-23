@@ -55,7 +55,15 @@ for (const doc of [
     if (!text.includes("verify-cpf-intel-field-program-signoff.mjs")) {
       errors.push(`${doc}: missing verify-cpf-intel-field-program-signoff.mjs`);
     }
+    if (!text.includes("shell_cpf_intel_field_program_parity_status")) {
+      errors.push(`${doc}: missing shell_cpf_intel_field_program_parity_status`);
+    }
   }
+}
+
+const signoffRs = path.join(root, "crates/lertiva-shell/src/cpf_intel_field_program_signoff.rs");
+if (!fs.existsSync(signoffRs)) {
+  errors.push("cpf_intel_field_program_signoff.rs missing");
 }
 
 if (errors.length) {

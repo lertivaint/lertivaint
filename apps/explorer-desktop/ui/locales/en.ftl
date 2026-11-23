@@ -336,6 +336,9 @@ shell-settings-mobile-production-off = Mobile production gate: OFF on daily driv
 shell-settings-consumer-surface-program-ready = Daily driver surfaces: CPF-4 product + CPF-5…12 consumer ({ $count } phases) ✓
 shell-settings-consumer-surface-program-building = Daily driver surfaces: building ({ $count } phases)
 shell-settings-consumer-surface-program-operator = CPF consumer surface program: { $count } phases · ready={ $ready } · wave={ $wave }
+shell-settings-intel-field-program-ready = CPF Intel field program: consumer surfaces + CPF-12 Intel + PROGRAM-R-7 ✓
+shell-settings-intel-field-program-building = CPF Intel field program: building (CPF-3…12 chain)
+shell-settings-intel-field-program-operator = Intel field program: consumer={ $consumer } · r7={ $r7 } · cpf12={ $c12 }
 shell-developer-hub-summary = Developer hub
 shell-developer-hub-hint = Parity summary and diagnostics — no Inspector console paste. Shortcuts ⌥⌘I panel, ⌥⌘F fluidity.
 shell-developer-hub-refresh = Refresh hub

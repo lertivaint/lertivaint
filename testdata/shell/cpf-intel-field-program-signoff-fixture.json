@@ -1,5 +1,7 @@
 {
   "contract": "cpf-intel-field-program-signoff-v1",
   "depends_on": "cpf12-intel-field-signoff-v1",
-  "program_signoff_contract": "cpfprogramr7-signoff-v1"
+  "program_signoff_contract": "cpfprogramr7-signoff-v1",
+  "consumer_surface_contract": "cpf-consumer-surface-program-v1",
+  "program_parity_gate": true
 }

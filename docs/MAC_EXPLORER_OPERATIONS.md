@@ -303,10 +303,15 @@ Kabuk tazeleme sonrası saha: ayarlardan DevTools opt-in → localhost port smok
 
 ## CPF-4 kabuk (Intel günlük sürücü)
 
+CPF-3 saha signoff sonrası:
+
 ```bash
-node scripts/verify-cpf3-fluidity-100-program-complete.mjs   # CPF-3 bağımlılık (yeşil olmalı)
+node scripts/verify-cpf3-field-100-signoff.mjs
 bash scripts/mac-explorer-cpf4-intel-field-signoff-smoke.sh "/Applications/Lertivaint Explorer.app"
+# veya tek repo kapısı: node scripts/verify-cpf4-intel-field-signoff.mjs
 ```
+
+Kayıt: günlük golden smoke + `SHELL_DAILY_DRIVER_CHECKLIST` rubrik ≥74.
 
 ## CPF-5 sandbox (Intel günlük sürücü, CPF-4 sonrası)
 

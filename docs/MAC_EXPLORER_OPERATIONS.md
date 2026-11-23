@@ -138,6 +138,8 @@ rm -rf "$HOME/Library/Application Support/lertivaint/cef" \
 
 Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI varsayılan `…/lertivaint/cef` profilini paylaşır — bozulmuş profil renderer’ı açılışta öldürür. Kabuk, ardışık `NoReply` sonrası otomatik `cef-recover` dizinine geçer (`navigate_tab cef-user-data-recover` trace).
 
+**Kabuk boot (Faz 4):** `shellBootComplete` yalnızca bootstrap IIFE sonunda (`cpf4-shell-boot-chain-v1`); CEF snapshot için watchdog 120s (`bootWatchdogMaxMs`).
+
 **OSR (Faz 2) + akıcılık (Faz 3):** Soğuk açılışta debounced viewport sync ve wheel coalesce boot sonrasına ertelenir (`cpf2-osr-boot-viewport-defer-v1`, `cpf3-fluidity-boot-paint-defer-v1`). Resize/DPR matrisi:
 
 ```bash

@@ -67,6 +67,18 @@ for (const needle of [
     errors.push(`shell-chrome.js: missing ${needle}`);
   }
 }
+for (const needle of [
+  "cpf4-shell-boot-in-progress-v1",
+  "cpf4-shell-boot-chain-v1",
+  "cpf4ShellBootInProgress",
+]) {
+  if (!mainJs.includes(needle)) {
+    errors.push(`main.js: missing ${needle}`);
+  }
+}
+if (!indexHtml.includes("bootWatchdogMaxMs")) {
+  errors.push("index.html: bootWatchdogMaxMs missing");
+}
 
 if (!shellChrome.includes(".tab:not(:hover):not(.active):not(.pinned) .tab-close")) {
   errors.push("product-premium.css: tab close hover reveal missing");

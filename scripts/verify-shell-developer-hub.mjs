@@ -40,6 +40,12 @@ if (!html.includes('data-shell-developer-hub-contract="shell-developer-hub-v1"')
 if (!html.includes("id=\"shell-developer-hub-refresh\"")) {
   errors.push("index.html: hub refresh button");
 }
+if (!html.includes("id=\"shell-developer-hub-cursor-launch\"")) {
+  errors.push("index.html: hub cursor launch button");
+}
+if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
+  errors.push("lib.rs: shell_launch_cursor_cloud_agent");
+}
 
 if (!mainJs.includes("initShellDeveloperHub")) {
   errors.push("main.js: initShellDeveloperHub");

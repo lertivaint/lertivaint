@@ -68,10 +68,18 @@ html[data-chrome-visual-parity="1"] .chrome-overflow-lertiva-only {
   display: none !important;
 }
 
-/* chrome://settings — tam sayfa açık ayarlar */
+/* chrome://settings — üst chrome (sekme + omnibox) görünür; ayarlar içerik alanında */
+html[data-chrome-settings-embed="1"] header.chrome {
+  position: relative;
+  z-index: 27001;
+}
+
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel.shell-settings-panel {
   position: fixed;
-  inset: 0;
+  top: var(--lertiva-chrome-settings-inset-top, 88px);
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 26000;
   animation: none !important;
   transform: none !important;

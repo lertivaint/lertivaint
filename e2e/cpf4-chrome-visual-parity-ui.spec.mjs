@@ -64,6 +64,32 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await expect(menu.locator(".chrome-overflow-lertiva-only", { visible: true })).toHaveCount(0);
 });
 
+test("Settings embed keeps tab strip and omnibox visible", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await expect(page.locator("#shell-settings-panel")).toBeVisible();
+  await expect(page.locator(".tab-strip")).toBeVisible();
+  await expect(page.locator("#omnibox")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-chrome-settings-embed", "1");
+  const chromeActive = await page.evaluate(() => {
+    const strip = document.querySelector(".tab-strip");
+    const omnibox = document.getElementById("omnibox");
+    return Boolean(strip && !strip.hasAttribute("inert") && omnibox && !omnibox.hasAttribute("inert"));
+  });
+  expect(chromeActive).toBe(true);
+  const layout = await page.evaluate(() => {
+    const panel = document.getElementById("shell-settings-panel");
+    const strip = document.querySelector(".tab-strip");
+    if (!panel || !strip) return null;
+    const panelBox = panel.getBoundingClientRect();
+    const stripBox = strip.getBoundingClientRect();
+    return { panelTop: panelBox.top, stripBottom: stripBox.bottom };
+  });
+  expect(layout).not.toBeNull();
+  expect(layout.panelTop).toBeGreaterThanOrEqual(layout.stripBottom - 1);
+});
+
 test("Settings sidebar shows one category at a time", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

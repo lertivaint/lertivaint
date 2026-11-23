@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 echo "=== mac-explorer-cpf-intel-field-program-signoff-smoke ==="
-echo "contract: cpf-intel-field-program-signoff-v1 (CPF-12 → PROGRAM-R-7)"
+echo "contract: cpf-intel-field-program-signoff-v1 (consumer surface → CPF-12 Intel → PROGRAM-R-7)"
 
 node "${ROOT}/scripts/verify-cpf-intel-field-program-signoff.mjs"
 

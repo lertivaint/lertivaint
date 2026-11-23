@@ -83,6 +83,7 @@ fn intel_field_program_documented() -> bool {
     ));
     OPS.contains("verify-cpf-intel-field-program-signoff.mjs")
         && OPS.contains("verify-cpf12-intel-field-signoff.mjs")
+        && OPS.contains("verify-cpf-consumer-surface-program.mjs")
         && SHIP.contains("verify-cpf-intel-field-program-chain.mjs")
 }
 

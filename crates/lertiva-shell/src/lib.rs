@@ -70,6 +70,7 @@ mod cpf10_distribution_r1_macos_ui;
 mod cpf11_lertiva_r1_macos_ui;
 mod cpf12_mobile_r1_macos_ui;
 mod cpf_consumer_surface_program;
+mod cpf_intel_field_program_signoff;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
@@ -457,6 +458,11 @@ pub use cpf12_mobile_r1_macos_ui::{
 pub use cpf_consumer_surface_program::{
     cpf_consumer_surface_program_ready, cpf_consumer_surface_program_status,
     CpfConsumerSurfaceProgramStatus, CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT,
+};
+pub use cpf_intel_field_program_signoff::{
+    cpf_intel_field_program_signoff_ready, cpf_intel_field_program_signoff_status,
+    CpfIntelFieldProgramSignoffStatus, CPF_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT,
+    CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT,
 };
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,

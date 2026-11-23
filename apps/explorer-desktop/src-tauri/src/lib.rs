@@ -524,6 +524,9 @@ pub(crate) const SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signo
 /// CPF-4 ürün + CPF-5…12 tüketici yüzey programı; `verify-cpf-consumer-surface-program.mjs`.
 pub(crate) const SHELL_CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT: &str =
     "cpf-consumer-surface-program-v1";
+/// CPF Intel saha programı; `verify-cpf-intel-field-program-signoff.mjs`.
+pub(crate) const SHELL_CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT: &str =
+    "cpf-intel-field-program-signoff-v1";
 /// CPF-C2-PROGRAM kabuk kapanışı; `verify-cpfc2program-program-signoff.mjs` ile hizalı.
 pub(crate) const SHELL_CPFC2PROGRAM_SIGNOFF_CONTRACT: &str = "cpfc2program-signoff-v1";
 /// CPF-SHELL-CHROME-PROGRAM (4.7) kapanışı; `verify-cpfshellchromeprogram-program-signoff.mjs`.
@@ -1563,6 +1566,21 @@ struct ShellCpfConsumerSurfaceParityStatus {
     consumer_boot_markers_ready: bool,
     consumer_r1_chain_ready: bool,
     consumer_surface_last_wave: String,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpfIntelFieldProgramParityStatus {
+    shell_fix_wave: String,
+    cpf_intel_field_program_contract: String,
+    intel_field_program_chain_contract: String,
+    program_parity_gate_ready: bool,
+    cpf_intel_field_program_ready: bool,
+    cpf12_intel_field_ready: bool,
+    consumer_surface_program_ready: bool,
+    cpf_program_r7_ready: bool,
+    program_signoff_contract: String,
+    consumer_surface_contract: String,
 }
 
 #[derive(Serialize)]
@@ -5722,6 +5740,24 @@ fn shell_cpf_consumer_surface_parity_status() -> ShellCpfConsumerSurfaceParitySt
         consumer_boot_markers_ready: st.consumer_boot_markers_ready,
         consumer_r1_chain_ready: st.consumer_r1_chain_ready,
         consumer_surface_last_wave: st.consumer_surface_last_wave,
+    }
+}
+
+#[tauri::command]
+fn shell_cpf_intel_field_program_parity_status() -> ShellCpfIntelFieldProgramParityStatus {
+    let st = lertiva_shell::cpf_intel_field_program_signoff_status();
+    ShellCpfIntelFieldProgramParityStatus {
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        cpf_intel_field_program_contract: SHELL_CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT
+            .to_string(),
+        intel_field_program_chain_contract: st.intel_field_program_chain_contract.clone(),
+        program_parity_gate_ready: st.program_parity_gate_ready,
+        cpf_intel_field_program_ready: st.cpf_intel_field_program_ready,
+        cpf12_intel_field_ready: st.cpf12_intel_field_ready,
+        consumer_surface_program_ready: st.consumer_surface_program_ready,
+        cpf_program_r7_ready: st.cpf_program_r7_ready,
+        program_signoff_contract: st.program_signoff_contract.clone(),
+        consumer_surface_contract: st.consumer_surface_contract.clone(),
     }
 }
 
@@ -10044,6 +10080,7 @@ pub fn run() {
             shell_cpf11r_program_parity_status,
             shell_cpf12r_program_parity_status,
             shell_cpf_consumer_surface_parity_status,
+            shell_cpf_intel_field_program_parity_status,
             shell_cpf_program_r7_parity_status,
             shell_cpf_c2_program_parity_status,
             shell_cpf_shell_chrome_program_parity_status,

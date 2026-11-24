@@ -3406,9 +3406,34 @@ fn write_devtools_parity_status_file() -> Result<std::path::PathBuf, String> {
     Ok(path)
 }
 
+fn write_sandbox_parity_status_file(state: &AppState) -> Result<std::path::PathBuf, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let site_pp = renderer.site_per_process_status();
+    let st = build_shell_sandbox_parity_status(&shell, &site_pp);
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf5-sandbox-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn write_osr_fluidity_status_file() -> Result<std::path::PathBuf, String> {
+    let st = shell_osr_fluidity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf3-fluidity-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
 fn write_operator_parity_exports(state: &AppState) -> Result<(), String> {
     write_developer_cursor_bundle_file(state)?;
     write_devtools_parity_status_file()?;
+    write_sandbox_parity_status_file(state)?;
+    write_osr_fluidity_status_file()?;
     Ok(())
 }
 
@@ -3426,6 +3451,12 @@ fn shell_export_operator_parity_json_files(state: State<AppState>) -> Result<Vec
             .to_string_lossy()
             .into_owned(),
         dir.join("cpf8-devtools-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf5-sandbox-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf3-fluidity-status-last.json")
             .to_string_lossy()
             .into_owned(),
     ])
@@ -6764,13 +6795,7 @@ fn explorer_support_dir() -> Option<std::path::PathBuf> {
 /// Saha: Terminal’den `cat` ile okunabilir son fluidity JSON.
 #[tauri::command]
 fn shell_export_osr_fluidity_status_json() -> Result<String, String> {
-    let st = shell_osr_fluidity_status();
-    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
-    let dir = explorer_support_dir().ok_or("support dir missing")?;
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let path = dir.join("cpf3-fluidity-status-last.json");
-    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().into_owned())
+    write_osr_fluidity_status_file().map(|p| p.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -10705,6 +10730,12 @@ fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
             .to_string_lossy()
             .into_owned(),
         dir.join("cpf8-devtools-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf5-sandbox-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf3-fluidity-status-last.json")
             .to_string_lossy()
             .into_owned(),
     ])

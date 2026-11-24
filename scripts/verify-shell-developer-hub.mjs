@@ -46,8 +46,17 @@ if (!html.includes("id=\"shell-developer-hub-refresh\"")) {
 if (!html.includes("id=\"shell-developer-hub-export-devtools\"")) {
   errors.push("index.html: hub devtools export button");
 }
+if (!html.includes("id=\"shell-developer-hub-export-sandbox\"")) {
+  errors.push("index.html: hub sandbox export button");
+}
 if (!shellChrome.includes("shell_export_devtools_parity_status_json")) {
   errors.push("shell-chrome.js: hub devtools export invoke");
+}
+if (!shellChrome.includes("shell_export_sandbox_parity_status_json")) {
+  errors.push("shell-chrome.js: hub sandbox export invoke");
+}
+if (!lib.includes("cpf5-sandbox-status-last.json") || !lib.includes("cpf3-fluidity-status-last.json")) {
+  errors.push("lib.rs: operator parity export includes cpf5 + cpf3 json paths");
 }
 if (!html.includes("id=\"shell-developer-hub-cursor-launch\"")) {
   errors.push("index.html: hub cursor launch button");

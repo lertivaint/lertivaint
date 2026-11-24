@@ -68,9 +68,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5")) {
+if (!html.includes("0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5",
+    "index.html: shell UI ship wave must be 0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
@@ -87,6 +87,12 @@ if (!html.includes('data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s6="cpf4-settings-tree-v2-s6-accessibility"')) {
   errors.push("index.html: settings tree S6 accessibility marker missing");
+}
+if (!html.includes('data-cpf4-settings-tree-v2-s4="cpf4-settings-tree-v2-s4-languages"')) {
+  errors.push("index.html: settings tree S4 languages marker missing");
+}
+if (!js.includes("initChromeSettingsLanguagesDepth")) {
+  errors.push("shell-chrome.js: initChromeSettingsLanguagesDepth missing");
 }
 if (!js.includes("initChromeSettingsTreeS5Misc")) {
   errors.push("shell-chrome.js: initChromeSettingsTreeS5Misc missing");

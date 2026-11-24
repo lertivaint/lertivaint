@@ -141,6 +141,10 @@ shell-settings-sync-local-first-hint = Cloud sync remains opt-in; defaults stay 
 shell-settings-languages-heading = Languages
 shell-settings-ui-language = Interface language
 shell-settings-language-system = Match system
+shell-settings-ui-language-hint =
+    Saved per profile; switches LERTIVAINT_LOCALE and reloads when you change locale.
+shell-settings-spellcheck-hint =
+    Synced to LERTIVAINT_SPELLCHECK for renderer and edit fields on this profile.
 shell-settings-spellcheck = Use spell checking
 shell-settings-system-heading = System
 shell-settings-continue-background = Continue running in background

@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
             return { app_version: "0.0.40" };
           }
           if (cmd === "shell_build_identity") {
-            return { ui_main_cache_query: "0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5" };
+            return { ui_main_cache_query: "0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5" };
           }
           if (cmd === "shell_open_default_browser_settings" || cmd === "shell_open_external_url") {
             return null;
@@ -157,6 +157,16 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
     "data-chrome-settings-active-pane",
     "shell-settings-system-group",
   );
+});
+
+test("Chrome settings S4 languages controls", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="languages"]').click();
+  await expect(page.locator("#settings-ui-language")).toBeVisible();
+  await expect(page.locator("#settings-spellcheck")).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4-settings-tree-s4-ready", "1");
 });
 
 test("Chrome settings S6 accessibility controls", async ({ page }) => {

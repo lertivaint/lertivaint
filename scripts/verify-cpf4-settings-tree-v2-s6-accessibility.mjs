@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stamp = "cpf4-settings-tree-v2-s6-accessibility";
-const wave = "0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5";
+const wave = "0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5";
 const errors = [];
 const html = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/index.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");

@@ -141,6 +141,19 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   );
 });
 
+test("Chrome settings tree v2 skeleton categories open", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  for (const cat of ["search-engine", "performance", "about"]) {
+    await page.locator(`#shell-settings-category-nav [data-settings-category="${cat}"]`).click();
+    await expect(page.locator(`#shell-settings-${cat}-group`)).toBeVisible();
+    await expect(
+      page.locator(`#shell-settings-${cat}-group[data-cpf4-settings-tree-v2="1"]`),
+    ).toBeVisible();
+  }
+});
+
 test("Profile settings use Chrome parity cards and controls", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

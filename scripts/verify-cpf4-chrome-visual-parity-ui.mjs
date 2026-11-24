@@ -68,9 +68,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5")) {
+if (!html.includes("0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5",
+    "index.html: shell UI ship wave must be 0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
@@ -78,6 +78,9 @@ if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s2="cpf4-settings-tree-v2-s2-privacy"')) {
   errors.push("index.html: settings tree S2 privacy marker missing");
+}
+if (!html.includes('data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"')) {
+  errors.push("index.html: settings tree S3 account/autofill marker missing");
 }
 if (!html.includes('data-cpf4-settings-tree-v2-skeleton="shell-settings-tree-v2-skeleton-v1"')) {
   errors.push("index.html: settings tree v2 skeleton stamp missing");

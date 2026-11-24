@@ -5409,17 +5409,28 @@ export function syncChromeShellChrome100W18Markers(meta = {}) {
 const CPF4_SHELL_CHROME_100_W19_CONTRACT = "cpf4-shell-chrome-100-w19-v1";
 const CPF4_SETTINGS_ADVANCED_PARITY_STAMP = "chrome-settings-advanced-v1";
 export const CHROME_SYNC_SCALE_STAMP = "chrome-sync-scale-v1";
-export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest-v1";
+export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest-v2";
+export const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP = "shell-settings-tree-v2-skeleton-v1";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
-  "shortcuts",
+  "search-engine",
+  "startup",
+  "default-browser",
   "downloads",
-  "engine",
   "privacy",
-  "sync",
+  "performance",
+  "accessibility",
   "languages",
-  "system",
+  "account",
+  "autofill",
+  "sync",
+  "extensions",
   "profile",
+  "system",
+  "reset",
+  "about",
+  "shortcuts",
+  "engine",
 ];
 
 /** CPF-4 Chrome %100 W19 — Chrome ölçeği sync denetimleri (yerel-first opt-in). */
@@ -5493,6 +5504,10 @@ export function initChromeSettingsAdvancedTree(meta = {}) {
     "data-cpf4-shell-chrome-settings-tree-ready",
     treeReady ? "1" : "0",
   );
+  root.dataset.cpf4SettingsTreeV2Skeleton =
+    treeReady && categories.length >= CHROME_SETTINGS_TREE_IDS.length
+      ? CHROME_SETTINGS_TREE_V2_SKELETON_STAMP
+      : "pending";
   root.dataset.cpf4SettingsTreeManifest = CHROME_SETTINGS_TREE_MANIFEST_STAMP;
   root.dataset.cpf4SettingsTreeCategoryCount = String(matched);
   initSettingsCategoryNav();

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.131-cpf4-profile-summary-extensions-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.131-cpf4-profile-summary-extensions-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -786,6 +786,7 @@
           class="shell-settings-category-nav"
           aria-label="Settings categories"
           data-cpf4-shell-chrome-100-settings-depth="1"
+          data-cpf4-settings-tree-v2-skeleton="shell-settings-tree-v2-skeleton-v1"
         >
           <button
             type="button"
@@ -799,11 +800,29 @@
           <button
             type="button"
             class="shell-settings-category-btn"
-            data-settings-category="shortcuts"
-            data-settings-category-target="shell-settings-shortcuts-group"
-            data-i18n="shell-settings-category-shortcuts"
+            data-settings-category="search-engine"
+            data-settings-category-target="shell-settings-search-engine-group"
+            data-i18n="shell-settings-category-search-engine"
           >
-            Shortcuts
+            Search engine
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="startup"
+            data-settings-category-target="shell-settings-startup-group"
+            data-i18n="shell-settings-category-startup"
+          >
+            On startup
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="default-browser"
+            data-settings-category-target="shell-settings-default-browser-group"
+            data-i18n="shell-settings-category-default-browser"
+          >
+            Default browser
           </button>
           <button
             type="button"
@@ -817,24 +836,6 @@
           <button
             type="button"
             class="shell-settings-category-btn"
-            data-settings-category="extensions"
-            data-settings-category-target="shell-settings-extensions-group"
-            data-i18n="shell-settings-category-extensions"
-          >
-            Extensions
-          </button>
-          <button
-            type="button"
-            class="shell-settings-category-btn"
-            data-settings-category="engine"
-            data-settings-category-target="shell-settings-engine-group"
-            data-i18n="shell-settings-category-engine"
-          >
-            Engine
-          </button>
-          <button
-            type="button"
-            class="shell-settings-category-btn"
             data-settings-category="privacy"
             data-settings-category-target="shell-settings-privacy-group"
             data-i18n="shell-settings-category-privacy"
@@ -844,11 +845,20 @@
           <button
             type="button"
             class="shell-settings-category-btn"
-            data-settings-category="sync"
-            data-settings-category-target="shell-settings-sync-group"
-            data-i18n="shell-settings-category-sync"
+            data-settings-category="performance"
+            data-settings-category-target="shell-settings-performance-group"
+            data-i18n="shell-settings-category-performance"
           >
-            Sync
+            Performance
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="accessibility"
+            data-settings-category-target="shell-settings-accessibility-group"
+            data-i18n="shell-settings-category-accessibility"
+          >
+            Accessibility
           </button>
           <button
             type="button"
@@ -862,11 +872,38 @@
           <button
             type="button"
             class="shell-settings-category-btn"
-            data-settings-category="system"
-            data-settings-category-target="shell-settings-system-group"
-            data-i18n="shell-settings-category-system"
+            data-settings-category="account"
+            data-settings-category-target="shell-settings-account-group"
+            data-i18n="shell-settings-category-account"
           >
-            System
+            Account
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="autofill"
+            data-settings-category-target="shell-settings-autofill-group"
+            data-i18n="shell-settings-category-autofill"
+          >
+            Autofill
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="sync"
+            data-settings-category-target="shell-settings-sync-group"
+            data-i18n="shell-settings-category-sync"
+          >
+            Sync
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="extensions"
+            data-settings-category-target="shell-settings-extensions-group"
+            data-i18n="shell-settings-category-extensions"
+          >
+            Extensions
           </button>
           <button
             type="button"
@@ -877,11 +914,56 @@
           >
             Profile
           </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="system"
+            data-settings-category-target="shell-settings-system-group"
+            data-i18n="shell-settings-category-system"
+          >
+            System
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="reset"
+            data-settings-category-target="shell-settings-reset-group"
+            data-i18n="shell-settings-category-reset"
+          >
+            Reset settings
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="about"
+            data-settings-category-target="shell-settings-about-group"
+            data-i18n="shell-settings-category-about"
+          >
+            About Explorer
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="shortcuts"
+            data-settings-category-target="shell-settings-shortcuts-group"
+            data-i18n="shell-settings-category-shortcuts"
+          >
+            Shortcuts
+          </button>
+          <button
+            type="button"
+            class="shell-settings-category-btn"
+            data-settings-category="engine"
+            data-settings-category-target="shell-settings-engine-group"
+            data-i18n="shell-settings-category-engine"
+          >
+            Engine
+          </button>
         </nav>
         </aside>
         <div class="shell-settings-main">
         <script type="application/json" id="shell-settings-tree-manifest" data-cpf4-settings-tree-manifest="1">
-          ["appearance","shortcuts","downloads","extensions","engine","privacy","sync","languages","system","profile"]
+          ["appearance","search-engine","startup","default-browser","downloads","privacy","performance","accessibility","languages","account","autofill","sync","extensions","profile","system","reset","about","shortcuts","engine"]
         </script>
         <div id="shell-settings-body" class="shell-settings-body" tabindex="0">
         <fieldset
@@ -950,6 +1032,75 @@
               <option value="dark" data-i18n="shell-settings-theme-dark">Dark</option>
             </select>
           </label>
+        </fieldset>
+        <fieldset
+          id="shell-settings-search-engine-group"
+          class="shell-settings-search-engine-group"
+          data-settings-category="search-engine"
+          data-settings-keywords="search engine arama motoru google bing duckduckgo"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-search-engine-heading">Search engine</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="search-engine">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="appearance"
+              data-settings-category-target="shell-settings-appearance-group"
+              data-i18n="shell-settings-tree-v2-jump-search-interim"
+            >
+              Search engine (interim) — Appearance
+            </button>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-startup-group"
+          class="shell-settings-startup-group"
+          data-settings-category="startup"
+          data-settings-keywords="startup başlangıç open pages session restore"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-startup-heading">On startup</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="startup">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="profile"
+              data-settings-category-target="shell-settings-profile-group"
+              data-i18n="shell-settings-tree-v2-jump-startup-interim"
+            >
+              Startup options (interim) — Profile
+            </button>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-default-browser-group"
+          class="shell-settings-default-browser-group"
+          data-settings-category="default-browser"
+          data-settings-keywords="default browser varsayılan tarayıcı handler"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-default-browser-heading">Default browser</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="default-browser">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-shortcuts-group"
@@ -1396,6 +1547,92 @@
           ></div>
         </fieldset>
         <fieldset
+          id="shell-settings-performance-group"
+          class="shell-settings-performance-group"
+          data-settings-category="performance"
+          data-settings-keywords="performance memory energy speed bellek performans"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-performance-heading">Performance</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="performance">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-accessibility-group"
+          class="shell-settings-accessibility-group"
+          data-settings-category="accessibility"
+          data-settings-keywords="accessibility a11y erişilebilirlik caption contrast"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-accessibility-heading">Accessibility</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="accessibility">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-account-group"
+          class="shell-settings-account-group"
+          data-settings-category="account"
+          data-settings-keywords="account lertiva sign in hesap google sync"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-account-heading">Account and Lertiva</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="account">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="sync"
+              data-settings-category-target="shell-settings-sync-group"
+              data-i18n="shell-settings-tree-v2-jump-sync-interim"
+            >
+              Sync (interim)
+            </button>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-autofill-group"
+          class="shell-settings-autofill-group"
+          data-settings-category="autofill"
+          data-settings-keywords="autofill password passwords payment address şifre otomatik doldurma"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-autofill-heading">Autofill and passwords</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="autofill">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="sync"
+              data-settings-category-target="shell-settings-sync-group"
+              data-i18n="shell-settings-tree-v2-jump-autofill-interim"
+            >
+              Passwords (interim) — Sync
+            </button>
+          </div>
+        </fieldset>
+        <fieldset
           id="shell-settings-sync-group"
           class="shell-settings-sync-group"
           data-settings-category="sync"
@@ -1431,6 +1668,7 @@
           data-settings-keywords="languages locale spell dili"
         >
           <legend data-i18n="shell-settings-languages-heading">Languages</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="languages">
           <label class="shell-settings-field">
             <span data-i18n="shell-settings-ui-language">Interface language</span>
             <select id="settings-ui-language" class="shell-settings-input">
@@ -1443,6 +1681,7 @@
             <input id="settings-spellcheck" type="checkbox" checked />
             <span data-i18n="shell-settings-spellcheck">Use spell checking</span>
           </label>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-system-group"
@@ -1688,6 +1927,40 @@
             </div>
             <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
               Choose what happens when you open a new window or restart Explorer.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-reset-group"
+          class="shell-settings-reset-group"
+          data-settings-category="reset"
+          data-settings-keywords="reset restore factory sıfırla ayarları sıfırla"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-reset-heading">Reset settings</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="reset">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
+            </p>
+          </div>
+        </fieldset>
+        <fieldset
+          id="shell-settings-about-group"
+          class="shell-settings-about-group"
+          data-settings-category="about"
+          data-settings-keywords="about version chrome explorer hakkında sürüm"
+          data-cpf4-settings-tree-v2="1"
+        >
+          <legend data-i18n="shell-settings-about-heading">About Explorer</legend>
+          <div class="chrome-settings-card" data-chrome-settings-card="about">
+            <p
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              data-i18n="shell-settings-tree-v2-placeholder-body"
+            >
+              Full Chrome-scale controls for this section are coming in the next settings wave.
             </p>
           </div>
         </fieldset>
@@ -2319,16 +2592,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.131-cpf4-profile-summary-extensions-7ba5";
+        const WAVE = "0.0.132-cpf4-settings-tree-v2-skeleton-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

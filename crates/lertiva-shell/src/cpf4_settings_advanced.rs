@@ -5,7 +5,8 @@ use serde::Deserialize;
 pub const CPF4_SHELL_CHROME_100_W19_CONTRACT: &str = "cpf4-shell-chrome-100-w19-v1";
 pub const CPF4_SETTINGS_ADVANCED_PARITY_STAMP: &str = "chrome-settings-advanced-v1";
 pub const CPF4_SETTINGS_DEPTH_CONTRACT: &str = "cpf4-settings-depth-v1";
-pub const CHROME_SETTINGS_TREE_MANIFEST_STAMP: &str = "shell-settings-tree-manifest-v1";
+pub const CHROME_SETTINGS_TREE_MANIFEST_STAMP: &str = "shell-settings-tree-manifest-v2";
+pub const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP: &str = "shell-settings-tree-v2-skeleton-v1";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -89,8 +90,11 @@ pub fn chrome_settings_tree_manifest_ready() -> bool {
     HTML.contains("shell-settings-tree-manifest")
         && HTML.contains("shell-settings-languages-group")
         && HTML.contains("shell-settings-system-group")
+        && HTML.contains("shell-settings-search-engine-group")
+        && HTML.contains("data-cpf4-settings-tree-v2-skeleton")
         && JS.contains("initChromeSettingsAdvancedTree")
         && JS.contains(CHROME_SETTINGS_TREE_MANIFEST_STAMP)
+        && JS.contains(CHROME_SETTINGS_TREE_V2_SKELETON_STAMP)
         && JS.contains("CHROME_SETTINGS_TREE_IDS")
         && nav_category_count_html(HTML) >= min
 }

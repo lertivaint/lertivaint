@@ -434,6 +434,10 @@ shell-settings-downloads-heading = Downloads
 shell-settings-profile-startup-heading = Profile & startup
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
+shell-settings-profile-picker-hint =
+    Each profile has its own bookmarks, extensions, and settings.
+shell-settings-startup-hint =
+    Choose what happens when you open a new window or restart Explorer.
 shell-settings-category-appearance = Appearance
 shell-settings-category-shortcuts = Shortcuts
 shell-settings-category-downloads = Downloads

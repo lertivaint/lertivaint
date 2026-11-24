@@ -439,6 +439,10 @@ shell-settings-downloads-heading = İndirmeler
 shell-settings-profile-startup-heading = Profil ve başlangıç
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
+shell-settings-profile-picker-hint =
+    Her profilin kendi yer imleri, uzantıları ve ayarları vardır.
+shell-settings-startup-hint =
+    Yeni pencere açtığınızda veya Explorer'ı yeniden başlattığınızda ne olacağını seçin.
 shell-settings-category-appearance = Görünüm
 shell-settings-category-shortcuts = Kısayollar
 shell-settings-category-downloads = İndirmeler

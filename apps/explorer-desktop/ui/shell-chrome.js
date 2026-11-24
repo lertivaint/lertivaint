@@ -7198,6 +7198,15 @@ export function initShellDeveloperHub() {
       if (statusLine) statusLine.textContent = String(err);
     }
   });
+  document.getElementById("shell-developer-hub-export-sandbox")?.addEventListener("click", async () => {
+    try {
+      const path = await invoke("shell_export_sandbox_parity_status_json");
+      await confirmHubExportPath(t("shell-developer-hub-exported-sandbox", { path }), path);
+      void renderHub();
+    } catch (err) {
+      if (statusLine) statusLine.textContent = String(err);
+    }
+  });
   document.getElementById("shell-developer-hub-mcp-local")?.addEventListener("click", async () => {
     try {
       const pre = await invoke("shell_cursor_mcp_local_preflight");

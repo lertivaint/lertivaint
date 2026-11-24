@@ -668,7 +668,20 @@ R6 program kapanış: `bash scripts/mac-explorer-cpf6-web-compat-program-r6-sign
 
 İlk macOS çalıştırmada `verify-cpf3-fluidity-100-r0` darwin’de `cargo test -p explorer-desktop osr_paint_tick_hz_intel_budget_met` derler; çıktı görünür, birkaç dakika sürebilir (donma değil). Smoke’u ayrı terminalde veya verify bittikten sonra çalıştırın.
 
-CPF-3 saha: araç çubuğu **Hz** veya **⌥⌘F** (panel); **⌥⌘I** konsol (ship’te bazen kapalı). Ayarlar: **⌃,** veya **⋮ → Ayarlar**. Dosya: `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json`. Kurulumdan sonra: `bash scripts/mac-explorer-quick-strings.sh` → `CPF-3 diag boot` OK olmalı.
+### CPF-3 saha Hz (`cpf3-fluidity-saha-measure-v1`)
+
+Araç çubuğu **Hz** veya **⌥⌘F**; **⌥⌘I** ship Inspector konsolu salt okunur (`invoke` yok). `cpf3-fluidity-status-last.json` yalnızca son **Akıcılık** export’udur — `python3` dosyayı canlı ölçmez.
+
+```bash
+bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.app"
+strings "/Applications/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop" | grep presentOsrLiveFrameFromCachedShmFast
+```
+
+**Sıra:** example.com (Hub kapalı) → 30 sn scroll → panel **Akıcılık** → `fused_hz_estimate` ≥ 12 → `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
+
+### CPF-5 saha (Faz 2 — sandbox export)
+
+Geliştirici hub → **Sandbox saha dışa aktar** → `cpf5-sandbox-status-last.json`. Ardından `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` (`docs/CPF5_SANDBOX_100.md` R8).
 
 ## Vitrin canlı sürüm
 

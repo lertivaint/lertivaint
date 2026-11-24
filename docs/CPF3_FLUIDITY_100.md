@@ -72,9 +72,17 @@ node scripts/verify-cpf3-fluidity-100-r7.mjs
 bash scripts/mac-explorer-osr-fluidity-fusion-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + `requestAnimationFrame` live loop (`startCpf3OsrLiveFrameRaf`) + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
+**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + `requestAnimationFrame` live loop (`startCpf3OsrLiveFrameRaf`) + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Intel bellek önbelleği:** `presentOsrLiveFrameFromCachedShmFast` / `cpf3OsrShmDisplayCache` (IPC’siz ara kare). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
 
-Operatör: MDN scroll → **Hz → Durum** — compositor-only yolda `live_frame_hz_estimate` yükselir, `intel_felt_tier` fused ile hesaplanır.
+### Saha ölçüm protokolü (`cpf3-fluidity-saha-measure-v1`)
+
+1. Ship doğrula: `bash scripts/mac-explorer-quick-strings.sh` → `CPF-3 shm blit cache` OK · `strings …/explorer-desktop | grep presentOsrLiveFrameFromCachedShmFast`
+2. **Hub kapalı** → `https://example.com/` → **30 sn scroll** (imleç sayfa üzerinde)
+3. **⌥⌘F** → **Akıcılık** (Baseline değil) — `cpf3-fluidity-status-last.json` güncellenir
+4. Hedef (2 sn pencere): `live_frame_sample_count` ≥ **24**, `fused_hz_estimate` ≥ **12**
+5. Signoff: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"`
+
+Operatör: MDN scroll → **Hz → Akıcılık** — compositor-only yolda `live_frame_hz_estimate` yükselir, `intel_felt_tier` fused ile hesaplanır.
 
 ## R-0 — Hz + jank smoke
 

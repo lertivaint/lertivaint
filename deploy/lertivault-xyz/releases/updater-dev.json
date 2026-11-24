@@ -1,10 +1,18 @@
 {
-  "version": "0.0.17-dev",
+  "version": "0.0.43-dev",
   "notes": "Lertivaint Explorer dev channel — vitrin manifest; re-download or enable LERTIVAINT_UPDATER when signed.",
-  "pub_date": "2026-11-18T07:23:56.800Z",
+  "pub_date": "2026-11-24T08:34:07.226Z",
   "platforms": {
     "linux-x86_64": {
-      "url": "https://lertivault.xyz/releases/explorer-desktop-linux-0.0.1-dev",
+      "url": "https://lertivault.xyz/releases/explorer-desktop-linux-0.0.43-dev",
+      "signature": "UNSIGNED_DEV"
+    },
+    "darwin-aarch64": {
+      "url": "https://lertivault.xyz/releases/Lertivaint_Explorer_0.0.33_unsigned_universal.dmg",
+      "signature": "UNSIGNED_DEV"
+    },
+    "darwin-x86_64": {
+      "url": "https://lertivault.xyz/releases/Lertivaint_Explorer_0.0.33_unsigned_universal.dmg",
       "signature": "UNSIGNED_DEV"
     }
   }

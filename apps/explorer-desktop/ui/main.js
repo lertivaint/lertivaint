@@ -53,7 +53,7 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js?v=0.0.129-cpf4-chrome-settings-embed-autosave-7ba5";
+} from "./shell-chrome.js?v=0.0.130-cpf4-profile-depth-ship-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";

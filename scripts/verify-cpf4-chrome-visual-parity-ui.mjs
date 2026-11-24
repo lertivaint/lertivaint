@@ -53,6 +53,15 @@ if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
 if (!html.includes("cpf4-chrome-visual-parity-v8")) {
   errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v8+");
 }
+if (!html.includes('id="settings-profile-summary"')) {
+  errors.push("index.html: settings-profile-summary missing (profile depth ship)");
+}
+if (!html.includes("cpf4-profile-depth-ship")) {
+  errors.push("index.html: data-cpf4-profile-depth-ship marker missing");
+}
+if (!html.includes("0.0.130-cpf4-profile-depth-ship-7ba5")) {
+  errors.push("index.html: shell UI ship wave must be 0.0.130-cpf4-profile-depth-ship-7ba5");
+}
 if (!html.includes('id="shell-settings-open-proxy"')) {
   errors.push("index.html: shell-settings-open-proxy missing");
 }

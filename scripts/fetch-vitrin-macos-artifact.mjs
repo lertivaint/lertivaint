@@ -10,7 +10,7 @@ const runId = process.argv[2];
 mkdirSync("dist", { recursive: true });
 
 function findRunWithDmg() {
-  const branch = process.env.VITRIN_MACOS_BRANCH ?? "cursor/vitrin-macos-ci-publish-7ba5";
+  const branch = process.env.VITRIN_MACOS_BRANCH ?? "main";
   const list = JSON.parse(
     execSync(
       `gh run list --repo lertivaint/lertivaint --workflow=rust-matrix.yml --branch=${branch} --status=success --limit=10 --json databaseId`,

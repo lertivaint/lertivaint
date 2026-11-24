@@ -1,0 +1,112 @@
+# Build unsigned Mac .dmg, stage deploy/lertivault-xyz/releases, rsync vitrin.
+name: vitrin-macos-publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/explorer-desktop/src-tauri/Cargo.toml"
+      - ".github/workflows/vitrin-macos-publish.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vitrin-macos-publish
+  cancel-in-progress: false
+
+jobs:
+  dmg:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-latest
+            arch_label: aarch64
+          - runner: macos-13
+            arch_label: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Package unsigned .dmg
+        run: bash scripts/ci/package-vitrin-macos-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitrin-macos-dmg-${{ matrix.arch_label }}
+          path: dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+
+  deploy:
+    needs: dmg
+    runs-on: ubuntu-latest
+    if: always() && needs.dmg.result == 'success'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: vitrin-macos-dmg-*
+          path: dmg-in
+          merge-multiple: true
+      - name: Stage vitrin releases
+        run: |
+          shopt -s nullglob
+          for f in dmg-in/*.dmg dmg-in/**/*.dmg; do
+            [[ -f "$f" ]] || continue
+            echo "staging $f"
+            node scripts/stage-vitrin-macos-release.mjs "$f"
+          done
+          VERSION="$(grep '^version' apps/explorer-desktop/src-tauri/Cargo.toml | head -1 | sed 's/.*"\(.*\)".*/\1/')"
+          X86="deploy/lertivault-xyz/releases/Lertivaint_Explorer_${VERSION}_unsigned_x86_64.dmg"
+          UNIVERSAL="deploy/lertivault-xyz/releases/Lertivaint_Explorer_${VERSION}_unsigned_universal.dmg"
+          if [[ -f "$X86" ]]; then
+            cp -a "$X86" "$UNIVERSAL"
+            node scripts/stage-vitrin-macos-release.mjs "$UNIVERSAL"
+          fi
+          node -e "
+            const fs=require('fs');
+            const p='deploy/lertivault-xyz/releases/manifest.json';
+            const m=JSON.parse(fs.readFileSync(p,'utf8'));
+            if(m.product) delete m.product.vitrinMacArtifactVersion;
+            fs.writeFileSync(p, JSON.stringify(m,null,2)+'\n');
+          "
+          node scripts/render-vitrin-updater-dev.mjs
+          node scripts/verify-vitrin-home-sync.mjs
+          ls -la deploy/lertivault-xyz/releases/*.dmg || true
+      - name: Install SSH key
+        env:
+          KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
+        run: |
+          if [[ -z "${KEY}" ]]; then
+            echo "LERTIVAULT_SSH_PRIVATE_KEY unset — skip deploy"
+            exit 0
+          fi
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/lertivault_deploy
+          chmod 600 ~/.ssh/lertivault_deploy
+      - name: Rsync vitrin
+        env:
+          KEY: ${{ secrets.LERTIVAULT_SSH_PRIVATE_KEY }}
+          LERTIVAULT_SSH: root@37.230.105.99
+          LERTIVAULT_PORT: "23422"
+          LERTIVAULT_SSH_IDENTITY: ~/.ssh/lertivault_deploy
+        run: |
+          if [[ -z "${KEY}" ]] || [[ ! -f ~/.ssh/lertivault_deploy ]]; then
+            echo "deploy-lertivault: skip (no SSH key)"
+            exit 0
+          fi
+          ./scripts/deploy-lertivault-xyz.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitrin-macos-publish-bundle
+          path: |
+            deploy/lertivault-xyz/releases/
+            deploy/lertivault-xyz/assets/data/vitrin-status.json
+          retention-days: 7

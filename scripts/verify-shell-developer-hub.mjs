@@ -86,6 +86,9 @@ if (!mainJs.includes("initShellDeveloperHub")) {
 if (!shellChrome.includes("export function initShellDeveloperHub")) {
   errors.push("shell-chrome.js: initShellDeveloperHub");
 }
+if (!shellChrome.includes("const invoke = shellTauriInvoke")) {
+  errors.push("shell-chrome.js: module invoke binding (hub export)");
+}
 
 if (errors.length) {
   console.error("verify-shell-developer-hub: FAIL");

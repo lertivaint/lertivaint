@@ -679,13 +679,18 @@ strings "/Applications/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop" 
 
 **Sıra:** example.com (Hub kapalı) → 30 sn scroll → panel **Akıcılık** → `fused_hz_estimate` ≥ 12 → `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
 
-### Parity Faz 1→2 (sıralı)
+### Parity sıra (hazırlık → holistic → kapanış)
+
+Detay: `docs/PARITY_FAZ_OPERATOR_SEQUENCE.md` (`parity-faz-operator-sequence-v1`).
 
 ```bash
-bash scripts/mac-explorer-parity-faz1-faz2-operator.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-parity-faz-operator.sh prepare
+# … sıra 1…9 operatör hazırlığı (CPF-3 scroll/Akıcılık, CPF-5/8 hub export, CPF-6/7/9 IPC) …
+bash scripts/mac-explorer-parity-holistic-test.sh
+bash scripts/mac-explorer-parity-program-close.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Faz 1:** `cpf3-fluidity-saha-measure-v1` (yukarı). **Faz 2:** `cpf5-sandbox-saha-export-v1` — hub **Sandbox saha dışa aktar** → `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh` (`docs/CPF5_SANDBOX_100.md` R8).
+İlk iki sıra kısayolu: `bash scripts/mac-explorer-parity-faz1-faz2-operator.sh` (= `run --through 2`). CI/Linux’ta holistic: `PARITY_REQUIRE_MAC_STATUS=0 bash scripts/mac-explorer-parity-holistic-test.sh`.
 
 ## Vitrin canlı sürüm
 

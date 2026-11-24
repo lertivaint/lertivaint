@@ -494,6 +494,13 @@ shell-settings-startup-heading = On startup
 shell-settings-default-browser-heading = Default browser
 shell-settings-performance-heading = Performance
 shell-settings-accessibility-heading = Accessibility
+shell-settings-enhanced-focus-rings = Show a quick highlight on the focused object
+shell-settings-enhanced-focus-rings-hint =
+    Adds stronger focus outlines across tabs, the address bar, and shell actions.
+shell-settings-force-reduced-motion = Always use reduced motion
+shell-settings-force-reduced-motion-hint =
+    Overrides system motion preferences and limits panel and menu animation.
+shell-settings-accessibility-open-appearance = Page zoom and interface scale (Appearance)
 shell-settings-account-heading = Account and Lertiva
 shell-settings-account-active-profile-label = Active profile
 shell-settings-account-profile-hint = Profiles isolate bookmarks, history, and settings. Switch or edit profiles in the Profile section.

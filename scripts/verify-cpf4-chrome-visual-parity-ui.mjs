@@ -68,9 +68,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5")) {
+if (!html.includes("0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5",
+    "index.html: shell UI ship wave must be 0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
@@ -85,8 +85,14 @@ if (!html.includes('data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-acco
 if (!html.includes('data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"')) {
   errors.push("index.html: settings tree S5 misc marker missing");
 }
+if (!html.includes('data-cpf4-settings-tree-v2-s6="cpf4-settings-tree-v2-s6-accessibility"')) {
+  errors.push("index.html: settings tree S6 accessibility marker missing");
+}
 if (!js.includes("initChromeSettingsTreeS5Misc")) {
   errors.push("shell-chrome.js: initChromeSettingsTreeS5Misc missing");
+}
+if (!js.includes("initChromeSettingsAccessibilityDepth")) {
+  errors.push("shell-chrome.js: initChromeSettingsAccessibilityDepth missing");
 }
 if (!html.includes('data-cpf4-settings-tree-v2-skeleton="shell-settings-tree-v2-skeleton-v1"')) {
   errors.push("index.html: settings tree v2 skeleton stamp missing");

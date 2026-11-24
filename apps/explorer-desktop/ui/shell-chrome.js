@@ -4709,12 +4709,42 @@ export function initChromeTabContextMenu() {
   document.addEventListener("scroll", hideChromeTabContextMenu, true);
 }
 
-/** CPF-4 Chrome %100 W11 — panel / menü motion derinliği + reduced motion. */
-export function syncChromeShellChrome100MotionChrome() {
+/** CPF-4 settings S6 — odak halkası + azaltılmış hareket (profil ayarları). */
+export function syncAccessibilityChromeFromSettings(settings = {}) {
   const root = document.documentElement;
-  const reduced =
+  const enhanced = settings.enhanced_focus_rings_enabled !== false;
+  const forceReduced = settings.force_reduced_motion === true;
+  root.dataset.cpf4AccessibilityEnhancedFocus = enhanced ? "1" : "0";
+  root.dataset.cpf4AccessibilityReducedMotionForce = forceReduced ? "1" : "0";
+  const systemReduced =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = forceReduced || systemReduced;
+  root.setAttribute("data-cpf4-shell-chrome-100-reduced-motion", reduced ? "1" : "0");
+  for (const sel of SHELL_A11Y_FOCUS_RING_SELECTORS) {
+    for (const node of document.querySelectorAll(sel)) {
+      if (enhanced) {
+        node.classList.add("shell-a11y-focus-ring");
+      } else {
+        node.classList.remove("shell-a11y-focus-ring");
+      }
+    }
+  }
+  if (enhanced) {
+    root.dataset.cpf4A11yFocusMap = CPF4_A11Y_FOCUS_VISIBLE_MAP;
+    root.setAttribute("data-cpf4-shell-chrome-a11y-focus-map-ready", "1");
+  } else {
+    root.removeAttribute("data-cpf4-shell-chrome-a11y-focus-map-ready");
+  }
+}
+
+/** CPF-4 Chrome %100 W11 — panel / menü motion derinliği + reduced motion. */
+export function syncChromeShellChrome100MotionChrome(forceReduced = false) {
+  const root = document.documentElement;
+  const systemReduced =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = forceReduced || systemReduced;
   root.setAttribute("data-cpf4-shell-chrome-100-reduced-motion", reduced ? "1" : "0");
   root.dataset.cpf4ShellChrome100MotionDepth = "1";
   document.querySelector(".chrome")?.classList.add("chrome-shell-motion-depth");
@@ -5334,13 +5364,10 @@ const SHELL_A11Y_FOCUS_RING_SELECTORS = [
 export function initChromeA11yFocusVisibleMap() {
   if (document.documentElement.dataset.cpf4A11yFocusMapBound === "1") return;
   document.documentElement.dataset.cpf4A11yFocusMapBound = "1";
-  for (const sel of SHELL_A11Y_FOCUS_RING_SELECTORS) {
-    for (const node of document.querySelectorAll(sel)) {
-      node.classList.add("shell-a11y-focus-ring");
-    }
-  }
-  document.documentElement.dataset.cpf4A11yFocusMap = CPF4_A11Y_FOCUS_VISIBLE_MAP;
-  document.documentElement.setAttribute("data-cpf4-shell-chrome-a11y-focus-map-ready", "1");
+  syncAccessibilityChromeFromSettings({
+    enhanced_focus_rings_enabled: true,
+    force_reduced_motion: false,
+  });
 }
 
 export function initChromeA11yAuditStatus(meta = {}) {
@@ -5414,6 +5441,7 @@ export const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP = "shell-settings-tree-v2-sk
 export const CHROME_SETTINGS_PRIVACY_DEPTH_STAMP = "cpf4-settings-tree-v2-s2-privacy";
 export const CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP = "cpf4-settings-tree-v2-s3-account-autofill";
 export const CHROME_SETTINGS_TREE_S5_MISC_STAMP = "cpf4-settings-tree-v2-s5-misc";
+export const CHROME_SETTINGS_ACCESSIBILITY_STAMP = "cpf4-settings-tree-v2-s6-accessibility";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5587,6 +5615,19 @@ export async function refreshAccountAutofillSettingsSurfaces(prof) {
   }
 }
 
+/** CPF-4 settings tree S6 — erişilebilirlik (odak + hareket). */
+export function initChromeSettingsAccessibilityDepth() {
+  const group = document.getElementById("shell-settings-accessibility-group");
+  if (!group || group.dataset.cpf4SettingsAccessibilityBound === "1") return;
+  group.dataset.cpf4SettingsAccessibilityBound = "1";
+  const ready =
+    Boolean(document.getElementById("settings-enhanced-focus-rings")) &&
+    Boolean(document.getElementById("settings-force-reduced-motion"));
+  const stamp = ready ? CHROME_SETTINGS_ACCESSIBILITY_STAMP : "pending";
+  group.setAttribute("data-cpf4-settings-tree-v2-s6", stamp);
+  document.documentElement.dataset.cpf4SettingsTreeS6Ready = ready ? "1" : "0";
+}
+
 /** CPF-4 settings tree S5 — performans, varsayılan tarayıcı, sıfırla, hakkında. */
 export function initChromeSettingsTreeS5Misc() {
   const panel = document.getElementById("shell-settings-panel");
@@ -5755,6 +5796,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsAdvancedTree(meta);
   initChromeSettingsPrivacyDepth();
   initChromeSettingsAccountAutofillDepth();
+  initChromeSettingsAccessibilityDepth();
   initChromeSettingsTreeS5Misc();
   initChromeSettingsDepthStatus(meta);
   syncChromeShellChrome100W5Markers(prof);
@@ -6536,6 +6578,15 @@ export async function refreshSettingsPanel() {
   if (preloadPages) {
     preloadPages.checked = settings.preload_pages_enabled !== false;
   }
+  const enhancedFocus = document.getElementById("settings-enhanced-focus-rings");
+  if (enhancedFocus) {
+    enhancedFocus.checked = settings.enhanced_focus_rings_enabled !== false;
+  }
+  const forceReducedMotion = document.getElementById("settings-force-reduced-motion");
+  if (forceReducedMotion) {
+    forceReducedMotion.checked = settings.force_reduced_motion === true;
+  }
+  syncAccessibilityChromeFromSettings(settings);
   const continueBackground = document.getElementById("settings-continue-background");
   if (continueBackground) {
     continueBackground.checked = settings.continue_running_in_background !== false;

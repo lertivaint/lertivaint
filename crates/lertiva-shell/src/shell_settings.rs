@@ -147,9 +147,19 @@ pub struct ShellSettings {
     /// CPF-4 settings S5 — sayfa ön yükleme.
     #[serde(default = "default_preload_pages_enabled")]
     pub preload_pages_enabled: bool,
+    /// CPF-4 settings S6 — güçlendirilmiş odak halkası (kabuk kromu).
+    #[serde(default = "default_enhanced_focus_rings_enabled")]
+    pub enhanced_focus_rings_enabled: bool,
+    /// CPF-4 settings S6 — sistem tercihinden bağımsız azaltılmış hareket.
+    #[serde(default)]
+    pub force_reduced_motion: bool,
 }
 
 fn default_preload_pages_enabled() -> bool {
+    true
+}
+
+fn default_enhanced_focus_rings_enabled() -> bool {
     true
 }
 
@@ -290,8 +300,26 @@ impl Default for ShellSettings {
             autofill_payment_methods: false,
             memory_saver_enabled: false,
             preload_pages_enabled: true,
+            enhanced_focus_rings_enabled: true,
+            force_reduced_motion: false,
         }
     }
+}
+
+/// Erişilebilirlik tercihleri (best-effort env).
+pub fn sync_accessibility_prefs_process_env(settings: &ShellSettings) {
+    std::env::set_var(
+        "LERTIVAINT_ENHANCED_FOCUS",
+        if settings.enhanced_focus_rings_enabled {
+            "1"
+        } else {
+            "0"
+        },
+    );
+    std::env::set_var(
+        "LERTIVAINT_REDUCED_MOTION_FORCE",
+        if settings.force_reduced_motion { "1" } else { "0" },
+    );
 }
 
 /// Performans tercihleri (best-effort env).
@@ -484,6 +512,13 @@ mod tests {
         let s = ShellSettings::default();
         assert!(!s.memory_saver_enabled);
         assert!(s.preload_pages_enabled);
+    }
+
+    #[test]
+    fn shell_settings_accessibility_s6_defaults() {
+        let s = ShellSettings::default();
+        assert!(s.enhanced_focus_rings_enabled);
+        assert!(!s.force_reduced_motion);
     }
 
     #[test]

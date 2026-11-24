@@ -433,6 +433,7 @@ shell-developer-hub-idle = Parity için «Hub yenile».
 shell-developer-hub-status = Dalga { $wave } · CEF { $cef } · akıcılık { $fluidity }% ({ $tier }) · motor hata: { $err }
 shell-developer-hub-exported = Dışa aktarıldı: { $path }
 shell-developer-hub-export-copied = yol panoya kopyalandı
+shell-developer-hub-refresh-exported = JSON Application Support’a yazıldı
 shell-developer-hub-export-devtools = DevTools saha dışa aktar
 shell-developer-hub-exported-devtools = DevTools durumu dışa aktarıldı: { $path }
 shell-developer-hub-cef-ready = hazır

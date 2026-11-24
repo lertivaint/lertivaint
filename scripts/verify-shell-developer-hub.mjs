@@ -79,6 +79,12 @@ if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
 if (!lib.includes("fn shell_developer_surface_env_unlock")) {
   errors.push("lib.rs: shell_developer_surface_env_unlock");
 }
+if (!lib.includes("fn shell_export_operator_parity_json_files")) {
+  errors.push("lib.rs: shell_export_operator_parity_json_files");
+}
+if (!lib.includes("LERTIVAINT_OPERATOR_EXPORT_ON_BOOT")) {
+  errors.push("lib.rs: operator export on boot env");
+}
 
 if (!mainJs.includes("initShellDeveloperHub")) {
   errors.push("main.js: initShellDeveloperHub");

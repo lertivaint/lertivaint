@@ -7158,15 +7158,20 @@ export function initShellDeveloperHub() {
         li.textContent = `${gap.program}: ${gap.field_completeness_percent}% · ${gap.field_tier}`;
         parityList?.appendChild(li);
       }
-      if (statusLine) {
-        statusLine.textContent = t("shell-developer-hub-status", {
-          wave: hub.shell_fix_wave,
-          cef: hub.cef_runtime_ready ? t("shell-developer-hub-cef-ready") : t("shell-developer-hub-cef-off"),
-          fluidity: String(hub.fluidity_felt_estimate_percent),
-          tier: hub.fluidity_intel_felt_tier,
-          err: hub.last_renderer_nav_error ?? "—",
-        });
+      let status = t("shell-developer-hub-status", {
+        wave: hub.shell_fix_wave,
+        cef: hub.cef_runtime_ready ? t("shell-developer-hub-cef-ready") : t("shell-developer-hub-cef-off"),
+        fluidity: String(hub.fluidity_felt_estimate_percent),
+        tier: hub.fluidity_intel_felt_tier,
+        err: hub.last_renderer_nav_error ?? "—",
+      });
+      try {
+        await invoke("shell_export_operator_parity_json_files");
+        status += ` · ${t("shell-developer-hub-refresh-exported")}`;
+      } catch {
+        /* export optional until backend command exists */
       }
+      if (statusLine) statusLine.textContent = status;
     } catch (err) {
       if (statusLine) statusLine.textContent = String(err);
     }

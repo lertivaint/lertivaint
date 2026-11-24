@@ -53,7 +53,7 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5";
+} from "./shell-chrome.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -6721,6 +6721,13 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
           document.getElementById("settings-hardware-accel")?.checked !== false,
         continue_running_in_background:
           document.getElementById("settings-continue-background")?.checked !== false,
+        third_party_cookies_policy:
+          document.getElementById("settings-third-party-cookies-policy")?.value ??
+          "block_third_party",
+        send_do_not_track:
+          document.getElementById("settings-send-do-not-track")?.checked === true,
+        clear_cookies_on_exit:
+          document.getElementById("settings-clear-cookies-on-exit")?.checked === true,
       },
     });
     renderShellChrome(shell);

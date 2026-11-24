@@ -971,6 +971,7 @@ impl ShellState {
         lertiva_extensions::sync_production_extensions_process_env(
             s.settings.production_extensions_enabled,
         );
+        shell_settings::sync_privacy_prefs_process_env(&s.settings);
         s
     }
 
@@ -986,6 +987,7 @@ impl ShellState {
         lertiva_extensions::sync_production_extensions_process_env(
             s.settings.production_extensions_enabled,
         );
+        shell_settings::sync_privacy_prefs_process_env(&s.settings);
         s
     }
 
@@ -1086,6 +1088,7 @@ impl ShellState {
         lertiva_extensions::sync_production_extensions_process_env(
             self.settings.production_extensions_enabled,
         );
+        shell_settings::sync_privacy_prefs_process_env(&self.settings);
         if clear_site_zoom {
             self.site_zoom.clear();
         }
@@ -2117,6 +2120,7 @@ impl ShellState {
                     lertiva_core::sandbox::sync_production_sandbox_process_env(
                         state.settings.production_sandbox_enabled,
                     );
+                    shell_settings::sync_privacy_prefs_process_env(&state.settings);
                     return state;
                 }
             }

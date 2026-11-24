@@ -5411,6 +5411,7 @@ const CPF4_SETTINGS_ADVANCED_PARITY_STAMP = "chrome-settings-advanced-v1";
 export const CHROME_SYNC_SCALE_STAMP = "chrome-sync-scale-v1";
 export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest-v2";
 export const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP = "shell-settings-tree-v2-skeleton-v1";
+export const CHROME_SETTINGS_PRIVACY_DEPTH_STAMP = "cpf4-settings-tree-v2-s2-privacy";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5513,6 +5514,46 @@ export function initChromeSettingsAdvancedTree(meta = {}) {
   initSettingsCategoryNav();
 }
 
+/** CPF-4 settings tree S2 — çerez, izleme, tarama verisi temizleme yüzeyleri. */
+export function initChromeSettingsPrivacyDepth() {
+  const group = document.getElementById("shell-settings-privacy-group");
+  if (!group || group.dataset.cpf4SettingsPrivacyBound === "1") return;
+  group.dataset.cpf4SettingsPrivacyBound = "1";
+  const ready =
+    Boolean(document.getElementById("settings-third-party-cookies-policy")) &&
+    Boolean(document.getElementById("settings-send-do-not-track")) &&
+    Boolean(document.getElementById("shell-settings-clear-browsing-data"));
+  group.dataset.cpf4SettingsPrivacyDepth = ready ? CHROME_SETTINGS_PRIVACY_DEPTH_STAMP : "pending";
+  document.documentElement.dataset.cpf4SettingsPrivacyDepthReady = ready ? "1" : "0";
+
+  const clearBtn = document.getElementById("shell-settings-clear-browsing-data");
+  const statusEl = document.getElementById("shell-settings-clear-browsing-data-status");
+  if (!clearBtn || clearBtn.dataset.cpf4PrivacyClearBound === "1") return;
+  clearBtn.dataset.cpf4PrivacyClearBound = "1";
+  clearBtn.addEventListener("click", () => {
+    const historyOn = document.getElementById("settings-clear-data-history")?.checked === true;
+    if (!historyOn) {
+      if (statusEl) statusEl.textContent = t("shell-settings-clear-browsing-data-nothing");
+      return;
+    }
+    const ok = window.confirm(t("shell-settings-clear-browsing-data-confirm"));
+    if (!ok) return;
+    const invoke = window.__TAURI__?.core?.invoke;
+    if (!invoke) {
+      if (statusEl) statusEl.textContent = t("shell-settings-clear-browsing-data-nothing");
+      return;
+    }
+    void invoke("shell_clear_browsing_history")
+      .then(() => {
+        if (statusEl) statusEl.textContent = t("shell-settings-clear-browsing-data-done");
+        void refreshSettingsPanel();
+      })
+      .catch((err) => {
+        showNavError?.(String(err));
+      });
+  });
+}
+
 export function initChromeSettingsDepthStatus(meta = {}) {
   const status = document.getElementById("chrome-settings-depth-status");
   const chip = document.getElementById("chrome-settings-depth-chip");
@@ -5561,6 +5602,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsSyncChromeScale(meta);
   initChromeSettingsAppearanceDepth(meta);
   initChromeSettingsAdvancedTree(meta);
+  initChromeSettingsPrivacyDepth();
   initChromeSettingsDepthStatus(meta);
   syncChromeShellChrome100W5Markers(prof);
   syncChromeShellChrome100W9Markers(prof);
@@ -6303,6 +6345,18 @@ export async function refreshSettingsPanel() {
   const productionExtensions = document.getElementById("settings-production-extensions");
   if (productionExtensions) {
     productionExtensions.checked = settings.production_extensions_enabled !== false;
+  }
+  const thirdPartyCookies = document.getElementById("settings-third-party-cookies-policy");
+  if (thirdPartyCookies) {
+    thirdPartyCookies.value = settings.third_party_cookies_policy ?? "block_third_party";
+  }
+  const sendDnt = document.getElementById("settings-send-do-not-track");
+  if (sendDnt) {
+    sendDnt.checked = settings.send_do_not_track === true;
+  }
+  const clearCookiesOnExit = document.getElementById("settings-clear-cookies-on-exit");
+  if (clearCookiesOnExit) {
+    clearCookiesOnExit.checked = settings.clear_cookies_on_exit === true;
   }
   const continueBackground = document.getElementById("settings-continue-background");
   if (continueBackground) {

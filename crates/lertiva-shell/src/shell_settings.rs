@@ -25,6 +25,21 @@ pub enum SearchEngine {
     DuckDuckGo,
 }
 
+/// CPF-4 settings tree S2 — third-party çerez politikası (Chrome ölçeği UI + profil persist).
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ThirdPartyCookiesPolicy {
+    AllowAll,
+    BlockThirdParty,
+    BlockAll,
+}
+
+impl Default for ThirdPartyCookiesPolicy {
+    fn default() -> Self {
+        Self::BlockThirdParty
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct ShellSettings {
@@ -105,6 +120,15 @@ pub struct ShellSettings {
     /// Uygulama kapatıldığında arka planda çalışmaya devam et.
     #[serde(default = "default_continue_running_in_background")]
     pub continue_running_in_background: bool,
+    /// CPF-4 settings S2 — üçüncü taraf çerezleri.
+    #[serde(default)]
+    pub third_party_cookies_policy: ThirdPartyCookiesPolicy,
+    /// CPF-4 settings S2 — DNT isteği (motor henüz tam uygulamasa da profilde saklanır).
+    #[serde(default)]
+    pub send_do_not_track: bool,
+    /// CPF-4 settings S2 — tüm pencereler kapanınca çerez/site verisi temizle.
+    #[serde(default)]
+    pub clear_cookies_on_exit: bool,
 }
 
 fn default_hardware_acceleration_enabled() -> bool {
@@ -223,8 +247,29 @@ impl Default for ShellSettings {
             production_extensions_enabled: true,
             hardware_acceleration_enabled: true,
             continue_running_in_background: true,
+            third_party_cookies_policy: ThirdPartyCookiesPolicy::default(),
+            send_do_not_track: false,
+            clear_cookies_on_exit: false,
         }
     }
+}
+
+/// Renderer/CEF alt süreçleri için gizlilik tercihi env yansıması (best-effort).
+pub fn sync_privacy_prefs_process_env(settings: &ShellSettings) {
+    let tp = match settings.third_party_cookies_policy {
+        ThirdPartyCookiesPolicy::AllowAll => "allow_all",
+        ThirdPartyCookiesPolicy::BlockThirdParty => "block_third_party",
+        ThirdPartyCookiesPolicy::BlockAll => "block_all",
+    };
+    std::env::set_var("LERTIVAINT_THIRD_PARTY_COOKIES", tp);
+    std::env::set_var(
+        "LERTIVAINT_SEND_DNT",
+        if settings.send_do_not_track { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_CLEAR_COOKIES_ON_EXIT",
+        if settings.clear_cookies_on_exit { "1" } else { "0" },
+    );
 }
 
 impl ShellSettings {
@@ -348,6 +393,27 @@ mod tests {
     fn s18_startup_mode_default_restore() {
         let settings = ShellSettings::default();
         assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
+    }
+
+    #[test]
+    fn shell_settings_privacy_s2_defaults() {
+        let s = ShellSettings::default();
+        assert_eq!(
+            s.third_party_cookies_policy,
+            ThirdPartyCookiesPolicy::BlockThirdParty,
+        );
+        assert!(!s.send_do_not_track);
+        assert!(!s.clear_cookies_on_exit);
+        let mut roundtrip = s.clone();
+        roundtrip.send_do_not_track = true;
+        roundtrip.third_party_cookies_policy = ThirdPartyCookiesPolicy::BlockAll;
+        let json = serde_json::to_string(&roundtrip).expect("serialize privacy");
+        let parsed: ShellSettings = serde_json::from_str(&json).expect("deserialize privacy");
+        assert!(parsed.send_do_not_track);
+        assert_eq!(
+            parsed.third_party_cookies_policy,
+            ThirdPartyCookiesPolicy::BlockAll,
+        );
     }
 
     #[test]

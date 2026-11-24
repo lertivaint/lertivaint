@@ -52,20 +52,41 @@ let cefStaged =
   manifest.product.macCefBundleStaged === true;
 
 const version = cargoVersion;
+const treeV2Stamp = "cpf4-settings-tree-v2-program-v1";
+const shellUiWave =
+  readFileSync(
+    path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+    "utf8",
+  ).match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/s)?.[1] ?? null;
 manifest.product.vitrinProductVersion = version;
-manifest.product.vitrinPremiumWave =
-  manifest.product.vitrinPremiumWave ?? `premium-v${version}`;
+manifest.product.chromeSettingsTreeV2Program = treeV2Stamp;
+manifest.product.chromeSettingsTreeV2ProgramPr =
+  manifest.product.chromeSettingsTreeV2ProgramPr ?? 1252;
+if (shellUiWave) manifest.product.shellUiMainCacheQuery = shellUiWave;
+const macArtifact = manifest.product.vitrinMacArtifactVersion;
+const macLag =
+  macArtifact && macArtifact !== version
+    ? ` Mac vitrin dmg still v${macArtifact} until publish.`
+    : "";
+const macLagTr =
+  macArtifact && macArtifact !== version
+    ? ` Mac vitrin dmg hâlâ v${macArtifact}; 0.0.43 dmg yayınlanınca güncellenecek.`
+    : "";
+manifest.product.vitrinPremiumWave = `premium-v${version}`;
 manifest.product.macCefBundleStaged = cefStaged;
 manifest.product.realCompetitorWave = cefStaged ? "R3-live" : "R1-R2";
 
 const macFile = macRel?.filename ?? "(henüz yok)";
+const treeLineTr = `Chrome ayarlar ağacı v2 (${treeV2Stamp}) tamam.`;
+const treeLineEn = `Chrome settings tree v2 (${treeV2Stamp}) program sign-off complete.`;
+
 const trStatus = cefStaged
-  ? `Canlı vitrin · Explorer v${version} — Mac dmg CEF gömülü; gerçek HTTPS siteleri açılır. Dosya: ${macFile}`
-  : `Canlı vitrin · Explorer v${version} — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: ${macFile}`;
+  ? `Canlı vitrin · Explorer v${version} — ${treeLineTr} Mac dmg CEF gömülü; gerçek HTTPS siteleri açılır. Dosya: ${macFile}.${macLagTr}`
+  : `Canlı vitrin · Explorer v${version} — ${treeLineTr} Kabuk + yeni sekme hazır. Mac’te gerçek web: ./scripts/mac-r3-cef-pipeline.sh. dmg: ${macFile}.${macLagTr}`;
 
 const enStatus = cefStaged
-  ? `Live vitrin · Explorer v${version} — Mac dmg ships with CEF; real HTTPS sites render. File: ${macFile}`
-  : `Live vitrin · Explorer v${version} — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: ${macFile}`;
+  ? `Live vitrin · Explorer v${version} — ${treeLineEn} Mac dmg includes CEF; real HTTPS sites render. File: ${macFile}.${macLag}`
+  : `Live vitrin · Explorer v${version} — ${treeLineEn} Shell and new tab ready. On Mac: ./scripts/mac-r3-cef-pipeline.sh. dmg: ${macFile}.${macLag}`;
 
 manifest.product.vitrinHome = {
   generatedAt: new Date().toISOString(),

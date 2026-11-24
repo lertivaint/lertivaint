@@ -1,16 +1,16 @@
 {
-  "generatedAt": "2026-11-24T06:59:32.685Z",
-  "badge": "Premium · v0.0.36",
-  "tr": "Canlı vitrin · Explorer v0.0.36 — kabuk + yeni sekme hazır. Mac’te gerçek web için: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
-  "en": "Live vitrin · Explorer v0.0.36 — shell and new tab ready. On Mac for real web: ./scripts/mac-r3-cef-pipeline.sh (CMake + CEF). dmg: (henüz yok)",
-  "macCefBundleStaged": false,
-  "macDmgFilename": null,
-  "linuxFilename": "explorer-desktop-linux-0.0.1-dev",
+  "generatedAt": "2026-11-24T08:34:13.112Z",
+  "badge": "Premium · v0.0.43",
+  "tr": "Canlı vitrin · Explorer v0.0.43 — Chrome ayarlar ağacı v2 (cpf4-settings-tree-v2-program-v1) tamam. Mac dmg CEF gömülü; gerçek HTTPS siteleri açılır. Dosya: Lertivaint_Explorer_0.0.33_unsigned_universal.dmg. Mac vitrin dmg hâlâ v0.0.33; 0.0.43 dmg yayınlanınca güncellenecek.",
+  "en": "Live vitrin · Explorer v0.0.43 — Chrome settings tree v2 (cpf4-settings-tree-v2-program-v1) program sign-off complete. Mac dmg includes CEF; real HTTPS sites render. File: Lertivaint_Explorer_0.0.33_unsigned_universal.dmg. Mac vitrin dmg still v0.0.33 until publish.",
+  "macCefBundleStaged": true,
+  "macDmgFilename": "Lertivaint_Explorer_0.0.33_unsigned_universal.dmg",
+  "linuxFilename": "explorer-desktop-linux-0.0.43-dev",
   "docs": {
     "r3": "docs/MAC_R3_CEF_INTEL.md",
     "devUpdates": "docs/VITRIN_DEV_UPDATES.md"
   },
-  "vitrinProductVersion": "0.0.36",
+  "vitrinProductVersion": "0.0.43",
   "updater": "/releases/updater-dev.json",
   "manifest": "/releases/manifest.json"
 }

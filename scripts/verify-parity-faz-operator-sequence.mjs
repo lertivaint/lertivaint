@@ -14,6 +14,7 @@ for (const rel of [
   "scripts/mac-explorer-parity-holistic-test.sh",
   "scripts/mac-explorer-parity-program-close.sh",
   "scripts/mac-explorer-parity-faz1-faz2-operator.sh",
+  "scripts/parity-faz-holistic-mac-status-audit.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, rel))) {
     errors.push(`missing ${rel}`);

@@ -31,6 +31,9 @@ if (fixture.contract !== contract) {
 }
 
 const plan = fs.readFileSync(path.join(root, "docs/CPF3_FLUIDITY_100.md"), "utf8");
+if (!fs.existsSync(path.join(root, "scripts/verify-parity-faz-operator-sequence.mjs"))) {
+  errors.push("missing verify-parity-faz-operator-sequence.mjs");
+}
 if (!plan.includes("mac-explorer-cpf3-field-100-signoff.sh")) {
   errors.push("CPF3_FLUIDITY_100.md: field signoff script");
 }

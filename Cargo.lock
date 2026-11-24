@@ -1017,7 +1017,7 @@ dependencies = [
 
 [[package]]
 name = "explorer-desktop"
-version = "0.0.40"
+version = "0.0.41"
 dependencies = [
  "base64 0.22.1",
  "lertiva-bridge",

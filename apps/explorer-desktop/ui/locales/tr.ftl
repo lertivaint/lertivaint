@@ -499,6 +499,13 @@ shell-settings-startup-heading = Başlangıçta
 shell-settings-default-browser-heading = Varsayılan tarayıcı
 shell-settings-performance-heading = Performans
 shell-settings-accessibility-heading = Erişilebilirlik
+shell-settings-enhanced-focus-rings = Odaklanılan nesnede hızlı vurgu göster
+shell-settings-enhanced-focus-rings-hint =
+    Sekmeler, adres çubuğu ve kabuk eylemlerinde daha belirgin odak çerçevesi kullanır.
+shell-settings-force-reduced-motion = Her zaman azaltılmış hareket kullan
+shell-settings-force-reduced-motion-hint =
+    Sistem hareket tercihinin üzerine yazar; panel ve menü animasyonunu sınırlar.
+shell-settings-accessibility-open-appearance = Sayfa yakınlaştırma ve arayüz ölçeği (Görünüm)
 shell-settings-account-heading = Hesap ve Lertiva
 shell-settings-account-active-profile-label = Etkin profil
 shell-settings-account-profile-hint = Profiller yer imleri, geçmiş ve ayarları ayırır. Profil bölümünden değiştirin.

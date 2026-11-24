@@ -462,6 +462,17 @@ html[data-product-shell="premium-v2"] .chrome-side-panel:not(.hidden) {
   }
 }
 
+html[data-cpf4-accessibility-reduced-motion-force="1"][data-product-shell="premium-v2"]
+  .chrome-tab-context-menu,
+html[data-cpf4-accessibility-reduced-motion-force="1"][data-product-shell="premium-v2"]
+  .chrome-overflow-menu,
+html[data-cpf4-accessibility-reduced-motion-force="1"][data-product-shell="premium-v2"]
+  .chrome-side-panel {
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
 /* CPF-4 Chrome 100 W12 — kenar durum toast */
 html[data-product-shell="premium-v2"] .nav-error.chrome-shell-edge-toast {
   position: fixed;

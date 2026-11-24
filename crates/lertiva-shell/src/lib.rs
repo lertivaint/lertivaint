@@ -974,6 +974,7 @@ impl ShellState {
         shell_settings::sync_privacy_prefs_process_env(&s.settings);
         shell_settings::sync_autofill_prefs_process_env(&s.settings);
         shell_settings::sync_performance_prefs_process_env(&s.settings);
+        shell_settings::sync_accessibility_prefs_process_env(&s.settings);
         s
     }
 
@@ -992,6 +993,7 @@ impl ShellState {
         shell_settings::sync_privacy_prefs_process_env(&s.settings);
         shell_settings::sync_autofill_prefs_process_env(&s.settings);
         shell_settings::sync_performance_prefs_process_env(&s.settings);
+        shell_settings::sync_accessibility_prefs_process_env(&s.settings);
         s
     }
 
@@ -1095,6 +1097,7 @@ impl ShellState {
         shell_settings::sync_privacy_prefs_process_env(&self.settings);
         shell_settings::sync_autofill_prefs_process_env(&self.settings);
         shell_settings::sync_performance_prefs_process_env(&self.settings);
+        shell_settings::sync_accessibility_prefs_process_env(&self.settings);
         if clear_site_zoom {
             self.site_zoom.clear();
         }
@@ -2129,6 +2132,7 @@ impl ShellState {
                     shell_settings::sync_privacy_prefs_process_env(&state.settings);
                     shell_settings::sync_autofill_prefs_process_env(&state.settings);
                     shell_settings::sync_performance_prefs_process_env(&state.settings);
+                    shell_settings::sync_accessibility_prefs_process_env(&state.settings);
                     return state;
                 }
             }

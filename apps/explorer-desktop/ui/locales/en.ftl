@@ -441,6 +441,11 @@ shell-settings-startup-hint =
 shell-settings-profile-summary-bookmarks = Bookmarks
 shell-settings-profile-summary-tabs = Open tabs
 shell-settings-profile-summary-closed = Recently closed
+shell-settings-profile-summary-extensions = Extensions
+shell-settings-profile-export-bundle = Export profile pack
+shell-settings-profile-export-done = Profile pack saved to:
+    { $path }
+shell-settings-profile-reveal-folder = Show in folder
 shell-settings-profile-color = Profile color
 shell-settings-profile-rename = Rename profile
 shell-settings-profile-rename-prompt = Profile name

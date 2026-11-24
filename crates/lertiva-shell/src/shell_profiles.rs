@@ -3,7 +3,7 @@
 use crate::{config_base_dir, persist_path_for_profile, ShellError};
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 pub const DEFAULT_PROFILE_ID: &str = "default";
 
@@ -91,7 +91,20 @@ pub struct ShellProfileInsight {
     pub bookmark_count: usize,
     pub open_tab_count: usize,
     pub closed_tab_count: usize,
+    pub extension_count: usize,
     pub is_active: bool,
+}
+
+pub const PROFILE_BUNDLE_CONTRACT: &str = "cpf4-profile-bundle-v1";
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ShellProfileExportBundle {
+    pub contract: String,
+    pub exported_at_unix_secs: u64,
+    pub profile: ShellProfileEntry,
+    pub insight: ShellProfileInsight,
+    pub persist_relpath: Option<String>,
 }
 
 impl Default for ShellProfileRegistry {
@@ -303,6 +316,43 @@ fn insight_from_persist_file(profile_id: &str) -> Result<(usize, usize, usize), 
     Ok((bookmark_count, open_tab_count, closed_tab_count))
 }
 
+pub fn profile_data_dir(profile_id: &str) -> Result<PathBuf, ShellError> {
+    let persist = persist_path_for_profile(profile_id)?;
+    persist
+        .parent()
+        .map(Path::to_path_buf)
+        .ok_or(ShellError::PersistPathUnavailable)
+}
+
+/// Profil dizinindeki `extensions/` altındaki kurulu paket sayısı.
+pub fn profile_extension_install_count(profile_id: &str) -> usize {
+    let Ok(dir) = profile_data_dir(profile_id) else {
+        return 0;
+    };
+    let ext = dir.join("extensions");
+    if !ext.is_dir() {
+        return 0;
+    }
+    fs::read_dir(ext)
+        .map(|rd| {
+            rd.filter_map(|e| e.ok())
+                .filter(|e| {
+                    e.path().is_dir()
+                        || e
+                            .file_name()
+                            .to_string_lossy()
+                            .eq_ignore_ascii_case("manifest.json")
+                })
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+fn attach_extension_count(mut insight: ShellProfileInsight) -> ShellProfileInsight {
+    insight.extension_count = profile_extension_install_count(&insight.profile_id);
+    insight
+}
+
 pub fn profile_insight(
     registry: &ShellProfileRegistry,
     profile_id: &str,
@@ -314,15 +364,16 @@ pub fn profile_insight(
         .ok_or(ShellError::ProfileNotFound)?
         .clone();
     let (bookmark_count, open_tab_count, closed_tab_count) = insight_from_persist_file(&id)?;
-    Ok(ShellProfileInsight {
+    Ok(attach_extension_count(ShellProfileInsight {
         profile_id: entry.id,
         label: entry.label,
         color: entry.color,
         bookmark_count,
         open_tab_count,
         closed_tab_count,
+        extension_count: 0,
         is_active: active_profile_id == id,
-    })
+    }))
 }
 
 pub fn profile_insight_live(
@@ -333,15 +384,36 @@ pub fn profile_insight_live(
         .entry(&shell.profile_id)
         .ok_or(ShellError::ProfileNotFound)?
         .clone();
-    Ok(ShellProfileInsight {
+    Ok(attach_extension_count(ShellProfileInsight {
         profile_id: entry.id.clone(),
         label: entry.label,
         color: entry.color,
         bookmark_count: shell.bookmark_count_for_insight(),
         open_tab_count: shell.tabs.len(),
         closed_tab_count: shell.closed_tab_count_for_insight(),
+        extension_count: 0,
         is_active: true,
-    })
+    }))
+}
+
+pub fn write_profile_export_bundle(insight: &ShellProfileInsight, entry: &ShellProfileEntry) -> Result<PathBuf, ShellError> {
+    let dir = profile_data_dir(&insight.profile_id)?;
+    fs::create_dir_all(&dir).map_err(|_| ShellError::PersistPathUnavailable)?;
+    let bundle = ShellProfileExportBundle {
+        contract: PROFILE_BUNDLE_CONTRACT.into(),
+        exported_at_unix_secs: std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs())
+            .unwrap_or(0),
+        profile: entry.clone(),
+        insight: insight.clone(),
+        persist_relpath: crate::cpf4r4_profiles::profile_persist_relative_suffix(&insight.profile_id),
+    };
+    let json =
+        serde_json::to_string_pretty(&bundle).map_err(|_| ShellError::PersistPathUnavailable)?;
+    let path = dir.join("profile-bundle.json");
+    fs::write(&path, json).map_err(|_| ShellError::PersistPathUnavailable)?;
+    Ok(path)
 }
 
 #[cfg(test)]
@@ -367,6 +439,34 @@ mod tests {
         assert_eq!(reg.entry("work").unwrap().label, "Office");
         reg.set_profile_color("work", "#0d904f").unwrap();
         assert_eq!(reg.entry("work").unwrap().color, "#0d904f");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn profile_export_bundle_roundtrip() {
+        let _g = SHELL_TEST_ENV_LOCK.lock().unwrap();
+        let dir = std::env::temp_dir().join(format!("lertiva-prof-exp-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let _env = crate::ShellTestEnvScratch::new(&dir);
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+        let reg = ShellProfileRegistry::load_or_create().unwrap();
+        let entry = reg.entry(DEFAULT_PROFILE_ID).unwrap().clone();
+        let insight = ShellProfileInsight {
+            profile_id: DEFAULT_PROFILE_ID.into(),
+            label: entry.label.clone(),
+            color: entry.color.clone(),
+            bookmark_count: 2,
+            open_tab_count: 1,
+            closed_tab_count: 0,
+            extension_count: 3,
+            is_active: true,
+        };
+        let path = write_profile_export_bundle(&insight, &entry).unwrap();
+        assert!(path.is_file());
+        let text = fs::read_to_string(&path).unwrap();
+        let bundle: ShellProfileExportBundle = serde_json::from_str(&text).unwrap();
+        assert_eq!(bundle.contract, PROFILE_BUNDLE_CONTRACT);
+        assert_eq!(bundle.insight.extension_count, 3);
         let _ = fs::remove_dir_all(&dir);
     }
 

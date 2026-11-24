@@ -692,9 +692,10 @@ pub use omnibox_history::{
 };
 use serde::{Deserialize, Serialize};
 pub use shell_profiles::{
-    profile_insight, profile_insight_live, resolve_startup_profile_id, sanitize_profile_color,
-    sanitize_profile_id, ShellProfileEntry, ShellProfileInsight, ShellProfileRegistry,
-    ShellProfilesStatus, PROFILE_ACCENT_COLORS, DEFAULT_PROFILE_ID,
+    profile_data_dir, profile_insight, profile_insight_live, resolve_startup_profile_id,
+    sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
+    ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
+    PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
 };
 pub use shell_settings::{
     is_product_newtab_url, SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,

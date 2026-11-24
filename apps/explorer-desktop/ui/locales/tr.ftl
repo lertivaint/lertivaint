@@ -446,6 +446,11 @@ shell-settings-startup-hint =
 shell-settings-profile-summary-bookmarks = Yer imleri
 shell-settings-profile-summary-tabs = Açık sekmeler
 shell-settings-profile-summary-closed = Son kapatılanlar
+shell-settings-profile-summary-extensions = Uzantılar
+shell-settings-profile-export-bundle = Profil paketini dışa aktar
+shell-settings-profile-export-done = Profil paketi kaydedildi:
+    { $path }
+shell-settings-profile-reveal-folder = Klasörde göster
 shell-settings-profile-color = Profil rengi
 shell-settings-profile-rename = Profili yeniden adlandır
 shell-settings-profile-rename-prompt = Profil adı

@@ -53,7 +53,7 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js?v=0.0.130-cpf4-profile-depth-ship-7ba5";
+} from "./shell-chrome.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -6609,6 +6609,29 @@ window.__lertivaShellDeleteProfile = async () => {
     if (view?.location && document.getElementById("url-input")) {
       document.getElementById("url-input").value = view.location;
     }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellExportProfileBundle = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId) return;
+  try {
+    const bundlePath = await invoke("shell_export_profile_bundle", { profileId });
+    clearNavError();
+    window.alert(t("shell-settings-profile-export-done", { path: bundlePath }));
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellRevealProfileFolder = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId) return;
+  try {
+    await invoke("shell_reveal_profile_data_folder", { profileId });
     clearNavError();
   } catch (err) {
     showNavError(String(err));

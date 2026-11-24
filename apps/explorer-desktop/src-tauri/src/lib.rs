@@ -563,7 +563,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.130-cpf4-profile-depth-ship-7ba5";
+    "0.0.131-cpf4-profile-summary-extensions-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -4261,12 +4261,60 @@ fn shell_profile_insight(
 ) -> Result<lertiva_shell::ShellProfileInsight, String> {
     let reg = state.profiles.lock().map_err(|e| e.to_string())?;
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    if shell.profile_id == profile_id {
-        lertiva_shell::profile_insight_live(&reg, &shell).map_err(|e| e.to_string())
+    let mut insight = if shell.profile_id == profile_id {
+        lertiva_shell::profile_insight_live(&reg, &shell).map_err(|e| e.to_string())?
     } else {
         lertiva_shell::profile_insight(&reg, &profile_id, &shell.profile_id)
-            .map_err(|e| e.to_string())
+            .map_err(|e| e.to_string())?
+    };
+    if insight.is_active {
+        let ext = build_shell_extensions_parity_status();
+        if ext.golden_five_manifests_ready {
+            insight.extension_count = insight
+                .extension_count
+                .max(ext.reference_golden_manifest_count);
+        }
     }
+    Ok(insight)
+}
+
+#[tauri::command]
+fn shell_export_profile_bundle(
+    state: State<AppState>,
+    profile_id: String,
+) -> Result<String, String> {
+    let reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let entry = reg
+        .entry(&profile_id)
+        .ok_or_else(|| lertiva_shell::ShellError::ProfileNotFound.to_string())?
+        .clone();
+      let mut insight = if shell.profile_id == profile_id {
+        lertiva_shell::profile_insight_live(&reg, &shell).map_err(|e| e.to_string())?
+    } else {
+        lertiva_shell::profile_insight(&reg, &profile_id, &shell.profile_id)
+            .map_err(|e| e.to_string())?
+    };
+    if insight.is_active {
+        let ext = build_shell_extensions_parity_status();
+        if ext.golden_five_manifests_ready {
+            insight.extension_count = insight
+                .extension_count
+                .max(ext.reference_golden_manifest_count);
+        }
+    }
+    let path = lertiva_shell::write_profile_export_bundle(&insight, &entry).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn shell_reveal_profile_data_folder(
+    state: State<AppState>,
+    profile_id: String,
+) -> Result<(), String> {
+    let dir = lertiva_shell::profile_data_dir(&profile_id).map_err(|e| e.to_string())?;
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    reveal_path_in_os_file_manager(&dir)
 }
 
 #[tauri::command]
@@ -10674,6 +10722,8 @@ pub fn run() {
             shell_set_profile_color,
             shell_delete_profile,
             shell_profile_insight,
+            shell_export_profile_bundle,
+            shell_reveal_profile_data_folder,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

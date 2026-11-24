@@ -46,6 +46,8 @@ for (const cmd of [
   "shell_set_profile_color",
   "shell_delete_profile",
   "shell_profile_insight",
+  "shell_export_profile_bundle",
+  "shell_reveal_profile_data_folder",
   "shell_update_settings",
 ]) {
   if (!lib.includes(cmd)) {
@@ -71,6 +73,15 @@ if (!indexHtml.includes('id="settings-startup-pages"')) {
 }
 if (!indexHtml.includes('id="settings-profile-summary"')) {
   errors.push("index.html: settings-profile-summary missing");
+}
+if (!indexHtml.includes('id="settings-profile-summary-extensions"')) {
+  errors.push("index.html: settings-profile-summary-extensions missing");
+}
+if (!indexHtml.includes('id="shell-profile-export-bundle"')) {
+  errors.push("index.html: shell-profile-export-bundle missing");
+}
+if (!indexHtml.includes('data-cpf4-profile-summary-extensions="1"')) {
+  errors.push("index.html: data-cpf4-profile-summary-extensions marker missing");
 }
 if (!indexHtml.includes('id="settings-profile"')) {
   errors.push("index.html: settings-profile missing");

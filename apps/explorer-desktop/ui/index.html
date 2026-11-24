@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.130-cpf4-profile-depth-ship-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.130-cpf4-profile-depth-ship-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.131-cpf4-profile-summary-extensions-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.131-cpf4-profile-summary-extensions-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -1524,6 +1524,7 @@
           data-settings-category="profile"
           data-settings-keywords="profile startup başlangıç profil storage path folder"
           data-cpf4-profile-depth-ship="1"
+          data-cpf4-profile-summary-extensions="1"
         >
           <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="profile">
@@ -1557,6 +1558,10 @@
               <div>
                 <dt data-i18n="shell-settings-profile-summary-closed">Recently closed</dt>
                 <dd id="settings-profile-summary-closed">—</dd>
+              </div>
+              <div>
+                <dt data-i18n="shell-settings-profile-summary-extensions">Extensions</dt>
+                <dd id="settings-profile-summary-extensions">—</dd>
               </div>
             </dl>
             <div
@@ -1598,14 +1603,32 @@
                 class="shell-settings-profile-path chrome-settings-profile-path"
                 data-cpf4-shell-chrome-100-profile-path="1"
               ></code>
-              <button
-                type="button"
-                id="settings-profile-storage-copy"
-                class="chrome-settings-btn-secondary shell-settings-profile-path-copy"
-                data-i18n="shell-settings-profile-storage-copy"
-              >
-                Copy path
-              </button>
+              <div class="chrome-settings-profile-storage-actions">
+                <button
+                  type="button"
+                  id="settings-profile-storage-copy"
+                  class="chrome-settings-btn-secondary shell-settings-profile-path-copy"
+                  data-i18n="shell-settings-profile-storage-copy"
+                >
+                  Copy path
+                </button>
+                <button
+                  type="button"
+                  id="shell-profile-export-bundle"
+                  class="chrome-settings-btn-secondary"
+                  data-i18n="shell-settings-profile-export-bundle"
+                >
+                  Export profile pack
+                </button>
+                <button
+                  type="button"
+                  id="shell-profile-reveal-folder"
+                  class="chrome-settings-btn-secondary"
+                  data-i18n="shell-settings-profile-reveal-folder"
+                >
+                  Show in folder
+                </button>
+              </div>
             </div>
             <div class="chrome-settings-profile-actions shell-settings-profile-actions">
               <button
@@ -2296,16 +2319,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.130-cpf4-profile-depth-ship-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.131-cpf4-profile-summary-extensions-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.130-cpf4-profile-depth-ship-7ba5";
+        const WAVE = "0.0.131-cpf4-profile-summary-extensions-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

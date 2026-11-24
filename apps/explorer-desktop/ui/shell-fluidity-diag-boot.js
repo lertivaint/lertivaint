@@ -200,10 +200,9 @@
   function openOverlay(preferRuntime = false) {
     const root = ensureOverlay();
     root.classList.remove("hidden");
-    const btn = preferRuntime
-      ? root.querySelector("#shell-fluidity-diag-overlay-runtime")
-      : root.querySelector("#shell-fluidity-diag-overlay-status");
-    btn?.click();
+    if (preferRuntime) {
+      root.querySelector("#shell-fluidity-diag-overlay-runtime")?.click();
+    }
   }
 
   function operatorSurfaceEnabled() {

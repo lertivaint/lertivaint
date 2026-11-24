@@ -563,7 +563,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5";
+    "0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1343,6 +1343,18 @@ struct ShellSettingsAdvancedStatus {
     appearance_chrome_scale_ready: bool,
     settings_tree_manifest_ready: bool,
     w5_w9_bundle_ready: bool,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct ShellCpf4SettingsTreeV2ProgramStatus {
+    contract: String,
+    program_verify_ready: bool,
+    tree_stamps_ready: bool,
+    no_tree_placeholder_ready: bool,
+    settings_tree_v2_program_ready: bool,
+    settings_tree_v2_program_last_wave: String,
+    settings_tree_v2_phase_count: usize,
 }
 
 #[derive(Serialize)]
@@ -4289,7 +4301,7 @@ fn shell_export_profile_bundle(
         .entry(&profile_id)
         .ok_or_else(|| lertiva_shell::ShellError::ProfileNotFound.to_string())?
         .clone();
-      let mut insight = if shell.profile_id == profile_id {
+    let mut insight = if shell.profile_id == profile_id {
         lertiva_shell::profile_insight_live(&reg, &shell).map_err(|e| e.to_string())?
     } else {
         lertiva_shell::profile_insight(&reg, &profile_id, &shell.profile_id)
@@ -4303,7 +4315,8 @@ fn shell_export_profile_bundle(
                 .max(ext.reference_golden_manifest_count);
         }
     }
-    let path = lertiva_shell::write_profile_export_bundle(&insight, &entry).map_err(|e| e.to_string())?;
+    let path =
+        lertiva_shell::write_profile_export_bundle(&insight, &entry).map_err(|e| e.to_string())?;
     Ok(path.to_string_lossy().into_owned())
 }
 
@@ -5727,6 +5740,20 @@ fn shell_settings_advanced_status() -> ShellSettingsAdvancedStatus {
 }
 
 #[tauri::command]
+fn shell_cpf4_settings_tree_v2_program_status() -> ShellCpf4SettingsTreeV2ProgramStatus {
+    let st = lertiva_shell::cpf4_settings_tree_v2_program_status();
+    ShellCpf4SettingsTreeV2ProgramStatus {
+        contract: st.contract,
+        program_verify_ready: st.program_verify_ready,
+        tree_stamps_ready: st.tree_stamps_ready,
+        no_tree_placeholder_ready: st.no_tree_placeholder_ready,
+        settings_tree_v2_program_ready: st.settings_tree_v2_program_ready,
+        settings_tree_v2_program_last_wave: st.settings_tree_v2_program_last_wave,
+        settings_tree_v2_phase_count: st.settings_tree_v2_phase_count,
+    }
+}
+
+#[tauri::command]
 fn shell_multi_window_advanced_status() -> ShellMultiWindowAdvancedStatus {
     let st = lertiva_shell::cpf4_multi_window_advanced_status();
     ShellMultiWindowAdvancedStatus {
@@ -6082,7 +6109,9 @@ fn shell_intel_field_program_parity_status() -> ShellIntelFieldProgramParityStat
     ShellIntelFieldProgramParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         shell_intel_field_program_contract: SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT.to_string(),
-        shell_intel_field_program_chain_contract: st.shell_intel_field_program_chain_contract.clone(),
+        shell_intel_field_program_chain_contract: st
+            .shell_intel_field_program_chain_contract
+            .clone(),
         program_parity_gate_ready: st.program_parity_gate_ready,
         shell_intel_field_program_ready: st.shell_intel_field_program_ready,
         cpf_intel_field_program_ready: st.cpf_intel_field_program_ready,
@@ -10279,7 +10308,11 @@ fn shell_open_default_browser_settings() -> Result<(), String> {
             ["xdg-open", "gnome-default-apps"],
             ["xdg-open", "x-scheme-handler/https"],
         ] {
-            if std::process::Command::new(cmd[0]).arg(cmd[1]).spawn().is_ok() {
+            if std::process::Command::new(cmd[0])
+                .arg(cmd[1])
+                .spawn()
+                .is_ok()
+            {
                 return Ok(());
             }
         }
@@ -10644,6 +10677,7 @@ pub fn run() {
             shell_session_advanced_status,
             shell_a11y_advanced_status,
             shell_settings_advanced_status,
+            shell_cpf4_settings_tree_v2_program_status,
             shell_multi_window_advanced_status,
             shell_downloads_bookmarks_advanced_status,
             shell_core_felt_w22_status,

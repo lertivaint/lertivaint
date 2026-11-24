@@ -5443,6 +5443,7 @@ export const CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP = "cpf4-settings-tree-v2-s3-
 export const CHROME_SETTINGS_TREE_S5_MISC_STAMP = "cpf4-settings-tree-v2-s5-misc";
 export const CHROME_SETTINGS_ACCESSIBILITY_STAMP = "cpf4-settings-tree-v2-s6-accessibility";
 export const CHROME_SETTINGS_LANGUAGES_STAMP = "cpf4-settings-tree-v2-s4-languages";
+export const CHROME_SETTINGS_TREE_V2_PROGRAM_STAMP = "cpf4-settings-tree-v2-program-v1";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5613,6 +5614,53 @@ export async function refreshAccountAutofillSettingsSurfaces(prof) {
     } catch {
       lertivaStatus.textContent = t("shell-settings-account-lertiva-unknown");
     }
+  }
+}
+
+function cpf4SettingsTreeV2PhaseStampsReady() {
+  const root = document.documentElement;
+  if (root.getAttribute("data-cpf4-shell-chrome-settings-tree-ready") !== "1") return false;
+  if (root.dataset.cpf4SettingsTreeV2Skeleton !== CHROME_SETTINGS_TREE_V2_SKELETON_STAMP) {
+    return false;
+  }
+  const stamps = [
+    ['[data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"]', true],
+    ['[data-cpf4-settings-tree-v2-s2="cpf4-settings-tree-v2-s2-privacy"]', true],
+    ['[data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"]', true],
+    [`[data-cpf4-settings-tree-v2-s4="${CHROME_SETTINGS_LANGUAGES_STAMP}"]`, true],
+    [`[data-cpf4-settings-tree-v2-s5="${CHROME_SETTINGS_TREE_S5_MISC_STAMP}"]`, true],
+    [`[data-cpf4-settings-tree-v2-s6="${CHROME_SETTINGS_ACCESSIBILITY_STAMP}"]`, true],
+  ];
+  if (!stamps.every(([sel]) => document.querySelector(sel))) return false;
+  if (document.querySelector(".shell-settings-tree-v2-placeholder-body")) return false;
+  return (
+    root.dataset.cpf4SettingsPrivacyDepthReady === "1" &&
+    root.dataset.cpf4SettingsAccountAutofillReady === "1" &&
+    root.dataset.cpf4SettingsTreeS4Ready === "1" &&
+    root.dataset.cpf4SettingsTreeS5Ready === "1" &&
+    root.dataset.cpf4SettingsTreeS6Ready === "1"
+  );
+}
+
+/** CPF-4 settings tree v2 program — skeleton + S1…S6 kapanış damgası. */
+export function initChromeSettingsTreeV2ProgramSignoff(meta = {}) {
+  const root = document.documentElement;
+  const localReady = cpf4SettingsTreeV2PhaseStampsReady();
+  const rustReady =
+    meta.settings_tree_v2_program_ready === undefined
+      ? localReady
+      : Boolean(meta.settings_tree_v2_program_ready);
+  const ready = localReady && rustReady;
+  root.setAttribute(
+    "data-cpf4-settings-tree-v2-program",
+    ready ? CHROME_SETTINGS_TREE_V2_PROGRAM_STAMP : "pending",
+  );
+  root.dataset.cpf4SettingsTreeV2ProgramReady = ready ? "1" : "0";
+  if (meta.settings_tree_v2_program_last_wave) {
+    root.dataset.cpf4SettingsTreeV2ProgramLastWave = meta.settings_tree_v2_program_last_wave;
+  }
+  if (meta.contract) {
+    root.dataset.cpf4SettingsTreeV2ProgramContract = meta.contract;
   }
 }
 
@@ -5813,6 +5861,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsLanguagesDepth();
   initChromeSettingsAccessibilityDepth();
   initChromeSettingsTreeS5Misc();
+  initChromeSettingsTreeV2ProgramSignoff(meta);
   initChromeSettingsDepthStatus(meta);
   syncChromeShellChrome100W5Markers(prof);
   syncChromeShellChrome100W9Markers(prof);

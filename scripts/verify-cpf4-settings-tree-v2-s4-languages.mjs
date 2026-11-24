@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const stamp = "cpf4-settings-tree-v2-s4-languages";
-const wave = "0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5";
 const errors = [];
 const html = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/index.html"), "utf8");
 const js = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"), "utf8");
@@ -18,9 +17,6 @@ const rs = fs.readFileSync(
 
 if (!html.includes(`data-cpf4-settings-tree-v2-s4="${stamp}"`)) {
   errors.push("index.html: data-cpf4-settings-tree-v2-s4 marker missing");
-}
-if (!html.includes(wave)) {
-  errors.push(`index.html: shell UI ship wave must be ${wave}`);
 }
 if (
   !html.includes("settings-ui-language") ||

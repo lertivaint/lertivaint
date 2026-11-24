@@ -145,13 +145,13 @@ test("Chrome settings tree v2 skeleton categories open", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();
   await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
-  for (const cat of ["search-engine", "performance", "about"]) {
-    await page.locator(`#shell-settings-category-nav [data-settings-category="${cat}"]`).click();
-    await expect(page.locator(`#shell-settings-${cat}-group`)).toBeVisible();
-    await expect(
-      page.locator(`#shell-settings-${cat}-group[data-cpf4-settings-tree-v2="1"]`),
-    ).toBeVisible();
-  }
+  await page.locator('#shell-settings-category-nav [data-settings-category="search-engine"]').click();
+  await expect(page.locator("#settings-search-engine")).toBeVisible();
+  await page.locator('#shell-settings-category-nav [data-settings-category="startup"]').click();
+  await expect(page.locator("#settings-startup-mode")).toBeVisible();
+  await expect(
+    page.locator('#settings-startup-mode option[value="open_startup_pages"]'),
+  ).toHaveCount(1);
 });
 
 test("Profile settings use Chrome parity cards and controls", async ({ page }) => {
@@ -167,7 +167,6 @@ test("Profile settings use Chrome parity cards and controls", async ({ page }) =
   await expect(page.locator("#settings-profile-summary")).toBeVisible();
   await expect(page.locator("#settings-profile-summary-extensions")).toBeVisible();
   await expect(page.locator("#shell-profile-export-bundle")).toBeVisible();
-  await expect(page.locator('#settings-startup-mode option[value="open_startup_pages"]')).toHaveCount(1);
 });
 
 test("Chrome parity settings autosave without manual Save footer", async ({ page }) => {

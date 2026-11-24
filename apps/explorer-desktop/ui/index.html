@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -970,11 +970,12 @@
           id="shell-settings-appearance-group"
           class="shell-settings-appearance-group"
           data-settings-category="appearance"
-          data-settings-keywords="appearance zoom homepage search engine bookmark"
+          data-settings-keywords="appearance zoom homepage bookmark theme toolbar"
         >
           <legend data-i18n="shell-settings-appearance-heading">Appearance</legend>
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-default-zoom">Default zoom</span>
+          <div class="chrome-settings-card" data-chrome-settings-card="appearance">
+          <label class="chrome-settings-row chrome-settings-row-stack shell-settings-field">
+            <span class="chrome-settings-row-label" data-i18n="shell-settings-default-zoom">Default zoom</span>
             <input
               id="settings-default-zoom"
               type="number"
@@ -987,14 +988,7 @@
           </label>
           <label class="shell-settings-field">
             <span data-i18n="shell-settings-homepage">Homepage</span>
-            <input id="settings-homepage" type="url" class="shell-settings-input" autocomplete="off" />
-          </label>
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-search-engine">Search engine</span>
-            <select id="settings-search-engine" class="shell-settings-input">
-              <option value="default_host" data-i18n="shell-settings-search-default">Default (host)</option>
-              <option value="duck_duck_go" data-i18n="shell-settings-search-ddg">DuckDuckGo</option>
-            </select>
+            <input id="settings-homepage" type="url" class="shell-settings-input chrome-settings-input" autocomplete="off" />
           </label>
           <label class="shell-settings-field shell-settings-check">
             <input id="settings-bookmark-bar" type="checkbox" />
@@ -1032,57 +1026,77 @@
               <option value="dark" data-i18n="shell-settings-theme-dark">Dark</option>
             </select>
           </label>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-search-engine-group"
           class="shell-settings-search-engine-group"
           data-settings-category="search-engine"
-          data-settings-keywords="search engine arama motoru google bing duckduckgo"
-          data-cpf4-settings-tree-v2="1"
+          data-settings-keywords="search engine arama motoru google bing duckduckgo omnibox"
+          data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
         >
           <legend data-i18n="shell-settings-search-engine-heading">Search engine</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="search-engine">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
-            >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+            <div class="chrome-settings-row chrome-settings-row-stack">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-search-engine">Search engine</span>
+              <select id="settings-search-engine" class="shell-settings-input chrome-settings-select">
+                <option value="default_host" data-i18n="shell-settings-search-default">Default (host)</option>
+                <option value="duck_duck_go" data-i18n="shell-settings-search-ddg">DuckDuckGo</option>
+              </select>
+            </div>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-search-engine-hint">
+              Used for omnibox web search and entity suggestions.
             </p>
-            <button
-              type="button"
-              class="chrome-settings-row chrome-settings-row-link"
-              data-settings-category-jump="appearance"
-              data-settings-category-target="shell-settings-appearance-group"
-              data-i18n="shell-settings-tree-v2-jump-search-interim"
-            >
-              Search engine (interim) — Appearance
-            </button>
           </div>
         </fieldset>
         <fieldset
           id="shell-settings-startup-group"
           class="shell-settings-startup-group"
           data-settings-category="startup"
-          data-settings-keywords="startup başlangıç open pages session restore"
-          data-cpf4-settings-tree-v2="1"
+          data-settings-keywords="startup başlangıç open pages session restore homepage"
+          data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
         >
           <legend data-i18n="shell-settings-startup-heading">On startup</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="startup">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
+            <div class="chrome-settings-row chrome-settings-row-stack">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-startup">On startup</span>
+              <select id="settings-startup-mode" class="shell-settings-input chrome-settings-select">
+                <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
+                  Continue where you left off
+                </option>
+                <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
+                  Open the homepage
+                </option>
+                <option value="open_startup_pages" data-i18n="shell-settings-startup-pages">
+                  Open a specific set of pages
+                </option>
+              </select>
+            </div>
+            <div
+              id="settings-startup-pages-block"
+              class="chrome-settings-profile-startup-pages"
+              hidden
             >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+              <label class="chrome-settings-row-stack chrome-settings-row" for="settings-startup-pages">
+                <span class="chrome-settings-row-label" data-i18n="shell-settings-startup-pages-list"
+                  >Startup pages</span
+                >
+                <textarea
+                  id="settings-startup-pages"
+                  class="chrome-settings-textarea shell-settings-input"
+                  rows="4"
+                  spellcheck="false"
+                  data-i18n-placeholder="shell-settings-startup-pages-placeholder"
+                  placeholder="One URL per line"
+                ></textarea>
+              </label>
+              <p class="chrome-settings-row-desc" data-i18n="shell-settings-startup-pages-hint">
+                Each non-empty line opens in its own tab when a new session starts.
+              </p>
+            </div>
+            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
+              Choose what happens when you open a new window or restart Explorer.
             </p>
-            <button
-              type="button"
-              class="chrome-settings-row chrome-settings-row-link"
-              data-settings-category-jump="profile"
-              data-settings-category-target="shell-settings-profile-group"
-              data-i18n="shell-settings-tree-v2-jump-startup-interim"
-            >
-              Startup options (interim) — Profile
-            </button>
           </div>
         </fieldset>
         <fieldset
@@ -1189,28 +1203,41 @@
           data-settings-keywords="downloads indirme directory save"
         >
           <legend data-i18n="shell-settings-downloads-heading">Downloads</legend>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-ask-where-save" type="checkbox" />
-            <span data-i18n="shell-settings-ask-where-save">Ask where to save each file before downloading</span>
-          </label>
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-download-dir">Download directory</span>
-            <input
-              id="settings-download-dir"
-              type="text"
-              class="shell-settings-input"
-              data-i18n="shell-settings-download-dir-placeholder"
-              data-i18n-attr="placeholder"
-              placeholder="Default platform folder"
-              autocomplete="off"
-            />
-          </label>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-download-failed-enter-retries" type="checkbox" checked />
-            <span data-i18n="shell-settings-download-failed-enter-retries"
-              >Enter on a failed download row retries</span
-            >
-          </label>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="downloads"
+            data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
+          >
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-ask-where-save"
+                >Ask where to save each file before downloading</span
+              >
+              <input id="settings-ask-where-save" type="checkbox" class="chrome-settings-switch" />
+            </label>
+            <div class="chrome-settings-row chrome-settings-row-stack">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-download-dir">Download directory</span>
+              <input
+                id="settings-download-dir"
+                type="text"
+                class="shell-settings-input chrome-settings-input"
+                data-i18n="shell-settings-download-dir-placeholder"
+                data-i18n-attr="placeholder"
+                placeholder="Default platform folder"
+                autocomplete="off"
+              />
+            </div>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-download-failed-enter-retries"
+                >Enter on a failed download row retries</span
+              >
+              <input
+                id="settings-download-failed-enter-retries"
+                type="checkbox"
+                class="chrome-settings-switch"
+                checked
+              />
+            </label>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-extensions-group"
@@ -1258,48 +1285,6 @@
           data-settings-keywords="engine security smoke cef developer hub geliştirici cursor parity"
         >
           <legend data-i18n="shell-settings-engine-heading">Engine &amp; security</legend>
-          <label class="shell-settings-checkbox">
-            <input
-              type="checkbox"
-              id="settings-production-sandbox"
-              data-cpf5-production-sandbox-toggle="1"
-              checked
-            />
-            <span data-i18n="shell-settings-production-sandbox"
-              >Production sandbox (enforce + seatbelt)</span
-            >
-          </label>
-          <p class="shell-settings-hint" data-i18n="shell-settings-production-sandbox-hint">
-            Saves with Settings; restart Explorer for renderer child env.
-          </p>
-          <label class="shell-settings-checkbox">
-            <input
-              type="checkbox"
-              id="settings-production-web-compat"
-              data-cpf6-production-web-compat-toggle="1"
-              checked
-            />
-            <span data-i18n="shell-settings-production-web-compat"
-              >Web-compat production gate (strict + ack)</span
-            >
-          </label>
-          <p class="shell-settings-hint" data-i18n="shell-settings-production-web-compat-hint">
-            Saves with Settings; applies release strict gate in this process.
-          </p>
-          <label class="shell-settings-checkbox">
-            <input
-              type="checkbox"
-              id="settings-production-extensions"
-              data-cpf7-production-extensions-toggle="1"
-              checked
-            />
-            <span data-i18n="shell-settings-production-extensions"
-              >Extensions production gate (strict + sideload ack)</span
-            >
-          </label>
-          <p class="shell-settings-hint" data-i18n="shell-settings-production-extensions-hint">
-            Saves with Settings; applies LERTIVAINT_EXTENSIONS_STRICT in this process.
-          </p>
           <p
             id="settings-engine-status"
             class="settings-engine-status"
@@ -1514,37 +1499,81 @@
         >
           <legend data-i18n="shell-settings-privacy-heading">Privacy &amp; security</legend>
           <div
-            class="shell-settings-security-hub-links"
-            data-cpf4-shell-chrome-100-security-hub="1"
+            class="chrome-settings-card"
+            data-chrome-settings-card="privacy-production"
+            data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
           >
-            <button
-              type="button"
-              class="chrome-action shell-settings-hub-jump"
-              data-settings-category-jump="engine"
-              data-settings-category-target="shell-settings-engine-group"
-              data-i18n="shell-settings-hub-jump-engine"
-            >
-              Engine &amp; security smoke
-            </button>
-            <button
-              type="button"
-              class="chrome-action shell-settings-hub-jump"
-              data-settings-category-jump="privacy"
-              data-settings-category-target="shell-settings-privacy-group"
-              data-i18n="shell-settings-hub-jump-permissions"
-            >
-              Site permissions (this tab)
-            </button>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-production-sandbox"
+                >Production sandbox (enforce + seatbelt)</span
+              >
+              <input
+                type="checkbox"
+                id="settings-production-sandbox"
+                class="chrome-settings-switch"
+                data-cpf5-production-sandbox-toggle="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-production-sandbox-hint">
+              Saves with Settings; restart Explorer for renderer child env.
+            </p>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-production-web-compat"
+                >Web-compat production gate (strict + ack)</span
+              >
+              <input
+                type="checkbox"
+                id="settings-production-web-compat"
+                class="chrome-settings-switch"
+                data-cpf6-production-web-compat-toggle="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-production-web-compat-hint">
+              Saves with Settings; applies release strict gate in this process.
+            </p>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-production-extensions"
+                >Extensions production gate (strict + sideload ack)</span
+              >
+              <input
+                type="checkbox"
+                id="settings-production-extensions"
+                class="chrome-settings-switch"
+                data-cpf7-production-extensions-toggle="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-production-extensions-hint">
+              Saves with Settings; applies LERTIVAINT_EXTENSIONS_STRICT in this process.
+            </p>
           </div>
-          <p class="shell-settings-field-label" data-i18n="shell-settings-site-permissions-embed-label">
-            Site permissions (active tab)
-          </p>
-          <span id="settings-site-permissions-origin" class="site-permissions-origin"></span>
-          <div
-            id="settings-site-permissions-rows"
-            class="site-permissions-rows"
-            data-cpf4r4-settings-hub-embed="1"
-          ></div>
+          <div class="chrome-settings-card" data-chrome-settings-card="privacy-permissions">
+            <div
+              class="shell-settings-security-hub-links"
+              data-cpf4-shell-chrome-100-security-hub="1"
+            >
+              <button
+                type="button"
+                class="chrome-settings-row chrome-settings-row-link"
+                data-settings-category-jump="engine"
+                data-settings-category-target="shell-settings-engine-group"
+                data-i18n="shell-settings-hub-jump-engine"
+              >
+                Engine &amp; security smoke
+              </button>
+            </div>
+            <p class="chrome-settings-row-label" data-i18n="shell-settings-site-permissions-embed-label">
+              Site permissions (active tab)
+            </p>
+            <span id="settings-site-permissions-origin" class="site-permissions-origin"></span>
+            <div
+              id="settings-site-permissions-rows"
+              class="site-permissions-rows"
+              data-cpf4r4-settings-hub-embed="1"
+            ></div>
+          </div>
         </fieldset>
         <fieldset
           id="shell-settings-performance-group"
@@ -1764,8 +1793,9 @@
           data-settings-keywords="profile startup başlangıç profil storage path folder"
           data-cpf4-profile-depth-ship="1"
           data-cpf4-profile-summary-extensions="1"
+          data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
         >
-          <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
+          <legend data-i18n="shell-settings-profile-heading">Profile</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="profile">
             <div class="chrome-settings-row chrome-settings-row-stack">
               <span class="chrome-settings-row-label" data-i18n="shell-settings-profile">Profile</span>
@@ -1887,47 +1917,6 @@
                 New profile
               </button>
             </div>
-          </div>
-          <div class="chrome-settings-card" data-chrome-settings-card="startup">
-            <div class="chrome-settings-row chrome-settings-row-stack">
-              <span class="chrome-settings-row-label" data-i18n="shell-settings-startup">On startup</span>
-              <select id="settings-startup-mode" class="shell-settings-input chrome-settings-select">
-                <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
-                  Continue where you left off
-                </option>
-                <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
-                  Open the homepage
-                </option>
-                <option value="open_startup_pages" data-i18n="shell-settings-startup-pages">
-                  Open a specific set of pages
-                </option>
-              </select>
-            </div>
-            <div
-              id="settings-startup-pages-block"
-              class="chrome-settings-profile-startup-pages"
-              hidden
-            >
-              <label class="chrome-settings-row-stack chrome-settings-row" for="settings-startup-pages">
-                <span class="chrome-settings-row-label" data-i18n="shell-settings-startup-pages-list"
-                  >Startup pages</span
-                >
-                <textarea
-                  id="settings-startup-pages"
-                  class="chrome-settings-textarea shell-settings-input"
-                  rows="4"
-                  spellcheck="false"
-                  data-i18n-placeholder="shell-settings-startup-pages-placeholder"
-                  placeholder="One URL per line"
-                ></textarea>
-              </label>
-              <p class="chrome-settings-row-desc" data-i18n="shell-settings-startup-pages-hint">
-                Each non-empty line opens in its own tab when a new session starts.
-              </p>
-            </div>
-            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
-              Choose what happens when you open a new window or restart Explorer.
-            </p>
           </div>
         </fieldset>
         <fieldset
@@ -2592,16 +2581,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.132-cpf4-settings-tree-v2-skeleton-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.133-cpf4-settings-tree-v2-s1-split-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.132-cpf4-settings-tree-v2-skeleton-7ba5";
+        const WAVE = "0.0.133-cpf4-settings-tree-v2-s1-split-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

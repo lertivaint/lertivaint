@@ -432,6 +432,9 @@ shell-fluidity-diag-status-title = shell_osr_fluidity_status
 shell-fluidity-diag-baseline-title = shell_osr_fluidity_baseline_snapshot
 shell-settings-downloads-heading = Downloads
 shell-settings-profile-startup-heading = Profile & startup
+shell-settings-profile-heading = Profile
+shell-settings-search-engine-hint =
+    Used for omnibox web search and entity suggestions.
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
 shell-settings-profile-picker-hint =

@@ -68,10 +68,13 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.132-cpf4-settings-tree-v2-skeleton-7ba5")) {
+if (!html.includes("0.0.133-cpf4-settings-tree-v2-s1-split-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.132-cpf4-settings-tree-v2-skeleton-7ba5",
+    "index.html: shell UI ship wave must be 0.0.133-cpf4-settings-tree-v2-s1-split-7ba5",
   );
+}
+if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
+  errors.push("index.html: settings tree S1 split markers missing");
 }
 if (!html.includes('data-cpf4-settings-tree-v2-skeleton="shell-settings-tree-v2-skeleton-v1"')) {
   errors.push("index.html: settings tree v2 skeleton stamp missing");

@@ -437,6 +437,9 @@ shell-fluidity-diag-status-title = shell_osr_fluidity_status
 shell-fluidity-diag-baseline-title = shell_osr_fluidity_baseline_snapshot
 shell-settings-downloads-heading = İndirmeler
 shell-settings-profile-startup-heading = Profil ve başlangıç
+shell-settings-profile-heading = Profil
+shell-settings-search-engine-hint =
+    Omnibox web araması ve varlık önerileri için kullanılır.
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
 shell-settings-profile-picker-hint =

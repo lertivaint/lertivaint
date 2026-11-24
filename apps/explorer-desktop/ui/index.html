@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -1104,16 +1104,26 @@
           class="shell-settings-default-browser-group"
           data-settings-category="default-browser"
           data-settings-keywords="default browser varsayılan tarayıcı handler"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
         >
           <legend data-i18n="shell-settings-default-browser-heading">Default browser</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="default-browser">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
-            >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="default-browser"
+            data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
+          >
+            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-default-browser-desc">
+              Choose which app opens http and https links. macOS and Windows open system settings;
+              Linux opens the desktop default-apps panel when available.
             </p>
+            <button
+              type="button"
+              id="shell-settings-open-default-browser"
+              class="chrome-settings-btn chrome-settings-btn-primary"
+              data-i18n="shell-settings-default-browser-action"
+            >
+              Make Explorer the default browser
+            </button>
           </div>
         </fieldset>
         <fieldset
@@ -1711,16 +1721,49 @@
           class="shell-settings-performance-group"
           data-settings-category="performance"
           data-settings-keywords="performance memory energy speed bellek performans"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
         >
           <legend data-i18n="shell-settings-performance-heading">Performance</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="performance">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
-            >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="performance"
+            data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
+          >
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-memory-saver"
+                >Memory Saver</span
+              >
+              <input
+                type="checkbox"
+                id="settings-memory-saver"
+                class="chrome-settings-switch"
+                data-cpf4-settings-performance="1"
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-memory-saver-hint">
+              Frees memory from inactive tabs; motor enforcement follows LERTIVAINT_MEMORY_SAVER.
             </p>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-preload-pages"
+                >Preload pages</span
+              >
+              <input
+                type="checkbox"
+                id="settings-preload-pages"
+                class="chrome-settings-switch"
+                data-cpf4-settings-performance="1"
+                checked
+              />
+            </label>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="system"
+              data-settings-category-target="shell-settings-system-group"
+              data-i18n="shell-settings-performance-open-system"
+            >
+              Graphics acceleration (System)
+            </button>
           </div>
         </fieldset>
         <fieldset
@@ -2159,16 +2202,32 @@
           class="shell-settings-reset-group"
           data-settings-category="reset"
           data-settings-keywords="reset restore factory sıfırla ayarları sıfırla"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
         >
           <legend data-i18n="shell-settings-reset-heading">Reset settings</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="reset">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
-            >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="reset"
+            data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
+          >
+            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-reset-desc">
+              Restores browser settings for this profile to factory defaults. Bookmarks, history,
+              and downloads are kept.
             </p>
+            <button
+              type="button"
+              id="shell-settings-reset-to-defaults"
+              class="chrome-settings-btn chrome-settings-btn-secondary"
+              data-i18n="shell-settings-reset-action"
+            >
+              Restore settings to their original defaults
+            </button>
+            <p
+              id="shell-settings-reset-status"
+              class="chrome-settings-row-desc"
+              role="status"
+              aria-live="polite"
+            ></p>
           </div>
         </fieldset>
         <fieldset
@@ -2176,16 +2235,32 @@
           class="shell-settings-about-group"
           data-settings-category="about"
           data-settings-keywords="about version chrome explorer hakkında sürüm"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
         >
           <legend data-i18n="shell-settings-about-heading">About Explorer</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="about">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="about"
+            data-cpf4-settings-tree-v2-s5="cpf4-settings-tree-v2-s5-misc"
+          >
+            <p id="settings-about-version" class="chrome-settings-row-label" role="status"></p>
+            <p id="settings-about-ui-wave" class="chrome-settings-row-desc"></p>
+            <button
+              type="button"
+              id="shell-settings-about-check-updates"
+              class="chrome-settings-btn chrome-settings-btn-secondary"
+              data-i18n="shell-settings-about-check-updates"
             >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
-            </p>
+              Check for updates
+            </button>
+            <button
+              type="button"
+              id="shell-settings-about-open-vitrin"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-i18n="shell-settings-about-open-vitrin"
+            >
+              Release notes on lertivault.xyz
+            </button>
           </div>
         </fieldset>
         </div>
@@ -2816,16 +2891,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5";
+        const WAVE = "0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

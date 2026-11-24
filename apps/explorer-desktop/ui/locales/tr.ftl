@@ -519,6 +519,28 @@ shell-settings-autofill-addresses = Adresler ve diğerleri
 shell-settings-autofill-payment-methods = Ödeme yöntemleri
 shell-settings-reset-heading = Ayarları sıfırla
 shell-settings-about-heading = Explorer hakkında
+shell-settings-default-browser-desc =
+    http ve https bağlantılarını hangi uygulamanın açacağını seçin. macOS ve Windows sistem
+    ayarlarını açar; Linux’ta mümkünse masaüstü varsayılan uygulamalar paneli açılır.
+shell-settings-default-browser-action = Explorer’ı varsayılan tarayıcı yap
+shell-settings-memory-saver = Bellek tasarrufu
+shell-settings-memory-saver-hint =
+    Etkin olmayan sekmelerden bellek boşaltır; motor LERTIVAINT_MEMORY_SAVER ile uyumludur.
+shell-settings-preload-pages = Sayfaları önceden yükle
+shell-settings-performance-open-system = Grafik hızlandırma (Sistem)
+shell-settings-reset-desc =
+    Bu profildeki tarayıcı ayarlarını fabrika varsayılanlarına döndürür. Yer imleri, geçmiş
+    ve indirmeler korunur.
+shell-settings-reset-action = Ayarları orijinal varsayılanlara döndür
+shell-settings-reset-confirm =
+    Bu profildeki tüm tarayıcı ayarları fabrika varsayılanlarına döndürülsün mü? Yer imleri,
+    geçmiş ve indirmeler korunur.
+shell-settings-reset-done = Ayarlar fabrika varsayılanlarına döndürüldü.
+shell-settings-about-version = Lertivaint Explorer { $version }
+shell-settings-about-version-unknown = Explorer sürümü alınamadı
+shell-settings-about-ui-wave = Kabuk UI dalgası: { $wave }
+shell-settings-about-check-updates = Güncellemeleri denetle
+shell-settings-about-open-vitrin = lertivault.xyz sürüm notları
 shell-settings-tree-v2-placeholder-body =
     Bu bölüm için Chrome ölçeğinde denetimler sonraki ayarlar dalgasında gelecek.
 shell-settings-tree-v2-jump-search-interim = Arama motoru (geçici) — Görünüm

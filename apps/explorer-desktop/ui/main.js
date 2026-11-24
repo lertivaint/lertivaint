@@ -53,7 +53,7 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5";
+} from "./shell-chrome.js?v=0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -6736,6 +6736,10 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
           document.getElementById("settings-autofill-addresses")?.checked !== false,
         autofill_payment_methods:
           document.getElementById("settings-autofill-payment-methods")?.checked === true,
+        memory_saver_enabled:
+          document.getElementById("settings-memory-saver")?.checked === true,
+        preload_pages_enabled:
+          document.getElementById("settings-preload-pages")?.checked !== false,
       },
     });
     renderShellChrome(shell);

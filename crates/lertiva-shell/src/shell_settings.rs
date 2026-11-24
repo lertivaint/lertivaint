@@ -141,6 +141,16 @@ pub struct ShellSettings {
     /// CPF-4 settings S3 — ödeme yöntemi otomatik doldurma.
     #[serde(default)]
     pub autofill_payment_methods: bool,
+    /// CPF-4 settings S5 — bellek tasarrufu (Chrome ölçeği UI).
+    #[serde(default)]
+    pub memory_saver_enabled: bool,
+    /// CPF-4 settings S5 — sayfa ön yükleme.
+    #[serde(default = "default_preload_pages_enabled")]
+    pub preload_pages_enabled: bool,
+}
+
+fn default_preload_pages_enabled() -> bool {
+    true
 }
 
 fn default_autofill_enabled() -> bool {
@@ -278,8 +288,22 @@ impl Default for ShellSettings {
             offer_to_save_passwords: true,
             autofill_addresses: true,
             autofill_payment_methods: false,
+            memory_saver_enabled: false,
+            preload_pages_enabled: true,
         }
     }
+}
+
+/// Performans tercihleri (best-effort env).
+pub fn sync_performance_prefs_process_env(settings: &ShellSettings) {
+    std::env::set_var(
+        "LERTIVAINT_MEMORY_SAVER",
+        if settings.memory_saver_enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_PRELOAD_PAGES",
+        if settings.preload_pages_enabled { "1" } else { "0" },
+    );
 }
 
 /// Renderer otomatik doldurma tercihleri (best-effort env).
@@ -453,6 +477,13 @@ mod tests {
     fn s18_startup_mode_default_restore() {
         let settings = ShellSettings::default();
         assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
+    }
+
+    #[test]
+    fn shell_settings_performance_s5_defaults() {
+        let s = ShellSettings::default();
+        assert!(!s.memory_saver_enabled);
+        assert!(s.preload_pages_enabled);
     }
 
     #[test]

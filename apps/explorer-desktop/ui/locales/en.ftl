@@ -514,6 +514,28 @@ shell-settings-autofill-addresses = Addresses and more
 shell-settings-autofill-payment-methods = Payment methods
 shell-settings-reset-heading = Reset settings
 shell-settings-about-heading = About Explorer
+shell-settings-default-browser-desc =
+    Choose which app opens http and https links. macOS and Windows open system settings;
+    Linux opens the desktop default-apps panel when available.
+shell-settings-default-browser-action = Make Explorer the default browser
+shell-settings-memory-saver = Memory Saver
+shell-settings-memory-saver-hint =
+    Frees memory from inactive tabs; motor enforcement follows LERTIVAINT_MEMORY_SAVER.
+shell-settings-preload-pages = Preload pages
+shell-settings-performance-open-system = Graphics acceleration (System)
+shell-settings-reset-desc =
+    Restores browser settings for this profile to factory defaults. Bookmarks, history,
+    and downloads are kept.
+shell-settings-reset-action = Restore settings to their original defaults
+shell-settings-reset-confirm =
+    Reset all browser settings for this profile to factory defaults? Bookmarks, history,
+    and downloads are kept.
+shell-settings-reset-done = Settings were reset to factory defaults.
+shell-settings-about-version = Lertivaint Explorer { $version }
+shell-settings-about-version-unknown = Explorer version unavailable
+shell-settings-about-ui-wave = Shell UI ship wave: { $wave }
+shell-settings-about-check-updates = Check for updates
+shell-settings-about-open-vitrin = Release notes on lertivault.xyz
 shell-settings-tree-v2-placeholder-body =
     Full Chrome-scale controls for this section are coming in the next settings wave.
 shell-settings-tree-v2-jump-search-interim = Search engine (interim) — Appearance

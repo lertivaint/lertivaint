@@ -576,6 +576,8 @@ function enableOsrFluidityProductionCoalesce() {
   }
   osrFluidityCoalesceEnabled = true;
   document.documentElement.dataset.cpf3FluidityBootPaintDefer = "cpf3-fluidity-boot-paint-defer-v1";
+  document.documentElement.dataset.cpf3FluidityIntelShmLivePresent =
+    CPF3_FLUIDITY_INTEL_SHM_LIVE_PRESENT_CONTRACT;
 }
 
 /** CPF-2 viewport debounce + CPF-3 wheel/burst coalesce — cold boot sonrası. */
@@ -1132,10 +1134,71 @@ function stopNavPendingPaintPump() {
   }
 }
 
+let lastShellDeviceScaleRefreshMs = 0;
+let osrCefPaintTickCounter = 0;
+
+async function refreshShellDeviceScaleThrottled() {
+  const now = performance.now();
+  if (
+    cachedShellDeviceScale != null &&
+    now - lastShellDeviceScaleRefreshMs < SHELL_DEVICE_SCALE_TTL_MS
+  ) {
+    return;
+  }
+  await refreshShellDeviceScale();
+  lastShellDeviceScaleRefreshMs = now;
+}
+
+/** Intel canvas OSR: disk LVOS → canvas (IPC yok); fused Hz için live_frame örnekleri. */
+async function presentOsrLiveFrameFromCachedShm() {
+  const r = lastOsrLayoutRender;
+  if (
+    !r?.osr_full_shm_path ||
+    osrCompositorSession ||
+    !renderMetaReadyForDisplay(r) ||
+    osrStage.classList.contains("hidden") ||
+    osrCanvas.classList.contains("hidden")
+  ) {
+    return false;
+  }
+  try {
+    const { w, h } = osrShmReadCaps(r);
+    const shmFrame = await invoke("read_osr_shm_display", {
+      path: r.osr_full_shm_path,
+      maxWidth: w,
+      maxHeight: h,
+      frameWidth: r.frame_width ?? 0,
+      frameHeight: r.frame_height ?? 0,
+    });
+    if (await paintShmFrameOntoCanvas(r, shmFrame)) {
+      notifyOsrFluidityLiveFrame();
+      return true;
+    }
+  } catch (err) {
+    console.warn("presentOsrLiveFrameFromCachedShm", err);
+  }
+  return false;
+}
+
+/** R-7: çoğu kare shm blit; arada CEF paint_tick ile güncel kare + pump. */
+async function invokeOsrLivePresentLoop() {
+  osrCefPaintTickCounter += 1;
+  const pumpCef = osrCefPaintTickCounter % OSR_CEF_PAINT_TICK_INTERVAL === 0;
+  if (pumpCef) {
+    const render = await invokeOsrPaintTick();
+    if (render) {
+      await applyRenderPreview(render);
+    }
+    return render;
+  }
+  await presentOsrLiveFrameFromCachedShm();
+  return lastOsrLayoutRender;
+}
+
 /** DMG’de paint tick önce DPR + viewport (1x/2x) senkron olmalı. */
 async function invokeOsrPaintTick() {
   const t0 = performance.now();
-  await refreshShellDeviceScale();
+  await refreshShellDeviceScaleThrottled();
   const { w, h } = measureOsrViewportDip();
   const deviceScale = osrDeviceScale();
   const key = `${w}x${h}@${deviceScale}`;
@@ -1840,6 +1903,12 @@ const OSR_LIVE_ACTIVE_MS = 16;
 /** CPF-3R-7 — kabuk canlı kare → fused Hz (`shell_osr_fluidity_live_frame`). */
 const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT =
   "cpf3-fluidity-osr-compositor-fusion-v1";
+/** CPF-3R-7 Intel x86 — LVOS shm blit Hz; tam `osr_paint_tick` IPC seyrek (CEF pump). */
+const CPF3_FLUIDITY_INTEL_SHM_LIVE_PRESENT_CONTRACT =
+  "cpf3-fluidity-intel-shm-live-present-v1";
+/** Her N canlı present’te bir CEF `paint_tick` (IPC maliyeti). */
+const OSR_CEF_PAINT_TICK_INTERVAL = 3;
+const SHELL_DEVICE_SCALE_TTL_MS = 2000;
 
 function notifyOsrFluidityLiveFrame() {
   void invoke("shell_osr_fluidity_live_frame").catch(() => {});
@@ -2032,9 +2101,13 @@ function syncOsrLiveLoop(view) {
         return;
       }
       try {
-        const render = await invokeOsrPaintTick();
-        if (render) {
-          await applyRenderPreview(render);
+        if (osrFluidityCoalesceEnabled) {
+          await invokeOsrLivePresentLoop();
+        } else {
+          const render = await invokeOsrPaintTick();
+          if (render) {
+            await applyRenderPreview(render);
+          }
         }
       } catch (err) {
         console.warn("osr_paint_tick", err);

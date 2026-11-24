@@ -41,6 +41,9 @@ for (const n of [
 const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js"), "utf8");
 for (const n of [
   "cpf3-fluidity-osr-compositor-fusion-v1",
+  "cpf3-fluidity-intel-shm-live-present-v1",
+  "presentOsrLiveFrameFromCachedShm",
+  "invokeOsrLivePresentLoop",
   "shell_osr_fluidity_live_frame",
   "notifyOsrFluidityLiveFrame",
 ]) {

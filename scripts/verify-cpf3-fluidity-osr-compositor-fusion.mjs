@@ -52,6 +52,12 @@ for (const n of [
     errors.push(`main.js: ${n}`);
   }
 }
+if (
+  !mainJs.includes("await presentOsrLiveFrameFromCachedShm()") ||
+  !mainJs.match(/invokeOsrLivePresentLoop[\s\S]{0,800}presentOsrLiveFrameFromCachedShm/)
+) {
+  errors.push("main.js: invokeOsrLivePresentLoop must shm-present between paint_tick IPC");
+}
 
 if (errors.length) {
   console.error("verify-cpf3-fluidity-osr-compositor-fusion: FAIL");

@@ -1220,6 +1220,7 @@ async function invokeOsrLivePresentLoop() {
     }
     return render;
   }
+  await presentOsrLiveFrameFromCachedShm();
   return lastOsrLayoutRender;
 }
 
@@ -2123,6 +2124,9 @@ function syncOsrLiveLoop(view) {
   if (!canPump) {
     stopCpf3OsrLiveFrameRaf();
     return;
+  }
+  if (osrFluidityCoalesceEnabled) {
+    startCpf3OsrLiveFrameRaf();
   }
   const scheduleLiveTick = () => {
     osrLiveTimer = setTimeout(async () => {

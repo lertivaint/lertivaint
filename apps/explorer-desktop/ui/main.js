@@ -570,6 +570,34 @@ function enableOsrViewportPeriodicSync() {
   scheduleOsrViewportSync({ repaint: true, force: true });
 }
 
+let cpf3OsrLiveFrameRafId = 0;
+let cpf3OsrLiveFrameRafGen = 0;
+
+function stopCpf3OsrLiveFrameRaf() {
+  if (cpf3OsrLiveFrameRafId) {
+    cancelAnimationFrame(cpf3OsrLiveFrameRafId);
+    cpf3OsrLiveFrameRafId = 0;
+  }
+}
+
+/** CPF-3R-7 — display refresh Hz için LVOS blit (CEF paint_tick’ten bağımsız). */
+function startCpf3OsrLiveFrameRaf() {
+  stopCpf3OsrLiveFrameRaf();
+  cpf3OsrLiveFrameRafGen += 1;
+  const generation = cpf3OsrLiveFrameRafGen;
+  const tick = () => {
+    if (generation !== cpf3OsrLiveFrameRafGen || !osrFluidityCoalesceEnabled) {
+      stopCpf3OsrLiveFrameRaf();
+      return;
+    }
+    if (!document.hidden) {
+      void presentOsrLiveFrameFromCachedShm();
+    }
+    cpf3OsrLiveFrameRafId = requestAnimationFrame(tick);
+  };
+  cpf3OsrLiveFrameRafId = requestAnimationFrame(tick);
+}
+
 function enableOsrFluidityProductionCoalesce() {
   if (osrFluidityCoalesceEnabled) {
     return;
@@ -578,6 +606,7 @@ function enableOsrFluidityProductionCoalesce() {
   document.documentElement.dataset.cpf3FluidityBootPaintDefer = "cpf3-fluidity-boot-paint-defer-v1";
   document.documentElement.dataset.cpf3FluidityIntelShmLivePresent =
     CPF3_FLUIDITY_INTEL_SHM_LIVE_PRESENT_CONTRACT;
+  startCpf3OsrLiveFrameRaf();
 }
 
 /** CPF-2 viewport debounce + CPF-3 wheel/burst coalesce — cold boot sonrası. */
@@ -1191,7 +1220,6 @@ async function invokeOsrLivePresentLoop() {
     }
     return render;
   }
-  await presentOsrLiveFrameFromCachedShm();
   return lastOsrLayoutRender;
 }
 
@@ -2093,6 +2121,7 @@ function syncOsrLiveLoop(view) {
       navPending ||
       Boolean(view?.render));
   if (!canPump) {
+    stopCpf3OsrLiveFrameRaf();
     return;
   }
   const scheduleLiveTick = () => {

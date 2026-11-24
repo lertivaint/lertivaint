@@ -44,6 +44,8 @@ for (const n of [
   "cpf3-fluidity-intel-shm-live-present-v1",
   "presentOsrLiveFrameFromCachedShm",
   "startCpf3OsrLiveFrameRaf",
+  "presentOsrLiveFrameFromCachedShmFast",
+  "cpf3OsrShmDisplayCache",
   "invokeOsrLivePresentLoop",
   "shell_osr_fluidity_live_frame",
   "notifyOsrFluidityLiveFrame",

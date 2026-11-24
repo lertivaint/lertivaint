@@ -28,6 +28,23 @@ const plan = fs.readFileSync(
 if (!plan.includes(contract)) {
   errors.push(`plan missing ${contract}`);
 }
+const sandbox100 = fs.readFileSync(
+  path.join(root, "docs/CPF5_SANDBOX_100.md"),
+  "utf8",
+);
+if (!sandbox100.includes("cpf5-sandbox-saha-export-v1")) {
+  errors.push("CPF5_SANDBOX_100.md: saha export protocol");
+}
+const opsPath = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");
+if (fs.existsSync(opsPath)) {
+  const ops = fs.readFileSync(opsPath, "utf8");
+  if (!ops.includes("mac-explorer-parity-faz1-faz2-operator.sh")) {
+    errors.push("MAC_EXPLORER_OPERATIONS.md: faz1-faz2 operator script");
+  }
+}
+if (!fs.existsSync(path.join(root, "scripts/mac-explorer-parity-faz1-faz2-operator.sh"))) {
+  errors.push("missing scripts/mac-explorer-parity-faz1-faz2-operator.sh");
+}
 
 const sandboxRs = fs.readFileSync(
   path.join(root, "crates/lertiva-core/src/sandbox.rs"),

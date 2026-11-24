@@ -52,7 +52,17 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 
 **R8 (SF-6) operatör:** `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` · dosya: `~/Library/Application Support/lertivaint/cpf5-sandbox-field-100-signoff-last.json` — macOS `field_completeness_percent` + `field_tier`; önce Explorer’da `shell_export_sandbox_parity_status_json`.
 
-Web Inspector:
+### Saha export protokolü (`cpf5-sandbox-saha-export-v1`)
+
+**Faz 2 — CPF-3 field signoff sonrası:**
+
+1. Geliştirici yüzeyi açık (Ayarlar → Sistem → Geliştirici ve operatör)  
+2. Hub → **Sandbox saha dışa aktar** → `cpf5-sandbox-status-last.json`  
+3. (Önerilen) İki origin: `https://example.com/` + `https://developer.mozilla.org/`  
+4. `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh`  
+5. Zincir: `bash scripts/mac-explorer-parity-faz1-faz2-operator.sh "/Applications/Lertivaint Explorer.app"`
+
+Web Inspector (salt okunur konsolda invoke yoksa yalnızca hub export):
 
 ```js
 await window.__TAURI__.core.invoke('shell_export_sandbox_parity_status_json')

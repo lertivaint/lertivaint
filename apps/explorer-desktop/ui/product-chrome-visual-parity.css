@@ -642,3 +642,118 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
   padding-top: 0;
   margin-top: -4px;
 }
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 12px;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-id {
+  font-size: 0.75rem;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0 20px 14px;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-summary dt {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-summary dd {
+  margin: 4px 0 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-colors {
+  padding: 0 20px 14px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-color-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-color-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-color-swatch[aria-pressed="true"] {
+  border-color: #202124;
+  box-shadow: 0 0 0 2px #fff inset;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-danger {
+  color: #c5221f;
+  border-color: #f6aea9;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-danger:hover {
+  background: #fce8e6;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-textarea {
+  width: 100%;
+  max-width: 480px;
+  min-height: 96px;
+  padding: 10px 12px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-startup-pages {
+  padding: 0 20px 8px;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-profile-badge[data-profile-color] {
+  border-color: var(--shell-profile-accent, #1a73e8);
+}

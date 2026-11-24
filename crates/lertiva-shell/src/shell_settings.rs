@@ -14,6 +14,7 @@ pub enum ShellStartupMode {
     #[default]
     RestoreLastSession,
     OpenHomepage,
+    OpenStartupPages,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -33,6 +34,9 @@ pub struct ShellSettings {
     /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
     pub download_directory: String,
     pub startup_mode: ShellStartupMode,
+    /// `open_startup_pages` modunda açılacak URL listesi (sırayla sekmeler).
+    #[serde(default)]
+    pub startup_pages: Vec<String>,
     /// Yeni sekmeler için varsayılan yakınlaştırma (0.5–3.0).
     pub default_zoom_factor: f32,
     /// Site başına yakınlaştırmayı hatırla (S22).
@@ -195,6 +199,7 @@ impl Default for ShellSettings {
             bookmark_bar_visible: true,
             download_directory: String::new(),
             startup_mode: ShellStartupMode::default(),
+            startup_pages: Vec::new(),
             default_zoom_factor: 1.0,
             remember_site_zoom: true,
             show_home_button: true,
@@ -235,6 +240,15 @@ impl ShellSettings {
             return Err(ShellError::InvalidZoomFactor);
         }
         let _ = self.clamped_default_zoom();
+        if matches!(self.startup_mode, ShellStartupMode::OpenStartupPages) {
+            for raw in &self.startup_pages {
+                let t = raw.trim();
+                if t.is_empty() {
+                    continue;
+                }
+                let _ = normalize_navigation_url(t)?;
+            }
+        }
         Ok(())
     }
 

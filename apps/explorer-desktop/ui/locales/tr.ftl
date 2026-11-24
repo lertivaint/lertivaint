@@ -443,6 +443,21 @@ shell-settings-profile-picker-hint =
     Her profilin kendi yer imleri, uzantıları ve ayarları vardır.
 shell-settings-startup-hint =
     Yeni pencere açtığınızda veya Explorer'ı yeniden başlattığınızda ne olacağını seçin.
+shell-settings-profile-summary-bookmarks = Yer imleri
+shell-settings-profile-summary-tabs = Açık sekmeler
+shell-settings-profile-summary-closed = Son kapatılanlar
+shell-settings-profile-color = Profil rengi
+shell-settings-profile-rename = Profili yeniden adlandır
+shell-settings-profile-rename-prompt = Profil adı
+shell-settings-profile-delete = Profili sil
+shell-settings-profile-delete-default-disabled = Varsayılan profil silinemez.
+shell-settings-profile-delete-confirm =
+    “{ $name }” profili silinsin mi? Bu profile ait kayıtlı sekmeler ve yer imleri bu cihazdan kaldırılır.
+shell-settings-startup-pages = Belirli sayfalar kümesini aç
+shell-settings-startup-pages-list = Başlangıç sayfaları
+shell-settings-startup-pages-placeholder = Her satıra bir URL
+shell-settings-startup-pages-hint =
+    Boş olmayan her satır yeni oturumda ayrı bir sekme olarak açılır.
 shell-settings-category-appearance = Görünüm
 shell-settings-category-shortcuts = Kısayollar
 shell-settings-category-downloads = İndirmeler

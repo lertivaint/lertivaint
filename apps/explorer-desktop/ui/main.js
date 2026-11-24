@@ -8,6 +8,7 @@ import {
   refreshHistoryPanel,
   refreshSitePermissionsPanel,
   refreshSettingsPanel,
+  refreshProfileSettingsDepth,
   openHistoryPanel,
   initOmniboxSuggestions,
   initFindBar,
@@ -6563,6 +6564,57 @@ window.__lertivaShellCreateProfile = async () => {
   }
 };
 
+window.__lertivaShellRenameProfile = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId) return;
+  const current = document.getElementById("settings-profile-identity-label")?.textContent ?? "";
+  const label = window.prompt(t("shell-settings-profile-rename-prompt"), current);
+  if (label == null || !label.trim()) return;
+  try {
+    const status = await invoke("shell_rename_profile", {
+      profileId,
+      label: label.trim(),
+    });
+    await refreshSettingsPanel();
+    const shell = await invoke("shell_snapshot");
+    if (shell) renderShellChrome({ ...shell, shell_profiles: status });
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellSetProfileColor = async (profileId, color) => {
+  if (!profileId || !color) return;
+  try {
+    const status = await invoke("shell_set_profile_color", { profileId, color });
+    await refreshProfileSettingsDepth(profileId);
+    const shell = await invoke("shell_snapshot");
+    if (shell) renderShellChrome({ ...shell, shell_profiles: status });
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
+window.__lertivaShellDeleteProfile = async () => {
+  const profileId = document.getElementById("settings-profile")?.value;
+  if (!profileId || profileId === "default") return;
+  const name = document.getElementById("settings-profile-identity-label")?.textContent ?? profileId;
+  if (!window.confirm(t("shell-settings-profile-delete-confirm", { name }))) return;
+  try {
+    const view = await invoke("shell_delete_profile", { profileId });
+    await refreshSettingsPanel();
+    if (view?.shell) renderShellChrome(view.shell);
+    if (view?.location && document.getElementById("url-input")) {
+      document.getElementById("url-input").value = view.location;
+    }
+    clearNavError();
+  } catch (err) {
+    showNavError(String(err));
+  }
+};
+
 window.__lertivaShellSaveSettings = async (opts = {}) => {
   const auto = opts.auto === true;
   const uiLanguageEl = document.getElementById("settings-ui-language");
@@ -6579,6 +6631,11 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
     document.getElementById("settings-download-dir")?.value?.trim() ?? "";
   const startupMode =
     document.getElementById("settings-startup-mode")?.value ?? "restore_last_session";
+  const startupPagesRaw = document.getElementById("settings-startup-pages")?.value ?? "";
+  const startupPages = startupPagesRaw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   const defaultZoom = Number.parseFloat(
     document.getElementById("settings-default-zoom")?.value ?? "1",
   );
@@ -6590,6 +6647,7 @@ window.__lertivaShellSaveSettings = async (opts = {}) => {
         bookmark_bar_visible: bookmarkBarVisible,
         download_directory: downloadDirectory,
         startup_mode: startupMode,
+        startup_pages: startupPages,
         default_zoom_factor: Number.isFinite(defaultZoom) ? defaultZoom : 1,
         remember_site_zoom:
           document.getElementById("settings-remember-site-zoom")?.checked !== false,

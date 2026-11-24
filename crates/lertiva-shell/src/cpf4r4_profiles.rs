@@ -104,6 +104,7 @@ fn startup_mode_name(mode: ShellStartupMode) -> &'static str {
     match mode {
         ShellStartupMode::RestoreLastSession => "restore_last_session",
         ShellStartupMode::OpenHomepage => "open_homepage",
+        ShellStartupMode::OpenStartupPages => "open_startup_pages",
     }
 }
 

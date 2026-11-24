@@ -141,6 +141,17 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   );
 });
 
+test("Chrome settings privacy S2 depth controls", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="privacy"]').click();
+  await expect(page.locator("#settings-third-party-cookies-policy")).toBeVisible();
+  await expect(page.locator("#settings-send-do-not-track")).toBeVisible();
+  await expect(page.locator("#shell-settings-clear-browsing-data")).toBeVisible();
+  await expect(page.locator('[data-chrome-settings-card="privacy-cookies"]')).toBeVisible();
+});
+
 test("Chrome settings tree v2 skeleton categories open", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

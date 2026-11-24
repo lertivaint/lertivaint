@@ -38,6 +38,24 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "shell_snapshot" || cmd === "shell_update_settings") {
             return shell;
           }
+          if (cmd === "shell_reset_shell_settings") {
+            return {
+              ...shell,
+              settings: {
+                memory_saver_enabled: false,
+                preload_pages_enabled: true,
+              },
+            };
+          }
+          if (cmd === "shell_engine_status") {
+            return { app_version: "0.0.40" };
+          }
+          if (cmd === "shell_build_identity") {
+            return { ui_main_cache_query: "0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5" };
+          }
+          if (cmd === "shell_open_default_browser_settings" || cmd === "shell_open_external_url") {
+            return null;
+          }
           return shell;
         },
       },
@@ -139,6 +157,23 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
     "data-chrome-settings-active-pane",
     "shell-settings-system-group",
   );
+});
+
+test("Chrome settings S5 misc depth controls", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="default-browser"]').click();
+  await expect(page.locator("#shell-settings-open-default-browser")).toBeVisible();
+  await page.locator('#shell-settings-category-nav [data-settings-category="performance"]').click();
+  await expect(page.locator("#settings-memory-saver")).toBeVisible();
+  await expect(page.locator("#settings-preload-pages")).toBeChecked();
+  await page.locator('#shell-settings-category-nav [data-settings-category="reset"]').click();
+  await expect(page.locator("#shell-settings-reset-to-defaults")).toBeVisible();
+  await page.locator('#shell-settings-category-nav [data-settings-category="about"]').click();
+  await expect(page.locator("#settings-about-version")).toBeVisible();
+  await expect(page.locator("#shell-settings-about-check-updates")).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-cpf4-settings-tree-s5-ready", "1");
 });
 
 test("Chrome settings account and autofill S3 controls", async ({ page }) => {

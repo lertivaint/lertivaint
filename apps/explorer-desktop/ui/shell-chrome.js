@@ -5413,6 +5413,7 @@ export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest
 export const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP = "shell-settings-tree-v2-skeleton-v1";
 export const CHROME_SETTINGS_PRIVACY_DEPTH_STAMP = "cpf4-settings-tree-v2-s2-privacy";
 export const CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP = "cpf4-settings-tree-v2-s3-account-autofill";
+export const CHROME_SETTINGS_TREE_S5_MISC_STAMP = "cpf4-settings-tree-v2-s5-misc";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5586,6 +5587,85 @@ export async function refreshAccountAutofillSettingsSurfaces(prof) {
   }
 }
 
+/** CPF-4 settings tree S5 — performans, varsayılan tarayıcı, sıfırla, hakkında. */
+export function initChromeSettingsTreeS5Misc() {
+  const panel = document.getElementById("shell-settings-panel");
+  if (!panel || panel.dataset.cpf4SettingsTreeS5Bound === "1") return;
+  panel.dataset.cpf4SettingsTreeS5Bound = "1";
+  const ready =
+    Boolean(document.getElementById("settings-memory-saver")) &&
+    Boolean(document.getElementById("shell-settings-open-default-browser")) &&
+    Boolean(document.getElementById("shell-settings-reset-to-defaults")) &&
+    Boolean(document.getElementById("settings-about-version"));
+  const stamp = ready ? CHROME_SETTINGS_TREE_S5_MISC_STAMP : "pending";
+  for (const id of [
+    "shell-settings-performance-group",
+    "shell-settings-default-browser-group",
+    "shell-settings-reset-group",
+    "shell-settings-about-group",
+  ]) {
+    document.getElementById(id)?.setAttribute("data-cpf4-settings-tree-s5", stamp);
+  }
+  document.documentElement.dataset.cpf4SettingsTreeS5Ready = ready ? "1" : "0";
+
+  const defaultBrowserBtn = document.getElementById("shell-settings-open-default-browser");
+  defaultBrowserBtn?.addEventListener("click", () => {
+    void window.__TAURI__?.core
+      ?.invoke("shell_open_default_browser_settings")
+      .catch((err) => showNavError?.(String(err)));
+  });
+
+  const resetBtn = document.getElementById("shell-settings-reset-to-defaults");
+  const resetStatus = document.getElementById("shell-settings-reset-status");
+  resetBtn?.addEventListener("click", () => {
+    if (!window.confirm(t("shell-settings-reset-confirm"))) return;
+    const invoke = window.__TAURI__?.core?.invoke;
+    if (!invoke) return;
+    void invoke("shell_reset_shell_settings")
+      .then(() => {
+        if (resetStatus) resetStatus.textContent = t("shell-settings-reset-done");
+        void refreshSettingsPanel();
+      })
+      .catch((err) => showNavError?.(String(err)));
+  });
+
+  document.getElementById("shell-settings-about-check-updates")?.addEventListener("click", () => {
+    const lang = document.documentElement.lang === "tr" ? "tr" : "en";
+    void window.__TAURI__?.core?.invoke("shell_open_external_url", {
+      url: `https://lertivault.xyz/?lang=${lang}#download`,
+    });
+  });
+  document.getElementById("shell-settings-about-open-vitrin")?.addEventListener("click", () => {
+    const lang = document.documentElement.lang === "tr" ? "tr" : "en";
+    void window.__TAURI__?.core?.invoke("shell_open_external_url", {
+      url: `https://lertivault.xyz/?lang=${lang}#changelog`,
+    });
+  });
+}
+
+export async function refreshSettingsAboutSurfaces() {
+  const versionEl = document.getElementById("settings-about-version");
+  const waveEl = document.getElementById("settings-about-ui-wave");
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (!invoke || !versionEl) return;
+  try {
+    const [eng, build] = await Promise.all([
+      invoke("shell_engine_status"),
+      invoke("shell_build_identity").catch(() => null),
+    ]);
+    versionEl.textContent = t("shell-settings-about-version", {
+      version: eng?.app_version ?? "0.0.0",
+    });
+    if (waveEl) {
+      waveEl.textContent = t("shell-settings-about-ui-wave", {
+        wave: build?.ui_main_cache_query ?? "—",
+      });
+    }
+  } catch {
+    versionEl.textContent = t("shell-settings-about-version-unknown");
+  }
+}
+
 export function initChromeSettingsPrivacyDepth() {
   const group = document.getElementById("shell-settings-privacy-group");
   if (!group || group.dataset.cpf4SettingsPrivacyBound === "1") return;
@@ -5675,6 +5755,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsAdvancedTree(meta);
   initChromeSettingsPrivacyDepth();
   initChromeSettingsAccountAutofillDepth();
+  initChromeSettingsTreeS5Misc();
   initChromeSettingsDepthStatus(meta);
   syncChromeShellChrome100W5Markers(prof);
   syncChromeShellChrome100W9Markers(prof);
@@ -6447,6 +6528,14 @@ export async function refreshSettingsPanel() {
     autofillPayments.checked = settings.autofill_payment_methods === true;
   }
   syncAutofillDependentControls();
+  const memorySaver = document.getElementById("settings-memory-saver");
+  if (memorySaver) {
+    memorySaver.checked = settings.memory_saver_enabled === true;
+  }
+  const preloadPages = document.getElementById("settings-preload-pages");
+  if (preloadPages) {
+    preloadPages.checked = settings.preload_pages_enabled !== false;
+  }
   const continueBackground = document.getElementById("settings-continue-background");
   if (continueBackground) {
     continueBackground.checked = settings.continue_running_in_background !== false;
@@ -6500,6 +6589,7 @@ export async function refreshSettingsPanel() {
     await refreshProfileSettingsDepth(selectedId);
   }
   await refreshAccountAutofillSettingsSurfaces(prof);
+  await refreshSettingsAboutSurfaces();
   const engineStatus = document.getElementById("settings-engine-status");
   const engineSmoke = document.getElementById("settings-engine-smoke");
   if (engineStatus && engineSmoke) {

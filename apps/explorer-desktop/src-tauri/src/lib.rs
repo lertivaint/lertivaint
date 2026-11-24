@@ -563,7 +563,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5";
+    "0.0.136-cpf4-settings-tree-v2-s5-misc-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -10258,6 +10258,46 @@ fn shell_open_system_proxy_settings() -> Result<(), String> {
     Err("Open system proxy settings is not wired on this platform yet.".into())
 }
 
+#[tauri::command]
+fn shell_open_default_browser_settings() -> Result<(), String> {
+    if cfg!(target_os = "macos") {
+        std::process::Command::new("open")
+            .arg("x-apple.systempreferences:com.apple.Desktop-Settings.extension?DefaultBrowser")
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    if cfg!(target_os = "windows") {
+        std::process::Command::new("cmd")
+            .args(["/C", "start", "ms-settings:defaultapps"])
+            .spawn()
+            .map_err(|e| e.to_string())?;
+        return Ok(());
+    }
+    if cfg!(target_os = "linux") {
+        for cmd in [
+            ["xdg-open", "gnome-default-apps"],
+            ["xdg-open", "x-scheme-handler/https"],
+        ] {
+            if std::process::Command::new(cmd[0]).arg(cmd[1]).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+    Err("Open default browser settings is not wired on this platform yet.".into())
+}
+
+#[tauri::command]
+fn shell_reset_shell_settings(state: State<AppState>) -> Result<ShellChromeView, String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let defaults = lertiva_shell::ShellSettings::default();
+    shell
+        .update_shell_settings(defaults)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "snake_case")]
 struct UpdaterConfigView {
@@ -10756,6 +10796,8 @@ pub fn run() {
             ui_locale,
             shell_app_relaunch,
             shell_open_system_proxy_settings,
+            shell_open_default_browser_settings,
+            shell_reset_shell_settings,
             updater_config,
             check_for_update,
             lertiva_production_gate,

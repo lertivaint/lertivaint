@@ -1,6 +1,6 @@
 [package]
 name = "explorer-desktop"
-version = "0.0.34"
+version = "0.0.35"
 description = "Lertivaint Explorer desktop shell"
 edition = "2021"
 

@@ -580,6 +580,13 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
   gap: 10px;
 }
 
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-storage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+}
+
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-profile-path {
   display: block;
   width: 100%;
@@ -678,7 +685,7 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-set
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-profile-summary {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
   padding: 0 20px 14px;

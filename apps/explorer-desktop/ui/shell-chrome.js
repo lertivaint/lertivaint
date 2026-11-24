@@ -6063,9 +6063,11 @@ export async function refreshProfileSettingsDepth(profileId) {
     const bm = document.getElementById("settings-profile-summary-bookmarks");
     const tabs = document.getElementById("settings-profile-summary-tabs");
     const closed = document.getElementById("settings-profile-summary-closed");
+    const extensions = document.getElementById("settings-profile-summary-extensions");
     if (bm) bm.textContent = String(insight?.bookmark_count ?? 0);
     if (tabs) tabs.textContent = String(insight?.open_tab_count ?? 0);
     if (closed) closed.textContent = String(insight?.closed_tab_count ?? 0);
+    if (extensions) extensions.textContent = String(insight?.extension_count ?? 0);
   } catch {
     /* mock / offline */
   }
@@ -6083,6 +6085,12 @@ function bindProfileSettingsChrome100() {
   });
   document.getElementById("shell-profile-delete")?.addEventListener("click", () => {
     void window.__lertivaShellDeleteProfile?.();
+  });
+  document.getElementById("shell-profile-export-bundle")?.addEventListener("click", () => {
+    void window.__lertivaShellExportProfileBundle?.();
+  });
+  document.getElementById("shell-profile-reveal-folder")?.addEventListener("click", () => {
+    void window.__lertivaShellRevealProfileFolder?.();
   });
 }
 

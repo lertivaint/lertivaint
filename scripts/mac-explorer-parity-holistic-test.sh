@@ -33,7 +33,11 @@ if [[ "$(uname -s)" == "Darwin" && "${REQUIRE_MAC_STATUS}" == "1" ]]; then
       const missing = files.filter((f) => !fs.existsSync(path.join(dir, f)));
       if (missing.length) {
         console.error('Eksik status:', missing.join(', '));
-        console.error('Önce: bash scripts/mac-explorer-parity-faz-operator.sh prepare');
+        console.error('Önce sıra 3–6:');
+        console.error('  Explorer kapalı: osascript -e \\'quit app "Lertivaint Explorer"\\'');
+        console.error('  bash scripts/mac-explorer-export-operator-parity-json.sh');
+        console.error('  (açık Explorer: Hub yenile → shell_export_operator_parity_json_files veya Web Inspector invoke)');
+        console.error('  bash scripts/mac-explorer-parity-faz-operator.sh prepare');
         process.exit(2);
       }
       console.log('OK: tüm CPF-3…9 status dosyaları mevcut');

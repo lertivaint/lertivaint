@@ -47,6 +47,20 @@ if (!holistic.includes("verify-cpf-consumer-surface-program.mjs")) {
   errors.push("holistic: consumer surface verify");
 }
 
+const libRs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+for (const status of [
+  "cpf6-web-compat-status-last.json",
+  "cpf7-extensions-status-last.json",
+  "cpf9-sync-status-last.json",
+]) {
+  if (!libRs.includes(status)) {
+    errors.push(`lib.rs: operator export missing ${status}`);
+  }
+}
+
 const closeSh = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-parity-program-close.sh"),
   "utf8",

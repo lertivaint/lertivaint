@@ -144,10 +144,12 @@
     });
     root.querySelector("#shell-fluidity-diag-overlay-status")?.addEventListener("click", async () => {
       try {
-        const st = await tauriInvoke("shell_osr_fluidity_status");
+        const ex = await tauriInvoke("shell_export_osr_fluidity_status_json");
+        const st = ex?.status ?? ex;
         showJson("shell_osr_fluidity_status", st);
-        const path = await tauriInvoke("shell_export_osr_fluidity_status_json");
-        const suffix = `\n\n(dosya: ${path})`;
+        const suffix =
+          `\n\n(dosya: ${ex.path})\n` +
+          `(yazılan live=${ex.live_frame_sample_count} fused=${ex.fused_hz_estimate})`;
         lastDiagClipboard += suffix;
         if (body) body.textContent += suffix;
       } catch (err) {

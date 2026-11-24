@@ -7370,8 +7370,12 @@ export function initShellFluidityDiagSurface() {
 
   document.getElementById("shell-fluidity-diag-refresh")?.addEventListener("click", async () => {
     try {
-      const st = await invoke("shell_osr_fluidity_status");
+      const ex = await invoke("shell_export_osr_fluidity_status_json");
+      const st = ex?.status ?? ex;
       showJson(t("shell-fluidity-diag-status-title"), st);
+      if (out) {
+        out.textContent += `\n\n(dosya: ${ex.path})\n(yazılan live=${ex.live_frame_sample_count} fused=${ex.fused_hz_estimate})`;
+      }
     } catch (err) {
       if (out) out.textContent = String(err);
     }

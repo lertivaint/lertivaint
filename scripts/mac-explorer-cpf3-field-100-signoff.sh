@@ -28,12 +28,14 @@ live = int(d.get("live_frame_sample_count") or 0)
 fused = float(d.get("fused_hz_estimate") or 0)
 intel_min = float(d.get("intel_min_hz") or 12)
 if live < 2 or fused < intel_min:
+    felt = d.get("felt_fluidity_estimate_percent")
     print(
         f"HATA: saha Hz yetersiz (live_frame_sample_count={live}, fused_hz_estimate={fused}, "
-        f"hedef fused>={intel_min}).\n"
+        f"felt={felt}, hedef fused>={intel_min}).\n"
         "  1) example.com — Hub kapalı — 30 sn scroll\n"
-        "  2) ⌥⌘F → Akıcılık (Baseline değil)\n"
-        "  3) Bu scripti tekrar çalıştırın",
+        "  2) ⌥⌘F → Akıcılık (Baseline değil); panelde yazılan live/fused satırına bakın\n"
+        "  3) python3 ile dosyayı doğrulayın; Hub Yenile veya headless export saha dosyasını sıfırlar\n"
+        "  4) Bu scripti tekrar çalıştırın",
         file=sys.stderr,
     )
     sys.exit(2)

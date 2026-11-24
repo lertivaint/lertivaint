@@ -3419,14 +3419,52 @@ fn write_sandbox_parity_status_file(state: &AppState) -> Result<std::path::PathB
     Ok(path)
 }
 
-fn write_osr_fluidity_status_file() -> Result<std::path::PathBuf, String> {
-    let st = shell_osr_fluidity_status();
-    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+fn cpf3_fluidity_field_ready(st: &OsrFluidityStatus) -> bool {
+    st.live_frame_sample_count >= 2 && st.fused_hz_estimate >= st.intel_min_hz
+}
+
+fn cpf3_fluidity_field_ready_value(v: &serde_json::Value) -> bool {
+    let live = v
+        .get("live_frame_sample_count")
+        .and_then(|x| x.as_u64())
+        .unwrap_or(0);
+    let fused = v
+        .get("fused_hz_estimate")
+        .and_then(|x| x.as_f64())
+        .unwrap_or(0.0);
+    let intel_min = v
+        .get("intel_min_hz")
+        .and_then(|x| x.as_f64())
+        .unwrap_or(OSR_FLUIDITY_INTEL_MIN_HZ);
+    live >= 2 && fused >= intel_min
+}
+
+fn write_osr_fluidity_status_snapshot(st: &OsrFluidityStatus) -> Result<std::path::PathBuf, String> {
+    let json = serde_json::to_string_pretty(st).map_err(|e| e.to_string())?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join("cpf3-fluidity-status-last.json");
-    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    let tmp = dir.join("cpf3-fluidity-status-last.json.tmp");
+    std::fs::write(&tmp, &json).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
     Ok(path)
+}
+
+/// Hub yenile / headless export — saha ölçümünü sıfırlayan zayıf snapshot ile ezme.
+fn write_osr_fluidity_status_file_preserve_field() -> Result<std::path::PathBuf, String> {
+    let st = shell_osr_fluidity_status();
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    let path = dir.join("cpf3-fluidity-status-last.json");
+    if !cpf3_fluidity_field_ready(&st) && path.is_file() {
+        if let Ok(body) = std::fs::read_to_string(&path) {
+            if let Ok(existing) = serde_json::from_str::<serde_json::Value>(&body) {
+                if cpf3_fluidity_field_ready_value(&existing) {
+                    return Ok(path);
+                }
+            }
+        }
+    }
+    write_osr_fluidity_status_snapshot(&st)
 }
 
 fn write_web_compat_parity_status_file() -> Result<std::path::PathBuf, String> {
@@ -3478,7 +3516,7 @@ fn write_operator_parity_exports(state: &AppState) -> Result<(), String> {
     write_developer_cursor_bundle_file(state)?;
     write_devtools_parity_status_file()?;
     write_sandbox_parity_status_file(state)?;
-    write_osr_fluidity_status_file()?;
+    write_osr_fluidity_status_file_preserve_field()?;
     write_web_compat_parity_status_file()?;
     write_extensions_parity_status_file()?;
     write_sync_pwa_parity_status_file()?;
@@ -6827,10 +6865,26 @@ fn explorer_support_dir() -> Option<std::path::PathBuf> {
     }
 }
 
-/// Saha: Terminal’den `cat` ile okunabilir son fluidity JSON.
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct OsrFluidityStatusExport {
+    path: String,
+    live_frame_sample_count: usize,
+    fused_hz_estimate: f64,
+    status: OsrFluidityStatus,
+}
+
+/// Saha: Terminal’den `cat` ile okunabilir son fluidity JSON (tek snapshot — 2 sn pencere kayması yok).
 #[tauri::command]
-fn shell_export_osr_fluidity_status_json() -> Result<String, String> {
-    write_osr_fluidity_status_file().map(|p| p.to_string_lossy().into_owned())
+fn shell_export_osr_fluidity_status_json() -> Result<OsrFluidityStatusExport, String> {
+    let st = shell_osr_fluidity_status();
+    let path = write_osr_fluidity_status_snapshot(&st)?;
+    Ok(OsrFluidityStatusExport {
+        path: path.to_string_lossy().into_owned(),
+        live_frame_sample_count: st.live_frame_sample_count,
+        fused_hz_estimate: st.fused_hz_estimate,
+        status: st,
+    })
 }
 
 #[tauri::command]
@@ -11345,6 +11399,22 @@ mod ui_locale_tests {
         if let Ok(mut live) = super::OSR_LIVE_FRAME_SAMPLES.lock() {
             live.clear();
         }
+    }
+
+    #[test]
+    fn cpf3_fluidity_field_ready_value_gate() {
+        let good = serde_json::json!({
+            "live_frame_sample_count": 93,
+            "fused_hz_estimate": 46.5,
+            "intel_min_hz": 12.0
+        });
+        assert!(super::cpf3_fluidity_field_ready_value(&good));
+        let weak = serde_json::json!({
+            "live_frame_sample_count": 0,
+            "fused_hz_estimate": 0.0,
+            "intel_min_hz": 12.0
+        });
+        assert!(!super::cpf3_fluidity_field_ready_value(&weak));
     }
 
     #[test]

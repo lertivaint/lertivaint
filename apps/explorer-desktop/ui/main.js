@@ -572,6 +572,58 @@ function enableOsrViewportPeriodicSync() {
 
 let cpf3OsrLiveFrameRafId = 0;
 let cpf3OsrLiveFrameRafGen = 0;
+/** Son başarılı LVOS blit — rAF'te `read_osr_shm_display` IPC'si olmadan Hz örnekleri. */
+let cpf3OsrShmDisplayCache = null;
+
+function updateCpf3OsrShmDisplayCache(r, shmFrame, raw) {
+  const path = r?.osr_full_shm_path ?? shmFrame?.path ?? null;
+  if (!path || !raw?.byteLength) {
+    return;
+  }
+  cpf3OsrShmDisplayCache = {
+    path,
+    raw,
+    width: shmFrame.width,
+    height: shmFrame.height,
+  };
+}
+
+function clearCpf3OsrShmDisplayCache() {
+  cpf3OsrShmDisplayCache = null;
+}
+
+function presentOsrLiveFrameFromCachedShmFast() {
+  const r = lastOsrLayoutRender;
+  const cache = cpf3OsrShmDisplayCache;
+  if (!r?.osr_full_shm_path || !cache || cache.path !== r.osr_full_shm_path) {
+    return false;
+  }
+  if (
+    osrCompositorSession ||
+    !renderMetaReadyForDisplay(r) ||
+    osrStage.classList.contains("hidden") ||
+    osrCanvas.classList.contains("hidden")
+  ) {
+    return false;
+  }
+  const staged = {
+    ...r,
+    frame_width: cache.width || r.frame_width,
+    frame_height: cache.height || r.frame_height,
+  };
+  layoutOsrStage(staged, {
+    fullRes: true,
+    displayWidth: cache.width,
+    displayHeight: cache.height,
+  });
+  osrCanvas.classList.add("osr-canvas--full");
+  osrCanvas.classList.remove("osr-canvas--preview");
+  blitBgraToCanvasSync(osrCanvas, cache.raw, cache.width, cache.height);
+  osrStage.classList.remove("hidden");
+  osrCanvas.classList.remove("hidden");
+  notifyOsrFluidityLiveFrame();
+  return true;
+}
 
 function stopCpf3OsrLiveFrameRaf() {
   if (cpf3OsrLiveFrameRafId) {
@@ -591,7 +643,9 @@ function startCpf3OsrLiveFrameRaf() {
       return;
     }
     if (!document.hidden) {
-      void presentOsrLiveFrameFromCachedShm();
+      if (!presentOsrLiveFrameFromCachedShmFast()) {
+        void presentOsrLiveFrameFromCachedShm();
+      }
     }
     cpf3OsrLiveFrameRafId = requestAnimationFrame(tick);
   };
@@ -1180,6 +1234,9 @@ async function refreshShellDeviceScaleThrottled() {
 
 /** Intel canvas OSR: disk LVOS → canvas (IPC yok); fused Hz için live_frame örnekleri. */
 async function presentOsrLiveFrameFromCachedShm() {
+  if (presentOsrLiveFrameFromCachedShmFast()) {
+    return true;
+  }
   const r = lastOsrLayoutRender;
   if (
     !r?.osr_full_shm_path ||
@@ -1219,6 +1276,9 @@ async function invokeOsrLivePresentLoop() {
       await applyRenderPreview(render);
     }
     return render;
+  }
+  if (presentOsrLiveFrameFromCachedShmFast()) {
+    return lastOsrLayoutRender;
   }
   await presentOsrLiveFrameFromCachedShm();
   return lastOsrLayoutRender;
@@ -1893,6 +1953,7 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     return false;
   }
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  updateCpf3OsrShmDisplayCache(r, shmFrame, raw);
   const staged = {
     ...r,
     frame_width: shmFrame.width || r.frame_width,

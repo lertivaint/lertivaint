@@ -68,9 +68,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5")) {
+if (!html.includes("0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5",
+    "index.html: shell UI ship wave must be 0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {

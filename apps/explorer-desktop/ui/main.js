@@ -53,7 +53,8 @@ import {
   flashChromeSettingsAutosaveStatus,
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
-} from "./shell-chrome.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5";
+  initChromeSettingsTreeV2ProgramSignoff,
+} from "./shell-chrome.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -84,6 +85,8 @@ export const CPF4R5_DAILY_RUBRIC_MIN = 74;
 export const CPF4R6_WINDOWS_CONTRACT = "cpf4r6-windows-v1";
 /** CPF-4R-7 program kapanışı — verify-cpf4r7-program-signoff.mjs */
 export const CPF4R7_SIGNOFF_CONTRACT = "cpf4r7-signoff-v1";
+/** Chrome settings tree v2 program — verify-cpf4-settings-tree-v2-program-signoff.mjs */
+export const CHROME_SETTINGS_TREE_V2_PROGRAM_CONTRACT = "cpf4-settings-tree-v2-program-v1";
 /** CPF-5 sandbox ürün sözleşmesi — verify-cpf5-sandbox-security.mjs */
 export const CPF5_SANDBOX_SECURITY_CONTRACT = "cpf5-sandbox-v1";
 /** CPF-5R-7 program kapanışı — verify-cpf5r7-program-signoff.mjs */
@@ -5180,6 +5183,22 @@ async function bootstrapShellSession() {
       window.__lertivaSyncChromeShellChrome100W19Markers?.(settingsAdv, settingsProfBridge);
     } catch (settingsAdvErr) {
       console.warn("bootstrapShellSession settings advanced", settingsAdvErr);
+    }
+    try {
+      const treeV2 = await invoke("shell_cpf4_settings_tree_v2_program_status");
+      document.documentElement.dataset.cpf4SettingsTreeV2ProgramContract =
+        treeV2.contract ?? CHROME_SETTINGS_TREE_V2_PROGRAM_CONTRACT;
+      document.documentElement.dataset.cpf4SettingsTreeV2ProgramReady =
+        treeV2.settings_tree_v2_program_ready ? "1" : "0";
+      document.documentElement.dataset.cpf4SettingsTreeV2ProgramLastWave =
+        treeV2.settings_tree_v2_program_last_wave ?? "";
+      document.documentElement.dataset.cpf4SettingsTreeV2PhaseCount = String(
+        treeV2.settings_tree_v2_phase_count ?? 7,
+      );
+      initChromeSettingsTreeV2ProgramSignoff(treeV2);
+    } catch (treeV2Err) {
+      console.warn("bootstrapShellSession settings tree v2 program", treeV2Err);
+      initChromeSettingsTreeV2ProgramSignoff();
     }
     let chrome100W7Parity = {};
     try {

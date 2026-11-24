@@ -15,6 +15,7 @@ mod cpf4_multi_window_advanced;
 mod cpf4_omnibox_advanced;
 mod cpf4_session_advanced;
 mod cpf4_settings_advanced;
+mod cpf4_settings_tree_v2_signoff;
 mod cpf4_shell_chrome_100;
 mod cpf4_tab_advanced;
 mod cpf4r0_daily;
@@ -203,6 +204,11 @@ pub use cpf4_settings_advanced::{
     cpf4_shell_chrome_100_w19_ready, Cpf4SettingsAdvancedStatus,
     CPF4_SETTINGS_ADVANCED_PARITY_STAMP, CPF4_SETTINGS_DEPTH_CONTRACT,
     CPF4_SHELL_CHROME_100_W19_CONTRACT,
+};
+pub use cpf4_settings_tree_v2_signoff::{
+    cpf4_settings_tree_v2_program_ready, cpf4_settings_tree_v2_program_status,
+    Cpf4SettingsTreeV2ProgramStatus, CPF4_SETTINGS_TREE_V2_PROGRAM_CONTRACT,
+    CPF4_SETTINGS_TREE_V2_PROGRAM_LAST_WAVE,
 };
 pub use cpf4_shell_chrome_100::{
     cpf4_shell_chrome_100_program_ready, cpf4_shell_chrome_100_real_program_ready,

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -2009,21 +2009,46 @@
           class="shell-settings-languages-group"
           data-settings-category="languages"
           data-settings-keywords="languages locale spell dili"
+          data-cpf4-settings-tree-v2-s4="cpf4-settings-tree-v2-s4-languages"
         >
           <legend data-i18n="shell-settings-languages-heading">Languages</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="languages">
-          <label class="shell-settings-field">
-            <span data-i18n="shell-settings-ui-language">Interface language</span>
-            <select id="settings-ui-language" class="shell-settings-input">
-              <option value="system" data-i18n="shell-settings-language-system">Match system</option>
-              <option value="en">English</option>
-              <option value="tr">Türkçe</option>
-            </select>
-          </label>
-          <label class="shell-settings-field shell-settings-check">
-            <input id="settings-spellcheck" type="checkbox" checked />
-            <span data-i18n="shell-settings-spellcheck">Use spell checking</span>
-          </label>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="languages"
+            data-cpf4-settings-tree-v2-s4="cpf4-settings-tree-v2-s4-languages"
+          >
+            <label class="chrome-settings-row chrome-settings-row-select">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-ui-language"
+                >Interface language</span
+              >
+              <select
+                id="settings-ui-language"
+                class="chrome-settings-select"
+                data-cpf4-settings-languages="1"
+              >
+                <option value="system" data-i18n="shell-settings-language-system">Match system</option>
+                <option value="en">English</option>
+                <option value="tr">Türkçe</option>
+              </select>
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-ui-language-hint">
+              Saved per profile; switches LERTIVAINT_LOCALE and reloads when you change locale.
+            </p>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-spellcheck"
+                >Use spell checking</span
+              >
+              <input
+                type="checkbox"
+                id="settings-spellcheck"
+                class="chrome-settings-switch"
+                data-cpf4-settings-languages="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-spellcheck-hint">
+              Synced to LERTIVAINT_SPELLCHECK for renderer and edit fields on this profile.
+            </p>
           </div>
         </fieldset>
         <fieldset
@@ -2927,16 +2952,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.137-cpf4-settings-tree-v2-s6-accessibility-7ba5";
+        const WAVE = "0.0.138-cpf4-settings-tree-v2-s4-languages-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

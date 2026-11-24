@@ -146,6 +146,10 @@ shell-settings-sync-local-first-hint = Bulut eşitleme isteğe bağlıdır; vars
 shell-settings-languages-heading = Diller
 shell-settings-ui-language = Arayüz dili
 shell-settings-language-system = Sisteme uy
+shell-settings-ui-language-hint =
+    Profile kaydedilir; LERTIVAINT_LOCALE ayarlanır, dil değişince sayfa yenilenir.
+shell-settings-spellcheck-hint =
+    Bu profilde LERTIVAINT_SPELLCHECK ile renderer ve düzenleme alanlarına yansır.
 shell-settings-spellcheck = Yazım denetimi kullan
 shell-settings-system-heading = Sistem
 shell-settings-continue-background = Arka planda çalışmaya devam et

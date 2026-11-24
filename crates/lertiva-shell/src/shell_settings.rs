@@ -40,6 +40,16 @@ impl Default for ThirdPartyCookiesPolicy {
     }
 }
 
+/// CPF-4 settings tree S4 — arayüz dili tercihi.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum UiLocalePreference {
+    #[default]
+    MatchSystem,
+    En,
+    Tr,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct ShellSettings {
@@ -153,6 +163,12 @@ pub struct ShellSettings {
     /// CPF-4 settings S6 — sistem tercihinden bağımsız azaltılmış hareket.
     #[serde(default)]
     pub force_reduced_motion: bool,
+    /// CPF-4 settings S4 — arayüz dili (Chrome ölçeği).
+    #[serde(default)]
+    pub ui_locale_preference: UiLocalePreference,
+    /// CPF-4 settings S4 — yazım denetimi.
+    #[serde(default = "default_spellcheck_enabled")]
+    pub spellcheck_enabled: bool,
 }
 
 fn default_preload_pages_enabled() -> bool {
@@ -160,6 +176,10 @@ fn default_preload_pages_enabled() -> bool {
 }
 
 fn default_enhanced_focus_rings_enabled() -> bool {
+    true
+}
+
+fn default_spellcheck_enabled() -> bool {
     true
 }
 
@@ -302,8 +322,29 @@ impl Default for ShellSettings {
             preload_pages_enabled: true,
             enhanced_focus_rings_enabled: true,
             force_reduced_motion: false,
+            ui_locale_preference: UiLocalePreference::default(),
+            spellcheck_enabled: true,
         }
     }
+}
+
+/// Dil / yazım tercihleri (best-effort env).
+pub fn sync_language_prefs_process_env(settings: &ShellSettings) {
+    match settings.ui_locale_preference {
+        UiLocalePreference::MatchSystem => {
+            std::env::remove_var("LERTIVAINT_LOCALE");
+        }
+        UiLocalePreference::En => {
+            std::env::set_var("LERTIVAINT_LOCALE", "en");
+        }
+        UiLocalePreference::Tr => {
+            std::env::set_var("LERTIVAINT_LOCALE", "tr");
+        }
+    }
+    std::env::set_var(
+        "LERTIVAINT_SPELLCHECK",
+        if settings.spellcheck_enabled { "1" } else { "0" },
+    );
 }
 
 /// Erişilebilirlik tercihleri (best-effort env).
@@ -519,6 +560,13 @@ mod tests {
         let s = ShellSettings::default();
         assert!(s.enhanced_focus_rings_enabled);
         assert!(!s.force_reduced_motion);
+    }
+
+    #[test]
+    fn shell_settings_languages_s4_defaults() {
+        let s = ShellSettings::default();
+        assert_eq!(s.ui_locale_preference, UiLocalePreference::MatchSystem);
+        assert!(s.spellcheck_enabled);
     }
 
     #[test]

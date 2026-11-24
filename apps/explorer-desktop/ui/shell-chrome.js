@@ -5442,6 +5442,7 @@ export const CHROME_SETTINGS_PRIVACY_DEPTH_STAMP = "cpf4-settings-tree-v2-s2-pri
 export const CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP = "cpf4-settings-tree-v2-s3-account-autofill";
 export const CHROME_SETTINGS_TREE_S5_MISC_STAMP = "cpf4-settings-tree-v2-s5-misc";
 export const CHROME_SETTINGS_ACCESSIBILITY_STAMP = "cpf4-settings-tree-v2-s6-accessibility";
+export const CHROME_SETTINGS_LANGUAGES_STAMP = "cpf4-settings-tree-v2-s4-languages";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5613,6 +5614,19 @@ export async function refreshAccountAutofillSettingsSurfaces(prof) {
       lertivaStatus.textContent = t("shell-settings-account-lertiva-unknown");
     }
   }
+}
+
+/** CPF-4 settings tree S4 — diller (arayüz + yazım). */
+export function initChromeSettingsLanguagesDepth() {
+  const group = document.getElementById("shell-settings-languages-group");
+  if (!group || group.dataset.cpf4SettingsLanguagesBound === "1") return;
+  group.dataset.cpf4SettingsLanguagesBound = "1";
+  const ready =
+    Boolean(document.getElementById("settings-ui-language")) &&
+    Boolean(document.getElementById("settings-spellcheck"));
+  const stamp = ready ? CHROME_SETTINGS_LANGUAGES_STAMP : "pending";
+  group.setAttribute("data-cpf4-settings-tree-v2-s4", stamp);
+  document.documentElement.dataset.cpf4SettingsTreeS4Ready = ready ? "1" : "0";
 }
 
 /** CPF-4 settings tree S6 — erişilebilirlik (odak + hareket). */
@@ -5796,6 +5810,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsAdvancedTree(meta);
   initChromeSettingsPrivacyDepth();
   initChromeSettingsAccountAutofillDepth();
+  initChromeSettingsLanguagesDepth();
   initChromeSettingsAccessibilityDepth();
   initChromeSettingsTreeS5Misc();
   initChromeSettingsDepthStatus(meta);
@@ -6598,21 +6613,19 @@ export async function refreshSettingsPanel() {
   noteAppliedHardwareAcceleration(settings.hardware_acceleration_enabled !== false);
   const uiLanguage = document.getElementById("settings-ui-language");
   if (uiLanguage) {
-    let locale = "system";
-    try {
-      const stored = localStorage.getItem("lertivaint.locale");
-      if (stored === "en" || stored === "tr") locale = stored;
-    } catch {
-      /* private mode */
-    }
-    uiLanguage.value = locale;
+    const pref = settings.ui_locale_preference ?? "match_system";
+    uiLanguage.value = pref === "en" ? "en" : pref === "tr" ? "tr" : "system";
   }
   const spellcheck = document.getElementById("settings-spellcheck");
   if (spellcheck) {
-    try {
-      spellcheck.checked = localStorage.getItem(LERTIVAINT_SPELLCHECK_STORAGE) !== "0";
-    } catch {
-      spellcheck.checked = true;
+    if (typeof settings.spellcheck_enabled === "boolean") {
+      spellcheck.checked = settings.spellcheck_enabled;
+    } else {
+      try {
+        spellcheck.checked = localStorage.getItem(LERTIVAINT_SPELLCHECK_STORAGE) !== "0";
+      } catch {
+        spellcheck.checked = true;
+      }
     }
   }
   const operatorSurfaceToggle = document.getElementById("settings-show-operator-diag");

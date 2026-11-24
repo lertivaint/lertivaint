@@ -54,3 +54,10 @@ if [[ "${fail}" -gt 0 ]]; then
   exit 1
 fi
 echo "[golden-url-smoke] tüm golden URL'ler geçti"
+# Smoke her URL için ayrı renderer/helper başlatır; GUI açılmadan önce kaldır.
+echo "[golden-url-smoke] süreç temizliği (GUI açmadan önce)"
+pkill -f "explorer-renderer" 2>/dev/null || true
+pkill -f "Lertivaint Explorer Renderer" 2>/dev/null || true
+pkill -f "Lertivaint Explorer Helper" 2>/dev/null || true
+sleep 1
+echo "[golden-url-smoke] sıradaki: bash scripts/mac-explorer-launch-trace.sh"

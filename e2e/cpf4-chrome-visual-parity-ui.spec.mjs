@@ -141,6 +141,18 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   );
 });
 
+test("Profile settings use Chrome parity cards and controls", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="profile"]').click();
+  await expect(page.locator("#shell-settings-profile-group")).toBeVisible();
+  await expect(page.locator('[data-chrome-settings-card="profile"]')).toBeVisible();
+  await expect(page.locator("#settings-profile")).toHaveClass(/chrome-settings-select/);
+  await expect(page.locator("#settings-profile-storage-copy")).toHaveClass(/chrome-settings-btn-secondary/);
+  await expect(page.locator("#shell-profile-create")).toHaveClass(/chrome-settings-btn-primary/);
+});
+
 test("Chrome parity settings autosave without manual Save footer", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

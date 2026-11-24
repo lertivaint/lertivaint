@@ -50,8 +50,8 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
-if (!html.includes("cpf4-chrome-visual-parity-v6")) {
-  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v6+");
+if (!html.includes("cpf4-chrome-visual-parity-v7")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v7+");
 }
 if (!html.includes('id="shell-settings-open-proxy"')) {
   errors.push("index.html: shell-settings-open-proxy missing");

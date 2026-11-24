@@ -546,3 +546,99 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-sid
   z-index: 25500;
   background: rgb(32 33 36 / 42%);
 }
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-stack {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 10px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-stack .chrome-settings-row-label {
+  flex: none;
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-select,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group select.chrome-settings-select {
+  width: 100%;
+  max-width: 360px;
+  min-height: 36px;
+  padding: 8px 36px 8px 12px;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-profile-storage-block {
+  padding: 14px 20px 16px;
+  border-top: 1px solid #e8eaed;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-profile-path {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 4px;
+  border: 1px solid #e8eaed;
+  background: #f8f9fa;
+  color: #3c4043;
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  word-break: break-all;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-secondary {
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #1a73e8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-secondary:hover {
+  background: #f1f3f4;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-primary {
+  border: none;
+  border-radius: 4px;
+  background: #1a73e8;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-btn-primary:hover {
+  background: #1765cc;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 16px;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-card + .chrome-settings-card {
+  margin-top: 16px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-profile-group .chrome-settings-row-desc-first {
+  padding-top: 0;
+  margin-top: -4px;
+}

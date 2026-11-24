@@ -43,6 +43,7 @@ for (const n of [
   "cpf3-fluidity-osr-compositor-fusion-v1",
   "cpf3-fluidity-intel-shm-live-present-v1",
   "presentOsrLiveFrameFromCachedShm",
+  "startCpf3OsrLiveFrameRaf",
   "invokeOsrLivePresentLoop",
   "shell_osr_fluidity_live_frame",
   "notifyOsrFluidityLiveFrame",

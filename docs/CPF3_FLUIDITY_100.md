@@ -72,7 +72,7 @@ node scripts/verify-cpf3-fluidity-100-r7.mjs
 bash scripts/mac-explorer-osr-fluidity-fusion-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
+**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + `requestAnimationFrame` live loop (`startCpf3OsrLiveFrameRaf`) + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
 
 Operatör: MDN scroll → **Hz → Durum** — compositor-only yolda `live_frame_hz_estimate` yükselir, `intel_felt_tier` fused ile hesaplanır.
 

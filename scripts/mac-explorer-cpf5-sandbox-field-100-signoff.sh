@@ -16,6 +16,27 @@ RECORD_FILE="${RECORD_DIR}/cpf5-sandbox-field-100-signoff-last.json"
 echo "=== mac-explorer-cpf5-sandbox-field-100-signoff ==="
 echo "contract: ${CONTRACT}"
 
+if [[ "$(uname -s)" == "Darwin" ]] && [[ ! -f "${STATUS_FILE}" ]]; then
+  echo "HATA: ${STATUS_FILE} yok." >&2
+  echo "  Explorer → Geliştirici hub → Sandbox saha dışa aktar" >&2
+  echo "  (kontrat: cpf5-sandbox-saha-export-v1 — docs/CPF5_SANDBOX_100.md)" >&2
+  exit 2
+fi
+
+if [[ "$(uname -s)" == "Darwin" ]] && [[ -f "${STATUS_FILE}" ]]; then
+  python3 - <<'PY'
+import json, os, sys
+path = os.path.expanduser("~/Library/Application Support/lertivaint/cpf5-sandbox-status-last.json")
+d = json.load(open(path))
+pct = int(d.get("field_completeness_percent") or 0)
+tier = d.get("field_tier") or "unknown"
+print(f"sandbox export: tier={tier} field_completeness_percent={pct}")
+if pct < 1:
+    print("HATA: field_completeness_percent boş — hub export Explorer açıkken yenilenmeli", file=sys.stderr)
+    sys.exit(2)
+PY
+fi
+
 node "${ROOT}/scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then

@@ -679,9 +679,13 @@ strings "/Applications/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop" 
 
 **Sıra:** example.com (Hub kapalı) → 30 sn scroll → panel **Akıcılık** → `fused_hz_estimate` ≥ 12 → `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
 
-### CPF-5 saha (Faz 2 — sandbox export)
+### Parity Faz 1→2 (sıralı)
 
-Geliştirici hub → **Sandbox saha dışa aktar** → `cpf5-sandbox-status-last.json`. Ardından `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` (`docs/CPF5_SANDBOX_100.md` R8).
+```bash
+bash scripts/mac-explorer-parity-faz1-faz2-operator.sh "/Applications/Lertivaint Explorer.app"
+```
+
+**Faz 1:** `cpf3-fluidity-saha-measure-v1` (yukarı). **Faz 2:** `cpf5-sandbox-saha-export-v1` — hub **Sandbox saha dışa aktar** → `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh` (`docs/CPF5_SANDBOX_100.md` R8).
 
 ## Vitrin canlı sürüm
 

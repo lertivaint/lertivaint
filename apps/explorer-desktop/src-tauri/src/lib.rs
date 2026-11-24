@@ -3429,11 +3429,59 @@ fn write_osr_fluidity_status_file() -> Result<std::path::PathBuf, String> {
     Ok(path)
 }
 
+fn write_web_compat_parity_status_file() -> Result<std::path::PathBuf, String> {
+    let st = build_shell_web_compat_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf6-web-compat-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn write_extensions_parity_status_file() -> Result<std::path::PathBuf, String> {
+    let st = build_shell_extensions_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf7-extensions-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn write_sync_pwa_parity_status_file() -> Result<std::path::PathBuf, String> {
+    let st = build_shell_sync_pwa_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf9-sync-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn operator_parity_export_paths(dir: &std::path::Path) -> Vec<String> {
+    [
+        "explorer-developer-cursor-bundle-last.json",
+        "cpf3-fluidity-status-last.json",
+        "cpf5-sandbox-status-last.json",
+        "cpf6-web-compat-status-last.json",
+        "cpf7-extensions-status-last.json",
+        "cpf8-devtools-status-last.json",
+        "cpf9-sync-status-last.json",
+    ]
+    .iter()
+    .map(|name| dir.join(name).to_string_lossy().into_owned())
+    .collect()
+}
+
 fn write_operator_parity_exports(state: &AppState) -> Result<(), String> {
     write_developer_cursor_bundle_file(state)?;
     write_devtools_parity_status_file()?;
     write_sandbox_parity_status_file(state)?;
     write_osr_fluidity_status_file()?;
+    write_web_compat_parity_status_file()?;
+    write_extensions_parity_status_file()?;
+    write_sync_pwa_parity_status_file()?;
     Ok(())
 }
 
@@ -3446,20 +3494,7 @@ fn shell_export_developer_cursor_bundle_json(state: State<AppState>) -> Result<S
 fn shell_export_operator_parity_json_files(state: State<AppState>) -> Result<Vec<String>, String> {
     write_operator_parity_exports(&state)?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
-    Ok(vec![
-        dir.join("explorer-developer-cursor-bundle-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf8-devtools-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf5-sandbox-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf3-fluidity-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-    ])
+    Ok(operator_parity_export_paths(&dir))
 }
 
 #[tauri::command]
@@ -10725,20 +10760,7 @@ fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
     let state = bootstrap_app_state();
     write_operator_parity_exports(&state)?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
-    Ok(vec![
-        dir.join("explorer-developer-cursor-bundle-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf8-devtools-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf5-sandbox-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-        dir.join("cpf3-fluidity-status-last.json")
-            .to_string_lossy()
-            .into_owned(),
-    ])
+    Ok(operator_parity_export_paths(&dir))
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

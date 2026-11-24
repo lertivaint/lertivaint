@@ -30,7 +30,20 @@ echo "bin: ${BIN}"
 
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 echo ""
-for f in "${SUPPORT}/explorer-developer-cursor-bundle-last.json" "${SUPPORT}/cpf8-devtools-status-last.json"; do
-  stat -f "%Sm %z bytes %N" -t "%Y-%m-%d %H:%M:%S" "${f}"
-  jq '{app: .app_version, wave: (.shell_fix_wave // .contract), pct: .field_completeness_percent}' "${f}" 2>/dev/null || true
+for f in \
+  "${SUPPORT}/cpf3-fluidity-status-last.json" \
+  "${SUPPORT}/cpf5-sandbox-status-last.json" \
+  "${SUPPORT}/cpf6-web-compat-status-last.json" \
+  "${SUPPORT}/cpf7-extensions-status-last.json" \
+  "${SUPPORT}/cpf8-devtools-status-last.json" \
+  "${SUPPORT}/cpf9-sync-status-last.json" \
+  "${SUPPORT}/explorer-developer-cursor-bundle-last.json"; do
+  if [[ -f "${f}" ]]; then
+    stat -f "%Sm %z bytes %N" -t "%Y-%m-%d %H:%M:%S" "${f}"
+    jq '{pct: .field_completeness_percent, tier: .field_tier}' "${f}" 2>/dev/null || true
+  else
+    echo "eksik: ${f}"
+  fi
 done
+echo ""
+echo "Parity holistic: bash scripts/mac-explorer-parity-holistic-test.sh"

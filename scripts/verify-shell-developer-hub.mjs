@@ -58,6 +58,15 @@ if (!shellChrome.includes("shell_export_sandbox_parity_status_json")) {
 if (!lib.includes("cpf5-sandbox-status-last.json") || !lib.includes("cpf3-fluidity-status-last.json")) {
   errors.push("lib.rs: operator parity export includes cpf5 + cpf3 json paths");
 }
+for (const status of [
+  "cpf6-web-compat-status-last.json",
+  "cpf7-extensions-status-last.json",
+  "cpf9-sync-status-last.json",
+]) {
+  if (!lib.includes(status)) {
+    errors.push(`lib.rs: operator parity export includes ${status}`);
+  }
+}
 if (!html.includes("id=\"shell-developer-hub-cursor-launch\"")) {
   errors.push("index.html: hub cursor launch button");
 }

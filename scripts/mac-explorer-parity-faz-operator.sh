@@ -74,13 +74,14 @@ print_prepare() {
   fi
   if [[ "${THROUGH}" -ge 3 ]]; then
     echo "Sıra 3 — CPF-6 Web uyumluluk"
-    echo "  shell_export_web_compat_parity_status_json"
+    echo "  Explorer kapalı: bash scripts/mac-explorer-export-operator-parity-json.sh"
+    echo "  (veya Hub Yenile / shell_export_web_compat_parity_status_json)"
     status_hint "cpf6-web-compat-status-last.json"
     echo ""
   fi
   if [[ "${THROUGH}" -ge 4 ]]; then
     echo "Sıra 4 — CPF-7 Uzantılar"
-    echo "  shell_export_extensions_parity_status_json"
+    echo "  Aynı headless export batch (cpf7-extensions-status-last.json)"
     status_hint "cpf7-extensions-status-last.json"
     echo ""
   fi
@@ -92,7 +93,7 @@ print_prepare() {
   fi
   if [[ "${THROUGH}" -ge 6 ]]; then
     echo "Sıra 6 — CPF-9 Sync/PWA"
-    echo "  shell_export_sync_pwa_parity_status_json"
+    echo "  Aynı headless export batch (cpf9-sync-status-last.json)"
     status_hint "cpf9-sync-status-last.json"
     echo ""
   fi

@@ -10665,25 +10665,56 @@ fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
 }
 
+fn bootstrap_app_state() -> AppState {
+    lertiva_bridge::bootstrap_desktop_engine_environment();
+    let profiles = lertiva_shell::ShellProfileRegistry::load_or_create().unwrap_or_default();
+    let profile_id = lertiva_shell::resolve_startup_profile_id(&profiles);
+    AppState {
+        shell: Mutex::new(ShellState::load_persisted_for_profile(
+            lertiva_integration_bootstrap::default_hub(),
+            &profile_id,
+        )),
+        secondary_shells: Mutex::new(HashMap::new()),
+        renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
+        profiles: Mutex::new(profiles),
+    }
+}
+
+/// Terminal: GUI açmadan Application Support JSON (Explorer kapalıyken çalıştırın).
+pub fn export_operator_parity_json_cli() -> i32 {
+    match export_operator_parity_json_headless() {
+        Ok(paths) => {
+            for p in &paths {
+                println!("{}", p);
+            }
+            0
+        }
+        Err(e) => {
+            eprintln!("export-operator-parity-json: {e}");
+            1
+        }
+    }
+}
+
+fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
+    let state = bootstrap_app_state();
+    write_operator_parity_exports(&state)?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    Ok(vec![
+        dir.join("explorer-developer-cursor-bundle-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf8-devtools-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+    ])
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    lertiva_bridge::bootstrap_desktop_engine_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage({
-            let profiles =
-                lertiva_shell::ShellProfileRegistry::load_or_create().unwrap_or_default();
-            let profile_id = lertiva_shell::resolve_startup_profile_id(&profiles);
-            AppState {
-                shell: Mutex::new(ShellState::load_persisted_for_profile(
-                    lertiva_integration_bootstrap::default_hub(),
-                    &profile_id,
-                )),
-                secondary_shells: Mutex::new(HashMap::new()),
-                renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
-                profiles: Mutex::new(profiles),
-            }
-        })
+        .manage(bootstrap_app_state())
         .setup(|app| {
             let state = app.state::<AppState>();
             if let Ok(mut shell) = state.shell.lock() {

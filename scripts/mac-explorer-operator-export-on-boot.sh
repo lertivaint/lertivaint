@@ -20,13 +20,19 @@ if [[ ! -d "${APP}" ]]; then
   exit 2
 fi
 
+BIN="${APP}/Contents/MacOS/explorer-desktop"
 echo "=== mac-explorer-operator-export-on-boot ==="
-echo "LERTIVAINT_OPERATOR_EXPORT_ON_BOOT=1 ile Explorer açılıyor…"
 osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
 sleep 1
-BOOT_EPOCH="$(date +%s)"
-export LERTIVAINT_OPERATOR_EXPORT_ON_BOOT=1
-open -a "${APP}"
+if [[ -x "${BIN}" ]] && "${BIN}" --export-operator-parity-json 2>/dev/null; then
+  echo "(CLI export — GUI açılmadı)"
+  BOOT_EPOCH="$(date +%s)"
+else
+  echo "CLI yok veya başarısız — LERTIVAINT_OPERATOR_EXPORT_ON_BOOT=1 ile GUI açılıyor…"
+  BOOT_EPOCH="$(date +%s)"
+  export LERTIVAINT_OPERATOR_EXPORT_ON_BOOT=1
+  open -a "${APP}"
+fi
 
 fresh_pair() {
   [[ -f "${BUNDLE}" ]] && [[ -f "${DEVTOOLS}" ]] || return 1

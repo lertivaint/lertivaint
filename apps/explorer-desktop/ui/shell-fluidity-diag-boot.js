@@ -96,27 +96,43 @@
       }
     });
     root.querySelector("#shell-fluidity-diag-overlay-cursor")?.addEventListener("click", async () => {
+      let block = "";
       try {
-        const bundle = await tauriInvoke("shell_developer_cursor_bundle");
-        showJson("shell_developer_cursor_bundle", bundle);
+        showJson("shell_developer_cursor_bundle", await tauriInvoke("shell_developer_cursor_bundle"));
+        block = body?.textContent ?? "";
+      } catch (err) {
+        block = `shell_developer_cursor_bundle hata: ${err}\n`;
+        if (body) body.textContent = block;
+      }
+      try {
         const path = await tauriInvoke("shell_export_developer_cursor_bundle_json");
         const suffix = `\n\n(dosya: ${path})`;
-        lastDiagClipboard += suffix;
-        if (body) body.textContent += suffix;
+        lastDiagClipboard = block + suffix;
+        if (body) body.textContent = block + suffix;
       } catch (err) {
-        if (body) body.textContent = String(err);
+        const suffix = `\n\n(export hata: ${err})`;
+        lastDiagClipboard = block + suffix;
+        if (body) body.textContent = block + suffix;
       }
     });
     root.querySelector("#shell-fluidity-diag-overlay-devtools")?.addEventListener("click", async () => {
+      let block = "";
       try {
-        const st = await tauriInvoke("shell_devtools_parity_status");
-        showJson("shell_devtools_parity_status", st);
+        showJson("shell_devtools_parity_status", await tauriInvoke("shell_devtools_parity_status"));
+        block = body?.textContent ?? "";
+      } catch (err) {
+        block = `shell_devtools_parity_status hata: ${err}\n`;
+        if (body) body.textContent = block;
+      }
+      try {
         const path = await tauriInvoke("shell_export_devtools_parity_status_json");
         const suffix = `\n\n(dosya: ${path})`;
-        lastDiagClipboard += suffix;
-        if (body) body.textContent += suffix;
+        lastDiagClipboard = block + suffix;
+        if (body) body.textContent = block + suffix;
       } catch (err) {
-        if (body) body.textContent = String(err);
+        const suffix = `\n\n(export hata: ${err})`;
+        lastDiagClipboard = block + suffix;
+        if (body) body.textContent = block + suffix;
       }
     });
     root.querySelector("#shell-fluidity-diag-overlay-engine")?.addEventListener("click", async () => {

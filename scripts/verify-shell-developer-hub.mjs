@@ -85,6 +85,13 @@ if (!lib.includes("fn shell_export_operator_parity_json_files")) {
 if (!lib.includes("LERTIVAINT_OPERATOR_EXPORT_ON_BOOT")) {
   errors.push("lib.rs: operator export on boot env");
 }
+if (!lib.includes("export_operator_parity_json_cli")) {
+  errors.push("lib.rs: export_operator_parity_json_cli");
+}
+const mainRs = fs.readFileSync(path.join(root, "apps/explorer-desktop/src-tauri/src/main.rs"), "utf8");
+if (!mainRs.includes("--export-operator-parity-json")) {
+  errors.push("main.rs: --export-operator-parity-json CLI");
+}
 
 if (!mainJs.includes("initShellDeveloperHub")) {
   errors.push("main.js: initShellDeveloperHub");

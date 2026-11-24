@@ -379,6 +379,18 @@ node scripts/verify-cpf8-intel-field-chain.mjs
 
 **R0 saha export:** `shell_export_devtools_parity_status_json` → `cpf8-devtools-status-last.json`.
 
+**Terminalden export (UI tıklaması yok)** — güncel binary ile:
+
+```bash
+# Tercih: Explorer kapalıyken (Hz/hub gerekmez)
+osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
+bash scripts/mac-explorer-export-operator-parity-json.sh
+```
+
+Alternatif açılış export: `bash scripts/mac-explorer-operator-export-on-boot.sh` (`LERTIVAINT_OPERATOR_EXPORT_ON_BOOT=1`).
+
+Gömülü UI doğrulama: `bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.app"`.
+
 R2 B11 saha: `bash scripts/mac-explorer-cpf8-b11-field-smoke.sh` → `cpf8-b11-field-last.json`.
 
 R3 E11 saha: `bash scripts/mac-explorer-cpf8-e11-field-smoke.sh` → `cpf8-e11-field-last.json`.

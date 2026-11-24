@@ -3376,15 +3376,59 @@ fn shell_developer_cursor_bundle(
     build_shell_developer_cursor_bundle(&state)
 }
 
-#[tauri::command]
-fn shell_export_developer_cursor_bundle_json(state: State<AppState>) -> Result<String, String> {
-    let bundle = build_shell_developer_cursor_bundle(&state)?;
+fn truthy_env(key: &str) -> bool {
+    match std::env::var(key) {
+        Ok(v) => {
+            let v = v.trim();
+            !v.is_empty() && v != "0" && !v.eq_ignore_ascii_case("false")
+        }
+        Err(_) => false,
+    }
+}
+
+fn write_developer_cursor_bundle_file(state: &AppState) -> Result<std::path::PathBuf, String> {
+    let bundle = build_shell_developer_cursor_bundle(state)?;
     let json = serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let path = dir.join("explorer-developer-cursor-bundle-last.json");
     std::fs::write(&path, &json).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().into_owned())
+    Ok(path)
+}
+
+fn write_devtools_parity_status_file() -> Result<std::path::PathBuf, String> {
+    let st = build_shell_devtools_parity_status();
+    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("cpf8-devtools-status-last.json");
+    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
+    Ok(path)
+}
+
+fn write_operator_parity_exports(state: &AppState) -> Result<(), String> {
+    write_developer_cursor_bundle_file(state)?;
+    write_devtools_parity_status_file()?;
+    Ok(())
+}
+
+#[tauri::command]
+fn shell_export_developer_cursor_bundle_json(state: State<AppState>) -> Result<String, String> {
+    write_developer_cursor_bundle_file(&state).map(|p| p.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+fn shell_export_operator_parity_json_files(state: State<AppState>) -> Result<Vec<String>, String> {
+    write_operator_parity_exports(&state)?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    Ok(vec![
+        dir.join("explorer-developer-cursor-bundle-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf8-devtools-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+    ])
 }
 
 #[tauri::command]
@@ -5402,13 +5446,7 @@ fn shell_devtools_parity_status() -> ShellDevToolsParityStatus {
 
 #[tauri::command]
 fn shell_export_devtools_parity_status_json() -> Result<String, String> {
-    let st = build_shell_devtools_parity_status();
-    let json = serde_json::to_string_pretty(&st).map_err(|e| e.to_string())?;
-    let dir = explorer_support_dir().ok_or("support dir missing")?;
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let path = dir.join("cpf8-devtools-status-last.json");
-    std::fs::write(&path, &json).map_err(|e| e.to_string())?;
-    Ok(path.to_string_lossy().into_owned())
+    write_devtools_parity_status_file().map(|p| p.to_string_lossy().into_owned())
 }
 
 fn build_shell_extensions_parity_status() -> ShellExtensionsParityStatus {
@@ -10627,25 +10665,56 @@ fn tab_titles(state: State<AppState>) -> Result<Vec<String>, String> {
     Ok(shell.tabs.iter().map(|t| t.title.clone()).collect())
 }
 
+fn bootstrap_app_state() -> AppState {
+    lertiva_bridge::bootstrap_desktop_engine_environment();
+    let profiles = lertiva_shell::ShellProfileRegistry::load_or_create().unwrap_or_default();
+    let profile_id = lertiva_shell::resolve_startup_profile_id(&profiles);
+    AppState {
+        shell: Mutex::new(ShellState::load_persisted_for_profile(
+            lertiva_integration_bootstrap::default_hub(),
+            &profile_id,
+        )),
+        secondary_shells: Mutex::new(HashMap::new()),
+        renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
+        profiles: Mutex::new(profiles),
+    }
+}
+
+/// Terminal: GUI açmadan Application Support JSON (Explorer kapalıyken çalıştırın).
+pub fn export_operator_parity_json_cli() -> i32 {
+    match export_operator_parity_json_headless() {
+        Ok(paths) => {
+            for p in &paths {
+                println!("{}", p);
+            }
+            0
+        }
+        Err(e) => {
+            eprintln!("export-operator-parity-json: {e}");
+            1
+        }
+    }
+}
+
+fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
+    let state = bootstrap_app_state();
+    write_operator_parity_exports(&state)?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    Ok(vec![
+        dir.join("explorer-developer-cursor-bundle-last.json")
+            .to_string_lossy()
+            .into_owned(),
+        dir.join("cpf8-devtools-status-last.json")
+            .to_string_lossy()
+            .into_owned(),
+    ])
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    lertiva_bridge::bootstrap_desktop_engine_environment();
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .manage({
-            let profiles =
-                lertiva_shell::ShellProfileRegistry::load_or_create().unwrap_or_default();
-            let profile_id = lertiva_shell::resolve_startup_profile_id(&profiles);
-            AppState {
-                shell: Mutex::new(ShellState::load_persisted_for_profile(
-                    lertiva_integration_bootstrap::default_hub(),
-                    &profile_id,
-                )),
-                secondary_shells: Mutex::new(HashMap::new()),
-                renderer: Mutex::new(RendererHost::new(RendererHostConfig::default())),
-                profiles: Mutex::new(profiles),
-            }
-        })
+        .manage(bootstrap_app_state())
         .setup(|app| {
             let state = app.state::<AppState>();
             if let Ok(mut shell) = state.shell.lock() {
@@ -10655,6 +10724,12 @@ pub fn run() {
             }
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
+            }
+            if truthy_env("LERTIVAINT_OPERATOR_EXPORT_ON_BOOT") {
+                match write_operator_parity_exports(state.inner()) {
+                    Ok(()) => explorer_trace("setup: operator parity JSON export ok"),
+                    Err(e) => explorer_trace(&format!("setup: operator parity JSON export: {e}")),
+                }
             }
             run_gui_osr_smoke_boot(app.handle(), &state);
             run_startup_tab_probe_if_traced(&*state);
@@ -10753,6 +10828,7 @@ pub fn run() {
             shell_export_runtime_diag_json,
             shell_developer_cursor_bundle,
             shell_export_developer_cursor_bundle_json,
+            shell_export_operator_parity_json_files,
             shell_cursor_agent_preflight,
             shell_launch_cursor_cloud_agent,
             shell_cursor_github_issue_preflight,

@@ -2,6 +2,17 @@ import { t } from "./i18n.js";
 
 const SHELL_DEVELOPER_SURFACE_STORAGE = "lertivaint-shell-developer-surface";
 
+function shellTauriInvoke(command, args = {}) {
+  const fn = window.__TAURI__?.core?.invoke;
+  if (typeof fn !== "function") {
+    return Promise.reject(new Error("Tauri invoke unavailable"));
+  }
+  return fn(command, args);
+}
+
+/** Settings / hub IPC (main.js ile aynı; ES module’de global invoke’a güvenilmez). */
+const invoke = shellTauriInvoke;
+
 export function shellSettingsShowOperatorDiag() {
   if (document.documentElement.dataset.shellDeveloperSurface === "1") return true;
   try {
@@ -7121,6 +7132,23 @@ export function initShellDeveloperHub() {
   const parityList = document.getElementById("shell-developer-hub-parity");
   const statusLine = document.getElementById("shell-developer-hub-status-line");
 
+  const confirmHubExportPath = async (message, path) => {
+    if (statusLine) {
+      statusLine.textContent = message;
+      statusLine.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+    try {
+      if (path && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(path);
+        if (statusLine) {
+          statusLine.textContent = `${message} · (${t("shell-developer-hub-export-copied")})`;
+        }
+      }
+    } catch {
+      /* clipboard optional */
+    }
+  };
+
   const renderHub = async () => {
     try {
       const hub = await invoke("shell_developer_hub_status");
@@ -7130,15 +7158,20 @@ export function initShellDeveloperHub() {
         li.textContent = `${gap.program}: ${gap.field_completeness_percent}% · ${gap.field_tier}`;
         parityList?.appendChild(li);
       }
-      if (statusLine) {
-        statusLine.textContent = t("shell-developer-hub-status", {
-          wave: hub.shell_fix_wave,
-          cef: hub.cef_runtime_ready ? t("shell-developer-hub-cef-ready") : t("shell-developer-hub-cef-off"),
-          fluidity: String(hub.fluidity_felt_estimate_percent),
-          tier: hub.fluidity_intel_felt_tier,
-          err: hub.last_renderer_nav_error ?? "—",
-        });
+      let status = t("shell-developer-hub-status", {
+        wave: hub.shell_fix_wave,
+        cef: hub.cef_runtime_ready ? t("shell-developer-hub-cef-ready") : t("shell-developer-hub-cef-off"),
+        fluidity: String(hub.fluidity_felt_estimate_percent),
+        tier: hub.fluidity_intel_felt_tier,
+        err: hub.last_renderer_nav_error ?? "—",
+      });
+      try {
+        await invoke("shell_export_operator_parity_json_files");
+        status += ` · ${t("shell-developer-hub-refresh-exported")}`;
+      } catch {
+        /* export optional until backend command exists */
       }
+      if (statusLine) statusLine.textContent = status;
     } catch (err) {
       if (statusLine) statusLine.textContent = String(err);
     }
@@ -7151,7 +7184,7 @@ export function initShellDeveloperHub() {
   document.getElementById("shell-developer-hub-export")?.addEventListener("click", async () => {
     try {
       const path = await invoke("shell_export_developer_cursor_bundle_json");
-      if (statusLine) statusLine.textContent = t("shell-developer-hub-exported", { path });
+      await confirmHubExportPath(t("shell-developer-hub-exported", { path }), path);
     } catch (err) {
       if (statusLine) statusLine.textContent = String(err);
     }
@@ -7159,9 +7192,7 @@ export function initShellDeveloperHub() {
   document.getElementById("shell-developer-hub-export-devtools")?.addEventListener("click", async () => {
     try {
       const path = await invoke("shell_export_devtools_parity_status_json");
-      if (statusLine) {
-        statusLine.textContent = t("shell-developer-hub-exported-devtools", { path });
-      }
+      await confirmHubExportPath(t("shell-developer-hub-exported-devtools", { path }), path);
       void renderHub();
     } catch (err) {
       if (statusLine) statusLine.textContent = String(err);

@@ -4313,7 +4313,7 @@ fn shell_reveal_profile_data_folder(
     profile_id: String,
 ) -> Result<(), String> {
     let dir = lertiva_shell::profile_data_dir(&profile_id).map_err(|e| e.to_string())?;
-    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     reveal_path_in_os_file_manager(&dir)
 }
 

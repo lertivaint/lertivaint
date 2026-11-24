@@ -1035,6 +1035,14 @@ html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .s
   display: none !important;
 }
 
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .shell-settings-operator-gate {
+  display: flex !important;
+}
+
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) p.shell-settings-operator-gate {
+  display: block !important;
+}
+
 html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .chrome-shell-chrome-100-signoff,
 html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .chrome-shell-chrome-100-real-signoff {
   display: none !important;

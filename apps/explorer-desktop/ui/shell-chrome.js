@@ -20,6 +20,21 @@ export function setShellDeveloperSurface(enabled) {
     /* private mode */
   }
   syncProductShellConsumerChrome();
+  window.__lertivaWireFluidityDiagToolbar?.();
+}
+
+export async function bootstrapShellDeveloperSurface(invokeFn) {
+  if (typeof invokeFn === "function") {
+    try {
+      if (await invokeFn("shell_developer_surface_env_unlock")) {
+        setShellDeveloperSurface(true);
+        return;
+      }
+    } catch {
+      /* ship build without command yet */
+    }
+  }
+  syncShellDeveloperSurfaceFromStorage();
 }
 
 export function syncShellDeveloperSurfaceFromStorage() {
@@ -2220,6 +2235,7 @@ export function initShellChrome({
   initChromeTabOverflowThumbnailHint();
   window.__lertivaSyncShellChromeView = renderShellChrome;
   syncShellDeveloperSurfaceFromStorage();
+  void bootstrapShellDeveloperSurface(window.__TAURI__?.core?.invoke);
 
   window.__lertivaShellActivateTab = onActivate;
   window.__lertivaShellCloseTab = onClose;
@@ -2266,7 +2282,7 @@ export function initShellChrome({
       const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
       const id = active?.dataset?.tabId;
       if (id) onClose(Number(id));
-    } else if (mod && ev.key.toLowerCase() === "f") {
+    } else if (mod && ev.key.toLowerCase() === "f" && !ev.altKey) {
       if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
       ev.preventDefault();
       window.__lertivaShellOpenFind?.();

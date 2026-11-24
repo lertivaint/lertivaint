@@ -59,6 +59,7 @@
       '<div class="shell-fluidity-diag-overlay-actions">' +
       '<button type="button" id="shell-fluidity-diag-overlay-runtime" class="chrome-action">Runtime</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-cursor" class="chrome-action">Cursor</button>' +
+      '<button type="button" id="shell-fluidity-diag-overlay-devtools" class="chrome-action">DevTools %</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-engine" class="chrome-action">Motor</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-status" class="chrome-action">Akıcılık</button>' +
       '<button type="button" id="shell-fluidity-diag-overlay-baseline" class="chrome-action">Baseline</button>' +
@@ -99,6 +100,18 @@
         const bundle = await tauriInvoke("shell_developer_cursor_bundle");
         showJson("shell_developer_cursor_bundle", bundle);
         const path = await tauriInvoke("shell_export_developer_cursor_bundle_json");
+        const suffix = `\n\n(dosya: ${path})`;
+        lastDiagClipboard += suffix;
+        if (body) body.textContent += suffix;
+      } catch (err) {
+        if (body) body.textContent = String(err);
+      }
+    });
+    root.querySelector("#shell-fluidity-diag-overlay-devtools")?.addEventListener("click", async () => {
+      try {
+        const st = await tauriInvoke("shell_devtools_parity_status");
+        showJson("shell_devtools_parity_status", st);
+        const path = await tauriInvoke("shell_export_devtools_parity_status_json");
         const suffix = `\n\n(dosya: ${path})`;
         lastDiagClipboard += suffix;
         if (body) body.textContent += suffix;
@@ -181,22 +194,29 @@
     return document.documentElement.dataset.shellDeveloperSurface === "1";
   }
 
+  function syncToolbarVisibility(btn) {
+    if (!btn) return;
+    if (!operatorSurfaceEnabled()) {
+      btn.classList.add("hidden");
+      btn.setAttribute("aria-hidden", "true");
+      return;
+    }
+    btn.classList.remove("hidden");
+    btn.removeAttribute("aria-hidden");
+  }
+
   function wireToolbar() {
     const wire = (btn) => {
-      if (!btn || btn.dataset.wired === "1") return;
-      btn.dataset.wired = "1";
-      if (!operatorSurfaceEnabled()) {
-        btn.classList.add("hidden");
-        btn.setAttribute("aria-hidden", "true");
-        return;
+      if (!btn) return;
+      if (btn.dataset.wired !== "1") {
+        btn.dataset.wired = "1";
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openOverlay();
+        });
       }
-      btn.classList.remove("hidden");
-      btn.removeAttribute("aria-hidden");
-      btn.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        openOverlay();
-      });
+      syncToolbarVisibility(btn);
     };
     wire(document.getElementById("shell-fluidity-diag-toolbar"));
     wire(document.getElementById("shell-fluidity-diag-overflow"));
@@ -232,4 +252,5 @@
   }
 
   window.__lertivaOpenFluidityDiag = openOverlay;
+  window.__lertivaWireFluidityDiagToolbar = wireToolbar;
 })();

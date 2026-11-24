@@ -37,6 +37,9 @@ for (const needle of required) {
 if (!html.includes('data-shell-developer-hub-contract="shell-developer-hub-v1"')) {
   errors.push("index.html: developer hub contract");
 }
+if (!html.includes("shell-settings-operator-gate")) {
+  errors.push("index.html: operator surface gate (premium toggle visible)");
+}
 if (!html.includes("id=\"shell-developer-hub-refresh\"")) {
   errors.push("index.html: hub refresh button");
 }
@@ -72,6 +75,9 @@ if (!lib.includes("fn shell_forward_bundle_mcp_local")) {
 }
 if (!lib.includes("fn shell_launch_cursor_cloud_agent")) {
   errors.push("lib.rs: shell_launch_cursor_cloud_agent");
+}
+if (!lib.includes("fn shell_developer_surface_env_unlock")) {
+  errors.push("lib.rs: shell_developer_surface_env_unlock");
 }
 
 if (!mainJs.includes("initShellDeveloperHub")) {

@@ -438,6 +438,21 @@ shell-settings-profile-picker-hint =
     Each profile has its own bookmarks, extensions, and settings.
 shell-settings-startup-hint =
     Choose what happens when you open a new window or restart Explorer.
+shell-settings-profile-summary-bookmarks = Bookmarks
+shell-settings-profile-summary-tabs = Open tabs
+shell-settings-profile-summary-closed = Recently closed
+shell-settings-profile-color = Profile color
+shell-settings-profile-rename = Rename profile
+shell-settings-profile-rename-prompt = Profile name
+shell-settings-profile-delete = Delete profile
+shell-settings-profile-delete-default-disabled = The default profile cannot be deleted.
+shell-settings-profile-delete-confirm =
+    Delete profile “{ $name }”? Saved tabs and bookmarks for this profile will be removed from this device.
+shell-settings-startup-pages = Open a specific set of pages
+shell-settings-startup-pages-list = Startup pages
+shell-settings-startup-pages-placeholder = One URL per line
+shell-settings-startup-pages-hint =
+    Each non-empty line opens in its own tab when a new session starts.
 shell-settings-category-appearance = Appearance
 shell-settings-category-shortcuts = Shortcuts
 shell-settings-category-downloads = Downloads

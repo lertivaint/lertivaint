@@ -3013,8 +3013,13 @@ function updateShellProfileBadge(shellProfiles) {
   const label = document.getElementById("shell-profile-badge-label");
   if (!badge || !label) return;
   const activeId = shellProfiles?.active_profile_id ?? "default";
-  label.textContent = activeId;
+  const entry = (shellProfiles?.profiles ?? []).find((p) => p.id === activeId);
+  label.textContent = entry?.label ?? activeId;
   badge.dataset.activeProfileId = activeId;
+  if (entry?.color) {
+    badge.dataset.profileColor = entry.color;
+    badge.style.setProperty("--shell-profile-accent", entry.color);
+  }
   document.documentElement.dataset.cpf4r4ToolbarBadge = "1";
   syncChromeShellChrome100ProfileBadge(badge, activeId);
 }
@@ -5987,6 +5992,100 @@ export function flashChromeSettingsAutosaveStatus(messageKey = "shell-settings-a
   }, 2400);
 }
 
+const SHELL_PROFILE_ACCENT_COLORS = [
+  "#1a73e8",
+  "#e37400",
+  "#0d904f",
+  "#d01884",
+  "#9334e6",
+  "#c5221f",
+  "#12a4af",
+  "#5f6368",
+];
+
+function syncStartupPagesBlock() {
+  const mode = document.getElementById("settings-startup-mode")?.value ?? "";
+  const block = document.getElementById("settings-startup-pages-block");
+  if (block) block.hidden = mode !== "open_startup_pages";
+}
+
+function renderProfileColorSwatches(profileId, activeColor) {
+  const host = document.getElementById("settings-profile-color-swatches");
+  if (!host) return;
+  host.replaceChildren();
+  for (const color of SHELL_PROFILE_ACCENT_COLORS) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chrome-settings-profile-color-swatch";
+    btn.style.backgroundColor = color;
+    btn.setAttribute("aria-label", color);
+    btn.setAttribute("aria-pressed", color === activeColor ? "true" : "false");
+    btn.addEventListener("click", () => {
+      void window.__lertivaShellSetProfileColor?.(profileId, color);
+    });
+    host.appendChild(btn);
+  }
+}
+
+export async function refreshProfileSettingsDepth(profileId) {
+  const identity = document.getElementById("settings-profile-identity");
+  const avatar = document.getElementById("settings-profile-avatar");
+  const identityLabel = document.getElementById("settings-profile-identity-label");
+  const identityId = document.getElementById("settings-profile-identity-id");
+  const deleteBtn = document.getElementById("shell-profile-delete");
+  if (!profileId || !window.__TAURI__?.core) {
+    if (identity) identity.hidden = true;
+    return;
+  }
+  const { invoke } = window.__TAURI__.core;
+  const prof = await invoke("shell_profiles_status");
+  const entry = (prof?.profiles ?? []).find((p) => p.id === profileId);
+  if (!entry || !identity || !avatar || !identityLabel || !identityId) {
+    if (identity) identity.hidden = true;
+    return;
+  }
+  identity.hidden = false;
+  const initial = (entry.label?.trim()?.[0] ?? entry.id?.[0] ?? "?").toUpperCase();
+  avatar.textContent = initial;
+  avatar.style.backgroundColor = entry.color ?? SHELL_PROFILE_ACCENT_COLORS[0];
+  identityLabel.textContent = entry.label;
+  identityId.textContent = entry.id;
+  if (deleteBtn) {
+    deleteBtn.disabled = entry.id === "default";
+    deleteBtn.title =
+      entry.id === "default"
+        ? t("shell-settings-profile-delete-default-disabled")
+        : "";
+  }
+  renderProfileColorSwatches(entry.id, entry.color);
+  try {
+    const insight = await invoke("shell_profile_insight", { profileId: entry.id });
+    const bm = document.getElementById("settings-profile-summary-bookmarks");
+    const tabs = document.getElementById("settings-profile-summary-tabs");
+    const closed = document.getElementById("settings-profile-summary-closed");
+    if (bm) bm.textContent = String(insight?.bookmark_count ?? 0);
+    if (tabs) tabs.textContent = String(insight?.open_tab_count ?? 0);
+    if (closed) closed.textContent = String(insight?.closed_tab_count ?? 0);
+  } catch {
+    /* mock / offline */
+  }
+}
+
+function bindProfileSettingsChrome100() {
+  const select = document.getElementById("settings-profile");
+  if (!select || select.dataset.profileDepthBound === "1") return;
+  select.dataset.profileDepthBound = "1";
+  select.addEventListener("change", () => {
+    void refreshProfileSettingsDepth(select.value);
+  });
+  document.getElementById("shell-profile-rename")?.addEventListener("click", () => {
+    void window.__lertivaShellRenameProfile?.();
+  });
+  document.getElementById("shell-profile-delete")?.addEventListener("click", () => {
+    void window.__lertivaShellDeleteProfile?.();
+  });
+}
+
 export function initChromeSettingsInstantSave() {
   const panel = document.getElementById("shell-settings-panel");
   if (!panel || panel.dataset.chromeInstantSaveBound === "1") return;
@@ -6010,12 +6109,18 @@ export function initChromeSettingsInstantSave() {
     if (target.id === "settings-hardware-accel") {
       syncChromeSettingsHardwareRelaunch();
     }
+    if (target.id === "settings-startup-mode") {
+      syncStartupPagesBlock();
+    }
   });
 
   panel.addEventListener("input", (event) => {
     const target = event.target;
-    if (!(target instanceof HTMLInputElement)) return;
-    if (target.type === "text" || target.type === "search" || target.type === "number") {
+    if (target instanceof HTMLInputElement) {
+      if (target.type === "text" || target.type === "search" || target.type === "number") {
+        scheduleAutoSave();
+      }
+    } else if (target instanceof HTMLTextAreaElement) {
       scheduleAutoSave();
     }
   });
@@ -6056,6 +6161,7 @@ export async function refreshSettingsPanel() {
   const bar = document.getElementById("settings-bookmark-bar");
   const downloadDir = document.getElementById("settings-download-dir");
   const startupMode = document.getElementById("settings-startup-mode");
+  const startupPages = document.getElementById("settings-startup-pages");
   const profileSelect = document.getElementById("settings-profile");
   const defaultZoom = document.getElementById("settings-default-zoom");
   const rememberSiteZoom = document.getElementById("settings-remember-site-zoom");
@@ -6148,6 +6254,12 @@ export async function refreshSettingsPanel() {
       settings.tab_shift_chord_keyboard_shortcut !== false;
   }
   if (startupMode) startupMode.value = settings.startup_mode ?? "restore_last_session";
+  if (startupPages) {
+    const pages = settings.startup_pages ?? [];
+    startupPages.value = Array.isArray(pages) ? pages.join("\n") : "";
+  }
+  syncStartupPagesBlock();
+  bindProfileSettingsChrome100();
   if (defaultZoom) {
     defaultZoom.value = String(settings.default_zoom_factor ?? 1);
   }
@@ -6218,6 +6330,8 @@ export async function refreshSettingsPanel() {
       opt.selected = p.id === (prof?.active_profile_id ?? p.id);
       profileSelect.appendChild(opt);
     }
+    const selectedId = profileSelect.value || prof?.active_profile_id || "default";
+    await refreshProfileSettingsDepth(selectedId);
   }
   const engineStatus = document.getElementById("settings-engine-status");
   const engineSmoke = document.getElementById("settings-engine-smoke");

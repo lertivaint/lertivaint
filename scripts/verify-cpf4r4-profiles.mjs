@@ -39,7 +39,15 @@ if (!lib.includes('SHELL_CPF4R4_PROFILES_CONTRACT: &str = "cpf4r4-profiles-v1"')
 if (!lib.includes("shell_profiles_parity_status")) {
   errors.push("lib.rs: shell_profiles_parity_status command missing");
 }
-for (const cmd of ["shell_switch_profile", "shell_create_profile", "shell_update_settings"]) {
+for (const cmd of [
+  "shell_switch_profile",
+  "shell_create_profile",
+  "shell_rename_profile",
+  "shell_set_profile_color",
+  "shell_delete_profile",
+  "shell_profile_insight",
+  "shell_update_settings",
+]) {
   if (!lib.includes(cmd)) {
     errors.push(`lib.rs: missing ${cmd}`);
   }
@@ -57,6 +65,12 @@ if (!indexHtml.includes('id="shell-profile-badge"')) {
 }
 if (!indexHtml.includes('id="settings-startup-mode"')) {
   errors.push("index.html: settings-startup-mode missing");
+}
+if (!indexHtml.includes('id="settings-startup-pages"')) {
+  errors.push("index.html: settings-startup-pages missing");
+}
+if (!indexHtml.includes('id="settings-profile-summary"')) {
+  errors.push("index.html: settings-profile-summary missing");
 }
 if (!indexHtml.includes('id="settings-profile"')) {
   errors.push("index.html: settings-profile missing");

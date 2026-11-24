@@ -1,11 +1,15 @@
 //! S19 — çoklu kabuk profili (ayrı persist + kayıt defteri).
 
-use crate::{config_base_dir, ShellError};
+use crate::{config_base_dir, persist_path_for_profile, ShellError};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::PathBuf;
 
 pub const DEFAULT_PROFILE_ID: &str = "default";
+
+pub const PROFILE_ACCENT_COLORS: [&str; 8] = [
+    "#1a73e8", "#e37400", "#0d904f", "#d01884", "#9334e6", "#c5221f", "#12a4af", "#5f6368",
+];
 
 /// Güvenli profil kimliği (a-z, 0-9, tire; max 48).
 pub fn sanitize_profile_id(raw: &str) -> Result<String, ShellError> {
@@ -33,6 +37,25 @@ pub fn sanitize_profile_id(raw: &str) -> Result<String, ShellError> {
     }
     Ok(out)
 }
+
+pub fn sanitize_profile_color(raw: &str) -> Result<String, ShellError> {
+    let t = raw.trim();
+    for c in PROFILE_ACCENT_COLORS {
+        if c.eq_ignore_ascii_case(t) {
+            return Ok(c.to_string());
+        }
+    }
+    Err(ShellError::InvalidProfileColor)
+}
+
+pub fn default_profile_color(profile_index: usize) -> String {
+    PROFILE_ACCENT_COLORS[profile_index % PROFILE_ACCENT_COLORS.len()].into()
+}
+
+fn default_entry_color() -> String {
+    default_profile_color(0)
+}
+
 const REGISTRY_VERSION: u32 = 1;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -40,6 +63,8 @@ const REGISTRY_VERSION: u32 = 1;
 pub struct ShellProfileEntry {
     pub id: String,
     pub label: String,
+    #[serde(default = "default_entry_color")]
+    pub color: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
@@ -57,6 +82,18 @@ pub struct ShellProfilesStatus {
     pub profiles: Vec<ShellProfileEntry>,
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ShellProfileInsight {
+    pub profile_id: String,
+    pub label: String,
+    pub color: String,
+    pub bookmark_count: usize,
+    pub open_tab_count: usize,
+    pub closed_tab_count: usize,
+    pub is_active: bool,
+}
+
 impl Default for ShellProfileRegistry {
     fn default() -> Self {
         Self {
@@ -65,6 +102,7 @@ impl Default for ShellProfileRegistry {
             profiles: vec![ShellProfileEntry {
                 id: DEFAULT_PROFILE_ID.into(),
                 label: "Default".into(),
+                color: default_entry_color(),
             }],
         }
     }
@@ -87,6 +125,11 @@ impl ShellProfileRegistry {
             if let Ok(mut reg) = serde_json::from_str::<ShellProfileRegistry>(&text) {
                 if reg.profiles.is_empty() {
                     reg = Self::default();
+                }
+                for (i, p) in reg.profiles.iter_mut().enumerate() {
+                    if p.color.trim().is_empty() {
+                        p.color = default_profile_color(i);
+                    }
                 }
                 if !reg.profiles.iter().any(|p| p.id == reg.active_profile_id) {
                     reg.active_profile_id = reg.profiles[0].id.clone();
@@ -137,6 +180,11 @@ impl ShellProfileRegistry {
         id.is_some_and(|id| self.profiles.iter().any(|p| p.id == id))
     }
 
+    pub fn entry(&self, profile_id: &str) -> Option<&ShellProfileEntry> {
+        let id = sanitize_profile_id(profile_id).ok()?;
+        self.profiles.iter().find(|p| p.id == id)
+    }
+
     pub fn create_profile(&mut self, label: &str) -> Result<ShellProfileEntry, ShellError> {
         let trimmed = label.trim();
         if trimmed.is_empty() {
@@ -149,13 +197,63 @@ impl ShellProfileRegistry {
             id = format!("{base}-{n}");
             n += 1;
         }
+        let color = default_profile_color(self.profiles.len());
         let entry = ShellProfileEntry {
             id: id.clone(),
             label: trimmed.to_string(),
+            color,
         };
         self.profiles.push(entry.clone());
         self.save()?;
         Ok(entry)
+    }
+
+    pub fn rename_profile(&mut self, profile_id: &str, label: &str) -> Result<(), ShellError> {
+        let id = sanitize_profile_id(profile_id)?;
+        let trimmed = label.trim();
+        if trimmed.is_empty() {
+            return Err(ShellError::ProfileLabelEmpty);
+        }
+        let entry = self
+            .profiles
+            .iter_mut()
+            .find(|p| p.id == id)
+            .ok_or(ShellError::ProfileNotFound)?;
+        entry.label = trimmed.to_string();
+        self.save()
+    }
+
+    pub fn set_profile_color(&mut self, profile_id: &str, color: &str) -> Result<(), ShellError> {
+        let id = sanitize_profile_id(profile_id)?;
+        let color = sanitize_profile_color(color)?;
+        let entry = self
+            .profiles
+            .iter_mut()
+            .find(|p| p.id == id)
+            .ok_or(ShellError::ProfileNotFound)?;
+        entry.color = color;
+        self.save()
+    }
+
+    pub fn delete_profile(&mut self, profile_id: &str) -> Result<bool, ShellError> {
+        let id = sanitize_profile_id(profile_id)?;
+        if id == DEFAULT_PROFILE_ID || self.profiles.len() <= 1 {
+            return Err(ShellError::ProfileDeleteForbidden);
+        }
+        if !self.profile_exists(&id) {
+            return Err(ShellError::ProfileNotFound);
+        }
+        let was_active = self.active_profile_id == id;
+        self.profiles.retain(|p| p.id != id);
+        if was_active {
+            self.active_profile_id = DEFAULT_PROFILE_ID.into();
+        }
+        self.save()?;
+        let persist = persist_path_for_profile(&id)?;
+        if let Some(parent) = persist.parent() {
+            let _ = fs::remove_dir_all(parent);
+        }
+        Ok(was_active)
     }
 
     pub fn set_active(&mut self, profile_id: &str) -> Result<(), ShellError> {
@@ -179,6 +277,73 @@ pub fn resolve_startup_profile_id(registry: &ShellProfileRegistry) -> String {
     registry.active_profile_id.clone()
 }
 
+fn insight_from_persist_file(profile_id: &str) -> Result<(usize, usize, usize), ShellError> {
+    let path = persist_path_for_profile(profile_id)?;
+    if !path.is_file() {
+        return Ok((0, 0, 0));
+    }
+    let text = fs::read_to_string(&path).map_err(|_| ShellError::PersistPathUnavailable)?;
+    let v: serde_json::Value =
+        serde_json::from_str(&text).map_err(|_| ShellError::PersistPathUnavailable)?;
+    let open_tab_count = v
+        .get("tabs")
+        .and_then(|t| t.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0);
+    let bookmark_count = v
+        .get("bookmark_nodes")
+        .and_then(|t| t.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0);
+    let closed_tab_count = v
+        .get("closed_tabs")
+        .and_then(|t| t.as_array())
+        .map(|a| a.len())
+        .unwrap_or(0);
+    Ok((bookmark_count, open_tab_count, closed_tab_count))
+}
+
+pub fn profile_insight(
+    registry: &ShellProfileRegistry,
+    profile_id: &str,
+    active_profile_id: &str,
+) -> Result<ShellProfileInsight, ShellError> {
+    let id = sanitize_profile_id(profile_id)?;
+    let entry = registry
+        .entry(&id)
+        .ok_or(ShellError::ProfileNotFound)?
+        .clone();
+    let (bookmark_count, open_tab_count, closed_tab_count) = insight_from_persist_file(&id)?;
+    Ok(ShellProfileInsight {
+        profile_id: entry.id,
+        label: entry.label,
+        color: entry.color,
+        bookmark_count,
+        open_tab_count,
+        closed_tab_count,
+        is_active: active_profile_id == id,
+    })
+}
+
+pub fn profile_insight_live(
+    registry: &ShellProfileRegistry,
+    shell: &crate::ShellState,
+) -> Result<ShellProfileInsight, ShellError> {
+    let entry = registry
+        .entry(&shell.profile_id)
+        .ok_or(ShellError::ProfileNotFound)?
+        .clone();
+    Ok(ShellProfileInsight {
+        profile_id: entry.id.clone(),
+        label: entry.label,
+        color: entry.color,
+        bookmark_count: shell.bookmark_count_for_insight(),
+        open_tab_count: shell.tabs.len(),
+        closed_tab_count: shell.closed_tab_count_for_insight(),
+        is_active: true,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -198,6 +363,25 @@ mod tests {
         assert!(reg.profile_exists("work"));
         reg.set_active("work").unwrap();
         assert_eq!(reg.active_profile_id, "work");
+        reg.rename_profile("work", "Office").unwrap();
+        assert_eq!(reg.entry("work").unwrap().label, "Office");
+        reg.set_profile_color("work", "#0d904f").unwrap();
+        assert_eq!(reg.entry("work").unwrap().color, "#0d904f");
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn s19_cannot_delete_default_profile() {
+        let _g = SHELL_TEST_ENV_LOCK.lock().unwrap();
+        let dir = std::env::temp_dir().join(format!("lertiva-prof-del-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let _env = crate::ShellTestEnvScratch::new(&dir);
+        std::env::remove_var("LERTIVAINT_SHELL_PERSIST");
+        let mut reg = ShellProfileRegistry::load_or_create().unwrap();
+        assert!(matches!(
+            reg.delete_profile(DEFAULT_PROFILE_ID),
+            Err(ShellError::ProfileDeleteForbidden)
+        ));
         let _ = fs::remove_dir_all(&dir);
     }
 }

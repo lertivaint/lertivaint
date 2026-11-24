@@ -692,8 +692,9 @@ pub use omnibox_history::{
 };
 use serde::{Deserialize, Serialize};
 pub use shell_profiles::{
-    resolve_startup_profile_id, sanitize_profile_id, ShellProfileEntry, ShellProfileRegistry,
-    ShellProfilesStatus, DEFAULT_PROFILE_ID,
+    profile_insight, profile_insight_live, resolve_startup_profile_id, sanitize_profile_color,
+    sanitize_profile_id, ShellProfileEntry, ShellProfileInsight, ShellProfileRegistry,
+    ShellProfilesStatus, PROFILE_ACCENT_COLORS, DEFAULT_PROFILE_ID,
 };
 pub use shell_settings::{
     is_product_newtab_url, SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
@@ -1135,28 +1136,69 @@ impl ShellState {
         ) {
             return;
         }
-        let Ok(url) = shell_settings::resolve_omnibox_input(&self.settings, "") else {
+        let urls = match self.settings.startup_mode {
+            ShellStartupMode::OpenStartupPages => {
+                let mut out = Vec::new();
+                for raw in &self.settings.startup_pages {
+                    let t = raw.trim();
+                    if t.is_empty() {
+                        continue;
+                    }
+                    if let Ok(url) = shell_settings::resolve_omnibox_input(&self.settings, t) {
+                        out.push(url);
+                    }
+                }
+                if out.is_empty() {
+                    shell_settings::resolve_omnibox_input(&self.settings, "")
+                        .ok()
+                        .into_iter()
+                        .collect()
+                } else {
+                    out
+                }
+            }
+            ShellStartupMode::OpenHomepage | ShellStartupMode::RestoreLastSession => {
+                shell_settings::resolve_omnibox_input(&self.settings, "")
+                    .ok()
+                    .into_iter()
+                    .collect()
+            }
+        };
+        if urls.is_empty() {
             return;
-        };
-        let title = url.host.clone();
-        let nav_history = TabNavHistory::reset_with(url.clone());
-        let tab = Tab {
-            id: 1,
-            kind: TabKind::Web(url),
-            title,
-            render_meta: None,
-            nav_history,
-            zoom_factor: self.settings.clamped_default_zoom(),
-            find_in_page: TabFindInPage::default(),
-            group_id: None,
-            pinned: false,
-            audio_muted: false,
-        };
-        self.tabs = vec![tab];
+        }
+        let mut tabs = Vec::with_capacity(urls.len());
+        let mut next_id = 1u32;
+        for url in urls {
+            let title = url.host.clone();
+            let nav_history = TabNavHistory::reset_with(url.clone());
+            tabs.push(Tab {
+                id: next_id,
+                kind: TabKind::Web(url),
+                title,
+                render_meta: None,
+                nav_history,
+                zoom_factor: self.settings.clamped_default_zoom(),
+                find_in_page: TabFindInPage::default(),
+                group_id: None,
+                pinned: false,
+                audio_muted: false,
+            });
+            next_id += 1;
+        }
+        self.tabs = tabs;
         self.active_tab_id = 1;
-        self.next_id = self.next_id.max(2);
+        self.next_id = self.next_id.max(next_id);
         self.closed_tabs.clear();
         self.tab_groups.clear();
+    }
+
+    pub fn bookmark_count_for_insight(&self) -> usize {
+        self.bookmarks.node_count()
+    }
+
+    pub fn closed_tab_count_for_insight(&self) -> usize {
+        self.closed_tabs.len()
     }
 
     pub fn remove_bookmark(&mut self, index: usize) -> Result<(), ShellError> {
@@ -2632,6 +2674,10 @@ pub enum ShellError {
     ProfileNotFound,
     #[error("profile label empty")]
     ProfileLabelEmpty,
+    #[error("cannot delete this profile")]
+    ProfileDeleteForbidden,
+    #[error("invalid profile color")]
+    InvalidProfileColor,
     #[error("invalid zoom factor")]
     InvalidZoomFactor,
     #[error(transparent)]

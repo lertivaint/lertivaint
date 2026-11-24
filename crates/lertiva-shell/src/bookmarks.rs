@@ -77,6 +77,10 @@ impl BookmarkStore {
         store
     }
 
+    pub fn node_count(&self) -> usize {
+        self.nodes.len()
+    }
+
     pub fn all_url_entries(&self) -> Vec<BookmarkEntry> {
         self.nodes
             .iter()

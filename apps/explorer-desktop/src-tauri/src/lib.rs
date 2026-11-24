@@ -4203,6 +4203,73 @@ fn shell_create_profile(state: State<AppState>, label: String) -> Result<Navigat
 }
 
 #[tauri::command]
+fn shell_rename_profile(
+    state: State<AppState>,
+    profile_id: String,
+    label: String,
+) -> Result<lertiva_shell::ShellProfilesStatus, String> {
+    let mut reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    reg.rename_profile(&profile_id, &label)
+        .map_err(|e| e.to_string())?;
+    let mut status = reg.status();
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    status.active_profile_id = shell.profile_id.clone();
+    Ok(status)
+}
+
+#[tauri::command]
+fn shell_set_profile_color(
+    state: State<AppState>,
+    profile_id: String,
+    color: String,
+) -> Result<lertiva_shell::ShellProfilesStatus, String> {
+    let mut reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    reg.set_profile_color(&profile_id, &color)
+        .map_err(|e| e.to_string())?;
+    let mut status = reg.status();
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    status.active_profile_id = shell.profile_id.clone();
+    Ok(status)
+}
+
+#[tauri::command]
+fn shell_delete_profile(
+    state: State<AppState>,
+    profile_id: String,
+) -> Result<NavigateView, String> {
+    let reload_id = {
+        let mut reg = state.profiles.lock().map_err(|e| e.to_string())?;
+        let was_active = reg.delete_profile(&profile_id).map_err(|e| e.to_string())?;
+        if was_active {
+            Some(reg.active_profile_id.clone())
+        } else {
+            None
+        }
+    };
+    if let Some(id) = reload_id {
+        reload_shell_for_profile(&state, &id)
+    } else {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        build_navigate_view(&shell)
+    }
+}
+
+#[tauri::command]
+fn shell_profile_insight(
+    state: State<AppState>,
+    profile_id: String,
+) -> Result<lertiva_shell::ShellProfileInsight, String> {
+    let reg = state.profiles.lock().map_err(|e| e.to_string())?;
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    if shell.profile_id == profile_id {
+        lertiva_shell::profile_insight_live(&reg, &shell).map_err(|e| e.to_string())
+    } else {
+        lertiva_shell::profile_insight(&reg, &profile_id, &shell.profile_id)
+            .map_err(|e| e.to_string())
+    }
+}
+
+#[tauri::command]
 fn shell_add_bookmark(state: State<AppState>) -> Result<lertiva_shell::BookmarkEntry, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let entry = shell.add_bookmark_active_tab().map_err(|e| e.to_string())?;
@@ -10603,6 +10670,10 @@ pub fn run() {
             shell_profiles_status,
             shell_switch_profile,
             shell_create_profile,
+            shell_rename_profile,
+            shell_set_profile_color,
+            shell_delete_profile,
+            shell_profile_insight,
             shell_session_restore_snapshot,
             shell_find_in_page,
             shell_find_close,

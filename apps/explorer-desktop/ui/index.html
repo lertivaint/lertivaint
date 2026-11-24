@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="product-premium.css?v=0.0.129-cpf4-chrome-settings-embed-autosave-7ba5" />
     <link
       rel="stylesheet"
-      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v7"
+      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
     />
   </head>
   <body>
@@ -1533,6 +1533,63 @@
             <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-profile-picker-hint">
               Each profile has its own bookmarks, extensions, and settings.
             </p>
+            <div class="chrome-settings-profile-identity" id="settings-profile-identity" hidden>
+              <span
+                id="settings-profile-avatar"
+                class="chrome-settings-profile-avatar"
+                aria-hidden="true"
+              ></span>
+              <div class="chrome-settings-profile-identity-text">
+                <strong id="settings-profile-identity-label"></strong>
+                <span id="settings-profile-identity-id" class="chrome-settings-profile-id"></span>
+              </div>
+            </div>
+            <dl class="chrome-settings-profile-summary" id="settings-profile-summary" data-profile-summary="1">
+              <div>
+                <dt data-i18n="shell-settings-profile-summary-bookmarks">Bookmarks</dt>
+                <dd id="settings-profile-summary-bookmarks">—</dd>
+              </div>
+              <div>
+                <dt data-i18n="shell-settings-profile-summary-tabs">Open tabs</dt>
+                <dd id="settings-profile-summary-tabs">—</dd>
+              </div>
+              <div>
+                <dt data-i18n="shell-settings-profile-summary-closed">Recently closed</dt>
+                <dd id="settings-profile-summary-closed">—</dd>
+              </div>
+            </dl>
+            <div
+              class="chrome-settings-profile-colors"
+              id="settings-profile-colors"
+              role="radiogroup"
+              aria-labelledby="settings-profile-colors-label"
+            >
+              <span
+                id="settings-profile-colors-label"
+                class="chrome-settings-row-label"
+                data-i18n="shell-settings-profile-color"
+                >Profile color</span
+              >
+              <div class="chrome-settings-profile-color-swatches" id="settings-profile-color-swatches"></div>
+            </div>
+            <div class="chrome-settings-profile-actions shell-settings-profile-actions">
+              <button
+                type="button"
+                id="shell-profile-rename"
+                class="chrome-settings-btn-secondary"
+                data-i18n="shell-settings-profile-rename"
+              >
+                Rename profile
+              </button>
+              <button
+                type="button"
+                id="shell-profile-delete"
+                class="chrome-settings-btn-secondary chrome-settings-btn-danger"
+                data-i18n="shell-settings-profile-delete"
+              >
+                Delete profile
+              </button>
+            </div>
             <div class="chrome-settings-profile-storage-block shell-settings-profile-path-row">
               <span class="chrome-settings-row-label" data-i18n="shell-settings-profile-storage">Profile data folder</span>
               <code
@@ -1578,7 +1635,32 @@
                 <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
                   Open the homepage
                 </option>
+                <option value="open_startup_pages" data-i18n="shell-settings-startup-pages">
+                  Open a specific set of pages
+                </option>
               </select>
+            </div>
+            <div
+              id="settings-startup-pages-block"
+              class="chrome-settings-profile-startup-pages"
+              hidden
+            >
+              <label class="chrome-settings-row-stack chrome-settings-row" for="settings-startup-pages">
+                <span class="chrome-settings-row-label" data-i18n="shell-settings-startup-pages-list"
+                  >Startup pages</span
+                >
+                <textarea
+                  id="settings-startup-pages"
+                  class="chrome-settings-textarea shell-settings-input"
+                  rows="4"
+                  spellcheck="false"
+                  data-i18n-placeholder="shell-settings-startup-pages-placeholder"
+                  placeholder="One URL per line"
+                ></textarea>
+              </label>
+              <p class="chrome-settings-row-desc" data-i18n="shell-settings-startup-pages-hint">
+                Each non-empty line opens in its own tab when a new session starts.
+              </p>
             </div>
             <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
               Choose what happens when you open a new window or restart Explorer.

@@ -151,6 +151,8 @@ test("Profile settings use Chrome parity cards and controls", async ({ page }) =
   await expect(page.locator("#settings-profile")).toHaveClass(/chrome-settings-select/);
   await expect(page.locator("#settings-profile-storage-copy")).toHaveClass(/chrome-settings-btn-secondary/);
   await expect(page.locator("#shell-profile-create")).toHaveClass(/chrome-settings-btn-primary/);
+  await expect(page.locator("#settings-profile-summary")).toBeVisible();
+  await expect(page.locator('#settings-startup-mode option[value="open_startup_pages"]')).toHaveCount(1);
 });
 
 test("Chrome parity settings autosave without manual Save footer", async ({ page }) => {

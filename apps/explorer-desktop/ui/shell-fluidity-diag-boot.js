@@ -197,9 +197,18 @@
     return root;
   }
 
+  const FLUIDITY_MEASURE_HINT =
+    "Saha Hz (2 sn pencere): Hub kapalıyken https://example.com üzerinde 30 sn scroll → bu panelde Akıcılık.\n" +
+    "Terminal cpf3-fluidity-status-last.json yalnızca son Akıcılık export’unu gösterir; ölçüm sırası: scroll → Akıcılık → python3.\n" +
+    "Ship: strings …/explorer-desktop | grep presentOsrLiveFrameFromCachedShmFast";
+
   function openOverlay(preferRuntime = false) {
     const root = ensureOverlay();
     root.classList.remove("hidden");
+    const body = root.querySelector("#shell-fluidity-diag-overlay-body");
+    if (body && !body.textContent?.trim()) {
+      body.textContent = FLUIDITY_MEASURE_HINT;
+    }
     if (preferRuntime) {
       root.querySelector("#shell-fluidity-diag-overlay-runtime")?.click();
     }

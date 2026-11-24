@@ -34,10 +34,16 @@ const plan = fs.readFileSync(path.join(root, "docs/CPF3_FLUIDITY_100.md"), "utf8
 if (!plan.includes("mac-explorer-cpf3-field-100-signoff.sh")) {
   errors.push("CPF3_FLUIDITY_100.md: field signoff script");
 }
+if (!plan.includes("cpf3-fluidity-saha-measure-v1")) {
+  errors.push("CPF3_FLUIDITY_100.md: saha measure protocol");
+}
 
 const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
 if (!ops.includes("verify-cpf3-field-100-signoff.mjs")) {
   errors.push("MAC_EXPLORER_OPERATIONS.md: cpf3 field signoff verify");
+}
+if (!ops.includes("cpf3-fluidity-saha-measure-v1")) {
+  errors.push("MAC_EXPLORER_OPERATIONS.md: cpf3 saha measure protocol");
 }
 
 if (errors.length) {

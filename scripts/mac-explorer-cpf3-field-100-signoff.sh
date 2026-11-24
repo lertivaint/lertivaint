@@ -16,6 +16,42 @@ RECORD_FILE="${RECORD_DIR}/cpf3-fluidity-field-100-signoff-last.json"
 echo "=== mac-explorer-cpf3-field-100-signoff ==="
 echo "contract: ${CONTRACT}"
 
+if [[ "$(uname -s)" == "Darwin" ]] && [[ -f "${STATUS_FILE}" ]]; then
+  set +e
+  FIELD_RC="$(
+    python3 - <<'PY'
+import json, os, sys
+path = os.path.expanduser("~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json")
+with open(path) as f:
+    d = json.load(f)
+live = int(d.get("live_frame_sample_count") or 0)
+fused = float(d.get("fused_hz_estimate") or 0)
+intel_min = float(d.get("intel_min_hz") or 12)
+if live < 2 or fused < intel_min:
+    print(
+        f"HATA: saha Hz yetersiz (live_frame_sample_count={live}, fused_hz_estimate={fused}, "
+        f"hedef fused>={intel_min}).\n"
+        "  1) example.com — Hub kapalı — 30 sn scroll\n"
+        "  2) ⌥⌘F → Akıcılık (Baseline değil)\n"
+        "  3) Bu scripti tekrar çalıştırın",
+        file=sys.stderr,
+    )
+    sys.exit(2)
+print(f"OK: saha özeti live_samples={live} fused_hz={fused}")
+PY
+  )"
+  PYC=$?
+  set -e
+  if [[ "${PYC}" -ne 0 ]]; then
+    echo "${FIELD_RC}" >&2
+    exit "${PYC}"
+  fi
+  echo "${FIELD_RC}"
+elif [[ "$(uname -s)" == "Darwin" ]]; then
+  echo "HATA: ${STATUS_FILE} yok — Explorer → scroll → Hub Akıcılık, sonra tekrar deneyin." >&2
+  exit 2
+fi
+
 node "${ROOT}/scripts/verify-cpf3-field-100-signoff.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then

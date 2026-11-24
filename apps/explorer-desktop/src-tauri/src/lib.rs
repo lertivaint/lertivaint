@@ -3532,6 +3532,18 @@ fn shell_developer_hub_status(state: State<AppState>) -> Result<ShellDeveloperHu
     build_shell_developer_hub_status(&state)
 }
 
+/// `LERTIVAINT_SHELL_DEVELOPER_SURFACE=1` — ilk açılışta operatör diagnostik (hub, ⌥⌘F Hz).
+#[tauri::command]
+fn shell_developer_surface_env_unlock() -> bool {
+    matches!(
+        std::env::var("LERTIVAINT_SHELL_DEVELOPER_SURFACE")
+            .ok()
+            .as_deref()
+            .map(str::trim),
+        Some("1") | Some("true") | Some("yes") | Some("on")
+    )
+}
+
 /// Geliştirici paneli — Web Inspector konsolu ship’te salt okunur.
 #[tauri::command]
 fn shell_export_runtime_diag_json(state: State<AppState>) -> Result<String, String> {
@@ -10750,6 +10762,7 @@ pub fn run() {
             shell_cursor_mcp_local_preflight,
             shell_forward_bundle_mcp_local,
             shell_developer_hub_status,
+            shell_developer_surface_env_unlock,
             shell_tab_probe_new,
             shell_engine_status,
             shell_open_external_url,

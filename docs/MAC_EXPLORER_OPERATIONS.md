@@ -38,7 +38,7 @@ bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.ap
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Geliştirici hub (Ayarlar):** **Ctrl+,** → **Engine & security** → **Developer hub** — parity listesi, **Cursor bundle dışa aktar**, **Hz paneli aç**.
+**Geliştirici hub (Ayarlar):** **Ctrl+,** → **Sistem** → **Geliştirici ve operatör ayrıntıları** (ilk kez burada açılır; premium’da kapalıyken Motor/Hub gizli) → **Motor ve güvenlik** → **Developer hub** — parity listesi, **Cursor bundle dışa aktar**, **DevTools saha %**. Terminal yedek: `launchctl setenv LERTIVAINT_SHELL_DEVELOPER_SURFACE 1` → Explorer’ı tamamen kapatıp yeniden aç.
 
 **Runtime diag (önerilen — ship konsoluna yapıştırma yok):**
 
@@ -122,7 +122,7 @@ Terminal yedek: `bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lerti
 
 Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`; `devtools_console_readonly: true`. Probe exit **2** ise üstteki Publish bloğunu tekrarla.
 
-**Web Inspector:** Ağ/DOM için overlay’den **Inspector**. Ship WKWebView’da konsola `invoke` **yapıştırılamaz** (salt okunur). CSP: `ipc:` + `http://ipc.localhost` (⌥⌘I panelindeki invoke çalışmalı).
+**Web Inspector:** Ağ/DOM için overlay’den **Inspector**. Ship WKWebView’da konsola `invoke` **yapıştırılamaz** (salt okunur). **`⌥⌘F` akıcılık paneli** (⌘F yalnızca sayfa içinde ara) — panelde **Cursor** / **DevTools %** dosyayı `Application Support/lertivaint/` altına yazar.
 
 ## Siyah ekran / `renderer exited without navigation_committed`
 

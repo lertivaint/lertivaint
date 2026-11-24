@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5" />
     <link
       rel="stylesheet"
       href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v8"
@@ -1745,24 +1745,65 @@
           class="shell-settings-account-group"
           data-settings-category="account"
           data-settings-keywords="account lertiva sign in hesap google sync"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
         >
           <legend data-i18n="shell-settings-account-heading">Account and Lertiva</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="account">
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="account-profile"
+            data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
+          >
             <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
+              class="chrome-settings-row-label chrome-settings-row-label-strong"
+              data-i18n="shell-settings-account-active-profile-label"
             >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+              Active profile
             </p>
+            <p id="settings-account-active-profile" class="chrome-settings-row-desc" role="status"></p>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-account-profile-hint">
+              Profiles isolate bookmarks, history, and settings. Switch or edit profiles in the Profile
+              section.
+            </p>
+            <button
+              type="button"
+              class="chrome-settings-row chrome-settings-row-link"
+              data-settings-category-jump="profile"
+              data-settings-category-target="shell-settings-profile-group"
+              data-i18n="shell-settings-account-open-profile"
+            >
+              Manage profiles
+            </button>
+          </div>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="account-lertiva"
+            data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
+          >
+            <p
+              id="settings-account-lertiva-status"
+              class="chrome-settings-row-desc chrome-settings-row-desc-first"
+              role="status"
+              aria-live="polite"
+              data-i18n="shell-settings-account-lertiva-loading"
+            >
+              Checking Lertiva integration…
+            </p>
+            <button
+              type="button"
+              id="shell-settings-open-vitrin"
+              class="chrome-settings-btn chrome-settings-btn-secondary"
+              data-i18n="shell-settings-account-open-vitrin"
+            >
+              Open Lertiva account on the web
+            </button>
             <button
               type="button"
               class="chrome-settings-row chrome-settings-row-link"
               data-settings-category-jump="sync"
               data-settings-category-target="shell-settings-sync-group"
-              data-i18n="shell-settings-tree-v2-jump-sync-interim"
+              data-i18n="shell-settings-account-open-sync"
             >
-              Sync (interim)
+              Sync and profile services
             </button>
           </div>
         </fieldset>
@@ -1771,25 +1812,88 @@
           class="shell-settings-autofill-group"
           data-settings-category="autofill"
           data-settings-keywords="autofill password passwords payment address şifre otomatik doldurma"
-          data-cpf4-settings-tree-v2="1"
+          data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
         >
           <legend data-i18n="shell-settings-autofill-heading">Autofill and passwords</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="autofill">
-            <p
-              class="chrome-settings-row-desc chrome-settings-row-desc-first"
-              data-i18n="shell-settings-tree-v2-placeholder-body"
-            >
-              Full Chrome-scale controls for this section are coming in the next settings wave.
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="autofill-master"
+            data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
+          >
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-autofill-enabled"
+                >Autofill</span
+              >
+              <input
+                type="checkbox"
+                id="settings-autofill-enabled"
+                class="chrome-settings-switch"
+                data-cpf4-settings-autofill="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-autofill-enabled-hint">
+              Master switch for saved addresses and payment methods in this profile.
+            </p>
+          </div>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="autofill-passwords"
+            data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
+          >
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-offer-save-passwords"
+                >Offer to save passwords</span
+              >
+              <input
+                type="checkbox"
+                id="settings-offer-save-passwords"
+                class="chrome-settings-switch"
+                data-cpf4-settings-autofill="1"
+                checked
+              />
+            </label>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-offer-save-passwords-hint">
+              Password sync and vault UI remain under Sync until the next wave.
             </p>
             <button
               type="button"
               class="chrome-settings-row chrome-settings-row-link"
               data-settings-category-jump="sync"
               data-settings-category-target="shell-settings-sync-group"
-              data-i18n="shell-settings-tree-v2-jump-autofill-interim"
+              data-i18n="shell-settings-autofill-manage-passwords"
             >
-              Passwords (interim) — Sync
+              Password sync settings
             </button>
+          </div>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="autofill-forms"
+            data-cpf4-settings-tree-v2-s3="cpf4-settings-tree-v2-s3-account-autofill"
+          >
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-autofill-addresses"
+                >Addresses and more</span
+              >
+              <input
+                type="checkbox"
+                id="settings-autofill-addresses"
+                class="chrome-settings-switch"
+                data-cpf4-settings-autofill="1"
+                checked
+              />
+            </label>
+            <label class="chrome-settings-row chrome-settings-row-toggle">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-autofill-payment-methods"
+                >Payment methods</span
+              >
+              <input
+                type="checkbox"
+                id="settings-autofill-payment-methods"
+                class="chrome-settings-switch"
+                data-cpf4-settings-autofill="1"
+              />
+            </label>
           </div>
         </fieldset>
         <fieldset
@@ -2712,16 +2816,16 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.134-cpf4-settings-tree-v2-s2-privacy-7ba5";
+        const WAVE = "0.0.135-cpf4-settings-tree-v2-s3-account-autofill-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

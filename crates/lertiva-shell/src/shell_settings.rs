@@ -129,6 +129,30 @@ pub struct ShellSettings {
     /// CPF-4 settings S2 — tüm pencereler kapanınca çerez/site verisi temizle.
     #[serde(default)]
     pub clear_cookies_on_exit: bool,
+    /// CPF-4 settings S3 — otomatik doldurma ana anahtarı.
+    #[serde(default = "default_autofill_enabled")]
+    pub autofill_enabled: bool,
+    /// CPF-4 settings S3 — parolaları kaydetmeyi öner.
+    #[serde(default = "default_offer_to_save_passwords")]
+    pub offer_to_save_passwords: bool,
+    /// CPF-4 settings S3 — adres otomatik doldurma.
+    #[serde(default = "default_autofill_addresses")]
+    pub autofill_addresses: bool,
+    /// CPF-4 settings S3 — ödeme yöntemi otomatik doldurma.
+    #[serde(default)]
+    pub autofill_payment_methods: bool,
+}
+
+fn default_autofill_enabled() -> bool {
+    true
+}
+
+fn default_offer_to_save_passwords() -> bool {
+    true
+}
+
+fn default_autofill_addresses() -> bool {
+    true
 }
 
 fn default_hardware_acceleration_enabled() -> bool {
@@ -250,8 +274,44 @@ impl Default for ShellSettings {
             third_party_cookies_policy: ThirdPartyCookiesPolicy::default(),
             send_do_not_track: false,
             clear_cookies_on_exit: false,
+            autofill_enabled: true,
+            offer_to_save_passwords: true,
+            autofill_addresses: true,
+            autofill_payment_methods: false,
         }
     }
+}
+
+/// Renderer otomatik doldurma tercihleri (best-effort env).
+pub fn sync_autofill_prefs_process_env(settings: &ShellSettings) {
+    std::env::set_var(
+        "LERTIVAINT_AUTOFILL_ENABLED",
+        if settings.autofill_enabled { "1" } else { "0" },
+    );
+    std::env::set_var(
+        "LERTIVAINT_AUTOFILL_SAVE_PASSWORDS",
+        if settings.offer_to_save_passwords && settings.autofill_enabled {
+            "1"
+        } else {
+            "0"
+        },
+    );
+    std::env::set_var(
+        "LERTIVAINT_AUTOFILL_ADDRESSES",
+        if settings.autofill_addresses && settings.autofill_enabled {
+            "1"
+        } else {
+            "0"
+        },
+    );
+    std::env::set_var(
+        "LERTIVAINT_AUTOFILL_PAYMENTS",
+        if settings.autofill_payment_methods && settings.autofill_enabled {
+            "1"
+        } else {
+            "0"
+        },
+    );
 }
 
 /// Renderer/CEF alt süreçleri için gizlilik tercihi env yansıması (best-effort).
@@ -393,6 +453,22 @@ mod tests {
     fn s18_startup_mode_default_restore() {
         let settings = ShellSettings::default();
         assert_eq!(settings.startup_mode, ShellStartupMode::RestoreLastSession);
+    }
+
+    #[test]
+    fn shell_settings_autofill_s3_defaults() {
+        let s = ShellSettings::default();
+        assert!(s.autofill_enabled);
+        assert!(s.offer_to_save_passwords);
+        assert!(s.autofill_addresses);
+        assert!(!s.autofill_payment_methods);
+        let mut roundtrip = s.clone();
+        roundtrip.autofill_enabled = false;
+        roundtrip.autofill_payment_methods = true;
+        let json = serde_json::to_string(&roundtrip).expect("serialize autofill");
+        let parsed: ShellSettings = serde_json::from_str(&json).expect("deserialize autofill");
+        assert!(!parsed.autofill_enabled);
+        assert!(parsed.autofill_payment_methods);
     }
 
     #[test]

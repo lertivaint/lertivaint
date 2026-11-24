@@ -141,6 +141,18 @@ test("Settings sidebar shows one category at a time", async ({ page }) => {
   );
 });
 
+test("Chrome settings account and autofill S3 controls", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openShellSettingsPanel"]').click();
+  await page.locator('#shell-settings-category-nav [data-settings-category="account"]').click();
+  await expect(page.locator("#settings-account-active-profile")).toBeVisible();
+  await expect(page.locator("#shell-settings-open-vitrin")).toBeVisible();
+  await page.locator('#shell-settings-category-nav [data-settings-category="autofill"]').click();
+  await expect(page.locator("#settings-autofill-enabled")).toBeVisible();
+  await expect(page.locator("#settings-offer-save-passwords")).toBeVisible();
+});
+
 test("Chrome settings privacy S2 depth controls", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

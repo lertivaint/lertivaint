@@ -972,6 +972,7 @@ impl ShellState {
             s.settings.production_extensions_enabled,
         );
         shell_settings::sync_privacy_prefs_process_env(&s.settings);
+        shell_settings::sync_autofill_prefs_process_env(&s.settings);
         s
     }
 
@@ -988,6 +989,7 @@ impl ShellState {
             s.settings.production_extensions_enabled,
         );
         shell_settings::sync_privacy_prefs_process_env(&s.settings);
+        shell_settings::sync_autofill_prefs_process_env(&s.settings);
         s
     }
 
@@ -1089,6 +1091,7 @@ impl ShellState {
             self.settings.production_extensions_enabled,
         );
         shell_settings::sync_privacy_prefs_process_env(&self.settings);
+        shell_settings::sync_autofill_prefs_process_env(&self.settings);
         if clear_site_zoom {
             self.site_zoom.clear();
         }
@@ -2121,6 +2124,7 @@ impl ShellState {
                         state.settings.production_sandbox_enabled,
                     );
                     shell_settings::sync_privacy_prefs_process_env(&state.settings);
+                    shell_settings::sync_autofill_prefs_process_env(&state.settings);
                     return state;
                 }
             }

@@ -5412,6 +5412,7 @@ export const CHROME_SYNC_SCALE_STAMP = "chrome-sync-scale-v1";
 export const CHROME_SETTINGS_TREE_MANIFEST_STAMP = "shell-settings-tree-manifest-v2";
 export const CHROME_SETTINGS_TREE_V2_SKELETON_STAMP = "shell-settings-tree-v2-skeleton-v1";
 export const CHROME_SETTINGS_PRIVACY_DEPTH_STAMP = "cpf4-settings-tree-v2-s2-privacy";
+export const CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP = "cpf4-settings-tree-v2-s3-account-autofill";
 export const CHROME_SETTINGS_TREE_IDS = [
   "appearance",
   "search-engine",
@@ -5515,6 +5516,76 @@ export function initChromeSettingsAdvancedTree(meta = {}) {
 }
 
 /** CPF-4 settings tree S2 — çerez, izleme, tarama verisi temizleme yüzeyleri. */
+function syncAutofillDependentControls() {
+  const master = document.getElementById("settings-autofill-enabled");
+  const enabled = master?.checked !== false;
+  for (const id of [
+    "settings-offer-save-passwords",
+    "settings-autofill-addresses",
+    "settings-autofill-payment-methods",
+  ]) {
+    const el = document.getElementById(id);
+    if (el) el.disabled = !enabled;
+  }
+}
+
+/** CPF-4 settings tree S3 — hesap + otomatik doldurma yüzeyleri. */
+export function initChromeSettingsAccountAutofillDepth() {
+  const panel = document.getElementById("shell-settings-panel");
+  if (!panel || panel.dataset.cpf4AccountAutofillInit === "1") return;
+  panel.dataset.cpf4AccountAutofillInit = "1";
+  const accountGroup = document.getElementById("shell-settings-account-group");
+  const autofillGroup = document.getElementById("shell-settings-autofill-group");
+  const ready =
+    Boolean(document.getElementById("settings-account-active-profile")) &&
+    Boolean(document.getElementById("settings-autofill-enabled"));
+  const stamp = ready ? CHROME_SETTINGS_ACCOUNT_AUTOFILL_STAMP : "pending";
+  accountGroup?.setAttribute("data-cpf4-settings-account-autofill", stamp);
+  autofillGroup?.setAttribute("data-cpf4-settings-account-autofill", stamp);
+  document.documentElement.dataset.cpf4SettingsAccountAutofillReady = ready ? "1" : "0";
+
+  const vitrinBtn = document.getElementById("shell-settings-open-vitrin");
+  if (vitrinBtn && vitrinBtn.dataset.cpf4VitrinBound !== "1") {
+    vitrinBtn.dataset.cpf4VitrinBound = "1";
+    vitrinBtn.addEventListener("click", () => {
+      const lang = document.documentElement.lang === "tr" ? "tr" : "en";
+      const url = `https://lertivault.xyz/?lang=${lang}#account`;
+      void window.__TAURI__?.core
+        ?.invoke("shell_open_external_url", { url })
+        .catch((err) => showNavError?.(String(err)));
+    });
+  }
+  const master = document.getElementById("settings-autofill-enabled");
+  if (master && master.dataset.cpf4AutofillMasterBound !== "1") {
+    master.dataset.cpf4AutofillMasterBound = "1";
+    master.addEventListener("change", () => syncAutofillDependentControls());
+  }
+  syncAutofillDependentControls();
+}
+
+export async function refreshAccountAutofillSettingsSurfaces(prof) {
+  const profileEl = document.getElementById("settings-account-active-profile");
+  if (profileEl) {
+    const activeId = prof?.active_profile_id ?? "default";
+    const entry = (prof?.profiles ?? []).find((p) => p.id === activeId);
+    profileEl.textContent = entry
+      ? `${entry.label} (${entry.id})`
+      : activeId;
+  }
+  const lertivaStatus = document.getElementById("settings-account-lertiva-status");
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (lertivaStatus && invoke) {
+    try {
+      const st = await invoke("shell_cpf11r_program_parity_status");
+      lertivaStatus.textContent = st?.cpf11_lertiva_ready
+        ? t("shell-settings-account-lertiva-ready")
+        : t("shell-settings-account-lertiva-building");
+    } catch {
+      lertivaStatus.textContent = t("shell-settings-account-lertiva-unknown");
+    }
+  }
+}
+
 export function initChromeSettingsPrivacyDepth() {
   const group = document.getElementById("shell-settings-privacy-group");
   if (!group || group.dataset.cpf4SettingsPrivacyBound === "1") return;
@@ -5603,6 +5674,7 @@ export function syncChromeShellChrome100W19Markers(meta = {}, prof = {}) {
   initChromeSettingsAppearanceDepth(meta);
   initChromeSettingsAdvancedTree(meta);
   initChromeSettingsPrivacyDepth();
+  initChromeSettingsAccountAutofillDepth();
   initChromeSettingsDepthStatus(meta);
   syncChromeShellChrome100W5Markers(prof);
   syncChromeShellChrome100W9Markers(prof);
@@ -6358,6 +6430,23 @@ export async function refreshSettingsPanel() {
   if (clearCookiesOnExit) {
     clearCookiesOnExit.checked = settings.clear_cookies_on_exit === true;
   }
+  const autofillEnabled = document.getElementById("settings-autofill-enabled");
+  if (autofillEnabled) {
+    autofillEnabled.checked = settings.autofill_enabled !== false;
+  }
+  const offerSavePasswords = document.getElementById("settings-offer-save-passwords");
+  if (offerSavePasswords) {
+    offerSavePasswords.checked = settings.offer_to_save_passwords !== false;
+  }
+  const autofillAddresses = document.getElementById("settings-autofill-addresses");
+  if (autofillAddresses) {
+    autofillAddresses.checked = settings.autofill_addresses !== false;
+  }
+  const autofillPayments = document.getElementById("settings-autofill-payment-methods");
+  if (autofillPayments) {
+    autofillPayments.checked = settings.autofill_payment_methods === true;
+  }
+  syncAutofillDependentControls();
   const continueBackground = document.getElementById("settings-continue-background");
   if (continueBackground) {
     continueBackground.checked = settings.continue_running_in_background !== false;
@@ -6410,6 +6499,7 @@ export async function refreshSettingsPanel() {
     const selectedId = profileSelect.value || prof?.active_profile_id || "default";
     await refreshProfileSettingsDepth(selectedId);
   }
+  await refreshAccountAutofillSettingsSurfaces(prof);
   const engineStatus = document.getElementById("settings-engine-status");
   const engineSmoke = document.getElementById("settings-engine-smoke");
   if (engineStatus && engineSmoke) {

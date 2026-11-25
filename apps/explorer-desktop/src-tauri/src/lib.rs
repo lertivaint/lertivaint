@@ -10810,8 +10810,56 @@ pub fn export_operator_parity_json_cli() -> i32 {
     }
 }
 
+fn cpf5_sandbox_field_export_measure_enabled() -> bool {
+    std::env::var("LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+/// SF-6 terminal ölçümü: headless export önce iki origin navigate (CEF), sonra rubrik env.
+fn prepare_cpf5_sandbox_field_export_measure(state: &AppState) -> Result<(), String> {
+    if !cef_bundle_staged() {
+        eprintln!("[cpf5-sandbox-field-export] skip: CEF bundle not staged");
+        return Ok(());
+    }
+    std::env::set_var("LERTIVAINT_SANDBOX_ENFORCE", "0");
+    std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
+    lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+    const TAB1: &str = "https://example.com/";
+    const TAB2: &str = "https://iana.org/";
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell.navigate_active(TAB1).map_err(|e| e.to_string())?;
+    sync_renderer_after_shell_edit(state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    let tab2 = shell.new_tab(TAB2).map_err(|e| e.to_string())?;
+    shell.activate_tab(tab2).map_err(|e| e.to_string())?;
+    sync_renderer_after_shell_edit(state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    let slots = state
+        .renderer
+        .lock()
+        .map(|h| h.process_count())
+        .unwrap_or(0);
+    eprintln!(
+        "[cpf5-sandbox-field-export] tabs={} renderer_processes={}",
+        shell.tabs.len(),
+        slots
+    );
+    std::env::set_var("LERTIVAINT_SANDBOX_ENFORCE", "1");
+    std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
+    std::env::set_var(
+        lertiva_core::sandbox::PRODUCTION_SANDBOX_PREF_ENV,
+        "1",
+    );
+    lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+    Ok(())
+}
+
 fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
     let state = bootstrap_app_state();
+    if cpf5_sandbox_field_export_measure_enabled() {
+        if let Err(e) = prepare_cpf5_sandbox_field_export_measure(&state) {
+            eprintln!("[cpf5-sandbox-field-export] warn: {e}");
+        }
+    }
     write_operator_parity_exports(&state)?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
     Ok(operator_parity_export_paths(&dir))

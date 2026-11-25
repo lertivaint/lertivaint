@@ -14,6 +14,7 @@ for (const rel of [
   "testdata/shell/cpf5-sandbox-field-100-signoff-fixture.json",
   "scripts/cpf5-sandbox-field-100-mock-smoke.mjs",
   "scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh",
+  "scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh",
   "docs/CPF5_SANDBOX_100.md",
 ]) {
   if (!fs.existsSync(path.join(root, rel))) {

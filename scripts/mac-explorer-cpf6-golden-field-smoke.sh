@@ -58,7 +58,9 @@ fi
 fail=0
 PASSED_CSV=""
 FAILED_CSV=""
+CLEANUP="${ROOT}/scripts/mac-explorer-smoke-renderer-cleanup.sh"
 for url in "${URLS[@]}"; do
+  if [[ -x "${CLEANUP}" ]]; then bash "${CLEANUP}"; fi
   echo "--- ${url}"
   if bash "${SMOKE}" "${APP}" "${url}"; then
     if [[ -n "${PASSED_CSV}" ]]; then PASSED_CSV="${PASSED_CSV}|"; fi
@@ -68,6 +70,7 @@ for url in "${URLS[@]}"; do
     FAILED_CSV="${FAILED_CSV}${url}"
     fail=$((fail + 1))
   fi
+  if [[ -x "${CLEANUP}" ]]; then bash "${CLEANUP}"; fi
 done
 
 mkdir -p "${RECORD_DIR}"

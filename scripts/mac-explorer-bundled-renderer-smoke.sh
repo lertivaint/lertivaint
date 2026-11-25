@@ -25,6 +25,14 @@ fi
 # shellcheck source=scripts/mac-explorer-smoke-preflight.sh
 source "${ROOT}/scripts/mac-explorer-smoke-preflight.sh"
 
+SMOKE_CLEANUP="${ROOT}/scripts/mac-explorer-smoke-renderer-cleanup.sh"
+bundled_smoke_renderer_cleanup() {
+  if [[ -x "${SMOKE_CLEANUP}" ]]; then
+    bash "${SMOKE_CLEANUP}" || true
+  fi
+}
+trap bundled_smoke_renderer_cleanup EXIT
+
 if [[ ! -f "${MAN}" ]]; then
   echo "HATA: ${MAN} yok"
   exit 1

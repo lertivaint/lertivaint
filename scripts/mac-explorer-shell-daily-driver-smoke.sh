@@ -24,6 +24,7 @@ for flow in ntp nav_https tab_new_close persist_reload omnibox_nav history_back_
 done
 
 # Render yolu: golden URL bundled renderer smoke (nav_https + örnek harici URL).
+export LERTIVAINT_GOLDEN_URL_LIMIT="${LERTIVAINT_GOLDEN_URL_LIMIT:-3}"
 if ! bash "${ROOT}/scripts/mac-explorer-golden-url-smoke.sh" "${APP}"; then
   echo "[cpf4r0] golden-url-smoke FAIL"
   exit 1

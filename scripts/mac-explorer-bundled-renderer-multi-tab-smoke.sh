@@ -68,6 +68,12 @@ if ! printf '%s' "${MOCK_OUT}" | grep -q 'multi_tab=ok'; then
   exit 4
 fi
 
+# cpf5-sandbox-r3-multi-tab-assert.mjs logda tab1_url/tab2_url arar (MOCK_OUT yalnızca subshell içinde).
+TAB1_URL_META="${CPF1_TAB1_URL:-https://example.com/}"
+TAB2_URL_META="${CPF1_TAB2_URL:-https://httpbin.org/html}"
+printf '%s\n' "${MOCK_OUT}" | grep -E '^SMOKE_META ' | tail -1 \
+  || echo "SMOKE_META multi_tab=ok tab1_url=${TAB1_URL_META} tab2_url=${TAB2_URL_META}"
+
 if [[ -f "${LERTIVAINT_OSR_SHM_DIR}/lertivaint-osr-1.bgra" ]] \
   && [[ -f "${LERTIVAINT_OSR_SHM_DIR}/lertivaint-osr-2.bgra" ]]; then
   echo "OK: LVOS tab 1 + tab 2 disk yolları"

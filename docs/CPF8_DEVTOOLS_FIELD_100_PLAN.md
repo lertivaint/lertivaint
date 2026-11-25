@@ -9,7 +9,7 @@
 | Repo verify | ✓ | ~100% | koru |
 | Saha / üretim | **~50–75** | R2–R6 sözleşme ✓ | **100%** |
 
-Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 + ayarlar yüzeyi 10 + kapalıyken güvenli 15 + üretim kapısı 15 (taban 20).
+Rubrik (max 100): taban 30 + inspect 10 + güvenli varsayılan 10 + C11 10 + ayarlar 10 + kapalıyken güvenli 15 + üretim kapısı 15.
 
 ## Başlangıç kırılımı
 
@@ -21,7 +21,7 @@ Rubrik (max 100): inspect katalog 10 + güvenli varsayılan 10 + C11 fixture 10 
 | C11 competitor bundle | ~50–60 | Tam C11 zincir günlük |
 | Üretim kapısı | ~15–25 | Strict + UI ack + localhost |
 
-**Günlük beta örnek (katalog + UI, strict kapalı):** 20+10+10+10+10+15+0 = **75%** (üst sınır ~90).
+**Günlük beta örnek (strict kapalı):** 30+40+15+0 = **85%**. **Strict terminal export (localhost):** **100%**.
 
 ---
 

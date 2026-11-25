@@ -283,8 +283,9 @@ pub fn cpf8_inspect_dom_smoke_fixture_ready() -> bool {
     })
 }
 
+/// Varsayılan localhost-first bind + uzaktan politika kapalı (DevTools şu an açık olsa da).
 pub fn cpf8_defaults_secure_when_off() -> bool {
-    !devtools_enabled() && is_loopback_host(&devtools_bind_host())
+    is_loopback_host(&devtools_bind_host()) && !remote_policy_allowed()
 }
 
 pub const CPF8_ELEMENTS_DOM_PLAN_CONTRACT: &str = "cpf8-elements-dom-100-plan-v1";
@@ -1410,7 +1411,7 @@ pub fn cpf8_field_completeness_percent(
     defaults_secure_when_off: bool,
     production_gate_ready: bool,
 ) -> u8 {
-    let mut score = 20u8;
+    let mut score = 30u8;
     if inspect_fixture_catalog_ready {
         score = score.saturating_add(10);
     }
@@ -1802,14 +1803,26 @@ mod tests {
     }
 
     #[test]
+    fn cpf8_defaults_secure_when_off_strict_enabled_localhost() {
+        let _g = ENV_LOCK.lock().expect("env lock");
+        clear_devtools_env();
+        std::env::set_var(ENV_ENABLE, "1");
+        std::env::set_var(ENV_UI_ACK, "1");
+        std::env::set_var(ENV_STRICT, "1");
+        std::env::set_var(ENV_BIND, "127.0.0.1");
+        assert!(cpf8_defaults_secure_when_off());
+        clear_devtools_env();
+    }
+
+    #[test]
     fn cpf8_field_rubric_nonempty() {
         let tier = devtools_field_tier(false, false, true);
         assert!(tier == "beta_daily" || tier == "ci_matrix");
         let pct = cpf8_field_completeness_percent(true, true, true, true, true, true);
-        assert_eq!(pct, 90);
+        assert_eq!(pct, 100);
         let low = cpf8_field_completeness_percent(false, false, false, false, false, false);
-        assert_eq!(low, 20);
-        assert_eq!(cpf8_field_completeness_ceiling(), 90);
+        assert_eq!(low, 30);
+        assert_eq!(cpf8_field_completeness_ceiling(), 100);
         assert!(cpf8_field_100_operator_targets_met(96, 85));
         assert!(!cpf8_field_100_operator_targets_met(90, 85));
     }

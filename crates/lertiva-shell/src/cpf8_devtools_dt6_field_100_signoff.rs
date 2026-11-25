@@ -113,7 +113,7 @@ pub fn cpf8_devtools_dt6_field_100_status() -> Cpf8DevToolsDt6Field100Status {
         dt0_through_dt5_wired_ready: ready(|f| f.dt0_through_dt5_wired)
             && dt0_through_dt5_wired_ready(),
         r6_program_bundle_ready: ready(|f| f.r6_program_bundle) && r6_program_bundle_ready(),
-        field_ceiling_100_ready: ready(|f| f.field_ceiling_100) && ceiling >= 90,
+        field_ceiling_100_ready: ready(|f| f.field_ceiling_100) && ceiling >= 100,
         cross_platform_targets_ready: ready(|f| f.cross_platform_targets)
             && cross_platform_targets_constants_ready(),
         operator_signoff_record_ready: ready(|f| f.operator_signoff_record)

@@ -16,6 +16,26 @@ RECORD_FILE="${RECORD_DIR}/cpf8-devtools-field-100-signoff-last.json"
 echo "=== mac-explorer-cpf8-devtools-field-100-signoff ==="
 echo "contract: ${CONTRACT}"
 
+if [[ "$(uname -s)" == "Darwin" ]] && [[ ! -f "${STATUS_FILE}" ]]; then
+  echo "HATA: ${STATUS_FILE} yok." >&2
+  echo "  bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh" >&2
+  exit 2
+fi
+
+if [[ "$(uname -s)" == "Darwin" ]] && [[ -f "${STATUS_FILE}" ]]; then
+  python3 - <<'PY'
+import json, os, sys
+path = os.path.expanduser("~/Library/Application Support/lertivaint/cpf8-devtools-status-last.json")
+d = json.load(open(path))
+pct = int(d.get("field_completeness_percent") or 0)
+tier = d.get("field_tier") or "unknown"
+print(f"devtools export: tier={tier} field_completeness_percent={pct}")
+if pct < 1:
+    print("HATA: field_completeness_percent boş — terminal export yenilenmeli", file=sys.stderr)
+    sys.exit(2)
+PY
+fi
+
 node "${ROOT}/scripts/verify-cpf8-devtools-dt6-field-100-signoff.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then

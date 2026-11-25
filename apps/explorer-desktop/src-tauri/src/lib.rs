@@ -10816,6 +10816,22 @@ fn cpf5_sandbox_field_export_measure_enabled() -> bool {
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
 }
 
+fn cpf8_devtools_field_export_measure_enabled() -> bool {
+    std::env::var("LERTIVAINT_CPF8_DEVTOOLS_FIELD_EXPORT")
+        .ok()
+        .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+}
+
+/// DT-6 terminal ölçümü: strict üretim kapısı env (headless parity export, GUI yok).
+fn prepare_cpf8_devtools_field_export_measure() {
+    std::env::set_var("LERTIVAINT_DEVTOOLS", "1");
+    std::env::set_var("LERTIVAINT_DEVTOOLS_UI_ACK", "1");
+    std::env::set_var("LERTIVAINT_DEVTOOLS_STRICT", "1");
+    std::env::set_var("LERTIVAINT_DEVTOOLS_BIND", "127.0.0.1");
+    std::env::remove_var("LERTIVAINT_DEVTOOLS_POLICY_REMOTE");
+    eprintln!("[cpf8-devtools-field-export] strict production gate env applied");
+}
+
 /// SF-6 terminal ölçümü: headless export önce iki origin navigate (CEF), sonra rubrik env.
 fn prepare_cpf5_sandbox_field_export_measure(state: &AppState) -> Result<(), String> {
     if !cef_bundle_staged() {
@@ -10855,6 +10871,9 @@ fn prepare_cpf5_sandbox_field_export_measure(state: &AppState) -> Result<(), Str
 
 fn export_operator_parity_json_headless() -> Result<Vec<String>, String> {
     let state = bootstrap_app_state();
+    if cpf8_devtools_field_export_measure_enabled() {
+        prepare_cpf8_devtools_field_export_measure();
+    }
     if cpf5_sandbox_field_export_measure_enabled() {
         if let Err(e) = prepare_cpf5_sandbox_field_export_measure(&state) {
             eprintln!("[cpf5-sandbox-field-export] warn: {e}");

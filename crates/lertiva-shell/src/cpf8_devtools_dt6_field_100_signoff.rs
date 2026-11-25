@@ -76,12 +76,19 @@ fn operator_signoff_record_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf8-devtools-field-100-signoff.sh"
     ));
+    const TERM: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh"
+    ));
     DOC.contains(CPF8_DEVTOOLS_FIELD_100_SIGNOFF_CONTRACT)
         && DOC.contains("cpf8-devtools-field-100-signoff-last.json")
         && DOC.contains("mac-explorer-cpf8-devtools-field-100-signoff.sh")
+        && DOC.contains("mac-explorer-cpf8-devtools-field-100-terminal.sh")
         && OP.contains(CPF8_DEVTOOLS_FIELD_100_SIGNOFF_CONTRACT)
         && OP.contains("cpf8-devtools-field-100-signoff-last.json")
         && OP.contains("cpf8-devtools-status-last.json")
+        && TERM.contains("cpf8-devtools-field-100-terminal-v1")
+        && TERM.contains("LERTIVAINT_CPF8_DEVTOOLS_FIELD_EXPORT")
 }
 
 pub fn cpf8_devtools_dt6_field_100_fixture() -> Option<Cpf8DevToolsDt6Field100Fixture> {

@@ -160,6 +160,21 @@ bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh
 bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
 ```
 
+### DT-6.4 — Tek komut terminal %100 (Intel saha, GUI yok)
+
+| # | İş | Verify |
+|---|-----|--------|
+| DT-6.4 | Headless strict export + DT-2…DT-5 smokes + signoff | `mac-explorer-cpf8-devtools-field-100-terminal.sh` (`cpf8-devtools-field-100-terminal-v1`) |
+
+**Kontrat:** `cpf8-devtools-field-100-terminal-v1` · headless: `LERTIVAINT_CPF8_DEVTOOLS_FIELD_EXPORT=1` + `LERTIVAINT_DEVTOOLS_STRICT=1`
+
+```bash
+# Önce yerel binary (dmg ~%75):
+#   eval "$(bash scripts/mac-explorer-build-headless-export-binary.sh)"
+bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh
+bash scripts/mac-explorer-intel-paste-report.sh --refresh --devtools
+```
+
 Motor satırı `dt6=1` = DT-2…DT-5 floor bitleri + `field>=95` (`CPF8_FIELD_MACOS_DAILY_MIN_PERCENT` ile hizalı).
 
 **Hedef saha:** operatör rubrik ~95+ (günlük tavan ~90; strict + export ile ölçüm).

@@ -47,6 +47,7 @@ locate_release_explorer_desktop() {
 if candidate="$(locate_release_explorer_desktop)"; then
   echo "export EXPLORER_DESKTOP_BIN=${candidate}"
   echo "# sonra: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" >&2
+  echo "#        bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh" >&2
   exit 0
 fi
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # GUI/Hz gerekmez — Explorer kapalıyken parity JSON yazar.
-# CPF-5 %100 ölçüm: LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1 (+ SDL env) — bkz. mac-explorer-cpf5-sandbox-field-100-terminal.sh
+# CPF-5 %100: LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1 — mac-explorer-cpf5-sandbox-field-100-terminal.sh
+# CPF-8 %100: LERTIVAINT_CPF8_DEVTOOLS_FIELD_EXPORT=1 — mac-explorer-cpf8-devtools-field-100-terminal.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 

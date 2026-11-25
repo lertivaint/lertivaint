@@ -124,6 +124,19 @@ Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`;
 
 **Web Inspector:** Ağ/DOM için overlay’den **Inspector**. Ship WKWebView’da konsola `invoke` **yapıştırılamaz** (salt okunur). **`⌥⌘F` akıcılık paneli** (⌘F yalnızca sayfa içinde ara) — panelde **Cursor** / **DevTools %** dosyayı `Application Support/lertivaint/` altına yazar.
 
+## Siyah ekran — tek komut triyaj
+
+```bash
+bash scripts/mac-explorer-black-screen-triage.sh
+bash scripts/mac-explorer-open-daily-driver.sh   # günlük açılış (0.0.43 geçiş)
+```
+
+| SONUÇ | Anlam |
+|-------|--------|
+| `A_enforce_renderer_death` | Üretim enforce, seatbelt yok → child ölür |
+| `B_motor_ok_canvas_black` | `ok:true` ama canvas siyah → present/pump |
+| `B_blank_shm_frame` | Boş SHM karesi |
+
 ## Siyah ekran / `renderer exited without navigation_committed`
 
 1. Zombie süreçleri kapat: Activity Monitor → `Lertivaint Explorer` / `Renderer` / `Helper`

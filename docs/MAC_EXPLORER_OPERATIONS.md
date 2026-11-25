@@ -389,6 +389,14 @@ CPF8_PRODUCTION_GATE_FIELD_FULL=1 bash scripts/mac-explorer-cpf8-dt5-production-
 ```bash
 bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh
 bash scripts/mac-explorer-cpf8-dt6-field-100-chain.sh --mac-smoke "/Applications/Lertivaint Explorer.app"
+
+**DT-6.4 terminal %100 (Hub yok):**
+
+```bash
+eval "$(bash scripts/mac-explorer-build-headless-export-binary.sh)"
+bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh
+bash scripts/mac-explorer-intel-paste-report.sh --refresh --devtools
+```
 ```
 
 Beklenen: `cpf8-devtools-field-100-signoff-last.json`, motor satırı `dt6=1` ve `field>=95`.

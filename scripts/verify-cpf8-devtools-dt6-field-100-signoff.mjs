@@ -14,6 +14,7 @@ for (const rel of [
   "testdata/shell/cpf8-devtools-field-100-signoff-fixture.json",
   "scripts/cpf8-devtools-field-100-mock-smoke.mjs",
   "scripts/mac-explorer-cpf8-devtools-field-100-signoff.sh",
+  "scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh",
   "docs/CPF8_DEVTOOLS_100.md",
 ]) {
   if (!fs.existsSync(path.join(root, rel))) {

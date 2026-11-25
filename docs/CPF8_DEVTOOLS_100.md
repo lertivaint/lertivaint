@@ -57,6 +57,8 @@ Program R0, competitor `verify-cpf8-devtools.mjs` ve `CPF-8R-0…7` verify betik
 
 **DT-6 saha %100:** `cpf8-devtools-field-100-signoff-v1` · `~/Library/Application Support/lertivaint/cpf8-devtools-field-100-signoff-last.json` · `mac-explorer-cpf8-devtools-field-100-signoff.sh` · `CPF8_FIELD_MACOS_DAILY_MIN_PERCENT` (95) hedefi.
 
+**DT-6 terminal (GUI yok, rubrik 100):** `cpf8-devtools-field-100-terminal-v1` · `bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh` — headless `LERTIVAINT_CPF8_DEVTOOLS_FIELD_EXPORT=1` + `LERTIVAINT_DEVTOOLS_STRICT=1` (yerel `target/release/explorer-desktop` gerekir; dmg tipik ~%75).
+
 Zincir özeti: `node scripts/verify-cpf8-devtools.mjs` → DT-0 plan + R0…R6 + DT-2…DT-6 + C11 + mevcut CPF-8R zinciri.
 
 ## Intel daily

@@ -4,7 +4,8 @@
 #   bash scripts/mac-explorer-intel-paste-report.sh
 #   bash scripts/mac-explorer-intel-paste-report.sh --refresh   # Explorer kapat + parity JSON yenile
 #   bash scripts/mac-explorer-intel-paste-report.sh --smoke     # + bundled CEF smoke (Explorer kapalı)
-#   bash scripts/mac-explorer-intel-paste-report.sh --sandbox   # terminal %100 export + signoff
+#   bash scripts/mac-explorer-intel-paste-report.sh --sandbox   # CPF-5 terminal %100 export + signoff
+#   bash scripts/mac-explorer-intel-paste-report.sh --devtools  # CPF-8 terminal %100 export + signoff
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${APP:-/Applications/Lertivaint Explorer.app}"
@@ -13,12 +14,14 @@ SUPPORT="${HOME}/Library/Application Support/lertivaint"
 DO_REFRESH=0
 DO_SMOKE=0
 DO_SANDBOX=0
+DO_DEVTOOLS=0
 
 for arg in "$@"; do
   case "${arg}" in
     --refresh) DO_REFRESH=1 ;;
     --smoke) DO_SMOKE=1 ;;
     --sandbox) DO_SANDBOX=1 ;;
+    --devtools) DO_DEVTOOLS=1 ;;
     -h | --help)
       sed -n '1,12p' "$0"
       exit 0
@@ -43,7 +46,9 @@ quit_explorer() {
 
 if [[ "${DO_REFRESH}" -eq 1 ]]; then
   quit_explorer
-  if [[ "${DO_SANDBOX}" -eq 1 ]] && [[ -f "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" ]]; then
+  if [[ "${DO_DEVTOOLS}" -eq 1 ]] && [[ -f "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh" ]]; then
+    bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh" "${APP}" || true
+  elif [[ "${DO_SANDBOX}" -eq 1 ]] && [[ -f "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" ]]; then
     bash "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" "${APP}" || true
   else
     bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}" || true
@@ -67,7 +72,7 @@ echo "repo: ${ROOT}"
 echo "git: $(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
 echo "app: ${APP}"
 echo "machine: $(uname -m) macos=$(sw_vers -productVersion 2>/dev/null || echo '?')"
-echo "flags: refresh=${DO_REFRESH} smoke=${DO_SMOKE} sandbox=${DO_SANDBOX}"
+echo "flags: refresh=${DO_REFRESH} smoke=${DO_SMOKE} sandbox=${DO_SANDBOX} devtools=${DO_DEVTOOLS}"
 echo ""
 
 python3 - <<'PY' "${SUPPORT}" "${APP}" "${ROOT}"
@@ -177,6 +182,7 @@ for name in (
     "shell-multi-window-golden.ok",
     "intel-field-saha-suite-last.json",
     "cpf5-sandbox-field-100-signoff-last.json",
+    "cpf8-devtools-field-100-signoff-last.json",
 ):
     p = os.path.join(support, name)
     if os.path.isfile(p):
@@ -212,6 +218,12 @@ for label, fname in programs:
             f"embedded={j.get('macos_embedded_cef_in_app')} "
             f"slots={j.get('active_site_slots')}"
         )
+    elif fname == "cpf8-devtools-status-last.json":
+        extra = (
+            f" gate={j.get('production_gate_ready')} "
+            f"strict={j.get('strict_enabled')} "
+            f"inspect={j.get('inspect_fixture_catalog_ready')}"
+        )
     print(f"  {label}: pct={pct} tier={tier}{extra}")
 
 sec("5) CPF-5 sandbox rubrik (100 hedef)")
@@ -235,6 +247,59 @@ if r:
             print("    - seatbelt (+15): LERTIVAINT_MACOS_SEATBELT_RENDERER=1 veya yeni dmg")
 else:
     print("  cpf5-sandbox-status-last.json yok — bash script --refresh veya Hub export")
+
+def rubric_from_devtools(j):
+    if not j or "_parse_error" in j:
+        return None
+    inspect = bool(j.get("inspect_fixture_catalog_ready"))
+    secure = bool(j.get("secure_defaults_floor_ready"))
+    c11 = bool(j.get("c11_fixture_floor_ready"))
+    settings = bool(j.get("settings_engine_surface_ready"))
+    defaults = bool(j.get("defaults_secure_when_off"))
+    gate = bool(j.get("production_gate_ready"))
+    score = 20
+    parts = [("+20", "base")]
+    if inspect:
+        score += 10
+        parts.append(("+10", "inspect_fixture_catalog"))
+    else:
+        parts.append(("+0", "inspect_fixture_catalog"))
+    if secure:
+        score += 10
+        parts.append(("+10", "secure_defaults_floor"))
+    if c11:
+        score += 10
+        parts.append(("+10", "c11_fixture_floor"))
+    if settings:
+        score += 10
+        parts.append(("+10", "settings_engine_surface"))
+    if defaults:
+        score += 15
+        parts.append(("+15", "defaults_secure_when_off"))
+    else:
+        parts.append(("+0", "defaults_secure_when_off"))
+    if gate:
+        score += 15
+        parts.append(("+15", "production_gate_ready"))
+    else:
+        parts.append(("+0", "production_gate_ready (strict+ack)"))
+    score = min(score, 100)
+    return score, parts, int(j.get("field_completeness_percent") or 0)
+
+sec("5b) CPF-8 devtools rubrik (100 hedef)")
+dt = load_json(os.path.join(support, "cpf8-devtools-status-last.json"))
+rd = rubric_from_devtools(dt)
+if rd:
+    calc, parts, exported = rd
+    print(f"  exported_field_completeness_percent: {exported}")
+    print(f"  recalc_from_json: {calc} {'(UYUM)' if calc == exported else '(exported≠recalc — export yenile)'}")
+    for pts, note in parts:
+        print(f"    {pts} {note}")
+    print(f"  → 100 için kalan rubrik puanı: {100 - calc}")
+    if calc < 100 and dt and not dt.get("production_gate_ready"):
+        print("  Eksik: production_gate (+15) — bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh")
+else:
+    print("  cpf8-devtools-status-last.json yok")
 
 sec("6) CPF-5 saha operatör dosyaları (R2…R8)")
 for fname, note in (
@@ -276,10 +341,17 @@ sec("8) Sonraki komutlar (sıra)")
 print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
 print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
 print("  Sandbox %100: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh")
+print("  DevTools %100: bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh")
 print("  Tam autopilot: bash scripts/mac-explorer-intel-operator-autopilot.sh [--faz-c]")
 PY
 
-if [[ "${DO_SANDBOX}" -eq 1 ]] && [[ "${DO_REFRESH}" -eq 0 ]]; then
+if [[ "${DO_DEVTOOLS}" -eq 1 ]] && [[ "${DO_REFRESH}" -eq 0 ]]; then
+  echo ""
+  echo "--- cpf8 terminal field %100 ---"
+  set +e
+  bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh" "${APP}" 2>&1 | tail -n 30
+  set -u
+elif [[ "${DO_SANDBOX}" -eq 1 ]] && [[ "${DO_REFRESH}" -eq 0 ]]; then
   echo ""
   echo "--- cpf5 terminal field %100 ---"
   set +e

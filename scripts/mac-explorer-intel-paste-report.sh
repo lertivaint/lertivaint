@@ -210,8 +210,18 @@ for label, fname in programs:
         continue
     pct = j.get("field_completeness_percent")
     tier = j.get("field_tier")
+    if fname == "cpf3-fluidity-status-last.json":
+        if pct is None:
+            pct = j.get("felt_fluidity_estimate_percent")
+        if tier is None:
+            tier = j.get("intel_felt_tier")
     extra = ""
-    if fname == "cpf5-sandbox-status-last.json":
+    if fname == "cpf3-fluidity-status-last.json":
+        extra = (
+            f" fused_hz={j.get('fused_hz_estimate')} "
+            f"live_samples={j.get('live_frame_sample_count')}"
+        )
+    elif fname == "cpf5-sandbox-status-last.json":
         extra = (
             f" enforce={j.get('sandbox_enforce_effective')} "
             f"seatbelt={j.get('macos_seatbelt_effective')} "

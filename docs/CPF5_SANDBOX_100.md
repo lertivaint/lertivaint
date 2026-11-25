@@ -52,6 +52,19 @@ bash scripts/mac-explorer-cpf5-intel-field-signoff-smoke.sh "/Applications/Lerti
 
 **R8 (SF-6) operatör:** `bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"` · dosya: `~/Library/Application Support/lertivaint/cpf5-sandbox-field-100-signoff-last.json` — macOS `field_completeness_percent` + `field_tier`; önce Explorer’da `shell_export_sandbox_parity_status_json`.
 
+### Terminal saha %100 (`cpf5-sandbox-field-100-terminal-v1`)
+
+Explorer **kapalıyken** (Hub / GUI sekme yok):
+
+```bash
+cd ~/lertivaint && git pull origin main
+bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh "/Applications/Lertivaint Explorer.app"
+# veya tek rapor:
+bash scripts/mac-explorer-intel-paste-report.sh --refresh --sandbox
+```
+
+`.app` içindeki `explorer-desktop`, repodaki `LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1` desteğine sahip olmalı (yeni dmg). Script: iki origin headless navigate, SDL ölçüm env, parity JSON, signoff; persist `production_sandbox_enabled=0` bırakır.
+
 ### Saha export protokolü (`cpf5-sandbox-saha-export-v1`)
 
 **Faz 2 — CPF-3 field signoff sonrası:**

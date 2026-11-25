@@ -4,7 +4,7 @@
 #   bash scripts/mac-explorer-intel-paste-report.sh
 #   bash scripts/mac-explorer-intel-paste-report.sh --refresh   # Explorer kapat + parity JSON yenile
 #   bash scripts/mac-explorer-intel-paste-report.sh --smoke     # + bundled CEF smoke (Explorer kapalı)
-#   bash scripts/mac-explorer-intel-paste-report.sh --sandbox   # + cpf5 field-100 verify (repo)
+#   bash scripts/mac-explorer-intel-paste-report.sh --sandbox   # terminal %100 export + signoff
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${APP:-/Applications/Lertivaint Explorer.app}"
@@ -43,7 +43,11 @@ quit_explorer() {
 
 if [[ "${DO_REFRESH}" -eq 1 ]]; then
   quit_explorer
-  bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}" || true
+  if [[ "${DO_SANDBOX}" -eq 1 ]] && [[ -f "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" ]]; then
+    bash "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" "${APP}" || true
+  else
+    bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}" || true
+  fi
 fi
 
 if [[ "${DO_SMOKE}" -eq 1 ]]; then
@@ -271,15 +275,15 @@ for name, script in checks:
 sec("8) Sonraki komutlar (sıra)")
 print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
 print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
-print("  Sandbox %100: docs/CPF5_SANDBOX_100.md + bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh")
+print("  Sandbox %100: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh")
 print("  Tam autopilot: bash scripts/mac-explorer-intel-operator-autopilot.sh [--faz-c]")
 PY
 
-if [[ "${DO_SANDBOX}" -eq 1 ]]; then
+if [[ "${DO_SANDBOX}" -eq 1 ]] && [[ "${DO_REFRESH}" -eq 0 ]]; then
   echo ""
-  echo "--- extra: cpf5 field-100 signoff script ---"
+  echo "--- cpf5 terminal field %100 ---"
   set +e
-  bash "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh" "${APP}" 2>&1 | tail -n 20
+  bash "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" "${APP}" 2>&1 | tail -n 30
   set -u
 fi
 

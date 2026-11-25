@@ -5441,8 +5441,18 @@ mod tests {
         assert!(html.contains("shell-settings-appearance-group"));
         let (group_start, group_end) =
             settings_fieldset_bounds(&html, "shell-settings-appearance-group");
-        let homepage_pos = html.find("settings-homepage").expect("homepage");
-        assert!(homepage_pos > group_start && homepage_pos < group_end);
+        for needle in [
+            "settings-homepage",
+            "settings-search-engine",
+            "settings-default-zoom",
+            "settings-bookmark-bar",
+        ] {
+            let pos = html.find(needle).expect(needle);
+            assert!(
+                pos > group_start && pos < group_end,
+                "{needle} must live in shell-settings-appearance-group (P8 S74)"
+            );
+        }
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S74"));
     }

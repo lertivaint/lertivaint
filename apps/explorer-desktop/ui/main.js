@@ -1388,15 +1388,39 @@ function updateOsrChainHud({
 function startNavPendingPaintPump() {
   stopNavPendingPaintPump();
   navPaintPump = setInterval(async () => {
-    if (document.documentElement.dataset.navPending !== "1") {
+    const pending =
+      document.documentElement.dataset.navPending === "1" ||
+      document.documentElement.dataset.osrBlackFrameGate === "1";
+    if (!pending) {
       stopNavPendingPaintPump();
       return;
     }
     try {
       const render = await invokeOsrPaintTick();
       if (render && (await paintOsrFromRender(render))) {
+        markOsrBlackFrameGate(false);
         setOsrLoading(false);
+        if (document.documentElement.dataset.navPending === "1") {
+          delete document.documentElement.dataset.navPending;
+          syncShellNavLoadingChrome(false);
+        }
         stopNavPendingPaintPump();
+        return;
+      }
+      const view = await invoke("shell_current_navigate_view");
+      if (view?.render && renderMetaReadyForDisplay(view.render)) {
+        await applyNavigateView(view);
+        if (
+          document.documentElement.dataset.osrBlackFrameGate !== "1" &&
+          !osrStage.classList.contains("hidden") &&
+          osrCanvas.width > 0
+        ) {
+          markOsrBlackFrameGate(false);
+          setOsrLoading(false);
+          delete document.documentElement.dataset.navPending;
+          syncShellNavLoadingChrome(false);
+          stopNavPendingPaintPump();
+        }
       }
     } catch (err) {
       console.warn("navPaintPump", err);
@@ -2056,15 +2080,85 @@ function isOsrShmMostlyBlank(raw) {
   return bgraBytesBlankRatio(raw) > OSR_BLANK_FRAME_MAX_RATIO;
 }
 
+let osrBlackFrameWatchdogTimer = null;
+const OSR_BLACK_FRAME_RECOVER_MS = 8000;
+
 function markOsrBlackFrameGate(active) {
   if (active) {
     document.documentElement.dataset.osrBlackFrameGate = "1";
     document.documentElement.dataset.cpf3OsrBlackFramePump = CPF3_OSR_BLACK_FRAME_PUMP_CONTRACT;
     setOsrLoading(true);
+    scheduleOsrBlackFrameWatchdog();
     return;
   }
   delete document.documentElement.dataset.osrBlackFrameGate;
   delete document.documentElement.dataset.cpf3OsrBlackFramePump;
+  if (osrBlackFrameWatchdogTimer != null) {
+    window.clearTimeout(osrBlackFrameWatchdogTimer);
+    osrBlackFrameWatchdogTimer = null;
+  }
+}
+
+function scheduleOsrBlackFrameWatchdog() {
+  if (osrBlackFrameWatchdogTimer != null) {
+    return;
+  }
+  osrBlackFrameWatchdogTimer = window.setTimeout(() => {
+    osrBlackFrameWatchdogTimer = null;
+    if (document.documentElement.dataset.osrBlackFrameGate !== "1") {
+      return;
+    }
+  void (async () => {
+      const loc = omnibox?.value?.trim();
+      if (!loc || usesLocalStartPage(loc)) {
+        return;
+      }
+      console.warn("osrBlackFrameWatchdog: refresh after sustained blank LVOS");
+      markOsrBlackFrameGate(true);
+      try {
+        await syncOsrViewportToShell({ repaint: true, force: true });
+        await invoke("refresh_tab");
+        await kickOsrPaintBurst(
+          { tab_kind: "web", use_iframe: false, location: loc, render: lastOsrLayoutRender },
+          { force: true, ticks: OSR_REFRESH_PAINT_BURST_TICKS },
+        );
+      } catch (err) {
+        console.warn("osrBlackFrameWatchdog", err);
+        try {
+          await navigate(loc);
+        } catch (navErr) {
+          console.warn("osrBlackFrameWatchdog navigate", navErr);
+        }
+      }
+    })();
+  }, OSR_BLACK_FRAME_RECOVER_MS);
+}
+
+async function osrShmPathMostlyBlank(path) {
+  if (!path) {
+    return true;
+  }
+  try {
+    const blank = await invoke("shell_osr_shm_blank_check", { path });
+    return (blank?.blank_ratio ?? 1) > OSR_BLANK_FRAME_MAX_RATIO;
+  } catch {
+    return false;
+  }
+}
+
+/** Meta var + LVOS okunabilir ve boş değil (poll / navigate “bitti” için). */
+async function navigateViewDisplayReady(view) {
+  if (view?.use_iframe) {
+    return true;
+  }
+  const r = view?.render;
+  if (!renderMetaReadyForDisplay(r)) {
+    return false;
+  }
+  if (r?.osr_full_shm_path) {
+    return !(await osrShmPathMostlyBlank(r.osr_full_shm_path));
+  }
+  return true;
 }
 
 function notifyOsrFluidityLiveFrame() {
@@ -4724,7 +4818,7 @@ async function pollNavigateViewUntilRender() {
   let pollAttempt = 0;
   while (Date.now() < deadline) {
     const view = await invoke("shell_current_navigate_view");
-    if (view?.use_iframe || renderMetaReadyForDisplay(view?.render)) {
+    if (await navigateViewDisplayReady(view)) {
       return view;
     }
     try {
@@ -4796,13 +4890,15 @@ async function kickOsrPaintBurst(view, { ticks = 48, intervalMs = 16, force = fa
     try {
       const render = await invokeOsrPaintTick();
       if (render && (await paintOsrFromRender(render))) {
-        return;
+        markOsrBlackFrameGate(false);
+        return true;
       }
     } catch (err) {
       console.warn("kickOsrPaintBurst", err);
     }
     await new Promise((resolve) => setTimeout(resolve, intervalMs));
   }
+  return false;
 }
 
 function startOsrRefreshPaintBurst() {
@@ -4922,7 +5018,12 @@ function runNavigate(fn, { hintUrl } = {}) {
         } catch (pollErr) {
           showNavError(String(pollErr));
         } finally {
-          delete root.dataset.navPending;
+          if (document.documentElement.dataset.osrBlackFrameGate !== "1") {
+            delete root.dataset.navPending;
+            syncShellNavLoadingChrome(false);
+          } else {
+            startNavPendingPaintPump();
+          }
           holdPending = false;
         }
       }
@@ -4930,13 +5031,19 @@ function runNavigate(fn, { hintUrl } = {}) {
       showNavError(String(err));
       setOsrLoading(false);
     } finally {
-      stopNavPendingPaintPump();
-      syncShellNavLoadingChrome(false);
-      if (!holdPending) {
-        delete root.dataset.navPending;
-        if (document.documentElement.dataset.osrLoading === "1") {
-          setOsrLoading(false);
+      const blankStuck = document.documentElement.dataset.osrBlackFrameGate === "1";
+      if (!blankStuck) {
+        stopNavPendingPaintPump();
+        syncShellNavLoadingChrome(false);
+        if (!holdPending) {
+          delete root.dataset.navPending;
+          if (document.documentElement.dataset.osrLoading === "1") {
+            setOsrLoading(false);
+          }
         }
+      } else {
+        enableOsrProductionFluidity();
+        startNavPendingPaintPump();
       }
     }
   });

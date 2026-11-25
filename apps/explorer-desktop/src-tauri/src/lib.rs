@@ -5167,9 +5167,7 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     if lertiva_shell::is_product_newtab_url(&url) {
         return Ok(None);
     }
-    if tab.render_meta.is_none() {
-        return Ok(None);
-    }
+    // Deferred navigate clears meta until CEF commits; paint_tick must still pump the child.
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let nav = match host.paint_tick_tab(tab_id, &url) {
         Ok(nav) => {

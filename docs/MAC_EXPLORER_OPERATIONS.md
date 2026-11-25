@@ -138,7 +138,7 @@ rm -rf "$HOME/Library/Application Support/lertivaint/cef" \
 
 Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI varsayılan `…/lertivaint/cef` profilini paylaşır — bozulmuş profil renderer’ı açılışta öldürür. Kabuk, ardışık `NoReply` sonrası otomatik `cef-recover` dizinine geçer (`navigate_tab cef-user-data-recover` trace).
 
-**Omnibox dolu, canvas siyah (Intel CPU-OSR):** İlk LVOS karesi çoğu zaman siyahtır (`blank_ratio>0.92`). Kabuk artık siyah kareyi “bitti” saymaz (`cpf3-osr-black-frame-pump-v1`): `paint_tick` + `kickOsrPaintBurst` döngüsü gerçek içerik gelene kadar sürer. Hâlâ siyahsa yukarıdaki CEF reset + `bash scripts/mac-explorer-black-viewport-report.sh`.
+**Omnibox dolu, canvas siyah (Intel CPU-OSR):** İlk LVOS karesi çoğu zaman siyahtır (`blank_ratio>0.92`). Kabuk artık siyah kareyi “bitti” saymaz (`cpf3-osr-black-frame-pump-v1`): `paint_tick` (meta temizlense bile) + `kickOsrPaintBurst` + `navPending` pompası gerçek içerik gelene kadar sürer; ~8s sonra otomatik `refresh_tab` + yeniden burst. Hâlâ siyahsa yukarıdaki CEF reset + `bash scripts/mac-explorer-black-viewport-report.sh`.
 
 **Kabuk boot (Faz 4):** `shellBootComplete` yalnızca bootstrap IIFE sonunda (`cpf4-shell-boot-chain-v1`); CEF snapshot için watchdog 120s (`bootWatchdogMaxMs`).
 

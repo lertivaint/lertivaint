@@ -182,15 +182,51 @@ pub fn macos_embedded_cef_in_app() -> bool {
 
 pub const PRODUCTION_SANDBOX_PREF_ENV: &str = "LERTIVAINT_PRODUCTION_SANDBOX";
 
+/// Gömülü imzasız dmg günlük sürücü: seatbelt yokken üretim sandbox açılamaz (`open -a` env taşımaz).
+#[cfg(target_os = "macos")]
+pub fn macos_embedded_unsigned_daily_driver_active() -> bool {
+    macos_embedded_cef_in_app() && !macos_cef_child_sandbox_enforce()
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn macos_embedded_unsigned_daily_driver_active() -> bool {
+    false
+}
+
+/// Kabuk boot: `mac-explorer-open-daily-driver.sh` ile aynı env (GUI parent süreç).
+#[cfg(target_os = "macos")]
+pub fn apply_macos_embedded_unsigned_daily_driver_env() {
+    if !macos_embedded_unsigned_daily_driver_active() {
+        return;
+    }
+    if std::env::var(PRODUCTION_SANDBOX_PREF_ENV).is_err() {
+        std::env::set_var(PRODUCTION_SANDBOX_PREF_ENV, "0");
+    }
+    align_macos_embedded_child_sandbox_env();
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn apply_macos_embedded_unsigned_daily_driver_env() {
+    let _ = ();
+}
+
 /// Ayarlar paneli + persist (`ShellSettings.production_sandbox_enabled`); SF-2 dmg varsayılan açık.
 pub fn production_sandbox_preference_enabled() -> bool {
-    std::env::var(PRODUCTION_SANDBOX_PREF_ENV)
-        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
-        .unwrap_or(true)
+    match std::env::var(PRODUCTION_SANDBOX_PREF_ENV) {
+        Ok(v) => v == "1" || v.eq_ignore_ascii_case("true"),
+        Err(_) => {
+            if macos_embedded_unsigned_daily_driver_active() {
+                false
+            } else {
+                true
+            }
+        }
+    }
 }
 
 /// Browser sürecine ayar yaz (Tauri `shell_update_settings` / persist yükleme).
 pub fn sync_production_sandbox_process_env(enabled: bool) {
+    let enabled = enabled && !macos_embedded_unsigned_daily_driver_active();
     std::env::set_var(
         PRODUCTION_SANDBOX_PREF_ENV,
         if enabled { "1" } else { "0" },
@@ -510,19 +546,28 @@ mod tests {
         std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
     }
 
+    #[cfg(target_os = "macos")]
     #[test]
     fn sf2_embedded_production_sandbox_pref_defaults_effective() {
         let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+        std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
         std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
         std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
-        assert!(production_sandbox_preference_enabled());
-        assert!(sandbox_enforcement_effective());
+        assert!(macos_embedded_unsigned_daily_driver_active());
+        assert!(!production_sandbox_preference_enabled());
+        apply_macos_embedded_unsigned_daily_driver_env();
+        assert!(!sandbox_enforcement_effective());
+        sync_production_sandbox_process_env(true);
+        assert!(!production_sandbox_preference_enabled());
+        assert!(!sandbox_enforcement_effective());
         std::env::set_var(PRODUCTION_SANDBOX_PREF_ENV, "0");
         assert!(!production_sandbox_preference_enabled());
         assert!(!sandbox_enforcement_effective());
         std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
+        std::env::remove_var("LERTIVAINT_MACOS_SEATBELT_RENDERER");
         std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
+        std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
     }
 
     #[test]

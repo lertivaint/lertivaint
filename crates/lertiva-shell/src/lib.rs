@@ -2134,7 +2134,12 @@ impl ShellState {
         if let Ok(path) = path {
             if let Ok(text) = fs::read_to_string(path) {
                 if let Ok(p) = serde_json::from_str::<ShellPersistFile>(&text) {
-                    let state = p.into_state(hub);
+                    let mut state = p.into_state(hub);
+                    if lertiva_core::sandbox::macos_embedded_unsigned_daily_driver_active()
+                        && state.settings.production_sandbox_enabled
+                    {
+                        state.settings.production_sandbox_enabled = false;
+                    }
                     lertiva_core::sandbox::sync_production_sandbox_process_env(
                         state.settings.production_sandbox_enabled,
                     );

@@ -145,8 +145,12 @@ bash scripts/mac-explorer-intel-black-screen-runbook.sh --pull --smoke --launch
 
 ```bash
 bash scripts/mac-explorer-black-screen-triage.sh
-bash scripts/mac-explorer-open-daily-driver.sh   # günlük açılış (0.0.43 geçiş)
+bash scripts/mac-explorer-open-daily-driver.sh   # eski dmg geçişi (yeni build: Dock doğrudan)
 ```
+
+**Günlük açılış (gömülü imzasız dmg):** `macos_embedded_unsigned_daily_driver` boot’ta üretim sandbox’u kapatır (`LERTIVAINT_PRODUCTION_SANDBOX=0`, enforce seatbelt ile hizalı). macOS `open -a` shell env’i GUI’ye taşımaz; güvenilir yol yeni `explorer-desktop` build’idir.
+
+**Yeni dmg sonrası kapı:** `bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"` (ship-lock + paste).
 
 | SONUÇ | Anlam |
 |-------|--------|

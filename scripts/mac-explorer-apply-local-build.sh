@@ -46,11 +46,27 @@ if [[ -x "${ROOT}/scripts/mac-explorer-reset-shell-state.sh" ]]; then
   bash "${ROOT}/scripts/mac-explorer-reset-shell-state.sh"
 fi
 
+PERSIST="${HOME}/Library/Application Support/lertivaint/profiles/default/shell-state.json"
+python3 - <<'PY' "${PERSIST}"
+import json, os, sys
+path = sys.argv[1]
+os.makedirs(os.path.dirname(path), exist_ok=True)
+data = {}
+if os.path.isfile(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+data.setdefault("shell_settings", {})["production_sandbox_enabled"] = False
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+print("[apply-local-build] persist production_sandbox_enabled=false")
+PY
+
 VER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "/Applications/Lertivaint Explorer.app/Contents/Info.plist")"
 BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "/Applications/Lertivaint Explorer.app/Contents/Info.plist")"
 echo ""
 echo "[apply-local-build] kurulu: ${BID} v${VER}"
-echo "[apply-local-build] açılıyor…"
-open -a "Lertivaint Explorer"
+echo "[apply-local-build] açılıyor (günlük sürücü env — üretim sandbox kapalı)…"
+bash "${ROOT}/scripts/mac-explorer-open-daily-driver.sh" "${TARGET}"
 echo "Beklenen şerit: Premium · v${VER} · (wave ribbon)"
 echo "Sekmelerde × ve + ile 2. sekme — olmazsa Web Inspector Konsol (zsh değil)."

@@ -38,8 +38,22 @@ fi
 echo "[golden-url-smoke] app=${APP}"
 # shellcheck source=scripts/mac-explorer-smoke-preflight.sh
 source "${ROOT}/scripts/mac-explorer-smoke-preflight.sh"
+GOLDEN_LIMIT="${LERTIVAINT_GOLDEN_URL_LIMIT:-0}"
+if [[ "${GOLDEN_LIMIT}" =~ ^[0-9]+$ ]] && [[ "${GOLDEN_LIMIT}" -gt 0 ]] && [[ "${#URLS[@]}" -gt "${GOLDEN_LIMIT}" ]]; then
+  echo "[golden-url-smoke] limit=${GOLDEN_LIMIT} (LERTIVAINT_GOLDEN_URL_LIMIT)"
+  URLS=("${URLS[@]:0:GOLDEN_LIMIT}")
+fi
+
+CLEANUP="${ROOT}/scripts/mac-explorer-smoke-renderer-cleanup.sh"
+golden_url_smoke_cleanup() {
+  if [[ -x "${CLEANUP}" ]]; then
+    bash "${CLEANUP}"
+  fi
+}
+
 fail=0
 for url in "${URLS[@]}"; do
+  golden_url_smoke_cleanup
   echo "[golden-url-smoke] --- ${url}"
   if ! bash "${SMOKE}" "${APP}" "${url}"; then
     echo "[golden-url-smoke] FAIL ${url}"
@@ -47,6 +61,7 @@ for url in "${URLS[@]}"; do
   else
     echo "[golden-url-smoke] OK ${url}"
   fi
+  golden_url_smoke_cleanup
 done
 
 if [[ "${fail}" -gt 0 ]]; then
@@ -56,8 +71,5 @@ fi
 echo "[golden-url-smoke] tüm golden URL'ler geçti"
 # Smoke her URL için ayrı renderer/helper başlatır; GUI açılmadan önce kaldır.
 echo "[golden-url-smoke] süreç temizliği (GUI açmadan önce)"
-pkill -f "explorer-renderer" 2>/dev/null || true
-pkill -f "Lertivaint Explorer Renderer" 2>/dev/null || true
-pkill -f "Lertivaint Explorer Helper" 2>/dev/null || true
-sleep 1
+golden_url_smoke_cleanup
 echo "[golden-url-smoke] sıradaki: bash scripts/mac-explorer-launch-trace.sh"

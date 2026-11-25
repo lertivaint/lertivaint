@@ -17,6 +17,7 @@ if [[ "${APP}" != *".app"* ]] || [[ "${APP}" == \#* ]]; then
 fi
 
 CONTRACT="cpf5-sandbox-field-100-terminal-v1"
+MIN_GIT="e907d70e"
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 PERSIST="${SUPPORT}/profiles/default/shell-state.json"
 SANDBOX_JSON="${SUPPORT}/cpf5-sandbox-status-last.json"
@@ -96,8 +97,48 @@ stage_cef_from_app() {
 echo "=== mac-explorer-cpf5-sandbox-field-100-terminal ==="
 echo "contract: ${CONTRACT}"
 echo "app: ${APP}"
-echo "repo: $(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
+HEAD="$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
+echo "repo: ${ROOT} @ ${HEAD}"
 echo "min_field_completeness_percent: ${MIN_PCT}"
+
+if ! git -C "${ROOT}" merge-base --is-ancestor "${MIN_GIT}" HEAD 2>/dev/null; then
+  echo "HATA: repo çok eski — önce: cd \"${ROOT}\" && git pull origin main" >&2
+  echo "  (gerekli commit: ${MIN_GIT}+, PR #1285)" >&2
+  exit 2
+fi
+
+resolve_export_bin() {
+  local app_bin="${APP}/Contents/MacOS/explorer-desktop"
+  if [[ -n "${EXPLORER_DESKTOP_BIN:-}" && -x "${EXPLORER_DESKTOP_BIN}" ]]; then
+    echo "${EXPLORER_DESKTOP_BIN}"
+    return
+  fi
+  local c
+  for c in \
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/release/explorer-desktop" \
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/x86_64-apple-darwin/release/explorer-desktop"; do
+    if [[ -x "${c}" ]]; then
+      echo "${c}"
+      return
+    fi
+  done
+  echo "${app_bin}"
+}
+
+EXPORT_BIN="$(resolve_export_bin)"
+export EXPLORER_DESKTOP_BIN="${EXPORT_BIN}"
+echo "export_bin: ${EXPORT_BIN}"
+
+if [[ "${EXPORT_BIN}" == "${APP}/Contents/MacOS/explorer-desktop" ]] \
+  && ! strings "${EXPORT_BIN}" 2>/dev/null | grep -q 'LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT'; then
+  echo ""
+  echo "UYARI: Kurulu .app binary headless CPF-5 ölçümünü desteklemiyor (0.0.43 dmg)." >&2
+  echo "  Tek seferlik yerel binary:" >&2
+  echo "    eval \"\$(bash scripts/mac-explorer-build-headless-export-binary.sh)\"" >&2
+  echo "    bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" >&2
+  echo "  veya yeni dmg (main merge sonrası publish)." >&2
+  echo ""
+fi
 
 quit_explorer
 patch_production_sandbox_pref 0

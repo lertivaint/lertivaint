@@ -99,4 +99,4 @@ if [[ "${fail}" -gt 0 ]]; then
   exit 1
 fi
 
-echo "OK: CPF-6 R2 golden field smoke (${#passed[@]} URL)"
+echo "OK: CPF-6 R2 golden field smoke (${#URLS[@]} URL)"

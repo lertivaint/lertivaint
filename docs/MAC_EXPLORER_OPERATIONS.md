@@ -141,6 +141,7 @@ bash scripts/mac-explorer-open-daily-driver.sh   # günlük açılış (0.0.43 g
 | SONUÇ | Anlam |
 |-------|--------|
 | `A_enforce_renderer_death` | Üretim enforce, seatbelt yok → child ölür |
+| `GREEN_motor_ok` | `ok:true`, kare + düşük `shm_blank_ratio` |
 | `B_motor_ok_canvas_black` | `ok:true` ama canvas siyah → present/pump |
 | `B_blank_shm_frame` | Boş SHM karesi |
 

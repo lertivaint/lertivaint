@@ -139,11 +139,25 @@ else
 fi
 
 EXPLORER_UP=0
+SMOKE_DONE=0
 if pgrep -fl "Lertivaint Explorer" >/dev/null 2>&1; then
   EXPLORER_UP=1
   echo "  Explorer: çalışıyor"
 else
   echo "  Explorer: kapalı"
+fi
+
+if [[ "${DO_SMOKE}" -eq 1 && "${DO_LAUNCH}" -eq 1 && "${EXPLORER_UP}" -eq 0 ]]; then
+  echo ""
+  echo "--- Faz2 önce: bundled smoke (launch öncesi) ---"
+  set +e
+  LERTIVAINT_SANDBOX_ENFORCE=0 \
+    bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" "${APP}" "https://example.com/" 2>&1 | tail -n 8
+  smoke_rc=$?
+  set -e
+  echo "  smoke_rc=${smoke_rc}"
+  [[ "${smoke_rc}" -eq 0 ]] || gaps+=("Faz2: bundled smoke FAIL — CEF stage/ICU")
+  SMOKE_DONE=1
 fi
 
 if [[ "${DO_LAUNCH}" -eq 1 ]]; then
@@ -198,10 +212,12 @@ echo "    bash scripts/mac-explorer-black-screen-triage.sh"
 echo "    bash scripts/mac-explorer-read-osr-nav-diag.sh"
 
 section "FAZ 2 — motor smoke (GUI'den bağımsız)"
-if [[ "${DO_SMOKE}" -eq 1 ]]; then
+if [[ "${DO_SMOKE}" -eq 1 && "${SMOKE_DONE}" -eq 1 ]]; then
+  echo "  (yukarıda launch öncesi koşuldu)"
+elif [[ "${DO_SMOKE}" -eq 1 ]]; then
   if [[ "${EXPLORER_UP}" -eq 1 ]]; then
-    echo "  ATLANDI: Explorer açık (⌘Q sonra --smoke)"
-    gaps+=("Faz2: smoke için Explorer kapalı olmalı")
+    echo "  ATLANDI: Explorer açık (⌘Q sonra --smoke veya --launch ile birlikte)"
+    gaps+=("Faz2: smoke için Explorer kapalı — tek başına: osascript quit sonra --smoke")
   else
     set +e
     LERTIVAINT_SANDBOX_ENFORCE=0 \

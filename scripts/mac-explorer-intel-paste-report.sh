@@ -1,0 +1,289 @@
+#!/usr/bin/env bash
+# Intel / gömülü dmg — tek terminal raporu (çıktıyı agent'a yapıştırın).
+#
+#   bash scripts/mac-explorer-intel-paste-report.sh
+#   bash scripts/mac-explorer-intel-paste-report.sh --refresh   # Explorer kapat + parity JSON yenile
+#   bash scripts/mac-explorer-intel-paste-report.sh --smoke     # + bundled CEF smoke (Explorer kapalı)
+#   bash scripts/mac-explorer-intel-paste-report.sh --sandbox   # + cpf5 field-100 verify (repo)
+set -uo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${APP:-/Applications/Lertivaint Explorer.app}"
+SUPPORT="${HOME}/Library/Application Support/lertivaint"
+
+DO_REFRESH=0
+DO_SMOKE=0
+DO_SANDBOX=0
+
+for arg in "$@"; do
+  case "${arg}" in
+    --refresh) DO_REFRESH=1 ;;
+    --smoke) DO_SMOKE=1 ;;
+    --sandbox) DO_SANDBOX=1 ;;
+    -h | --help)
+      sed -n '1,12p' "$0"
+      exit 0
+      ;;
+    *.app)
+      APP="${arg}"
+      ;;
+  esac
+done
+
+if [[ "$(uname -s)" != "Darwin" ]]; then
+  echo "HATA: yalnızca macOS"
+  exit 2
+fi
+
+quit_explorer() {
+  osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
+  pkill -x explorer-desktop 2>/dev/null || true
+  pkill -f "explorer-renderer" 2>/dev/null || true
+  sleep 2
+}
+
+if [[ "${DO_REFRESH}" -eq 1 ]]; then
+  quit_explorer
+  bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}" || true
+fi
+
+if [[ "${DO_SMOKE}" -eq 1 ]]; then
+  if pgrep -fl "Lertivaint Explorer" 2>/dev/null | grep -q .; then
+    echo "[paste-report] --smoke atlandı: Explorer açık"
+  else
+  LERTIVAINT_SANDBOX_ENFORCE=0 \
+    bash "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" "${APP}" "https://example.com/" \
+    2>&1 | tail -n 6 || true
+  fi
+fi
+
+echo "BEGIN_AGENT_PASTE_REPORT"
+echo "=== mac-explorer-intel-paste-report ==="
+echo "generated_utc: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+echo "repo: ${ROOT}"
+echo "git: $(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
+echo "app: ${APP}"
+echo "machine: $(uname -m) macos=$(sw_vers -productVersion 2>/dev/null || echo '?')"
+echo "flags: refresh=${DO_REFRESH} smoke=${DO_SMOKE} sandbox=${DO_SANDBOX}"
+echo ""
+
+python3 - <<'PY' "${SUPPORT}" "${APP}" "${ROOT}"
+import json, os, subprocess, sys, glob
+from datetime import datetime
+
+support, app, root = sys.argv[1], sys.argv[2], sys.argv[3]
+
+def sec(title):
+    print(f"\n--- {title} ---")
+
+def load_json(path):
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception as e:
+        return {"_parse_error": str(e)}
+
+def nav_verdict(d):
+    if not d:
+        return "MISSING"
+    ok = bool(d.get("ok"))
+    fw = int(d.get("frame_width") or 0)
+    err = d.get("err") or ""
+    blank = d.get("shm_blank_ratio")
+    if ok and fw > 0:
+        if blank is not None and float(blank) >= 0.92:
+            return "YELLOW blank_shm"
+        return "GREEN motor_ok"
+    if not ok and ("navigation_committed" in str(err) or fw == 0):
+        return "RED A_renderer_death"
+    return "YELLOW indeterminate"
+
+def rubric_from_sandbox(j):
+    if not j or "_parse_error" in j:
+        return None
+    cef = bool(j.get("cef_runtime_ready"))
+    helper = bool(j.get("cef_subprocess_helper_ready"))
+    spp = bool(j.get("site_per_process_enforced"))
+    slots = int(j.get("active_site_slots") or 0)
+    enforce = bool(j.get("sandbox_enforce_effective"))
+    seat = bool(j.get("macos_seatbelt_effective"))
+    sdl = bool(j.get("sdl_production_ready"))
+    perms = bool(j.get("site_permission_catalog_ready"))
+    score = 25
+    parts = [("+25", "base")]
+    if cef:
+        score += 10
+        parts.append(("+10", "cef_runtime_ready"))
+    if helper:
+        score += 10
+        parts.append(("+10", "cef_subprocess_helper_ready"))
+    if spp and slots > 0:
+        score += 10
+        parts.append(("+10", f"site_isolation slots={slots}"))
+    else:
+        parts.append(("+0", f"site_isolation (enforced={spp} slots={slots})"))
+    if enforce:
+        score += 15
+        parts.append(("+15", "sandbox_enforce_effective"))
+    else:
+        parts.append(("+0", "sandbox_enforce_effective"))
+    if seat:
+        score += 15
+        parts.append(("+15", "macos_seatbelt_effective"))
+    else:
+        parts.append(("+0", "macos_seatbelt_effective"))
+    if sdl:
+        score += 10
+        parts.append(("+10", "sdl_production_ready"))
+    if perms:
+        score += 5
+        parts.append(("+5", "site_permission_catalog_ready"))
+    score = min(score, 100)
+    return score, parts, int(j.get("field_completeness_percent") or 0)
+
+sec("1) Süreçler")
+for pat in ("Lertivaint Explorer", "explorer-renderer", "explorer-desktop"):
+    try:
+        out = subprocess.check_output(["pgrep", "-fl", pat], text=True, stderr=subprocess.DEVNULL)
+        print(pat + ": RUNNING")
+        for line in out.strip().split("\n")[:3]:
+            print("  ", line[:120])
+    except subprocess.CalledProcessError:
+        print(pat + ": (yok)")
+
+sec("2) Nav / OSR")
+nav = load_json(os.path.join(support, "explorer-osr-last-nav.json"))
+gui = load_json(os.path.join(support, "explorer-osr-smoke-result.json"))
+print("nav_verdict:", nav_verdict(nav))
+if nav:
+    for k in ("ok", "url", "frame_width", "frame_height", "shm_blank_ratio", "paint_backend", "shell_fix_wave"):
+        if k in nav:
+            v = nav[k]
+            if k == "paint_backend" and isinstance(v, str) and len(v) > 72:
+                v = v[:72] + "..."
+            print(f"  {k}: {v}")
+if gui:
+    print("gui_smoke:", {k: gui.get(k) for k in ("ok", "chain_one_to_one", "shm_blank_ratio", "matrix_profile", "surface_visible")})
+
+sec("3) Stamps (günlük kapılar)")
+for name in (
+    "shell-daily-smoke.ok",
+    "shell-kill-restore-smoke.ok",
+    "shell-multi-window-golden.ok",
+    "intel-field-saha-suite-last.json",
+    "cpf5-sandbox-field-100-signoff-last.json",
+):
+    p = os.path.join(support, name)
+    if os.path.isfile(p):
+        st = os.stat(p)
+        print(f"  OK {name} ({st.st_size} bytes, mtime={datetime.fromtimestamp(st.st_mtime).isoformat(timespec='seconds')})")
+        if name.endswith(".ok"):
+            with open(p, encoding="utf-8") as f:
+                print("    ", f.read().strip()[:80])
+    else:
+        print(f"  -- {name}")
+
+sec("4) Parity yüzdeleri (cpf3…9)")
+programs = [
+    ("CPF-3 fluidity", "cpf3-fluidity-status-last.json"),
+    ("CPF-5 sandbox", "cpf5-sandbox-status-last.json"),
+    ("CPF-6 web-compat", "cpf6-web-compat-status-last.json"),
+    ("CPF-7 extensions", "cpf7-extensions-status-last.json"),
+    ("CPF-8 devtools", "cpf8-devtools-status-last.json"),
+    ("CPF-9 sync", "cpf9-sync-status-last.json"),
+]
+for label, fname in programs:
+    j = load_json(os.path.join(support, fname))
+    if j is None:
+        print(f"  {label}: eksik ({fname})")
+        continue
+    pct = j.get("field_completeness_percent")
+    tier = j.get("field_tier")
+    extra = ""
+    if fname == "cpf5-sandbox-status-last.json":
+        extra = (
+            f" enforce={j.get('sandbox_enforce_effective')} "
+            f"seatbelt={j.get('macos_seatbelt_effective')} "
+            f"embedded={j.get('macos_embedded_cef_in_app')} "
+            f"slots={j.get('active_site_slots')}"
+        )
+    print(f"  {label}: pct={pct} tier={tier}{extra}")
+
+sec("5) CPF-5 sandbox rubrik (100 hedef)")
+sb = load_json(os.path.join(support, "cpf5-sandbox-status-last.json"))
+r = rubric_from_sandbox(sb)
+if r:
+    calc, parts, exported = r
+    print(f"  exported_field_completeness_percent: {exported}")
+    print(f"  recalc_from_json: {calc} {'(UYUM)' if calc == exported else '(exported≠recalc — export yenile)'}")
+    for pts, note in parts:
+        print(f"    {pts} {note}")
+    gap_pts = 100 - calc
+    print(f"  → 100 için kalan rubrik puanı: {gap_pts}")
+    if calc < 95:
+        print("  Eksik bayraklar (tipik Intel 0.0.43 gömülü):")
+        if sb and not sb.get("site_per_process_enforced"):
+            print("    - site isolation: 2 origin sekmesi + active_site_slots≥2")
+        if sb and not sb.get("sandbox_enforce_effective"):
+            print("    - enforce (+15): üretim build / PR #1276+; günlük: enforce=0 + daily-driver")
+        if sb and not sb.get("macos_seatbelt_effective"):
+            print("    - seatbelt (+15): LERTIVAINT_MACOS_SEATBELT_RENDERER=1 veya yeni dmg")
+else:
+    print("  cpf5-sandbox-status-last.json yok — bash script --refresh veya Hub export")
+
+sec("6) CPF-5 saha operatör dosyaları (R2…R8)")
+for fname, note in (
+    ("cpf5-cef-helper-smoke-last.json", "R2 helper"),
+    ("cpf5-site-isolation-smoke-last.json", "R3 isolation"),
+    ("cpf5-security-panel-smoke-last.json", "R4 security panel"),
+    ("cpf5-seatbelt-smoke-last.json", "R5 seatbelt"),
+    ("cpf5-sandbox-program-signoff-last.json", "R6 program"),
+    ("cpf5-sandbox-field-100-signoff-last.json", "R8 SF-6"),
+):
+    p = os.path.join(support, fname)
+    print(f"  {'OK' if os.path.isfile(p) else '--'} {fname} ({note})")
+
+persist = load_json(os.path.join(support, "profiles/default/shell-state.json"))
+if persist:
+    settings = persist.get("shell_settings") or {}
+    print("persist production_sandbox_enabled:", settings.get("production_sandbox_enabled"))
+
+sec("7) Ship-lock özeti (repo verify, hızlı)")
+checks = [
+    ("verify-shell-chrome-p9-s80", os.path.join(root, "scripts/verify-shell-chrome-p9-s80.mjs")),
+    ("verify-cpf5-sandbox-r0-baseline", os.path.join(root, "scripts/verify-cpf5-sandbox-r0-baseline.mjs")),
+    ("verify-cpf5-sandbox-sf6-field-100", os.path.join(root, "scripts/verify-cpf5-sandbox-sf6-field-100-signoff.mjs")),
+]
+for name, script in checks:
+    if not os.path.isfile(script):
+        print(f"  {name}: script yok")
+        continue
+    try:
+        subprocess.run(["node", script], cwd=root, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=180)
+        print(f"  {name}: OK")
+    except subprocess.CalledProcessError as e:
+        err = (e.stderr or b"").decode("utf-8", "replace").strip().split("\n")[-1][:200]
+        print(f"  {name}: FAIL ({err})")
+    except Exception as e:
+        print(f"  {name}: SKIP ({e})")
+
+sec("8) Sonraki komutlar (sıra)")
+print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
+print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
+print("  Sandbox %100: docs/CPF5_SANDBOX_100.md + bash scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh")
+print("  Tam autopilot: bash scripts/mac-explorer-intel-operator-autopilot.sh [--faz-c]")
+PY
+
+if [[ "${DO_SANDBOX}" -eq 1 ]]; then
+  echo ""
+  echo "--- extra: cpf5 field-100 signoff script ---"
+  set +e
+  bash "${ROOT}/scripts/mac-explorer-cpf5-sandbox-field-100-signoff.sh" "${APP}" 2>&1 | tail -n 20
+  set -u
+fi
+
+echo ""
+echo "END_AGENT_PASTE_REPORT"
+echo ""
+echo "Kopyala: BEGIN_AGENT_PASTE_REPORT … END_AGENT_PASTE_REPORT arası"

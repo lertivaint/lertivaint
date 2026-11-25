@@ -32,6 +32,12 @@ const BASE_SHELL = {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
+    try {
+      localStorage.setItem("lertivaint-shell-developer-surface", "1");
+    } catch {
+      /* private mode */
+    }
+    document.documentElement.dataset.shellDeveloperSurface = "1";
     window.__TAURI__ = {
       core: {
         invoke: async (cmd) => {

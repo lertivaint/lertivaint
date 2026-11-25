@@ -19,7 +19,9 @@ echo "contract: ${CONTRACT}"
 node "${ROOT}/scripts/verify-cpf8-devtools-dt6-field-100-signoff.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
-  bash "${ROOT}/scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh" "${APP}" || true
+  # Intel smoke sonunda field-100'ü tekrar çağırır; döngüyü kır.
+  CPF8_SKIP_NESTED_FIELD_100_SIGNOFF=1 \
+    bash "${ROOT}/scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh" "${APP}" || true
 fi
 
 mkdir -p "${RECORD_DIR}"

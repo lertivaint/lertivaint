@@ -63,6 +63,7 @@ fn embedded_child_defaults_ready() -> bool {
     ));
     ENV.contains("embedded_macos_production_sandbox_child_default")
         && ENV.contains("production_sandbox_preference_enabled")
+        && ENV.contains("macos_cef_child_sandbox_enforce")
 }
 
 pub fn cpf5_sandbox_sf2_production_fixture() -> Option<Cpf5SandboxSf2ProductionFixture> {

@@ -446,6 +446,7 @@ const DESKTOP_OSR_E2E_PRESETS: &[(&str, &str)] = &[
 /// Desktop shell: enable production renderer subprocess + Tauri texture chain (ADR-063/065).
 pub fn bootstrap_desktop_engine_environment() {
     super::macos_cef_bundle::apply_macos_cef_bundle_env_if_unset();
+    lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
     if super::macos_cef_bundle::load_macos_cef_bundle_manifest().is_some_and(|m| m.staged) {
         lertiva_core::osr_macos::apply_macos_metal_product_env_if_unset();
         lertiva_core::osr_shm::apply_product_osr_shm_env_if_unset();
@@ -703,19 +704,31 @@ fn apply_macos_seatbelt_renderer_default(cmd: &mut Command) {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn clamp_embedded_macos_child_sandbox_enforce(cmd: &mut Command) {
+    if !macos_embedded_cef_bundle_child() {
+        return;
+    }
+    cmd.env(
+        "LERTIVAINT_SANDBOX_ENFORCE",
+        if lertiva_core::sandbox::macos_cef_child_sandbox_enforce() {
+            "1"
+        } else {
+            "0"
+        },
+    );
+}
+
+#[cfg(not(target_os = "macos"))]
+#[allow(dead_code)]
+fn clamp_embedded_macos_child_sandbox_enforce(cmd: &mut Command) {
+    let _ = cmd;
+}
+
 fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
     #[cfg(target_os = "macos")]
     if macos_embedded_cef_bundle_child() {
-        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
-            cmd.env(
-                "LERTIVAINT_SANDBOX_ENFORCE",
-                if embedded_macos_production_sandbox_child_default() {
-                    "1"
-                } else {
-                    "0"
-                },
-            );
-        }
+        clamp_embedded_macos_child_sandbox_enforce(cmd);
         apply_macos_seatbelt_renderer_default(cmd);
         if std::env::var("LERTIVAINT_CEF_SUBPROCESS_PATH").is_err() {
             if let (Some(root), Some(manifest)) = (
@@ -824,16 +837,7 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if let Some(dir) = lertiva_core::osr_shm::macos_product_shm_dir() {
         cmd.env("LERTIVAINT_OSR_SHM_DIR", dir);
     }
-    if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
-        cmd.env(
-            "LERTIVAINT_SANDBOX_ENFORCE",
-            if embedded_macos_production_sandbox_child_default() {
-                "1"
-            } else {
-                "0"
-            },
-        );
-    }
+    clamp_embedded_macos_child_sandbox_enforce(cmd);
     if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
         cmd.env(
             "LERTIVAINT_MACOS_SEATBELT_RENDERER",
@@ -888,6 +892,7 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
     #[cfg(target_os = "macos")]
     if macos_embedded_cef_bundle_child() {
         apply_macos_embedded_cef_renderer_env(cmd);
+        clamp_embedded_macos_child_sandbox_enforce(cmd);
     }
 }
 

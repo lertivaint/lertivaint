@@ -136,7 +136,9 @@ rm -rf "$HOME/Library/Application Support/lertivaint/cef" \
        "$HOME/Library/Application Support/lertivaint/cef-recover"
 ```
 
-Golden smoke geçip GUI düşükse tipik neden: smoke her koşuda **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI varsayılan `…/lertivaint/cef` profilini paylaşır — bozulmuş profil renderer’ı açılışta öldürür. Kabuk, ardışık `NoReply` sonrası otomatik `cef-recover` dizinine geçer (`navigate_tab cef-user-data-recover` trace).
+Golden smoke geçip GUI düşükse tipik neden: smoke `LERTIVAINT_SANDBOX_ENFORCE=0` ile koşar; gömülü dmg’de üretim sandbox açıkken `LERTIVAINT_MACOS_SEATBELT_RENDERER=0` (beta imzasız) kalırsa eski kabuk renderer’a **enforce-on / seatbelt-off** verir → `renderer exited without navigation_committed` + siyah canvas; `explorer-osr-last-nav.json` `frame_width: 0`. Düzeltme: child enforce yalnızca seatbelt opt-in ile (`macos_cef_child_sandbox_enforce`); SF-2 sync + boot `align_macos_embedded_child_sandbox_env`. Seatbelt saha: `LERTIVAINT_MACOS_SEATBELT_RENDERER=1` (R5 smoke).
+
+İkinci neden: smoke **taze** `LERTIVAINT_CEF_USER_DATA` kullanır; GUI `…/lertivaint/cef` paylaşır — bozuk profil. Kabuk ardışık `NoReply` sonrası `cef-recover` (`navigate_tab cef-user-data-recover` trace).
 
 **Omnibox dolu, canvas siyah (Intel CPU-OSR):** İlk LVOS karesi çoğu zaman siyahtır (`blank_ratio>0.92`). Kabuk artık siyah kareyi “bitti” saymaz (`cpf3-osr-black-frame-pump-v1`): `paint_tick` (meta temizlense bile) + `kickOsrPaintBurst` + `navPending` pompası gerçek içerik gelene kadar sürer; ~8s sonra otomatik `refresh_tab` + yeniden burst. Hâlâ siyahsa yukarıdaki CEF reset + `bash scripts/mac-explorer-black-viewport-report.sh`.
 

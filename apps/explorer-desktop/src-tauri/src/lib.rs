@@ -251,6 +251,8 @@ fn renderer_navigate_tab_with_recovery(
             explorer_trace(&format!(
                 "navigate_tab cold-restart tab={tab_id} url={url} err={first}"
             ));
+            #[cfg(target_os = "macos")]
+            lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
             host.restart_all_renderers();
             std::thread::sleep(std::time::Duration::from_millis(350));
             match host.navigate_tab(tab_id, url) {

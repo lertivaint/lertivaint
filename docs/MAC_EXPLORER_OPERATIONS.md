@@ -126,10 +126,20 @@ Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`;
 
 ## Siyah ekran — tek komut triyaj
 
+**Otomatik tur (omnibox / Ayarlar / Hub yok — önerilen):**
+
+```bash
+bash scripts/mac-explorer-intel-operator-autopilot.sh
+bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c
+```
+
+Motor smoke → persist üretim sandbox → GUI `LERTIVAINT_EXPLORER_OSR_GUI_SMOKE` → `explorer-osr-last-nav.json` → `--export-operator-parity-json`.
+
 **Runbook (Faz 0→4, terminalde tek çıktı):**
 
 ```bash
 bash scripts/mac-explorer-intel-black-screen-runbook.sh
+bash scripts/mac-explorer-intel-black-screen-runbook.sh --autopilot
 bash scripts/mac-explorer-intel-black-screen-runbook.sh --pull --smoke --launch
 ```
 

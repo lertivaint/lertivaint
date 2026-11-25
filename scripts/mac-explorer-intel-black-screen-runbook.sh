@@ -15,6 +15,7 @@ DO_LAUNCH=0
 DO_PULL=0
 DO_SMOKE=0
 DO_DOCK_PROBE=0
+DO_AUTOPILOT=0
 
 usage() {
   cat <<'EOF'
@@ -28,6 +29,7 @@ options:
   --pull        git pull origin main (repo kökünde)
   --smoke       Explorer kapalıyken bundled renderer smoke
   --dock-probe  --launch sonrası ⌘Q + env'siz open -a (yalnızca yeni binary testi için)
+  --autopilot   GUI/Hub/Ayarlar olmadan tam tur: mac-explorer-intel-operator-autopilot.sh
   -h|--help
 
 Not: git pull kaynağı günceller; /Applications .app ancak publish/build ile değişir.
@@ -40,6 +42,7 @@ while [[ $# -gt 0 ]]; do
     --pull) DO_PULL=1; shift ;;
     --smoke) DO_SMOKE=1; shift ;;
     --dock-probe) DO_DOCK_PROBE=1; shift ;;
+    --autopilot) DO_AUTOPILOT=1; shift ;;
     -h | --help)
       usage
       exit 0
@@ -97,6 +100,10 @@ else:
     print("YELLOW indeterminate")
 PY
 }
+
+if [[ "${DO_AUTOPILOT}" -eq 1 ]]; then
+  exec env APP="${APP}" bash "${ROOT}/scripts/mac-explorer-intel-operator-autopilot.sh"
+fi
 
 echo "=== mac-explorer-intel-black-screen-runbook ==="
 echo "repo: ${ROOT}"

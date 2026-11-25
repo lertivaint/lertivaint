@@ -11,6 +11,9 @@ fi
 
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 BIN="${EXPLORER_DESKTOP_BIN:-}"
+if [[ -n "${BIN}" && "${BIN}" == ~* ]]; then
+  BIN="${HOME}${BIN#\~}"
+fi
 if [[ -z "${BIN}" ]] || [[ ! -x "${BIN}" ]]; then
   BIN="${APP}/Contents/MacOS/explorer-desktop"
 fi

@@ -124,12 +124,27 @@ resolve_export_bin() {
   local c
   for c in \
     "${ROOT}/apps/explorer-desktop/src-tauri/target/release/explorer-desktop" \
-    "${ROOT}/apps/explorer-desktop/src-tauri/target/x86_64-apple-darwin/release/explorer-desktop"; do
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/x86_64-apple-darwin/release/explorer-desktop" \
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/aarch64-apple-darwin/release/explorer-desktop"; do
     if [[ -x "${c}" ]]; then
       echo "${c}"
       return
     fi
   done
+  local found=""
+  while IFS= read -r -d '' c; do
+    if [[ -x "${c}" ]]; then
+      found="${c}"
+      break
+    fi
+  done < <(
+    find "${ROOT}/apps/explorer-desktop/src-tauri/target" \
+      -path '*/release/explorer-desktop' -type f -perm -111 -print0 2>/dev/null
+  )
+  if [[ -n "${found}" ]]; then
+    echo "${found}"
+    return
+  fi
   echo "${app_bin}"
 }
 
@@ -143,22 +158,35 @@ cpf5_export_binary_capable() {
 }
 
 if ! cpf5_export_binary_capable "${EXPORT_BIN}"; then
-  echo "HATA: explorer-desktop headless CPF-5 ölçümünü desteklemiyor (kurulu 0.0.43 dmg)." >&2
-  echo "" >&2
-  echo "Tek seferlik yerel binary (Rust gerekir):" >&2
-  echo "  cd ~/lertivaint" >&2
-  if [[ -f "${ROOT}/scripts/mac-explorer-build-headless-export-binary.sh" ]]; then
-    echo "  eval \"\$(bash scripts/mac-explorer-build-headless-export-binary.sh)\"" >&2
+  local_alt=""
+  while IFS= read -r -d '' c; do
+    if cpf5_export_binary_capable "${c}"; then
+      local_alt="${c}"
+      break
+    fi
+  done < <(
+    find "${ROOT}/apps/explorer-desktop/src-tauri/target" \
+      -path '*/release/explorer-desktop' -type f -perm -111 -print0 2>/dev/null
+  )
+  if [[ -n "${local_alt}" ]]; then
+    EXPORT_BIN="${local_alt}"
+    export EXPLORER_DESKTOP_BIN="${EXPORT_BIN}"
+    echo "export_bin: ${EXPORT_BIN} (dmg yerine yerel release)"
   else
-    echo "  git pull origin main   # build script için PR #1286 merge sonrası" >&2
-    echo "  cd apps/explorer-desktop/src-tauri && cargo build --release -p explorer-desktop" >&2
-    echo "  export EXPLORER_DESKTOP_BIN=\"\$PWD/target/release/explorer-desktop\"" >&2
+    echo "HATA: headless CPF-5 için yerel explorer-desktop yok veya eski (dmg 0.0.43 yeterli değil)." >&2
+    echo "" >&2
+    echo "Önce binary var mı:" >&2
+    echo "  ls -la ~/lertivaint/apps/explorer-desktop/src-tauri/target/release/explorer-desktop" >&2
+    echo "" >&2
+    echo "Yoksa veya yeniden derleyin:" >&2
     echo "  cd ~/lertivaint" >&2
+    echo "  eval \"\$(bash scripts/mac-explorer-build-headless-export-binary.sh)\"" >&2
+    echo "  bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" >&2
+    echo "" >&2
+    echo "Veya tek satır export:" >&2
+    echo "  export EXPLORER_DESKTOP_BIN=\"\$HOME/lertivaint/apps/explorer-desktop/src-tauri/target/release/explorer-desktop\"" >&2
+    exit 3
   fi
-  echo "  bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" >&2
-  echo "" >&2
-  echo "Not: dmg tek başına ~%60 (SDL +10); slots/enforce/seatbelt için yeni binary şart." >&2
-  exit 3
 fi
 
 quit_explorer

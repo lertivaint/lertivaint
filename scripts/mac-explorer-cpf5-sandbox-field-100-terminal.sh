@@ -17,6 +17,7 @@ if [[ "${APP}" != *".app"* ]] || [[ "${APP}" == \#* ]]; then
 fi
 
 CONTRACT="cpf5-sandbox-field-100-terminal-v1"
+MIN_GIT="e907d70e"
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 PERSIST="${SUPPORT}/profiles/default/shell-state.json"
 SANDBOX_JSON="${SUPPORT}/cpf5-sandbox-status-last.json"
@@ -96,8 +97,69 @@ stage_cef_from_app() {
 echo "=== mac-explorer-cpf5-sandbox-field-100-terminal ==="
 echo "contract: ${CONTRACT}"
 echo "app: ${APP}"
-echo "repo: $(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
+HEAD="$(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
+echo "repo: ${ROOT} @ ${HEAD}"
 echo "min_field_completeness_percent: ${MIN_PCT}"
+
+if ! git -C "${ROOT}" merge-base --is-ancestor "${MIN_GIT}" HEAD 2>/dev/null; then
+  echo "HATA: repo çok eski — önce: cd \"${ROOT}\" && git pull origin main" >&2
+  echo "  (gerekli commit: ${MIN_GIT}+, PR #1285)" >&2
+  exit 2
+fi
+
+resolve_export_bin() {
+  local app_bin="${APP}/Contents/MacOS/explorer-desktop"
+  local override="${EXPLORER_DESKTOP_BIN:-}"
+  if [[ -n "${override}" ]]; then
+    if [[ "${override}" == ~* ]]; then
+      override="${HOME}${override#\~}"
+    fi
+    if [[ -x "${override}" ]]; then
+      echo "${override}"
+      return
+    fi
+    echo "HATA: EXPLORER_DESKTOP_BIN not executable: ${override}" >&2
+    exit 3
+  fi
+  local c
+  for c in \
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/release/explorer-desktop" \
+    "${ROOT}/apps/explorer-desktop/src-tauri/target/x86_64-apple-darwin/release/explorer-desktop"; do
+    if [[ -x "${c}" ]]; then
+      echo "${c}"
+      return
+    fi
+  done
+  echo "${app_bin}"
+}
+
+EXPORT_BIN="$(resolve_export_bin)"
+export EXPLORER_DESKTOP_BIN="${EXPORT_BIN}"
+echo "export_bin: ${EXPORT_BIN}"
+
+cpf5_export_binary_capable() {
+  local bin="$1"
+  strings "${bin}" 2>/dev/null | grep -q 'LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT'
+}
+
+if ! cpf5_export_binary_capable "${EXPORT_BIN}"; then
+  echo "HATA: explorer-desktop headless CPF-5 ölçümünü desteklemiyor (kurulu 0.0.43 dmg)." >&2
+  echo "" >&2
+  echo "Tek seferlik yerel binary (Rust gerekir):" >&2
+  echo "  cd ~/lertivaint" >&2
+  if [[ -f "${ROOT}/scripts/mac-explorer-build-headless-export-binary.sh" ]]; then
+    echo "  eval \"\$(bash scripts/mac-explorer-build-headless-export-binary.sh)\"" >&2
+  else
+    echo "  git pull origin main   # build script için PR #1286 merge sonrası" >&2
+    echo "  cd apps/explorer-desktop/src-tauri && cargo build --release -p explorer-desktop" >&2
+    echo "  export EXPLORER_DESKTOP_BIN=\"\$PWD/target/release/explorer-desktop\"" >&2
+    echo "  cd ~/lertivaint" >&2
+  fi
+  echo "  bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh" >&2
+  echo "" >&2
+  echo "Not: dmg tek başına ~%60 (SDL +10); slots/enforce/seatbelt için yeni binary şart." >&2
+  exit 3
+fi
 
 quit_explorer
 patch_production_sandbox_pref 0

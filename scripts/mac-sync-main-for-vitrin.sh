@@ -33,14 +33,31 @@ for untracked in "${REL_RELEASES}/updater-dev.json"; do
   fi
 done
 
+STASH_MSG="mac-vitrin-$(date -u +%Y%m%dT%H%M%SZ)"
 if git status --porcelain -- Cargo.lock "${REL}" 2>/dev/null | grep -q .; then
-  STASH_MSG="mac-vitrin-$(date -u +%Y%m%dT%H%M%SZ)"
   echo "[mac-sync-main] stash: vitrin publish artefaktları (${STASH_MSG})"
   git stash push -u -m "${STASH_MSG}" -- Cargo.lock "${REL}" || true
 fi
 
 git checkout main
-git pull origin main
+
+# publish dışı yerel düzenlemeler (yarım merge, eski dal, gen schemas) pull'u engeller
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "[mac-sync-main] stash: kalan yerel değişiklikler (${STASH_MSG}-tree)"
+  git stash push -u -m "${STASH_MSG}-tree" || true
+fi
+
+if [[ "${LERTIVAINT_MAC_SYNC_RESET:-}" == "1" ]]; then
+  echo "[mac-sync-main] reset --hard origin/main (LERTIVAINT_MAC_SYNC_RESET=1)"
+  git reset --hard origin/main
+else
+  git pull --no-rebase origin main || {
+    echo "[mac-sync-main] pull başarısız — yerel main upstream ile ayrılmış olabilir." >&2
+    echo "[mac-sync-main] Saha Mac önerisi: git fetch origin && git reset --hard origin/main" >&2
+    echo "[mac-sync-main] veya: LERTIVAINT_MAC_SYNC_RESET=1 bash scripts/mac-sync-main-for-vitrin.sh" >&2
+    exit 1
+  }
+fi
 
 echo "[mac-sync-main] bitti; HEAD:"
 git log -1 --oneline

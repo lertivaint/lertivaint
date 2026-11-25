@@ -231,19 +231,56 @@ pub fn sync_production_sandbox_process_env(enabled: bool) {
     }
     #[cfg(target_os = "macos")]
     {
-        if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
-            std::env::set_var(
-                "LERTIVAINT_SANDBOX_ENFORCE",
-                if enabled { "1" } else { "0" },
-            );
-        }
-        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() {
+        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() && !macos_embedded_cef_in_app()
+        {
             std::env::set_var(
                 "LERTIVAINT_MACOS_SEATBELT_RENDERER",
                 if enabled { "1" } else { "0" },
             );
         }
+        if macos_embedded_cef_in_app() {
+            // Embedded dmg: bundle pins seatbelt off for unsigned beta; never leave enforce-on alone.
+            align_macos_embedded_child_sandbox_env();
+        } else if std::env::var("LERTIVAINT_SANDBOX_ENFORCE").is_err() {
+            std::env::set_var(
+                "LERTIVAINT_SANDBOX_ENFORCE",
+                if enabled { "1" } else { "0" },
+            );
+        }
     }
+}
+
+/// macOS embedded CEF child: enforcement without seatbelt kills the renderer before `navigation_committed`.
+#[cfg(target_os = "macos")]
+pub fn macos_cef_child_sandbox_enforce() -> bool {
+    if !macos_embedded_cef_in_app() {
+        return sandbox_enforcement_effective();
+    }
+    std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER")
+        .map(|v| v == "1" || v.eq_ignore_ascii_case("true"))
+        .unwrap_or(false)
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn macos_cef_child_sandbox_enforce() -> bool {
+    sandbox_enforcement_effective()
+}
+
+/// Parent process env: align `LERTIVAINT_SANDBOX_ENFORCE` with seatbelt on embedded beta dmg.
+#[cfg(target_os = "macos")]
+pub fn align_macos_embedded_child_sandbox_env() {
+    if !macos_embedded_cef_in_app() {
+        return;
+    }
+    std::env::set_var(
+        "LERTIVAINT_SANDBOX_ENFORCE",
+        if macos_cef_child_sandbox_enforce() { "1" } else { "0" },
+    );
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn align_macos_embedded_child_sandbox_env() {
+    let _ = ();
 }
 
 fn env_truthy(key: &str) -> Option<bool> {
@@ -450,6 +487,27 @@ mod tests {
         assert!(!sandbox_field_tier().is_empty());
         let pct = cpf5_field_completeness_percent(true, true, false, 0, false, false, true, true);
         assert!(pct >= 25 && pct <= 100);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn embedded_child_enforce_requires_seatbelt_opt_in() {
+        let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
+        std::env::set_var("LERTIVAINT_CEF_EMBEDDED_IN_APP", "1");
+        std::env::set_var(PRODUCTION_SANDBOX_PREF_ENV, "1");
+        std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "0");
+        assert!(!macos_cef_child_sandbox_enforce());
+        align_macos_embedded_child_sandbox_env();
+        assert_eq!(
+            std::env::var("LERTIVAINT_SANDBOX_ENFORCE").ok().as_deref(),
+            Some("0")
+        );
+        std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
+        assert!(macos_cef_child_sandbox_enforce());
+        std::env::remove_var("LERTIVAINT_CEF_EMBEDDED_IN_APP");
+        std::env::remove_var(PRODUCTION_SANDBOX_PREF_ENV);
+        std::env::remove_var("LERTIVAINT_MACOS_SEATBELT_RENDERER");
+        std::env::remove_var("LERTIVAINT_SANDBOX_ENFORCE");
     }
 
     #[test]

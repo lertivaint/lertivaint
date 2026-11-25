@@ -24,7 +24,9 @@ bash "${ROOT}/scripts/mac-explorer-cpf8-e11-field-smoke.sh" "${APP}"
 bash "${ROOT}/scripts/mac-explorer-cpf8-c11-field-smoke.sh" "${APP}"
 bash "${ROOT}/scripts/mac-explorer-cpf8-production-gate-field-smoke.sh" "${APP}"
 bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-program-r6-signoff.sh" "${APP}"
-bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-signoff.sh" "${APP}"
+if [[ "${CPF8_SKIP_NESTED_FIELD_100_SIGNOFF:-0}" != "1" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-signoff.sh" "${APP}"
+fi
 
 echo "operatör: shell_export_devtools_parity_status_json → cpf8-devtools-status-last.json"
 echo "operatör: cpf8-devtools-program-signoff-last.json — R6 program kapanış"

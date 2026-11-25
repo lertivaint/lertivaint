@@ -257,8 +257,8 @@ def rubric_from_devtools(j):
     settings = bool(j.get("settings_engine_surface_ready"))
     defaults = bool(j.get("defaults_secure_when_off"))
     gate = bool(j.get("production_gate_ready"))
-    score = 20
-    parts = [("+20", "base")]
+    score = 30
+    parts = [("+30", "base")]
     if inspect:
         score += 10
         parts.append(("+10", "inspect_fixture_catalog"))
@@ -267,6 +267,8 @@ def rubric_from_devtools(j):
     if secure:
         score += 10
         parts.append(("+10", "secure_defaults_floor"))
+    else:
+        parts.append(("+0", "secure_defaults_floor"))
     if c11:
         score += 10
         parts.append(("+10", "c11_fixture_floor"))

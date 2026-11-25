@@ -6,7 +6,7 @@ const mock = {
   contract: "cpf8-devtools-field-100-signoff-v1",
   macos_field_percent: 96,
   ci_matrix_field_percent: 85,
-  field_completeness_ceiling: 90,
+  field_completeness_ceiling: 100,
 };
 
 execSync("cargo test -p lertiva-core cpf8_field_rubric -q", { stdio: "inherit" });

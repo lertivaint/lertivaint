@@ -109,9 +109,17 @@ fi
 
 resolve_export_bin() {
   local app_bin="${APP}/Contents/MacOS/explorer-desktop"
-  if [[ -n "${EXPLORER_DESKTOP_BIN:-}" && -x "${EXPLORER_DESKTOP_BIN}" ]]; then
-    echo "${EXPLORER_DESKTOP_BIN}"
-    return
+  local override="${EXPLORER_DESKTOP_BIN:-}"
+  if [[ -n "${override}" ]]; then
+    if [[ "${override}" == ~* ]]; then
+      override="${HOME}${override#\~}"
+    fi
+    if [[ -x "${override}" ]]; then
+      echo "${override}"
+      return
+    fi
+    echo "HATA: EXPLORER_DESKTOP_BIN not executable: ${override}" >&2
+    exit 3
   fi
   local c
   for c in \

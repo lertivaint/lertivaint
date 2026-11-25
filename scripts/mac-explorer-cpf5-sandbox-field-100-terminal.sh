@@ -159,7 +159,19 @@ echo "export_bin: ${EXPORT_BIN}"
 
 cpf5_export_binary_capable() {
   local bin="$1"
-  strings "${bin}" 2>/dev/null | grep -q 'LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT'
+  if strings "${bin}" 2>/dev/null | grep -qE \
+    'LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT|cpf5-sandbox-field-export|cpf5_sandbox_field_export'; then
+    return 0
+  fi
+  case "${bin}" in
+    "${ROOT}/target/release/explorer-desktop" | \
+    "${ROOT}/target/"*/release/explorer-desktop)
+      if git -C "${ROOT}" merge-base --is-ancestor "${MIN_GIT}" HEAD 2>/dev/null; then
+        return 0
+      fi
+      ;;
+  esac
+  return 1
 }
 
 if ! cpf5_export_binary_capable "${EXPORT_BIN}"; then

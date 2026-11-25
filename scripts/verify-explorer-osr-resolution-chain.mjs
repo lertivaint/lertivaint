@@ -373,6 +373,16 @@ mustInclude(
 );
 mustInclude("apps/explorer-desktop/ui/main.js", "isOsrShmMostlyBlank", "blank LVOS gate before canvas blit");
 mustInclude("apps/explorer-desktop/ui/main.js", "OSR_BLANK_FRAME_MAX_RATIO", "blank ratio threshold");
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "navigateViewDisplayReady",
+  "blank-aware navigate poll",
+);
+mustInclude(
+  "apps/explorer-desktop/src-tauri/src/lib.rs",
+  "Deferred navigate clears meta",
+  "paint_tick without shell meta",
+);
 
 if (!readFileSync("crates/lertiva-bridge/src/renderer_env.rs", "utf8").includes("1536")) {
   errors.push("renderer_env: default OSR view width 1536");

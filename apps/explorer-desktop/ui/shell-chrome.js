@@ -635,9 +635,13 @@ export function pushCpf7ExtensionsSettingsLines(lines, ext, translate) {
 function cpf7ExtensionsTechnicalLine(ext) {
   const smoke = ext.mvp_smoke_script_ready ? "smoke=1" : "smoke=0";
   const subset = ext.mv3_api_subset_ready ? "subset=1" : "subset=0";
+  const sideload =
+    ext.settings_sideload_surface_ready && ext.sideload_panel_bindings_ready
+      ? "sideload=1"
+      : "sideload=0";
   const sig = ext.rules_digest_gate_ready && ext.signature_valid ? "sig=1" : "sig=0";
   const strict = ext.strict_enabled ? "strict=1" : "strict=0";
-  return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sig}`;
+  return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sideload} · ${sig}`;
 }
 
 function cpf9SyncFieldTierLine(sync, translate) {

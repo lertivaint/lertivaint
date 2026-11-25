@@ -100,16 +100,26 @@ else:
         ]
     elif ok and fw > 0:
         hi_blank = blank is not None and float(blank) >= 0.92
+        low_blank = blank is not None and float(blank) < 0.92
+        reject = nav.get("ui_would_reject_shm")
         if hi_blank:
             verdict = "B_blank_shm_frame"
-            lines += ["Boş SHM; sekmede yenile veya #1276 paint pump"]
+            lines += ["Boş SHM; sekmede yenile veya publish ile #1276 paint pump"]
+        elif low_blank and reject is not True:
+            verdict = "GREEN_motor_ok"
+            lines += [
+                "Motor + SHM içerik OK (ok:true, shm_blank_ratio düşük).",
+                "Canvas hâlâ siyahsa: aktif sekmede omnibox Enter, ⌘R veya başka sekmeye geç.",
+                "Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh",
+                "Dock/env’siz kalıcı: Faz3 publish + apply-local-build",
+            ]
         else:
             verdict = "B_motor_ok_canvas_black"
             lines += [
                 "Motor OK (ok:true, kare var); canvas siyah → UI/OSR present.",
                 "Aktif sekme: omnibox Enter veya yenile",
                 "Dock/launchd yerine: bash scripts/mac-explorer-open-daily-driver.sh",
-                "Kalıcı UI: PR #1276",
+                "Kalıcı UI: publish main + apply-local-build",
             ]
     else:
         verdict = "nav_indeterminate"

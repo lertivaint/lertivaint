@@ -126,10 +126,20 @@ Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`;
 
 ## Siyah ekran — tek komut triyaj
 
+**Otomatik tur (omnibox / Ayarlar / Hub yok — önerilen):**
+
+```bash
+bash scripts/mac-explorer-intel-operator-autopilot.sh
+bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c
+```
+
+Motor smoke → persist üretim sandbox → GUI `LERTIVAINT_EXPLORER_OSR_GUI_SMOKE` → `explorer-osr-last-nav.json` → `--export-operator-parity-json`.
+
 **Runbook (Faz 0→4, terminalde tek çıktı):**
 
 ```bash
 bash scripts/mac-explorer-intel-black-screen-runbook.sh
+bash scripts/mac-explorer-intel-black-screen-runbook.sh --autopilot
 bash scripts/mac-explorer-intel-black-screen-runbook.sh --pull --smoke --launch
 ```
 
@@ -141,6 +151,7 @@ bash scripts/mac-explorer-open-daily-driver.sh   # günlük açılış (0.0.43 g
 | SONUÇ | Anlam |
 |-------|--------|
 | `A_enforce_renderer_death` | Üretim enforce, seatbelt yok → child ölür |
+| `GREEN_motor_ok` | `ok:true`, kare + düşük `shm_blank_ratio` |
 | `B_motor_ok_canvas_black` | `ok:true` ama canvas siyah → present/pump |
 | `B_blank_shm_frame` | Boş SHM karesi |
 

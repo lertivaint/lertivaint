@@ -801,7 +801,7 @@
             type="button"
             class="shell-settings-category-btn"
             data-settings-category="search-engine"
-            data-settings-category-target="shell-settings-search-engine-group"
+            data-settings-category-target="shell-settings-appearance-group"
             data-i18n="shell-settings-category-search-engine"
           >
             Search engine
@@ -1027,16 +1027,11 @@
             </select>
           </label>
           </div>
-        </fieldset>
-        <fieldset
-          id="shell-settings-search-engine-group"
-          class="shell-settings-search-engine-group"
-          data-settings-category="search-engine"
-          data-settings-keywords="search engine arama motoru google bing duckduckgo omnibox"
-          data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
-        >
-          <legend data-i18n="shell-settings-search-engine-heading">Search engine</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="search-engine">
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="search-engine"
+            data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
+          >
             <div class="chrome-settings-row chrome-settings-row-stack">
               <span class="chrome-settings-row-label" data-i18n="shell-settings-search-engine">Search engine</span>
               <select id="settings-search-engine" class="shell-settings-input chrome-settings-select">
@@ -1049,6 +1044,14 @@
             </p>
           </div>
         </fieldset>
+        <fieldset
+          id="shell-settings-search-engine-group"
+          class="shell-settings-search-engine-group"
+          data-settings-category="search-engine"
+          data-cpf4-settings-tree-v2-skeleton-anchor="1"
+          hidden
+          aria-hidden="true"
+        ></fieldset>
         <fieldset
           id="shell-settings-startup-group"
           class="shell-settings-startup-group"

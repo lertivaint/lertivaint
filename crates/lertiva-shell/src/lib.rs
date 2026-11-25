@@ -5369,7 +5369,8 @@ mod tests {
         ];
         let mut last = 0usize;
         for id in order {
-            let pos = html.find(id).expect(id);
+            let needle = format!(r#"id="{id}""#);
+            let pos = html.find(&needle).unwrap_or_else(|| panic!("missing {needle}"));
             assert!(pos > last, "section order: {id}");
             last = pos;
         }
@@ -5406,9 +5407,9 @@ mod tests {
         let html =
             fs::read_to_string(root.join("apps/explorer-desktop/ui/index.html")).expect("html");
         assert!(html.contains("shell-settings-actions-group"));
-        let group_start = html.find("shell-settings-actions-group").expect("group");
-        let group_end = html[group_start..].find("</fieldset>").expect("end") + group_start;
-        let save_pos = html.find("shell-settings-save").expect("save");
+        let (group_start, group_end) =
+            settings_fieldset_bounds(&html, "shell-settings-actions-group");
+        let save_pos = html.find(r#"id="shell-settings-save""#).expect("save");
         assert!(save_pos > group_start && save_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P9 S76"));
@@ -5455,9 +5456,14 @@ mod tests {
         let (group_start, group_end) =
             settings_fieldset_bounds(&html, "shell-settings-profile-group");
         let profile_pos = html.find(r#"id="settings-profile""#).expect("profile");
-        let startup_pos = html.find(r#"id="settings-startup-mode""#).expect("startup");
         assert!(profile_pos > group_start && profile_pos < group_end);
-        assert!(startup_pos > group_start && startup_pos < group_end);
+        let (startup_start, startup_end) =
+            settings_fieldset_bounds(&html, "shell-settings-startup-group");
+        let startup_pos = html.find(r#"id="settings-startup-mode""#).expect("startup");
+        assert!(
+            startup_pos > startup_start && startup_pos < startup_end,
+            "startup control lives in shell-settings-startup-group (settings tree v2)"
+        );
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S73"));
     }

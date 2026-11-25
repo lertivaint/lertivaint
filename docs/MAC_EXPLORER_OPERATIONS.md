@@ -126,6 +126,13 @@ Beklenen: `shell_fix_wave` vitrin/manifest ile aynı; `cef_runtime_ready: true`;
 
 ## Siyah ekran — tek komut triyaj
 
+**Runbook (Faz 0→4, terminalde tek çıktı):**
+
+```bash
+bash scripts/mac-explorer-intel-black-screen-runbook.sh
+bash scripts/mac-explorer-intel-black-screen-runbook.sh --pull --smoke --launch
+```
+
 ```bash
 bash scripts/mac-explorer-black-screen-triage.sh
 bash scripts/mac-explorer-open-daily-driver.sh   # günlük açılış (0.0.43 geçiş)

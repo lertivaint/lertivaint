@@ -641,7 +641,10 @@ function cpf7ExtensionsTechnicalLine(ext) {
       : "sideload=0";
   const sig = ext.rules_digest_gate_ready && ext.signature_valid ? "sig=1" : "sig=0";
   const strict = ext.strict_enabled ? "strict=1" : "strict=0";
-  return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sideload} · ${sig}`;
+  const gCount = ext.reference_golden_manifest_count ?? ext.reference_golden_count ?? 0;
+  const gTarget = ext.reference_golden_target ?? 5;
+  const green = `green=${gCount}/${gTarget}`;
+  return `extensions-technical · ${strict} · ${smoke} · ${subset} · ${sideload} · ${green} · ${sig}`;
 }
 
 function cpf9SyncFieldTierLine(sync, translate) {

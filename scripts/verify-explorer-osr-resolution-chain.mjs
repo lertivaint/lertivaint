@@ -366,6 +366,13 @@ mustInclude("apps/explorer-desktop/ui/main.js", "scheduleOsrPaintAfterInput", "w
 mustInclude("apps/explorer-desktop/ui/main.js", "startOsrRefreshPaintBurst", "refresh paint burst");
 mustInclude("apps/explorer-desktop/ui/main.js", "updateOsrChainHud", "OSR chain dev HUD");
 mustInclude("apps/explorer-desktop/ui/index.html", "osr-chain-hud", "OSR chain HUD element");
+mustInclude(
+  "apps/explorer-desktop/ui/main.js",
+  "cpf3-osr-black-frame-pump-v1",
+  "reject black LVOS + sustained paint_tick pump",
+);
+mustInclude("apps/explorer-desktop/ui/main.js", "isOsrShmMostlyBlank", "blank LVOS gate before canvas blit");
+mustInclude("apps/explorer-desktop/ui/main.js", "OSR_BLANK_FRAME_MAX_RATIO", "blank ratio threshold");
 
 if (!readFileSync("crates/lertiva-bridge/src/renderer_env.rs", "utf8").includes("1536")) {
   errors.push("renderer_env: default OSR view width 1536");

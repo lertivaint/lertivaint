@@ -1137,10 +1137,19 @@ async function maybeResolutionChainProbe(r) {
     lastResolutionChainProbe = chain;
     lastResolutionChainProbeMs = now;
     lastOsrChainOneToOne = Boolean(chain?.chain_one_to_one);
-    if (chain?.black_frame_gate && osrCompositorSession) {
-      setOsrLoading(true);
-    } else if (!chain?.black_frame_gate && osrCompositorSession) {
-      setOsrLoading(false);
+    if (chain?.black_frame_gate) {
+      markOsrBlackFrameGate(true);
+      if (osrFluidityCoalesceEnabled && r) {
+        void kickOsrPaintBurst(
+          { tab_kind: "web", use_iframe: false, render: r },
+          { force: true, ticks: OSR_REFRESH_PAINT_BURST_TICKS },
+        );
+      }
+    } else {
+      markOsrBlackFrameGate(false);
+      if (!document.documentElement.dataset.navPending) {
+        setOsrLoading(false);
+      }
     }
     if (document.documentElement.dataset.explorerDevpanels === "1") {
       updateOsrChainHud({ render: r, oneToOne: lastOsrChainOneToOne });
@@ -1269,7 +1278,12 @@ async function presentOsrLiveFrameFromCachedShm() {
 /** R-7: çoğu kare shm blit; arada CEF paint_tick ile güncel kare + pump. */
 async function invokeOsrLivePresentLoop() {
   osrCefPaintTickCounter += 1;
-  const pumpCef = osrCefPaintTickCounter % OSR_CEF_PAINT_TICK_INTERVAL === 0;
+  const forcePump =
+    document.documentElement.dataset.osrBlackFrameGate === "1" ||
+    document.documentElement.dataset.osrLoading === "1" ||
+    document.documentElement.dataset.navPending === "1";
+  const pumpCef =
+    forcePump || osrCefPaintTickCounter % OSR_CEF_PAINT_TICK_INTERVAL === 0;
   if (pumpCef) {
     const render = await invokeOsrPaintTick();
     if (render) {
@@ -1953,6 +1967,11 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     return false;
   }
   const raw = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  if (isOsrShmMostlyBlank(raw)) {
+    markOsrBlackFrameGate(true);
+    return false;
+  }
+  markOsrBlackFrameGate(false);
   updateCpf3OsrShmDisplayCache(r, shmFrame, raw);
   const staged = {
     ...r,
@@ -1998,7 +2017,55 @@ const CPF3_FLUIDITY_INTEL_SHM_LIVE_PRESENT_CONTRACT =
   "cpf3-fluidity-intel-shm-live-present-v1";
 /** Her N canlı present’te bir CEF `paint_tick` (IPC maliyeti). */
 const OSR_CEF_PAINT_TICK_INTERVAL = 3;
+/** `lertiva_core::osr_shm::blank_pixel_ratio` ile aynı eşik (siyah ilk kare). */
+const OSR_BLANK_FRAME_MAX_RATIO = 0.92;
+/** Intel CPU-OSR: siyah karede paint_tick pompalama (`verify-explorer-osr-resolution-chain.mjs`). */
+const CPF3_OSR_BLACK_FRAME_PUMP_CONTRACT = "cpf3-osr-black-frame-pump-v1";
 const SHELL_DEVICE_SCALE_TTL_MS = 2000;
+
+/** Rust `blank_pixel_ratio` ile uyumlu örneklemeli boş kare tespiti. */
+function bgraBytesBlankRatio(raw) {
+  if (!raw?.byteLength || raw.byteLength < 4) {
+    return 1;
+  }
+  const pixels = Math.floor(raw.byteLength / 4);
+  if (pixels <= 0) {
+    return 1;
+  }
+  const step = pixels > 40_000 ? 16 : 1;
+  let blank = 0;
+  let sampled = 0;
+  for (let i = 0; i < pixels; i += step) {
+    const o = i * 4;
+    if (o + 3 >= raw.byteLength) {
+      break;
+    }
+    sampled += 1;
+    const b = raw[o];
+    const g = raw[o + 1];
+    const r = raw[o + 2];
+    const a = raw[o + 3];
+    if (a < 8 || (r < 12 && g < 12 && b < 12)) {
+      blank += 1;
+    }
+  }
+  return sampled > 0 ? blank / sampled : 1;
+}
+
+function isOsrShmMostlyBlank(raw) {
+  return bgraBytesBlankRatio(raw) > OSR_BLANK_FRAME_MAX_RATIO;
+}
+
+function markOsrBlackFrameGate(active) {
+  if (active) {
+    document.documentElement.dataset.osrBlackFrameGate = "1";
+    document.documentElement.dataset.cpf3OsrBlackFramePump = CPF3_OSR_BLACK_FRAME_PUMP_CONTRACT;
+    setOsrLoading(true);
+    return;
+  }
+  delete document.documentElement.dataset.osrBlackFrameGate;
+  delete document.documentElement.dataset.cpf3OsrBlackFramePump;
+}
 
 function notifyOsrFluidityLiveFrame() {
   void invoke("shell_osr_fluidity_live_frame").catch(() => {});
@@ -2111,6 +2178,9 @@ async function paintOsrFromRender(r) {
     }
     scheduleOsrViewportSync({ repaint: true, force: true });
     return false;
+  }
+  if (r?.osr_full_shm_path) {
+    void maybeResolutionChainProbe(r);
   }
   return paintOsrPreviewFromRender(r);
 }
@@ -4840,6 +4910,7 @@ function runNavigate(fn, { hintUrl } = {}) {
       holdPending = viewNeedsAsyncRenderer(view);
       if (!holdPending && renderMetaReadyForDisplay(view?.render)) {
         enableOsrProductionFluidity();
+        void kickOsrPaintBurst(view, { force: true });
       }
       if (holdPending) {
         try {

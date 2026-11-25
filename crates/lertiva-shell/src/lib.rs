@@ -5457,13 +5457,13 @@ mod tests {
             settings_fieldset_bounds(&html, "shell-settings-profile-group");
         let profile_pos = html.find(r#"id="settings-profile""#).expect("profile");
         assert!(profile_pos > group_start && profile_pos < group_end);
-        let (startup_start, startup_end) =
-            settings_fieldset_bounds(&html, "shell-settings-startup-group");
         let startup_pos = html.find(r#"id="settings-startup-mode""#).expect("startup");
         assert!(
-            startup_pos > startup_start && startup_pos < startup_end,
-            "startup control lives in shell-settings-startup-group (settings tree v2)"
+            startup_pos > group_start && startup_pos < group_end,
+            "startup control lives in shell-settings-profile-group (P8 S73)"
         );
+        let switch_pos = html.find(r#"id="shell-profile-switch""#).expect("shell-profile-switch");
+        assert!(switch_pos > group_start && switch_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S73"));
     }

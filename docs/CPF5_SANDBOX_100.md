@@ -63,7 +63,14 @@ bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh "/Applications/Lert
 bash scripts/mac-explorer-intel-paste-report.sh --refresh --sandbox
 ```
 
-`.app` içindeki `explorer-desktop`, repodaki `LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1` desteğine sahip olmalı (yeni dmg). Script: iki origin headless navigate, SDL ölçüm env, parity JSON, signoff; persist `production_sandbox_enabled=0` bırakır.
+`.app` içindeki `explorer-desktop`, repodaki `LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1` desteğine sahip olmalı (yeni dmg **veya** yerel release build). Eski 0.0.43 dmg’de yalnızca script yetmez:
+
+```bash
+eval "$(bash scripts/mac-explorer-build-headless-export-binary.sh)"
+bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh
+```
+
+Script: iki origin headless navigate, SDL ölçüm env, parity JSON, signoff; persist `production_sandbox_enabled=0` bırakır.
 
 ### Saha export protokolü (`cpf5-sandbox-saha-export-v1`)
 

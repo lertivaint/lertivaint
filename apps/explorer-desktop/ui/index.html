@@ -810,7 +810,7 @@
             type="button"
             class="shell-settings-category-btn"
             data-settings-category="startup"
-            data-settings-category-target="shell-settings-startup-group"
+            data-settings-category-target="shell-settings-profile-group"
             data-i18n="shell-settings-category-startup"
           >
             On startup
@@ -1053,52 +1053,10 @@
           id="shell-settings-startup-group"
           class="shell-settings-startup-group"
           data-settings-category="startup"
-          data-settings-keywords="startup başlangıç open pages session restore homepage"
-          data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
-        >
-          <legend data-i18n="shell-settings-startup-heading">On startup</legend>
-          <div class="chrome-settings-card" data-chrome-settings-card="startup">
-            <div class="chrome-settings-row chrome-settings-row-stack">
-              <span class="chrome-settings-row-label" data-i18n="shell-settings-startup">On startup</span>
-              <select id="settings-startup-mode" class="shell-settings-input chrome-settings-select">
-                <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
-                  Continue where you left off
-                </option>
-                <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
-                  Open the homepage
-                </option>
-                <option value="open_startup_pages" data-i18n="shell-settings-startup-pages">
-                  Open a specific set of pages
-                </option>
-              </select>
-            </div>
-            <div
-              id="settings-startup-pages-block"
-              class="chrome-settings-profile-startup-pages"
-              hidden
-            >
-              <label class="chrome-settings-row-stack chrome-settings-row" for="settings-startup-pages">
-                <span class="chrome-settings-row-label" data-i18n="shell-settings-startup-pages-list"
-                  >Startup pages</span
-                >
-                <textarea
-                  id="settings-startup-pages"
-                  class="chrome-settings-textarea shell-settings-input"
-                  rows="4"
-                  spellcheck="false"
-                  data-i18n-placeholder="shell-settings-startup-pages-placeholder"
-                  placeholder="One URL per line"
-                ></textarea>
-              </label>
-              <p class="chrome-settings-row-desc" data-i18n="shell-settings-startup-pages-hint">
-                Each non-empty line opens in its own tab when a new session starts.
-              </p>
-            </div>
-            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
-              Choose what happens when you open a new window or restart Explorer.
-            </p>
-          </div>
-        </fieldset>
+          data-cpf4-settings-tree-v2-skeleton-anchor="1"
+          hidden
+          aria-hidden="true"
+        ></fieldset>
         <fieldset
           id="shell-settings-default-browser-group"
           class="shell-settings-default-browser-group"
@@ -2142,7 +2100,7 @@
           data-cpf4-profile-summary-extensions="1"
           data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
         >
-          <legend data-i18n="shell-settings-profile-heading">Profile</legend>
+          <legend data-i18n="shell-settings-profile-startup-heading">Profile &amp; startup</legend>
           <div class="chrome-settings-card" data-chrome-settings-card="profile">
             <div class="chrome-settings-row chrome-settings-row-stack">
               <span class="chrome-settings-row-label" data-i18n="shell-settings-profile">Profile</span>
@@ -2264,6 +2222,51 @@
                 New profile
               </button>
             </div>
+          </div>
+          <div
+            class="chrome-settings-card"
+            data-chrome-settings-card="startup"
+            data-cpf4-settings-tree-v2-s1="cpf4-settings-tree-v2-s1"
+          >
+            <div class="chrome-settings-row chrome-settings-row-stack">
+              <span class="chrome-settings-row-label" data-i18n="shell-settings-startup">On startup</span>
+              <select id="settings-startup-mode" class="shell-settings-input chrome-settings-select">
+                <option value="restore_last_session" data-i18n="shell-settings-startup-restore">
+                  Continue where you left off
+                </option>
+                <option value="open_homepage" data-i18n="shell-settings-startup-homepage">
+                  Open the homepage
+                </option>
+                <option value="open_startup_pages" data-i18n="shell-settings-startup-pages">
+                  Open a specific set of pages
+                </option>
+              </select>
+            </div>
+            <div
+              id="settings-startup-pages-block"
+              class="chrome-settings-profile-startup-pages"
+              hidden
+            >
+              <label class="chrome-settings-row-stack chrome-settings-row" for="settings-startup-pages">
+                <span class="chrome-settings-row-label" data-i18n="shell-settings-startup-pages-list"
+                  >Startup pages</span
+                >
+                <textarea
+                  id="settings-startup-pages"
+                  class="chrome-settings-textarea shell-settings-input"
+                  rows="4"
+                  spellcheck="false"
+                  data-i18n-placeholder="shell-settings-startup-pages-placeholder"
+                  placeholder="One URL per line"
+                ></textarea>
+              </label>
+              <p class="chrome-settings-row-desc" data-i18n="shell-settings-startup-pages-hint">
+                Each non-empty line opens in its own tab when a new session starts.
+              </p>
+            </div>
+            <p class="chrome-settings-row-desc chrome-settings-row-desc-first" data-i18n="shell-settings-startup-hint">
+              Choose what happens when you open a new window or restart Explorer.
+            </p>
           </div>
         </fieldset>
         <fieldset

@@ -49,6 +49,7 @@ Lertivaint Explorer şu an aramayı DuckDuckGo / host moduna yönlendiriyor; gel
 - Sözleşme stamp: `SEARCH_PROVIDER_BING_PIPELINE_CONTRACT`
 - Verify: `node scripts/verify-search-provider-bing-pipeline.mjs`
 - Rollout plan (TR): `docs/plan/search-provider-bing-rollout.md`
+- **Uygulama fazları (ayrıntılı):** `docs/plan/search-provider-bing-implementation-phases.md`
 
 ## Alternatifler (reddedildi)
 

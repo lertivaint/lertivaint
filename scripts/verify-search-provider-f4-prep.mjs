@@ -9,6 +9,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const required = [
   "docs/runbooks/bing-revenue-go-live.md",
+  "docs/runbooks/bing-github-actions-secrets.md",
   "docs/DEPLOY.md",
   "crates/lertiva-shell/src/search_provider.rs",
   "apps/explorer-desktop/ui/shell-chrome.js",
@@ -36,6 +37,15 @@ if (!provider.includes("ENV_SEARCH_DISPATCH_DAILY_CAP")) {
 const deploy = fs.readFileSync(path.join(root, "docs/DEPLOY.md"), "utf8");
 if (!deploy.includes("LERTIVAINT_BING_PC")) {
   console.error("DEPLOY.md: Bing PC secret missing");
+  process.exit(1);
+}
+
+const ghaSecrets = fs.readFileSync(
+  path.join(root, "docs/runbooks/bing-github-actions-secrets.md"),
+  "utf8",
+);
+if (!ghaSecrets.includes("LERTIVAINT_BING_PC")) {
+  console.error("bing-github-actions-secrets.md: incomplete");
   process.exit(1);
 }
 

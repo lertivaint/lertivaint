@@ -2157,9 +2157,24 @@ export async function syncSearchProviderChromeSurfaces() {
       mode === "live" ? ` ${t("shell-settings-search-revenue-disclosure-live")}` : "";
     settingsStatus.textContent = `${base}${liveNote}`;
   }
+  void syncEuSearchChoiceSettingsHint();
 }
 
 let euSearchChoiceBootDone = false;
+
+export async function syncEuSearchChoiceSettingsHint() {
+  const el = document.getElementById("settings-eu-search-choice-hint");
+  if (!el || !window.__TAURI__?.core?.invoke) return;
+  try {
+    const st = await invoke("shell_eu_search_choice_status");
+    const show = st?.required === true;
+    el.hidden = !show;
+    el.toggleAttribute("aria-hidden", !show);
+  } catch {
+    el.hidden = true;
+    el.setAttribute("aria-hidden", "true");
+  }
+}
 
 function bindEuSearchChoiceDialog() {
   const dlg = document.getElementById("chrome-eu-search-choice");
@@ -2172,6 +2187,7 @@ function bindEuSearchChoiceDialog() {
       if (shell) renderShellChrome(shell);
       syncSearchEngineSettingsUi(shell?.settings?.search_engine ?? engine);
       await syncSearchProviderChromeSurfaces();
+      await syncEuSearchChoiceSettingsHint();
     } catch (err) {
       console.warn("eu_search_choice", err);
     }
@@ -2195,10 +2211,12 @@ export async function maybeShowEuSearchChoiceDialog() {
   } catch {
     return;
   }
+  await syncEuSearchChoiceSettingsHint();
   if (!st?.required) return;
   const dlg = document.getElementById("chrome-eu-search-choice");
   dlg?.classList.remove("hidden");
   dlg?.setAttribute("aria-hidden", "false");
+  dlg?.querySelector('[data-eu-search-choice="bing"]')?.focus();
 }
 
 /** ADR-470 F2.6 — DefaultHost uyarısı + placeholder. */

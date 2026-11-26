@@ -8,6 +8,7 @@ B2,technical,Yüzey parity (NTP/omnibox/öneri),muhendislik,done,scripts/verify-
 B3,technical,Sahte PC yok,muhendislik,done,scripts/verify-search-provider-no-fake-pc.mjs,
 B4,technical,Günlük mutabakat export + fixture,muhendislik,done,scripts/verify-search-provider-metrics.mjs,
 B5,technical,F5 Playwright search provider,muhendislik,done,scripts/verify-search-provider-f5.mjs,
+B6,technical,Program kapısı (F1–F6 prep),muhendislik,done,scripts/verify-search-provider-program.mjs,npm run test
 C1,business,One-pager (MAU/platform) onayı,is gelistirme,pending,docs/partner/bing-product-one-pager.md,Rakamlar TBD
 C2,business,Hedef ülke listesi (TR+),is gelistirme,pending,bing-product-one-pager.md,
 D1,operations,Başvuru kanalı seçildi (Microsoft/Yahoo),is gelistirme,pending,docs/partner/bing-application-runbook.md,B4

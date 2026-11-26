@@ -20,7 +20,7 @@
 1. `node scripts/verify-search-provider-f4-prep.mjs`
 2. `node scripts/verify-search-provider-no-fake-pc.mjs`
 3. Ayarlar → arama durumu: gelir modu **canlı**, PC **evet**
-4. Overflow şeridi: canlı modda gelir uyarısı gizli (beklenen)
+4. Overflow şeridi: canlı modda **gelir: aktif** metni görünür
 5. Hukuk: `shell-settings-search-revenue-disclosure-live` metni onaylı
 
 ## 3. İlk 30 gün (F4.3)

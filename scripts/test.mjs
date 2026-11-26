@@ -20,6 +20,7 @@ if (existsSync("Cargo.toml")) {
     env: { ...process.env, LERTIVAINT_CEF_OPTIONAL: "1" },
   });
   execSync("node scripts/verify-r3-cef-ready.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-search-provider-program.mjs", { stdio: "inherit" });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

@@ -496,6 +496,13 @@ shell-settings-search-pc-no = no
 shell-settings-search-revenue-mode-off = off
 shell-settings-search-revenue-mode-staging = staging
 shell-settings-search-revenue-mode-live = live
+shell-settings-search-revenue-disclosure-live =
+    Search revenue sharing is active under the Microsoft partner agreement.
+shell-eu-search-choice-heading = Choose your search engine
+shell-eu-search-choice-body =
+    European regulations require you to choose a default search provider for this profile.
+shell-eu-search-choice-bing = Microsoft Bing
+shell-eu-search-choice-ddg = DuckDuckGo
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
 shell-settings-profile-picker-hint =

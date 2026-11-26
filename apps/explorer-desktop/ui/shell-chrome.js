@@ -2148,12 +2148,57 @@ export async function syncSearchProviderChromeSurfaces() {
   }
   const settingsStatus = document.getElementById("settings-search-provider-status");
   if (settingsStatus) {
-    settingsStatus.textContent = t("shell-settings-search-provider-status", {
+    const base = t("shell-settings-search-provider-status", {
       provider: st?.provider ?? "—",
       mode: searchRevenueModeLabel(mode),
       pc: st?.pc_configured ? t("shell-settings-search-pc-yes") : t("shell-settings-search-pc-no"),
     });
+    const liveNote =
+      mode === "live" ? ` ${t("shell-settings-search-revenue-disclosure-live")}` : "";
+    settingsStatus.textContent = `${base}${liveNote}`;
   }
+}
+
+let euSearchChoiceBootDone = false;
+
+function bindEuSearchChoiceDialog() {
+  const dlg = document.getElementById("chrome-eu-search-choice");
+  if (!dlg || dlg.dataset.euSearchChoiceBound === "1") return;
+  dlg.dataset.euSearchChoiceBound = "1";
+  const pick = async (engine) => {
+    try {
+      const shell = await invoke("shell_complete_eu_search_choice", { searchEngine: engine });
+      dlg.classList.add("hidden");
+      if (shell) renderShellChrome(shell);
+      syncSearchEngineSettingsUi(shell?.settings?.search_engine ?? engine);
+      await syncSearchProviderChromeSurfaces();
+    } catch (err) {
+      console.warn("eu_search_choice", err);
+    }
+  };
+  dlg.querySelector('[data-eu-search-choice="bing"]')?.addEventListener("click", () => {
+    void pick("bing");
+  });
+  dlg.querySelector('[data-eu-search-choice="duck_duck_go"]')?.addEventListener("click", () => {
+    void pick("duck_duck_go");
+  });
+}
+
+/** ADR-471 F6.2 — AB seçim ekranı (yalnızca gerekli bölgeler). */
+export async function maybeShowEuSearchChoiceDialog() {
+  if (euSearchChoiceBootDone || !window.__TAURI__?.core?.invoke) return;
+  euSearchChoiceBootDone = true;
+  bindEuSearchChoiceDialog();
+  let st;
+  try {
+    st = await invoke("shell_eu_search_choice_status");
+  } catch {
+    return;
+  }
+  if (!st?.required) return;
+  const dlg = document.getElementById("chrome-eu-search-choice");
+  dlg?.classList.remove("hidden");
+  dlg?.setAttribute("aria-hidden", "false");
 }
 
 /** ADR-470 F2.6 — DefaultHost uyarısı + placeholder. */

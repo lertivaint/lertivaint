@@ -1656,6 +1656,56 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-result:hover {
   background: rgb(32 33 36 / 0.06);
 }
 
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice {
+  position: fixed;
+  inset: 0;
+  z-index: 13000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(32 33 36 / 0.45);
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice.hidden {
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice-panel {
+  width: min(440px, 92vw);
+  padding: 20px 22px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(32 33 36 / 0.22);
+  border: 1px solid rgb(218 220 224);
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice-desc {
+  margin: 8px 0 16px;
+  color: #5f6368;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice-btn {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(218 220 224);
+  background: #f8f9fa;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+html[data-product-shell="premium-v2"] .chrome-eu-search-choice-btn:hover {
+  background: rgb(32 33 36 / 0.06);
+}
+
 html[data-product-shell="premium-v2"] .tab-audio-indicator {
   flex-shrink: 0;
   border: none;

@@ -3,14 +3,21 @@
 mod bookmarks;
 mod browsing_history;
 mod closed_tabs;
+mod cpf10_distribution_r1_macos_ui;
+mod cpf10_intel_field_signoff;
 mod cpf10r7_signoff;
+mod cpf11_intel_field_signoff;
+mod cpf11_lertiva_r1_macos_ui;
 mod cpf11r7_signoff;
+mod cpf12_intel_field_signoff;
+mod cpf12_mobile_r1_macos_ui;
 mod cpf12r7_signoff;
 mod cpf4_a11y_advanced;
 mod cpf4_bookmark_dnd;
 mod cpf4_core_felt_w22;
 mod cpf4_download_shelf;
 mod cpf4_downloads_bookmarks_advanced;
+mod cpf4_intel_field_signoff;
 mod cpf4_multi_window_advanced;
 mod cpf4_omnibox_advanced;
 mod cpf4_session_advanced;
@@ -26,6 +33,7 @@ mod cpf4r4_profiles;
 mod cpf4r5_ui;
 mod cpf4r6_windows;
 mod cpf4r7_signoff;
+mod cpf5_intel_field_signoff;
 mod cpf5_sandbox_r2_cef_helper;
 mod cpf5_sandbox_r3_site_isolation;
 mod cpf5_sandbox_r4_security_panel;
@@ -42,6 +50,7 @@ mod cpf5r2_windows_sandbox;
 mod cpf5r3_security_panel;
 mod cpf5r4_sdl_release;
 mod cpf5r7_signoff;
+mod cpf6_intel_field_signoff;
 mod cpf6_web_compat_r1_macos_ui;
 mod cpf6_web_compat_r2_golden_field;
 mod cpf6_web_compat_r3_wpt_field;
@@ -66,27 +75,11 @@ mod cpf7_extensions_ex5_golden_green_production;
 mod cpf7_extensions_ex6_field_100_signoff;
 mod cpf7_extensions_r0_baseline;
 mod cpf7_extensions_r1_macos_ui;
-mod cpf9_sync_r1_macos_ui;
-mod cpf10_distribution_r1_macos_ui;
-mod cpf11_lertiva_r1_macos_ui;
-mod cpf12_mobile_r1_macos_ui;
-mod cpf_consumer_surface_program;
-mod cpf_intel_field_program_signoff;
-mod shell_intel_field_program_signoff;
-mod intel_field_saha_suite;
-mod cpf4_intel_field_signoff;
-mod cpf5_intel_field_signoff;
-mod cpf6_intel_field_signoff;
-mod cpf7_intel_field_signoff;
-mod cpf8_intel_field_signoff;
-mod cpf9_intel_field_signoff;
-mod cpf10_intel_field_signoff;
-mod cpf11_intel_field_signoff;
-mod cpf12_intel_field_signoff;
 mod cpf7_extensions_r2_runtime_host_field;
 mod cpf7_extensions_r3_sideload_field;
 mod cpf7_extensions_r4_golden_green_field;
 mod cpf7_extensions_r6_program_signoff;
+mod cpf7_intel_field_signoff;
 mod cpf7r0_reference_catalog;
 mod cpf7r1_runtime_host;
 mod cpf7r2_sideload_signature;
@@ -104,14 +97,19 @@ mod cpf8_devtools_r3_e11_field;
 mod cpf8_devtools_r4_c11_field;
 mod cpf8_devtools_r5_production_gate_field;
 mod cpf8_devtools_r6_program_signoff;
+mod cpf8_intel_field_signoff;
 mod cpf8r0_devtools_catalog;
 mod cpf8r7_signoff;
+mod cpf9_intel_field_signoff;
 mod cpf9_sync_field_100_signoff;
+mod cpf9_sync_r1_macos_ui;
 mod cpf9_sync_sp2_b13_production;
 mod cpf9_sync_sp3_pwa_production;
 mod cpf9_sync_sp4_c13_production;
 mod cpf9_sync_sp5_production_gate;
 mod cpf9r7_signoff;
+mod cpf_consumer_surface_program;
+mod cpf_intel_field_program_signoff;
 mod cpfc2program_signoff;
 mod cpfprogramr7_signoff;
 mod cpfshellb2programkapanis_signoff;
@@ -122,11 +120,14 @@ mod cpfshellprogramkapanis_signoff;
 mod cpfshellrealcompetitorprogram_signoff;
 mod downloads;
 mod find;
+mod intel_field_saha_suite;
 mod omnibox_history;
-mod shell_profiles;
 mod search_dispatch_metrics;
-mod search_region_policy;
+mod search_eu_choice;
 mod search_provider;
+mod search_region_policy;
+mod shell_intel_field_program_signoff;
+mod shell_profiles;
 mod shell_settings;
 mod site_permissions;
 mod site_zoom;
@@ -146,14 +147,36 @@ pub use bookmarks::{
 };
 pub use browsing_history::BrowsingHistoryStatus;
 pub use closed_tabs::{ClosedTabEntry, ClosedTabsStatus};
+pub use cpf10_distribution_r1_macos_ui::{
+    cpf10_distribution_r1_field_ready, cpf10_distribution_r1_macos_ui_status,
+};
+pub use cpf10_intel_field_signoff::{
+    cpf10_intel_field_signoff_ready, cpf10_intel_field_signoff_status,
+    Cpf10IntelFieldSignoffStatus, CPF10_INTEL_FIELD_CHAIN_CONTRACT,
+    CPF10_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
 pub use cpf10r7_signoff::{
     cpf10r7_competitor_contract_ready, cpf10r7_program_status, Cpf10R7ProgramStatus,
     CPF10R7_SIGNOFF_CONTRACT, CPF10R_PROGRAM_LAST_WAVE, CPF10R_PROGRAM_PHASES,
+};
+pub use cpf11_intel_field_signoff::{
+    cpf11_intel_field_signoff_ready, cpf11_intel_field_signoff_status,
+    Cpf11IntelFieldSignoffStatus, CPF11_INTEL_FIELD_CHAIN_CONTRACT,
+    CPF11_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
+pub use cpf11_lertiva_r1_macos_ui::{
+    cpf11_lertiva_r1_field_ready, cpf11_lertiva_r1_macos_ui_status,
 };
 pub use cpf11r7_signoff::{
     cpf11r7_competitor_contract_ready, cpf11r7_program_status, Cpf11R7ProgramStatus,
     CPF11R7_SIGNOFF_CONTRACT, CPF11R_PROGRAM_LAST_WAVE, CPF11R_PROGRAM_PHASES,
 };
+pub use cpf12_intel_field_signoff::{
+    cpf12_intel_field_signoff_ready, cpf12_intel_field_signoff_status,
+    Cpf12IntelFieldSignoffStatus, CPF12_INTEL_FIELD_CHAIN_CONTRACT,
+    CPF12_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
+pub use cpf12_mobile_r1_macos_ui::{cpf12_mobile_r1_field_ready, cpf12_mobile_r1_macos_ui_status};
 pub use cpf12r7_signoff::{
     cpf12r7_competitor_contract_ready, cpf12r7_program_status, Cpf12R7ProgramStatus,
     CPF12R7_SIGNOFF_CONTRACT, CPF12R_PROGRAM_LAST_WAVE, CPF12R_PROGRAM_PHASES,
@@ -183,6 +206,10 @@ pub use cpf4_downloads_bookmarks_advanced::{
     cpf4_downloads_bookmarks_advanced_status, cpf4_shell_chrome_100_w21_ready,
     Cpf4DownloadsBookmarksAdvancedStatus, CPF4_DOWNLOADS_BOOKMARKS_ADVANCED_PARITY_STAMP,
     CPF4_DOWNLOADS_BOOKMARKS_DEPTH_CONTRACT, CPF4_SHELL_CHROME_100_W21_CONTRACT,
+};
+pub use cpf4_intel_field_signoff::{
+    cpf4_intel_field_signoff_ready, cpf4_intel_field_signoff_status, Cpf4IntelFieldSignoffStatus,
+    CPF4_INTEL_FIELD_CHAIN_CONTRACT, CPF4_INTEL_FIELD_SIGNOFF_CONTRACT,
 };
 pub use cpf4_multi_window_advanced::{
     chrome_tab_between_windows_ready, chrome_window_preview_ready,
@@ -282,6 +309,10 @@ pub use cpf4r7_signoff::{
     cpf4r7_competitor_contract_ready, cpf4r7_program_status, Cpf4R7ProgramStatus,
     CPF4R7_SIGNOFF_CONTRACT, CPF4R_PROGRAM_LAST_WAVE, CPF4R_PROGRAM_PHASES,
 };
+pub use cpf5_intel_field_signoff::{
+    cpf5_intel_field_signoff_ready, cpf5_intel_field_signoff_status, Cpf5IntelFieldSignoffStatus,
+    CPF5_INTEL_FIELD_CHAIN_CONTRACT, CPF5_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
 pub use cpf5_sandbox_r2_cef_helper::{
     cpf5_sandbox_r2_cef_helper_field_ready, cpf5_sandbox_r2_cef_helper_status,
     Cpf5SandboxR2CefHelperStatus, CPF5_SANDBOX_R2_CEF_FIELD_CONTRACT,
@@ -349,6 +380,10 @@ pub use cpf5r4_sdl_release::{
 pub use cpf5r7_signoff::{
     cpf5r7_competitor_contract_ready, cpf5r7_program_status, Cpf5R7ProgramStatus,
     CPF5R7_SIGNOFF_CONTRACT, CPF5R_PROGRAM_LAST_WAVE, CPF5R_PROGRAM_PHASES,
+};
+pub use cpf6_intel_field_signoff::{
+    cpf6_intel_field_signoff_ready, cpf6_intel_field_signoff_status, Cpf6IntelFieldSignoffStatus,
+    CPF6_INTEL_FIELD_CHAIN_CONTRACT, CPF6_INTEL_FIELD_SIGNOFF_CONTRACT,
 };
 pub use cpf6_web_compat_r1_macos_ui::{
     cpf6_web_compat_r1_field_ready, cpf6_web_compat_r1_macos_ui_status,
@@ -465,70 +500,6 @@ pub use cpf7_extensions_r1_macos_ui::{
     cpf7_extensions_r1_field_ready, cpf7_extensions_r1_macos_ui_status,
     Cpf7ExtensionsR1MacosUiStatus, CPF7_EXTENSIONS_R1_FIELD_CONTRACT,
 };
-pub use cpf9_sync_r1_macos_ui::{cpf9_sync_r1_field_ready, cpf9_sync_r1_macos_ui_status};
-pub use cpf10_distribution_r1_macos_ui::{
-    cpf10_distribution_r1_field_ready, cpf10_distribution_r1_macos_ui_status,
-};
-pub use cpf11_lertiva_r1_macos_ui::{
-    cpf11_lertiva_r1_field_ready, cpf11_lertiva_r1_macos_ui_status,
-};
-pub use cpf12_mobile_r1_macos_ui::{
-    cpf12_mobile_r1_field_ready, cpf12_mobile_r1_macos_ui_status,
-};
-pub use cpf_consumer_surface_program::{
-    cpf_consumer_surface_program_ready, cpf_consumer_surface_program_status,
-    CpfConsumerSurfaceProgramStatus, CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT,
-};
-pub use cpf_intel_field_program_signoff::{
-    cpf_intel_field_program_signoff_ready, cpf_intel_field_program_signoff_status,
-    CpfIntelFieldProgramSignoffStatus, CPF_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT,
-    CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT,
-};
-pub use shell_intel_field_program_signoff::{
-    shell_intel_field_program_signoff_ready, shell_intel_field_program_signoff_status,
-    ShellIntelFieldProgramSignoffStatus, SHELL_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT,
-    SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT,
-};
-pub use intel_field_saha_suite::{
-    intel_field_saha_suite_ready, intel_field_saha_suite_status, IntelFieldSahaSuiteStatus,
-    INTEL_FIELD_SAHA_SUITE_CONTRACT,
-};
-pub use cpf4_intel_field_signoff::{
-    cpf4_intel_field_signoff_ready, cpf4_intel_field_signoff_status, Cpf4IntelFieldSignoffStatus,
-    CPF4_INTEL_FIELD_CHAIN_CONTRACT, CPF4_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf5_intel_field_signoff::{
-    cpf5_intel_field_signoff_ready, cpf5_intel_field_signoff_status, Cpf5IntelFieldSignoffStatus,
-    CPF5_INTEL_FIELD_CHAIN_CONTRACT, CPF5_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf6_intel_field_signoff::{
-    cpf6_intel_field_signoff_ready, cpf6_intel_field_signoff_status, Cpf6IntelFieldSignoffStatus,
-    CPF6_INTEL_FIELD_CHAIN_CONTRACT, CPF6_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf7_intel_field_signoff::{
-    cpf7_intel_field_signoff_ready, cpf7_intel_field_signoff_status, Cpf7IntelFieldSignoffStatus,
-    CPF7_INTEL_FIELD_CHAIN_CONTRACT, CPF7_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf8_intel_field_signoff::{
-    cpf8_intel_field_signoff_ready, cpf8_intel_field_signoff_status, Cpf8IntelFieldSignoffStatus,
-    CPF8_INTEL_FIELD_CHAIN_CONTRACT, CPF8_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf9_intel_field_signoff::{
-    cpf9_intel_field_signoff_ready, cpf9_intel_field_signoff_status, Cpf9IntelFieldSignoffStatus,
-    CPF9_INTEL_FIELD_CHAIN_CONTRACT, CPF9_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf10_intel_field_signoff::{
-    cpf10_intel_field_signoff_ready, cpf10_intel_field_signoff_status, Cpf10IntelFieldSignoffStatus,
-    CPF10_INTEL_FIELD_CHAIN_CONTRACT, CPF10_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf11_intel_field_signoff::{
-    cpf11_intel_field_signoff_ready, cpf11_intel_field_signoff_status, Cpf11IntelFieldSignoffStatus,
-    CPF11_INTEL_FIELD_CHAIN_CONTRACT, CPF11_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
-pub use cpf12_intel_field_signoff::{
-    cpf12_intel_field_signoff_ready, cpf12_intel_field_signoff_status, Cpf12IntelFieldSignoffStatus,
-    CPF12_INTEL_FIELD_CHAIN_CONTRACT, CPF12_INTEL_FIELD_SIGNOFF_CONTRACT,
-};
 pub use cpf7_extensions_r2_runtime_host_field::{
     cpf7_extensions_r2_runtime_host_field_ready, cpf7_extensions_r2_runtime_host_field_status,
     Cpf7ExtensionsR2RuntimeHostFieldStatus, CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT,
@@ -545,6 +516,10 @@ pub use cpf7_extensions_r6_program_signoff::{
     cpf7_extensions_r6_program_field_ready, cpf7_extensions_r6_program_status,
     Cpf7ExtensionsR6ProgramStatus, CPF7_EXTENSIONS_PROGRAM_FIELD_PHASES,
     CPF7_EXTENSIONS_R6_PROGRAM_CONTRACT,
+};
+pub use cpf7_intel_field_signoff::{
+    cpf7_intel_field_signoff_ready, cpf7_intel_field_signoff_status, Cpf7IntelFieldSignoffStatus,
+    CPF7_INTEL_FIELD_CHAIN_CONTRACT, CPF7_INTEL_FIELD_SIGNOFF_CONTRACT,
 };
 pub use cpf7r0_reference_catalog::{
     cpf7r0_competitor_contract_ready, cpf7r0_reference_catalog_status,
@@ -622,6 +597,10 @@ pub use cpf8_devtools_r6_program_signoff::{
     Cpf8DevToolsR6ProgramStatus, CPF8_DEVTOOLS_PROGRAM_FIELD_PHASES,
     CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT,
 };
+pub use cpf8_intel_field_signoff::{
+    cpf8_intel_field_signoff_ready, cpf8_intel_field_signoff_status, Cpf8IntelFieldSignoffStatus,
+    CPF8_INTEL_FIELD_CHAIN_CONTRACT, CPF8_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
 pub use cpf8r0_devtools_catalog::{
     cpf8r0_competitor_contract_ready, cpf8r0_devtools_catalog_status, Cpf8R0DevToolsCatalogStatus,
     CPF8R0_DEVTOOLS_CATALOG_CONTRACT,
@@ -630,10 +609,15 @@ pub use cpf8r7_signoff::{
     cpf8r7_competitor_contract_ready, cpf8r7_program_status, Cpf8R7ProgramStatus,
     CPF8R7_SIGNOFF_CONTRACT, CPF8R_PROGRAM_LAST_WAVE, CPF8R_PROGRAM_PHASES,
 };
+pub use cpf9_intel_field_signoff::{
+    cpf9_intel_field_signoff_ready, cpf9_intel_field_signoff_status, Cpf9IntelFieldSignoffStatus,
+    CPF9_INTEL_FIELD_CHAIN_CONTRACT, CPF9_INTEL_FIELD_SIGNOFF_CONTRACT,
+};
 pub use cpf9_sync_field_100_signoff::{
     cpf9_sync_field_100_signoff_ready, cpf9_sync_field_100_signoff_status,
     Cpf9SyncField100SignoffStatus, CPF9_SYNC_FIELD_100_SIGNOFF_CONTRACT,
 };
+pub use cpf9_sync_r1_macos_ui::{cpf9_sync_r1_field_ready, cpf9_sync_r1_macos_ui_status};
 pub use cpf9_sync_sp2_b13_production::{
     cpf9_sync_sp2_b13_production_ready, cpf9_sync_sp2_b13_production_status,
     Cpf9SyncSp2B13ProductionStatus, CPF9_SYNC_SP2_B13_PRODUCTION_CONTRACT,
@@ -653,6 +637,15 @@ pub use cpf9_sync_sp5_production_gate::{
 pub use cpf9r7_signoff::{
     cpf9r7_competitor_contract_ready, cpf9r7_program_status, Cpf9R7ProgramStatus,
     CPF9R7_SIGNOFF_CONTRACT, CPF9R_PROGRAM_LAST_WAVE, CPF9R_PROGRAM_PHASES,
+};
+pub use cpf_consumer_surface_program::{
+    cpf_consumer_surface_program_ready, cpf_consumer_surface_program_status,
+    CpfConsumerSurfaceProgramStatus, CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT,
+};
+pub use cpf_intel_field_program_signoff::{
+    cpf_intel_field_program_signoff_ready, cpf_intel_field_program_signoff_status,
+    CpfIntelFieldProgramSignoffStatus, CPF_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT,
+    CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT,
 };
 pub use cpfc2program_signoff::{
     cpfc2program_competitor_contract_ready, cpfc2program_program_status, CpfC2ProgramStatus,
@@ -694,35 +687,49 @@ pub use cpfshellrealcompetitorprogram_signoff::{
 };
 pub use downloads::{unique_path_in_directory, DownloadItem, DownloadShelfStatus, DownloadState};
 pub use find::FindInPageStatus;
+pub use intel_field_saha_suite::{
+    intel_field_saha_suite_ready, intel_field_saha_suite_status, IntelFieldSahaSuiteStatus,
+    INTEL_FIELD_SAHA_SUITE_CONTRACT,
+};
 use lertiva_core::perf_budget::MAX_TABS_DEFAULT;
 use lertiva_net::{parse_url, Scheme, Url};
 pub use omnibox_history::{
     OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
 };
-use serde::{Deserialize, Serialize};
-pub use shell_profiles::{
-    profile_data_dir, profile_insight, profile_insight_live, resolve_startup_profile_id,
-    sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
-    ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
-    PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
-};
-pub use search_region_policy::{
-    effective_default_search_engine, policy_for_iso, search_engine_allowed_in_region,
-    search_region_policy_from_env, SearchRegionPolicy, SEARCH_REGION_POLICY_CONTRACT,
-};
 pub use search_dispatch_metrics::{
     export_metrics_csv, list_metric_day_files, load_day_metrics, metrics_dir,
-    prune_metrics_older_than, region_iso_for_metrics, record_dispatch_event, utc_day_string_now,
+    prune_metrics_older_than, record_dispatch_event, region_iso_for_metrics, utc_day_string_now,
     SearchDispatchEvent, ENV_METRICS_DAY_UTC, ENV_REGION_ISO, ENV_SEARCH_METRICS_DIR,
     ENV_SEARCH_METRICS_DISABLED, METRICS_RETENTION_DAYS, SEARCH_DISPATCH_METRICS_CONTRACT,
+};
+pub use search_eu_choice::{
+    apply_eu_search_choice, eu_search_choice_required, eu_search_choice_status,
+    EuSearchChoiceStatus, SEARCH_EU_CHOICE_CONTRACT,
 };
 pub use search_provider::{
     bing_partner_pc_from_env, build_search_url, build_search_url_for_surface,
     evaluate_search_provider_status, evaluate_search_revenue_mode, record_search_dispatch,
     search_dispatch_count, search_dispatch_surface_from_str, search_revenue_enabled_from_env,
     SearchDispatchSurface, SearchProviderStatus, SearchRevenueMode, ENV_BING_PARTNER_PC,
-    ENV_SEARCH_REVENUE_ENABLED, SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
-    SEARCH_PROVIDER_REVENUE_CONTRACT,
+    ENV_SEARCH_DISPATCH_DAILY_CAP, ENV_SEARCH_REVENUE_ENABLED,
+    SEARCH_PROVIDER_BING_PIPELINE_CONTRACT, SEARCH_PROVIDER_REVENUE_CONTRACT,
+};
+pub use search_region_policy::{
+    effective_default_search_engine, is_eu_jurisdiction, policy_for_iso,
+    search_engine_allowed_in_region, search_region_policy_from_env, SearchRegionPolicy,
+    SEARCH_REGION_POLICY_CONTRACT,
+};
+use serde::{Deserialize, Serialize};
+pub use shell_intel_field_program_signoff::{
+    shell_intel_field_program_signoff_ready, shell_intel_field_program_signoff_status,
+    ShellIntelFieldProgramSignoffStatus, SHELL_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT,
+    SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT,
+};
+pub use shell_profiles::{
+    profile_data_dir, profile_insight, profile_insight_live, resolve_startup_profile_id,
+    sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
+    ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
+    DEFAULT_PROFILE_ID, PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT,
 };
 pub use shell_settings::{
     default_search_engine_for_release_channel, is_product_newtab_url, resolve_omnibox_input,
@@ -1110,6 +1117,11 @@ impl ShellState {
 
     pub fn shell_settings(&self) -> ShellSettings {
         self.settings.clone()
+    }
+
+    /// ADR-471 F6.2 — AB arama motoru seçim ekranı.
+    pub fn complete_eu_search_choice(&mut self, engine: SearchEngine) -> Result<(), ShellError> {
+        search_eu_choice::apply_eu_search_choice(&mut self.settings, engine)
     }
 
     pub fn update_shell_settings(&mut self, settings: ShellSettings) -> Result<(), ShellError> {
@@ -5406,7 +5418,9 @@ mod tests {
         let mut last = 0usize;
         for id in order {
             let needle = format!(r#"id="{id}""#);
-            let pos = html.find(&needle).unwrap_or_else(|| panic!("missing {needle}"));
+            let pos = html
+                .find(&needle)
+                .unwrap_or_else(|| panic!("missing {needle}"));
             assert!(pos > last, "section order: {id}");
             last = pos;
         }
@@ -5508,7 +5522,9 @@ mod tests {
             startup_pos > group_start && startup_pos < group_end,
             "startup control lives in shell-settings-profile-group (P8 S73)"
         );
-        let switch_pos = html.find(r#"id="shell-profile-switch""#).expect("shell-profile-switch");
+        let switch_pos = html
+            .find(r#"id="shell-profile-switch""#)
+            .expect("shell-profile-switch");
         assert!(switch_pos > group_start && switch_pos < group_end);
         let spec = fs::read_to_string(root.join("e2e/shell-keyboard-tour.spec.mjs")).expect("spec");
         assert!(spec.contains("P8 S73"));

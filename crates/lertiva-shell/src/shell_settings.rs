@@ -57,6 +57,9 @@ pub enum UiLocalePreference {
 pub struct ShellSettings {
     pub homepage_url: String,
     pub search_engine: SearchEngine,
+    /// ADR-471 F6.2 — AB DMA arama motoru seçim ekranı tamamlandı.
+    #[serde(default)]
+    pub eu_search_engine_choice_completed: bool,
     pub bookmark_bar_visible: bool,
     /// Boş → platform varsayılanı (`~/.config/lertivaint/downloads`).
     pub download_directory: String,
@@ -286,6 +289,7 @@ impl Default for ShellSettings {
         Self {
             homepage_url: PRODUCT_NEWTAB_HOME.into(),
             search_engine: default_search_engine_for_release_channel(),
+            eu_search_engine_choice_completed: false,
             bookmark_bar_visible: true,
             download_directory: String::new(),
             startup_mode: ShellStartupMode::default(),
@@ -345,7 +349,11 @@ pub fn sync_language_prefs_process_env(settings: &ShellSettings) {
     }
     std::env::set_var(
         "LERTIVAINT_SPELLCHECK",
-        if settings.spellcheck_enabled { "1" } else { "0" },
+        if settings.spellcheck_enabled {
+            "1"
+        } else {
+            "0"
+        },
     );
 }
 
@@ -361,7 +369,11 @@ pub fn sync_accessibility_prefs_process_env(settings: &ShellSettings) {
     );
     std::env::set_var(
         "LERTIVAINT_REDUCED_MOTION_FORCE",
-        if settings.force_reduced_motion { "1" } else { "0" },
+        if settings.force_reduced_motion {
+            "1"
+        } else {
+            "0"
+        },
     );
 }
 
@@ -369,11 +381,19 @@ pub fn sync_accessibility_prefs_process_env(settings: &ShellSettings) {
 pub fn sync_performance_prefs_process_env(settings: &ShellSettings) {
     std::env::set_var(
         "LERTIVAINT_MEMORY_SAVER",
-        if settings.memory_saver_enabled { "1" } else { "0" },
+        if settings.memory_saver_enabled {
+            "1"
+        } else {
+            "0"
+        },
     );
     std::env::set_var(
         "LERTIVAINT_PRELOAD_PAGES",
-        if settings.preload_pages_enabled { "1" } else { "0" },
+        if settings.preload_pages_enabled {
+            "1"
+        } else {
+            "0"
+        },
     );
 }
 
@@ -423,7 +443,11 @@ pub fn sync_privacy_prefs_process_env(settings: &ShellSettings) {
     );
     std::env::set_var(
         "LERTIVAINT_CLEAR_COOKIES_ON_EXIT",
-        if settings.clear_cookies_on_exit { "1" } else { "0" },
+        if settings.clear_cookies_on_exit {
+            "1"
+        } else {
+            "0"
+        },
     );
 }
 
@@ -509,7 +533,10 @@ pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url,
 }
 
 /// Öneri satırları — aynı URL, dispatch sayaçları artmaz.
-pub fn resolve_omnibox_suggestion_url(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
+pub fn resolve_omnibox_suggestion_url(
+    settings: &ShellSettings,
+    raw: &str,
+) -> Result<Url, ShellError> {
     resolve_omnibox_input_preview(
         settings,
         raw,

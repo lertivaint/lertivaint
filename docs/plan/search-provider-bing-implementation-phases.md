@@ -112,13 +112,19 @@
 
 | ID | Görev | Kabul |
 |----|--------|-------|
-| F4.1 | GitHub Actions / deploy secret `LERTIVAINT_BING_PC` | prod only |
-| F4.2 | `LERTIVAINT_SEARCH_REVENUE_ENABLED=1` stable kanal | ribbon “gelir: aktif” |
-| F4.3 | İlk 30 gün staging reconciliation haftalık | runbook |
-| F4.4 | Hukuk: gelir payı cümlesi ayarlarda aktif | avukat onay |
-| F4.5 | Fraud guard: kullanıcı başı günlük arama üst sınırı (opsiyonel) | config |
+| F4.1 | GitHub Actions / deploy secret `LERTIVAINT_BING_PC` | prod only — **prep** ✓ `DEPLOY.md` |
+| F4.2 | `LERTIVAINT_SEARCH_REVENUE_ENABLED=1` stable kanal | ribbon “gelir: aktif” — **GATE** |
+| F4.3 | İlk 30 gün staging reconciliation haftalık | runbook ✓ `bing-revenue-go-live.md` |
+| F4.4 | Hukuk: gelir payı cümlesi ayarlarda aktif | i18n ✓; **avukat onay** bekler |
+| F4.5 | Fraud guard: kullanıcı başı günlük arama üst sınırı (opsiyonel) | ✓ `LERTIVAINT_SEARCH_DISPATCH_DAILY_CAP` |
 
-**İzin:** **Zorunlu** bu fazda.
+**İzin:** **Zorunlu** canlı gelir için. Prep: `verify-search-provider-f4-prep.mjs`.
+
+---
+
+## F4 prep (sözleşme öncesi mühendislik) — ✓
+
+Runbook, günlük cap env, canlı mod ayar metni; secret **değeri** yok.
 
 ---
 
@@ -139,7 +145,7 @@
 | ID | Görev |
 |----|--------|
 | F6.1 | `RegionPolicy`: TR, EU, US motor listesi ✓ | `search_region_policy.rs` |
-| F6.2 | EU choice screen (DMA) — ayrı ADR | [ADR-471](../adr/471-search-region-policy-eu-gate.md) yapılmadı |
+| F6.2 | EU choice screen (DMA) — iskelet ✓ | `search_eu_choice.rs`, Tauri, `#chrome-eu-search-choice` |
 | F6.3 | Varsayılan Bing yalnızca izin verilen ülkeler ✓ | `effective_default_search_engine` |
 
 ---
@@ -156,6 +162,7 @@ ADR-470 F4 ile aynı; ayrı sözleşme ADR.
 crates/lertiva-shell/src/search_provider.rs     [F1–F3]
 crates/lertiva-shell/src/search_dispatch_metrics.rs [F3]
 crates/lertiva-shell/src/search_region_policy.rs   [F6]
+crates/lertiva-shell/src/search_eu_choice.rs       [F6.2]
 crates/lertiva-shell/src/bin/lertiva-search-metrics.rs [F3]
 crates/lertiva-shell/src/shell_settings.rs      [F2 default policy]
 apps/explorer-desktop/ui/ntp-start.js           [F2 invoke]
@@ -183,6 +190,7 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F3b | `verify-search-provider-f3b.mjs` |
 | F2-GATE | `verify-search-provider-f2-gate.mjs` |
 | F6 | `verify-search-provider-f6.mjs` |
+| F4 prep | `verify-search-provider-f4-prep.mjs` |
 
 ---
 

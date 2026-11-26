@@ -3450,7 +3450,9 @@ fn cpf3_fluidity_field_ready_value(v: &serde_json::Value) -> bool {
     live >= 2 && fused >= intel_min
 }
 
-fn write_osr_fluidity_status_snapshot(st: &OsrFluidityStatus) -> Result<std::path::PathBuf, String> {
+fn write_osr_fluidity_status_snapshot(
+    st: &OsrFluidityStatus,
+) -> Result<std::path::PathBuf, String> {
     let json = serde_json::to_string_pretty(st).map_err(|e| e.to_string())?;
     let dir = explorer_support_dir().ok_or("support dir missing")?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -5232,7 +5234,38 @@ fn shell_search_provider_status(
     state: State<AppState>,
 ) -> Result<lertiva_shell::SearchProviderStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(lertiva_shell::evaluate_search_provider_status(&shell.settings))
+    Ok(lertiva_shell::evaluate_search_provider_status(
+        &shell.settings,
+    ))
+}
+
+/// ADR-471 F6.2 — AB arama motoru seçim ekranı durumu.
+#[tauri::command]
+fn shell_eu_search_choice_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::EuSearchChoiceStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(lertiva_shell::eu_search_choice_status(&shell.settings))
+}
+
+#[tauri::command]
+fn shell_complete_eu_search_choice(
+    state: State<AppState>,
+    search_engine: String,
+) -> Result<ShellChromeView, String> {
+    let engine = match search_engine.trim() {
+        "bing" => lertiva_shell::SearchEngine::Bing,
+        "duck_duck_go" => lertiva_shell::SearchEngine::DuckDuckGo,
+        other => {
+            return Err(format!("unknown search_engine: {other}"));
+        }
+    };
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    shell
+        .complete_eu_search_choice(engine)
+        .map_err(|e| e.to_string())?;
+    shell.persist_if_enabled();
+    Ok(shell_chrome(&shell))
 }
 
 #[tauri::command]
@@ -10982,10 +11015,7 @@ fn prepare_cpf5_sandbox_field_export_measure(state: &AppState) -> Result<(), Str
     );
     std::env::set_var("LERTIVAINT_SANDBOX_ENFORCE", "1");
     std::env::set_var("LERTIVAINT_MACOS_SEATBELT_RENDERER", "1");
-    std::env::set_var(
-        lertiva_core::sandbox::PRODUCTION_SANDBOX_PREF_ENV,
-        "1",
-    );
+    std::env::set_var(lertiva_core::sandbox::PRODUCTION_SANDBOX_PREF_ENV, "1");
     lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
     Ok(())
 }
@@ -11208,6 +11238,8 @@ pub fn run() {
             shell_omnibox_suggestions,
             shell_resolve_omnibox_input,
             shell_search_provider_status,
+            shell_eu_search_choice_status,
+            shell_complete_eu_search_choice,
             shell_toggle_pin_tab,
             shell_reorder_tab,
             shell_detach_tab_to_new_window,
@@ -11374,7 +11406,8 @@ mod ui_locale_tests {
 
     #[test]
     fn vitrin_manifest_latest_from_releases() {
-        let body = r#"{"product":{"vitrinProductVersion":"0.0.40"},"releases":[{"version":"0.0.43"}]}"#;
+        let body =
+            r#"{"product":{"vitrinProductVersion":"0.0.40"},"releases":[{"version":"0.0.43"}]}"#;
         assert_eq!(
             vitrin_latest_from_manifest_body(body).as_deref(),
             Some("0.0.43")

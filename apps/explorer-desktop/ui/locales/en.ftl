@@ -64,6 +64,7 @@ chrome-window-roster-summary = { $count } of { $max } windows · { $label }
 chrome-window-golden-flow-ready = Daily driver golden flow multi_window ready
 chrome-window-golden-flow-pending = Daily driver golden flow multi_window pending
 nav-refresh = Reload
+nav-stop = Stop
 bookmark-add = Add bookmark
 bookmark-bar-label = Bookmarks
 bookmark-remove-label = Remove bookmark { $title }

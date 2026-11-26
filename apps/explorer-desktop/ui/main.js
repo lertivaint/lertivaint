@@ -856,10 +856,49 @@ async function refreshChromeTabsForLoadingState() {
   }
 }
 
+function syncRefreshNavControlButton(loading) {
+  if (!refreshTabBtn) {
+    return;
+  }
+  if (loading) {
+    refreshTabBtn.dataset.shellNavControl = "stop";
+    refreshTabBtn.textContent = "×";
+    refreshTabBtn.setAttribute("aria-label", t("nav-stop"));
+    refreshTabBtn.removeAttribute("data-i18n");
+    refreshTabBtn.removeAttribute("data-i18n-attr");
+  } else {
+    delete refreshTabBtn.dataset.shellNavControl;
+    refreshTabBtn.textContent = "↻";
+    refreshTabBtn.setAttribute("data-i18n", "nav-refresh");
+    refreshTabBtn.setAttribute("data-i18n-attr", "aria-label");
+    refreshTabBtn.setAttribute("aria-label", t("nav-refresh"));
+  }
+}
+
+function isShellNavLoadingActive() {
+  const root = document.documentElement;
+  return root.dataset.shellNavLoading === "1" || root.dataset.navPending === "1";
+}
+
+function stopShellNavigation() {
+  if (!isShellNavLoadingActive()) {
+    return;
+  }
+  stopNavPendingPaintPump();
+  delete document.documentElement.dataset.navPending;
+  setOsrLoading(false);
+  markOsrBlackFrameGate(false);
+  syncShellNavLoadingChrome(false);
+  if (chromeNavAnnouncer) {
+    chromeNavAnnouncer.textContent = t("nav-stop");
+  }
+}
+
 function syncShellNavLoadingChrome(active, { urlHint = "" } = {}) {
   const root = document.documentElement;
   if (active) {
     root.dataset.shellNavLoading = "1";
+    syncRefreshNavControlButton(true);
     refreshTabBtn?.setAttribute("aria-busy", "true");
     if (urlHint) {
       syncChromeLinkStatus(urlHint);
@@ -872,6 +911,7 @@ function syncShellNavLoadingChrome(active, { urlHint = "" } = {}) {
     void refreshChromeTabsForLoadingState();
   } else {
     delete root.dataset.shellNavLoading;
+    syncRefreshNavControlButton(false);
     refreshTabBtn?.removeAttribute("aria-busy");
     void refreshChromeTabsForLoadingState();
   }
@@ -5255,8 +5295,13 @@ initShellChrome({
   navError: document.getElementById("nav-error"),
   onActivate: (tabId) => runNavigate(() => invoke("activate_tab", { tabId })),
   onClose: (tabId) => runNavigate(() => invoke("close_tab", { tabId })),
-  onRefresh: () =>
-    runNavigate(() => invoke("refresh_tab")).finally(() => startOsrRefreshPaintBurst()),
+  onRefresh: () => {
+    if (isShellNavLoadingActive()) {
+      stopShellNavigation();
+      return Promise.resolve();
+    }
+    return runNavigate(() => invoke("refresh_tab")).finally(() => startOsrRefreshPaintBurst());
+  },
   onBack: () => runNavigate(() => invoke("shell_go_back")),
   onForward: () => runNavigate(() => invoke("shell_go_forward")),
   onHome: () => runNavigate(() => invoke("shell_navigate_home")),

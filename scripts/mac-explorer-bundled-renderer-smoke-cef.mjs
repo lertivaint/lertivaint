@@ -18,6 +18,18 @@ function shrinkOsrBase64InText(text) {
   );
 }
 
+function pkillCefOrphans() {
+  if (process.platform !== "darwin") return;
+  try {
+    execSync(
+      'pkill -f "explorer-renderer" 2>/dev/null; pkill -f "Lertivaint Explorer Renderer Helper" 2>/dev/null; pkill -f "Lertivaint Explorer Renderer" 2>/dev/null; true',
+      { encoding: "utf8", stdio: "ignore" },
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
 function countCefHelpers() {
   if (process.platform !== "darwin") return 0;
   try {
@@ -164,19 +176,55 @@ child.stderr.on("data", (c) => {
 child.stdin.write(`${nav}\n`);
 
 let killEscalation = null;
+let hardExitTimer = null;
+let exited = false;
+
+function clearSmokeTimers() {
+  clearTimeout(failTimer);
+  if (killEscalation) clearTimeout(killEscalation);
+  if (hardExitTimer) clearTimeout(hardExitTimer);
+  clearInterval(helperPoll);
+  clearInterval(paintPump);
+}
+
+function exitSmoke(code, metaLine) {
+  if (exited) return;
+  exited = true;
+  clearSmokeTimers();
+  if (metaLine) process.stdout.write(metaLine);
+  process.exit(code);
+}
+
 const failTimer = setTimeout(() => {
-  if (child.killed) return;
-  child.kill("SIGTERM");
+  process.stderr.write(
+    `bundled-smoke-cef: navigate deadline ${secs}s (SIGTERM→SIGKILL)\n`,
+  );
+  try {
+    child.kill("SIGTERM");
+  } catch {
+    /* closed */
+  }
   killEscalation = setTimeout(() => {
-    if (!child.killed) child.kill("SIGKILL");
+    try {
+      if (!child.killed) child.kill("SIGKILL");
+    } catch {
+      /* closed */
+    }
+    pkillCefOrphans();
+    hardExitTimer = setTimeout(() => {
+      pkillCefOrphans();
+      process.stdout.write(shrinkOsrBase64InText(out));
+      exitSmoke(
+        124,
+        `\nSMOKE_META timeout_sec=${secs} hang_after_kill=1 nav_committed=${navCommitted}\n`,
+      );
+    }, 8000);
   }, 5000);
 }, secs * 1000);
 
 child.on("close", (code) => {
-  clearTimeout(failTimer);
-  if (killEscalation) clearTimeout(killEscalation);
-  clearInterval(helperPoll);
-  clearInterval(paintPump);
+  if (exited) return;
+  clearSmokeTimers();
   helperMax = Math.max(helperMax, countCefHelpers());
   if (!paintTickSent && child.stdin.writable) {
     try {
@@ -209,5 +257,5 @@ child.on("close", (code) => {
     `\nSMOKE_META helper_count=${helperMax} paint_tick=${paintOk ? "ok" : "skip"} chain_nav=${chainMeta}\n`,
   );
   const ok = navCommitted && !cefError && (paintOk || ntpCefSkipped);
-  process.exit(ok ? 0 : code === 0 ? 3 : code ?? 1);
+  exitSmoke(ok ? 0 : code === 0 ? 3 : code ?? 1, "");
 });

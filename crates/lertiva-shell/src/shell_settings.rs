@@ -491,11 +491,12 @@ pub use lertiva_net::is_product_newtab_url;
 /// E7 F2.4 — yeni profil / varsayılan ayarlar (persist edilmiş profiller etkilenmez).
 pub fn default_search_engine_for_release_channel() -> SearchEngine {
     let ch = lertiva_core::distribution::release_channel();
-    if ch.eq_ignore_ascii_case("stable") {
+    let channel_default = if ch.eq_ignore_ascii_case("stable") {
         SearchEngine::Bing
     } else {
         SearchEngine::DuckDuckGo
-    }
+    };
+    crate::search_region_policy::effective_default_search_engine(channel_default)
 }
 
 /// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
@@ -579,7 +580,10 @@ mod tests {
     fn f24_default_search_engine_follows_release_channel() {
         let _guard = ENV_LOCK.lock().unwrap();
         // SAFETY: test-only single-threaded lock
-        unsafe { std::env::set_var("LERTIVAINT_RELEASE_CHANNEL", "stable") };
+        unsafe {
+            std::env::set_var("LERTIVAINT_REGION_ISO", "TR");
+            std::env::set_var("LERTIVAINT_RELEASE_CHANNEL", "stable");
+        }
         assert_eq!(
             default_search_engine_for_release_channel(),
             SearchEngine::Bing
@@ -589,7 +593,10 @@ mod tests {
             default_search_engine_for_release_channel(),
             SearchEngine::DuckDuckGo
         );
-        unsafe { std::env::remove_var("LERTIVAINT_RELEASE_CHANNEL") };
+        unsafe {
+            std::env::remove_var("LERTIVAINT_RELEASE_CHANNEL");
+            std::env::remove_var("LERTIVAINT_REGION_ISO");
+        }
     }
 
     #[test]

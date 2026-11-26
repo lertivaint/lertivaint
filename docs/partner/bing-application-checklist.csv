@@ -1,6 +1,6 @@
 id,category,item,owner,status,evidence,notes
 A1,legal,Şirket unvanı ve yetkili imza listesi güncel,hukuk,pending,,ADR-470 exhibit C
-A2,legal,KVKK aydınlatma — arama ve gelir payı cümlesi (taslak),hukuk,pending,docs/plan F2-GATE,F4 öncesi avukat onayı
+A2,legal,KVKK aydınlatma — arama ve gelir payı cümlesi (taslak),hukuk,in_progress,docs/legal/privacy-search-tr.md,F4 öncesi avukat onayı
 A3,legal,Varsayılan arama motoru şeffaflığı (TR+EN UI),hukuk,in_progress,apps/explorer-desktop/ui/locales/,Gelir iddiası kapalı metin
 A4,legal,Partner sözleşme münhasırlık incelemesi,hukuk,pending,,Bing varsayılan stable
 B1,technical,search-provider-bing-pipeline-v1 verify yeşil,muhendislik,done,scripts/verify-search-provider-bing-pipeline.mjs,

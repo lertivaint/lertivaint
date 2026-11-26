@@ -18,8 +18,11 @@
 |----------|------|------------------|
 | `LERTIVAINT_BING_PC` | Microsoft partner `PC=` kodu | **Production secret**; yoksa `FORM=LERTIVAINT` / `LERTIVAINT_NTP` |
 | `LERTIVAINT_SEARCH_REVENUE_ENABLED` | Gelir sayımı kapısı | `0` / `false` BETA; `1` yalnızca F4 sonrası prod |
+| `LERTIVAINT_SEARCH_DISPATCH_DAILY_CAP` | Günlük gelir-uygun dispatch üst sınırı (F4.5) | Opsiyonel; yoksa sınırsız |
 
 **Güvenlik:** Sahte `PC` üretmeyin. Geliştirme ortamında gelir kapalı kalır.
+
+F4 canlı adımları: [runbooks/bing-revenue-go-live.md](runbooks/bing-revenue-go-live.md).
 
 ## Mac günlük sürücü
 

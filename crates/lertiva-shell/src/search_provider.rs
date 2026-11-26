@@ -5,6 +5,7 @@ use crate::{normalize_navigation_url, ShellError};
 use lertiva_net::Url;
 use serde::Serialize;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::Mutex;
 
 /// CI / verify script stamp.
 pub const SEARCH_PROVIDER_BING_PIPELINE_CONTRACT: &str = "search-provider-bing-pipeline-v1";
@@ -14,6 +15,9 @@ pub const ENV_BING_PARTNER_PC: &str = "LERTIVAINT_BING_PC";
 
 /// Gelir sayımı kapalı kanallar (BETA unsigned vb.).
 pub const ENV_SEARCH_REVENUE_ENABLED: &str = "LERTIVAINT_SEARCH_REVENUE_ENABLED";
+
+/// F4.5 — isteğe bağlı günlük gelir uygun dispatch üst sınırı (process başına UTC gün).
+pub const ENV_SEARCH_DISPATCH_DAILY_CAP: &str = "LERTIVAINT_SEARCH_DISPATCH_DAILY_CAP";
 
 pub const SEARCH_PROVIDER_REVENUE_CONTRACT: &str = "search-provider-revenue-mode-v1";
 
@@ -57,6 +61,8 @@ pub fn search_dispatch_surface_from_str(raw: &str) -> SearchDispatchSurface {
 
 static SEARCH_DISPATCH_COUNT: AtomicU64 = AtomicU64::new(0);
 static STAGING_PC_WARNED: AtomicBool = AtomicBool::new(false);
+static REVENUE_DISPATCH_DAY: Mutex<Option<String>> = Mutex::new(None);
+static REVENUE_DISPATCH_COUNT: AtomicU64 = AtomicU64::new(0);
 
 pub fn search_dispatch_count() -> u64 {
     SEARCH_DISPATCH_COUNT.load(Ordering::Relaxed)
@@ -107,23 +113,59 @@ pub fn evaluate_search_provider_status(settings: &ShellSettings) -> SearchProvid
 }
 
 /// Mutabakat telemetrisi için sayaç (v1: bellek; v2: persist). Sorgu metni saklanmaz.
+fn search_revenue_daily_cap() -> Option<u64> {
+    std::env::var(ENV_SEARCH_DISPATCH_DAILY_CAP)
+        .ok()
+        .and_then(|s| s.trim().parse::<u64>().ok())
+        .filter(|&n| n > 0)
+}
+
+fn touch_revenue_dispatch_day() {
+    let day = crate::search_dispatch_metrics::utc_day_string_now();
+    let mut guard = REVENUE_DISPATCH_DAY
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    if guard.as_deref() != Some(day.as_str()) {
+        *guard = Some(day);
+        REVENUE_DISPATCH_COUNT.store(0, Ordering::Relaxed);
+    }
+}
+
+fn revenue_cap_allows_dispatch() -> bool {
+    let Some(cap) = search_revenue_daily_cap() else {
+        return true;
+    };
+    touch_revenue_dispatch_day();
+    REVENUE_DISPATCH_COUNT.load(Ordering::Relaxed) < cap
+}
+
+fn note_revenue_dispatch_for_cap() {
+    touch_revenue_dispatch_day();
+    REVENUE_DISPATCH_COUNT.fetch_add(1, Ordering::Relaxed);
+}
+
 pub fn record_search_dispatch(
     engine: SearchEngine,
     surface: SearchDispatchSurface,
     revenue_eligible: bool,
 ) {
-    let _ = (engine, surface, revenue_eligible);
-    if engine == SearchEngine::Bing && evaluate_search_revenue_mode() == SearchRevenueMode::Staging
+    let mut eligible = revenue_eligible;
+    if eligible && !revenue_cap_allows_dispatch() {
+        eligible = false;
+    } else if eligible {
+        note_revenue_dispatch_for_cap();
+    }
+    if engine == SearchEngine::Bing
+        && evaluate_search_revenue_mode() == SearchRevenueMode::Staging
         && !STAGING_PC_WARNED.swap(true, Ordering::Relaxed)
     {
         eprintln!(
             "[search-provider] revenue staging: {} set without {}",
-            ENV_SEARCH_REVENUE_ENABLED,
-            ENV_BING_PARTNER_PC
+            ENV_SEARCH_REVENUE_ENABLED, ENV_BING_PARTNER_PC
         );
     }
     SEARCH_DISPATCH_COUNT.fetch_add(1, Ordering::Relaxed);
-    crate::search_dispatch_metrics::record_dispatch_event(engine, surface, revenue_eligible);
+    crate::search_dispatch_metrics::record_dispatch_event(engine, surface, eligible);
 }
 
 #[cfg(test)]
@@ -268,11 +310,7 @@ mod tests {
     #[test]
     fn dispatch_counter_increments() {
         reset_search_dispatch_count_for_tests();
-        record_search_dispatch(
-            SearchEngine::Bing,
-            SearchDispatchSurface::Omnibox,
-            true,
-        );
+        record_search_dispatch(SearchEngine::Bing, SearchDispatchSurface::Omnibox, true);
         assert_eq!(search_dispatch_count_for_tests(), 1);
     }
 
@@ -291,6 +329,55 @@ mod tests {
         unsafe {
             std::env::remove_var(ENV_BING_PARTNER_PC);
             std::env::remove_var(ENV_SEARCH_REVENUE_ENABLED);
+        }
+    }
+
+    #[cfg(test)]
+    fn reset_revenue_dispatch_cap_for_tests() {
+        REVENUE_DISPATCH_COUNT.store(0, Ordering::Relaxed);
+        if let Ok(mut g) = REVENUE_DISPATCH_DAY.lock() {
+            *g = None;
+        }
+    }
+
+    #[test]
+    fn f45_revenue_cap_clamps_eligible_dispatch() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let dir =
+            std::env::temp_dir().join(format!("lertiva-search-cap-test-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        reset_search_dispatch_count_for_tests();
+        reset_revenue_dispatch_cap_for_tests();
+        unsafe {
+            std::env::set_var(
+                crate::search_dispatch_metrics::ENV_SEARCH_METRICS_DIR,
+                dir.to_string_lossy().as_ref(),
+            );
+            std::env::set_var(ENV_BING_PARTNER_PC, "TESTPC");
+            std::env::set_var(ENV_SEARCH_REVENUE_ENABLED, "1");
+            std::env::set_var(ENV_SEARCH_DISPATCH_DAILY_CAP, "1");
+            std::env::set_var(
+                crate::search_dispatch_metrics::ENV_METRICS_DAY_UTC,
+                "2026-11-26",
+            );
+        }
+        record_search_dispatch(SearchEngine::Bing, SearchDispatchSurface::Omnibox, true);
+        record_search_dispatch(SearchEngine::Bing, SearchDispatchSurface::Omnibox, true);
+        let file = crate::search_dispatch_metrics::load_day_metrics("2026-11-26").unwrap();
+        let revenue_rows: u64 = file
+            .entries
+            .iter()
+            .filter(|e| e.revenue_eligible)
+            .map(|e| e.count)
+            .sum();
+        assert_eq!(revenue_rows, 1);
+        let _ = std::fs::remove_dir_all(&dir);
+        unsafe {
+            std::env::remove_var(crate::search_dispatch_metrics::ENV_SEARCH_METRICS_DIR);
+            std::env::remove_var(ENV_BING_PARTNER_PC);
+            std::env::remove_var(ENV_SEARCH_REVENUE_ENABLED);
+            std::env::remove_var(ENV_SEARCH_DISPATCH_DAILY_CAP);
+            std::env::remove_var(crate::search_dispatch_metrics::ENV_METRICS_DAY_UTC);
         }
     }
 

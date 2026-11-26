@@ -7,7 +7,9 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const policyRs = path.join(root, "crates/lertiva-shell/src/search_region_policy.rs");
+const euRs = path.join(root, "crates/lertiva-shell/src/search_eu_choice.rs");
 const adr = path.join(root, "docs/adr/471-search-region-policy-eu-gate.md");
+const indexHtml = path.join(root, "apps/explorer-desktop/ui/index.html");
 
 if (!fs.existsSync(policyRs)) {
   console.error(`missing ${policyRs}`);
@@ -15,6 +17,15 @@ if (!fs.existsSync(policyRs)) {
 }
 if (!fs.existsSync(adr)) {
   console.error(`missing ${adr}`);
+  process.exit(1);
+}
+if (!fs.existsSync(euRs)) {
+  console.error(`missing ${euRs}`);
+  process.exit(1);
+}
+const html = fs.readFileSync(indexHtml, "utf8");
+if (!html.includes("chrome-eu-search-choice")) {
+  console.error("index.html: EU search choice dialog missing");
   process.exit(1);
 }
 
@@ -25,6 +36,10 @@ if (!text.includes("SEARCH_REGION_POLICY_CONTRACT")) {
 }
 
 execSync("cargo test -p lertiva-shell search_region --quiet", {
+  cwd: root,
+  stdio: "inherit",
+});
+execSync("cargo test -p lertiva-shell search_eu_choice --quiet", {
   cwd: root,
   stdio: "inherit",
 });

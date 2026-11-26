@@ -1,14 +1,14 @@
 //! ADR-470 F6 — bölgeye göre arama motoru kataloğu (AB choice öncesi katalog).
 
-use crate::shell_settings::SearchEngine;
 use crate::search_dispatch_metrics::region_iso_for_metrics;
+use crate::shell_settings::SearchEngine;
 
 pub const SEARCH_REGION_POLICY_CONTRACT: &str = "search-region-policy-v1";
 
 /// AB üye ISO kodları (F6.2 choice screen öncesi Bing varsayılanı kapalı).
 const EU_ISO: &[&str] = &[
-    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT",
-    "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
+    "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
 ];
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -93,10 +93,12 @@ pub fn policy_for_iso(region_iso: &str) -> SearchRegionPolicy {
     }
 }
 
+pub fn is_eu_jurisdiction(region_iso: &str) -> bool {
+    region_bucket(region_iso) == "EU"
+}
+
 pub fn search_engine_allowed_in_region(engine: SearchEngine, region_iso: &str) -> bool {
-    policy_for_iso(region_iso)
-        .allowed_engines
-        .contains(&engine)
+    policy_for_iso(region_iso).allowed_engines.contains(&engine)
 }
 
 #[cfg(test)]

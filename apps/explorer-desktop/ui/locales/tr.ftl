@@ -501,6 +501,13 @@ shell-settings-search-pc-no = hayır
 shell-settings-search-revenue-mode-off = kapalı
 shell-settings-search-revenue-mode-staging = hazırlık
 shell-settings-search-revenue-mode-live = canlı
+shell-settings-search-revenue-disclosure-live =
+    Microsoft partner anlaşması kapsamında arama geliri paylaşımı bu sürümde etkindir.
+shell-eu-search-choice-heading = Arama motorunuzu seçin
+shell-eu-search-choice-body =
+    AB düzenlemeleri bu profil için varsayılan arama sağlayıcısı seçmenizi gerektirir.
+shell-eu-search-choice-bing = Microsoft Bing
+shell-eu-search-choice-ddg = DuckDuckGo
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
 shell-settings-profile-picker-hint =

@@ -285,7 +285,7 @@ impl Default for ShellSettings {
     fn default() -> Self {
         Self {
             homepage_url: PRODUCT_NEWTAB_HOME.into(),
-            search_engine: SearchEngine::DefaultHost,
+            search_engine: default_search_engine_for_release_channel(),
             bookmark_bar_visible: true,
             download_directory: String::new(),
             startup_mode: ShellStartupMode::default(),
@@ -488,6 +488,16 @@ fn looks_like_url(raw: &str) -> bool {
 
 pub use lertiva_net::is_product_newtab_url;
 
+/// E7 F2.4 — yeni profil / varsayılan ayarlar (persist edilmiş profiller etkilenmez).
+pub fn default_search_engine_for_release_channel() -> SearchEngine {
+    let ch = lertiva_core::distribution::release_channel();
+    if ch.eq_ignore_ascii_case("stable") {
+        SearchEngine::Bing
+    } else {
+        SearchEngine::DuckDuckGo
+    }
+}
+
 /// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
 pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
     resolve_omnibox_input_surface(
@@ -497,11 +507,38 @@ pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url,
     )
 }
 
+/// Öneri satırları — aynı URL, dispatch sayaçları artmaz.
+pub fn resolve_omnibox_suggestion_url(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
+    resolve_omnibox_input_preview(
+        settings,
+        raw,
+        crate::search_provider::SearchDispatchSurface::Suggestion,
+    )
+}
+
+/// Önizleme (omnibox önerileri, invoke öncesi UI); `record_dispatch: false`.
+pub fn resolve_omnibox_input_preview(
+    settings: &ShellSettings,
+    raw: &str,
+    surface: crate::search_provider::SearchDispatchSurface,
+) -> Result<Url, ShellError> {
+    resolve_omnibox_input_with_options(settings, raw, surface, false)
+}
+
 /// Aynı çözümleme; Bing sayaçları için yüzey etiketi (NTP, öneri, omnibox).
 pub fn resolve_omnibox_input_surface(
     settings: &ShellSettings,
     raw: &str,
     surface: crate::search_provider::SearchDispatchSurface,
+) -> Result<Url, ShellError> {
+    resolve_omnibox_input_with_options(settings, raw, surface, true)
+}
+
+fn resolve_omnibox_input_with_options(
+    settings: &ShellSettings,
+    raw: &str,
+    surface: crate::search_provider::SearchDispatchSurface,
+    record_dispatch: bool,
 ) -> Result<Url, ShellError> {
     settings.validate()?;
     let trimmed = raw.trim();
@@ -520,7 +557,7 @@ pub fn resolve_omnibox_input_surface(
             trimmed,
             surface,
         )?;
-        if settings.search_engine == SearchEngine::Bing {
+        if record_dispatch && settings.search_engine == SearchEngine::Bing {
             crate::search_provider::record_search_dispatch(
                 settings.search_engine,
                 surface,
@@ -535,6 +572,40 @@ pub fn resolve_omnibox_input_surface(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    static ENV_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    #[test]
+    fn f24_default_search_engine_follows_release_channel() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        // SAFETY: test-only single-threaded lock
+        unsafe { std::env::set_var("LERTIVAINT_RELEASE_CHANNEL", "stable") };
+        assert_eq!(
+            default_search_engine_for_release_channel(),
+            SearchEngine::Bing
+        );
+        unsafe { std::env::set_var("LERTIVAINT_RELEASE_CHANNEL", "beta") };
+        assert_eq!(
+            default_search_engine_for_release_channel(),
+            SearchEngine::DuckDuckGo
+        );
+        unsafe { std::env::remove_var("LERTIVAINT_RELEASE_CHANNEL") };
+    }
+
+    #[test]
+    fn suggestion_search_url_matches_omnibox_for_bing() {
+        let settings = ShellSettings {
+            search_engine: SearchEngine::Bing,
+            ..Default::default()
+        };
+        let q = "lertiva explorer";
+        crate::search_provider::reset_search_dispatch_count_for_tests();
+        let sug = resolve_omnibox_suggestion_url(&settings, q).unwrap();
+        assert_eq!(crate::search_provider::search_dispatch_count_for_tests(), 0);
+        let omni = resolve_omnibox_input(&settings, q).unwrap();
+        assert_eq!(omni.to_string(), sug.to_string());
+        assert_eq!(crate::search_provider::search_dispatch_count_for_tests(), 1);
+    }
 
     #[test]
     fn s16_search_query_routes_to_bing() {

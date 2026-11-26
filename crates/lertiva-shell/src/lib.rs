@@ -711,8 +711,9 @@ pub use search_provider::{
     SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
 };
 pub use shell_settings::{
-    is_product_newtab_url, resolve_omnibox_input, resolve_omnibox_input_surface, SearchEngine,
-    ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
+    default_search_engine_for_release_channel, is_product_newtab_url, resolve_omnibox_input,
+    resolve_omnibox_input_preview, resolve_omnibox_input_surface, resolve_omnibox_suggestion_url,
+    SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
 };
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,

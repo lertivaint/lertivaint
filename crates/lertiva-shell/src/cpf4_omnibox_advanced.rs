@@ -5,7 +5,7 @@ use crate::omnibox_history::{
     OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource, OmniboxSuggestions,
     CPF4_OMNIBOX_SYNC_HISTORY_DEPTH,
 };
-use crate::shell_settings::{resolve_omnibox_input, ShellSettings};
+use crate::shell_settings::{resolve_omnibox_suggestion_url, ShellSettings};
 
 pub const CPF4_SHELL_CHROME_100_W16_CONTRACT: &str = "cpf4-shell-chrome-100-w16-v1";
 pub const CPF4_OMNIBOX_ADVANCED_STAMP: &str = "chrome-omnibox-advanced-v1";
@@ -29,7 +29,7 @@ fn entity_suggestions(q: &str, settings: &ShellSettings) -> Vec<OmniboxSuggestio
     let mut out = Vec::new();
     let maps_triggers = ["maps", "harita", "directions", "yol tarifi"];
     if maps_triggers.iter().any(|t| ql.contains(t)) {
-        if let Ok(url) = resolve_omnibox_input(settings, &format!("{q} maps")) {
+        if let Ok(url) = resolve_omnibox_suggestion_url(settings, &format!("{q} maps")) {
             out.push(OmniboxSuggestion {
                 source: OmniboxSuggestionSource::Entity,
                 url: url.to_string(),
@@ -39,7 +39,7 @@ fn entity_suggestions(q: &str, settings: &ShellSettings) -> Vec<OmniboxSuggestio
     }
     let translate_triggers = ["translate", "çevir", "translation"];
     if translate_triggers.iter().any(|t| ql.contains(t)) {
-        if let Ok(url) = resolve_omnibox_input(settings, &format!("translate {q}")) {
+        if let Ok(url) = resolve_omnibox_suggestion_url(settings, &format!("translate {q}")) {
             out.push(OmniboxSuggestion {
                 source: OmniboxSuggestionSource::Entity,
                 url: url.to_string(),
@@ -68,7 +68,7 @@ fn lens_suggestion(q: &str, settings: &ShellSettings) -> Option<OmniboxSuggestio
     } else {
         lens_query
     };
-    let Ok(url) = resolve_omnibox_input(settings, &format!("{search} images")) else {
+    let Ok(url) = resolve_omnibox_suggestion_url(settings, &format!("{search} images")) else {
         return None;
     };
     Some(OmniboxSuggestion {
@@ -91,7 +91,7 @@ fn rich_search_suggestions(q: &str, settings: &ShellSettings) -> Vec<OmniboxSugg
         return Vec::new();
     }
     let mut out = Vec::new();
-    if let Ok(top) = resolve_omnibox_input(settings, trimmed) {
+    if let Ok(top) = resolve_omnibox_suggestion_url(settings, trimmed) {
         out.push(OmniboxSuggestion {
             source: OmniboxSuggestionSource::RichSearch,
             url: top.to_string(),
@@ -100,7 +100,7 @@ fn rich_search_suggestions(q: &str, settings: &ShellSettings) -> Vec<OmniboxSugg
     }
     for suffix in [" overview", " reviews", " near me"] {
         let phrase = format!("{trimmed}{suffix}");
-        if let Ok(url) = resolve_omnibox_input(settings, &phrase) {
+        if let Ok(url) = resolve_omnibox_suggestion_url(settings, &phrase) {
             out.push(OmniboxSuggestion {
                 source: OmniboxSuggestionSource::RichSearch,
                 url: url.to_string(),

@@ -4,7 +4,7 @@ use crate::omnibox_history::{
     build_suggestions, OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource,
     OmniboxSuggestions,
 };
-use crate::shell_settings::{omnibox_looks_like_url, resolve_omnibox_input, ShellSettings};
+use crate::shell_settings::{omnibox_looks_like_url, resolve_omnibox_suggestion_url, ShellSettings};
 use lertiva_net::{parse_url, Scheme};
 use serde::{Deserialize, Serialize};
 
@@ -146,7 +146,7 @@ pub fn build_suggestions_cpf4r1(
     }
 
     if !omnibox_looks_like_url(q) && items.len() < limit {
-        if let Ok(url) = resolve_omnibox_input(settings, q) {
+        if let Ok(url) = resolve_omnibox_suggestion_url(settings, q) {
             let url = url.to_string();
             push_unique(
                 &mut items,

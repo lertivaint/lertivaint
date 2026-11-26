@@ -45,9 +45,9 @@
 |----|--------|----------------|-------|
 | F2.1 | Tauri komutu `shell_resolve_omnibox_input` ✓ | `lib.rs` → `resolve_omnibox_input_surface` | invoke + unit |
 | F2.2 | NTP `lertivaint-navigate-raw` → invoke ✓ | `ntp-start.js`, `main.js` | `verify-search-provider-surface-parity` |
-| F2.3 | Omnibox zengin öneri arama satırları | `cpf4_omnibox_advanced.rs`, `shell-chrome.js` | aynı URL |
-| F2.4 | Varsayılan `search_engine` politikası | `ShellSettings::default()` veya first-run | `RELEASE_CHANNEL=stable` → Bing; `beta` → DDG |
-| F2.5 | First-run / profil migrate | Yeni profil Bing; eski DDG korunur | persist test |
+| F2.3 | Omnibox zengin öneri arama satırları ✓ | `resolve_omnibox_suggestion_url` | unit + verify |
+| F2.4 | Varsayılan `search_engine` politikası ✓ | `default_search_engine_for_release_channel` | stable→Bing, beta→DDG |
+| F2.5 | First-run / profil migrate ✓ | Persist `search_engine` alanı; sadece yeni default | persist test |
 | F2.6 | Host (`DefaultHost`) arama uyarısı | Ayarlarda “gelişmiş”, arama için önerilmez | copy review |
 | F2.7 | Placeholder omnibox | `omnibox-placeholder` Bing metni (Google metni kaldır) | i18n |
 | F2.8 | `docs/DEPLOY.md` bölümü | env tablosu, secret isimleri | doküman review |

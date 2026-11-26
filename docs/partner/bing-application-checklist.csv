@@ -1,0 +1,18 @@
+id,category,item,owner,status,evidence,notes
+A1,legal,Şirket unvanı ve yetkili imza listesi güncel,hukuk,pending,,ADR-470 exhibit C
+A2,legal,KVKK aydınlatma — arama ve gelir payı cümlesi (taslak),hukuk,pending,docs/plan F2-GATE,F4 öncesi avukat onayı
+A3,legal,Varsayılan arama motoru şeffaflığı (TR+EN UI),hukuk,in_progress,apps/explorer-desktop/ui/locales/,Gelir iddiası kapalı metin
+A4,legal,Partner sözleşme münhasırlık incelemesi,hukuk,pending,,Bing varsayılan stable
+B1,technical,search-provider-bing-pipeline-v1 verify yeşil,muhendislik,done,scripts/verify-search-provider-bing-pipeline.mjs,
+B2,technical,Yüzey parity (NTP/omnibox/öneri),muhendislik,done,scripts/verify-search-provider-surface-parity.mjs,
+B3,technical,Sahte PC yok,muhendislik,done,scripts/verify-search-provider-no-fake-pc.mjs,
+B4,technical,Günlük mutabakat export + fixture,muhendislik,done,scripts/verify-search-provider-metrics.mjs,
+B5,technical,F5 Playwright search provider,muhendislik,done,scripts/verify-search-provider-f5.mjs,
+C1,business,One-pager (MAU/platform) onayı,is gelistirme,pending,docs/partner/bing-product-one-pager.md,Rakamlar TBD
+C2,business,Hedef ülke listesi (TR+),is gelistirme,pending,bing-product-one-pager.md,
+D1,operations,Başvuru kanalı seçildi (Microsoft/Yahoo),is gelistirme,pending,docs/partner/bing-application-runbook.md,B4
+D2,operations,Başvuru gönderildi + ticket no,is gelistirme,pending,,B4 insan adımı
+E1,operations,Test/staging PC kodu talep edildi,is gelistirme,pending,docs/partner/bing-staging-pc-request.md,B5
+E2,operations,Production LERTIVAINT_BING_PC GitHub secret,is gelistirme,pending,docs/DEPLOY.md,F4 GATE
+F1,product,Stable varsayılan Bing; beta DDG,muhendislik,done,crates/lertiva-shell/src/shell_settings.rs,F2.4
+F2,product,UI gelir modu kapalı/staging,muhendislik,done,shell_search_provider_status,F2b

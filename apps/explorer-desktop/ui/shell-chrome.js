@@ -5166,6 +5166,15 @@ function renderChromeTabSearchResults(query, tabs) {
   list.setAttribute("data-cpf4-shell-chrome-100-tab-search-count", String(rows.length));
 }
 
+function collectChromeTabSearchRows() {
+  if (!tabsEl) return [];
+  return Array.from(tabsEl.querySelectorAll(".tab[data-tab-id]")).map((el) => ({
+    id: Number(el.dataset.tabId),
+    title: el.querySelector(".tab-label")?.textContent ?? "",
+    location: el.querySelector(".tab-label")?.title ?? "",
+  }));
+}
+
 export function openChromeTabSearch(tabs) {
   const dialog = document.getElementById("chrome-tab-search");
   const input = document.getElementById("chrome-tab-search-input");
@@ -5185,14 +5194,7 @@ export function initChromeTabSearch() {
   if (!toggle || !dialog || !input || dialog.dataset.cpf4TabSearchBound === "1") return;
   dialog.dataset.cpf4TabSearchBound = "1";
   toggle.addEventListener("click", () => {
-  const tabs = tabsEl
-      ? Array.from(tabsEl.querySelectorAll(".tab[data-tab-id]")).map((el) => ({
-          id: Number(el.dataset.tabId),
-          title: el.querySelector(".tab-label")?.textContent ?? "",
-          location: el.querySelector(".tab-label")?.title ?? "",
-        }))
-      : [];
-    openChromeTabSearch(tabs);
+    openChromeTabSearch(collectChromeTabSearchRows());
   });
   input.addEventListener("input", () => {
     renderChromeTabSearchResults(input.value, tabSearchTabsCache);

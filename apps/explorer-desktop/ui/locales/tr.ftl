@@ -49,6 +49,7 @@ tab-context-close = Sekmeyi kapat
 tab-context-close-others = Diğer sekmeleri kapat
 tab-context-move-window = Yeni pencereye taşı
 tab-search-toggle = Sekmelerde ara
+chrome-menu-tab-search = Sekmelerde ara
 tab-search-heading = Sekmelerde ara
 tab-search-placeholder = Sekmelerde ara
 tab-drag-new-window-label = Yeni pencere için sekmeyi buraya sürükle

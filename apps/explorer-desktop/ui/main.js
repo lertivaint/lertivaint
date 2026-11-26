@@ -7408,6 +7408,17 @@ async function shellActionOpenNewWindow() {
 window.__lertivaRegisterShellAction?.("openNewWindow", shellActionOpenNewWindow);
 window.__lertivaShellOpenSecondaryWindow = shellActionOpenNewWindow;
 
+async function shellActionOpenChromeTabSearch() {
+  try {
+    const snap = await invoke("shell_snapshot");
+    openChromeTabSearch(snap?.tabs ?? []);
+  } catch {
+    openChromeTabSearch([]);
+  }
+}
+
+window.__lertivaRegisterShellAction?.("openChromeTabSearch", shellActionOpenChromeTabSearch);
+
 window.__lertivaShellDetachTabToNewWindow = async (tabId) => {
   const id = Number(tabId);
   if (!Number.isFinite(id)) return;

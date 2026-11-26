@@ -13,8 +13,11 @@ const main = path.join(root, "apps/explorer-desktop/ui/main.js");
 const tauri = path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs");
 const cpf4r1 = path.join(root, "crates/lertiva-shell/src/cpf4r1_omnibox.rs");
 const settingsRs = path.join(root, "crates/lertiva-shell/src/shell_settings.rs");
+const deploy = path.join(root, "docs/DEPLOY.md");
+const enFtl = path.join(root, "apps/explorer-desktop/ui/locales/en.ftl");
+const shellChrome = path.join(root, "apps/explorer-desktop/ui/shell-chrome.js");
 
-for (const p of [ntp, main, tauri, cpf4r1, settingsRs]) {
+for (const p of [ntp, main, tauri, cpf4r1, settingsRs, deploy, enFtl, shellChrome]) {
   if (!fs.existsSync(p)) errors.push(`missing ${p}`);
 }
 
@@ -41,6 +44,18 @@ if (!cpf4r1Src.includes("resolve_omnibox_suggestion_url")) {
 }
 if (!settingsSrc.includes("default_search_engine_for_release_channel")) {
   errors.push("shell_settings.rs: channel default search engine missing");
+}
+const enSrc = fs.readFileSync(enFtl, "utf8");
+const chromeSrc = fs.readFileSync(shellChrome, "utf8");
+if (!enSrc.includes("omnibox-placeholder-bing")) {
+  errors.push("en.ftl: omnibox-placeholder-bing missing");
+}
+if (!chromeSrc.includes("syncOmniboxPlaceholderFromSearchEngine")) {
+  errors.push("shell-chrome.js: omnibox placeholder sync missing");
+}
+const deploySrc = fs.readFileSync(deploy, "utf8");
+if (!deploySrc.includes("LERTIVAINT_BING_PC")) {
+  errors.push("docs/DEPLOY.md: Bing env table missing");
 }
 
 if (errors.length) {

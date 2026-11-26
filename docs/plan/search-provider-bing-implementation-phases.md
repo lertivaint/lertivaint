@@ -48,10 +48,10 @@
 | F2.3 | Omnibox zengin öneri arama satırları ✓ | `resolve_omnibox_suggestion_url` | unit + verify |
 | F2.4 | Varsayılan `search_engine` politikası ✓ | `default_search_engine_for_release_channel` | stable→Bing, beta→DDG |
 | F2.5 | First-run / profil migrate ✓ | Persist `search_engine` alanı; sadece yeni default | persist test |
-| F2.6 | Host (`DefaultHost`) arama uyarısı | Ayarlarda “gelişmiş”, arama için önerilmez | copy review |
-| F2.7 | Placeholder omnibox | `omnibox-placeholder` Bing metni (Google metni kaldır) | i18n |
-| F2.8 | `docs/DEPLOY.md` bölümü | env tablosu, secret isimleri | doküman review |
-| F2.9 | Mac apply script env passthrough | `mac-explorer-apply-local-build.sh` opsiyonel `.env` | dokümente |
+| F2.6 | Host (`DefaultHost`) arama uyarısı ✓ | Gelişmiş (host) + uyarı satırı | i18n |
+| F2.7 | Placeholder omnibox ✓ | `syncOmniboxPlaceholderFromSearchEngine` | i18n |
+| F2.8 | `docs/DEPLOY.md` bölümü ✓ | env tablosu, secret isimleri | doküman review |
+| F2.9 | Mac apply script env passthrough ✓ | `mac-explorer-daily-driver.env` | dokümente |
 
 **F2 verify:** yeni `verify-search-provider-surface-parity.mjs` — NTP/Omnibox forbidden DDG string.
 

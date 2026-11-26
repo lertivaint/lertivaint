@@ -30,7 +30,7 @@ Lertivaint Explorer şu an aramayı DuckDuckGo / host moduna yönlendiriyor; gel
 
 - [ ] `index.html` — `settings-search-engine` → Bing seçeneği
 - [ ] `ntp-start.js` / `start.html` — hardcoded DDG kaldır (`build_search_url` Tauri invoke veya boot config)
-- [ ] `docs/DEPLOY.md` — `LERTIVAINT_BING_PC`, `LERTIVAINT_SEARCH_REVENUE_ENABLED`
+- [x] `docs/DEPLOY.md` — `LERTIVAINT_BING_PC`, `LERTIVAINT_SEARCH_REVENUE_ENABLED`
 - [ ] İlk kurulum: prod → varsayılan Bing
 
 ### F3 görev listesi

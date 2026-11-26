@@ -1,0 +1,3 @@
+day_utc,provider,surface,revenue_eligible,channel,region_iso,count
+2026-11-26,bing,omnibox,false,stable,TR,10
+2026-11-26,bing,new_tab,false,stable,TR,3

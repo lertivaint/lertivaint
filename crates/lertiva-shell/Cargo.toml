@@ -17,5 +17,9 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 
+[[bin]]
+name = "lertiva-search-metrics"
+path = "src/bin/lertiva-search-metrics.rs"
+
 [dev-dependencies]
 lertiva-integration-bootstrap = { path = "../../integrations/lertiva-bootstrap" }

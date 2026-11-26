@@ -24,6 +24,7 @@ runExplorerDesktopTestOrSkip(
   "osr-fluidity-arm64-chrome-60-mock-smoke",
   "cpf3_arm64_compositor",
   root,
+  { testThreads: 1 },
 );
 runExplorerDesktopTestOrSkip(
   "osr-fluidity-arm64-chrome-60-mock-smoke",

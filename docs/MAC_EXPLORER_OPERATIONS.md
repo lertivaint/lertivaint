@@ -150,7 +150,7 @@ bash scripts/mac-explorer-open-daily-driver.sh   # eski dmg geçişi (yeni build
 
 **Günlük açılış (gömülü imzasız dmg):** `macos_embedded_unsigned_daily_driver` boot’ta üretim sandbox’u kapatır (`LERTIVAINT_PRODUCTION_SANDBOX=0`, enforce seatbelt ile hizalı). macOS `open -a` shell env’i GUI’ye taşımaz; güvenilir yol yeni `explorer-desktop` build’idir.
 
-**Yeni dmg sonrası kapı:** `bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"` (ship-lock + paste).
+**Yeni dmg sonrası kapı:** `bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"` (`verify-cpf0-ship-lock.mjs` + golden limit 3 günlük sürücü smoke + paste; tam `cpf0-ship-lock-verify.sh` CI içindir).
 
 **P0 kanal etiketi:** Gömülü imzasız `pack/` / vitrin dmg şeritte **Beta (unsigned) · v…** gösterir (`evaluate_release_identity`, `LERTIVAINT_RELEASE_CHANNEL=beta` Info.plist). İmzalı üretim build’de şerit **Premium** ve kanal `stable` (ileride `sign-macos-artifact.sh`).
 

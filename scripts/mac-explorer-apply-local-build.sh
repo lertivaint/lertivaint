@@ -20,6 +20,14 @@ PACK_BIN="${PACK}/Contents/MacOS/explorer-desktop"
 REBUILD="${LERTIVAINT_APPLY_REBUILD:-auto}"
 if [[ "${REBUILD}" != "0" ]]; then
   NEED=0
+  if [[ -x "${PACK_BIN}" ]]; then
+    if ! strings "${PACK_BIN}" 2>/dev/null | grep -Fq "vitrin_latest_release_version"; then
+      echo "[apply-local-build] pack ikilisi eski UI (vitrin fetch/CORS) — rebuild zorunlu"
+      NEED=1
+    fi
+  else
+    NEED=1
+  fi
   for src in \
     "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
     "${ROOT}/apps/explorer-desktop/ui/main.js" \
@@ -101,3 +109,10 @@ else
   echo "Beklenen şerit: Beta (unsigned) · v${VER} · (wave ribbon — developer surface kapalıyken gizli)"
 fi
 echo "Sekmelerde × ve + ile 2. sekme — olmazsa Web Inspector Konsol (zsh değil)."
+
+if [[ -x "${ROOT}/scripts/mac-explorer-quick-strings.sh" ]]; then
+  if ! bash "${ROOT}/scripts/mac-explorer-quick-strings.sh" "${TARGET}"; then
+    echo "[apply-local-build] HATA: Applications ikilisi hâlâ eski gömülü UI"
+    exit 4
+  fi
+fi

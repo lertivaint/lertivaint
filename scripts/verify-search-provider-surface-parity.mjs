@@ -11,8 +11,10 @@ const errors = [];
 const ntp = path.join(root, "apps/explorer-desktop/ui/ntp-start.js");
 const main = path.join(root, "apps/explorer-desktop/ui/main.js");
 const tauri = path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs");
+const cpf4r1 = path.join(root, "crates/lertiva-shell/src/cpf4r1_omnibox.rs");
+const settingsRs = path.join(root, "crates/lertiva-shell/src/shell_settings.rs");
 
-for (const p of [ntp, main, tauri]) {
+for (const p of [ntp, main, tauri, cpf4r1, settingsRs]) {
   if (!fs.existsSync(p)) errors.push(`missing ${p}`);
 }
 
@@ -31,6 +33,14 @@ if (!mainSrc.includes("shell_resolve_omnibox_input")) {
 }
 if (!tauriSrc.includes("fn shell_resolve_omnibox_input")) {
   errors.push("lib.rs: shell_resolve_omnibox_input command missing");
+}
+const cpf4r1Src = fs.readFileSync(cpf4r1, "utf8");
+const settingsSrc = fs.readFileSync(settingsRs, "utf8");
+if (!cpf4r1Src.includes("resolve_omnibox_suggestion_url")) {
+  errors.push("cpf4r1_omnibox.rs: must use resolve_omnibox_suggestion_url");
+}
+if (!settingsSrc.includes("default_search_engine_for_release_channel")) {
+  errors.push("shell_settings.rs: channel default search engine missing");
 }
 
 if (errors.length) {

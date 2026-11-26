@@ -11,6 +11,8 @@ toolbar-omnibox-trailing = Profile and browser menu
 chrome-overflow-menu-toggle = Browser menu
 chrome-overflow-menu-label = Browser menu
 chrome-overflow-footer-label = Version and zoom
+chrome-overflow-search-revenue-off = Search revenue: off (awaiting partner)
+chrome-overflow-search-revenue-staging = Search revenue: staging (PC not configured)
 chrome-menu-new-tab = New tab
 chrome-menu-incognito = New Incognito window
 chrome-menu-downloads = Downloads
@@ -487,6 +489,13 @@ shell-settings-search-default-host-warning =
     Advanced (host) treats plain text as a website hostname, not a web search. Use Bing or DuckDuckGo for normal searches.
 shell-settings-search-revenue-disclosure =
     Revenue sharing with Microsoft is not active in this build until partner onboarding completes.
+shell-settings-search-provider-status =
+    Provider: { $provider } · revenue mode: { $mode } · PC configured: { $pc }
+shell-settings-search-pc-yes = yes
+shell-settings-search-pc-no = no
+shell-settings-search-revenue-mode-off = off
+shell-settings-search-revenue-mode-staging = staging
+shell-settings-search-revenue-mode-live = live
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
 shell-settings-profile-picker-hint =

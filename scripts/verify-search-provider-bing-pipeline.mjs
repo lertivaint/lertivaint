@@ -26,6 +26,9 @@ if (!provider.includes("SEARCH_PROVIDER_BING_PIPELINE_CONTRACT")) {
 if (!provider.includes("LERTIVAINT_BING_PC")) {
   errors.push("search_provider.rs: ENV_BING_PARTNER_PC missing");
 }
+if (!provider.includes("SearchRevenueMode")) {
+  errors.push("search_provider.rs: SearchRevenueMode missing (F2b)");
+}
 if (!settings.includes("SearchEngine::Bing")) {
   errors.push("shell_settings.rs: Bing engine not wired");
 }

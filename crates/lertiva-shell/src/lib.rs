@@ -706,9 +706,11 @@ pub use shell_profiles::{
 };
 pub use search_provider::{
     bing_partner_pc_from_env, build_search_url, build_search_url_for_surface,
-    record_search_dispatch, search_dispatch_surface_from_str, search_revenue_enabled_from_env,
-    SearchDispatchSurface, ENV_BING_PARTNER_PC, ENV_SEARCH_REVENUE_ENABLED,
-    SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
+    evaluate_search_provider_status, evaluate_search_revenue_mode, record_search_dispatch,
+    search_dispatch_count, search_dispatch_surface_from_str, search_revenue_enabled_from_env,
+    SearchDispatchSurface, SearchProviderStatus, SearchRevenueMode, ENV_BING_PARTNER_PC,
+    ENV_SEARCH_REVENUE_ENABLED, SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
+    SEARCH_PROVIDER_REVENUE_CONTRACT,
 };
 pub use shell_settings::{
     default_search_engine_for_release_channel, is_product_newtab_url, resolve_omnibox_input,

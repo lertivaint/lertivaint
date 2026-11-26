@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="product-premium.css?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" />
     <link
       rel="stylesheet"
-      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v10"
+      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v11"
     />
   </head>
   <body>
@@ -247,6 +247,9 @@
               data-cpf4r4-profile-badge="1"
               title="Profil"
               aria-label="Aktif profil"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="chrome-profile-menu"
             >
               <span id="shell-profile-badge-avatar" class="shell-profile-badge-avatar" aria-hidden="true"
                 >D</span
@@ -450,6 +453,128 @@
               <p id="chrome-overflow-product-ribbon" class="chrome-overflow-meta" aria-live="polite"></p>
               <p id="chrome-overflow-zoom-indicator" class="chrome-overflow-meta" aria-live="polite"></p>
             </div>
+          </div>
+          <div
+            id="chrome-profile-menu"
+            class="chrome-profile-menu hidden"
+            role="menu"
+            aria-labelledby="shell-profile-badge"
+            data-i18n="chrome-profile-menu-label"
+            data-i18n-attr="aria-label"
+            aria-label="Profil menüsü"
+          >
+            <div class="chrome-profile-menu-card" role="presentation">
+              <div
+                id="chrome-profile-menu-avatar"
+                class="chrome-profile-menu-avatar"
+                aria-hidden="true"
+              >
+                D
+              </div>
+              <p id="chrome-profile-menu-name" class="chrome-profile-menu-name">default</p>
+              <p class="chrome-profile-menu-sync-hint" data-i18n="chrome-profile-menu-sync-hint">
+                Lertivaint'i cihazlarınız arasında senkronize edin ve kişiselleştirin
+              </p>
+              <button
+                type="button"
+                class="chrome-profile-menu-sync-cta"
+                data-profile-action="sync"
+                data-i18n="chrome-profile-menu-sync-cta"
+              >
+                Senkronizasyonu aç…
+              </button>
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-settings="shell-settings-autofill-group"
+              data-i18n="chrome-profile-menu-passwords"
+            >
+              Şifreler ve Otomatik Doldurma
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-settings="shell-settings-account-group"
+              data-i18n="chrome-profile-menu-account"
+            >
+              Lertiva Hesabınızı Yönetin
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-settings="shell-settings-profile-group"
+              data-i18n="chrome-profile-menu-customize"
+            >
+              Profili özelleştir
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-settings="shell-settings-system-group"
+              data-i18n="chrome-profile-menu-services"
+            >
+              Lertiva Hizmetleri Ayarları
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item chrome-profile-menu-item-disabled"
+              data-profile-action="sign-out"
+              disabled
+              aria-disabled="true"
+              data-i18n="chrome-profile-menu-sign-out"
+            >
+              Oturumu kapat
+            </button>
+            <div class="chrome-profile-menu-sep" role="separator"></div>
+            <div
+              id="chrome-profile-menu-others"
+              class="chrome-profile-menu-others"
+              role="group"
+              data-i18n="chrome-profile-menu-other-profiles"
+              data-i18n-attr="aria-label"
+              aria-label="Diğer Chrome profilleri"
+              hidden
+            >
+              <p class="chrome-profile-menu-section-title" data-i18n="chrome-profile-menu-other-profiles-heading">
+                Diğer Lertivaint profilleri
+              </p>
+              <div id="chrome-profile-menu-other-list" class="chrome-profile-menu-other-list"></div>
+            </div>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-action="add"
+              data-i18n="chrome-profile-menu-add"
+            >
+              Lertivaint profili ekle
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item chrome-profile-menu-item-disabled"
+              data-profile-action="guest"
+              disabled
+              aria-disabled="true"
+              data-i18n="chrome-profile-menu-guest"
+            >
+              Misafir profilini aç
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-profile-menu-item"
+              data-profile-settings="shell-settings-profile-group"
+              data-i18n="chrome-profile-menu-manage"
+            >
+              Lertivaint profillerini yönetin
+            </button>
           </div>
         </div>
         <div
@@ -3023,7 +3148,8 @@
     <script src="shell-fluidity-diag-boot.js?v=cpf3-fluidity-saha-measure-v1-7ba5"></script>
     <script src="chrome-omnibox-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
     <script src="chrome-toolbar-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
+    <script src="chrome-profile-menu-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
     <script src="explorer-tab-emergency-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
     <script type="module" src="main.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
     <script>

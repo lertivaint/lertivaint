@@ -54,6 +54,7 @@ import {
   resyncChromeSettingsEmbedIfOpen,
   syncChromeSettingsHardwareRelaunch,
   initChromeSettingsTreeV2ProgramSignoff,
+  syncSearchProviderChromeSurfaces,
 } from "./shell-chrome.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
@@ -5300,6 +5301,7 @@ async function syncProductVersionLabels() {
       /* cross-origin */
     }
     await checkVitrinUpdate(v);
+    void syncSearchProviderChromeSurfaces();
   } catch (err) {
     console.warn("updater_config", err);
   }

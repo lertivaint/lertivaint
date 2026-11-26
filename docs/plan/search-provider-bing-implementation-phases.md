@@ -65,10 +65,10 @@
 
 | ID | Görev | Ayrıntı |
 |----|--------|---------|
-| F2b.1 | `SearchRevenueMode` enum: `Off`, `Staging`, `Live` | Off = sayaç işaretsiz; Staging = sayaç + `PC` yok uyarı log |
-| F2b.2 | UI ribbon BETA: “Arama geliri: kapalı (partner onayı bekleniyor)” | `chrome-overflow-product-ribbon` veya about |
-| F2b.3 | `about:settings` / program panel arama durumu | provider, revenue_mode, pc_configured: bool |
-| F2b.4 | Sahte PC red | CI lint: `PC=[A-Z0-9]{6}` pattern in repo yasak |
+| F2b.1 | `SearchRevenueMode` enum: `Off`, `Staging`, `Live` ✓ | `evaluate_search_revenue_mode` |
+| F2b.2 | UI ribbon BETA ✓ | `#chrome-overflow-search-revenue` |
+| F2b.3 | Ayarlar arama durumu ✓ | `shell_search_provider_status` |
+| F2b.4 | Sahte PC red ✓ | `verify-search-provider-no-fake-pc.mjs` |
 
 **İzin:** Gerekmez. **Canlı gelir:** `Live` + gerçek PC **yasak** izin yokken.
 

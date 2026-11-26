@@ -11,6 +11,8 @@ toolbar-omnibox-trailing = Profil ve tarayıcı menüsü
 chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü
 chrome-overflow-footer-label = Sürüm ve yakınlaştırma
+chrome-overflow-search-revenue-off = Arama geliri: kapalı (partner onayı bekleniyor)
+chrome-overflow-search-revenue-staging = Arama geliri: hazırlık (PC yapılandırılmadı)
 chrome-menu-new-tab = Yeni sekme
 chrome-menu-incognito = Yeni gizli pencere
 chrome-menu-downloads = İndirilenler
@@ -492,6 +494,13 @@ shell-settings-search-default-host-warning =
     Gelişmiş (host) düz metni arama değil site adı sanır; normal aramalar için Bing veya DuckDuckGo seçin.
 shell-settings-search-revenue-disclosure =
     Microsoft gelir paylaşımı partner süreci tamamlanana kadar bu sürümde kapalıdır.
+shell-settings-search-provider-status =
+    Sağlayıcı: { $provider } · gelir modu: { $mode } · PC: { $pc }
+shell-settings-search-pc-yes = evet
+shell-settings-search-pc-no = hayır
+shell-settings-search-revenue-mode-off = kapalı
+shell-settings-search-revenue-mode-staging = hazırlık
+shell-settings-search-revenue-mode-live = canlı
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
 shell-settings-profile-picker-hint =

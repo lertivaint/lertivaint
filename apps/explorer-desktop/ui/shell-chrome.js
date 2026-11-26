@@ -2116,6 +2116,46 @@ export function syncOmniboxPlaceholderFromSearchEngine(engine) {
   input.dataset.searchEnginePlaceholder = normalized;
 }
 
+function searchRevenueModeLabel(mode) {
+  const id = String(mode ?? "off");
+  const key = `shell-settings-search-revenue-mode-${id}`;
+  const label = t(key);
+  return label !== key ? label : id;
+}
+
+/** ADR-470 F2b — overflow + ayarlar arama durumu. */
+export async function syncSearchProviderChromeSurfaces() {
+  if (!window.__TAURI__?.core?.invoke) return;
+  let st;
+  try {
+    st = await invoke("shell_search_provider_status");
+  } catch {
+    return;
+  }
+  const mode = st?.revenue_mode ?? "off";
+  const revEl = document.getElementById("chrome-overflow-search-revenue");
+  if (revEl) {
+    if (mode === "live") {
+      revEl.hidden = true;
+      revEl.textContent = "";
+    } else if (mode === "staging") {
+      revEl.hidden = false;
+      revEl.textContent = t("chrome-overflow-search-revenue-staging");
+    } else {
+      revEl.hidden = false;
+      revEl.textContent = t("chrome-overflow-search-revenue-off");
+    }
+  }
+  const settingsStatus = document.getElementById("settings-search-provider-status");
+  if (settingsStatus) {
+    settingsStatus.textContent = t("shell-settings-search-provider-status", {
+      provider: st?.provider ?? "—",
+      mode: searchRevenueModeLabel(mode),
+      pc: st?.pc_configured ? t("shell-settings-search-pc-yes") : t("shell-settings-search-pc-no"),
+    });
+  }
+}
+
 /** ADR-470 F2.6 — DefaultHost uyarısı + placeholder. */
 export function syncSearchEngineSettingsUi(engine) {
   syncOmniboxPlaceholderFromSearchEngine(engine);
@@ -5910,6 +5950,7 @@ export async function refreshSettingsAboutSurfaces() {
         wave: build?.ui_main_cache_query ?? "—",
       });
     }
+    await syncSearchProviderChromeSurfaces();
   } catch {
     versionEl.textContent = t("shell-settings-about-version-unknown");
   }
@@ -6684,6 +6725,7 @@ export async function refreshSettingsPanel() {
   engine.value = resolvedEngine;
   bindSearchEngineSettingsUi();
   syncSearchEngineSettingsUi(resolvedEngine);
+  void syncSearchProviderChromeSurfaces();
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
   if (askWhereSave) {

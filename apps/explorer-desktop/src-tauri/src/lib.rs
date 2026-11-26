@@ -5226,6 +5226,15 @@ fn shell_resolve_omnibox_input(
     Ok(url.to_string())
 }
 
+/// ADR-470 F2b — arama sağlayıcı + gelir modu (sorgu metni yok).
+#[tauri::command]
+fn shell_search_provider_status(
+    state: State<AppState>,
+) -> Result<lertiva_shell::SearchProviderStatus, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    Ok(lertiva_shell::evaluate_search_provider_status(&shell.settings))
+}
+
 #[tauri::command]
 fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -11198,6 +11207,7 @@ pub fn run() {
             shell_copyable_download_path,
             shell_omnibox_suggestions,
             shell_resolve_omnibox_input,
+            shell_search_provider_status,
             shell_toggle_pin_tab,
             shell_reorder_tab,
             shell_detach_tab_to_new_window,

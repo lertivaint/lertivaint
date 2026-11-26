@@ -2136,8 +2136,8 @@ export async function syncSearchProviderChromeSurfaces() {
   const revEl = document.getElementById("chrome-overflow-search-revenue");
   if (revEl) {
     if (mode === "live") {
-      revEl.hidden = true;
-      revEl.textContent = "";
+      revEl.hidden = false;
+      revEl.textContent = t("chrome-overflow-search-revenue-live");
     } else if (mode === "staging") {
       revEl.hidden = false;
       revEl.textContent = t("chrome-overflow-search-revenue-staging");
@@ -3256,6 +3256,7 @@ export function renderShellChrome(shell) {
   syncChromeSidePanelToggleKeyShortcuts();
   bindSearchEngineSettingsUi();
   syncSearchEngineSettingsUi(prepared?.settings?.search_engine ?? "bing");
+  void maybeShowEuSearchChoiceDialog();
 
   updateShellProfileBadge(prepared?.shell_profiles);
   updateHistoryButtons(prepared);

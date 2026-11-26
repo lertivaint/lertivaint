@@ -7,6 +7,11 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const spec = path.join(root, "e2e/search-provider-bing.spec.mjs");
+const specText = fs.readFileSync(spec, "utf8");
+if (!specText.includes("F6.2 EU search choice")) {
+  console.error("search-provider-bing.spec.mjs: F6.2 EU choice test missing");
+  process.exit(1);
+}
 
 if (!fs.existsSync(spec)) {
   console.error(`missing ${spec}`);

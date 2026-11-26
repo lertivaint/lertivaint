@@ -309,7 +309,9 @@ mod tests {
 
     #[test]
     fn dispatch_counter_increments() {
+        let _guard = ENV_LOCK.lock().unwrap();
         reset_search_dispatch_count_for_tests();
+        reset_revenue_dispatch_cap_for_tests();
         record_search_dispatch(SearchEngine::Bing, SearchDispatchSurface::Omnibox, true);
         assert_eq!(search_dispatch_count_for_tests(), 1);
     }
@@ -332,7 +334,6 @@ mod tests {
         }
     }
 
-    #[cfg(test)]
     fn reset_revenue_dispatch_cap_for_tests() {
         REVENUE_DISPATCH_COUNT.store(0, Ordering::Relaxed);
         if let Ok(mut g) = REVENUE_DISPATCH_DAY.lock() {
@@ -372,6 +373,8 @@ mod tests {
             .sum();
         assert_eq!(revenue_rows, 1);
         let _ = std::fs::remove_dir_all(&dir);
+        reset_search_dispatch_count_for_tests();
+        reset_revenue_dispatch_cap_for_tests();
         unsafe {
             std::env::remove_var(crate::search_dispatch_metrics::ENV_SEARCH_METRICS_DIR);
             std::env::remove_var(ENV_BING_PARTNER_PC);

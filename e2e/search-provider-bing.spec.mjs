@@ -28,6 +28,7 @@ const BASE_SHELL = {
   downloads: { item_count: 0, items: [] },
   settings: {
     search_engine: "bing",
+    eu_search_engine_choice_completed: true,
     homepage_url: "https://example.com/",
     startup_mode: "restore_last_session",
   },
@@ -83,6 +84,20 @@ test.beforeEach(async ({ page }) => {
               dispatch_count: 0,
               release_channel: "stable",
             };
+          }
+          if (cmd === "shell_eu_search_choice_status") {
+            const completed = state.settings?.eu_search_engine_choice_completed === true;
+            return {
+              contract: "search-eu-choice-v1",
+              required: !completed,
+              region_iso: "DE",
+              completed,
+            };
+          }
+          if (cmd === "shell_complete_eu_search_choice") {
+            state.settings.search_engine = args.searchEngine ?? "bing";
+            state.settings.eu_search_engine_choice_completed = true;
+            return state;
           }
           if (cmd === "shell_resolve_omnibox_input") {
             return resolveOmnibox(args.raw, state, args.surface);
@@ -193,4 +208,66 @@ test("F5 overflow shows search revenue off ribbon", async ({ page }) => {
   const rev = page.locator("#chrome-overflow-search-revenue");
   await expect(rev).toBeVisible();
   await expect(rev).toContainText(/revenue|gelir/i);
+});
+
+test("F6.2 EU search choice dialog completes with Bing", async ({ page }) => {
+  await page.addInitScript((shell) => {
+    const state = structuredClone(shell);
+    state.settings.eu_search_engine_choice_completed = false;
+    state.settings.search_engine = "duck_duck_go";
+    window.__EU_CHOICE_PICKED__ = null;
+    window.__TAURI__ = {
+      core: {
+        invoke: async (cmd, args = {}) => {
+          if (cmd === "shell_snapshot") return state;
+          if (cmd === "shell_eu_search_choice_status") {
+            return {
+              contract: "search-eu-choice-v1",
+              required: true,
+              region_iso: "DE",
+              completed: false,
+            };
+          }
+          if (cmd === "shell_complete_eu_search_choice") {
+            window.__EU_CHOICE_PICKED__ = args.searchEngine;
+            state.settings.search_engine = args.searchEngine;
+            state.settings.eu_search_engine_choice_completed = true;
+            return state;
+          }
+          if (cmd === "shell_search_provider_status") {
+            return {
+              contract: "search-provider-revenue-mode-v1",
+              provider: state.settings.search_engine,
+              revenue_mode: "off",
+              pc_configured: false,
+              revenue_eligible: false,
+              dispatch_count: 0,
+              release_channel: "stable",
+            };
+          }
+          if (cmd === "shell_session_restore_snapshot") {
+            return { tab_count: state.tabs.length, persist_version: 39 };
+          }
+          if (cmd === "shell_chrome_parity_status") {
+            return { daily_driver_contract_ready: true };
+          }
+          if (cmd === "shell_omnibox_parity_status") {
+            return { ranking_ready: true };
+          }
+          if (cmd === "shell_engine_status") {
+            return { app_version: "0.0.40" };
+          }
+          return state;
+        },
+      },
+    };
+  }, BASE_SHELL);
+  await page.goto("/");
+  const dlg = page.locator("#chrome-eu-search-choice");
+  await expect(dlg).toBeVisible({ timeout: 15_000 });
+  await page.locator('[data-eu-search-choice="bing"]').click();
+  await expect(dlg).toHaveClass(/hidden/);
+  await expect
+    .poll(async () => page.evaluate(() => window.__EU_CHOICE_PICKED__ ?? ""))
+    .toBe("bing");
 });

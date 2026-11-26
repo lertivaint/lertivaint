@@ -13,6 +13,7 @@ chrome-overflow-menu-label = Browser menu
 chrome-overflow-footer-label = Version and zoom
 chrome-overflow-search-revenue-off = Search revenue: off (awaiting partner)
 chrome-overflow-search-revenue-staging = Search revenue: staging (PC not configured)
+chrome-overflow-search-revenue-live = Search revenue: active (partner PC configured)
 chrome-menu-new-tab = New tab
 chrome-menu-incognito = New Incognito window
 chrome-menu-downloads = Downloads

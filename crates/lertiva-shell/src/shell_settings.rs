@@ -473,6 +473,20 @@ impl ShellSettings {
                 let _ = normalize_navigation_url(t)?;
             }
         }
+        let region_iso = crate::search_dispatch_metrics::region_iso_for_metrics();
+        if !crate::search_region_policy::search_engine_allowed_in_region(
+            self.search_engine,
+            &region_iso,
+        ) {
+            return Err(ShellError::Persist(
+                "search engine not allowed in region".into(),
+            ));
+        }
+        if crate::search_eu_choice::eu_search_choice_required(self, &region_iso)
+            && self.search_engine != SearchEngine::DuckDuckGo
+        {
+            return Err(ShellError::Persist("eu search engine choice required".into()));
+        }
         Ok(())
     }
 

@@ -3897,6 +3897,92 @@ fn vitrin_origin() -> String {
     std::env::var("LERTIVAULT_ORIGIN").unwrap_or_else(|_| "https://lertivault.xyz".into())
 }
 
+fn vitrin_fetch_text(origin: &str, path: &str) -> Result<String, String> {
+    let url = format!("{origin}{path}");
+    let response = ureq::get(&url)
+        .call()
+        .map_err(|e| format!("vitrin fetch failed: {e}"))?;
+    let status = response.status();
+    if !(200..300).contains(&status) {
+        return Err(format!("vitrin http status {status}"));
+    }
+    response
+        .into_string()
+        .map_err(|e| format!("vitrin body: {e}"))
+}
+
+fn semver_tuple_triple(version: &str) -> Option<[u32; 3]> {
+    let trimmed = version.trim().trim_start_matches('v');
+    let mut parts = trimmed.split('.');
+    let major = parts.next()?.parse().ok()?;
+    let minor = parts.next().unwrap_or("0").parse().ok()?;
+    let patch = parts.next().unwrap_or("0").parse().ok()?;
+    Some([major, minor, patch])
+}
+
+fn semver_gt(a: &str, b: &str) -> bool {
+    let Some(ta) = semver_tuple_triple(a) else {
+        return false;
+    };
+    let Some(tb) = semver_tuple_triple(b) else {
+        return true;
+    };
+    for i in 0..3 {
+        if ta[i] != tb[i] {
+            return ta[i] > tb[i];
+        }
+    }
+    false
+}
+
+fn vitrin_latest_from_manifest_body(body: &str) -> Option<String> {
+    let v: serde_json::Value = serde_json::from_str(body).ok()?;
+    let mut latest = v
+        .get("product")
+        .and_then(|p| p.get("vitrinProductVersion"))
+        .and_then(|x| x.as_str())
+        .map(String::from);
+    if let Some(releases) = v.get("releases").and_then(|r| r.as_array()) {
+        for rel in releases {
+            if let Some(ver) = rel.get("version").and_then(|x| x.as_str()) {
+                if semver_gt(ver, latest.as_deref().unwrap_or("0.0.0")) {
+                    latest = Some(ver.to_string());
+                }
+            }
+        }
+    }
+    latest
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "snake_case")]
+struct VitrinLatestVersionView {
+    latest_version: Option<String>,
+}
+
+/// WebView `fetch` CORS yerine kabuk HTTP (vitrin güncelleme şeridi).
+#[tauri::command]
+fn vitrin_latest_release_version() -> VitrinLatestVersionView {
+    let origin = vitrin_origin();
+    let mut latest: Option<String> = None;
+    if let Ok(body) = vitrin_fetch_text(&origin, "/releases/manifest.json") {
+        latest = vitrin_latest_from_manifest_body(&body);
+    }
+    if let Ok(body) = vitrin_fetch_text(&origin, "/releases/updater-dev.json") {
+        if let Ok(v) = serde_json::from_str::<serde_json::Value>(&body) {
+            if let Some(raw) = v.get("version").and_then(|x| x.as_str()) {
+                let uv = raw.trim_end_matches("-dev");
+                if !uv.is_empty() && semver_gt(uv, latest.as_deref().unwrap_or("0.0.0")) {
+                    latest = Some(uv.to_string());
+                }
+            }
+        }
+    }
+    VitrinLatestVersionView {
+        latest_version: latest,
+    }
+}
+
 /// Faz 4 — Extensions / DevTools / PWA-Sync / Mobile panelleri özet durumu.
 #[tauri::command]
 fn feature_panels_status() -> FeaturePanelsStatusView {
@@ -11029,6 +11115,7 @@ pub fn run() {
             shell_promote_cef_osr,
             feature_panels_status,
             vitrin_origin,
+            vitrin_latest_release_version,
             macos_osr_r3_status,
             stage_osr_macos_metal_product,
             shell_osr_external_texture_prime,
@@ -11249,6 +11336,22 @@ pub fn run() {
 #[cfg(test)]
 mod ui_locale_tests {
     use super::normalize_ui_locale;
+    use super::{semver_gt, vitrin_latest_from_manifest_body};
+
+    #[test]
+    fn vitrin_semver_gt_orders_patch() {
+        assert!(semver_gt("0.0.44", "0.0.43"));
+        assert!(!semver_gt("0.0.43", "0.0.44"));
+    }
+
+    #[test]
+    fn vitrin_manifest_latest_from_releases() {
+        let body = r#"{"product":{"vitrinProductVersion":"0.0.40"},"releases":[{"version":"0.0.43"}]}"#;
+        assert_eq!(
+            vitrin_latest_from_manifest_body(body).as_deref(),
+            Some("0.0.43")
+        );
+    }
 
     #[test]
     fn locale_defaults_tr() {

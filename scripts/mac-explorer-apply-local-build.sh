@@ -16,6 +16,30 @@ if [[ ! -d "${PACK}" ]]; then
   exit 3
 fi
 
+PACK_BIN="${PACK}/Contents/MacOS/explorer-desktop"
+REBUILD="${LERTIVAINT_APPLY_REBUILD:-auto}"
+if [[ "${REBUILD}" != "0" ]]; then
+  NEED=0
+  for src in \
+    "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
+    "${ROOT}/apps/explorer-desktop/ui/main.js" \
+    "${ROOT}/crates/lertiva-core/src/distribution.rs"; do
+    if [[ -f "${src}" && "${src}" -nt "${PACK_BIN}" ]]; then
+      NEED=1
+      break
+    fi
+  done
+  if [[ "${REBUILD}" == "1" ]] || [[ "${NEED}" -eq 1 ]]; then
+    echo "[apply-local-build] kaynak pack'ten yeni — cargo build --release -p explorer-desktop"
+    touch "${ROOT}/apps/explorer-desktop/ui/main.js" \
+      "${ROOT}/apps/explorer-desktop/ui/index.html" \
+      "${ROOT}/apps/explorer-desktop/ui/shell-chrome.js"
+    cargo build --release -p explorer-desktop
+    cp "${ROOT}/target/release/explorer-desktop" "${PACK_BIN}"
+    chmod +x "${PACK_BIN}"
+  fi
+fi
+
 if [[ -x "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh" ]]; then
   bash "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh"
 else
@@ -68,5 +92,10 @@ echo ""
 echo "[apply-local-build] kurulu: ${BID} v${VER}"
 echo "[apply-local-build] açılıyor (günlük sürücü env — üretim sandbox kapalı)…"
 bash "${ROOT}/scripts/mac-explorer-open-daily-driver.sh" "${TARGET}"
-echo "Beklenen şerit: Premium · v${VER} · (wave ribbon)"
+CHANNEL="$(/usr/libexec/PlistBuddy -c 'Print :LSEnvironment:LERTIVAINT_RELEASE_CHANNEL' "/Applications/Lertivaint Explorer.app/Contents/Info.plist" 2>/dev/null || echo beta)"
+if [[ "${CHANNEL}" == "stable" ]]; then
+  echo "Beklenen şerit: Premium · v${VER} · (wave ribbon)"
+else
+  echo "Beklenen şerit: Beta (unsigned) · v${VER} · (wave ribbon — developer surface kapalıyken gizli)"
+fi
 echo "Sekmelerde × ve + ile 2. sekme — olmazsa Web Inspector Konsol (zsh değil)."

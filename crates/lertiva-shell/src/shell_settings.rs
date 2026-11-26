@@ -638,6 +638,30 @@ mod tests {
         assert!(u.to_string().contains("home.test"));
     }
 
+    /// ADR-470 F5.3 — DefaultHost arama motoru URL’si üretmez.
+    #[test]
+    fn f53_default_host_plain_query_skips_search_providers() {
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DefaultHost,
+            ..Default::default()
+        };
+        let u = resolve_omnibox_input(&settings, "lertiva explorer").unwrap();
+        let s = u.to_string();
+        assert!(!s.contains("bing.com"));
+        assert!(!s.contains("duckduckgo.com"));
+        assert!(s.contains("lertiva"));
+    }
+
+    #[test]
+    fn f53_default_host_dot_host_still_navigates() {
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DefaultHost,
+            ..Default::default()
+        };
+        let u = resolve_omnibox_input(&settings, "example.com").unwrap();
+        assert!(u.to_string().contains("example.com"));
+    }
+
     #[test]
     fn s18_startup_mode_default_restore() {
         let settings = ShellSettings::default();

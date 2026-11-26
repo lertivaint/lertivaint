@@ -24,6 +24,7 @@ Başarılı smoke: `~/Library/Application Support/lertivaint/shell-daily-smoke.o
 | 4b | `session_telemetry` | Kill sonrası boot: `event-crash=crash-prior-dirty-v1`; normal çıkış: `event-flush=flush-clean-v1` (`verify-cpf4r3-session.mjs`) | ✓ (W17 roundtrip) |
 | 4c | `persist_kill_restore` | Kill→restore: `session-kill-restore-smoke.mjs` + Mac stamp `cpf4-session-kill-restore-v1`; HTML `data-cpf4-shell-chrome-session-advanced-parity-percent=100` | ✓ (W17 smoke) |
 | 5 | `omnibox_nav` | Omnibox’a URL yaz, Enter, highlight düzenleme | ✓ (`verify-cpf4r1-omnibox.mjs` + live search stamp) |
+| 5b | `search_provider` | Ayarlar → arama motoru Bing/DDG; omnibox veya NTP araması `bing.com/search` veya DDG; overflow’da **gelir: kapalı** | ✓ (`verify-search-provider-f5.mjs` + `verify-search-provider-surface-parity.mjs`) |
 | 6 | `history_back_forward` | Geri / ileri (toolbar veya Alt+←/→) | ✓ (bundled nav smoke) |
 | 7 | `download_shelf` | İndirme başlat → raf görünür, iptal veya aç | ✓ (`verify-cpf4-download-shelf.mjs`) |
 | 8 | `multi_window` | Menü veya ⌘⇧N ikinci pencere; `data-cpf4r6-secondary-persist-isolated-ready=1`; ikincide Cmd+T yeni sekme, kapat/yeniden aç → `windows/<label>/shell-state.json` ayrı | ✓ (kontrat: `verify-cpf4r6-windows.mjs`; Mac resmoke: `LERTIVAINT_SHELL_MULTI_WINDOW_SMOKE_OK=cpf4r6-resmoke-v1` → `shell-multi-window-golden.ok` + golden-eight %100) |

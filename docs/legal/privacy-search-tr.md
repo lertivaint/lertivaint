@@ -32,6 +32,7 @@ Bu bölüm, **Lertivaint Explorer** masaüstü uygulamasında:
 - **Stable** kanalda varsayılan önerilen motor: **Microsoft Bing** (yalnızca TR/US ve izin verilen bölgeler; AB’de varsayılan DDG — bkz. ADR-471).
 - **Beta** ve diğer kanallarda varsayılan politika ürün sürüm notlarında belirtilir (çoğunlukla DuckDuckGo).
 - Kullanıcı **Ayarlar → Arama motoru** üzerinden Bing, DuckDuckGo veya Gelişmiş (host) seçebilir; tercih profile kaydedilir.
+- **Avrupa Ekonomik Alanı (AB):** İlk kullanımda varsayılan arama motoru seçim ekranı gösterilir (ADR-471); seçim tamamlanana kadar profil ayarlarından yalnızca DuckDuckGo seçilebilir. Seçim tamamlandıktan sonra izin verilen motorlar kullanılabilir.
 - Gelişmiş (host) modunda düz metin otomatik arama URL’sine dönüştürülmez; yalnızca adres benzeri girdiler hedeflenir (uyarı metni ayarlarda gösterilir).
 
 Ürün metinleri: `apps/explorer-desktop/ui/locales/tr.ftl` (`shell-settings-search-engine-hint`, `shell-settings-search-revenue-disclosure`).

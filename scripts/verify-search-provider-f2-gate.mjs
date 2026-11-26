@@ -25,6 +25,8 @@ const legalNeedles = [
   "kapalı",
   "ADR-470",
   "FORM=LERTIVAINT",
+  "ADR-471",
+  "seçim",
 ];
 for (const n of legalNeedles) {
   if (!legalText.toLowerCase().includes(n.toLowerCase())) {

@@ -236,3 +236,5 @@ e2e/search-provider-bing.spec.mjs               [F5]
 - [x] Sahte partner ID yok (`verify-search-provider-no-fake-pc.mjs`)  
 
 **Gelir çekildiği gün:** yalnızca F4 secret + hukuk onayı.
+
+**Mühendislik signoff (izin öncesi):** [search-provider-pre-partner-signoff.md](../runbooks/search-provider-pre-partner-signoff.md)

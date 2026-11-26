@@ -40,6 +40,10 @@ if (!chromeJs.includes("syncEuSearchChoiceSettingsHint")) {
   console.error("shell-chrome.js: EU settings hint sync missing");
   process.exit(1);
 }
+if (!chromeJs.includes('opt.value === "duck_duck_go"')) {
+  console.error("shell-chrome.js: EU engine select lock missing");
+  process.exit(1);
+}
 
 const text = fs.readFileSync(policyRs, "utf8");
 if (!text.includes("SEARCH_REGION_POLICY_CONTRACT")) {

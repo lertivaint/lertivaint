@@ -2164,15 +2164,40 @@ let euSearchChoiceBootDone = false;
 
 export async function syncEuSearchChoiceSettingsHint() {
   const el = document.getElementById("settings-eu-search-choice-hint");
-  if (!el || !window.__TAURI__?.core?.invoke) return;
+  const select = document.getElementById("settings-search-engine");
+  if (!window.__TAURI__?.core?.invoke) return;
   try {
     const st = await invoke("shell_eu_search_choice_status");
-    const show = st?.required === true;
-    el.hidden = !show;
-    el.toggleAttribute("aria-hidden", !show);
+    const lock = st?.required === true;
+    if (el) {
+      el.hidden = !lock;
+      el.toggleAttribute("aria-hidden", !lock);
+    }
+    if (select) {
+      for (const opt of select.querySelectorAll("option")) {
+        if (opt.value === "duck_duck_go") {
+          opt.disabled = false;
+          continue;
+        }
+        opt.disabled = lock;
+      }
+      if (lock) {
+        select.setAttribute("aria-describedby", "settings-eu-search-choice-hint");
+      } else {
+        select.removeAttribute("aria-describedby");
+      }
+    }
   } catch {
-    el.hidden = true;
-    el.setAttribute("aria-hidden", "true");
+    if (el) {
+      el.hidden = true;
+      el.setAttribute("aria-hidden", "true");
+    }
+    if (select) {
+      for (const opt of select.querySelectorAll("option")) {
+        opt.disabled = false;
+      }
+      select.removeAttribute("aria-describedby");
+    }
   }
 }
 

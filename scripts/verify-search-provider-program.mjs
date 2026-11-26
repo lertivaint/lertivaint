@@ -37,9 +37,14 @@ if (!phases.includes("verify-search-provider-program.mjs")) {
   console.error("implementation-phases: program verify not linked");
   process.exit(1);
 }
+const signoff = path.join(root, "docs/runbooks/search-provider-pre-partner-signoff.md");
 const adr472 = path.join(root, "docs/adr/472-search-provider-google-second-round.md");
 if (!fs.existsSync(adr472)) {
   console.error("missing ADR-472");
+  process.exit(1);
+}
+if (!fs.existsSync(signoff)) {
+  console.error("missing pre-partner signoff runbook");
   process.exit(1);
 }
 if (!phases.includes("472-search-provider-google")) {

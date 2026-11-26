@@ -1,0 +1,195 @@
+      :root {
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        --bg: #f0f4f8;
+        --card: #fff;
+        --text: #1e293b;
+        --muted: #64748b;
+        --accent: #6366f1;
+        --accent-soft: #818cf8;
+        --border: rgb(148 163 184 / 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100%;
+        height: 100%;
+        color: var(--text);
+        background: var(--bg);
+      }
+      .page {
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3rem;
+      }
+      .search-wrap {
+        display: flex;
+        justify-content: center;
+        margin: 1.5rem 0 2rem;
+      }
+      .search {
+        width: min(560px, 100%);
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.85rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        box-shadow: 0 8px 24px rgb(15 23 42 / 0.06);
+      }
+      .search input {
+        flex: 1;
+        border: none;
+        outline: none;
+        font-size: 1rem;
+        background: transparent;
+        color: var(--text);
+      }
+      .search button {
+        border: none;
+        border-radius: 999px;
+        padding: 0.45rem 1rem;
+        font-weight: 600;
+        color: #fff;
+        background: var(--accent);
+        cursor: pointer;
+      }
+      .shortcuts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+        justify-content: center;
+        margin-bottom: 2.5rem;
+        padding: 0;
+        list-style: none;
+      }
+      .shortcuts a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.35rem;
+        width: 5.5rem;
+        text-decoration: none;
+        color: var(--text);
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+      .shortcuts .icon {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: #fff;
+        background: var(--accent-soft);
+      }
+      .tools-title {
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 1rem;
+      }
+      .tools {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+      }
+      .widget {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1rem 1.1rem;
+        min-height: 160px;
+      }
+      .widget h2 {
+        margin: 0 0 0.75rem;
+        font-size: 0.95rem;
+      }
+      .clocks {
+        display: grid;
+        gap: 0.5rem;
+        font-size: 0.82rem;
+      }
+      .clock-row {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+      }
+      .clock-row strong {
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .pomo-ring {
+        width: 120px;
+        height: 120px;
+        margin: 0 auto 0.75rem;
+        border-radius: 50%;
+        border: 6px solid rgb(99 102 241 / 0.2);
+        border-top-color: var(--accent);
+        display: grid;
+        place-items: center;
+        font-size: 1.35rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .pomo-actions {
+        display: flex;
+        gap: 0.5rem;
+        justify-content: center;
+      }
+      .pomo-actions button {
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        padding: 0.35rem 0.85rem;
+        font-size: 0.8rem;
+        cursor: pointer;
+        background: #fff;
+      }
+      .pomo-actions button.primary {
+        background: var(--accent);
+        color: #fff;
+        border-color: transparent;
+      }
+      .tasks input[type="text"] {
+        width: 100%;
+        padding: 0.5rem 0.65rem;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        margin-bottom: 0.5rem;
+      }
+      .tasks ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 0.85rem;
+      }
+      .tasks li {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+      }
+      .badge-row {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+      }
+      .badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 0.3rem 0.55rem;
+        border-radius: 999px;
+        background: rgb(99 102 241 / 0.12);
+        color: var(--accent);
+      }

@@ -33,6 +33,8 @@ if [[ "${REBUILD}" != "0" ]]; then
     echo "[apply-local-build] kaynak pack'ten yeni — cargo build --release -p explorer-desktop"
     touch "${ROOT}/apps/explorer-desktop/ui/main.js" \
       "${ROOT}/apps/explorer-desktop/ui/index.html" \
+      "${ROOT}/apps/explorer-desktop/ui/start.html" \
+      "${ROOT}/apps/explorer-desktop/ui/ntp-start.js" \
       "${ROOT}/apps/explorer-desktop/ui/shell-chrome.js"
     cargo build --release -p explorer-desktop
     cp "${ROOT}/target/release/explorer-desktop" "${PACK_BIN}"

@@ -647,8 +647,9 @@ html[data-product-shell="premium-v2"] .chrome {
 html[data-product-shell="premium-v2"] {
   --chrome-tab-strip-height: 48px;
   --chrome-tab-body-height: 36px;
-  --chrome-tab-active-min-width: 168px;
-  --chrome-tab-active-max-width: 248px;
+  --chrome-tab-active-min-width: 228px;
+  --chrome-tab-active-max-width: 280px;
+  --chrome-tab-sole-active-width: 248px;
   --chrome-tab-font-size: 0.8125rem;
   --chrome-tab-label-line-height: 1.25;
 }
@@ -669,7 +670,7 @@ html[data-product-shell="premium-v2"] .tab-strip {
 html[data-product-shell="premium-v2"] .tab-strip-lead {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: 0;
   min-width: 0;
   flex: 0 1 auto;
   max-width: calc(100% - 88px);
@@ -735,6 +736,18 @@ html[data-product-shell="premium-v2"] .tab.active {
   font-size: var(--chrome-tab-font-size);
 }
 
+/* Tek sekme (NTP) — Chrome “Yeni Sekme” ~248px genişlik */
+html[data-product-shell="premium-v2"] #tabs[data-chrome-tab-count="1"] > .tab.active {
+  flex: 0 0 var(--chrome-tab-sole-active-width);
+  width: var(--chrome-tab-sole-active-width);
+  min-width: var(--chrome-tab-sole-active-width);
+  max-width: var(--chrome-tab-sole-active-width);
+}
+
+html[data-product-shell="premium-v2"] #tabs[data-chrome-tab-count="1"] > .tab.active .tab-label {
+  max-width: 176px;
+}
+
 html[data-product-shell="premium-v2"] .tab-favicon {
   flex: 0 0 auto;
   display: inline-flex;
@@ -763,7 +776,7 @@ html[data-product-shell="premium-v2"] .tab-label {
 }
 
 html[data-product-shell="premium-v2"] .tab.active .tab-label {
-  max-width: 200px;
+  max-width: 220px;
   font-size: var(--chrome-tab-font-size);
   font-weight: 500;
 }
@@ -799,9 +812,10 @@ html[data-product-shell="premium-v2"] .tab-close:hover {
 }
 
 html[data-product-shell="premium-v2"] button.tab.new {
-  flex: 0 0 40px;
-  width: 40px;
-  min-width: 40px;
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  margin-left: 0;
   height: var(--chrome-tab-body-height);
   margin-bottom: 0;
   padding: 0;
@@ -1481,8 +1495,8 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-toggle {
   flex-shrink: 0;
   margin-left: 2px;
   padding: 0 10px;
-  min-width: 32px;
-  height: 32px;
+  min-width: 36px;
+  height: var(--chrome-tab-body-height);
   border: none;
   border-radius: 8px;
   background: transparent;

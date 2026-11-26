@@ -643,7 +643,16 @@ html[data-product-shell="premium-v2"] .chrome {
   z-index: 50;
 }
 
-/* Chrome-parity tab strip */
+/* Chrome-parity tab strip — Chrome desktop ~46–48px bar, ~36px tab gövdesi */
+html[data-product-shell="premium-v2"] {
+  --chrome-tab-strip-height: 48px;
+  --chrome-tab-body-height: 36px;
+  --chrome-tab-active-min-width: 168px;
+  --chrome-tab-active-max-width: 248px;
+  --chrome-tab-font-size: 0.8125rem;
+  --chrome-tab-label-line-height: 1.25;
+}
+
 html[data-product-shell="premium-v2"] .tab-strip {
   display: flex;
   align-items: flex-end;
@@ -651,9 +660,9 @@ html[data-product-shell="premium-v2"] .tab-strip {
   background: rgb(222 225 230 / 0.96);
   border-radius: 0;
   margin: 0;
-  padding: 6px 10px 0;
+  padding: 8px 10px 0;
   width: 100%;
-  min-height: 42px;
+  min-height: var(--chrome-tab-strip-height);
   box-sizing: border-box;
 }
 
@@ -690,17 +699,20 @@ html[data-product-shell="premium-v2"] .tabs {
 
 html[data-product-shell="premium-v2"] .tab:not(.new) {
   flex: 0 1 auto;
-  max-width: 240px;
-  min-width: 52px;
-  min-height: 34px;
-  padding: 0 10px 0 8px;
+  max-width: var(--chrome-tab-active-max-width);
+  min-width: 72px;
+  min-height: var(--chrome-tab-body-height);
+  height: var(--chrome-tab-body-height);
+  padding: 0 12px 0 10px;
   border-radius: 10px 10px 0 0;
   border: 1px solid transparent;
   background: rgb(195 198 203 / 0.95);
   color: #202124;
   box-shadow: none;
-  font-size: 0.82rem;
+  font-size: var(--chrome-tab-font-size);
   font-weight: 500;
+  line-height: var(--chrome-tab-label-line-height);
+  box-sizing: border-box;
 }
 
 html[data-product-shell="premium-v2"] .tab:not(.new):hover {
@@ -714,6 +726,13 @@ html[data-product-shell="premium-v2"] .tab.active {
   box-shadow: 0 -1px 0 #fff inset, 0 1px 0 rgb(32 33 36 / 0.04);
   z-index: 2;
   position: relative;
+  flex: 0 0 auto;
+  min-width: var(--chrome-tab-active-min-width);
+  max-width: var(--chrome-tab-active-max-width);
+  min-height: var(--chrome-tab-body-height);
+  height: var(--chrome-tab-body-height);
+  padding: 0 16px 0 12px;
+  font-size: var(--chrome-tab-font-size);
 }
 
 html[data-product-shell="premium-v2"] .tab-favicon {
@@ -739,6 +758,14 @@ html[data-product-shell="premium-v2"] .tab.active .tab-favicon {
 html[data-product-shell="premium-v2"] .tab-label {
   max-width: 180px;
   color: inherit;
+  font-size: inherit;
+  line-height: var(--chrome-tab-label-line-height);
+}
+
+html[data-product-shell="premium-v2"] .tab.active .tab-label {
+  max-width: 200px;
+  font-size: var(--chrome-tab-font-size);
+  font-weight: 500;
 }
 
 html[data-product-shell="premium-v2"] .tab-close {
@@ -772,18 +799,19 @@ html[data-product-shell="premium-v2"] .tab-close:hover {
 }
 
 html[data-product-shell="premium-v2"] button.tab.new {
-  flex: 0 0 36px;
-  width: 36px;
-  min-width: 36px;
-  height: 34px;
+  flex: 0 0 40px;
+  width: 40px;
+  min-width: 40px;
+  height: var(--chrome-tab-body-height);
   margin-bottom: 0;
   padding: 0;
   border-radius: 10px;
   border: none;
   background: transparent;
   color: #202124;
-  font-size: 1.25rem;
-  font-weight: 500;
+  font-size: 1.35rem;
+  font-weight: 400;
+  line-height: 1;
   box-shadow: none;
 }
 

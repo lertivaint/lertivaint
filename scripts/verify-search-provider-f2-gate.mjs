@@ -45,6 +45,9 @@ for (const [name, ftl] of [
   if (!ftl.includes("shell-settings-search-engine-hint")) {
     errors.push(`${name}: search engine hint missing`);
   }
+  if (!ftl.includes("chrome-overflow-search-revenue-live")) {
+    errors.push(`${name}: live revenue overflow ribbon missing`);
+  }
 }
 
 const phases = fs.readFileSync(

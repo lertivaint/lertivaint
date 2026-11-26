@@ -113,7 +113,7 @@
 | ID | Görev | Kabul |
 |----|--------|-------|
 | F4.1 | GitHub Actions / deploy secret `LERTIVAINT_BING_PC` | prod only — **prep** ✓ `DEPLOY.md` |
-| F4.2 | `LERTIVAINT_SEARCH_REVENUE_ENABLED=1` stable kanal | ribbon “gelir: aktif” — **GATE** |
+| F4.2 | `LERTIVAINT_SEARCH_REVENUE_ENABLED=1` stable kanal | ribbon “gelir: aktif” — UI ✓; env **GATE** |
 | F4.3 | İlk 30 gün staging reconciliation haftalık | runbook ✓ `bing-revenue-go-live.md` |
 | F4.4 | Hukuk: gelir payı cümlesi ayarlarda aktif | i18n ✓; **avukat onay** bekler |
 | F4.5 | Fraud guard: kullanıcı başı günlük arama üst sınırı (opsiyonel) | ✓ `LERTIVAINT_SEARCH_DISPATCH_DAILY_CAP` |
@@ -152,7 +152,12 @@ Runbook, günlük cap env, canlı mod ayar metni; secret **değeri** yok.
 
 ## F7 — Google ikinci tur (GATE: F4 + 90 gün temiz trafik)
 
-ADR-470 F4 ile aynı; ayrı sözleşme ADR.
+Taslak ADR: [472](../adr/472-search-provider-google-second-round.md). Uygulama kodu **yok**; kapı listesi dokümante.
+
+| ID | Görev | Durum |
+|----|--------|--------|
+| F7.0 | ADR + kapı listesi | ✓ taslak |
+| F7.1+ | Google resolver / UI | GATE |
 
 ---
 
@@ -173,6 +178,7 @@ docs/runbooks/bing-reconciliation.md            [F3]
 docs/partner/bing-*.md                          [F3b]
 docs/legal/privacy-search-tr.md                 [F2-GATE hukuk]
 scripts/verify-search-provider-*.mjs            [F2/F3]
+scripts/verify-search-provider-program.mjs      [program kapısı]
 e2e/search-provider-bing.spec.mjs               [F5]
 ```
 
@@ -191,6 +197,7 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F2-GATE | `verify-search-provider-f2-gate.mjs` |
 | F6 | `verify-search-provider-f6.mjs` |
 | F4 prep | `verify-search-provider-f4-prep.mjs` |
+| Program (F1–F6 prep) | `verify-search-provider-program.mjs` |
 
 ---
 
@@ -222,12 +229,12 @@ Her alt faz = ayrı `cursor/bing-search-f2-1-...-7ba5` PR, `npm run check` yeşi
 
 ## Tanım: “Sorunsuz program” (izin öncesi hedef)
 
-- [ ] Kullanıcı her yüzeyden Bing/DDG seçebilir, persist eder  
-- [ ] Varsayılan stable = Bing, beta = DDG (veya bilinçli politika)  
-- [ ] Omnibox = NTP = öneri aynı URL  
-- [ ] Gelir modu kapalı; durum UI’da görünür  
+- [x] Kullanıcı her yüzeyden Bing/DDG seçebilir, persist eder  
+- [x] Varsayılan stable = Bing, beta = DDG (veya bilinçli politika); AB = DDG + seçim  
+- [x] Omnibox = NTP = öneri aynı URL  
+- [x] Gelir modu kapalı; durum UI’da görünür (canlı şerit metni hazır, GATE)  
 - [x] Günlük aggregate export çalışır (0 arama da geçerli)  
 - [x] KVKK taslak metin yayında (taslak; hukuk onayı yok)  
-- [ ] Sahte partner ID yok  
+- [x] Sahte partner ID yok (`verify-search-provider-no-fake-pc.mjs`)  
 
 **Gelir çekildiği gün:** yalnızca F4 secret + hukuk onayı.

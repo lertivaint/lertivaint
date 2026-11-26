@@ -42,4 +42,5 @@ export LERTIVAINT_SEARCH_REVENUE_ENABLED=0
 node scripts/verify-search-provider-bing-pipeline.mjs
 node scripts/verify-search-provider-surface-parity.mjs
 node scripts/verify-search-provider-no-fake-pc.mjs
+node scripts/verify-search-provider-program.mjs
 ```

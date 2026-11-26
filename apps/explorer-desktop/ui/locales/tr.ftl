@@ -69,6 +69,7 @@ chrome-window-roster-summary = { $max } pencereden { $count } · { $label }
 chrome-window-golden-flow-ready = Günlük sürücü golden akışı multi_window hazır
 chrome-window-golden-flow-pending = Günlük sürücü golden akışı multi_window bekliyor
 nav-refresh = Yenile
+nav-stop = Durdur
 bookmark-add = Yer imi ekle
 bookmark-bar-label = Yer imleri
 bookmark-remove-label = Yer imini kaldır { $title }

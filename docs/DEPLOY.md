@@ -22,7 +22,7 @@
 
 **Güvenlik:** Sahte `PC` üretmeyin. Geliştirme ortamında gelir kapalı kalır.
 
-F4 canlı adımları: [runbooks/bing-revenue-go-live.md](runbooks/bing-revenue-go-live.md).
+F4 canlı adımları: [runbooks/bing-revenue-go-live.md](runbooks/bing-revenue-go-live.md). GitHub secret isimleri: [runbooks/bing-github-actions-secrets.md](runbooks/bing-github-actions-secrets.md).
 
 ## Mac günlük sürücü
 

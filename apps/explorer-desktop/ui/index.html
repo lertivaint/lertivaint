@@ -1171,6 +1171,15 @@
                 <option value="default_host" data-i18n="shell-settings-search-default">Advanced (host)</option>
               </select>
             </div>
+            <p
+              id="settings-eu-search-choice-hint"
+              class="chrome-settings-row-desc chrome-settings-row-warn"
+              hidden
+              aria-live="polite"
+              data-i18n="shell-settings-eu-search-choice-hint"
+            >
+              Complete the search engine choice dialog for your region before selecting Bing.
+            </p>
             <p class="chrome-settings-row-desc" data-i18n="shell-settings-search-engine-hint">
               Used for omnibox web search and entity suggestions.
             </p>
@@ -3216,6 +3225,7 @@
       role="dialog"
       aria-modal="true"
       aria-labelledby="chrome-eu-search-choice-heading"
+      aria-describedby="chrome-eu-search-choice-heading"
       aria-hidden="true"
       data-search-eu-choice-contract="search-eu-choice-v1"
     >

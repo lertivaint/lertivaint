@@ -504,6 +504,8 @@ shell-eu-search-choice-body =
     European regulations require you to choose a default search provider for this profile.
 shell-eu-search-choice-bing = Microsoft Bing
 shell-eu-search-choice-ddg = DuckDuckGo
+shell-settings-eu-search-choice-hint =
+    Your region requires the search engine choice dialog before Bing can be set here.
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
 shell-settings-profile-picker-hint =

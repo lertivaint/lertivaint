@@ -112,7 +112,7 @@
 
 | ID | Görev | Kabul |
 |----|--------|-------|
-| F4.1 | GitHub Actions / deploy secret `LERTIVAINT_BING_PC` | prod only — **prep** ✓ `DEPLOY.md` |
+| F4.1 | GitHub Actions / deploy secret `LERTIVAINT_BING_PC` | prep ✓ `bing-github-actions-secrets.md`; değer **GATE** |
 | F4.2 | `LERTIVAINT_SEARCH_REVENUE_ENABLED=1` stable kanal | ribbon “gelir: aktif” — UI ✓; env **GATE** |
 | F4.3 | İlk 30 gün staging reconciliation haftalık | runbook ✓ `bing-revenue-go-live.md` |
 | F4.4 | Hukuk: gelir payı cümlesi ayarlarda aktif | i18n ✓; **avukat onay** bekler |
@@ -145,7 +145,7 @@ Runbook, günlük cap env, canlı mod ayar metni; secret **değeri** yok.
 | ID | Görev |
 |----|--------|
 | F6.1 | `RegionPolicy`: TR, EU, US motor listesi ✓ | `search_region_policy.rs` |
-| F6.2 | EU choice screen (DMA) — iskelet ✓ | `search_eu_choice.rs`, Tauri, `#chrome-eu-search-choice` |
+| F6.2 | EU choice screen (DMA) ✓ | dialog + ayarlar ipucu + e2e; tam Chrome DMA polish opsiyonel |
 | F6.3 | Varsayılan Bing yalnızca izin verilen ülkeler ✓ | `effective_default_search_engine` |
 
 ---
@@ -197,7 +197,7 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F2-GATE | `verify-search-provider-f2-gate.mjs` |
 | F6 | `verify-search-provider-f6.mjs` |
 | F4 prep | `verify-search-provider-f4-prep.mjs` |
-| Program (F1–F6 prep) | `verify-search-provider-program.mjs` |
+| Program (F1–F6 prep) | `verify-search-provider-program.mjs` (`npm run test` / CI) |
 
 ---
 
@@ -215,15 +215,13 @@ e2e/search-provider-bing.spec.mjs               [F5]
 
 ## Sıradaki uygulama sırası (mühendislik)
 
-1. **F2.1–F2.3** (NTP + invoke + öneri parity) — en yüksek kullanıcı etkisi  
-2. **F2.4–F2.5** (varsayılan Bing stable)  
-3. **F2b** (revenue mode kapısı)  
-4. **F3.1–F3.3** (persist metrics)  
-5. **F5** e2e  
-6. **F3b** paralel iş geliştirme  
-7. **F4** izin gelince  
+**İzin öncesi mühendislik:** F1–F6 + program kapısı ✓ (`npm run test`).
 
-Her alt faz = ayrı `cursor/bing-search-f2-1-...-7ba5` PR, `npm run check` yeşil.
+**Sırada (GATE):**
+
+1. **F4** — partner PC + prod secret değerleri + hukuk onayı → `bing-revenue-go-live.md`
+2. **F7** — F4 + 90 gün → ADR-472 uygulama
+3. İsteğe bağlı: F6.2 görsel DMA parity (ayrı PR)
 
 ---
 

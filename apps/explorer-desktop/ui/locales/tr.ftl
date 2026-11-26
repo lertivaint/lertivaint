@@ -509,6 +509,8 @@ shell-eu-search-choice-body =
     AB düzenlemeleri bu profil için varsayılan arama sağlayıcısı seçmenizi gerektirir.
 shell-eu-search-choice-bing = Microsoft Bing
 shell-eu-search-choice-ddg = DuckDuckGo
+shell-settings-eu-search-choice-hint =
+    Bing’i ayarlardan seçmeden önce bölgeniz için arama motoru seçim penceresini tamamlayın.
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
 shell-settings-profile-picker-hint =

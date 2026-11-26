@@ -83,64 +83,68 @@
       aria-label="Tarayıcı araç çubuğu"
     >
       <div class="tab-strip">
-        <div
-          class="tabs"
-          id="tabs"
-          role="tablist"
-          data-i18n="tablist-label"
-          data-i18n-attr="aria-label"
-          aria-label="Sekmeler"
-        >
+        <div class="tab-strip-lead" data-cpf4-tab-strip-lead="1">
+          <div
+            class="tabs"
+            id="tabs"
+            role="tablist"
+            data-i18n="tablist-label"
+            data-i18n-attr="aria-label"
+            aria-label="Sekmeler"
+          >
+            <button
+              type="button"
+              class="tab active"
+              data-tab-id="1"
+              data-shell-placeholder-tab="1"
+              role="tab"
+              aria-selected="true"
+              id="tab-placeholder-1"
+            >
+              <span class="tab-favicon" aria-hidden="true">◆</span>
+              <span class="tab-label" data-i18n="newtab-title">Yeni sekme</span>
+            </button>
+          </div>
           <button
             type="button"
-            class="tab active"
-            data-tab-id="1"
-            data-shell-placeholder-tab="1"
-            role="tab"
-            aria-selected="true"
-            id="tab-placeholder-1"
+            class="tab new"
+            id="new-tab"
+            data-i18n="new-tab-label"
+            data-i18n-attr="aria-label"
+            aria-label="Yeni sekme"
           >
-            <span class="tab-favicon" aria-hidden="true">◆</span>
-            <span class="tab-label" data-i18n="newtab-title">Yeni sekme</span>
+            +
           </button>
         </div>
-        <button
-          type="button"
-          class="tab new"
-          id="new-tab"
-          data-i18n="new-tab-label"
-          data-i18n-attr="aria-label"
-          aria-label="Yeni sekme"
-        >
-          +
-        </button>
-        <div
-          id="chrome-tab-overflow-hint"
-          class="chrome-tab-overflow-hint hidden"
-          role="status"
-          aria-live="polite"
-          aria-hidden="true"
-        ></div>
-        <button
-          type="button"
-          class="chrome-tab-search-toggle"
-          id="chrome-tab-search-toggle"
-          data-i18n="tab-search-toggle"
-          data-i18n-attr="aria-label"
-          aria-label="Sekmelerde ara"
-          aria-haspopup="dialog"
-          aria-controls="chrome-tab-search"
-        >
-          <span aria-hidden="true">⌕</span>
-        </button>
-        <div
-          id="chrome-tab-drag-new-window"
-          class="chrome-tab-drag-new-window"
-          role="region"
-          data-i18n="tab-drag-new-window-label"
-          data-i18n-attr="aria-label"
-          aria-label="Yeni pencereye sürükle"
-        ></div>
+        <div class="tab-strip-trailing" data-cpf4-tab-strip-trailing="1">
+          <div
+            id="chrome-tab-overflow-hint"
+            class="chrome-tab-overflow-hint hidden"
+            role="status"
+            aria-live="polite"
+            aria-hidden="true"
+          ></div>
+          <button
+            type="button"
+            class="chrome-tab-search-toggle"
+            id="chrome-tab-search-toggle"
+            data-i18n="tab-search-toggle"
+            data-i18n-attr="aria-label"
+            aria-label="Sekmelerde ara"
+            aria-haspopup="dialog"
+            aria-controls="chrome-tab-search"
+          >
+            <span aria-hidden="true">⌕</span>
+          </button>
+          <div
+            id="chrome-tab-drag-new-window"
+            class="chrome-tab-drag-new-window"
+            role="region"
+            data-i18n="tab-drag-new-window-label"
+            data-i18n-attr="aria-label"
+            aria-label="Yeni pencereye sürükle"
+          ></div>
+        </div>
       </div>
       <form id="nav-form" class="omnibox-row" aria-labelledby="omnibox-label">
         <div class="toolbar-primary-row">

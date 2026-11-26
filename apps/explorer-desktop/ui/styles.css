@@ -111,12 +111,31 @@ body {
   margin-bottom: 8px;
 }
 
+.tab-strip-lead {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
+.tab-strip-trailing {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
 .tabs {
   display: flex;
-  flex: 1;
+  flex: 0 1 auto;
   flex-wrap: nowrap;
   gap: 6px;
   min-width: 0;
+  max-width: min(72vw, 1100px);
   overflow-x: auto;
   scrollbar-width: thin;
 }

@@ -74,8 +74,14 @@ if (!html.includes("chrome-overflow-toolbar")) {
 if (html.includes("address-bar-overflow")) {
   errors.push("profile/overflow must not use address-bar-overflow inside omnibox pill");
 }
-if (!css.includes("flex: 1 1 0%")) {
+if (!css.includes("flex: 1 1 auto") && !css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");
+}
+if (!css.includes("shell-profile-badge-toolbar #shell-profile-badge-label")) {
+  errors.push("profile badge must not show default text in omnibox pill");
+}
+if (!css.includes("toolbar-omnibox-trailing")) {
+  errors.push("toolbar-omnibox-trailing styles missing");
 }
 
 if (errors.length) {

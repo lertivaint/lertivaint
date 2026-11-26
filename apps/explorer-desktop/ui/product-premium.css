@@ -38,6 +38,26 @@ html[data-product-shell="premium-v2"] .shell-profile-badge.shell-profile-badge-n
   background: rgb(232 240 254 / 0.95);
 }
 
+/* Toolbar avatar — W5 pill stillerini geçersiz kıl; “default” metni görünmesin */
+html[data-product-shell="premium-v2"] .shell-profile-badge.shell-profile-badge-toolbar {
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  max-width: 32px;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: inherit;
+  font-weight: 600;
+  background: #e8eaed;
+  color: #3c4043;
+}
+
+html[data-product-shell="premium-v2"] .shell-profile-badge-toolbar #shell-profile-badge-label {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] #shell-settings-panel.shell-settings-panel {
   width: min(96vw, 34rem);
   max-height: min(82vh, 40rem);
@@ -1175,11 +1195,12 @@ html[data-product-shell="premium-v2"] .chrome-action-nav:disabled {
 html[data-product-shell="premium-v2"] .address-bar {
   position: relative;
   display: flex;
-  flex: 1 1 0%;
+  flex: 1 1 auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 36px;
   margin: 0;
   padding: 0 14px;

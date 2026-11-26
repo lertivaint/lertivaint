@@ -37,6 +37,12 @@ if (!mainJs.includes("shell_distribution_parity_status")) {
 if (!mainJs.includes("updater_config") || !mainJs.includes("checkVitrinUpdate")) {
   errors.push("main.js: updater_config / checkVitrinUpdate missing");
 }
+if (!mainJs.includes("product_channel_label")) {
+  errors.push("main.js: shell_build_identity product_channel_label ribbon missing");
+}
+if (!lib.includes("product_channel_label")) {
+  errors.push("lib.rs: ShellBuildIdentityView product_channel_label missing");
+}
 if (!lib.includes("distribution_production_gate")) {
   errors.push("lib.rs: distribution_production_gate missing");
 }
@@ -45,6 +51,9 @@ for (const needle of [
   "cpf10_updater_fixture",
   "cpf10_prod_origin_matches_vitrin",
   "cpf10_distribution_contract_ready",
+  "evaluate_release_identity",
+  "product_channel_label",
+  "PRODUCT_CHANNEL_LABEL_UNSIGNED_BETA",
 ]) {
   if (!distRs.includes(needle)) {
     errors.push(`distribution.rs: missing ${needle}`);

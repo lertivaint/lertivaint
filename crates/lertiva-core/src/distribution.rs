@@ -2,7 +2,11 @@
 
 use serde::Serialize;
 
+use crate::sandbox;
+
 const DEFAULT_CHANNEL: &str = "stable";
+pub const PRODUCT_CHANNEL_LABEL_PREMIUM: &str = "Premium";
+pub const PRODUCT_CHANNEL_LABEL_UNSIGNED_BETA: &str = "Beta (unsigned)";
 
 const CPF10_UPDATER_FIXTURE_JSON: &str =
     include_str!("../../../testdata/distribution/cpf10-updater-fixture.json");
@@ -79,8 +83,94 @@ pub fn channel_stable_compatible(channel: &str) -> bool {
                 >= 2)
 }
 
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct ReleaseIdentity {
+    pub release_channel: String,
+    pub product_channel_label: String,
+    pub macos_codesign_kind: String,
+    pub unsigned_daily_driver: bool,
+}
+
+#[cfg(target_os = "macos")]
+fn macos_codesign_kind_for_current_exe() -> &'static str {
+    use std::process::Command;
+    let Ok(exe) = std::env::current_exe() else {
+        return "unknown";
+    };
+    let Some(exe_str) = exe.to_str() else {
+        return "unknown";
+    };
+    let Ok(out) = Command::new("codesign")
+        .args(["-dv", "--verbose=2", exe_str])
+        .output()
+    else {
+        return "unknown";
+    };
+    let text = String::from_utf8_lossy(&out.stderr);
+    if text.contains("Signature=adhoc") || text.contains("code object is not signed") {
+        "adhoc"
+    } else if text.contains("Signature=") {
+        "signed"
+    } else {
+        "unknown"
+    }
+}
+
+#[cfg(not(target_os = "macos"))]
+fn macos_codesign_kind_for_current_exe() -> &'static str {
+    "not_applicable"
+}
+
+fn effective_release_channel(macos_codesign_kind: &str, unsigned_daily_driver: bool) -> String {
+    let explicit = release_channel();
+    if explicit != DEFAULT_CHANNEL {
+        return explicit;
+    }
+    if unsigned_daily_driver || macos_codesign_kind == "adhoc" {
+        return "beta".into();
+    }
+    explicit
+}
+
+pub fn product_channel_label(
+    release_channel: &str,
+    macos_codesign_kind: &str,
+    unsigned_daily_driver: bool,
+) -> String {
+    if unsigned_daily_driver || macos_codesign_kind == "adhoc" {
+        return PRODUCT_CHANNEL_LABEL_UNSIGNED_BETA.to_string();
+    }
+    if release_channel.eq_ignore_ascii_case("stable") {
+        return PRODUCT_CHANNEL_LABEL_PREMIUM.to_string();
+    }
+    let mut ch = release_channel.to_string();
+    if let Some(first) = ch.get_mut(0..1) {
+        first.make_ascii_uppercase();
+    }
+    ch
+}
+
+pub fn evaluate_release_identity() -> ReleaseIdentity {
+    let unsigned_daily_driver = sandbox::macos_embedded_unsigned_daily_driver_active();
+    let macos_codesign_kind = macos_codesign_kind_for_current_exe().to_string();
+    let release_channel =
+        effective_release_channel(&macos_codesign_kind, unsigned_daily_driver);
+    let product_channel_label = product_channel_label(
+        &release_channel,
+        &macos_codesign_kind,
+        unsigned_daily_driver,
+    );
+    ReleaseIdentity {
+        release_channel,
+        product_channel_label,
+        macos_codesign_kind,
+        unsigned_daily_driver,
+    }
+}
+
 pub fn evaluate_distribution_production_gate() -> DistributionProductionGate {
-    let release_channel = release_channel();
+    let release_channel = evaluate_release_identity().release_channel;
     let channel_stable_compatible = channel_stable_compatible(&release_channel);
     let updater_prod_enabled = updater_prod_enabled();
     let production_ready = channel_stable_compatible && updater_prod_enabled;
@@ -150,5 +240,32 @@ mod tests {
         assert_eq!(fx.prod_channel, "stable");
         assert!(cpf10_prod_origin_matches_vitrin());
         assert!(cpf10_distribution_contract_ready());
+    }
+
+    #[test]
+    fn release_identity_unsigned_daily_driver_label() {
+        assert_eq!(
+            product_channel_label("stable", "adhoc", true),
+            PRODUCT_CHANNEL_LABEL_UNSIGNED_BETA
+        );
+        assert_eq!(
+            product_channel_label("beta", "signed", true),
+            PRODUCT_CHANNEL_LABEL_UNSIGNED_BETA
+        );
+    }
+
+    #[test]
+    fn release_identity_signed_stable_premium() {
+        assert_eq!(
+            product_channel_label("stable", "signed", false),
+            PRODUCT_CHANNEL_LABEL_PREMIUM
+        );
+    }
+
+    #[test]
+    fn evaluate_release_identity_smoke() {
+        let id = evaluate_release_identity();
+        assert!(!id.product_channel_label.is_empty());
+        assert!(!id.release_channel.is_empty());
     }
 }

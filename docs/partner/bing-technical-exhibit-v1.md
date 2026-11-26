@@ -62,7 +62,7 @@ Channel source: `lertiva_core::distribution::release_channel()`.
 | `LERTIVAINT_BING_PC` | Partner `PC=` value (production) |
 | `LERTIVAINT_SEARCH_REVENUE_ENABLED` | `1` enables revenue path when `PC` present |
 | `LERTIVAINT_SEARCH_METRICS` | `1` disables local dispatch aggregates |
-| `LERTIVAINT_REGION_ISO` | ISO-3166 alpha-2 for metrics bucket (default `XX`) |
+| `LERTIVAINT_REGION_ISO` | ISO-3166 alpha-2 for metrics + default engine policy (default `XX` → ROW) |
 
 Documented in [DEPLOY.md](../DEPLOY.md).
 

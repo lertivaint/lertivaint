@@ -12,7 +12,7 @@
 |---|--------|--------|
 | P0 | `data-chrome-visual-parity` günlük sürücü stabil | Devam eden |
 | P1 | İmzalı/prod kanal ayrımı (`RELEASE_CHANNEL`) dokümante | E7 |
-| P2 | Hukuk: KVKK arama bölümü taslağı (gelir iddiası olmadan) | F2-GATE |
+| P2 | Hukuk: KVKK arama bölümü taslağı (gelir iddiası olmadan) ✓ | `docs/legal/privacy-search-tr.md` (avukat onayı bekler) |
 | P3 | Sahte `PC` üretmeme; test için `FORM=LERTIVAINT` / `*_NTP` | F1 ✓ |
 
 ---
@@ -138,9 +138,9 @@
 
 | ID | Görev |
 |----|--------|
-| F6.1 | `RegionPolicy`: TR, EU, US motor listesi |
-| F6.2 | EU choice screen (DMA) — ayrı ADR |
-| F6.3 | Varsayılan Bing yalnızca izin verilen ülkeler |
+| F6.1 | `RegionPolicy`: TR, EU, US motor listesi ✓ | `search_region_policy.rs` |
+| F6.2 | EU choice screen (DMA) — ayrı ADR | [ADR-471](../adr/471-search-region-policy-eu-gate.md) yapılmadı |
+| F6.3 | Varsayılan Bing yalnızca izin verilen ülkeler ✓ | `effective_default_search_engine` |
 
 ---
 
@@ -155,6 +155,7 @@ ADR-470 F4 ile aynı; ayrı sözleşme ADR.
 ```text
 crates/lertiva-shell/src/search_provider.rs     [F1–F3]
 crates/lertiva-shell/src/search_dispatch_metrics.rs [F3]
+crates/lertiva-shell/src/search_region_policy.rs   [F6]
 crates/lertiva-shell/src/bin/lertiva-search-metrics.rs [F3]
 crates/lertiva-shell/src/shell_settings.rs      [F2 default policy]
 apps/explorer-desktop/ui/ntp-start.js           [F2 invoke]
@@ -180,6 +181,8 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F4 | deploy checklist manuel |
 | F5 | `verify-search-provider-f5.mjs` |
 | F3b | `verify-search-provider-f3b.mjs` |
+| F2-GATE | `verify-search-provider-f2-gate.mjs` |
+| F6 | `verify-search-provider-f6.mjs` |
 
 ---
 
@@ -216,7 +219,7 @@ Her alt faz = ayrı `cursor/bing-search-f2-1-...-7ba5` PR, `npm run check` yeşi
 - [ ] Omnibox = NTP = öneri aynı URL  
 - [ ] Gelir modu kapalı; durum UI’da görünür  
 - [x] Günlük aggregate export çalışır (0 arama da geçerli)  
-- [ ] KVKK taslak metin yayında  
+- [x] KVKK taslak metin yayında (taslak; hukuk onayı yok)  
 - [ ] Sahte partner ID yok  
 
 **Gelir çekildiği gün:** yalnızca F4 secret + hukuk onayı.

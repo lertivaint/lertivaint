@@ -20,7 +20,7 @@ Mühendislik bu runbook’u ve exhibit’i sağlar; **gönderim insan adımıdı
 |----|--------|
 | Ürün özeti | `bing-product-one-pager.md` → PDF |
 | Teknik exhibit | `bing-technical-exhibit-v1.md` |
-| Gizlilik / şeffaflık | UI metinleri + hukuk taslağı (F2-GATE) |
+| Gizlilik / şeffaflık | [privacy-search-tr.md](../legal/privacy-search-tr.md) + UI `locales/*.ftl` |
 | Ekran görüntüsü | Ayarlar → Arama motoru + overflow gelir şeridi |
 
 ## Başvuru adımları (şablon)

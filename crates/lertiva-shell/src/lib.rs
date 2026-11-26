@@ -125,6 +125,7 @@ mod find;
 mod omnibox_history;
 mod shell_profiles;
 mod search_dispatch_metrics;
+mod search_region_policy;
 mod search_provider;
 mod shell_settings;
 mod site_permissions;
@@ -704,6 +705,10 @@ pub use shell_profiles::{
     sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
     ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
     PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
+};
+pub use search_region_policy::{
+    effective_default_search_engine, policy_for_iso, search_engine_allowed_in_region,
+    search_region_policy_from_env, SearchRegionPolicy, SEARCH_REGION_POLICY_CONTRACT,
 };
 pub use search_dispatch_metrics::{
     export_metrics_csv, list_metric_day_files, load_day_metrics, metrics_dir,

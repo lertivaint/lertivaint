@@ -51,6 +51,7 @@ Lertivaint Explorer şu an aramayı DuckDuckGo / host moduna yönlendiriyor; gel
 - Rollout plan (TR): `docs/plan/search-provider-bing-rollout.md`
 - **Uygulama fazları (ayrıntılı):** `docs/plan/search-provider-bing-implementation-phases.md`
 - **Partner hazırlık (F3b):** `docs/partner/README.md`
+- **KVKK arama taslağı (F2-GATE):** `docs/legal/privacy-search-tr.md`
 
 ## Alternatifler (reddedildi)
 

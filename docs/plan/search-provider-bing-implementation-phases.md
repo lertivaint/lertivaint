@@ -80,13 +80,13 @@
 
 | ID | Görev | Teknik | Gizlilik |
 |----|--------|--------|----------|
-| F3.1 | `SearchDispatchEvent` struct | `provider`, `surface`, `revenue_eligible`, `channel`, `region_iso`, `day_utc` | query yok |
-| F3.2 | Günlük bucket dosyası | `~/.config/lertivaint/metrics/search-dispatch-YYYY-MM-DD.json` | lokal |
-| F3.3 | Export CLI `lertiva-search-metrics export` | `crates/lertiva-shell` veya küçük bin | — |
-| F3.4 | CSV şema dokümanı | `docs/runbooks/bing-reconciliation.md` | — |
-| F3.5 | Operatör diff script | `scripts/compare-bing-reconciliation.mjs` | fixture CSV |
-| F3.6 | Rotasyon / max disk | 90 gün retention | ADR notu |
-| F3.7 | Threat model güncelleme | `docs/threat-models/` arama telemetrisi | — |
+| F3.1 | `SearchDispatchEvent` struct ✓ | `provider`, `surface`, `revenue_eligible`, `channel`, `region_iso`, `day_utc` | query yok |
+| F3.2 | Günlük bucket dosyası ✓ | `~/.config/lertivaint/metrics/search-dispatch-YYYY-MM-DD.json` | lokal |
+| F3.3 | Export CLI `lertiva-search-metrics export` ✓ | `crates/lertiva-shell` bin | — |
+| F3.4 | CSV şema dokümanı ✓ | `docs/runbooks/bing-reconciliation.md` | — |
+| F3.5 | Operatör diff script ✓ | `scripts/compare-bing-reconciliation.mjs` | fixture CSV |
+| F3.6 | Rotasyon / max disk ✓ | 90 gün retention | `prune` |
+| F3.7 | Threat model güncelleme ✓ | `docs/threat-models/search-dispatch-metrics.md` | — |
 
 **F3 verify:** test fixture ile export + compare %0 sapma.
 
@@ -154,7 +154,8 @@ ADR-470 F4 ile aynı; ayrı sözleşme ADR.
 
 ```text
 crates/lertiva-shell/src/search_provider.rs     [F1–F3]
-crates/lertiva-shell/src/search_metrics.rs      [F3 yeni crate modül]
+crates/lertiva-shell/src/search_dispatch_metrics.rs [F3]
+crates/lertiva-shell/src/bin/lertiva-search-metrics.rs [F3]
 crates/lertiva-shell/src/shell_settings.rs      [F2 default policy]
 apps/explorer-desktop/ui/ntp-start.js           [F2 invoke]
 apps/explorer-desktop/ui/main.js                [F2 Tauri köprü]
@@ -212,7 +213,7 @@ Her alt faz = ayrı `cursor/bing-search-f2-1-...-7ba5` PR, `npm run check` yeşi
 - [ ] Varsayılan stable = Bing, beta = DDG (veya bilinçli politika)  
 - [ ] Omnibox = NTP = öneri aynı URL  
 - [ ] Gelir modu kapalı; durum UI’da görünür  
-- [ ] Günlük aggregate export çalışır (0 arama da geçerli)  
+- [x] Günlük aggregate export çalışır (0 arama da geçerli)  
 - [ ] KVKK taslak metin yayında  
 - [ ] Sahte partner ID yok  
 

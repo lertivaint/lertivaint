@@ -124,6 +124,7 @@ mod downloads;
 mod find;
 mod omnibox_history;
 mod shell_profiles;
+mod search_dispatch_metrics;
 mod search_provider;
 mod shell_settings;
 mod site_permissions;
@@ -703,6 +704,12 @@ pub use shell_profiles::{
     sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
     ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
     PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
+};
+pub use search_dispatch_metrics::{
+    export_metrics_csv, list_metric_day_files, load_day_metrics, metrics_dir,
+    prune_metrics_older_than, region_iso_for_metrics, record_dispatch_event, utc_day_string_now,
+    SearchDispatchEvent, ENV_METRICS_DAY_UTC, ENV_REGION_ISO, ENV_SEARCH_METRICS_DIR,
+    ENV_SEARCH_METRICS_DISABLED, METRICS_RETENTION_DAYS, SEARCH_DISPATCH_METRICS_CONTRACT,
 };
 pub use search_provider::{
     bing_partner_pc_from_env, build_search_url, build_search_url_for_surface,
@@ -2729,6 +2736,14 @@ pub enum ShellError {
     Lertiva(#[from] lertiva_bridge::LertivaParseError),
     #[error(transparent)]
     Integration(#[from] lertiva_bridge::IntegrationError),
+    #[error("persist: {0}")]
+    Persist(String),
+}
+
+impl From<std::io::Error> for ShellError {
+    fn from(value: std::io::Error) -> Self {
+        ShellError::Persist(value.to_string())
+    }
 }
 
 impl From<tab_strip::TabStripError> for ShellError {

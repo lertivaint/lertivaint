@@ -123,6 +123,7 @@ pub fn record_search_dispatch(
         );
     }
     SEARCH_DISPATCH_COUNT.fetch_add(1, Ordering::Relaxed);
+    crate::search_dispatch_metrics::record_dispatch_event(engine, surface, revenue_eligible);
 }
 
 #[cfg(test)]

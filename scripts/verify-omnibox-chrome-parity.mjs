@@ -68,6 +68,9 @@ if (!html.includes("address-bar-overflow")) {
 if (!css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");
 }
+if (!css.includes("::-webkit-search-cancel-button")) {
+  errors.push("omnibox must hide native search clear (Chrome has no in-bar ×)");
+}
 
 if (errors.length) {
   console.error("verify-omnibox-chrome-parity: FAIL");

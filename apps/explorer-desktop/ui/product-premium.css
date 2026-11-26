@@ -1154,6 +1154,22 @@ html[data-product-shell="premium-v2"] .address-bar #omnibox:focus {
   outline: none;
 }
 
+/* Chrome omnibox — URL çubuğunda kalıcı “arama temizle” (×) yok; durdur yalnızca #refresh-tab */
+html[data-product-shell="premium-v2"] .address-bar #omnibox::-webkit-search-cancel-button,
+html[data-product-shell="premium-v2"] .address-bar #omnibox::-webkit-search-decoration,
+html[data-product-shell="premium-v2"] .address-bar #omnibox::-webkit-search-results-button,
+html[data-product-shell="premium-v2"] .address-bar #omnibox::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] .address-bar #omnibox::-ms-clear {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 html[data-product-shell="premium-v2"] .address-bar #omnibox::placeholder {
   color: #70757a;
 }

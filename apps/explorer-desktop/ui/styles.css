@@ -1326,6 +1326,20 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   word-break: break-all;
 }
 
+#omnibox::-webkit-search-cancel-button,
+#omnibox::-webkit-search-decoration,
+#omnibox::-webkit-search-results-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+#omnibox::-ms-clear {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 #omnibox {
   flex: 1;
   min-width: 12rem;

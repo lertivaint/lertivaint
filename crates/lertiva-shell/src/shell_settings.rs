@@ -22,6 +22,8 @@ pub enum ShellStartupMode {
 pub enum SearchEngine {
     /// Omnibox’ta nokta içeren girdiler `https://…` (mevcut davranış).
     DefaultHost,
+    /// Anlaşmalı dağıtım — ADR-470 (Bing partner `PC=` via `LERTIVAINT_BING_PC`).
+    Bing,
     DuckDuckGo,
 }
 
@@ -484,20 +486,6 @@ fn looks_like_url(raw: &str) -> bool {
     !t.contains(' ') && !t.contains('\t') && t.contains('.')
 }
 
-fn percent_encode_query(q: &str) -> String {
-    let mut out = String::with_capacity(q.len());
-    for b in q.bytes() {
-        match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
-                out.push(b as char);
-            }
-            b' ' => out.push('+'),
-            _ => out.push_str(&format!("%{b:02X}")),
-        }
-    }
-    out
-}
-
 pub use lertiva_net::is_product_newtab_url;
 
 /// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
@@ -510,9 +498,19 @@ pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url,
     if looks_like_url(trimmed) {
         return normalize_navigation_url(trimmed);
     }
-    if settings.search_engine == SearchEngine::DuckDuckGo {
-        let q = percent_encode_query(trimmed);
-        return normalize_navigation_url(&format!("https://duckduckgo.com/?q={q}"));
+    if matches!(
+        settings.search_engine,
+        SearchEngine::DuckDuckGo | SearchEngine::Bing
+    ) {
+        let url = crate::search_provider::build_search_url(settings.search_engine, trimmed)?;
+        if settings.search_engine == SearchEngine::Bing {
+            crate::search_provider::record_search_dispatch(
+                settings.search_engine,
+                crate::search_provider::SearchDispatchSurface::Omnibox,
+                crate::search_provider::resolve_search_revenue_eligible(settings.search_engine),
+            );
+        }
+        return Ok(url);
     }
     normalize_navigation_url(trimmed)
 }
@@ -520,6 +518,16 @@ pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url,
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn s16_search_query_routes_to_bing() {
+        let settings = ShellSettings {
+            search_engine: SearchEngine::Bing,
+            ..Default::default()
+        };
+        let u = resolve_omnibox_input(&settings, "lertiva explorer").unwrap();
+        assert!(u.to_string().contains("bing.com/search"));
+    }
 
     #[test]
     fn s16_search_query_routes_to_ddg() {

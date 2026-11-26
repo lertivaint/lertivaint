@@ -16,7 +16,7 @@
           if (url.includes(".") && !url.includes(" ")) {
             url = `https://${url}`;
           } else {
-            url = `https://duckduckgo.com/?q=${encodeURIComponent(q)}`;
+            url = `https://www.bing.com/search?q=${encodeURIComponent(q)}&FORM=LERTIVAINT_NTP`;
           }
         }
         navigate(url);

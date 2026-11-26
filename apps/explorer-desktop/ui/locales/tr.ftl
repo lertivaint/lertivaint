@@ -130,6 +130,7 @@ shell-settings-clear-browsing-data-done = Tarama verisi silindi.
 shell-settings-site-permissions-embed-label = Site izinleri (etkin sekme)
 shell-settings-search-engine = Arama motoru
 shell-settings-search-default = Varsayılan (host)
+shell-settings-search-bing = Bing (önerilen)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Yer imi çubuğunu göster
 shell-settings-show-home-button = Ana sayfa düğmesini göster

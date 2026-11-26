@@ -124,6 +124,7 @@ mod downloads;
 mod find;
 mod omnibox_history;
 mod shell_profiles;
+mod search_provider;
 mod shell_settings;
 mod site_permissions;
 mod site_zoom;
@@ -702,6 +703,11 @@ pub use shell_profiles::{
     sanitize_profile_color, sanitize_profile_id, write_profile_export_bundle, ShellProfileEntry,
     ShellProfileExportBundle, ShellProfileInsight, ShellProfileRegistry, ShellProfilesStatus,
     PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
+};
+pub use search_provider::{
+    bing_partner_pc_from_env, build_search_url, record_search_dispatch,
+    search_revenue_enabled_from_env, SearchDispatchSurface, ENV_BING_PARTNER_PC,
+    ENV_SEARCH_REVENUE_ENABLED, SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
 };
 pub use shell_settings::{
     is_product_newtab_url, SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,

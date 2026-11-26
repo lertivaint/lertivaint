@@ -125,6 +125,7 @@ shell-settings-clear-browsing-data-done = Browsing data deleted.
 shell-settings-site-permissions-embed-label = Site permissions (active tab)
 shell-settings-search-engine = Search engine
 shell-settings-search-default = Default (host)
+shell-settings-search-bing = Bing (recommended)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Show bookmark bar
 shell-settings-show-home-button = Show home button

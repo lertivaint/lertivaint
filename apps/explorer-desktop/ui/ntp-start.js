@@ -1,6 +1,12 @@
       function navigate(url) {
         window.parent.postMessage({ type: "lertivaint-navigate", url }, "*");
       }
+      function navigateRaw(raw) {
+        window.parent.postMessage(
+          { type: "lertivaint-navigate-raw", raw, surface: "new_tab" },
+          "*",
+        );
+      }
       document.querySelectorAll("[data-nav]").forEach((a) => {
         a.addEventListener("click", (ev) => {
           ev.preventDefault();
@@ -11,15 +17,7 @@
         ev.preventDefault();
         const q = document.getElementById("start-search")?.value?.trim();
         if (!q) return;
-        let url = q;
-        if (!/^https?:\/\//i.test(url) && !url.includes(" ")) {
-          if (url.includes(".") && !url.includes(" ")) {
-            url = `https://${url}`;
-          } else {
-            url = `https://www.bing.com/search?q=${encodeURIComponent(q)}&FORM=LERTIVAINT_NTP`;
-          }
-        }
-        navigate(url);
+        navigateRaw(q);
       });
 
       const zones = [

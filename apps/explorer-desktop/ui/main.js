@@ -5129,11 +5129,28 @@ window.__lertivaShellNavigateUrl = (url) => navigate(url);
 window.__lertivaShowNavError = showNavError;
 
 window.addEventListener("message", (ev) => {
+  if (ev.data?.type === "lertivaint-navigate-raw" && ev.data.raw != null) {
+    const raw = String(ev.data.raw);
+  const surface = ev.data.surface != null ? String(ev.data.surface) : "new_tab";
+    void (async () => {
+      try {
+        const url = await invoke("shell_resolve_omnibox_input", { raw, surface });
+        omnibox.value = omniboxDisplayLocation(url) || url;
+        updateOmniboxPageInfo(url);
+        syncShellNtpState(url);
+        await navigate(url);
+      } catch (err) {
+        console.warn("ntp resolve search failed", err);
+        await navigate(raw);
+      }
+    })();
+    return;
+  }
   if (ev.data?.type === "lertivaint-navigate" && ev.data.url) {
-  const url = String(ev.data.url);
-  omnibox.value = omniboxDisplayLocation(url) || url;
-  updateOmniboxPageInfo(url);
-  syncShellNtpState(url);
+    const url = String(ev.data.url);
+    omnibox.value = omniboxDisplayLocation(url) || url;
+    updateOmniboxPageInfo(url);
+    syncShellNtpState(url);
     navigate(url);
   }
 });

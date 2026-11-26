@@ -490,6 +490,19 @@ pub use lertiva_net::is_product_newtab_url;
 
 /// Omnibox / yeni sekme girdisi → URL (ayarlı arama motoru).
 pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url, ShellError> {
+    resolve_omnibox_input_surface(
+        settings,
+        raw,
+        crate::search_provider::SearchDispatchSurface::Omnibox,
+    )
+}
+
+/// Aynı çözümleme; Bing sayaçları için yüzey etiketi (NTP, öneri, omnibox).
+pub fn resolve_omnibox_input_surface(
+    settings: &ShellSettings,
+    raw: &str,
+    surface: crate::search_provider::SearchDispatchSurface,
+) -> Result<Url, ShellError> {
     settings.validate()?;
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -502,11 +515,15 @@ pub fn resolve_omnibox_input(settings: &ShellSettings, raw: &str) -> Result<Url,
         settings.search_engine,
         SearchEngine::DuckDuckGo | SearchEngine::Bing
     ) {
-        let url = crate::search_provider::build_search_url(settings.search_engine, trimmed)?;
+        let url = crate::search_provider::build_search_url_for_surface(
+            settings.search_engine,
+            trimmed,
+            surface,
+        )?;
         if settings.search_engine == SearchEngine::Bing {
             crate::search_provider::record_search_dispatch(
                 settings.search_engine,
-                crate::search_provider::SearchDispatchSurface::Omnibox,
+                surface,
                 crate::search_provider::resolve_search_revenue_eligible(settings.search_engine),
             );
         }

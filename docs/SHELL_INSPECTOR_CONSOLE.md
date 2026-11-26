@@ -9,7 +9,7 @@ Kabuk **ana pencere** Inspector’ı açın (menü veya geliştirici yüzeyi). *
 | A | `Origin tauri://localhost is not allowed by Access-Control-Allow-Origin` + `manifest.json` | `checkVitrinUpdate` WebView içinden `fetch(lertivault.xyz)` | **Faz 1** | ✅ `vitrin_latest_release_version` (Rust/ureq IPC) |
 | B | `checkVitrinUpdate – TypeError` (aynı CORS) | A ile aynı | **Faz 1** | ✅ |
 | C | CSP `about:srcdoc` — stylesheet / script refused | NTP `frame.srcdoc` + satır içi CSS/JS | **Faz 2** | ✅ `start.html` URL + harici `ntp-start-page.css` / `ntp-start.js` |
-| D | Eski gömülü UI (CORS hâlâ satır ~5208 `fetch`) | `git pull` yapılmadan veya pack ikilisi yenilenmeden `cargo build` | **Faz 0** | Operasyon |
+| D | Eski gömülü UI (`checkVitrinUpdate` satır ~**5208** + `fetch manifest`) | Pack ikilisinin **mtime**'ı kaynaktan yeni → `apply-local-build` rebuild atladı; binary içinde hâlâ eski `main.js` | **Faz 0** | `strings` probe + `LERTIVAINT_APPLY_REBUILD=1` |
 | E | `shell_build_identity` alanları eksik / şerit Premium | Eski `explorer-desktop` ikilisi | **Faz 0** | `apply-local-build` auto-rebuild + `quick-strings` |
 
 ## Faz 0 — Operasyon (Mac, her yeni `git pull` sonrası)
@@ -26,10 +26,18 @@ bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.ap
 `quick-strings` satırı **vitrin IPC: OK** göstermeli. Değilse:
 
 ```bash
+LERTIVAINT_APPLY_REBUILD=1 bash scripts/mac-explorer-apply-local-build.sh
+```
+
+veya:
+
+```bash
 cargo build --release -p explorer-desktop
 cp target/release/explorer-desktop "pack/Lertivaint Explorer.app/Contents/MacOS/explorer-desktop"
 bash scripts/mac-explorer-apply-local-build.sh
 ```
+
+**Teşhis:** Konsolda `main.js:5208` + `manifest.json` CORS görüyorsanız, güncel repoda 5208. satır `syncProductVersionLabels` — yani çalışan ikili **#1298 öncesi** gömülü UI.
 
 Doğrulama (Inspector):
 

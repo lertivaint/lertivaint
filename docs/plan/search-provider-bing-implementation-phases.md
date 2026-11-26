@@ -126,11 +126,11 @@
 
 | ID | Görev | Kabul |
 |----|--------|-------|
-| F5.1 | E2E: motor değiştir → persist | Playwright |
-| F5.2 | E2E: Bing toggle profil menüsü açıkken arama | — |
-| F5.3 | Regression: DefaultHost bilinçli URL only | unit |
-| F5.4 | Intel / Mac daily driver rubric arama maddesi | cpf runbook |
-| F5.5 | Offline / hata: Bing açılamazsa kullanıcı mesajı | shell error UX |
+| F5.1 | E2E: motor değiştir → persist ✓ | `e2e/search-provider-bing.spec.mjs` |
+| F5.2 | E2E: Bing NTP çözümü profil menüsü açıkken ✓ | mock `lertivaint-navigate-raw` |
+| F5.3 | Regression: DefaultHost bilinçli URL only ✓ | `f53_default_host_*` unit |
+| F5.4 | Intel / Mac daily driver rubric arama maddesi ✓ | `SHELL_DAILY_DRIVER_CHECKLIST.md` `search_provider` |
+| F5.5 | Offline / hata: navigate hatası nav-error ✓ | F5 e2e mock |
 
 ---
 
@@ -177,7 +177,7 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F2 | + `verify-search-provider-surface-parity.mjs` |
 | F3 | + metrics export unit + reconciliation fixture |
 | F4 | deploy checklist manuel |
-| F5 | Playwright search-provider suite |
+| F5 | `verify-search-provider-f5.mjs` |
 
 ---
 

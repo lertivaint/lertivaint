@@ -2099,6 +2099,43 @@ export function syncOmniboxPathHighlightState(input) {
   }
 }
 
+/** ADR-470 F2.7 — seçili arama motoruna göre omnibox placeholder. */
+export function syncOmniboxPlaceholderFromSearchEngine(engine) {
+  const input = document.getElementById("omnibox");
+  if (!input) return;
+  const normalized = String(engine ?? "bing");
+  const key =
+    normalized === "bing"
+      ? "omnibox-placeholder-bing"
+      : normalized === "duck_duck_go"
+        ? "omnibox-placeholder-ddg"
+        : normalized === "default_host"
+          ? "omnibox-placeholder-host"
+          : "omnibox-placeholder";
+  input.placeholder = t(key);
+  input.dataset.searchEnginePlaceholder = normalized;
+}
+
+/** ADR-470 F2.6 — DefaultHost uyarısı + placeholder. */
+export function syncSearchEngineSettingsUi(engine) {
+  syncOmniboxPlaceholderFromSearchEngine(engine);
+  const warn = document.getElementById("settings-search-default-host-warning");
+  if (warn) {
+    const show = String(engine ?? "") === "default_host";
+    warn.hidden = !show;
+    warn.toggleAttribute("aria-hidden", !show);
+  }
+}
+
+function bindSearchEngineSettingsUi() {
+  const engine = document.getElementById("settings-search-engine");
+  if (!engine || engine.dataset.searchEngineUiBound === "1") return;
+  engine.dataset.searchEngineUiBound = "1";
+  engine.addEventListener("change", () => {
+    syncSearchEngineSettingsUi(engine.value);
+  });
+}
+
 /** CPF-4 Chrome %100 W3 — arama satırı / URL satırı modu */
 export function syncOmniboxSearchRowMode(input) {
   const row = input?.closest?.(".omnibox-row") ?? input?.closest?.("#nav-form");
@@ -3132,6 +3169,8 @@ export function renderShellChrome(shell) {
   const tabList = prepared.tabs;
   chromeShellSettings = prepared?.settings ?? {};
   syncChromeSidePanelToggleKeyShortcuts();
+  bindSearchEngineSettingsUi();
+  syncSearchEngineSettingsUi(prepared?.settings?.search_engine ?? "bing");
 
   updateShellProfileBadge(prepared?.shell_profiles);
   updateHistoryButtons(prepared);
@@ -6641,7 +6680,10 @@ export async function refreshSettingsPanel() {
   const prof = await invoke("shell_profiles_status");
   const settings = snap?.settings ?? {};
   homepage.value = settings.homepage_url ?? "";
-  engine.value = settings.search_engine ?? "default_host";
+  const resolvedEngine = settings.search_engine ?? "bing";
+  engine.value = resolvedEngine;
+  bindSearchEngineSettingsUi();
+  syncSearchEngineSettingsUi(resolvedEngine);
   if (bar) bar.checked = settings.bookmark_bar_visible !== false;
   if (downloadDir) downloadDir.value = settings.download_directory ?? "";
   if (askWhereSave) {

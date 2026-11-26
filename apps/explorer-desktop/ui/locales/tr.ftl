@@ -3,6 +3,9 @@ chrome-navigation-label = Tarayıcı araç çubuğu
 skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 omnibox-placeholder = İnternette arayın veya adres yazın
+omnibox-placeholder-bing = Bing'de arayın veya adres yazın
+omnibox-placeholder-ddg = DuckDuckGo'da arayın veya adres yazın
+omnibox-placeholder-host = Adres yazın (host — arama motoru değil)
 toolbar-nav-cluster = Gezinti düğmeleri
 toolbar-omnibox-trailing = Profil ve tarayıcı menüsü
 chrome-overflow-menu-toggle = Tarayıcı menüsü
@@ -129,7 +132,7 @@ shell-settings-clear-browsing-data-nothing = Silmek için en az bir veri türü 
 shell-settings-clear-browsing-data-done = Tarama verisi silindi.
 shell-settings-site-permissions-embed-label = Site izinleri (etkin sekme)
 shell-settings-search-engine = Arama motoru
-shell-settings-search-default = Varsayılan (host)
+shell-settings-search-default = Gelişmiş (host)
 shell-settings-search-bing = Bing (önerilen)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Yer imi çubuğunu göster
@@ -484,7 +487,11 @@ shell-settings-downloads-heading = İndirmeler
 shell-settings-profile-startup-heading = Profil ve başlangıç
 shell-settings-profile-heading = Profil
 shell-settings-search-engine-hint =
-    Omnibox web araması ve varlık önerileri için kullanılır.
+    Omnibox, yeni sekme araması ve öneriler için geçerlidir. Stable sürümde Bing önerilir. Microsoft partner anlaşması ve resmi PC kodu olmadan arama geliri açılmaz.
+shell-settings-search-default-host-warning =
+    Gelişmiş (host) düz metni arama değil site adı sanır; normal aramalar için Bing veya DuckDuckGo seçin.
+shell-settings-search-revenue-disclosure =
+    Microsoft gelir paylaşımı partner süreci tamamlanana kadar bu sürümde kapalıdır.
 shell-settings-profile-storage = Profil veri klasörü
 shell-settings-profile-storage-copy = Yolu kopyala
 shell-settings-profile-picker-hint =

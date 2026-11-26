@@ -5,6 +5,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+DRIVER_ENV="${ROOT}/scripts/mac-explorer-daily-driver.env"
+if [[ -f "${DRIVER_ENV}" ]]; then
+  echo "[apply-local-build] sourcing ${DRIVER_ENV}"
+  set -a
+  # shellcheck disable=SC1090
+  source "${DRIVER_ENV}"
+  set +a
+fi
+
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "[apply-local-build] yalnızca macOS"
   exit 1
@@ -101,6 +110,10 @@ BID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "/Applications/Ler
 echo ""
 echo "[apply-local-build] kurulu: ${BID} v${VER}"
 echo "[apply-local-build] açılıyor (günlük sürücü env — üretim sandbox kapalı)…"
+if [[ -n "${LERTIVAINT_BING_PC:-}" || -n "${LERTIVAINT_SEARCH_REVENUE_ENABLED:-}" ]]; then
+  echo "[apply-local-build] not: open -a ortam aktarmaz; arama env için doğrudan ikili:"
+  echo "  \"${TARGET}/Contents/MacOS/explorer-desktop\""
+fi
 bash "${ROOT}/scripts/mac-explorer-open-daily-driver.sh" "${TARGET}"
 CHANNEL="$(/usr/libexec/PlistBuddy -c 'Print :LSEnvironment:LERTIVAINT_RELEASE_CHANNEL' "/Applications/Lertivaint Explorer.app/Contents/Info.plist" 2>/dev/null || echo beta)"
 if [[ "${CHANNEL}" == "stable" ]]; then

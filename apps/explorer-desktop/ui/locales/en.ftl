@@ -3,6 +3,9 @@ chrome-navigation-label = Browser toolbar
 skip-to-content = Skip to content
 omnibox-label = Address or search
 omnibox-placeholder = Search the web or type a URL
+omnibox-placeholder-bing = Search with Bing or type a URL
+omnibox-placeholder-ddg = Search with DuckDuckGo or type a URL
+omnibox-placeholder-host = Type a URL (host lookup — not a search engine)
 toolbar-nav-cluster = Navigation buttons
 toolbar-omnibox-trailing = Profile and browser menu
 chrome-overflow-menu-toggle = Browser menu
@@ -124,7 +127,7 @@ shell-settings-clear-browsing-data-nothing = Select at least one data type to de
 shell-settings-clear-browsing-data-done = Browsing data deleted.
 shell-settings-site-permissions-embed-label = Site permissions (active tab)
 shell-settings-search-engine = Search engine
-shell-settings-search-default = Default (host)
+shell-settings-search-default = Advanced (host)
 shell-settings-search-bing = Bing (recommended)
 shell-settings-search-ddg = DuckDuckGo
 shell-settings-bookmark-bar = Show bookmark bar
@@ -479,7 +482,11 @@ shell-settings-downloads-heading = Downloads
 shell-settings-profile-startup-heading = Profile & startup
 shell-settings-profile-heading = Profile
 shell-settings-search-engine-hint =
-    Used for omnibox web search and entity suggestions.
+    Used for the omnibox, new tab search, and suggestions. Bing is recommended on stable releases. Search revenue stays off until a Microsoft partner agreement and official PC code are active.
+shell-settings-search-default-host-warning =
+    Advanced (host) treats plain text as a website hostname, not a web search. Use Bing or DuckDuckGo for normal searches.
+shell-settings-search-revenue-disclosure =
+    Revenue sharing with Microsoft is not active in this build until partner onboarding completes.
 shell-settings-profile-storage = Profile data folder
 shell-settings-profile-storage-copy = Copy path
 shell-settings-profile-picker-hint =

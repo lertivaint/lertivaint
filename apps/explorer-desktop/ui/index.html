@@ -1162,11 +1162,22 @@
               <select id="settings-search-engine" class="shell-settings-input chrome-settings-select">
                 <option value="bing" data-i18n="shell-settings-search-bing">Bing</option>
                 <option value="duck_duck_go" data-i18n="shell-settings-search-ddg">DuckDuckGo</option>
-                <option value="default_host" data-i18n="shell-settings-search-default">Default (host)</option>
+                <option value="default_host" data-i18n="shell-settings-search-default">Advanced (host)</option>
               </select>
             </div>
             <p class="chrome-settings-row-desc" data-i18n="shell-settings-search-engine-hint">
               Used for omnibox web search and entity suggestions.
+            </p>
+            <p
+              id="settings-search-default-host-warning"
+              class="chrome-settings-row-desc chrome-settings-row-desc-warn"
+              hidden
+              data-i18n="shell-settings-search-default-host-warning"
+            >
+              Advanced (host) treats plain text as a hostname, not a web search.
+            </p>
+            <p class="chrome-settings-row-desc" data-i18n="shell-settings-search-revenue-disclosure">
+              Search revenue sharing is off until partner onboarding completes.
             </p>
           </div>
         </fieldset>

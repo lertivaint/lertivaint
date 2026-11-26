@@ -16,6 +16,8 @@ Tag `v*.*.*` → Tauri bundle + `publish` → `updater.json` + minisign (`finali
 
 Bkz. [SIGNED_RELEASE.md](SIGNED_RELEASE.md): `WINDOWS_*`, `APPLE_*`, `UPDATER_SIGNING_PRIVATE_KEY`.
 
+Arama pipeline (Bing `PC`, gelir kapısı): [DEPLOY.md](DEPLOY.md).
+
 ## Updater prod kanalı
 
 - Runtime: `LERTIVAINT_UPDATER=1` + `LERTIVAINT_UPDATER_ENDPOINT` (HTTPS `updater.json`).

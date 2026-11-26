@@ -4,6 +4,7 @@ skip-to-content = İçeriğe atla
 omnibox-label = Adres veya arama
 omnibox-placeholder = İnternette arayın veya adres yazın
 toolbar-nav-cluster = Gezinti düğmeleri
+toolbar-omnibox-trailing = Profil ve tarayıcı menüsü
 chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü
 chrome-overflow-footer-label = Sürüm ve yakınlaştırma

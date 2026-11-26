@@ -232,22 +232,33 @@
             >
               ☆
             </button>
+          </div>
+          <div
+            class="toolbar-omnibox-trailing"
+            role="group"
+            data-i18n="toolbar-omnibox-trailing"
+            data-i18n-attr="aria-label"
+            aria-label="Profil ve tarayıcı menüsü"
+          >
             <button
               type="button"
               id="shell-profile-badge"
-              class="chrome-action shell-profile-badge"
+              class="chrome-action shell-profile-badge shell-profile-badge-toolbar"
               data-cpf4r4-profile-badge="1"
               data-i18n="shell-profile-badge"
               data-i18n-attr="title"
               title="Profil"
               aria-label="Aktif profil"
             >
-              <span id="shell-profile-badge-label">default</span>
+              <span id="shell-profile-badge-avatar" class="shell-profile-badge-avatar" aria-hidden="true"
+                >D</span
+              >
+              <span id="shell-profile-badge-label" class="visually-hidden">default</span>
             </button>
             <button
               type="button"
               id="chrome-overflow-toggle"
-              class="chrome-action chrome-overflow-toggle address-bar-overflow"
+              class="chrome-action chrome-overflow-toggle chrome-overflow-toolbar"
               tabindex="0"
               aria-haspopup="menu"
               aria-expanded="false"

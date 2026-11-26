@@ -866,6 +866,67 @@ html[data-product-shell="premium-v2"] .nav-form-chrome {
   min-width: 0;
 }
 
+/* Chrome — profil avatarı ve ⋮ omnibox pill dışında (adres çubuğunun sağında) */
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-toolbar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  background: #e8eaed;
+  color: #3c4043;
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-avatar {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-named {
+  background: var(--shell-profile-accent, #1a73e8);
+  color: #fff;
+}
+
+html[data-product-shell="premium-v2"]
+  .toolbar-omnibox-trailing
+  .shell-profile-badge-named
+  .shell-profile-badge-avatar {
+  color: #fff;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-toolbar:hover {
+  box-shadow: 0 1px 3px rgb(60 64 67 / 22%);
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .chrome-overflow-toolbar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 html[data-product-shell="premium-v2"] .toolbar-actions-proxy {
   display: none !important;
 }

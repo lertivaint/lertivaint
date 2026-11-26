@@ -783,6 +783,10 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-set
   border-top: 1px solid #e8eaed;
 }
 
-html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-profile-badge[data-profile-color] {
-  border-color: var(--shell-profile-accent, #1a73e8);
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .toolbar-omnibox-trailing .shell-profile-badge-toolbar {
+  border: none;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .toolbar-omnibox-trailing .shell-profile-badge-default {
+  background: #e8eaed;
 }

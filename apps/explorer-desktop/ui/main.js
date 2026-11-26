@@ -7712,7 +7712,12 @@ async function postNtpIframeMeta() {
     const cfg = await invoke("updater_config");
     const id = await invoke("shell_build_identity");
     win.postMessage(
-      { type: "lertivaint-version", version: cfg.app_version, wave: id?.shell_fix_wave ?? "" },
+      {
+        type: "lertivaint-version",
+        version: cfg.app_version,
+        wave: id?.shell_fix_wave ?? "",
+        productChannel: id?.product_channel_label ?? "",
+      },
       "*",
     );
     if (lastEngineGateLabel) {

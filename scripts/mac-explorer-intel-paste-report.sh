@@ -194,6 +194,25 @@ for name in (
     else:
         print(f"  -- {name}")
 
+sec("3b) Saha signoff (terminal kapısı)")
+for label, fname in (
+    ("CPF-5", "cpf5-sandbox-field-100-signoff-last.json"),
+    ("CPF-8", "cpf8-devtools-field-100-signoff-last.json"),
+):
+    j = load_json(os.path.join(support, fname))
+    if not j:
+        print(f"  {label}: -- (terminal signoff yok)")
+        continue
+    pct = j.get("field_completeness_percent")
+    tier = j.get("field_tier")
+    rec = j.get("recorded_at_ms")
+    rec_s = datetime.fromtimestamp(rec / 1000).isoformat(timespec="seconds") if rec else "?"
+    print(f"  {label}: pct={pct} tier={tier} (kayıt {rec_s})")
+print(
+    "  Not: bölüm 4/5 günlük headless export (Dock, sandbox=kapalı) — "
+    "signoff ile farklı olması beklenir; tam ölçüm: cpf5/cpf8 *-field-100-terminal.sh"
+)
+
 sec("4) Parity yüzdeleri (cpf3…9)")
 programs = [
     ("CPF-3 fluidity", "cpf3-fluidity-status-last.json"),
@@ -237,7 +256,14 @@ if r:
         print(f"    {pts} {note}")
     gap_pts = 100 - calc
     print(f"  → 100 için kalan rubrik puanı: {gap_pts}")
-    if calc < 95:
+    sf = load_json(os.path.join(support, "cpf5-sandbox-field-100-signoff-last.json"))
+    sf_pct = int(sf.get("field_completeness_percent") or 0) if sf else 0
+    if sf_pct >= 95 and calc < sf_pct:
+        print(
+            f"  saha signoff ≥{sf_pct}% ({sf.get('field_tier')}) — günlük export {calc}% "
+            "(production_sandbox_enabled=False); Dock için bu normal"
+        )
+    elif calc < 95:
         print("  Eksik bayraklar (tipik Intel 0.0.43 gömülü):")
         if sb and not sb.get("site_per_process_enforced"):
             print("    - site isolation: 2 origin sekmesi + active_site_slots≥2")
@@ -298,7 +324,14 @@ if rd:
     for pts, note in parts:
         print(f"    {pts} {note}")
     print(f"  → 100 için kalan rubrik puanı: {100 - calc}")
-    if calc < 100 and dt and not dt.get("production_gate_ready"):
+    df = load_json(os.path.join(support, "cpf8-devtools-field-100-signoff-last.json"))
+    df_pct = int(df.get("field_completeness_percent") or 0) if df else 0
+    if df_pct >= 95 and calc < df_pct:
+        print(
+            f"  saha signoff ≥{df_pct}% ({df.get('field_tier')}) — günlük export {calc}% "
+            "(strict+gate kapalı); tam ölçüm terminal script ile yapıldı"
+        )
+    elif calc < 100 and dt and not dt.get("production_gate_ready"):
         print("  Eksik: production_gate (+15) — bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh")
 else:
     print("  cpf8-devtools-status-last.json yok")

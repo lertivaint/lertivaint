@@ -98,11 +98,11 @@
 
 | ID | Çıktı | İçerik |
 |----|--------|--------|
-| B1 | 1 sayfa ürün özeti | MAU tahmini, macOS, TR+, varsayılan Bing |
-| B2 | Teknik exhibit taslağı | URL şablonu, parametreler, kanal listesi |
-| B3 | A-checklist dolu Excel | ADR dışı iş dosyası |
-| B4 | Başvuru gönderimi | Microsoft/Yahoo kanal |
-| B5 | Test PC isteği | staging ortamı |
+| B1 | 1 sayfa ürün özeti ✓ | `docs/partner/bing-product-one-pager.md` (MAU TBD) |
+| B2 | Teknik exhibit taslağı ✓ | `docs/partner/bing-technical-exhibit-v1.md` |
+| B3 | A-checklist CSV ✓ | `docs/partner/bing-application-checklist.csv` |
+| B4 | Başvuru runbook ✓ | `docs/partner/bing-application-runbook.md` (gönderim insan) |
+| B5 | Test PC şablonu ✓ | `docs/partner/bing-staging-pc-request.md` |
 
 **Mühendislik bağımlılığı:** F2 + F3.1 minimum.
 
@@ -162,6 +162,7 @@ apps/explorer-desktop/ui/main.js                [F2 Tauri köprü]
 apps/explorer-desktop/src-tauri/src/lib.rs      [F2 command]
 docs/DEPLOY.md                                  [F2]
 docs/runbooks/bing-reconciliation.md            [F3]
+docs/partner/bing-*.md                          [F3b]
 docs/legal/privacy-search-tr.md                 [F2-GATE hukuk]
 scripts/verify-search-provider-*.mjs            [F2/F3]
 e2e/search-provider-bing.spec.mjs               [F5]
@@ -178,6 +179,7 @@ e2e/search-provider-bing.spec.mjs               [F5]
 | F3 | + metrics export unit + reconciliation fixture |
 | F4 | deploy checklist manuel |
 | F5 | `verify-search-provider-f5.mjs` |
+| F3b | `verify-search-provider-f3b.mjs` |
 
 ---
 

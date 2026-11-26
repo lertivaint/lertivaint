@@ -57,6 +57,7 @@ F1 Rust resolver + Bing enum + test        [başladı]
 
 ## İlgili dosyalar
 
+- **Partner paketi (F3b):** [../partner/README.md](../partner/README.md)
 - **Ayrıntılı faz planı:** [search-provider-bing-implementation-phases.md](./search-provider-bing-implementation-phases.md) (F1–F7, izin öncesi/sonrası GATE)
 - `crates/lertiva-shell/src/search_provider.rs`
 - `crates/lertiva-shell/src/shell_settings.rs` — `SearchEngine::Bing`

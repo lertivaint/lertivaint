@@ -28,7 +28,10 @@
       toggle.setAttribute("aria-expanded", "false");
     };
 
+    window.__lertivaCloseChromeOverflowMenu = close;
+
     const open = () => {
+      window.__lertivaCloseChromeProfileMenu?.();
       menu.classList.remove("hidden");
       menu.setAttribute("data-menu-open", "true");
       toggle.setAttribute("aria-expanded", "true");

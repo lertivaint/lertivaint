@@ -94,6 +94,17 @@ test("Secondary toolbar icons stay in overflow menu only", async ({ page }) => {
   await expect(page.locator("#shell-settings-toggle")).toBeHidden();
 });
 
+test("Profile badge opens Chrome-style profile menu and toggles closed", async ({ page }) => {
+  await page.goto("/");
+  const badge = page.locator("#shell-profile-badge");
+  const menu = page.locator("#chrome-profile-menu");
+  await badge.click();
+  await expect(menu).toBeVisible();
+  await expect(menu.locator('[data-profile-settings="shell-settings-autofill-group"]')).toBeVisible();
+  await badge.click();
+  await expect(menu).toBeHidden();
+});
+
 test("Settings panel is viewport-embedded full-bleed surface", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

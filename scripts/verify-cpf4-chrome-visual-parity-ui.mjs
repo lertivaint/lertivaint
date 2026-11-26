@@ -50,8 +50,20 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
-if (!html.includes("cpf4-chrome-visual-parity-v10")) {
-  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v10+");
+if (!html.includes("cpf4-chrome-visual-parity-v11")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v11+");
+}
+if (!html.includes("chrome-profile-menu")) {
+  errors.push("index.html: chrome-profile-menu missing (Chrome profile popover)");
+}
+if (!html.includes("chrome-profile-menu-boot.js")) {
+  errors.push("index.html: chrome-profile-menu-boot.js script missing");
+}
+if (!css.includes(".chrome-profile-menu-card")) {
+  errors.push("product-chrome-visual-parity.css: chrome profile menu styles missing");
+}
+if (!js.includes("initChromeProfileMenu")) {
+  errors.push("shell-chrome.js: initChromeProfileMenu missing");
 }
 if (!html.includes("chrome-overflow-dots")) {
   errors.push("index.html: chrome-overflow-dots (Chrome ⋮) missing on overflow toggle");

@@ -6941,6 +6941,13 @@ initBookmarkFolderDialog();
 initTabGroupDialog();
 window.__lertivaRegisterShellAction?.("addBookmark", shellActionAddBookmark);
 
+window.__lertivaShellSwitchProfileTo = async (profileId) => {
+  if (!profileId) return;
+  const select = document.getElementById("settings-profile");
+  if (select) select.value = profileId;
+  await window.__lertivaShellSwitchProfile?.();
+};
+
 window.__lertivaShellSwitchProfile = async () => {
   const profileId = document.getElementById("settings-profile")?.value;
   if (!profileId) return;

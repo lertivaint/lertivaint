@@ -23,17 +23,17 @@ omnibox-entity-entity = Varlık
 omnibox-entity-lens = Lens
 omnibox-lens-chip = Lens ile ara
 session-restore-banner = Önceki oturum beklenmedik şekilde kapandı. Kayıtlı sekmeleriniz geri yüklendi.
-session-restore-restore = Sekmeleri doğrula
+session-restore-prompt-title = Sayfalar geri yüklensin mi?
+session-restore-prompt-body = Lertivaint Explorer düzgün kapatılmadı.
+session-restore-prompt-tabs-extra = { $count } sekme önceki oturumdan açıldı.
+session-restore-restore = Geri yükle
+session-restore-dismiss = Kapat
 session-kill-telemetry-dirty = Kesintili kapanış — sekmeler geri yüklendi
 shell-settings-search-empty = Aramanızla eşleşen ayar bulunamadı.
 chrome-secondary-window-label = İkincil pencere · { $label }
 chrome-shell-chrome-100-program-ready = Chrome günlük sürücü · %{ $percent } hizalı
 chrome-shell-chrome-100-real-program-ready = Chrome reel günlük sürücü · %{ $percent } hizalı
-session-restore-banner-tabs =
-    { $count ->
-        [one] Önceki oturum beklenmedik şekilde kapandı. { $count } sekme geri yüklendi.
-       *[other] Önceki oturum beklenmedik şekilde kapandı. { $count } sekme geri yüklendi.
-    }
+session-restore-banner-tabs = Önceki oturum beklenmedik şekilde kapandı. { $count } sekme geri yüklendi.
 bookmark-bar-empty = Yer imi eklemek için yıldıza tıklayın veya sürükleyip bırakın.
 nav-go = Git
 new-tab-label = Yeni sekme

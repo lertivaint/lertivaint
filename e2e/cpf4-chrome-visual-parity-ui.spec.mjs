@@ -77,11 +77,21 @@ test("Chrome visual parity markers", async ({ page }) => {
 
 test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await page.goto("/");
+  await expect(page.locator("#toolbar-trailing")).toBeHidden();
   await page.locator("#chrome-overflow-toggle").click();
   const menu = page.locator("#chrome-overflow-menu");
   await expect(menu).toBeVisible();
   await expect(menu.locator('[data-shell-action="newTab"]')).toBeVisible();
-  await expect(menu.locator(".chrome-overflow-lertiva-only", { visible: true })).toHaveCount(0);
+  await expect(menu.locator('[data-shell-action="home"]')).toBeVisible();
+  await expect(menu.locator('[data-shell-action="tabPinActive"]')).toBeVisible();
+  await expect(menu.locator("#chrome-overflow-product-ribbon")).not.toBeEmpty();
+});
+
+test("Secondary toolbar icons stay in overflow menu only", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#nav-home")).toBeHidden();
+  await expect(page.locator("#history-panel-toggle")).toBeHidden();
+  await expect(page.locator("#shell-settings-toggle")).toBeHidden();
 });
 
 test("Settings panel is viewport-embedded full-bleed surface", async ({ page }) => {

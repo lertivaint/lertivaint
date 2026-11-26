@@ -64,8 +64,30 @@ html:not([data-chrome-visual-parity="1"]) .chrome-overflow-chrome-catalog {
   display: none !important;
 }
 
-html[data-chrome-visual-parity="1"] .chrome-overflow-lertiva-only {
+/* Chrome consumer — ikincil toolbar ikonları ⋮ menüde (lertiva-only görünür) */
+html[data-chrome-visual-parity="1"] .toolbar-actions-proxy {
   display: none !important;
+}
+
+html[data-chrome-visual-parity="1"][data-shell-developer-surface="1"] .toolbar-actions-proxy {
+  display: flex !important;
+}
+
+html[data-chrome-visual-parity="1"] .chrome-overflow-footer {
+  margin-top: 4px;
+  padding: 8px 16px 10px;
+  border-top: 1px solid #e8eaed;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #5f6368;
+}
+
+html[data-chrome-visual-parity="1"] .chrome-overflow-footer .chrome-overflow-meta {
+  margin: 0;
+}
+
+html[data-chrome-visual-parity="1"] .chrome-overflow-footer .chrome-overflow-meta + .chrome-overflow-meta {
+  margin-top: 4px;
 }
 
 /* chrome://settings — üst chrome (sekme + omnibox) görünür; ayarlar içerik alanında */

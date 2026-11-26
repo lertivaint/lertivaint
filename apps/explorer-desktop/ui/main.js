@@ -5265,8 +5265,11 @@ async function syncProductVersionLabels() {
     } catch {
       /* pre-0.0.18 builds */
     }
+    const ribbonText = `${productChannel} · v${v}${wave}`;
     const ribbon = document.querySelector(".product-ribbon");
-    if (ribbon) ribbon.textContent = `${productChannel} · v${v}${wave}`;
+    if (ribbon) ribbon.textContent = ribbonText;
+    const overflowRibbon = document.getElementById("chrome-overflow-product-ribbon");
+    if (overflowRibbon) overflowRibbon.textContent = ribbonText;
     const ver = document.querySelector(".explorer-version");
     if (ver) ver.textContent = shellConsumerVersionLabels() ? `v${v}` : `v${v}${wave}`;
     const startBadge = document.getElementById("start-version-badge");
@@ -8123,10 +8126,15 @@ async function initDevToolsSettings() {
       .catch((err) => showNavError(String(err)));
   });
 
+  const openPageDevToolsDock = () =>
+    mountPageDevToolsDock()?.catch((err) => showNavError(String(err)));
+
   const toolbarDevToolsBtn = document.getElementById("shell-page-devtools-toolbar");
   toolbarDevToolsBtn?.addEventListener("click", () => {
-    mountPageDevToolsDock()?.catch((err) => showNavError(String(err)));
+    void openPageDevToolsDock();
   });
+
+  window.__lertivaRegisterShellAction?.("openPageDevToolsDock", openPageDevToolsDock);
 
   initPageDevToolsShortcuts({
     invoke,

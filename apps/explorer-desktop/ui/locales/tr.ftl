@@ -6,6 +6,7 @@ omnibox-placeholder = İnternette arayın veya adres yazın
 toolbar-nav-cluster = Gezinti düğmeleri
 chrome-overflow-menu-toggle = Tarayıcı menüsü
 chrome-overflow-menu-label = Tarayıcı menüsü
+chrome-overflow-footer-label = Sürüm ve yakınlaştırma
 chrome-menu-new-tab = Yeni sekme
 chrome-menu-incognito = Yeni gizli pencere
 chrome-menu-downloads = İndirilenler

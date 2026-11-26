@@ -1019,6 +1019,31 @@ html[data-product-shell="premium-v2"] .omnibox-row .chrome-action.chrome-overflo
   z-index: 121;
 }
 
+html[data-product-shell="premium-v2"]
+  .omnibox-row
+  .chrome-action.chrome-overflow-toggle
+  .chrome-overflow-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-product-shell="premium-v2"]
+  .omnibox-row
+  .chrome-action.chrome-overflow-toggle
+  .chrome-overflow-dots
+  > span {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
 html[data-product-shell="premium-v2"] .omnibox-row .chrome-action.chrome-overflow-toggle:hover {
   background: #000 !important;
   color: #fff !important;

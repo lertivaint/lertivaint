@@ -118,6 +118,7 @@ export function syncProductShellConsumerChrome() {
   document.documentElement.dataset.cpf12MobileConsumerSurface = operator
     ? "0"
     : "cpf12-mobile-consumer-surface-v1";
+  syncToolbarTrailingChromeLayout();
 }
 
 let tabsEl;
@@ -2717,10 +2718,16 @@ export function renderDownloadShelf(downloads) {
 }
 
 export function renderZoomIndicator(shell) {
-  const el = document.getElementById("zoom-indicator");
-  if (!el) return;
   const factor = shell?.zoom_factor ?? 1;
-  el.textContent = t("zoom-percent", { percent: Math.round(factor * 100) });
+  const label = t("zoom-percent", { percent: Math.round(factor * 100) });
+  const el = document.getElementById("zoom-indicator");
+  if (el) {
+    el.textContent = label;
+  }
+  const overflowZoom = document.getElementById("chrome-overflow-zoom-indicator");
+  if (overflowZoom) {
+    overflowZoom.textContent = label;
+  }
 }
 
 export function renderFindBar(find) {
@@ -6026,7 +6033,16 @@ export function syncToolbarTrailingChromeLayout() {
   const desktop = window.matchMedia(
     `(min-width: ${TOOLBAR_TRAILING_DESKTOP_MIN_PX}px)`,
   ).matches;
-  trail.setAttribute("aria-hidden", desktop ? "false" : "true");
+  const chromeOverflowOnly =
+    root.getAttribute("data-chrome-visual-parity") === "1" &&
+    root.dataset.shellDeveloperSurface !== "1";
+  if (chromeOverflowOnly) {
+    trail.setAttribute("aria-hidden", "true");
+    root.dataset.chromeToolbarOverflowOnly = "1";
+  } else {
+    trail.setAttribute("aria-hidden", desktop ? "false" : "true");
+    delete root.dataset.chromeToolbarOverflowOnly;
+  }
   root.dataset.cpf4ShellChrome100Wave = "w1";
   root.dataset.cpf4ShellChrome100W1Contract = CPF4_SHELL_CHROME_100_W1_CONTRACT;
   root.dataset.cpf4ShellChrome100TrailingDesktop = desktop ? "1" : "0";

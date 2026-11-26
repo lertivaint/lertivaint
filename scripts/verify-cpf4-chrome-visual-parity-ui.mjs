@@ -50,8 +50,23 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
-if (!html.includes("cpf4-chrome-visual-parity-v8")) {
-  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v8+");
+if (!html.includes("cpf4-chrome-visual-parity-v9")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v9+");
+}
+if (!css.includes('[data-chrome-visual-parity="1"] .toolbar-actions-proxy')) {
+  errors.push("product-chrome-visual-parity.css: overflow-only toolbar rule missing");
+}
+if (css.includes(".chrome-overflow-lertiva-only {\n  display: none")) {
+  errors.push("product-chrome-visual-parity.css: must not hide chrome-overflow-lertiva-only");
+}
+if (!html.includes("chrome-overflow-product-ribbon")) {
+  errors.push("index.html: chrome-overflow-product-ribbon missing (version in ⋮ menu)");
+}
+if (!html.includes('data-shell-action="openPageDevToolsDock"')) {
+  errors.push("index.html: openPageDevToolsDock overflow item missing");
+}
+if (!js.includes("chromeToolbarOverflowOnly")) {
+  errors.push("shell-chrome.js: chromeToolbarOverflowOnly trailing layout missing");
 }
 if (!html.includes('id="settings-profile-summary"')) {
   errors.push("index.html: settings-profile-summary missing (profile depth ship)");
@@ -141,6 +156,12 @@ if (!js.includes('chromeSettingsParityOpenPanelId(null) === "shell-settings-pane
 const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js"), "utf8");
 if (!mainJs.includes("cpf4ChromeVisualParityContract")) {
   errors.push("main.js: cpf4ChromeVisualParity bootstrap marker missing");
+}
+if (!mainJs.includes("openPageDevToolsDock")) {
+  errors.push("main.js: openPageDevToolsDock shell action missing");
+}
+if (!js.includes("chrome-overflow-zoom-indicator")) {
+  errors.push("shell-chrome.js: chrome-overflow-zoom-indicator sync missing");
 }
 
 if (errors.length) {

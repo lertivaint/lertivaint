@@ -6,6 +6,7 @@ omnibox-placeholder = Search the web or type a URL
 toolbar-nav-cluster = Navigation buttons
 chrome-overflow-menu-toggle = Browser menu
 chrome-overflow-menu-label = Browser menu
+chrome-overflow-footer-label = Version and zoom
 chrome-menu-new-tab = New tab
 chrome-menu-incognito = New Incognito window
 chrome-menu-downloads = Downloads

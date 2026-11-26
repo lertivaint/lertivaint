@@ -3216,6 +3216,8 @@ export function renderShellChrome(shell) {
     });
     tabsEl.appendChild(btn);
   }
+  tabsEl.dataset.chromeTabCount = String(tabList.length);
+  tabsEl.dataset.cpf4ChromeSoleTab = tabList.length === 1 ? "1" : "0";
   syncChromeShellChrome100TabContextEdgeGuards(tabList.length);
   syncChromeShellChrome100W2Markers();
   syncChromeShellChrome100W3Markers();

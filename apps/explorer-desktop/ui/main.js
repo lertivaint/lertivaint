@@ -459,9 +459,9 @@ function applyEngineRequiredInterstitial(location) {
   frame.classList.remove("hidden");
   frame.removeAttribute("sandbox");
   const loc = escapeHtml(location || "");
-  frame.src = "about:blank";
+  frame.removeAttribute("srcdoc");
   frame.onload = null;
-  frame.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  const interstitialHtml = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{font-family:system-ui,-apple-system,sans-serif;margin:0;padding:2rem 1.5rem;background:#130a1c;color:#f5eef8;line-height:1.55;max-width:42rem}
 h1{font-size:1.2rem;margin:0 0 .75rem;font-weight:600}
 p{margin:.5rem 0 .9rem;opacity:.92}
@@ -475,6 +475,7 @@ a.sec{background:transparent;border:1px solid rgba(255,255,255,.35);color:#f5eef
 <a class="btn" href="#" id="open-engine-guide">Motor rehberi</a>
 <a class="btn sec" href="#" id="open-vitrin-download">İndirme sayfası</a>
 </body></html>`;
+  frame.src = URL.createObjectURL(new Blob([interstitialHtml], { type: "text/html;charset=utf-8" }));
   frame.onload = () => {
     try {
       const doc = frame.contentDocument;
@@ -516,14 +517,10 @@ async function applyIframeWebView(view) {
   };
   frame.onload = onFrameReady;
   if (usesLocalStartPage(view.location)) {
-    try {
-      const html = await loadNtpStartHtml();
-      frame.src = "about:blank";
-      frame.srcdoc = html;
-      return;
-    } catch (err) {
-      console.warn("loadNtpStartHtml", err);
-    }
+    const startUrl = new URL("start.html", window.location.href).href;
+    frame.removeAttribute("srcdoc");
+    frame.src = startUrl;
+    return;
   }
   frame.removeAttribute("srcdoc");
   frame.src = resolveContentFrameSrc(view.location);
@@ -5176,22 +5173,11 @@ async function checkVitrinUpdate(appVersion) {
   try {
     const origin = await invoke("vitrin_origin");
     let latest = null;
-    const mRes = await fetch(`${origin}/releases/manifest.json`, { cache: "no-store" });
-    if (mRes.ok) {
-      const manifest = await mRes.json();
-      const pv = manifest.product?.vitrinProductVersion;
-      if (pv) latest = pv;
-      for (const rel of manifest.releases ?? []) {
-        if (rel.version && semverGt(rel.version, latest ?? "0.0.0")) {
-          latest = rel.version;
-        }
-      }
-    }
-    const uRes = await fetch(`${origin}/releases/updater-dev.json`, { cache: "no-store" });
-    if (uRes.ok) {
-      const upd = await uRes.json();
-      const uv = String(upd.version ?? "").replace(/-dev$/i, "");
-      if (uv && semverGt(uv, latest ?? "0.0.0")) latest = uv;
+    try {
+      const probe = await invoke("vitrin_latest_release_version");
+      latest = probe?.latest_version ?? null;
+    } catch {
+      /* pre-command builds: sessizce atla */
     }
     if (!latest || !semverGt(latest, appVersion)) {
       banner.classList.add("hidden");

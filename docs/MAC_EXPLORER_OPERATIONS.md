@@ -152,7 +152,7 @@ bash scripts/mac-explorer-open-daily-driver.sh   # eski dmg geçişi (yeni build
 
 **Yeni dmg sonrası kapı:** `bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"` (`verify-cpf0-ship-lock.mjs` + golden limit 3 günlük sürücü smoke + paste; tam `cpf0-ship-lock-verify.sh` CI içindir).
 
-**P0 kanal etiketi:** Gömülü imzasız `pack/` / vitrin dmg şeritte **Beta (unsigned) · v…** gösterir (`evaluate_release_identity`, `LERTIVAINT_RELEASE_CHANNEL=beta` Info.plist). İmzalı üretim build’de şerit **Premium** ve kanal `stable` (ileride `sign-macos-artifact.sh`).
+**P0 kanal etiketi:** Gömülü imzasız `pack/` / vitrin dmg şeritte **Beta (unsigned) · v…** gösterir (`evaluate_release_identity`, `LERTIVAINT_RELEASE_CHANNEL=beta` Info.plist). İmzalı üretim build’de şerit **Premium** ve kanal `stable` (ileride `sign-macos-artifact.sh`). `git pull` sonrası `apply-local-build` kaynak dosyalar pack ikilisinden yeniyse `cargo build --release -p explorer-desktop` çalıştırır (`LERTIVAINT_APPLY_REBUILD=0` ile kapatılır).
 
 | SONUÇ | Anlam |
 |-------|--------|

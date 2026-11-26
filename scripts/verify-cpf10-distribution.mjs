@@ -37,6 +37,12 @@ if (!mainJs.includes("shell_distribution_parity_status")) {
 if (!mainJs.includes("updater_config") || !mainJs.includes("checkVitrinUpdate")) {
   errors.push("main.js: updater_config / checkVitrinUpdate missing");
 }
+if (!mainJs.includes("vitrin_latest_release_version")) {
+  errors.push("main.js: vitrin_latest_release_version IPC (CORS bypass) missing");
+}
+if (!lib.includes("fn vitrin_latest_release_version")) {
+  errors.push("lib.rs: vitrin_latest_release_version command missing");
+}
 if (!mainJs.includes("product_channel_label")) {
   errors.push("main.js: shell_build_identity product_channel_label ribbon missing");
 }

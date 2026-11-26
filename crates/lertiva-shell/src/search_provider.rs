@@ -21,6 +21,14 @@ pub enum SearchDispatchSurface {
     Suggestion,
 }
 
+pub fn search_dispatch_surface_from_str(raw: &str) -> SearchDispatchSurface {
+    match raw.trim().to_ascii_lowercase().as_str() {
+        "new_tab" | "newtab" | "ntp" => SearchDispatchSurface::NewTab,
+        "suggestion" | "suggestions" => SearchDispatchSurface::Suggestion,
+        _ => SearchDispatchSurface::Omnibox,
+    }
+}
+
 static SEARCH_DISPATCH_COUNT: AtomicU64 = AtomicU64::new(0);
 
 /// Mutabakat telemetrisi için sayaç (v1: bellek; v2: persist). Sorgu metni saklanmaz.
@@ -87,6 +95,15 @@ fn percent_encode_token(token: &str) -> String {
 
 /// Arama sorgusu → HTTPS sonuç URL (omnibox / NTP ortak).
 pub fn build_search_url(engine: SearchEngine, raw_query: &str) -> Result<Url, ShellError> {
+    build_search_url_for_surface(engine, raw_query, SearchDispatchSurface::Omnibox)
+}
+
+/// Yüzeye göre Bing `FORM=` (NTP vs omnibox) ve ortak DDG şablonu.
+pub fn build_search_url_for_surface(
+    engine: SearchEngine,
+    raw_query: &str,
+    surface: SearchDispatchSurface,
+) -> Result<Url, ShellError> {
     let trimmed = raw_query.trim();
     if trimmed.is_empty() {
         return Err(ShellError::EmptyUrl);
@@ -100,7 +117,12 @@ pub fn build_search_url(engine: SearchEngine, raw_query: &str) -> Result<Url, Sh
                 u.push_str("&PC=");
                 u.push_str(&percent_encode_token(&pc));
             } else {
-                u.push_str("&FORM=LERTIVAINT");
+                let form = match surface {
+                    SearchDispatchSurface::NewTab => "LERTIVAINT_NTP",
+                    _ => "LERTIVAINT",
+                };
+                u.push_str("&FORM=");
+                u.push_str(form);
             }
             u
         }
@@ -141,6 +163,19 @@ mod tests {
         unsafe { std::env::remove_var(ENV_BING_PARTNER_PC) };
         let u = build_search_url(SearchEngine::Bing, "lertiva").unwrap();
         assert!(u.to_string().contains("FORM=LERTIVAINT"));
+    }
+
+    #[test]
+    fn bing_ntp_surface_uses_ntp_form() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        unsafe { std::env::remove_var(ENV_BING_PARTNER_PC) };
+        let u = build_search_url_for_surface(
+            SearchEngine::Bing,
+            "lertiva",
+            SearchDispatchSurface::NewTab,
+        )
+        .unwrap();
+        assert!(u.to_string().contains("FORM=LERTIVAINT_NTP"));
     }
 
     #[test]

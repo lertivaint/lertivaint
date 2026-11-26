@@ -29,7 +29,7 @@
 | F1.4 | `record_search_dispatch` sayaç (sorgu yok) | `search_provider.rs` | unit test |
 | F1.5 | Verify script | `verify-search-provider-bing-pipeline.mjs` | CI/local yeşil |
 | F1.6 | Ayarlarda Bing seçeneği (sıra: önerilen ilk) | `index.html`, `*.ftl` | UI smoke |
-| F1.7 | NTP geçici Bing URL | `ntp-start.js`, `start.html` | manuel |
+| F1.7 | ~~NTP geçici Bing URL~~ → F2.2 kabuk çözümleyici | `ntp-start.js` | `verify-search-provider-surface-parity` |
 
 **F1 bitti sayılır:** `node scripts/verify-search-provider-bing-pipeline.mjs` + omnibox Bing seçiliyken `bing.com/search` açılıyor.
 
@@ -43,8 +43,8 @@
 
 | ID | Görev | Teknik ayrıntı | Kabul |
 |----|--------|----------------|-------|
-| F2.1 | Tauri komutu `shell_resolve_search_url(query)` | `lib.rs` → `build_search_url(settings, q)` | JS test / invoke test |
-| F2.2 | NTP `postMessage` yerine invoke | `ntp-start.js`, `main.js` | Playwright: NTP arama = omnibox motoru |
+| F2.1 | Tauri komutu `shell_resolve_omnibox_input` ✓ | `lib.rs` → `resolve_omnibox_input_surface` | invoke + unit |
+| F2.2 | NTP `lertivaint-navigate-raw` → invoke ✓ | `ntp-start.js`, `main.js` | `verify-search-provider-surface-parity` |
 | F2.3 | Omnibox zengin öneri arama satırları | `cpf4_omnibox_advanced.rs`, `shell-chrome.js` | aynı URL |
 | F2.4 | Varsayılan `search_engine` politikası | `ShellSettings::default()` veya first-run | `RELEASE_CHANNEL=stable` → Bing; `beta` → DDG |
 | F2.5 | First-run / profil migrate | Yeni profil Bing; eski DDG korunur | persist test |

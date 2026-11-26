@@ -705,12 +705,14 @@ pub use shell_profiles::{
     PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT, DEFAULT_PROFILE_ID,
 };
 pub use search_provider::{
-    bing_partner_pc_from_env, build_search_url, record_search_dispatch,
-    search_revenue_enabled_from_env, SearchDispatchSurface, ENV_BING_PARTNER_PC,
-    ENV_SEARCH_REVENUE_ENABLED, SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
+    bing_partner_pc_from_env, build_search_url, build_search_url_for_surface,
+    record_search_dispatch, search_dispatch_surface_from_str, search_revenue_enabled_from_env,
+    SearchDispatchSurface, ENV_BING_PARTNER_PC, ENV_SEARCH_REVENUE_ENABLED,
+    SEARCH_PROVIDER_BING_PIPELINE_CONTRACT,
 };
 pub use shell_settings::{
-    is_product_newtab_url, SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
+    is_product_newtab_url, resolve_omnibox_input, resolve_omnibox_input_surface, SearchEngine,
+    ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
 };
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,

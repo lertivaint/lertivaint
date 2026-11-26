@@ -5209,6 +5209,23 @@ fn shell_omnibox_suggestions(
     Ok(shell.omnibox_suggestions(&query, limit.unwrap_or(8)))
 }
 
+/// ADR-470 F2 — NTP / öneri: profil ayarındaki arama motoru ile çöz (sorgu metni UI’da kalır).
+#[tauri::command]
+fn shell_resolve_omnibox_input(
+    state: State<AppState>,
+    raw: String,
+    surface: Option<String>,
+) -> Result<String, String> {
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let surf = surface
+        .as_deref()
+        .map(lertiva_shell::search_dispatch_surface_from_str)
+        .unwrap_or(lertiva_shell::SearchDispatchSurface::Omnibox);
+    let url = lertiva_shell::resolve_omnibox_input_surface(&shell.settings, &raw, surf)
+        .map_err(|e| e.to_string())?;
+    Ok(url.to_string())
+}
+
 #[tauri::command]
 fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
@@ -11180,6 +11197,7 @@ pub fn run() {
             shell_show_download_in_folder,
             shell_copyable_download_path,
             shell_omnibox_suggestions,
+            shell_resolve_omnibox_input,
             shell_toggle_pin_tab,
             shell_reorder_tab,
             shell_detach_tab_to_new_window,

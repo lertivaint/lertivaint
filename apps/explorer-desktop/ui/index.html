@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="product-premium.css?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" />
     <link
       rel="stylesheet"
-      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v9"
+      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v10"
     />
   </head>
   <body>
@@ -232,22 +232,31 @@
             >
               ☆
             </button>
+          </div>
+          <div
+            class="toolbar-omnibox-trailing"
+            role="group"
+            data-i18n="toolbar-omnibox-trailing"
+            data-i18n-attr="aria-label"
+            aria-label="Profil ve tarayıcı menüsü"
+          >
             <button
               type="button"
               id="shell-profile-badge"
-              class="chrome-action shell-profile-badge"
+              class="chrome-action shell-profile-badge shell-profile-badge-toolbar"
               data-cpf4r4-profile-badge="1"
-              data-i18n="shell-profile-badge"
-              data-i18n-attr="title"
               title="Profil"
               aria-label="Aktif profil"
             >
-              <span id="shell-profile-badge-label">default</span>
+              <span id="shell-profile-badge-avatar" class="shell-profile-badge-avatar" aria-hidden="true"
+                >D</span
+              >
+              <span id="shell-profile-badge-label" class="visually-hidden">default</span>
             </button>
             <button
               type="button"
               id="chrome-overflow-toggle"
-              class="chrome-action chrome-overflow-toggle address-bar-overflow"
+              class="chrome-action chrome-overflow-toggle chrome-overflow-toolbar"
               tabindex="0"
               aria-haspopup="menu"
               aria-expanded="false"
@@ -256,7 +265,9 @@
               data-i18n-attr="aria-label"
               aria-label="Tarayıcı menüsü"
             >
-              <span aria-hidden="true">⋮</span>
+              <span class="chrome-overflow-dots" aria-hidden="true"
+                ><span></span><span></span><span></span
+              ></span>
               <span class="visually-hidden" data-i18n="chrome-overflow-menu-toggle">Tarayıcı menüsü</span>
             </button>
           </div>

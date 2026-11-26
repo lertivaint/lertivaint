@@ -3052,14 +3052,24 @@ export function updateOmniboxPageInfo(location) {
 function updateShellProfileBadge(shellProfiles) {
   const badge = document.getElementById("shell-profile-badge");
   const label = document.getElementById("shell-profile-badge-label");
+  const avatar = document.getElementById("shell-profile-badge-avatar");
   if (!badge || !label) return;
   const activeId = shellProfiles?.active_profile_id ?? "default";
   const entry = (shellProfiles?.profiles ?? []).find((p) => p.id === activeId);
-  label.textContent = entry?.label ?? activeId;
+  const display = entry?.label ?? activeId;
+  label.textContent = display;
+  const initial = display.trim().charAt(0).toUpperCase() || "?";
+  if (avatar) {
+    avatar.textContent = initial;
+  }
+  badge.setAttribute("aria-label", `${t("shell-profile-badge")}: ${display}`);
   badge.dataset.activeProfileId = activeId;
   if (entry?.color) {
     badge.dataset.profileColor = entry.color;
     badge.style.setProperty("--shell-profile-accent", entry.color);
+  } else {
+    delete badge.dataset.profileColor;
+    badge.style.removeProperty("--shell-profile-accent");
   }
   document.documentElement.dataset.cpf4r4ToolbarBadge = "1";
   syncChromeShellChrome100ProfileBadge(badge, activeId);

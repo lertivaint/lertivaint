@@ -38,6 +38,26 @@ html[data-product-shell="premium-v2"] .shell-profile-badge.shell-profile-badge-n
   background: rgb(232 240 254 / 0.95);
 }
 
+/* Toolbar avatar — W5 pill stillerini geçersiz kıl; “default” metni görünmesin */
+html[data-product-shell="premium-v2"] .shell-profile-badge.shell-profile-badge-toolbar {
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  max-width: 32px;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+  font-size: inherit;
+  font-weight: 600;
+  background: #e8eaed;
+  color: #3c4043;
+}
+
+html[data-product-shell="premium-v2"] .shell-profile-badge-toolbar #shell-profile-badge-label {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] #shell-settings-panel.shell-settings-panel {
   width: min(96vw, 34rem);
   max-height: min(82vh, 40rem);
@@ -866,6 +886,67 @@ html[data-product-shell="premium-v2"] .nav-form-chrome {
   min-width: 0;
 }
 
+/* Chrome — profil avatarı ve ⋮ omnibox pill dışında (adres çubuğunun sağında) */
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-toolbar {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  max-width: 32px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+  background: #e8eaed;
+  color: #3c4043;
+  box-shadow: none;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-avatar {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-named {
+  background: var(--shell-profile-accent, #1a73e8);
+  color: #fff;
+}
+
+html[data-product-shell="premium-v2"]
+  .toolbar-omnibox-trailing
+  .shell-profile-badge-named
+  .shell-profile-badge-avatar {
+  color: #fff;
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .shell-profile-badge-toolbar:hover {
+  box-shadow: 0 1px 3px rgb(60 64 67 / 22%);
+}
+
+html[data-product-shell="premium-v2"] .toolbar-omnibox-trailing .chrome-overflow-toolbar {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
 html[data-product-shell="premium-v2"] .toolbar-actions-proxy {
   display: none !important;
 }
@@ -936,6 +1017,31 @@ html[data-product-shell="premium-v2"] .omnibox-row .chrome-action.chrome-overflo
   pointer-events: auto;
   cursor: pointer;
   z-index: 121;
+}
+
+html[data-product-shell="premium-v2"]
+  .omnibox-row
+  .chrome-action.chrome-overflow-toggle
+  .chrome-overflow-dots {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-product-shell="premium-v2"]
+  .omnibox-row
+  .chrome-action.chrome-overflow-toggle
+  .chrome-overflow-dots
+  > span {
+  display: block;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 html[data-product-shell="premium-v2"] .omnibox-row .chrome-action.chrome-overflow-toggle:hover {
@@ -1114,11 +1220,12 @@ html[data-product-shell="premium-v2"] .chrome-action-nav:disabled {
 html[data-product-shell="premium-v2"] .address-bar {
   position: relative;
   display: flex;
-  flex: 1 1 0%;
+  flex: 1 1 auto;
   align-items: center;
   gap: 8px;
   min-width: 0;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: 36px;
   margin: 0;
   padding: 0 14px;

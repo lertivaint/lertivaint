@@ -4,6 +4,7 @@ skip-to-content = Skip to content
 omnibox-label = Address or search
 omnibox-placeholder = Search the web or type a URL
 toolbar-nav-cluster = Navigation buttons
+toolbar-omnibox-trailing = Profile and browser menu
 chrome-overflow-menu-toggle = Browser menu
 chrome-overflow-menu-label = Browser menu
 chrome-overflow-footer-label = Version and zoom

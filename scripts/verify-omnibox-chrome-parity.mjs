@@ -62,11 +62,26 @@ if (!html.includes('id="bookmark-folder-dialog"')) {
 if (!html.includes('id="tab-group-dialog"')) {
   errors.push("tab-group-dialog missing (Tauri-safe tab group prompt)");
 }
-if (!html.includes("address-bar-overflow")) {
-  errors.push("overflow toggle should live inside address-bar");
+if (!html.includes("toolbar-omnibox-trailing")) {
+  errors.push("toolbar-omnibox-trailing missing (profile + ⋮ outside address pill)");
 }
-if (!css.includes("flex: 1 1 0%")) {
+if (!html.includes("shell-profile-badge-avatar")) {
+  errors.push("shell-profile-badge-avatar missing (Chrome circular profile)");
+}
+if (!html.includes("chrome-overflow-toolbar")) {
+  errors.push("chrome-overflow-toolbar class missing");
+}
+if (html.includes("address-bar-overflow")) {
+  errors.push("profile/overflow must not use address-bar-overflow inside omnibox pill");
+}
+if (!css.includes("flex: 1 1 auto") && !css.includes("flex: 1 1 0%")) {
   errors.push("address-bar flex grow missing");
+}
+if (!css.includes("shell-profile-badge-toolbar #shell-profile-badge-label")) {
+  errors.push("profile badge must not show default text in omnibox pill");
+}
+if (!css.includes("toolbar-omnibox-trailing")) {
+  errors.push("toolbar-omnibox-trailing styles missing");
 }
 
 if (errors.length) {

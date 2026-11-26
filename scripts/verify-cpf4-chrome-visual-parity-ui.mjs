@@ -50,8 +50,14 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
-if (!html.includes("cpf4-chrome-visual-parity-v9")) {
-  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v9+");
+if (!html.includes("cpf4-chrome-visual-parity-v10")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v10+");
+}
+if (!html.includes("chrome-overflow-dots")) {
+  errors.push("index.html: chrome-overflow-dots (Chrome ⋮) missing on overflow toggle");
+}
+if (!css.includes(".chrome-overflow-dots")) {
+  errors.push("product-chrome-visual-parity.css: chrome-overflow-dots parity styles missing");
 }
 if (!css.includes('[data-chrome-visual-parity="1"] .toolbar-actions-proxy')) {
   errors.push("product-chrome-visual-parity.css: overflow-only toolbar rule missing");

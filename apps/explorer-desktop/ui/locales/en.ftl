@@ -49,6 +49,7 @@ tab-context-close = Close tab
 tab-context-close-others = Close other tabs
 tab-context-move-window = Move to new window
 tab-search-toggle = Search tabs
+chrome-menu-tab-search = Search tabs
 tab-search-heading = Search tabs
 tab-search-placeholder = Search tabs
 tab-drag-new-window-label = Drag tab here to open a new window

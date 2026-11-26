@@ -126,18 +126,6 @@
             aria-live="polite"
             aria-hidden="true"
           ></div>
-          <button
-            type="button"
-            class="chrome-tab-search-toggle"
-            id="chrome-tab-search-toggle"
-            data-i18n="tab-search-toggle"
-            data-i18n-attr="aria-label"
-            aria-label="Sekmelerde ara"
-            aria-haspopup="dialog"
-            aria-controls="chrome-tab-search"
-          >
-            <span aria-hidden="true">⌕</span>
-          </button>
           <div
             id="chrome-tab-drag-new-window"
             class="chrome-tab-drag-new-window"
@@ -311,6 +299,15 @@
               <span class="chrome-overflow-label" data-i18n="chrome-menu-incognito">Yeni gizli pencere</span>
             </button>
             <div class="chrome-overflow-sep chrome-overflow-chrome-catalog" role="separator"></div>
+            <button
+              type="button"
+              role="menuitem"
+              class="chrome-overflow-item chrome-overflow-chrome-catalog"
+              data-shell-action="openChromeTabSearch"
+            >
+              <span class="chrome-overflow-icon" aria-hidden="true">⌕</span>
+              <span class="chrome-overflow-label" data-i18n="chrome-menu-tab-search">Sekmelerde ara</span>
+            </button>
             <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="home">
               <span class="chrome-overflow-icon" aria-hidden="true">⌂</span>
               <span class="chrome-overflow-label" data-i18n="nav-home">Ana sayfa</span>
@@ -2946,6 +2943,20 @@
         Move to new window
       </button>
     </div>
+    <button
+      type="button"
+      id="chrome-tab-search-toggle"
+      class="chrome-tab-search-toggle visually-hidden"
+      tabindex="-1"
+      aria-hidden="true"
+      data-i18n="tab-search-toggle"
+      data-i18n-attr="aria-label"
+      aria-label="Sekmelerde ara"
+      aria-haspopup="dialog"
+      aria-controls="chrome-tab-search"
+    >
+      <span aria-hidden="true">⌕</span>
+    </button>
     <div
       id="chrome-tab-search"
       class="chrome-tab-search hidden"

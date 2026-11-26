@@ -1573,6 +1573,12 @@ html[data-product-shell="premium-v2"] .chrome-tab-drag-new-window {
   border: 1px dashed rgb(154 160 166 / 0.8);
   background: rgb(248 249 250 / 0.85);
   align-self: stretch;
+  display: none;
+}
+
+html[data-product-shell="premium-v2"] .tab-strip-reorder-active .chrome-tab-drag-new-window,
+html[data-product-shell="premium-v2"] .chrome-tab-drag-new-window-active {
+  display: block;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-drag-new-window-active,

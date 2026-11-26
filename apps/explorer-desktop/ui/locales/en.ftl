@@ -23,17 +23,17 @@ omnibox-entity-entity = Entity
 omnibox-entity-lens = Lens
 omnibox-lens-chip = Search with Lens
 session-restore-banner = Your last session ended unexpectedly. Saved tabs were restored.
-session-restore-restore = Confirm tabs
+session-restore-prompt-title = Restore pages?
+session-restore-prompt-body = Lertivaint Explorer didn't shut down correctly.
+session-restore-prompt-tabs-extra = { $count } tabs from your last session are open.
+session-restore-restore = Restore
+session-restore-dismiss = Close
 session-kill-telemetry-dirty = Killed session — tabs restored
 shell-settings-search-empty = No settings match your search.
 chrome-secondary-window-label = Secondary window · { $label }
 chrome-shell-chrome-100-program-ready = Chrome daily driver · { $percent }% aligned
 chrome-shell-chrome-100-real-program-ready = Chrome real daily driver · { $percent }% aligned
-session-restore-banner-tabs =
-    { $count ->
-        [one] Your last session ended unexpectedly. { $count } tab was restored.
-       *[other] Your last session ended unexpectedly. { $count } tabs were restored.
-    }
+session-restore-banner-tabs = Your last session ended unexpectedly. { $count } tabs were restored.
 bookmark-bar-empty = Click the star to bookmark, or drag links here.
 nav-go = Go
 new-tab-label = New tab

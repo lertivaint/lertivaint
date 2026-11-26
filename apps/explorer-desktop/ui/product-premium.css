@@ -4,59 +4,16 @@ html[data-product-shell="premium-v2"] body {
   background: radial-gradient(1200px 600px at 10% -20%, rgb(99 102 241 / 0.12), transparent 55%), var(--bg);
 }
 
-/* CPF-4 Chrome 100 W4 — oturum restore bilgi bandı */
-html[data-product-shell="premium-v2"] .session-restore-banner {
-  background: #e8f0fe;
-  color: #174ea6;
-  border-bottom: 1px solid #d2e3fc;
-  font-size: 0.875rem;
-  padding: 8px 16px;
-}
-
-html[data-product-shell="premium-v2"] .session-restore-banner .session-restore-restore {
-  flex: 0 0 auto;
-  margin-inline: 8px;
-  padding: 6px 12px;
-  border-radius: 4px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #1a73e8;
+/* CPF-4 Chrome 100 W4 — Chrome tarzı oturum geri yükleme kartı (styles.css) */
+html[data-product-shell="premium-v2"] .session-restore-banner.chrome-session-restore-prompt {
   background: #fff;
-  border: 1px solid rgb(26 115 232 / 0.45);
-}
-
-html[data-product-shell="premium-v2"] .session-restore-banner .session-kill-telemetry-chip {
-  flex: 0 0 auto;
-  margin-inline: 8px 0;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #c5221f;
-  background: rgb(197 34 31 / 0.1);
-}
-
-html[data-product-shell="premium-v2"] .session-restore-banner .session-kill-telemetry-chip.hidden {
-  display: none;
-}
-
-html[data-cpf4-shell-chrome-session-kill-restore-ready="1"] #session-restore-banner-restore {
-  border-color: #188038;
-  color: #188038;
+  border-color: rgb(218 220 224);
 }
 
 html[data-product-shell="premium-v2"] .session-restore-banner[data-cpf4-shell-chrome-100-w4-banner="1"] {
-  box-shadow: inset 0 -1px 0 rgb(26 115 232 / 0.12);
-}
-
-html[data-product-shell="premium-v2"] .session-restore-dismiss {
-  border-color: rgb(23 78 166 / 0.35);
-  color: #174ea6;
-  font-weight: 500;
-}
-
-html[data-product-shell="premium-v2"] .session-restore-dismiss:hover {
-  background: rgb(26 115 232 / 0.1);
+  box-shadow:
+    0 1px 3px rgb(60 64 67 / 0.2),
+    0 4px 8px rgb(60 64 67 / 0.12);
 }
 
 html[data-product-shell="premium-v2"][data-cpf4-shell-chrome-100-session-operator-green="1"] {

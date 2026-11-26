@@ -3921,12 +3921,15 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
   const persistVersion = Number(meta.persistVersion ?? 0);
   banner.setAttribute("data-cpf4-shell-chrome-100-session-tabs", String(tabCount));
   banner.setAttribute("data-cpf4-shell-chrome-100-persist-version", String(persistVersion));
+  const title = document.getElementById("session-restore-banner-title");
+  if (title) title.textContent = t("session-restore-prompt-title");
   const text = document.getElementById("session-restore-banner-text");
   if (text) {
+    const body = t("session-restore-prompt-body");
     text.textContent =
       tabCount > 0
-        ? t("session-restore-banner-tabs", { count: tabCount })
-        : t("session-restore-banner");
+        ? `${body} ${t("session-restore-prompt-tabs-extra", { count: tabCount })}`
+        : body;
   }
   document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
   initSessionRestoreRestoreCta();
@@ -3934,7 +3937,7 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
   const chip = document.getElementById("session-kill-telemetry-chip");
   if (chip && crashEvent === "crash-prior-dirty-v1") {
     chip.textContent = t("session-kill-telemetry-dirty");
-    chip.classList.remove("hidden");
+    chip.classList.add("hidden");
     chip.setAttribute("data-cpf4-shell-chrome-session-kill-telemetry-ready", "1");
     document.documentElement.setAttribute(
       "data-cpf4-shell-chrome-session-kill-telemetry-ready",

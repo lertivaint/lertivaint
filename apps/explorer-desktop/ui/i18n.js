@@ -51,8 +51,23 @@ function applyDom(getMessage) {
   }
 }
 
+function resolveFluentPluralSelect(msg, vars) {
+  const trimmed = msg.trim();
+  if (!trimmed.startsWith("{") || !trimmed.includes("->")) return msg;
+  const count = Number(vars.count);
+  if (!Number.isFinite(count)) return msg;
+  const one = trimmed.match(/\[one\]\s*([\s\S]*?)(?=\s*\*?\[other\])/);
+  const other = trimmed.match(/\*\[other\]\s*([\s\S]*?)\}\s*$/);
+  const template = count === 1 ? one?.[1] : other?.[1];
+  if (!template) return msg;
+  return template.trim();
+}
+
 export function t(id, vars = {}) {
   let msg = bundle.get(id) ?? id;
+  if (msg.includes("->") && vars.count !== undefined) {
+    msg = resolveFluentPluralSelect(msg, vars);
+  }
   for (const [k, v] of Object.entries(vars)) {
     msg = msg.replace(new RegExp(`\\{\\s*\\$${k}\\s*\\}`, "g"), String(v));
   }

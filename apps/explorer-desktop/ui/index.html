@@ -63,29 +63,6 @@
       data-cpf4-downloads-bookmarks-depth-status="1"
     ></div>
     <div
-      id="session-restore-banner"
-      class="session-restore-banner hidden"
-      role="status"
-      aria-live="polite"
-      data-cpf4r3-restore-banner="1"
-    >
-      <span id="session-restore-banner-text" data-i18n="session-restore-banner"
-        >Önceki oturum beklenmedik şekilde kapandı. Kayıtlı sekmeleriniz geri yüklendi.</span
-      >
-      <span
-        id="session-kill-telemetry-chip"
-        class="session-kill-telemetry-chip hidden"
-        role="status"
-        aria-live="polite"
-      ></span>
-      <button type="button" id="session-restore-banner-restore" class="session-restore-restore">
-        <span data-i18n="session-restore-restore">Sekmeleri doğrula</span>
-      </button>
-      <button type="button" id="session-restore-banner-dismiss" class="session-restore-dismiss">
-        Tamam
-      </button>
-    </div>
-    <div
       id="chrome-side-panel-scrim"
       class="chrome-side-panel-scrim hidden"
       data-cpf4r5-scrim="1"
@@ -2650,6 +2627,39 @@
       </div>
       </details>
     </header>
+    <div
+      id="session-restore-banner"
+      class="session-restore-banner chrome-session-restore-prompt hidden"
+      role="alertdialog"
+      aria-labelledby="session-restore-banner-title"
+      aria-describedby="session-restore-banner-text"
+      data-cpf4r3-restore-banner="1"
+    >
+      <div class="session-restore-prompt-copy">
+        <p id="session-restore-banner-title" class="session-restore-prompt-title"></p>
+        <p id="session-restore-banner-text" class="session-restore-prompt-body"></p>
+      </div>
+      <div class="session-restore-prompt-actions">
+        <button type="button" id="session-restore-banner-restore" class="session-restore-restore">
+          <span data-i18n="session-restore-restore">Geri yükle</span>
+        </button>
+        <button
+          type="button"
+          id="session-restore-banner-dismiss"
+          class="session-restore-dismiss"
+          data-i18n="session-restore-dismiss"
+          data-i18n-attr="aria-label"
+          aria-label="Kapat"
+        >
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <span
+        id="session-kill-telemetry-chip"
+        class="session-kill-telemetry-chip hidden"
+        aria-hidden="true"
+      ></span>
+    </div>
     <div
       id="engine-gate-banner"
       class="engine-gate-banner hidden"

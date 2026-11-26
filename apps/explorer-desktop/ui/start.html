@@ -379,8 +379,9 @@
         if (ev.data?.type === "lertivaint-version" && ev.data.version) {
           const el = document.getElementById("start-version-badge");
           if (el) {
+            const ch = ev.data.productChannel || "Premium";
             const w = ev.data.wave ? ` · ${ev.data.wave}` : "";
-            el.textContent = `Premium · v${ev.data.version}${w}`;
+            el.textContent = `${ch} · v${ev.data.version}${w}`;
           }
         }
         if (ev.data?.type === "lertivaint-engine" && ev.data.label) {

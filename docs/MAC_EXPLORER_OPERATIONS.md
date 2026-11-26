@@ -152,6 +152,8 @@ bash scripts/mac-explorer-open-daily-driver.sh   # eski dmg geçişi (yeni build
 
 **Yeni dmg sonrası kapı:** `bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"` (ship-lock + paste).
 
+**P0 kanal etiketi:** Gömülü imzasız `pack/` / vitrin dmg şeritte **Beta (unsigned) · v…** gösterir (`evaluate_release_identity`, `LERTIVAINT_RELEASE_CHANNEL=beta` Info.plist). İmzalı üretim build’de şerit **Premium** ve kanal `stable` (ileride `sign-macos-artifact.sh`).
+
 | SONUÇ | Anlam |
 |-------|--------|
 | `A_enforce_renderer_death` | Üretim enforce, seatbelt yok → child ölür |

@@ -3053,18 +3053,27 @@ struct ShellBuildIdentityView {
     ui_main_cache_query: String,
     cef_runtime_ready: bool,
     iframe_fallback_default: bool,
+    release_channel: String,
+    product_channel_label: String,
+    macos_codesign_kind: String,
+    unsigned_daily_driver: bool,
 }
 
 /// Kabuk sürümü + düzeltme dalgası (vitrin publish sonrası doğrulama).
 #[tauri::command]
 fn shell_build_identity() -> ShellBuildIdentityView {
     let cef_runtime_ready = cef_bundle_staged();
+    let release = lertiva_core::distribution::evaluate_release_identity();
     ShellBuildIdentityView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         ui_main_cache_query: SHELL_UI_MAIN_CACHE_QUERY.to_string(),
         cef_runtime_ready,
         iframe_fallback_default: !cef_runtime_ready,
+        release_channel: release.release_channel,
+        product_channel_label: release.product_channel_label,
+        macos_codesign_kind: release.macos_codesign_kind,
+        unsigned_daily_driver: release.unsigned_daily_driver,
     }
 }
 

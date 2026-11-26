@@ -48,6 +48,10 @@ cat > "$APP_ROOT/Contents/Info.plist" <<PLIST
 <key>CFBundleVersion</key><string>${VERSION}</string>
 <key>CFBundleShortVersionString</key><string>${VERSION}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>LSEnvironment</key>
+<dict>
+<key>LERTIVAINT_RELEASE_CHANNEL</key><string>beta</string>
+</dict>
 </dict></plist>
 PLIST
 

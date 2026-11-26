@@ -5223,9 +5223,16 @@ async function syncProductVersionLabels() {
     const cfg = await invoke("updater_config");
     const v = cfg.app_version;
     let wave = "";
+    let productChannel = "Premium";
     try {
       const id = await invoke("shell_build_identity");
       document.documentElement.dataset.shellFixWave = id?.shell_fix_wave ?? "";
+      if (id?.product_channel_label) {
+        productChannel = id.product_channel_label;
+      }
+      if (id?.release_channel) {
+        document.documentElement.dataset.releaseChannel = id.release_channel;
+      }
       if (!shellConsumerVersionLabels() && id?.shell_fix_wave) {
         wave = ` · ${id.shell_fix_wave}`;
       }
@@ -5233,13 +5240,16 @@ async function syncProductVersionLabels() {
       /* pre-0.0.18 builds */
     }
     const ribbon = document.querySelector(".product-ribbon");
-    if (ribbon) ribbon.textContent = `Premium · v${v}${wave}`;
+    if (ribbon) ribbon.textContent = `${productChannel} · v${v}${wave}`;
     const ver = document.querySelector(".explorer-version");
     if (ver) ver.textContent = shellConsumerVersionLabels() ? `v${v}` : `v${v}${wave}`;
     const startBadge = document.getElementById("start-version-badge");
-    if (startBadge) startBadge.textContent = `Premium shell · v${v}`;
+    if (startBadge) startBadge.textContent = `${productChannel} · v${v}`;
     try {
-      frame.contentWindow?.postMessage?.({ type: "lertivaint-version", version: v }, "*");
+      frame.contentWindow?.postMessage?.(
+        { type: "lertivaint-version", version: v, productChannel, wave: wave.replace(/^ · /, "") },
+        "*",
+      );
     } catch {
       /* cross-origin */
     }

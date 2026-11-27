@@ -5249,6 +5249,15 @@ async function navigate(raw) {
   await runNavigate(() => invoke("navigate", { url: raw }), { hintUrl: raw });
 }
 
+async function navigateEmbeddedChromeExit() {
+  try {
+    await runNavigate(() => invoke("shell_go_back"));
+  } catch (err) {
+    console.warn("embedded chrome exit: shell_go_back", err);
+    await navigate(PRODUCT_NEWTAB_HOME);
+  }
+}
+
 window.__lertivaApplyNavigateView = (view) => applyNavigateView(view);
 window.__lertivaShellNavigateUrl = (url) => navigate(url);
 window.__lertivaShowNavError = showNavError;
@@ -5288,7 +5297,7 @@ window.addEventListener("message", (ev) => {
     return;
   }
   if (ev.data?.type === "lertivaint-embedded-exit") {
-    void runNavigate(() => invoke("shell_go_back"));
+    void navigateEmbeddedChromeExit();
     return;
   }
   if (ev.data?.type === "lertivaint-shell-shortcut") {
@@ -7226,7 +7235,7 @@ initShellFluidityDiagSurface();
 initChromeOverflowMenu();
 initOmniboxPageInfoSitePermissions();
 initEmbeddedChromePageExitShortcut(() => {
-  void runNavigate(() => invoke("shell_go_back"));
+  void navigateEmbeddedChromeExit();
 });
 initBookmarkFolderDialog();
 initTabGroupDialog();

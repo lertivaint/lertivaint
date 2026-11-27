@@ -104,7 +104,26 @@ if (!overflowBoot.includes("data-shell-action")) {
   errors.push("chrome-overflow-boot must wire data-shell-action");
 }
 
+const liteDialogBoot = readFileSync(`${UI}/chrome-lite-dialog-boot.js`, "utf8");
+if (!liteDialogBoot.includes("createBookmarkFolder") || !liteDialogBoot.includes("tabGroupAdd")) {
+  errors.push("chrome-lite-dialog-boot must wire folder + tab group dialogs");
+}
+if (!html.includes("chrome-lite-dialog-boot.js")) {
+  errors.push("index.html must load chrome-lite-dialog-boot.js before main.js");
+}
+
+const registry = readFileSync(`${UI}/shell-actions-registry.js`, "utf8");
+if (!registry.includes("createBookmarkFolder") || !registry.includes("tabGroupAdd")) {
+  errors.push("shell-actions-registry must register createBookmarkFolder and tabGroupAdd");
+}
+
 const mainJs = readFileSync(`${UI}/main.js`, "utf8");
+if (mainJs.includes('window.prompt(t("bookmark-folder-prompt")')) {
+  errors.push("bookmark folder must not use window.prompt");
+}
+if (mainJs.includes('window.prompt(t("tab-group-prompt")')) {
+  errors.push("tab group must not use window.prompt");
+}
 for (const reg of [
   'RegisterShellAction?.("addBookmark"',
   'RegisterShellAction?.("newTab"',

@@ -32,6 +32,24 @@
     }
   };
 
+  actions.createBookmarkFolder = function shellEarlyCreateBookmarkFolder() {
+    window.__lertivaCloseChromeOverflowMenu?.();
+    if (typeof window.__lertivaOpenBookmarkFolderDialog === "function") {
+      window.__lertivaOpenBookmarkFolderDialog();
+      return;
+    }
+    console.warn("[shell-actions] bookmark folder dialog boot missing");
+  };
+
+  actions.tabGroupAdd = function shellEarlyTabGroupAdd() {
+    window.__lertivaCloseChromeOverflowMenu?.();
+    if (typeof window.__lertivaOpenTabGroupDialog === "function") {
+      window.__lertivaOpenTabGroupDialog();
+      return;
+    }
+    console.warn("[shell-actions] tab group dialog boot missing");
+  };
+
   actions.newTab = async function shellEarlyNewTab() {
     const fn = window.__TAURI__?.core?.invoke;
     if (typeof fn !== "function") {

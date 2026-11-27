@@ -12,6 +12,7 @@ export function registerShellDevConsoleRouting({ invoke, showNavError, translate
   const openShellWebInspector = async () => {
     await invoke("shell_open_web_inspector");
     document.documentElement.dataset.cpf8ShellWebInspector = "1";
+    window.__lertivaMarkDevToolsSurface?.("shell");
     status(translate("shell-fluidity-diag-shell-inspector-hint"));
   };
 
@@ -19,7 +20,11 @@ export function registerShellDevConsoleRouting({ invoke, showNavError, translate
     const mount = window.__lertivaMountPageDevToolsDock;
     const s = await invoke("devtools_status");
     if (!s?.enabled) {
-      status(translate("devtools-open-page-disabled"));
+      if (typeof window.__lertivaNotifyPageDevToolsDisabled === "function") {
+        window.__lertivaNotifyPageDevToolsDisabled();
+      } else {
+        status(translate("devtools-open-page-disabled"));
+      }
       return;
     }
     if (typeof mount !== "function") {

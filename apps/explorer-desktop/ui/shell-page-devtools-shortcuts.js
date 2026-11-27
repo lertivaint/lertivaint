@@ -1,6 +1,7 @@
 /** CPF-8 ED-4 — F12 / delegated ⌥⌘I → sayfa Elements dock (verify-cpf8-ed4-elements-shortcut.mjs). */
 
 import { dispatchShellShortcutKey } from "./shell-shortcut-dispatch.js";
+import { notifyPageDevToolsDisabledIfNeeded } from "./shell-devtools-entry-hints.js";
 
 export const CPF8_ED4_ELEMENTS_SHORTCUT_CONTRACT = "cpf8-ed4-elements-shortcut-v1";
 
@@ -18,7 +19,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageInspector = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) {
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) {
         return false;
       }
       await mountPageInspector?.();
@@ -34,7 +35,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageConsole = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) {
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) {
         return false;
       }
       await mountPageConsole?.();
@@ -49,7 +50,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageSources = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) {
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) {
         return false;
       }
       await mountPageSources?.();
@@ -64,7 +65,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageNetwork = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) {
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) {
         return false;
       }
       await mountPageNetwork?.();
@@ -82,7 +83,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPagePerformance = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) return false;
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
       await mountPagePerformance?.();
       document.documentElement.dataset.cpf8PagePerfShortcut = "1";
       return true;
@@ -95,7 +96,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageMemory = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) return false;
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
       await mountPageMemory?.();
       document.documentElement.dataset.cpf8PageMemoryShortcut = "1";
       return true;
@@ -110,7 +111,7 @@ export function initPageDevToolsShortcuts({
   const tryOpenPageLighthouse = async () => {
     try {
       const s = await invoke("devtools_status");
-      if (!s?.enabled) return false;
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
       await mountPageLighthouse?.();
       document.documentElement.dataset.cpf8PageLighthouseShortcut = "1";
       return true;

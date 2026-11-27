@@ -1322,8 +1322,29 @@ pub fn cpf8_shell_dev_console_smoke_fixture_ready() -> bool {
     })
 }
 
+pub const CPF8_DT7_P0_SHELL_PAGE_LABELS_CONTRACT: &str = "cpf8-dt7-p0-shell-page-labels-v1";
+
+fn shell_devtools_p0_labels_embedded_ready() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    const HINTS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-devtools-entry-hints.js"
+    ));
+    const TR: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/locales/tr.ftl"
+    ));
+    HTML.contains("devtools-surface-badge-page")
+        && HTML.contains("id=\"shell-fluidity-diag-shell-inspector\"")
+        && HINTS.contains(CPF8_DT7_P0_SHELL_PAGE_LABELS_CONTRACT)
+        && TR.contains("devtools-open-page-disabled-settings")
+}
+
 pub fn cpf8_shell_webview_inspector_labeled_ready() -> bool {
-    cpf8_shell_dev_console_dual_entry_ready()
+    cpf8_shell_dev_console_dual_entry_ready() && shell_devtools_p0_labels_embedded_ready()
 }
 
 pub fn cpf8_shell_dev_console_in_app_percent() -> u8 {
@@ -1738,6 +1759,12 @@ mod tests {
         let st = cpf8_shell_dev_console_status(true, true, true);
         assert!(st.shell_dev_console_signoff_ready);
         clear_devtools_env();
+    }
+
+    #[test]
+    fn cpf8_shell_webview_inspector_labeled_embedded() {
+        assert!(shell_devtools_p0_labels_embedded_ready());
+        assert!(cpf8_shell_webview_inspector_labeled_ready());
     }
 
     #[test]

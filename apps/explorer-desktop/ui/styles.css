@@ -1457,6 +1457,23 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   background: rgb(9 11 16 / 0.85);
 }
 
+.devtools-surface-badge {
+  flex: 0 0 auto;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgb(99 179 237 / 0.45);
+  color: #8ec7ff;
+  background: rgb(30 58 95 / 0.55);
+}
+
+.devtools-surface-badge--page {
+  border-color: rgb(120 180 255 / 0.5);
+}
+
 .devtools-dock-target {
   flex: 1 1 180px;
   min-width: 0;

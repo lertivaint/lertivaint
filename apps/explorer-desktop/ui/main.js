@@ -68,7 +68,9 @@ import {
   openChromeHistoryFromMenu,
   openChromeSitePermissionsFromMenu,
   initOmniboxPageInfoSitePermissions,
-} from "./shell-chrome.js?v=0.0.151-chrome-permissions-page-apply-7ba5";
+  ensureChromeSettingsEmbedReleased,
+  initEmbeddedChromePageExitShortcut,
+} from "./shell-chrome.js?v=0.0.152-chrome-embedded-pages-exit-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -2654,6 +2656,7 @@ async function ensureNavigateShell(view) {
 }
 
 async function applyNavigateView(view) {
+  ensureChromeSettingsEmbedReleased();
   clearNavError();
   const shell = await ensureNavigateShell(view);
   if (shell) {
@@ -5273,6 +5276,10 @@ window.addEventListener("message", (ev) => {
     void refreshChromeHistoryPageIframe();
     return;
   }
+  if (ev.data?.type === "lertivaint-embedded-exit") {
+    void runNavigate(() => invoke("shell_go_back"));
+    return;
+  }
   if (ev.data?.type === "lertivaint-history-action") {
     const action = String(ev.data.action ?? "");
     const url = ev.data.url != null ? String(ev.data.url) : "";
@@ -7200,6 +7207,9 @@ initShellDeveloperHub();
 initShellFluidityDiagSurface();
 initChromeOverflowMenu();
 initOmniboxPageInfoSitePermissions();
+initEmbeddedChromePageExitShortcut(() => {
+  void runNavigate(() => invoke("shell_go_back"));
+});
 initBookmarkFolderDialog();
 initTabGroupDialog();
 window.__lertivaRegisterShellAction?.("addBookmark", shellActionAddBookmark);

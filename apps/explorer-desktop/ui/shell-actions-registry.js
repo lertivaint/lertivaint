@@ -26,6 +26,7 @@
   actions.openChromeDownloadsMenu = async function shellEarlyOpenDownloadsMenu() {
     window.__lertivaCloseChromeOverflowMenu?.();
     window.__lertivaDismissChromeSidePanel?.();
+    window.__lertivaEnsureChromeSettingsEmbedReleased?.();
     try {
       await shellEarlyNavigateEmbedded(DOWNLOADS_HOME);
     } catch (err) {
@@ -37,6 +38,7 @@
   actions.openChromeHistoryMenu = async function shellEarlyOpenHistoryMenu() {
     window.__lertivaCloseChromeOverflowMenu?.();
     window.__lertivaDismissChromeSidePanel?.();
+    window.__lertivaEnsureChromeSettingsEmbedReleased?.();
     try {
       await shellEarlyNavigateEmbedded(HISTORY_HOME);
     } catch (err) {
@@ -50,6 +52,7 @@
   actions.openChromeSitePermissionsMenu = async function shellEarlyOpenSitePermissionsMenu() {
     window.__lertivaCloseChromeOverflowMenu?.();
     window.__lertivaDismissChromeSidePanel?.();
+    window.__lertivaEnsureChromeSettingsEmbedReleased?.();
     try {
       await shellEarlyNavigateEmbedded(PERMISSIONS_HOME);
     } catch (err) {

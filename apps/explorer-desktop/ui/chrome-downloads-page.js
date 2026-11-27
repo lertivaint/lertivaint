@@ -178,5 +178,19 @@
     postAction("clearCompleted", null);
   });
 
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || ev.defaultPrevented) return;
+    const target = ev.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.tagName === "INPUT" || target.tagName === "TEXTAREA") &&
+      String(target.value ?? "").length > 0
+    ) {
+      return;
+    }
+    ev.preventDefault();
+    window.parent?.postMessage?.({ type: "lertivaint-embedded-exit" }, "*");
+  });
+
   window.parent?.postMessage?.({ type: "lertivaint-downloads-ready" }, "*");
 })();

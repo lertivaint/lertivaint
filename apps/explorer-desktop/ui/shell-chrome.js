@@ -3530,7 +3530,21 @@ export function formatNavErrorMessage(message) {
 export function showNavError(message) {
   if (!navErrorEl) return;
   const kind = classifyChromeShellEdgeErrorKind(message);
+  const raw = String(message ?? "");
   navErrorEl.textContent = formatNavErrorMessage(message);
+  if (
+    raw.includes("navigation_committed") ||
+    raw.includes("renderer exited")
+  ) {
+    navErrorEl.setAttribute(
+      "title",
+      "Terminal: bash scripts/mac-explorer-operator-health.sh — Üretim sandbox kapalı, ⌘Q sonra CEF reset",
+    );
+    navErrorEl.dataset.navErrorDiag = "renderer_nav";
+  } else {
+    navErrorEl.removeAttribute("title");
+    delete navErrorEl.dataset.navErrorDiag;
+  }
   navErrorEl.classList.remove("hidden");
   navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-kind", kind);
   navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-active", "1");

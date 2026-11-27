@@ -5,8 +5,8 @@
 
 | Faz | Kontrat | Hedef | Durum |
 |-----|---------|-------|--------|
-| **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Bu dal |
-| **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Planlı |
+| **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Tamam |
+| **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Bu dal |
 | **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Planlı |
 | **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Planlı |
 | **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Planlı |
@@ -26,3 +26,12 @@
 - `cpf8_shell_webview_inspector_labeled` rust kapısı gömülü UI işaretlerini doğrular
 
 Doğrulama: `node scripts/verify-cpf8-dt7-p0-shell-page-labels.mjs`
+
+## P1 kabul (DT-8)
+
+- Application (`panel=application`) ve Privacy (`panel=security`) dock düğmeleri + `shell_page_*_frontend`
+- Dock üstü CDP hedef seçici (`shell_devtools_page_targets`)
+- Device toolbar — dock iframe genişlik ön ayarları (390 / 768 / 1280)
+- ⌥⌘A Application, ⌥⌘E Privacy kısayolları
+
+Doğrulama: `node scripts/verify-cpf8-dt8-application-privacy-panels.mjs`

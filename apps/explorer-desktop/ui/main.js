@@ -8468,6 +8468,8 @@ async function initDevToolsSettings() {
     mountPagePerformance: () => dockApi.mountDock?.("performance"),
     mountPageMemory: () => dockApi.mountDock?.("memory"),
     mountPageLighthouse: () => dockApi.mountDock?.("lighthouse"),
+    mountPageApplication: () => dockApi.mountDock?.("application"),
+    mountPagePrivacy: () => dockApi.mountDock?.("privacy"),
     showNavError,
   });
 

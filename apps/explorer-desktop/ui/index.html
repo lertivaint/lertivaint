@@ -2780,6 +2780,22 @@
             </button>
             <button
               type="button"
+              id="devtools-dock-application"
+              class="devtools-dock-application"
+              data-i18n="devtools-dock-page-application"
+            >
+              Application dock
+            </button>
+            <button
+              type="button"
+              id="devtools-dock-privacy"
+              class="devtools-dock-privacy"
+              data-i18n="devtools-dock-page-privacy"
+            >
+              Privacy dock
+            </button>
+            <button
+              type="button"
               id="devtools-dom-smoke-fixture"
               class="devtools-dom-smoke-fixture"
               data-i18n="devtools-dom-smoke-fixture"
@@ -3061,7 +3077,17 @@
             data-i18n="devtools-surface-badge-page"
             >Sayfa (CEF)</span
           >
+          <label class="devtools-target-picker-label" for="devtools-target-picker">
+            <span data-i18n="devtools-target-picker-label">Hedef</span>
+            <select id="devtools-target-picker" class="devtools-target-picker"></select>
+          </label>
           <span id="devtools-dock-target" class="devtools-dock-target" role="status"></span>
+          <div
+            id="devtools-device-toolbar"
+            class="devtools-device-toolbar"
+            role="group"
+            aria-label="Device width presets"
+          ></div>
           <p id="devtools-dock-mismatch" class="devtools-dock-mismatch hidden" role="alert"></p>
           <p id="devtools-dock-inspect-hint" class="devtools-dock-inspect-hint hidden" role="note"></p>
           <div class="devtools-dock-actions">
@@ -3282,7 +3308,7 @@
     <script src="chrome-overflow-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
     <script src="chrome-profile-menu-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
     <script src="explorer-tab-emergency-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.155-cpf8-dt7-p0-shell-page-labels-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.156-cpf8-dt8-application-privacy-7ba5"></script>
     <script>
       (function () {
         const WAVE = "0.0.144-chrome-downloads-page-7ba5";

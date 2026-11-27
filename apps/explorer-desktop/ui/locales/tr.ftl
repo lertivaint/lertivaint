@@ -988,7 +988,7 @@ devtools-open-page-opened = Sayfa DevTools dock'u açıldı (araç çubuğu ve F
 shell-page-devtools-toolbar = Sayfa DevTools (CEF)
 devtools-unified-entry-hint = Araç çubuğu DevTools, F12 ve Ayarlar aynı uygulama içi dock'u açar — ayrı pencere için yalnızca dock içindeki “Ayrı pencerede aç”.
 devtools-shell-vs-page-hint = Kabuk konsolu (⌥⌘I) sayfa DOM'u değildir; Elements için ayrı pencere veya dock.
-devtools-page-shortcut-hint = F12, araç çubuğu DevTools veya ⌥⌘I, inspector portu açıkken sayfa Elements dock'unu açar; kapalıyken ⌥⌘I çalışma zamanı paneline gider.
+devtools-page-shortcut-hint = F12, araç çubuğu DevTools veya ⌥⌘I, inspector portu açıkken sayfa Elements dock'unu açar; kapalıyken ⌥⌘I çalışma zamanı paneline gider. ⌥⌘A Application, ⌥⌘E Privacy dock.
 shell-settings-devtools-unified-dock-signoff = Tek yerden dock UD · uygulama içi { $inApp }% · UX { $ux }% (araç çubuğu + F12 + Ayarlar → dock)
 shell-settings-devtools-unified-dock-ready = Tek yerden dock girişi · uygulama içi { $inApp }% · UX { $ux }%
 shell-settings-devtools-unified-dock-legacy = Tek yerden dock eski ~10–20% · uygulama içi { $inApp }% · UX { $ux }% (inspector portunu açın; birincil yol chrome://inspect değil)
@@ -1013,6 +1013,15 @@ shell-settings-devtools-network-signoff = Sayfa Network programı: motor { $engi
 devtools-dock-page-performance = Performance dock (bölünmüş görünüm)
 devtools-dock-page-memory = Memory dock (bölünmüş görünüm)
 devtools-dock-page-lighthouse = Lighthouse dock (bölünmüş görünüm)
+devtools-dock-page-application = Application dock (bölünmüş görünüm)
+devtools-dock-page-privacy = Privacy ve güvenlik dock (bölünmüş görünüm)
+devtools-target-picker-label = CDP hedefi
+devtools-target-picker-auto = Aktif sekme (otomatik)
+devtools-target-picker-empty = (başlıksız hedef)
+devtools-device-preset-responsive = Duyarlı
+devtools-device-preset-mobile = Mobil 390
+devtools-device-preset-tablet = Tablet 768
+devtools-device-preset-desktop = Masaüstü 1280
 devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit derinliği CEF sürümüne bağlı).
 shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — Lighthouse gömülü={ $lh } · remote yedek={ $lhRemote }
 shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse kısmi: motor { $engine }% · uygulama içi { $inApp }% · UX { $ux }% (tavan 72%) — gömülü LH={ $lh }

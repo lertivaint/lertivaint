@@ -1,5 +1,8 @@
 /** CPF-8 ED-2 — sayfa Elements inspector dock (verify-cpf8-ed2-devtools-dock.mjs). */
 
+import { initDevToolsTargetPicker } from "./shell-devtools-target-picker.js";
+import { initDevToolsDeviceToolbar } from "./shell-devtools-device-toolbar.js";
+
 let dockState = {
   targetUrl: "",
   targetTitle: "",
@@ -79,6 +82,8 @@ export function initDevToolsDock({
   const performanceDockBtn = document.getElementById("devtools-dock-performance");
   const memoryDockBtn = document.getElementById("devtools-dock-memory");
   const lighthouseDockBtn = document.getElementById("devtools-dock-lighthouse");
+  const applicationDockBtn = document.getElementById("devtools-dock-application");
+  const privacyDockBtn = document.getElementById("devtools-dock-privacy");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -103,6 +108,20 @@ export function initDevToolsDock({
     if (performanceDockBtn) performanceDockBtn.disabled = disabled;
     if (memoryDockBtn) memoryDockBtn.disabled = disabled;
     if (lighthouseDockBtn) lighthouseDockBtn.disabled = disabled;
+    if (applicationDockBtn) applicationDockBtn.disabled = disabled;
+    if (privacyDockBtn) privacyDockBtn.disabled = disabled;
+  };
+
+  const targetPicker = initDevToolsTargetPicker({
+    invoke,
+    translate,
+    onTargetChange: () => {},
+  });
+  initDevToolsDeviceToolbar({ translate });
+
+  const selectedTargetId = () => {
+    const raw = targetPicker?.select?.value;
+    return raw ? raw : null;
   };
 
   const mountDock = async (panel) => {
@@ -114,6 +133,9 @@ export function initDevToolsDock({
       }
       return;
     }
+    await targetPicker.refresh?.();
+    const targetId = selectedTargetId();
+    const targetArg = { targetId: targetId ?? null };
     let view;
     if (panel === "console") {
       view = await invoke("shell_page_console_frontend");
@@ -127,8 +149,15 @@ export function initDevToolsDock({
       view = await invoke("shell_page_memory_frontend");
     } else if (panel === "lighthouse") {
       view = await invoke("shell_page_lighthouse_frontend");
+    } else if (panel === "application") {
+      view = await invoke("shell_page_application_frontend", targetArg);
+    } else if (panel === "privacy") {
+      view = await invoke("shell_page_privacy_frontend", targetArg);
     } else {
-      view = await invoke("shell_page_devtools_frontend", { panel: panel ?? null });
+      view = await invoke("shell_page_devtools_frontend", {
+        panel: panel ?? null,
+        targetId: targetId ?? null,
+      });
     }
     clearNavError();
     setDockOpen(true);
@@ -152,6 +181,12 @@ export function initDevToolsDock({
     }
     if (panel === "lighthouse") {
       document.documentElement.dataset.cpf8PmlDockLighthouse = "1";
+    }
+    if (panel === "application") {
+      document.documentElement.dataset.cpf8Dt8ApplicationDock = "1";
+    }
+    if (panel === "privacy") {
+      document.documentElement.dataset.cpf8Dt8PrivacyDock = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -231,6 +266,14 @@ export function initDevToolsDock({
 
   lighthouseDockBtn?.addEventListener("click", () => {
     mountDock("lighthouse").catch((err) => showNavError(String(err)));
+  });
+
+  applicationDockBtn?.addEventListener("click", () => {
+    mountDock("application").catch((err) => showNavError(String(err)));
+  });
+
+  privacyDockBtn?.addEventListener("click", () => {
+    mountDock("privacy").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

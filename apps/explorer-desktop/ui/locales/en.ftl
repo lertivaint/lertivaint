@@ -975,7 +975,7 @@ devtools-open-page-opened = Page DevTools dock opened (toolbar and F12 use the s
 shell-page-devtools-toolbar = Page DevTools (CEF)
 devtools-unified-entry-hint = Toolbar DevTools, F12, and Settings all open the in-app dock — use “Open in separate window” inside the dock only if you need a pop-out.
 devtools-shell-vs-page-hint = Shell console (⌥⌘I) is not the page DOM — use the separate window or dock for page Elements.
-devtools-page-shortcut-hint = F12, toolbar DevTools, or ⌥⌘I open the page Elements dock when the inspector port is on; otherwise ⌥⌘I opens the runtime panel.
+devtools-page-shortcut-hint = F12, toolbar DevTools, or ⌥⌘I open the page Elements dock when the inspector port is on; otherwise ⌥⌘I opens the runtime panel. ⌥⌘A Application, ⌥⌘E Privacy dock.
 shell-settings-devtools-unified-dock-signoff = Unified dock entry UD · in-app { $inApp }% · UX { $ux }% (toolbar + F12 + Settings → dock)
 shell-settings-devtools-unified-dock-ready = Unified dock entry · in-app { $inApp }% · UX { $ux }%
 shell-settings-devtools-unified-dock-legacy = Unified dock entry legacy ~10–20% · in-app { $inApp }% · UX { $ux }% (enable inspector port; avoid chrome://inspect as primary)
@@ -1000,6 +1000,15 @@ shell-settings-devtools-network-signoff = Page Network program: engine { $engine
 devtools-dock-page-performance = Performance dock (split view)
 devtools-dock-page-memory = Memory dock (split view)
 devtools-dock-page-lighthouse = Lighthouse dock (split view)
+devtools-dock-page-application = Application dock (split view)
+devtools-dock-page-privacy = Privacy & security dock (split view)
+devtools-target-picker-label = CDP target
+devtools-target-picker-auto = Active tab (auto)
+devtools-target-picker-empty = (untitled target)
+devtools-device-preset-responsive = Responsive
+devtools-device-preset-mobile = Mobile 390
+devtools-device-preset-tablet = Tablet 768
+devtools-device-preset-desktop = Desktop 1280
 devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit depth depends on CEF build).
 shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Lighthouse embedded={ $lh } · remote fallback={ $lhRemote }
 shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse partial: engine { $engine }% · in-app { $inApp }% · UX { $ux }% (cap 72%) — embedded LH={ $lh }

@@ -14,6 +14,8 @@ export function initPageDevToolsShortcuts({
   mountPagePerformance,
   mountPageMemory,
   mountPageLighthouse,
+  mountPageApplication,
+  mountPagePrivacy,
   showNavError,
 }) {
   const tryOpenPageInspector = async () => {
@@ -124,6 +126,35 @@ export function initPageDevToolsShortcuts({
   window.__lertivaTryPageMemoryShortcut = tryOpenPageMemory;
   window.__lertivaTryPageLighthouseShortcut = tryOpenPageLighthouse;
 
+  const tryOpenPageApplication = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
+      await mountPageApplication?.();
+      document.documentElement.dataset.cpf8Dt8ApplicationShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
+  const tryOpenPagePrivacy = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
+      await mountPagePrivacy?.();
+      document.documentElement.dataset.cpf8Dt8PrivacyShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
+  window.__lertivaTryPageApplicationShortcut = tryOpenPageApplication;
+  window.__lertivaTryPagePrivacyShortcut = tryOpenPagePrivacy;
+
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
     const chord = ev.altKey && ev.metaKey;
@@ -140,5 +171,7 @@ export function initPageDevToolsShortcuts({
     tryOpenPagePerformance,
     tryOpenPageMemory,
     tryOpenPageLighthouse,
+    tryOpenPageApplication,
+    tryOpenPagePrivacy,
   };
 }

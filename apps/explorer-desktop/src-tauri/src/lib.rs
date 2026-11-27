@@ -565,7 +565,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.155-cpf8-dt7-p0-shell-page-labels-7ba5";
+    "0.0.156-cpf8-dt8-application-privacy-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -7075,20 +7075,36 @@ fn shell_preferred_active_tab_url(state: &State<AppState>) -> Result<Option<Stri
 fn resolve_shell_page_devtools_view(
     state: &State<AppState>,
     panel: Option<&str>,
+    target_id: Option<&str>,
 ) -> Result<lertiva_core::devtools::PageInspectorFrontendView, String> {
     lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
     let status = lertiva_core::devtools::devtools_status();
     let preferred = shell_preferred_active_tab_url(state)?;
     let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
-    lertiva_core::devtools::page_inspector_frontend_view(&body, preferred.as_deref(), panel)
-        .map_err(|e| e.to_string())
+    lertiva_core::devtools::page_inspector_frontend_view_with_target_id(
+        &body,
+        preferred.as_deref(),
+        target_id,
+        panel,
+    )
+    .map_err(|e| e.to_string())
+}
+
+/// DT-8 — CDP `page` hedef listesi (dock hedef seçici).
+#[tauri::command]
+fn shell_devtools_page_targets(state: State<AppState>) -> Result<Vec<lertiva_core::devtools::DevtoolsPageTargetSummary>, String> {
+    lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
+    let status = lertiva_core::devtools::devtools_status();
+    let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
+    lertiva_core::devtools::devtools_page_target_summaries(&body).map_err(|e| e.to_string())
 }
 
 fn shell_page_devtools_open_view(
     state: &State<AppState>,
     panel: Option<&str>,
+    target_id: Option<&str>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    let view = resolve_shell_page_devtools_view(state, panel)?;
+    let view = resolve_shell_page_devtools_view(state, panel, target_id)?;
     Ok(ShellPageDevtoolsOpenView {
         window_label: PAGE_DEVTOOLS_WINDOW_LABEL.to_string(),
         target_id: view.target_id,
@@ -7104,9 +7120,11 @@ fn shell_page_devtools_open_view(
 fn shell_page_devtools_frontend(
     state: State<AppState>,
     panel: Option<String>,
+    target_id: Option<String>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
     let panel = panel.as_deref();
-    shell_page_devtools_open_view(&state, panel)
+    let target_id = target_id.as_deref();
+    shell_page_devtools_open_view(&state, panel, target_id)
 }
 
 /// CN-1 — sayfa Console paneli (dock).
@@ -7114,7 +7132,7 @@ fn shell_page_devtools_frontend(
 fn shell_page_console_frontend(
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("console"))
+    shell_page_devtools_open_view(&state, Some("console"), None)
 }
 
 /// SB-1 — sayfa Sources paneli (breakpoint).
@@ -7122,7 +7140,7 @@ fn shell_page_console_frontend(
 fn shell_page_sources_frontend(
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("sources"))
+    shell_page_devtools_open_view(&state, Some("sources"), None)
 }
 
 /// NW-1 — sayfa Network paneli (dock).
@@ -7130,7 +7148,7 @@ fn shell_page_sources_frontend(
 fn shell_page_network_frontend(
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("network"))
+    shell_page_devtools_open_view(&state, Some("network"), None)
 }
 
 /// PML-1 — sayfa Performance paneli (kısmi parity).
@@ -7138,13 +7156,13 @@ fn shell_page_network_frontend(
 fn shell_page_performance_frontend(
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("performance"))
+    shell_page_devtools_open_view(&state, Some("performance"), None)
 }
 
 /// PML-1 — sayfa Memory paneli (kısmi parity).
 #[tauri::command]
 fn shell_page_memory_frontend(state: State<AppState>) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("memory"))
+    shell_page_devtools_open_view(&state, Some("memory"), None)
 }
 
 /// PML-5 — sayfa Lighthouse paneli (gömülü DevTools Frontend).
@@ -7152,7 +7170,25 @@ fn shell_page_memory_frontend(state: State<AppState>) -> Result<ShellPageDevtool
 fn shell_page_lighthouse_frontend(
     state: State<AppState>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
-    shell_page_devtools_open_view(&state, Some("lighthouse"))
+    shell_page_devtools_open_view(&state, Some("lighthouse"), None)
+}
+
+/// DT-8 — Application paneli (dock).
+#[tauri::command]
+fn shell_page_application_frontend(
+    state: State<AppState>,
+    target_id: Option<String>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("application"), target_id.as_deref())
+}
+
+/// DT-8 — Privacy & security paneli (Chromium `security`).
+#[tauri::command]
+fn shell_page_privacy_frontend(
+    state: State<AppState>,
+    target_id: Option<String>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("security"), target_id.as_deref())
 }
 
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
@@ -7163,7 +7199,7 @@ fn shell_open_page_devtools(
     panel: Option<String>,
 ) -> Result<ShellPageDevtoolsOpenView, String> {
     let panel_ref = panel.as_deref();
-    let view = resolve_shell_page_devtools_view(&state, panel_ref)?;
+    let view = resolve_shell_page_devtools_view(&state, panel_ref, None)?;
     let frontend = view
         .frontend_url
         .parse::<url::Url>()
@@ -7198,7 +7234,7 @@ fn shell_open_page_devtools(
     if let Some(win) = app.get_webview_window(PAGE_DEVTOOLS_WINDOW_LABEL) {
         let _ = win.set_focus();
     }
-    Ok(shell_page_devtools_open_view(&state, panel_ref)?)
+    Ok(shell_page_devtools_open_view(&state, panel_ref, None)?)
 }
 
 #[tauri::command]
@@ -11081,6 +11117,9 @@ pub fn run() {
             shell_page_performance_frontend,
             shell_page_memory_frontend,
             shell_page_lighthouse_frontend,
+            shell_page_application_frontend,
+            shell_page_privacy_frontend,
+            shell_devtools_page_targets,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

@@ -85,6 +85,7 @@ bookmark-folder-default = New folder
 bookmark-added-toast = Bookmark added
 bookmark-already-saved = This page is already bookmarked
 bookmark-folder-created = Folder created
+bookmark-folder-created-hint = “{ $name }” is on the bookmark bar — look just below the address bar
 dialog-cancel = Cancel
 dialog-ok = OK
 history-panel-toggle = History

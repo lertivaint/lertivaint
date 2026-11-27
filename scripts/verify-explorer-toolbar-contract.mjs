@@ -229,6 +229,7 @@ for (const key of [
   "bookmark-added-toast",
   "bookmark-already-saved",
   "bookmark-folder-created",
+  "bookmark-folder-created-hint",
   "dialog-cancel",
   "dialog-ok",
   "tab-group-created",

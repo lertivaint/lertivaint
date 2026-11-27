@@ -343,15 +343,44 @@ async function shellActionAddBookmark() {
 }
 
 window.__lertivaShellCreateBookmarkFolder = shellActionCreateBookmarkFolder;
+
+async function shellChromeAfterBookmarkFolderCreate(title, shell) {
+  window.__lertivaHighlightBookmarkFolderTitle = title;
+  window.setTimeout(() => {
+    if (window.__lertivaHighlightBookmarkFolderTitle !== title) return;
+    window.__lertivaHighlightBookmarkFolderTitle = null;
+    invoke("shell_snapshot")
+      .then((snap) => renderShellChrome(snap))
+      .catch(() => {});
+  }, 4000);
+
+  let view = shell;
+  if (shell?.settings && shell.settings.bookmark_bar_visible === false) {
+    try {
+      view = await invoke("shell_update_settings", {
+        settings: { ...shell.settings, bookmark_bar_visible: true },
+      });
+    } catch (err) {
+      console.warn("shell_update_settings bookmark_bar_visible", err);
+    }
+  }
+
+  renderShellChrome(view);
+  const bar = document.getElementById("bookmark-bar");
+  bar?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  clearNavError();
+  showChromeToast(t("bookmark-folder-created-hint", { name: title }));
+  return view;
+}
+window.__lertivaShellChromeAfterBookmarkFolderCreate = shellChromeAfterBookmarkFolderCreate;
+
 async function shellActionCreateBookmarkFolder(title) {
   try {
     const shell = await invoke("shell_create_bookmark_folder", {
       title,
       parentId: null,
     });
-    renderShellChrome(shell);
-    clearNavError();
-    showChromeToast(t("bookmark-folder-created"));
+    await shellChromeAfterBookmarkFolderCreate(title, shell);
   } catch (err) {
     showNavError(String(err));
   }

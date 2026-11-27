@@ -90,6 +90,7 @@ bookmark-folder-default = Yeni klasör
 bookmark-added-toast = Yer imi eklendi
 bookmark-already-saved = Bu sayfa zaten yer imlerinde
 bookmark-folder-created = Klasör oluşturuldu
+bookmark-folder-created-hint = «{ $name }» yer imi çubuğunda — adres çubuğunun hemen altına bakın
 dialog-cancel = İptal
 dialog-ok = Tamam
 history-panel-toggle = Geçmiş

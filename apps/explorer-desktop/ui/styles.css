@@ -434,6 +434,22 @@ body {
   border-bottom: 1px solid #2a2f3f;
 }
 
+.bookmark-chip.bookmark-folder.bookmark-folder-just-created {
+  outline: 2px solid rgb(26 115 232 / 0.75);
+  outline-offset: 2px;
+  animation: bookmark-folder-pulse 1.2s ease-in-out 2;
+}
+
+@keyframes bookmark-folder-pulse {
+  0%,
+  100% {
+    background: rgb(26 115 232 / 0.18);
+  }
+  50% {
+    background: rgb(26 115 232 / 0.38);
+  }
+}
+
 .download-shelf-toolbar {
   display: flex;
   align-items: center;

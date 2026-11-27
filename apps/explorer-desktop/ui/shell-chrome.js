@@ -2934,6 +2934,10 @@ export function updateHomeButton(shell) {
 function buildBookmarkFolderMenu(folderBtn, folderId, label) {
   folderBtn.type = "button";
   folderBtn.className = "bookmark-chip bookmark-folder";
+  const highlight = window.__lertivaHighlightBookmarkFolderTitle;
+  if (highlight && label === highlight) {
+    folderBtn.classList.add("bookmark-folder-just-created");
+  }
   folderBtn.replaceChildren();
   const title = document.createElement("span");
   title.className = "bookmark-folder-label";

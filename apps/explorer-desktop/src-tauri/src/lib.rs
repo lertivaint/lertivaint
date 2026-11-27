@@ -565,7 +565,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.157-cpf8-dt10-lertiva-timeline-7ba5";
+    "0.0.158-cpf8-dt11-recorder-dock-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -7217,6 +7217,15 @@ fn shell_page_privacy_frontend(
     shell_page_devtools_open_view(&state, Some("security"), target_id.as_deref())
 }
 
+/// DT-11 — Recorder paneli (Chromium `recorder`).
+#[tauri::command]
+fn shell_page_recorder_frontend(
+    state: State<AppState>,
+    target_id: Option<String>,
+) -> Result<ShellPageDevtoolsOpenView, String> {
+    shell_page_devtools_open_view(&state, Some("recorder"), target_id.as_deref())
+}
+
 /// ED-1 — aktif CEF sayfası için gömülü DevTools Frontend penceresi (Elements).
 #[tauri::command]
 fn shell_open_page_devtools(
@@ -11145,6 +11154,7 @@ pub fn run() {
             shell_page_lighthouse_frontend,
             shell_page_application_frontend,
             shell_page_privacy_frontend,
+            shell_page_recorder_frontend,
             shell_devtools_page_targets,
             shell_devtools_lertiva_timeline_snapshot,
             shell_export_osr_fluidity_status_json,

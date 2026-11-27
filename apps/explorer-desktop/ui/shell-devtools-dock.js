@@ -85,6 +85,7 @@ export function initDevToolsDock({
   const lighthouseDockBtn = document.getElementById("devtools-dock-lighthouse");
   const applicationDockBtn = document.getElementById("devtools-dock-application");
   const privacyDockBtn = document.getElementById("devtools-dock-privacy");
+  const recorderDockBtn = document.getElementById("devtools-dock-recorder");
   const reattachBtn = document.getElementById("devtools-dock-reattach");
   const popoutBtn = document.getElementById("devtools-dock-popout");
   const closeBtn = document.getElementById("devtools-dock-close");
@@ -111,6 +112,7 @@ export function initDevToolsDock({
     if (lighthouseDockBtn) lighthouseDockBtn.disabled = disabled;
     if (applicationDockBtn) applicationDockBtn.disabled = disabled;
     if (privacyDockBtn) privacyDockBtn.disabled = disabled;
+    if (recorderDockBtn) recorderDockBtn.disabled = disabled;
   };
 
   const targetPicker = initDevToolsTargetPicker({
@@ -159,6 +161,8 @@ export function initDevToolsDock({
       view = await invoke("shell_page_application_frontend", targetArg);
     } else if (panel === "privacy") {
       view = await invoke("shell_page_privacy_frontend", targetArg);
+    } else if (panel === "recorder") {
+      view = await invoke("shell_page_recorder_frontend", targetArg);
     } else {
       view = await invoke("shell_page_devtools_frontend", {
         panel: panel ?? null,
@@ -193,6 +197,9 @@ export function initDevToolsDock({
     }
     if (panel === "privacy") {
       document.documentElement.dataset.cpf8Dt8PrivacyDock = "1";
+    }
+    if (panel === "recorder") {
+      document.documentElement.dataset.cpf8Dt11RecorderDock = "1";
     }
     if (inspectHint?.dataset.inspectHint) {
       inspectHint.textContent = translate("devtools-dock-inspect-hint", {
@@ -281,6 +288,10 @@ export function initDevToolsDock({
 
   privacyDockBtn?.addEventListener("click", () => {
     mountDock("privacy").catch((err) => showNavError(String(err)));
+  });
+
+  recorderDockBtn?.addEventListener("click", () => {
+    mountDock("recorder").catch((err) => showNavError(String(err)));
   });
 
   smokeBtn?.addEventListener("click", () => {

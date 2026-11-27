@@ -1,0 +1,23 @@
+{
+  "comment": "CPF-8 DT-11 — Recorder panel smoke + CI replay plan (fixture-only gate)",
+  "recorder_cdp_contract": "cpf8-dt11-recorder-cdp-v1",
+  "recorder_panel": "recorder",
+  "replay_steps": [
+    {
+      "type": "navigate",
+      "url": "fixtures/cpf8-dom-inspect-smoke.html"
+    },
+    {
+      "type": "click",
+      "selector": "#smoke-root"
+    },
+    {
+      "type": "assert",
+      "selector": "#smoke-root",
+      "property": "dataset.cpf8RecorderReplay",
+      "equals": "1"
+    }
+  ],
+  "recorder_shortcut": "alt+meta+r",
+  "dock_button_id": "devtools-dock-recorder"
+}

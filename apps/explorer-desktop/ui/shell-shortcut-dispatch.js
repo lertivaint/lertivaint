@@ -39,6 +39,7 @@ export function dispatchShellShortcutKey(detail) {
   if (lower === "a") void window.__lertivaTryPageApplicationShortcut?.();
   if (lower === "e") void window.__lertivaTryPagePrivacyShortcut?.();
   if (lower === "t") void window.__lertivaToggleDevToolsLertivaTimeline?.();
+  if (lower === "r") void window.__lertivaTryPageRecorderShortcut?.();
 }
 
 export function initIframeShellShortcutForward(doc = document) {

@@ -8470,6 +8470,7 @@ async function initDevToolsSettings() {
     mountPageLighthouse: () => dockApi.mountDock?.("lighthouse"),
     mountPageApplication: () => dockApi.mountDock?.("application"),
     mountPagePrivacy: () => dockApi.mountDock?.("privacy"),
+    mountPageRecorder: () => dockApi.mountDock?.("recorder"),
     showNavError,
   });
 

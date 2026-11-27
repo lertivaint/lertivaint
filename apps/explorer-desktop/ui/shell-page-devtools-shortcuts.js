@@ -16,6 +16,7 @@ export function initPageDevToolsShortcuts({
   mountPageLighthouse,
   mountPageApplication,
   mountPagePrivacy,
+  mountPageRecorder,
   showNavError,
 }) {
   const tryOpenPageInspector = async () => {
@@ -152,8 +153,22 @@ export function initPageDevToolsShortcuts({
     }
   };
 
+  const tryOpenPageRecorder = async () => {
+    try {
+      const s = await invoke("devtools_status");
+      if (!notifyPageDevToolsDisabledIfNeeded(Boolean(s?.enabled))) return false;
+      await mountPageRecorder?.();
+      document.documentElement.dataset.cpf8Dt11RecorderShortcut = "1";
+      return true;
+    } catch (err) {
+      showNavError?.(String(err));
+      return true;
+    }
+  };
+
   window.__lertivaTryPageApplicationShortcut = tryOpenPageApplication;
   window.__lertivaTryPagePrivacyShortcut = tryOpenPagePrivacy;
+  window.__lertivaTryPageRecorderShortcut = tryOpenPageRecorder;
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
@@ -173,5 +188,6 @@ export function initPageDevToolsShortcuts({
     tryOpenPageLighthouse,
     tryOpenPageApplication,
     tryOpenPagePrivacy,
+    tryOpenPageRecorder,
   };
 }

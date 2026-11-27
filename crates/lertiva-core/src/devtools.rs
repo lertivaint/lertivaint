@@ -1651,6 +1651,45 @@ pub fn cpf8_dt10_lertiva_only_signoff_ready() -> bool {
     cpf8_dt10_lertiva_timeline_ready() && cpf8_dt10_lertiva_overlay_embedded_ready()
 }
 
+/// DT-11 — Recorder panel + CI replay fixture.
+pub const CPF8_DT11_RECORDER_CDP_CONTRACT: &str = "cpf8-dt11-recorder-cdp-v1";
+
+const CPF8_RECORDER_REPLAY_FIXTURE_JSON: &str =
+    include_str!("../../../testdata/devtools/cpf8-recorder-replay-fixture.json");
+
+pub fn cpf8_recorder_replay_fixture_ready() -> bool {
+    CPF8_RECORDER_REPLAY_FIXTURE_JSON.contains(CPF8_DT11_RECORDER_CDP_CONTRACT)
+        && CPF8_RECORDER_REPLAY_FIXTURE_JSON.contains("replay_steps")
+}
+
+pub fn cpf8_dt11_recorder_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_RECORDER_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_dt11_recorder_shortcut_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_RECORDER_SHORTCUT")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+fn cpf8_dt11_recorder_embedded_ready() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    HTML.contains("devtools-dock-recorder")
+        && HTML.contains("id=\"devtools-dock-recorder\"")
+}
+
+pub fn cpf8_dt11_recorder_cdp_signoff_ready() -> bool {
+    cpf8_dt11_recorder_panel_ready()
+        && cpf8_dt11_recorder_shortcut_ready()
+        && cpf8_recorder_replay_fixture_ready()
+        && cpf8_dt11_recorder_embedded_ready()
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -2245,6 +2284,13 @@ mod tests {
         assert_eq!(snap.lertiva_only_lane_count, 3);
         assert!(cpf8_dt10_lertiva_overlay_embedded_ready());
         assert!(cpf8_dt10_lertiva_only_signoff_ready());
+    }
+
+    #[test]
+    fn cpf8_dt11_recorder_cdp() {
+        assert_eq!(CPF8_DT11_RECORDER_CDP_CONTRACT, "cpf8-dt11-recorder-cdp-v1");
+        assert!(cpf8_recorder_replay_fixture_ready());
+        assert!(cpf8_dt11_recorder_cdp_signoff_ready());
     }
 
     #[test]

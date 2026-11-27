@@ -8,8 +8,8 @@
 | **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Tamam |
 | **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Tamam (#1341) |
 | **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Tamam (#1342) |
-| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Bu dal |
-| **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Planlı |
+| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | PR açık |
+| **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Bu dal |
 
 ## %100 tanımı (her faz)
 
@@ -51,3 +51,11 @@ Doğrulama: `node scripts/verify-cpf8-dt9-pml-ceiling-100.mjs`
 - ⌥⌘T toggle
 
 Doğrulama: `node scripts/verify-cpf8-dt10-lertiva-only-overlays.mjs`
+
+## P4 kabul (DT-11)
+
+- Recorder (`panel=recorder`) dock düğmesi + `shell_page_recorder_frontend`
+- ⌥⌘R — sayfa Recorder dock (port açıkken)
+- `testdata/devtools/cpf8-recorder-replay-fixture.json` — CI replay planı (`replay_steps`)
+
+Doğrulama: `node scripts/verify-cpf8-dt11-recorder-cdp.mjs`

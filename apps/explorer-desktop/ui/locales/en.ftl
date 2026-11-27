@@ -1011,7 +1011,7 @@ devtools-device-preset-tablet = Tablet 768
 devtools-device-preset-desktop = Desktop 1280
 devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit depth depends on CEF build).
 shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Lighthouse embedded={ $lh } · remote fallback={ $lhRemote }
-shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse partial: engine { $engine }% · in-app { $inApp }% · UX { $ux }% (cap 72%) — embedded LH={ $lh }
+shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse: engine { $engine }% · in-app { $inApp }% · UX { $ux }% (cap 100%) — embedded LH={ $lh }
 shell-settings-devtools-pml-signoff = PML program signoff: engine { $engine }% · in-app { $inApp }% · UX { $ux }% — partial ceiling; embedded LH={ $lh } · remote={ $lhRemote }
 shell-settings-devtools-console-legacy = Page Console (CN-0): engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — external attach until dock
 shell-settings-devtools-console-ready = Page Console: engine { $engine }% · in-app { $inApp }% · competitor UX { $ux }% — Console panel in shell

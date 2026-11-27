@@ -48,7 +48,7 @@ execSync("cargo test -p lertiva-core cpf8_pml", { stdio: "inherit", cwd: root })
 
 console.log(`verify-cpf8-pml1-remeasure: ok (${contract})`);
 console.log(
-  "PML re-measure · legacy remote partial band 45–60 · default in-app/UX cap 72% · full_parity_targeted=false",
+  "PML re-measure · legacy remote partial band 45–60 · DT-9 in-app/UX cap 100% · full_parity_targeted when signoff",
 );
 
 execSync("node scripts/verify-cpf8-ud0-unified-dock-entry.mjs", {

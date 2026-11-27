@@ -1024,7 +1024,7 @@ devtools-device-preset-tablet = Tablet 768
 devtools-device-preset-desktop = Masaüstü 1280
 devtools-pml-shortcut-hint = ⌥⌘P / ⌥⌘M / ⌥⌘L — Performance / Memory / Lighthouse dock (audit derinliği CEF sürümüne bağlı).
 shell-settings-devtools-pml-legacy = Perf/Memory/Lighthouse (PML-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — Lighthouse gömülü={ $lh } · remote yedek={ $lhRemote }
-shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse kısmi: motor { $engine }% · uygulama içi { $inApp }% · UX { $ux }% (tavan 72%) — gömülü LH={ $lh }
+shell-settings-devtools-pml-ready = Perf/Memory/Lighthouse: motor { $engine }% · uygulama içi { $inApp }% · UX { $ux }% (tavan %100) — gömülü LH={ $lh }
 shell-settings-devtools-pml-signoff = PML program signoff: motor { $engine }% · uygulama içi { $inApp }% · UX { $ux }% — kısmi tavan; gömülü LH={ $lh } · remote={ $lhRemote }
 shell-settings-devtools-console-legacy = Sayfa Console (CN-0): motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — dock gelene kadar harici attach
 shell-settings-devtools-console-ready = Sayfa Console: motor { $engine }% · uygulama içi { $inApp }% · rakip UX { $ux }% — Console paneli kabukta

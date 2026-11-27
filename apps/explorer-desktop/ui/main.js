@@ -70,7 +70,7 @@ import {
   initOmniboxPageInfoSitePermissions,
   ensureChromeSettingsEmbedReleased,
   initEmbeddedChromePageExitShortcut,
-} from "./shell-chrome.js?v=0.0.152-chrome-embedded-pages-exit-7ba5";
+} from "./shell-chrome.js?v=0.0.156-cpf8-dt8-application-privacy-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { initDevToolsEntryHints } from "./shell-devtools-entry-hints.js";

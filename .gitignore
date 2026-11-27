@@ -71,3 +71,4 @@ testdata/integrations/demo.zip
 
 # Local tooling
 *.local
+rust_out

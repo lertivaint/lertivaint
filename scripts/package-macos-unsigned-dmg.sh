@@ -25,7 +25,7 @@ mkdir -p dist
 bash scripts/stage-macos-cef-for-bundle.sh
 
 # UI değişince gömülü asset’lerin yenilenmesi için build.rs tetikle
-touch apps/explorer-desktop/ui/index.html apps/explorer-desktop/ui/product-premium.css apps/explorer-desktop/ui/shell-actions-registry.js apps/explorer-desktop/ui/chrome-toolbar-boot.js apps/explorer-desktop/ui/chrome-overflow-boot.js apps/explorer-desktop/ui/explorer-tab-emergency-boot.js apps/explorer-desktop/ui/shell-chrome.js apps/explorer-desktop/ui/main.js
+touch apps/explorer-desktop/ui/index.html apps/explorer-desktop/ui/product-premium.css apps/explorer-desktop/ui/shell-actions-registry.js apps/explorer-desktop/ui/chrome-toolbar-boot.js apps/explorer-desktop/ui/chrome-overflow-boot.js apps/explorer-desktop/ui/explorer-tab-emergency-boot.js apps/explorer-desktop/ui/shell-chrome.js apps/explorer-desktop/ui/main.js apps/explorer-desktop/ui/permissions.html apps/explorer-desktop/ui/chrome-permissions-page.js apps/explorer-desktop/ui/chrome-permissions-page.css
 cargo build --release -p explorer-desktop
 rm -f dist/Lertivaint_Explorer_*.dmg 2>/dev/null || true
 mkdir -p "$APP_ROOT/Contents/MacOS" "$APP_ROOT/Contents/Resources" dist

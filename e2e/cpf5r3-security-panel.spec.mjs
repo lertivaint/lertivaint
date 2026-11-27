@@ -34,7 +34,17 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript((shell) => {
     window.__TAURI__ = {
       core: {
-        invoke: async (cmd) => {
+        invoke: async (cmd, args = {}) => {
+          if (cmd === "navigate") {
+            const url = args?.url ?? shell.active_location;
+            return {
+              location: url,
+              document_title: "Permissions",
+              tab_kind: "web",
+              use_iframe: true,
+              shell: { ...shell, active_location: url },
+            };
+          }
           if (cmd === "shell_sandbox_parity_status") {
             return {
               sandbox_cpf5_contract: "cpf5-sandbox-v1",
@@ -105,10 +115,8 @@ test("CPF-5R-3 security panel markers", async ({ page }) => {
 
   await page.locator("#chrome-overflow-toggle").click();
   await page.locator('[data-shell-action="openSitePermissionsPanel"]').click();
-  await expect(page.locator("#site-permissions-panel")).not.toHaveClass(/hidden/);
-  await expect(page.locator("#site-permissions-rows .site-permission-row")).toHaveCount(3, {
+  await expect(page.locator("#content")).toHaveAttribute("src", /permissions\.html/, {
     timeout: 10_000,
   });
-  await expect(page.locator("html")).toHaveAttribute("data-cpf5r3-permissions-surface", "1");
-  await expect(page.locator("html")).toHaveAttribute("data-cpf5-permission-panel-rows", "3");
+  await expect(page.locator("#site-permissions-panel")).toHaveClass(/hidden/);
 });

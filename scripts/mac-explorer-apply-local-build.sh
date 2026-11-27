@@ -40,6 +40,11 @@ if [[ "${REBUILD}" != "0" ]]; then
   for src in \
     "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
     "${ROOT}/apps/explorer-desktop/ui/main.js" \
+    "${ROOT}/apps/explorer-desktop/ui/permissions.html" \
+    "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.js" \
+    "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.css" \
+    "${ROOT}/apps/explorer-desktop/ui/shell-chrome.js" \
+    "${ROOT}/apps/explorer-desktop/ui/shell-actions-registry.js" \
     "${ROOT}/crates/lertiva-core/src/distribution.rs"; do
     if [[ -f "${src}" && "${src}" -nt "${PACK_BIN}" ]]; then
       NEED=1
@@ -52,7 +57,11 @@ if [[ "${REBUILD}" != "0" ]]; then
       "${ROOT}/apps/explorer-desktop/ui/index.html" \
       "${ROOT}/apps/explorer-desktop/ui/start.html" \
       "${ROOT}/apps/explorer-desktop/ui/ntp-start.js" \
-      "${ROOT}/apps/explorer-desktop/ui/shell-chrome.js"
+      "${ROOT}/apps/explorer-desktop/ui/shell-chrome.js" \
+      "${ROOT}/apps/explorer-desktop/ui/shell-actions-registry.js" \
+      "${ROOT}/apps/explorer-desktop/ui/permissions.html" \
+      "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.js" \
+      "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.css"
     cargo build --release -p explorer-desktop
     cp "${ROOT}/target/release/explorer-desktop" "${PACK_BIN}"
     chmod +x "${PACK_BIN}"

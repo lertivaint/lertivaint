@@ -68,7 +68,7 @@ import {
   openChromeHistoryFromMenu,
   openChromeSitePermissionsFromMenu,
   initOmniboxPageInfoSitePermissions,
-} from "./shell-chrome.js?v=0.0.150-chrome-permissions-page-7ba5";
+} from "./shell-chrome.js?v=0.0.151-chrome-permissions-page-apply-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -7894,7 +7894,6 @@ document.addEventListener("keydown", (ev) => {
     if (!chromeSitePermissionsKeyboardShortcutEnabled()) return;
     ev.preventDefault();
     openSitePermissionsPanel();
-    refreshSitePermissionsPanel();
     return;
   }
   if (mod && !shift && ev.key === ",") {

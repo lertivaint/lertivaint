@@ -188,6 +188,16 @@ test("overflow history opens chrome history page", async ({ page }) => {
   await expect(page.locator("#content")).toHaveAttribute("src", /history\.html/);
 });
 
+test("overflow site permissions opens chrome permissions page", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openSitePermissionsPanel"]').click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("navigate");
+  await expect(page.locator("#content")).toHaveAttribute("src", /permissions\.html/);
+});
+
 test("overflow new folder opens dialog only", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

@@ -4739,9 +4739,10 @@ fn shell_remove_browsing_history(
 #[tauri::command]
 fn shell_site_permissions_panel(
     state: State<AppState>,
+    origin: Option<String>,
 ) -> Result<lertiva_shell::SitePermissionsPanelStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(shell.site_permissions_panel())
+    Ok(shell.site_permissions_panel_for_origin(origin.as_deref()))
 }
 
 #[tauri::command]

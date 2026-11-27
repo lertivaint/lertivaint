@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Site izinleri</title>
+    <link rel="stylesheet" href="chrome-permissions-page.css" />
+  </head>
+  <body>
+    <div class="chrome-permissions-page" data-chrome-permissions-page="1">
+      <header class="chrome-permissions-header">
+        <div class="chrome-permissions-brand">
+          <span class="chrome-permissions-logo" aria-hidden="true"></span>
+          <h1 id="chrome-permissions-title" data-i18n="chrome-permissions-page-title">
+            Bu site için izinler
+          </h1>
+        </div>
+      </header>
+      <div id="chrome-permissions-origin-card" class="chrome-permissions-origin-card hidden">
+        <span id="chrome-permissions-origin-host" class="chrome-permissions-origin-host"></span>
+        <p id="chrome-permissions-origin-url" class="chrome-permissions-origin-url"></p>
+      </div>
+      <div id="chrome-permissions-empty" class="chrome-permissions-empty">
+        <p data-i18n="chrome-permissions-page-empty">Görüntülenecek site yok</p>
+      </div>
+      <ul id="chrome-permissions-list" class="chrome-permissions-list hidden" role="list"></ul>
+    </div>
+    <script src="chrome-permissions-page.js" defer></script>
+  </body>
+</html>

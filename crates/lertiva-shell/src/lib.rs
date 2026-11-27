@@ -733,7 +733,8 @@ pub use shell_profiles::{
 };
 pub use shell_settings::{
     default_search_engine_for_release_channel, is_product_downloads_url, is_product_history_url,
-    is_product_newtab_url, is_shell_embedded_page_url, resolve_omnibox_input,
+    is_product_newtab_url, is_product_permissions_url, is_shell_embedded_page_url,
+    resolve_omnibox_input,
     resolve_omnibox_input_preview,
     resolve_omnibox_input_surface, resolve_omnibox_suggestion_url, SearchEngine, ShellSettings,
     ShellStartupMode, PRODUCT_DOWNLOADS_HOME, PRODUCT_NEWTAB_HOME,
@@ -2071,8 +2072,22 @@ impl ShellState {
     }
 
     pub fn site_permissions_panel(&self) -> SitePermissionsPanelStatus {
+        self.site_permissions_panel_for_origin(None)
+    }
+
+    pub fn site_permissions_panel_for_origin(
+        &self,
+        origin: Option<&str>,
+    ) -> SitePermissionsPanelStatus {
+        let resolved = origin
+            .and_then(|o| site_permissions::normalize_origin(o).ok())
+            .or_else(|| {
+                self.active_site_origin().filter(|o| {
+                    !o.to_ascii_lowercase().contains("permissions.lertivaint")
+                })
+            });
         self.site_permissions
-            .panel_for_origin(self.active_site_origin().as_deref())
+            .panel_for_origin(resolved.as_deref())
     }
 
     pub fn set_site_permission(
@@ -2288,6 +2303,13 @@ fn rewrite_chrome_internal_url(raw: &str) -> Option<String> {
     }
     if lower == "chrome://history" || lower.starts_with("chrome://history/") {
         return Some(shell_settings::PRODUCT_HISTORY_HOME.into());
+    }
+    if lower == "chrome://settings/content"
+        || lower.starts_with("chrome://settings/content/")
+        || lower == "chrome://site-settings"
+        || lower.starts_with("chrome://site-settings/")
+    {
+        return Some(shell_settings::PRODUCT_PERMISSIONS_HOME.into());
     }
     None
 }

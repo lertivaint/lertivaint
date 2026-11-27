@@ -9,7 +9,8 @@ pub use dns::{DnsResolver, MockDnsResolver};
 pub use http::{HttpClient, HttpMethod, HttpRequest, HttpResponse, MockHttpClient, ResourceKind};
 pub use redirect::{follow_redirects, RedirectError, RedirectResponse, MAX_REDIRECTS};
 pub use url::{
-    is_product_downloads_url, is_product_history_url, is_product_newtab_url, is_shell_embedded_page_url,
+    is_product_downloads_url, is_product_history_url, is_product_newtab_url, is_product_permissions_url,
+    is_shell_embedded_page_url,
     parse_url, ParseError, Scheme, Url,
 };
 

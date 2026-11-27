@@ -144,12 +144,10 @@ pub fn post_cursor_bundle_github_issue(
     bundle_path: &Path,
     user_goal: Option<&str>,
 ) -> Result<ShellCursorGithubIssueResult, String> {
-    let pat = resolve_github_pat().ok_or(
-        "LERTIVAINT_GITHUB_PAT missing. See MAC_EXPLORER_OPERATIONS.md (option B).",
-    )?;
-    let issue = github_issue_number().ok_or(
-        "LERTIVAINT_CURSOR_AGENT_GITHUB_ISSUE missing (numeric issue id).",
-    )?;
+    let pat = resolve_github_pat()
+        .ok_or("LERTIVAINT_GITHUB_PAT missing. See MAC_EXPLORER_OPERATIONS.md (option B).")?;
+    let issue = github_issue_number()
+        .ok_or("LERTIVAINT_CURSOR_AGENT_GITHUB_ISSUE missing (numeric issue id).")?;
     let repo_slug = github_repo_slug();
     let (owner, repo) = parse_owner_repo(&repo_slug)?;
     let body = build_github_issue_comment_body(bundle_json, bundle_path, user_goal);

@@ -55,8 +55,7 @@ fn b4_doc_v1_attach_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/SANDBOX_SECCOMP_LINUX.md"
     ));
-    DOC.contains("bpf-renderer-minimal")
-        && DOC.contains("explorer-renderer")
+    DOC.contains("bpf-renderer-minimal") && DOC.contains("explorer-renderer")
 }
 
 pub fn cpf5_sandbox_sf3_linux_seccomp_fixture() -> Option<Cpf5SandboxSf3LinuxSeccompFixture> {
@@ -73,13 +72,14 @@ pub fn cpf5_sandbox_sf3_linux_seccomp_status() -> Cpf5SandboxSf3LinuxSeccompStat
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_SF3_LINUX_SECCOMP_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxSf3LinuxSeccompFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf5SandboxSf3LinuxSeccompFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxSf3LinuxSeccompStatus {
         contract,
-        linux_seccomp_module_ready: ready(|f| f.linux_seccomp_module) && linux_seccomp_module_ready(),
-        renderer_attach_hook_ready: ready(|f| f.renderer_attach_hook) && renderer_attach_hook_ready(),
+        linux_seccomp_module_ready: ready(|f| f.linux_seccomp_module)
+            && linux_seccomp_module_ready(),
+        renderer_attach_hook_ready: ready(|f| f.renderer_attach_hook)
+            && renderer_attach_hook_ready(),
         field_tier_linux_seccomp_ready: ready(|f| f.field_tier_linux_seccomp)
             && field_tier_linux_seccomp_ready(),
         b4_doc_v1_attach_ready: ready(|f| f.b4_doc_v1_attach) && b4_doc_v1_attach_ready(),

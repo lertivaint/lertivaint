@@ -80,10 +80,12 @@ pub fn cpf5_sandbox_sf2_production_status() -> Cpf5SandboxSf2ProductionStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_SF2_PRODUCTION_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxSf2ProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5SandboxSf2ProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxSf2ProductionStatus {
         contract,
-        shell_settings_field_ready: ready(|f| f.shell_settings_field) && shell_settings_field_ready(),
+        shell_settings_field_ready: ready(|f| f.shell_settings_field)
+            && shell_settings_field_ready(),
         core_sync_env_ready: ready(|f| f.core_sync_env) && core_sync_env_ready(),
         settings_ui_toggle_ready: ready(|f| f.settings_ui_toggle) && settings_ui_toggle_ready(),
         embedded_child_defaults_ready: ready(|f| f.embedded_child_defaults)

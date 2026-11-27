@@ -693,14 +693,14 @@ mod tests {
         let _lock = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_PAINT_BACKEND", "mock");
         std::env::set_var("LERTIVAINT_OSR_SHM", "1");
-        let tmp = std::env::temp_dir().join(format!(
-            "lertivaint-cpf1-motor-r4-{}",
-            std::process::id()
-        ));
+        let tmp =
+            std::env::temp_dir().join(format!("lertivaint-cpf1-motor-r4-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&tmp);
         std::env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
-        for (tab_id, url) in [(1u32, "https://example.com/"), (2, "https://httpbin.org/html")]
-        {
+        for (tab_id, url) in [
+            (1u32, "https://example.com/"),
+            (2, "https://httpbin.org/html"),
+        ] {
             let msg = IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
                 from: ProcessRole::Browser,

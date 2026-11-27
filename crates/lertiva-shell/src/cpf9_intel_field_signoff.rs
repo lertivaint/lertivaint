@@ -91,10 +91,10 @@ pub fn cpf9_intel_field_signoff_status() -> Cpf9IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.program_signoff_contract.clone())
         .unwrap_or_else(|| crate::CPF9R7_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf9IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf9IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf8_dep = depends_on == crate::CPF8_INTEL_FIELD_SIGNOFF_CONTRACT;
-    let cpf8_intel_field_signoff_ready =
-        cpf8_dep && crate::cpf8_intel_field_signoff_ready();
+    let cpf8_intel_field_signoff_ready = cpf8_dep && crate::cpf8_intel_field_signoff_ready();
     let sync_dep = sync_pwa_contract == "cpf9-sync-pwa-v1";
     let sync_field_signoff_ready =
         (!sync_dep || crate::cpf9_sync_field_100_signoff_ready()) && sync_dep;
@@ -103,7 +103,8 @@ pub fn cpf9_intel_field_signoff_status() -> Cpf9IntelFieldSignoffStatus {
         && program_signoff_contract == crate::CPF9R7_SIGNOFF_CONTRACT
         && crate::cpf9r7_competitor_contract_ready();
     let cpf9r7_program_ready = crate::cpf9r7_competitor_contract_ready();
-    let program_parity_gate_ready = ready(|f| f.program_parity_gate) && cpf9_intel_verify_documented();
+    let program_parity_gate_ready =
+        ready(|f| f.program_parity_gate) && cpf9_intel_verify_documented();
     let cpf9_intel_field_signoff_ready = program_parity_gate_ready
         && cpf8_intel_field_signoff_ready
         && sync_field_signoff_ready

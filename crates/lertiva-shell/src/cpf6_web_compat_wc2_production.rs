@@ -70,10 +70,12 @@ pub fn cpf6_web_compat_wc2_production_status() -> Cpf6WebCompatWc2ProductionStat
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_WC2_PRODUCTION_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf6WebCompatWc2ProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf6WebCompatWc2ProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf6WebCompatWc2ProductionStatus {
         contract,
-        shell_settings_field_ready: ready(|f| f.shell_settings_field) && shell_settings_field_ready(),
+        shell_settings_field_ready: ready(|f| f.shell_settings_field)
+            && shell_settings_field_ready(),
         core_sync_env_ready: ready(|f| f.core_sync_env) && core_sync_env_ready(),
         settings_ui_toggle_ready: ready(|f| f.settings_ui_toggle) && settings_ui_toggle_ready(),
         production_web_compat_pref_env: CPF6_PRODUCTION_WEB_COMPAT_PREF_ENV.to_string(),

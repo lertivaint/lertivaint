@@ -107,7 +107,8 @@ pub fn cpf4_intel_field_signoff_status() -> Cpf4IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.daily_rubric_min_percent)
         .unwrap_or(74);
-    let ready = |flag: fn(&Cpf4IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf4IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf3_dep = depends_on == "cpf3-fluidity-field-100-signoff-v1";
     let cpf3_field_signoff_ready = cpf3_dep && cpf3_field_signoff_documented();
     let cpf4_shell_parity_ready = cpf4_shell_parity_documented();
@@ -122,7 +123,8 @@ pub fn cpf4_intel_field_signoff_status() -> Cpf4IntelFieldSignoffStatus {
         true
     };
     let daily_rubric_ready = daily_rubric_documented(daily_rubric_min_percent);
-    let program_parity_gate_ready = ready(|f| f.program_parity_gate) && cpf4_intel_verify_documented();
+    let program_parity_gate_ready =
+        ready(|f| f.program_parity_gate) && cpf4_intel_verify_documented();
     let cpf4_intel_field_signoff_ready = program_parity_gate_ready
         && cpf3_field_signoff_ready
         && cpf4_shell_parity_ready

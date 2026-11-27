@@ -82,10 +82,12 @@ pub fn cpf6_web_compat_wc4_golden_fifty_production_status(
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf6WebCompatWc4GoldenFiftyProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf6WebCompatWc4GoldenFiftyProductionFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let r4 = cpf6r4_golden_fifty_status();
-    let catalog_ok = r4.golden_fifty_catalog_ready && r4.golden_live_url_count == CPF6_GOLDEN_LIVE_TARGET;
+    let catalog_ok =
+        r4.golden_fifty_catalog_ready && r4.golden_live_url_count == CPF6_GOLDEN_LIVE_TARGET;
     Cpf6WebCompatWc4GoldenFiftyProductionStatus {
         contract,
         golden_fifty_catalog_release_ready: ready(|f| f.golden_fifty_catalog_release)
@@ -93,7 +95,8 @@ pub fn cpf6_web_compat_wc4_golden_fifty_production_status(
             && catalog_ok,
         r4_field_operator_scripts_ready: ready(|f| f.r4_field_operator_scripts)
             && cpf6_web_compat_r4_golden_fifty_field_ready(),
-        field_full_limit_env_ready: ready(|f| f.field_full_limit_env) && field_full_limit_env_ready(),
+        field_full_limit_env_ready: ready(|f| f.field_full_limit_env)
+            && field_full_limit_env_ready(),
         golden_live_url_count: r4.golden_live_url_count,
         golden_live_target: CPF6_GOLDEN_LIVE_TARGET,
         golden_fifty_field_full_limit_env: CPF6_GOLDEN_FIFTY_FIELD_FULL_LIMIT_ENV.to_string(),
@@ -104,9 +107,9 @@ pub fn cpf6_web_compat_wc4_golden_fifty_production_status(
 
 pub fn cpf6_web_compat_wc4_golden_fifty_production_ready() -> bool {
     let st = cpf6_web_compat_wc4_golden_fifty_production_status();
-    cpf6_web_compat_wc4_golden_fifty_production_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT
-    }) && st.golden_fifty_catalog_release_ready
+    cpf6_web_compat_wc4_golden_fifty_production_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT)
+        && st.golden_fifty_catalog_release_ready
         && st.r4_field_operator_scripts_ready
         && st.field_full_limit_env_ready
 }
@@ -118,7 +121,10 @@ mod tests {
     #[test]
     fn cpf6_web_compat_wc4_fixture_parses() {
         let f = cpf6_web_compat_wc4_golden_fifty_production_fixture().expect("fixture");
-        assert_eq!(f.contract, CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT);
+        assert_eq!(
+            f.contract,
+            CPF6_WEB_COMPAT_WC4_GOLDEN_FIFTY_PRODUCTION_CONTRACT
+        );
     }
 
     #[test]

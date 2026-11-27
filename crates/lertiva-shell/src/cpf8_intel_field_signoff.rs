@@ -91,10 +91,10 @@ pub fn cpf8_intel_field_signoff_status() -> Cpf8IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.program_signoff_contract.clone())
         .unwrap_or_else(|| crate::CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf8IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf8IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf7_dep = depends_on == crate::CPF7_INTEL_FIELD_SIGNOFF_CONTRACT;
-    let cpf7_intel_field_signoff_ready =
-        cpf7_dep && crate::cpf7_intel_field_signoff_ready();
+    let cpf7_intel_field_signoff_ready = cpf7_dep && crate::cpf7_intel_field_signoff_ready();
     let dt_dep = devtools_contract == "cpf8-devtools-v1";
     let devtools_field_signoff_ready =
         (!dt_dep || crate::cpf8_devtools_dt6_field_100_ready()) && dt_dep;
@@ -103,7 +103,8 @@ pub fn cpf8_intel_field_signoff_status() -> Cpf8IntelFieldSignoffStatus {
         && program_signoff_contract == crate::CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT
         && crate::cpf8_devtools_r6_program_field_ready();
     let cpf8r7_program_ready = crate::cpf8r7_competitor_contract_ready();
-    let program_parity_gate_ready = ready(|f| f.program_parity_gate) && cpf8_intel_verify_documented();
+    let program_parity_gate_ready =
+        ready(|f| f.program_parity_gate) && cpf8_intel_verify_documented();
     let cpf8_intel_field_signoff_ready = program_parity_gate_ready
         && cpf7_intel_field_signoff_ready
         && devtools_field_signoff_ready

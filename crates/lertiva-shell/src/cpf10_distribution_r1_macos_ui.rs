@@ -54,9 +54,8 @@ pub fn cpf10_distribution_r1_macos_ui_status() -> Cpf10DistributionR1MacosUiStat
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF10_DISTRIBUTION_R1_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf10DistributionR1MacosUiFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf10DistributionR1MacosUiFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf10DistributionR1MacosUiStatus {
         contract,
         settings_field_tier_honest_ui_ready: ready(|f| f.settings_field_tier_honest_ui)

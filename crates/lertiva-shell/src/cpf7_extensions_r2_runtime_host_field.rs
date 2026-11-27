@@ -55,7 +55,8 @@ fn operator_record_documented() -> bool {
         && DOC.contains("cpf7-runtime-host-field-last.json")
 }
 
-pub fn cpf7_extensions_r2_runtime_host_field_fixture() -> Option<Cpf7ExtensionsR2RuntimeHostFieldFixture> {
+pub fn cpf7_extensions_r2_runtime_host_field_fixture(
+) -> Option<Cpf7ExtensionsR2RuntimeHostFieldFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../testdata/shell/cpf7-extensions-r2-runtime-host-field-fixture.json"
@@ -69,12 +70,12 @@ pub fn cpf7_extensions_r2_runtime_host_field_status() -> Cpf7ExtensionsR2Runtime
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf7ExtensionsR2RuntimeHostFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf7ExtensionsR2RuntimeHostFieldFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let r1 = cpf7r1_runtime_host_status();
-    let competitor_runtime_host_ready = r1.mvp_smoke_script_ready
-        && r1.runtime_host_ipc_ready
-        && r1.sideload_ack_flow_ready;
+    let competitor_runtime_host_ready =
+        r1.mvp_smoke_script_ready && r1.runtime_host_ipc_ready && r1.sideload_ack_flow_ready;
     Cpf7ExtensionsR2RuntimeHostFieldStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)
@@ -88,9 +89,9 @@ pub fn cpf7_extensions_r2_runtime_host_field_status() -> Cpf7ExtensionsR2Runtime
 
 pub fn cpf7_extensions_r2_runtime_host_field_ready() -> bool {
     let st = cpf7_extensions_r2_runtime_host_field_status();
-    cpf7_extensions_r2_runtime_host_field_fixture().is_some_and(|f| {
-        f.contract == CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf7_extensions_r2_runtime_host_field_fixture()
+        .is_some_and(|f| f.contract == CPF7_EXTENSIONS_R2_RUNTIME_HOST_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_runtime_host_ready

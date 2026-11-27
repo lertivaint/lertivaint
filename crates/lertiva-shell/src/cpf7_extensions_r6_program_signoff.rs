@@ -73,9 +73,11 @@ fn aggregates_r0_r4_field_ready() -> bool {
     ));
     r0.contains("cpf7-extensions-baseline-v1")
         && crate::cpf7_extensions_r1_macos_ui::cpf7_extensions_r1_field_ready()
-        && crate::cpf7_extensions_r2_runtime_host_field::cpf7_extensions_r2_runtime_host_field_ready()
+        && crate::cpf7_extensions_r2_runtime_host_field::cpf7_extensions_r2_runtime_host_field_ready(
+        )
         && crate::cpf7_extensions_r3_sideload_field::cpf7_extensions_r3_sideload_field_ready()
-        && crate::cpf7_extensions_r4_golden_green_field::cpf7_extensions_r4_golden_green_field_ready()
+        && crate::cpf7_extensions_r4_golden_green_field::cpf7_extensions_r4_golden_green_field_ready(
+        )
         && crate::cpf7_extensions_r0_baseline::cpf7_extensions_r0_baseline_gate_ready()
 }
 
@@ -93,7 +95,8 @@ pub fn cpf7_extensions_r6_program_status() -> Cpf7ExtensionsR6ProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF7_EXTENSIONS_R6_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf7ExtensionsR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf7ExtensionsR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf7ExtensionsR6ProgramStatus {
         contract,
         aggregates_r0_r4_field_ready: ready(|f| f.aggregates_r0_r4_field)

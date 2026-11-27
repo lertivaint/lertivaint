@@ -73,7 +73,8 @@ pub fn cpf5_sandbox_r3_site_isolation_status() -> Cpf5SandboxR3SiteIsolationStat
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_R3_SITE_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxR3SiteIsolationFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5SandboxR3SiteIsolationFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxR3SiteIsolationStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)

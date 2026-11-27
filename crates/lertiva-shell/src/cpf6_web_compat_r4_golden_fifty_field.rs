@@ -60,8 +60,8 @@ fn operator_record_documented() -> bool {
         && DOC.contains("cpf6-golden-fifty-field-last.json")
 }
 
-pub fn cpf6_web_compat_r4_golden_fifty_field_fixture() -> Option<Cpf6WebCompatR4GoldenFiftyFieldFixture>
-{
+pub fn cpf6_web_compat_r4_golden_fifty_field_fixture(
+) -> Option<Cpf6WebCompatR4GoldenFiftyFieldFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../testdata/shell/cpf6-web-compat-r4-golden-fifty-field-fixture.json"
@@ -75,8 +75,9 @@ pub fn cpf6_web_compat_r4_golden_fifty_field_status() -> Cpf6WebCompatR4GoldenFi
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_R4_GOLDEN_FIFTY_FIELD_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf6WebCompatR4GoldenFiftyFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf6WebCompatR4GoldenFiftyFieldFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let r4 = cpf6r4_golden_fifty_status();
     Cpf6WebCompatR4GoldenFiftyFieldStatus {
         contract,
@@ -96,9 +97,9 @@ pub fn cpf6_web_compat_r4_golden_fifty_field_status() -> Cpf6WebCompatR4GoldenFi
 
 pub fn cpf6_web_compat_r4_golden_fifty_field_ready() -> bool {
     let st = cpf6_web_compat_r4_golden_fifty_field_status();
-    cpf6_web_compat_r4_golden_fifty_field_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_R4_GOLDEN_FIFTY_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf6_web_compat_r4_golden_fifty_field_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_R4_GOLDEN_FIFTY_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_golden_fifty_ready

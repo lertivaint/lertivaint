@@ -1,6 +1,8 @@
 //! Linux renderer seccomp BPF (B4.1 / CPF-5 SF-3).
 
-use crate::sandbox::{linux_seccomp_profile_label, sandbox_enforcement_effective, sandbox_enforcement_enabled};
+use crate::sandbox::{
+    linux_seccomp_profile_label, sandbox_enforcement_effective, sandbox_enforcement_enabled,
+};
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static LINUX_SECCOMP_ATTACHED: AtomicBool = AtomicBool::new(false);
@@ -88,7 +90,10 @@ fn apply_linux_renderer_seccomp_impl() -> Result<(), String> {
         )
     };
     if rc != 0 {
-        return Err(format!("seccomp(SECCOMP_SET_MODE_FILTER): errno {}", errno()));
+        return Err(format!(
+            "seccomp(SECCOMP_SET_MODE_FILTER): errno {}",
+            errno()
+        ));
     }
 
     LINUX_SECCOMP_ATTACHED.store(true, Ordering::Relaxed);

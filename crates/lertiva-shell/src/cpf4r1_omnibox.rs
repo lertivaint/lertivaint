@@ -4,7 +4,9 @@ use crate::omnibox_history::{
     build_suggestions, OmniboxHistoryEntry, OmniboxSuggestion, OmniboxSuggestionSource,
     OmniboxSuggestions,
 };
-use crate::shell_settings::{omnibox_looks_like_url, resolve_omnibox_suggestion_url, ShellSettings};
+use crate::shell_settings::{
+    omnibox_looks_like_url, resolve_omnibox_suggestion_url, ShellSettings,
+};
 use lertiva_net::{parse_url, Scheme};
 use serde::{Deserialize, Serialize};
 

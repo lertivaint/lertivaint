@@ -57,9 +57,8 @@ pub fn cpf8_devtools_r1_macos_ui_status() -> Cpf8DevToolsR1MacosUiStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF8_DEVTOOLS_R1_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf8DevToolsR1MacosUiFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf8DevToolsR1MacosUiFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf8DevToolsR1MacosUiStatus {
         contract,
         settings_field_tier_honest_ui_ready: ready(|f| f.settings_field_tier_honest_ui)

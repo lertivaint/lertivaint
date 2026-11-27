@@ -562,7 +562,10 @@ pub fn cpf8_elements_dom_status(
         page_inspector_depth_ready: cpf8_page_inspector_depth_ready(),
         elements_dom_smoke_ready: cpf8_inspect_dom_smoke_fixture_ready(),
         page_inspector_shortcut_ready: cpf8_page_inspector_shortcut_ready(),
-        elements_dom_signoff_ready: cpf8_elements_dom_signoff_ready(strict_enabled, production_gate_ready),
+        elements_dom_signoff_ready: cpf8_elements_dom_signoff_ready(
+            strict_enabled,
+            production_gate_ready,
+        ),
         remote_attach_only: !cpf8_page_inspector_in_app_ready(),
         next_phase: cpf8_elements_dom_next_phase(),
     }
@@ -597,7 +600,8 @@ pub fn cpf8_page_console_panel_ready() -> bool {
 
 pub fn cpf8_console_smoke_fixture_ready() -> bool {
     cpf8_inspect_fixture().is_some_and(|fx| {
-        fx.console_smoke_contract == CPF8_CONSOLE_SMOKE_CONTRACT && !fx.console_smoke_global.is_empty()
+        fx.console_smoke_contract == CPF8_CONSOLE_SMOKE_CONTRACT
+            && !fx.console_smoke_global.is_empty()
     })
 }
 
@@ -642,10 +646,7 @@ pub fn cpf8_page_console_competitor_ux_percent(inspect_fixture_catalog_ready: bo
     ux.min(100)
 }
 
-pub fn cpf8_page_console_signoff_ready(
-    strict_enabled: bool,
-    production_gate_ready: bool,
-) -> bool {
+pub fn cpf8_page_console_signoff_ready(strict_enabled: bool, production_gate_ready: bool) -> bool {
     cpf8_page_console_in_app_percent() >= CPF8_CONSOLE_IN_APP_COMPLETE_PERCENT
         && cpf8_page_console_panel_ready()
         && cpf8_console_smoke_fixture_ready()
@@ -663,11 +664,16 @@ pub fn cpf8_page_console_status(
         plan_contract: CPF8_PAGE_CONSOLE_PLAN_CONTRACT,
         engine_percent: CPF8_CONSOLE_ENGINE_PERCENT,
         in_app_percent: cpf8_page_console_in_app_percent(),
-        competitor_ux_percent: cpf8_page_console_competitor_ux_percent(inspect_fixture_catalog_ready),
+        competitor_ux_percent: cpf8_page_console_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+        ),
         page_console_panel_ready: cpf8_page_console_panel_ready(),
         console_smoke_ready: cpf8_console_smoke_fixture_ready(),
         page_console_shortcut_ready: cpf8_page_console_shortcut_ready(),
-        console_signoff_ready: cpf8_page_console_signoff_ready(strict_enabled, production_gate_ready),
+        console_signoff_ready: cpf8_page_console_signoff_ready(
+            strict_enabled,
+            production_gate_ready,
+        ),
     }
 }
 
@@ -745,10 +751,7 @@ pub fn cpf8_page_sources_competitor_ux_percent(inspect_fixture_catalog_ready: bo
     ux.min(100)
 }
 
-pub fn cpf8_page_sources_signoff_ready(
-    strict_enabled: bool,
-    production_gate_ready: bool,
-) -> bool {
+pub fn cpf8_page_sources_signoff_ready(strict_enabled: bool, production_gate_ready: bool) -> bool {
     cpf8_page_sources_in_app_percent() >= CPF8_SOURCES_IN_APP_COMPLETE_PERCENT
         && cpf8_page_sources_panel_ready()
         && cpf8_sources_breakpoint_smoke_fixture_ready()
@@ -766,11 +769,16 @@ pub fn cpf8_page_sources_status(
         plan_contract: CPF8_PAGE_SOURCES_PLAN_CONTRACT,
         engine_percent: CPF8_SOURCES_ENGINE_PERCENT,
         in_app_percent: cpf8_page_sources_in_app_percent(),
-        competitor_ux_percent: cpf8_page_sources_competitor_ux_percent(inspect_fixture_catalog_ready),
+        competitor_ux_percent: cpf8_page_sources_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+        ),
         page_sources_panel_ready: cpf8_page_sources_panel_ready(),
         sources_breakpoint_smoke_ready: cpf8_sources_breakpoint_smoke_fixture_ready(),
         page_sources_shortcut_ready: cpf8_page_sources_shortcut_ready(),
-        sources_signoff_ready: cpf8_page_sources_signoff_ready(strict_enabled, production_gate_ready),
+        sources_signoff_ready: cpf8_page_sources_signoff_ready(
+            strict_enabled,
+            production_gate_ready,
+        ),
     }
 }
 
@@ -803,7 +811,8 @@ pub fn cpf8_page_network_panel_ready() -> bool {
 
 pub fn cpf8_network_smoke_fixture_ready() -> bool {
     cpf8_inspect_fixture().is_some_and(|fx| {
-        fx.network_smoke_contract == CPF8_NETWORK_SMOKE_CONTRACT && !fx.network_fetch_marker.is_empty()
+        fx.network_smoke_contract == CPF8_NETWORK_SMOKE_CONTRACT
+            && !fx.network_fetch_marker.is_empty()
     })
 }
 
@@ -848,10 +857,7 @@ pub fn cpf8_page_network_competitor_ux_percent(inspect_fixture_catalog_ready: bo
     ux.min(100)
 }
 
-pub fn cpf8_page_network_signoff_ready(
-    strict_enabled: bool,
-    production_gate_ready: bool,
-) -> bool {
+pub fn cpf8_page_network_signoff_ready(strict_enabled: bool, production_gate_ready: bool) -> bool {
     cpf8_page_network_in_app_percent() >= CPF8_NETWORK_IN_APP_COMPLETE_PERCENT
         && cpf8_page_network_panel_ready()
         && cpf8_network_smoke_fixture_ready()
@@ -869,11 +875,16 @@ pub fn cpf8_page_network_status(
         plan_contract: CPF8_PAGE_NETWORK_PLAN_CONTRACT,
         engine_percent: CPF8_NETWORK_ENGINE_PERCENT,
         in_app_percent: cpf8_page_network_in_app_percent(),
-        competitor_ux_percent: cpf8_page_network_competitor_ux_percent(inspect_fixture_catalog_ready),
+        competitor_ux_percent: cpf8_page_network_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+        ),
         page_network_panel_ready: cpf8_page_network_panel_ready(),
         network_smoke_ready: cpf8_network_smoke_fixture_ready(),
         page_network_shortcut_ready: cpf8_page_network_shortcut_ready(),
-        network_signoff_ready: cpf8_page_network_signoff_ready(strict_enabled, production_gate_ready),
+        network_signoff_ready: cpf8_page_network_signoff_ready(
+            strict_enabled,
+            production_gate_ready,
+        ),
     }
 }
 
@@ -1060,9 +1071,8 @@ pub fn cpf8_unified_dock_settings_primary_ready() -> bool {
 }
 
 pub fn cpf8_unified_dock_entry_smoke_ready() -> bool {
-    cpf8_inspect_fixture().is_some_and(|fx| {
-        fx.unified_dock_entry_contract == CPF8_UNIFIED_DOCK_ENTRY_CONTRACT
-    })
+    cpf8_inspect_fixture()
+        .is_some_and(|fx| fx.unified_dock_entry_contract == CPF8_UNIFIED_DOCK_ENTRY_CONTRACT)
 }
 
 pub fn cpf8_unified_dock_entry_in_app_percent() -> u8 {
@@ -1126,7 +1136,9 @@ pub fn cpf8_unified_dock_entry_status(
     Cpf8UnifiedDockEntryStatus {
         plan_contract: CPF8_UNIFIED_DOCK_ENTRY_PLAN_CONTRACT,
         in_app_percent: cpf8_unified_dock_entry_in_app_percent(),
-        competitor_ux_percent: cpf8_unified_dock_competitor_ux_percent(inspect_fixture_catalog_ready),
+        competitor_ux_percent: cpf8_unified_dock_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+        ),
         unified_dock_toolbar_ready: cpf8_unified_dock_toolbar_ready(),
         unified_dock_settings_primary_ready: cpf8_unified_dock_settings_primary_ready(),
         unified_dock_entry_smoke_ready: cpf8_unified_dock_entry_smoke_ready(),
@@ -1327,12 +1339,12 @@ pub fn cpf8_shell_dev_console_in_app_percent() -> u8 {
     {
         return CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT;
     }
-    CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT.saturating_add(10).min(99)
+    CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT
+        .saturating_add(10)
+        .min(99)
 }
 
-pub fn cpf8_shell_dev_console_competitor_ux_percent(
-    inspect_fixture_catalog_ready: bool,
-) -> u8 {
+pub fn cpf8_shell_dev_console_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
     let in_app = cpf8_shell_dev_console_in_app_percent();
     if in_app >= CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT && inspect_fixture_catalog_ready {
         return CPF8_SHELL_DEV_CONSOLE_COMPLETE_PERCENT;
@@ -1371,7 +1383,9 @@ pub fn cpf8_shell_dev_console_status(
     Cpf8ShellDevConsoleStatus {
         plan_contract: CPF8_SHELL_DEV_CONSOLE_PLAN_CONTRACT,
         in_app_percent: cpf8_shell_dev_console_in_app_percent(),
-        competitor_ux_percent: cpf8_shell_dev_console_competitor_ux_percent(inspect_fixture_catalog_ready),
+        competitor_ux_percent: cpf8_shell_dev_console_competitor_ux_percent(
+            inspect_fixture_catalog_ready,
+        ),
         shell_dev_console_dual_entry_ready: cpf8_shell_dev_console_dual_entry_ready(),
         shell_dev_console_smoke_ready: cpf8_shell_dev_console_smoke_fixture_ready(),
         shell_webview_inspector_labeled: cpf8_shell_webview_inspector_labeled_ready(),
@@ -1849,14 +1863,23 @@ mod tests {
         assert!(!st.remote_attach_only);
         assert_eq!(st.next_phase, CPF8_ELEMENTS_DOM_NEXT_PHASE_COMPLETE);
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT", "0");
-        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT);
+        assert_eq!(
+            cpf8_elements_in_app_percent(),
+            CPF8_ELEMENTS_IN_APP_ED3_DEPTH_PERCENT
+        );
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_SHORTCUT");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH", "0");
-        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT);
+        assert_eq!(
+            cpf8_elements_in_app_percent(),
+            CPF8_ELEMENTS_IN_APP_ED2_DOCK_PERCENT
+        );
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DEPTH");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK", "0");
         assert!(!cpf8_page_inspector_dock_ready());
-        assert_eq!(cpf8_elements_in_app_percent(), CPF8_ELEMENTS_IN_APP_ED1_PERCENT);
+        assert_eq!(
+            cpf8_elements_in_app_percent(),
+            CPF8_ELEMENTS_IN_APP_ED1_PERCENT
+        );
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_DOCK");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_INSPECTOR_IN_APP", "0");
         assert!(!cpf8_page_inspector_in_app_ready());
@@ -1869,7 +1892,10 @@ mod tests {
     fn cpf8_page_console_rubric() {
         let _g = ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_PANEL", "0");
-        assert_eq!(cpf8_page_console_in_app_percent(), CPF8_CONSOLE_IN_APP_LEGACY_PERCENT);
+        assert_eq!(
+            cpf8_page_console_in_app_percent(),
+            CPF8_CONSOLE_IN_APP_LEGACY_PERCENT
+        );
         assert_eq!(cpf8_page_console_competitor_ux_percent(true), 100);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PAGE_CONSOLE_PANEL");
         assert!(cpf8_page_console_panel_ready());
@@ -1926,7 +1952,10 @@ mod tests {
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
         std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
         assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_COMPLETE_PERCENT);
-        assert_eq!(cpf8_pml_competitor_ux_percent(true), CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT);
+        assert_eq!(
+            cpf8_pml_competitor_ux_percent(true),
+            CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT
+        );
         let st = cpf8_pml_partial_status(true, true, true);
         assert!(st.pml_signoff_ready);
         assert!(!st.full_parity_targeted);
@@ -1982,8 +2011,8 @@ mod tests {
         let picked =
             select_devtools_page_target(&targets, Some("https://example.com/")).expect("page");
         assert_eq!(picked.id, "AAAAAAAA");
-        let view =
-            page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None, None).expect("frontend");
+        let view = page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None, None)
+            .expect("frontend");
         assert!(view
             .frontend_url
             .contains("chrome-devtools-frontend.appspot.com"));
@@ -2013,11 +2042,9 @@ mod tests {
         )
         .expect("performance panel");
         assert!(perf_url.contains("panel=performance"));
-        let memory_url = inspector_frontend_url(
-            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
-            Some("memory"),
-        )
-        .expect("memory panel");
+        let memory_url =
+            inspector_frontend_url("ws://127.0.0.1:9222/devtools/page/AAAAAAAA", Some("memory"))
+                .expect("memory panel");
         assert!(memory_url.contains("panel=memory"));
         let lighthouse_url = inspector_frontend_url(
             "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",

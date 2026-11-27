@@ -87,18 +87,20 @@ pub fn cpf5_intel_field_signoff_status() -> Cpf5IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.program_signoff_contract.clone())
         .unwrap_or_else(|| crate::CPF5_SANDBOX_R6_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf4_dep = depends_on == crate::CPF4_INTEL_FIELD_SIGNOFF_CONTRACT;
-    let cpf4_intel_field_signoff_ready =
-        cpf4_dep && crate::cpf4_intel_field_signoff_ready();
-    let sandbox_field_dep = sandbox_field_contract == crate::CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT;
+    let cpf4_intel_field_signoff_ready = cpf4_dep && crate::cpf4_intel_field_signoff_ready();
+    let sandbox_field_dep =
+        sandbox_field_contract == crate::CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT;
     let sandbox_field_signoff_ready =
         (!sandbox_field_dep || crate::cpf5_sandbox_sf6_field_100_ready()) && sandbox_field_dep;
     let cpf5_sandbox_security_ready = cpf5_sandbox_security_documented();
     let cpf5r7_program_ready = crate::cpf5r7_competitor_contract_ready();
     let r6_ready = program_signoff_contract == crate::CPF5_SANDBOX_R6_PROGRAM_CONTRACT
         && crate::cpf5_sandbox_r6_program_field_ready();
-    let program_parity_gate_ready = ready(|f| f.program_parity_gate) && cpf5_intel_verify_documented();
+    let program_parity_gate_ready =
+        ready(|f| f.program_parity_gate) && cpf5_intel_verify_documented();
     let cpf5_intel_field_signoff_ready = program_parity_gate_ready
         && cpf4_intel_field_signoff_ready
         && sandbox_field_signoff_ready

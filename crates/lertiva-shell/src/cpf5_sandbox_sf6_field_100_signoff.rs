@@ -105,14 +105,14 @@ pub fn cpf5_sandbox_sf6_field_100_status() -> Cpf5SandboxSf6Field100Status {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_FIELD_100_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxSf6Field100Fixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf5SandboxSf6Field100Fixture) -> bool| fixture.as_ref().is_some_and(flag);
     let ceiling = cpf5_field_completeness_ceiling();
     Cpf5SandboxSf6Field100Status {
         contract,
         sdl_ci_blocking_ready: ready(|f| f.sdl_ci_blocking) && sdl_ci_blocking_ready(),
-        sf0_through_sf5_wired_ready: ready(|f| f.sf0_through_sf5_wired) && sf0_through_sf5_wired_ready(),
+        sf0_through_sf5_wired_ready: ready(|f| f.sf0_through_sf5_wired)
+            && sf0_through_sf5_wired_ready(),
         field_ceiling_100_ready: ready(|f| f.field_ceiling_100) && ceiling == 100,
         cross_platform_targets_ready: ready(|f| f.cross_platform_targets)
             && cross_platform_targets_constants_ready(),

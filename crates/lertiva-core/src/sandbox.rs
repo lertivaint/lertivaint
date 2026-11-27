@@ -227,10 +227,7 @@ pub fn production_sandbox_preference_enabled() -> bool {
 /// Browser sürecine ayar yaz (Tauri `shell_update_settings` / persist yükleme).
 pub fn sync_production_sandbox_process_env(enabled: bool) {
     let enabled = enabled && !macos_embedded_unsigned_daily_driver_active();
-    std::env::set_var(
-        PRODUCTION_SANDBOX_PREF_ENV,
-        if enabled { "1" } else { "0" },
-    );
+    std::env::set_var(PRODUCTION_SANDBOX_PREF_ENV, if enabled { "1" } else { "0" });
     #[cfg(target_os = "linux")]
     {
         if std::env::var("LERTIVAINT_SECCOMP_PROFILE").is_err() {
@@ -267,7 +264,8 @@ pub fn sync_production_sandbox_process_env(enabled: bool) {
     }
     #[cfg(target_os = "macos")]
     {
-        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err() && !macos_embedded_cef_in_app()
+        if std::env::var("LERTIVAINT_MACOS_SEATBELT_RENDERER").is_err()
+            && !macos_embedded_cef_in_app()
         {
             std::env::set_var(
                 "LERTIVAINT_MACOS_SEATBELT_RENDERER",
@@ -310,7 +308,11 @@ pub fn align_macos_embedded_child_sandbox_env() {
     }
     std::env::set_var(
         "LERTIVAINT_SANDBOX_ENFORCE",
-        if macos_cef_child_sandbox_enforce() { "1" } else { "0" },
+        if macos_cef_child_sandbox_enforce() {
+            "1"
+        } else {
+            "0"
+        },
     );
 }
 

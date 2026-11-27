@@ -92,10 +92,10 @@ pub fn cpf12_intel_field_signoff_status() -> Cpf12IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.program_signoff_contract.clone())
         .unwrap_or_else(|| crate::CPF12R7_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf12IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf12IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf11_dep = depends_on == crate::CPF11_INTEL_FIELD_SIGNOFF_CONTRACT;
-    let cpf11_intel_field_signoff_ready =
-        cpf11_dep && crate::cpf11_intel_field_signoff_ready();
+    let cpf11_intel_field_signoff_ready = cpf11_dep && crate::cpf11_intel_field_signoff_ready();
     let mobile_dep = mobile_contract == "cpf12-mobile-v1";
     let mobile_field_signoff_ready = mobile_dep
         && crate::cpf12_mobile_r1_field_ready()

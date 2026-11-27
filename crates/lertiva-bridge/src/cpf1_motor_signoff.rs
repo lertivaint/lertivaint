@@ -57,8 +57,7 @@ fn program_complete_script_documented() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/verify-cpf1-cef-motor-100-program-complete.mjs"
     ));
-    SCRIPT.contains("verify-c3-cef-competitor.mjs")
-        && SCRIPT.contains("cef_motor_competitor_gate")
+    SCRIPT.contains("verify-c3-cef-competitor.mjs") && SCRIPT.contains("cef_motor_competitor_gate")
 }
 
 fn c3_cef_competitor_documented() -> bool {
@@ -92,23 +91,17 @@ pub fn cpf1_motor_program_status() -> Cpf1MotorProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT.to_string());
-    let aggregates_r2_through_r9_ready = fixture.as_ref().is_some_and(|f| f.aggregates_r2_through_r9)
-        && motor_plan_documented();
+    let aggregates_r2_through_r9_ready =
+        fixture.as_ref().is_some_and(|f| f.aggregates_r2_through_r9) && motor_plan_documented();
     let c3_cef_competitor_ready =
         fixture.as_ref().is_some_and(|f| f.c3_cef_competitor) && c3_cef_competitor_documented();
     let program_complete_ready = cpf1_motor_program_complete_ready();
-    let golden_percent = fixture
-        .as_ref()
-        .map(|f| f.golden_percent)
-        .unwrap_or(0);
+    let golden_percent = fixture.as_ref().map(|f| f.golden_percent).unwrap_or(0);
     let platform_parity_percent = fixture
         .as_ref()
         .map(|f| f.platform_parity_percent)
         .unwrap_or(0);
-    let stability_percent = fixture
-        .as_ref()
-        .map(|f| f.stability_percent)
-        .unwrap_or(0);
+    let stability_percent = fixture.as_ref().map(|f| f.stability_percent).unwrap_or(0);
     let cpf1_motor_program_ready =
         program_complete_ready && aggregates_r2_through_r9_ready && c3_cef_competitor_ready;
     Cpf1MotorProgramStatus {
@@ -134,11 +127,9 @@ mod tests {
         assert!(cpf1_motor_program_complete_ready());
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/CPF1_CEF_MOTOR_100.md").is_file());
-        assert!(
-            root
-                .join("scripts/verify-cpf1-cef-motor-100-program-complete.mjs")
-                .is_file()
-        );
+        assert!(root
+            .join("scripts/verify-cpf1-cef-motor-100-program-complete.mjs")
+            .is_file());
         for (wave, script) in [
             ("r2", "verify-cpf1-cef-motor-100-r2.mjs"),
             ("r3", "verify-cpf1-cef-motor-100-r3.mjs"),

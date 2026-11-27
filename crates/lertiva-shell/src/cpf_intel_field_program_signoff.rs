@@ -66,17 +66,15 @@ pub fn cpf_intel_field_program_signoff_status() -> CpfIntelFieldProgramSignoffSt
         .as_ref()
         .map(|f| f.consumer_surface_contract.clone())
         .unwrap_or_else(|| crate::CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&CpfIntelFieldProgramSignoffFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
-    let consumer_surface_program_ready = ready(|f| {
-        f.consumer_surface_contract == crate::CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT
-    }) && crate::cpf_consumer_surface_program_ready();
+    let ready =
+        |flag: fn(&CpfIntelFieldProgramSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let consumer_surface_program_ready =
+        ready(|f| f.consumer_surface_contract == crate::CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT)
+            && crate::cpf_consumer_surface_program_ready();
     let cpf12_intel_dep = fixture
         .as_ref()
         .is_some_and(|f| f.depends_on == "cpf12-intel-field-signoff-v1");
-    let cpf12_intel_field_ready = cpf12_intel_dep
-        && fs::intel_cpf12_signoff_documented();
+    let cpf12_intel_field_ready = cpf12_intel_dep && fs::intel_cpf12_signoff_documented();
     let cpf_program_r7_ready = program_signoff_contract == crate::CPFPROGRAMR7_SIGNOFF_CONTRACT
         && crate::cpfprogramr7_competitor_contract_ready();
     let program_parity_gate_ready =

@@ -41,8 +41,7 @@ fn field_probe_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf6-golden-field-probe.mjs"
     ));
-    SCRIPT.contains(CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT)
-        && SCRIPT.contains("url_limit")
+    SCRIPT.contains(CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT) && SCRIPT.contains("url_limit")
 }
 
 fn operator_record_documented() -> bool {
@@ -69,7 +68,8 @@ pub fn cpf6_web_compat_r2_golden_field_status() -> Cpf6WebCompatR2GoldenFieldSta
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf6WebCompatR2GoldenFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf6WebCompatR2GoldenFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let r1 = cpf6r1_golden_smoke_status();
     Cpf6WebCompatR2GoldenFieldStatus {
         contract,
@@ -84,9 +84,9 @@ pub fn cpf6_web_compat_r2_golden_field_status() -> Cpf6WebCompatR2GoldenFieldSta
 
 pub fn cpf6_web_compat_r2_golden_field_ready() -> bool {
     let st = cpf6_web_compat_r2_golden_field_status();
-    cpf6_web_compat_r2_golden_field_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf6_web_compat_r2_golden_field_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_golden_smoke_ready

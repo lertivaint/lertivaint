@@ -3,8 +3,7 @@
 use serde::{Deserialize, Serialize};
 
 pub const CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT: &str = "cpf5-sandbox-sf5-cef-release-v1";
-pub const CEF_SUBPROCESS_HELPER_RELEASE_BLOCKER_ENV: &str =
-    "LERTIVAINT_CEF_HELPER_RELEASE_BLOCKER";
+pub const CEF_SUBPROCESS_HELPER_RELEASE_BLOCKER_ENV: &str = "LERTIVAINT_CEF_HELPER_RELEASE_BLOCKER";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -76,13 +75,13 @@ pub fn cpf5_sandbox_sf5_cef_release_status() -> Cpf5SandboxSf5CefReleaseStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxSf5CefReleaseFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf5SandboxSf5CefReleaseFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxSf5CefReleaseStatus {
         contract,
         release_gate_script_ready: ready(|f| f.release_gate_script) && release_gate_script_ready(),
-        gha_macos_matrix_hook_ready: ready(|f| f.gha_macos_matrix_hook) && gha_macos_matrix_hook_ready(),
+        gha_macos_matrix_hook_ready: ready(|f| f.gha_macos_matrix_hook)
+            && gha_macos_matrix_hook_ready(),
         r2_fixture_extended_ready: ready(|f| f.r2_fixture_extended) && r2_fixture_extended_ready(),
         b3_release_blocker_ready: ready(|f| f.b3_release_blocker_doc) && b3_release_blocker_ready(),
     }

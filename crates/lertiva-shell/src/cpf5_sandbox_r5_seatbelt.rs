@@ -86,7 +86,8 @@ pub fn cpf5_sandbox_r5_seatbelt_status() -> Cpf5SandboxR5SeatbeltStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_R5_SEATBELT_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxR5SeatbeltFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5SandboxR5SeatbeltFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxR5SeatbeltStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)

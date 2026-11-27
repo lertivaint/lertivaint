@@ -77,10 +77,8 @@ fn apply_windows_job_object_impl() -> Result<(), String> {
 
     #[link(name = "kernel32")]
     extern "system" {
-        fn CreateJobObjectW(
-            lp_job_attributes: *mut std::ffi::c_void,
-            lp_name: *const u16,
-        ) -> isize;
+        fn CreateJobObjectW(lp_job_attributes: *mut std::ffi::c_void, lp_name: *const u16)
+            -> isize;
         fn AssignProcessToJobObject(h_job: isize, h_process: isize) -> i32;
         fn GetCurrentProcess() -> isize;
         fn CloseHandle(h_object: isize) -> i32;

@@ -96,8 +96,8 @@ pub fn shell_intel_field_program_signoff_status() -> ShellIntelFieldProgramSigno
     let cpf_shell_b2_program_kapanis_ready = terminal_shell_contract
         == crate::CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT
         && crate::cpfshellb2programkapanis_competitor_contract_ready();
-    let program_parity_gate_ready = ready(|f| f.program_parity_gate)
-        && shell_intel_program_chain_documented();
+    let program_parity_gate_ready =
+        ready(|f| f.program_parity_gate) && shell_intel_program_chain_documented();
     let shell_intel_field_program_ready = program_parity_gate_ready
         && cpf_intel_field_program_ready
         && shell_program_stack_ready
@@ -132,7 +132,10 @@ mod tests {
     fn shell_intel_field_program_fixture_parses() {
         let f = shell_intel_field_program_signoff_fixture().expect("fixture");
         assert_eq!(f.contract, SHELL_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT);
-        assert_eq!(f.depends_on, crate::CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT);
+        assert_eq!(
+            f.depends_on,
+            crate::CPF_INTEL_FIELD_PROGRAM_SIGNOFF_CONTRACT
+        );
     }
 
     #[test]

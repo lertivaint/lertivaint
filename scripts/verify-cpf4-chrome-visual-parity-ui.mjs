@@ -196,11 +196,17 @@ if (!html.includes("downloads.html")) {
 if (!html.includes("history.html")) {
   errors.push("index.html: history.html chrome://history page missing");
 }
+if (!fs.existsSync(path.join(root, "apps/explorer-desktop/ui/permissions.html"))) {
+  errors.push("permissions.html: chrome://settings/content page missing");
+}
 if (!js.includes("PRODUCT_DOWNLOADS_HOME")) {
   errors.push("shell-chrome.js: PRODUCT_DOWNLOADS_HOME missing");
 }
 if (!js.includes("PRODUCT_HISTORY_HOME")) {
   errors.push("shell-chrome.js: PRODUCT_HISTORY_HOME missing");
+}
+if (!js.includes("PRODUCT_PERMISSIONS_HOME")) {
+  errors.push("shell-chrome.js: PRODUCT_PERMISSIONS_HOME missing");
 }
 const registry = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-actions-registry.js"), "utf8");
 if (!registry.includes("openChromeDownloadsMenu")) {
@@ -208,6 +214,9 @@ if (!registry.includes("openChromeDownloadsMenu")) {
 }
 if (!registry.includes("openChromeHistoryMenu")) {
   errors.push("shell-actions-registry.js: early openChromeHistoryMenu missing");
+}
+if (!registry.includes("openChromeSitePermissionsMenu")) {
+  errors.push("shell-actions-registry.js: early openChromeSitePermissionsMenu missing");
 }
 if (!js.includes('data-chrome-tab-search-premium", "1"')) {
   errors.push("shell-chrome.js: data-chrome-tab-search-premium marker missing");

@@ -8,6 +8,8 @@ pub const PRODUCT_NEWTAB_HOME: &str = "https://newtab.lertivaint/";
 pub const PRODUCT_DOWNLOADS_HOME: &str = "https://downloads.lertivaint/";
 /// Chrome `chrome://history` — masaüstü UI `history.html` ile eşler.
 pub const PRODUCT_HISTORY_HOME: &str = "https://history.lertivaint/";
+/// Chrome site izinleri — `permissions.html` (chrome://settings/content benzeri).
+pub const PRODUCT_PERMISSIONS_HOME: &str = "https://permissions.lertivaint/";
 use lertiva_net::Url;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -531,7 +533,8 @@ fn looks_like_url(raw: &str) -> bool {
 }
 
 pub use lertiva_net::{
-    is_product_downloads_url, is_product_history_url, is_product_newtab_url, is_shell_embedded_page_url,
+    is_product_downloads_url, is_product_history_url, is_product_newtab_url, is_product_permissions_url,
+    is_shell_embedded_page_url,
 };
 
 /// E7 F2.4 — yeni profil / varsayılan ayarlar (persist edilmiş profiller etkilenmez).

@@ -58,12 +58,17 @@ import {
   maybeShowEuSearchChoiceDialog,
   isProductDownloadsLocation,
   isProductHistoryLocation,
+  isProductPermissionsLocation,
   syncChromeDownloadsPageIframe,
   syncChromeHistoryPageIframe,
   refreshChromeHistoryPageIframe,
+  syncChromePermissionsPageIframe,
+  refreshChromePermissionsPageIframe,
   openChromeDownloadsFromMenu,
   openChromeHistoryFromMenu,
-} from "./shell-chrome.js?v=0.0.149-chrome-history-page-7ba5";
+  openChromeSitePermissionsFromMenu,
+  initOmniboxPageInfoSitePermissions,
+} from "./shell-chrome.js?v=0.0.150-chrome-permissions-page-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -482,7 +487,8 @@ function usesLocalStartPage(location) {
     lower === "about:newtab" ||
     lower.includes("start.html") ||
     isProductDownloadsLocation(location) ||
-    isProductHistoryLocation(location)
+    isProductHistoryLocation(location) ||
+    isProductPermissionsLocation(location)
   );
 }
 
@@ -492,6 +498,9 @@ function resolveContentFrameSrc(location) {
   }
   if (isProductHistoryLocation(location)) {
     return new URL("history.html", window.location.href).href;
+  }
+  if (isProductPermissionsLocation(location)) {
+    return new URL("permissions.html", window.location.href).href;
   }
   if (
     !location ||
@@ -620,6 +629,9 @@ function omniboxDisplayLocation(location) {
   }
   if (isProductHistoryLocation(location)) {
     return "chrome://history";
+  }
+  if (isProductPermissionsLocation(location)) {
+    return "chrome://settings/content";
   }
   return location;
 }
@@ -2505,6 +2517,8 @@ function applyDocumentTitle(view) {
     document.title = `${t("chrome-downloads-page-title")} — ${base}`;
   } else if (isProductHistoryLocation(view?.location)) {
     document.title = `${t("chrome-history-page-title")} — ${base}`;
+  } else if (isProductPermissionsLocation(view?.location)) {
+    document.title = `${t("chrome-permissions-page-title")} — ${base}`;
   } else if (usesLocalStartPage(view?.location)) {
     document.title = `${t("newtab-title")} — ${base}`;
   } else if (view?.location) {
@@ -5290,6 +5304,38 @@ window.addEventListener("message", (ev) => {
     })();
     return;
   }
+  if (ev.data?.type === "lertivaint-permissions-ready") {
+    void refreshChromePermissionsPageIframe();
+    return;
+  }
+  if (ev.data?.type === "lertivaint-permissions-action") {
+    const action = String(ev.data.action ?? "");
+    void (async () => {
+      try {
+        if (action === "set") {
+          const origin = ev.data.origin != null ? String(ev.data.origin) : "";
+          const kind = String(ev.data.kind ?? "");
+          const decision = String(ev.data.decision ?? "");
+          if (!origin) {
+            showNavError(t("site-permissions-no-origin"));
+            return;
+          }
+          const shell = await invoke("shell_set_site_permission", {
+            origin,
+            kind,
+            decision,
+          });
+          renderShellChrome(shell);
+          await refreshSitePermissionsPanel(origin);
+          await refreshChromePermissionsPageIframe();
+        }
+        clearNavError();
+      } catch (err) {
+        showNavError(String(err));
+      }
+    })();
+    return;
+  }
   if (ev.data?.type === "lertivaint-downloads-action") {
     const action = String(ev.data.action ?? "");
     const id = ev.data.id != null ? Number(ev.data.id) : null;
@@ -7153,6 +7199,7 @@ initChromeSidePanels({
 initShellDeveloperHub();
 initShellFluidityDiagSurface();
 initChromeOverflowMenu();
+initOmniboxPageInfoSitePermissions();
 initBookmarkFolderDialog();
 initTabGroupDialog();
 window.__lertivaRegisterShellAction?.("addBookmark", shellActionAddBookmark);
@@ -7462,7 +7509,8 @@ window.__lertivaShellSetSitePermission = async (origin, kind, decision) => {
       decision,
     });
     renderShellChrome(shell);
-    await refreshSitePermissionsPanel();
+    await refreshSitePermissionsPanel(origin);
+    await refreshChromePermissionsPageIframe();
     clearNavError();
   } catch (err) {
     showNavError(String(err));

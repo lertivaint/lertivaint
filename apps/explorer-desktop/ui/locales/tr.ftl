@@ -107,6 +107,14 @@ site-permissions-toggle = Site izinleri
 site-permissions-label = Site izinleri
 site-permissions-title = Bu site için izinler
 site-permissions-no-origin = Site seçili değil
+site-permission-kind-cookies = Çerezler
+site-permission-kind-javascript = JavaScript
+site-permission-kind-notifications = Bildirimler
+site-permission-decision-default = Varsayılan
+site-permission-decision-allow = İzin ver
+site-permission-decision-block = Engelle
+chrome-permissions-page-title = Bu site için izinler
+chrome-permissions-page-empty = Görüntülenecek site yok
 
 shell-settings-toggle = Ayarlar
 shell-settings-label = Tarayıcı ayarları

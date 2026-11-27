@@ -102,6 +102,14 @@ site-permissions-toggle = Site permissions
 site-permissions-label = Site permissions
 site-permissions-title = Permissions for this site
 site-permissions-no-origin = No site selected
+site-permission-kind-cookies = Cookies
+site-permission-kind-javascript = JavaScript
+site-permission-kind-notifications = Notifications
+site-permission-decision-default = Default
+site-permission-decision-allow = Allow
+site-permission-decision-block = Block
+chrome-permissions-page-title = Permissions for this site
+chrome-permissions-page-empty = No site to display
 
 shell-settings-toggle = Settings
 shell-settings-label = Browser settings

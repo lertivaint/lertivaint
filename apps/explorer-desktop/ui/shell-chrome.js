@@ -138,6 +138,7 @@ function isProductNewtabLocation(location) {
 
 export const PRODUCT_DOWNLOADS_HOME = "https://downloads.lertivaint/";
 export const PRODUCT_HISTORY_HOME = "https://history.lertivaint/";
+export const PRODUCT_PERMISSIONS_HOME = "https://permissions.lertivaint/";
 
 export function isProductDownloadsLocation(location) {
   const lower = String(location ?? "").toLowerCase();
@@ -157,11 +158,56 @@ export function isProductHistoryLocation(location) {
   );
 }
 
+export function isProductPermissionsLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return (
+    lower.includes("permissions.lertivaint") ||
+    lower.startsWith("chrome://settings/content") ||
+    lower.startsWith("chrome://site-settings") ||
+    lower.includes("permissions.html")
+  );
+}
+
+export function permissionsSubjectOriginFromLocation(location) {
+  try {
+    const u = new URL(String(location ?? ""), window.location.href);
+    const param = u.searchParams.get("origin");
+    if (param) return param;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+export function permissionsSubjectOriginForShell() {
+  const active = String(window.__lertivaActiveTabUrl ?? "");
+  if (isProductPermissionsLocation(active)) {
+    return permissionsSubjectOriginFromLocation(active);
+  }
+  if (isProductHistoryLocation(active)) {
+    return "https://history.lertivaint/";
+  }
+  if (isProductDownloadsLocation(active)) {
+    return "https://downloads.lertivaint/";
+  }
+  if (isProductNewtabLocation(active)) {
+    return null;
+  }
+  return active || null;
+}
+
+export function buildSitePermissionsPageUrl(origin) {
+  if (!origin) return PRODUCT_PERMISSIONS_HOME;
+  const join = PRODUCT_PERMISSIONS_HOME.includes("?") ? "&" : "?";
+  return `${PRODUCT_PERMISSIONS_HOME}${join}origin=${encodeURIComponent(origin)}`;
+}
+
 export function isShellEmbeddedPageLocation(location) {
   return (
     isProductNewtabLocation(location) ||
     isProductDownloadsLocation(location) ||
-    isProductHistoryLocation(location)
+    isProductHistoryLocation(location) ||
+    isProductPermissionsLocation(location)
   );
 }
 
@@ -3183,6 +3229,9 @@ export function omniboxChipModeFromInput(raw) {
   if (isProductHistoryLocation(t) || t.toLowerCase().startsWith("chrome://history")) {
     return "secure";
   }
+  if (isProductPermissionsLocation(t) || t.toLowerCase().startsWith("chrome://settings/content")) {
+    return "secure";
+  }
   if (t.toLowerCase().includes("newtab.lertivaint") || t.toLowerCase().includes("lertivault.xyz")) {
     return "newtab";
   }
@@ -3333,6 +3382,7 @@ export function renderShellChrome(shell) {
   renderDownloadShelf(prepared?.downloads);
   syncChromeDownloadsPageIframe(prepared?.downloads);
   void refreshChromeHistoryPageIframe();
+  void refreshChromePermissionsPageIframe();
 
   tabsEl.replaceChildren();
   const rawGroups = prepared?.tab_groups?.groups ?? [];
@@ -6578,10 +6628,17 @@ function renderSitePermissionRows(rowsEl, originEl, panel) {
   }
 }
 
-export async function refreshSitePermissionsPanel() {
+export async function refreshSitePermissionsPanel(origin) {
   if (!window.__TAURI__?.core) return;
   const { invoke } = window.__TAURI__.core;
-  const panel = await invoke("shell_site_permissions_panel");
+  const subject =
+    origin ??
+    (isProductPermissionsLocation(window.__lertivaActiveTabUrl)
+      ? permissionsSubjectOriginFromLocation(window.__lertivaActiveTabUrl)
+      : null);
+  const panel = await invoke("shell_site_permissions_panel", {
+    origin: subject || null,
+  });
   const surfaces = [
     {
       rows: "site-permissions-rows",
@@ -7807,9 +7864,8 @@ export function initChromeSidePanels({
   const openHistory = () => {
     openChromeHistoryFromMenu();
   };
-  const openSitePermissions = async () => {
-    toggleSidePanel("site-permissions-panel", true);
-    await onPermissionsRefresh?.();
+  const openSitePermissions = () => {
+    openChromeSitePermissionsFromMenu();
   };
   const openShellSettings = async () => {
     toggleSidePanel("shell-settings-panel", true);
@@ -7840,6 +7896,7 @@ export function initChromeSidePanels({
   window.__lertivaRegisterShellAction?.("openHistoryPanel", openHistory);
   window.__lertivaRegisterShellAction?.("openChromeHistoryMenu", openHistory);
   window.__lertivaRegisterShellAction?.("openSitePermissionsPanel", openSitePermissions);
+  window.__lertivaRegisterShellAction?.("openChromeSitePermissionsMenu", openSitePermissions);
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   window.__lertivaRegisterShellAction?.("openChromeDownloadsMenu", openChromeDownloadsFromMenu);
   window.__lertivaRegisterShellAction?.("openChromeExtensionsMenu", openChromeExtensionsFromMenu);
@@ -8160,7 +8217,7 @@ export function openHistoryPanel() {
 }
 
 export function openSitePermissionsPanel() {
-  toggleSidePanel("site-permissions-panel", true);
+  openChromeSitePermissionsFromMenu();
 }
 
 export function openShellSettingsPanel() {
@@ -8285,6 +8342,84 @@ function renderChromeOverflowHistoryFlyout(recentTabs) {
 
 export function syncChromeOverflowHistoryFlyout(closedTabs) {
   renderChromeOverflowHistoryFlyout(closedTabs?.recent ?? []);
+}
+
+function permissionsPageSyncLabels() {
+  return {
+    kinds: {
+      cookies: t("site-permission-kind-cookies"),
+      javascript: t("site-permission-kind-javascript"),
+      notifications: t("site-permission-kind-notifications"),
+    },
+    decisions: {
+      default: t("site-permission-decision-default"),
+      allow: t("site-permission-decision-allow"),
+      block: t("site-permission-decision-block"),
+    },
+  };
+}
+
+export function syncChromePermissionsPageIframe(panel) {
+  const active = String(window.__lertivaActiveTabUrl ?? "");
+  if (!isProductPermissionsLocation(active)) return;
+  const frame = document.getElementById("content");
+  const win = frame?.contentWindow;
+  if (!win) return;
+  win.postMessage(
+    {
+      type: "lertivaint-permissions-sync",
+      panel,
+      labels: permissionsPageSyncLabels(),
+    },
+    "*",
+  );
+}
+
+export async function refreshChromePermissionsPageIframe() {
+  if (!isProductPermissionsLocation(window.__lertivaActiveTabUrl)) return;
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (typeof invoke !== "function") return;
+  try {
+    const origin = permissionsSubjectOriginFromLocation(window.__lertivaActiveTabUrl);
+    const panel = await invoke("shell_site_permissions_panel", {
+      origin: origin || null,
+    });
+    syncChromePermissionsPageIframe(panel);
+  } catch (err) {
+    console.warn("refreshChromePermissionsPageIframe", err);
+  }
+}
+
+export function openChromeSitePermissionsFromMenu() {
+  window.__lertivaCloseChromeOverflowMenu?.();
+  window.__lertivaDismissChromeSidePanel?.();
+  const origin = permissionsSubjectOriginForShell();
+  const target = buildSitePermissionsPageUrl(origin ?? undefined);
+  const go = window.__lertivaShellNavigateUrl;
+  if (typeof go !== "function") {
+    void window.__lertivaRunShellAction?.("openChromeSitePermissionsMenu");
+    return;
+  }
+  void go(target).catch((err) => {
+    console.warn("openChromeSitePermissionsFromMenu", err);
+    window.__lertivaShowNavError?.(String(err));
+  });
+}
+
+export function initOmniboxPageInfoSitePermissions() {
+  const chip = document.getElementById("omnibox-page-info");
+  if (!chip || chip.dataset.sitePermissionsBound === "1") return;
+  chip.dataset.sitePermissionsBound = "1";
+  chip.addEventListener("click", (event) => {
+    const cls = chip.className;
+    if (cls.includes("newtab") || cls.includes("search")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    openChromeSitePermissionsFromMenu();
+  });
+  chip.setAttribute("role", "button");
+  chip.tabIndex = 0;
+  chip.style.cursor = "pointer";
 }
 
 export function openChromeExtensionsFromMenu() {

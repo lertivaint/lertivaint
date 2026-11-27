@@ -47,6 +47,24 @@ pub fn parse_url(input: &str) -> Result<Url, ParseError> {
     })
 }
 
+/// Ürün site izinleri sayfası — yerel `permissions.html`.
+pub fn is_product_permissions_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.contains("permissions.lertivaint")
+        || lower.starts_with("chrome://settings/content")
+        || lower.starts_with("chrome://site-settings")
+    {
+        return true;
+    }
+    parse_url(trimmed)
+        .ok()
+        .is_some_and(|u| u.host.eq_ignore_ascii_case("permissions.lertivaint"))
+}
+
 /// Ürün geçmiş sayfası — yerel `history.html` (Chrome `chrome://history` benzeri).
 pub fn is_product_history_url(raw: &str) -> bool {
     let trimmed = raw.trim();
@@ -79,7 +97,10 @@ pub fn is_product_downloads_url(raw: &str) -> bool {
 
 /// Kabuk iframe sayfaları (CEF atlanır).
 pub fn is_shell_embedded_page_url(raw: &str) -> bool {
-    is_product_newtab_url(raw) || is_product_downloads_url(raw) || is_product_history_url(raw)
+    is_product_newtab_url(raw)
+        || is_product_downloads_url(raw)
+        || is_product_history_url(raw)
+        || is_product_permissions_url(raw)
 }
 
 /// Ürün yeni sekme URL’si — gerçek ağ yok; masaüstü kabuk yerel `start.html` gösterir.
@@ -129,6 +150,14 @@ mod tests {
         assert!(is_product_history_url("chrome://history"));
         assert!(is_shell_embedded_page_url("https://history.lertivaint/"));
         assert!(!is_product_history_url("https://example.com/"));
+    }
+
+    #[test]
+    fn product_permissions_url_detection() {
+        assert!(is_product_permissions_url("https://permissions.lertivaint/"));
+        assert!(is_product_permissions_url("chrome://settings/content"));
+        assert!(is_shell_embedded_page_url("https://permissions.lertivaint/"));
+        assert!(!is_product_permissions_url("https://example.com/"));
     }
 
     #[test]

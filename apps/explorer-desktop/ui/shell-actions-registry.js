@@ -8,6 +8,7 @@
   const HOME = "https://newtab.lertivaint/";
   const DOWNLOADS_HOME = "https://downloads.lertivaint/";
   const HISTORY_HOME = "https://history.lertivaint/";
+  const PERMISSIONS_HOME = "https://permissions.lertivaint/";
 
   async function shellEarlyNavigateEmbedded(url) {
     const fn = window.__TAURI__?.core?.invoke;
@@ -45,6 +46,19 @@
   };
 
   actions.openHistoryPanel = actions.openChromeHistoryMenu;
+
+  actions.openChromeSitePermissionsMenu = async function shellEarlyOpenSitePermissionsMenu() {
+    window.__lertivaCloseChromeOverflowMenu?.();
+    window.__lertivaDismissChromeSidePanel?.();
+    try {
+      await shellEarlyNavigateEmbedded(PERMISSIONS_HOME);
+    } catch (err) {
+      console.warn("[shell-actions] site permissions navigate", err);
+      window.__lertivaShowNavError?.(String(err));
+    }
+  };
+
+  actions.openSitePermissionsPanel = actions.openChromeSitePermissionsMenu;
 
   actions.createBookmarkFolder = function shellEarlyCreateBookmarkFolder() {
     window.__lertivaCloseChromeOverflowMenu?.();

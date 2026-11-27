@@ -1124,6 +1124,23 @@ impl ShellState {
         search_eu_choice::apply_eu_search_choice(&mut self.settings, engine)
     }
 
+    /// ADR-470 F2 — omnibox / NTP / öneri URL çözümü (sayaç + yüzey).
+    pub fn resolve_omnibox_input_surface(
+        &mut self,
+        raw: &str,
+        surface: SearchDispatchSurface,
+    ) -> Result<Url, ShellError> {
+        resolve_omnibox_input_surface(&self.settings, raw, surface)
+    }
+
+    pub fn search_provider_status(&self) -> SearchProviderStatus {
+        evaluate_search_provider_status(&self.settings)
+    }
+
+    pub fn eu_search_choice_status(&self) -> EuSearchChoiceStatus {
+        search_eu_choice::eu_search_choice_status(&self.settings)
+    }
+
     pub fn update_shell_settings(&mut self, settings: ShellSettings) -> Result<(), ShellError> {
         settings.validate()?;
         let clear_site_zoom = self.settings.remember_site_zoom && !settings.remember_site_zoom;

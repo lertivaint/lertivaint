@@ -65,6 +65,8 @@ probe "downloads navigate" "PRODUCT_DOWNLOADS_HOME" || FAIL=1
 probe "permissions page" "permissions.html" || FAIL=1
 probe "permissions navigate" "PRODUCT_PERMISSIONS_HOME" || FAIL=1
 probe "permissions full page" "chromeSitePermissionsFullPageEnabled" || FAIL=1
+probe "embedded chrome exit" "lertivaint-embedded-exit" || FAIL=1
+probe "embedded page helper" "isShellEmbeddedChromePageLocation" || FAIL=1
 
 rm -f "${STR_TMP}"
 

@@ -734,10 +734,9 @@ pub use shell_profiles::{
 pub use shell_settings::{
     default_search_engine_for_release_channel, is_product_downloads_url, is_product_history_url,
     is_product_newtab_url, is_product_permissions_url, is_shell_embedded_page_url,
-    resolve_omnibox_input,
-    resolve_omnibox_input_preview,
-    resolve_omnibox_input_surface, resolve_omnibox_suggestion_url, SearchEngine, ShellSettings,
-    ShellStartupMode, PRODUCT_DOWNLOADS_HOME, PRODUCT_NEWTAB_HOME,
+    resolve_omnibox_input, resolve_omnibox_input_preview, resolve_omnibox_input_surface,
+    resolve_omnibox_suggestion_url, SearchEngine, ShellSettings, ShellStartupMode,
+    PRODUCT_DOWNLOADS_HOME, PRODUCT_NEWTAB_HOME,
 };
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
@@ -1389,6 +1388,22 @@ impl ShellState {
     /// C2 — navigate back on the active web tab.
     pub fn go_back_active(&mut self) -> Result<(), ShellError> {
         let active_id = self.active_tab_id;
+        let embedded_exit = {
+            let tab = self
+                .tabs
+                .iter()
+                .find(|t| t.id == active_id)
+                .ok_or(ShellError::NoActiveTab)?;
+            if tab.nav_history.can_go_back() {
+                false
+            } else {
+                let loc = tab.display_location();
+                is_shell_embedded_page_url(&loc) && !is_product_newtab_url(&loc)
+            }
+        };
+        if embedded_exit {
+            return self.navigate_home_active();
+        }
         let tab = self
             .tabs
             .iter_mut()
@@ -2082,12 +2097,10 @@ impl ShellState {
         let resolved = origin
             .and_then(|o| site_permissions::normalize_origin(o).ok())
             .or_else(|| {
-                self.active_site_origin().filter(|o| {
-                    !o.to_ascii_lowercase().contains("permissions.lertivaint")
-                })
+                self.active_site_origin()
+                    .filter(|o| !o.to_ascii_lowercase().contains("permissions.lertivaint"))
             });
-        self.site_permissions
-            .panel_for_origin(resolved.as_deref())
+        self.site_permissions.panel_for_origin(resolved.as_deref())
     }
 
     pub fn set_site_permission(
@@ -3070,6 +3083,23 @@ mod tests {
         let snapshot = ShellPersistFile::from_state(&shell);
         let restored = snapshot.into_state(IntegrationHub::new());
         assert!(restored.bookmark_entries().is_empty());
+    }
+
+    #[test]
+    fn embedded_chrome_page_back_at_boundary_goes_home() {
+        let mut shell = ShellState::new();
+        let history = parse_url(shell_settings::PRODUCT_HISTORY_HOME).unwrap();
+        let tab = shell
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == shell.active_tab_id)
+            .unwrap();
+        tab.nav_history = TabNavHistory::reset_with(history.clone());
+        tab.kind = TabKind::Web(history);
+        assert!(!shell.active_can_go_back());
+        shell.go_back_active().unwrap();
+        let loc = shell.active_tab().unwrap().display_location();
+        assert!(is_product_newtab_url(&loc));
     }
 
     #[test]

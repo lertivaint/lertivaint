@@ -87,5 +87,11 @@
     render();
   });
 
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || ev.defaultPrevented) return;
+    ev.preventDefault();
+    window.parent?.postMessage?.({ type: "lertivaint-embedded-exit" }, "*");
+  });
+
   window.parent?.postMessage?.({ type: "lertivaint-permissions-ready" }, "*");
 })();

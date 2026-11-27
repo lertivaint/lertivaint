@@ -3,8 +3,7 @@
 use serde::Serialize;
 
 pub const CPF4_SETTINGS_TREE_V2_PROGRAM_CONTRACT: &str = "cpf4-settings-tree-v2-program-v1";
-pub const CPF4_SETTINGS_TREE_V2_PROGRAM_LAST_WAVE: &str =
-    "0.0.144-chrome-downloads-page-7ba5";
+pub const CPF4_SETTINGS_TREE_V2_PROGRAM_LAST_WAVE: &str = "0.0.144-chrome-downloads-page-7ba5";
 pub const CPF4_SETTINGS_TREE_V2_PROGRAM_PHASES: usize = 7;
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]

@@ -63,10 +63,26 @@ test.beforeEach(async ({ page }) => {
               };
             case "navigate": {
               const url = args?.url ?? base.active_location;
-              const nextShell = { ...base, active_location: url };
+              const nextShell = {
+                ...base,
+                active_location: url,
+                can_go_back: url !== base.active_location,
+              };
               window.__mockShell = nextShell;
               return {
                 location: url,
+                document_title: "New Tab",
+                tab_kind: "web",
+                use_iframe: true,
+                shell: nextShell,
+              };
+            }
+            case "shell_go_back": {
+              const home = "https://newtab.lertivaint/";
+              const nextShell = { ...base, active_location: home, can_go_back: false };
+              window.__mockShell = nextShell;
+              return {
+                location: home,
                 document_title: "New Tab",
                 tab_kind: "web",
                 use_iframe: true,
@@ -186,6 +202,18 @@ test("overflow history opens chrome history page", async ({ page }) => {
     .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
     .toContain("navigate");
   await expect(page.locator("#content")).toHaveAttribute("src", /history\.html/);
+});
+
+test("embedded history back at boundary returns to new tab", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openChromeHistoryMenu"]').first().click();
+  await expect(page.locator("#content")).toHaveAttribute("src", /history\.html/);
+  await page.locator("#nav-back").click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("shell_go_back");
+  await expect(page.locator("#content")).toHaveAttribute("src", /start\.html/);
 });
 
 test("overflow site permissions opens chrome permissions page", async ({ page }) => {

@@ -61,7 +61,9 @@ if [[ "${REBUILD}" != "0" ]]; then
       "${ROOT}/apps/explorer-desktop/ui/shell-actions-registry.js" \
       "${ROOT}/apps/explorer-desktop/ui/permissions.html" \
       "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.js" \
-      "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.css"
+      "${ROOT}/apps/explorer-desktop/ui/chrome-permissions-page.css" \
+      "${ROOT}/apps/explorer-desktop/ui/chrome-history-page.js" \
+      "${ROOT}/apps/explorer-desktop/ui/chrome-downloads-page.js"
     cargo build --release -p explorer-desktop
     cp "${ROOT}/target/release/explorer-desktop" "${PACK_BIN}"
     chmod +x "${PACK_BIN}"

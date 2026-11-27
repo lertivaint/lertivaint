@@ -168,6 +168,15 @@ export function isProductPermissionsLocation(location) {
   );
 }
 
+/** Geçmiş / indirilenler / site izinleri tam sayfa (chrome://* gömülü). */
+export function isShellEmbeddedChromePageLocation(location) {
+  return (
+    isProductDownloadsLocation(location) ||
+    isProductHistoryLocation(location) ||
+    isProductPermissionsLocation(location)
+  );
+}
+
 export function permissionsSubjectOriginFromLocation(location) {
   try {
     const u = new URL(String(location ?? ""), window.location.href);
@@ -8277,6 +8286,7 @@ export function syncChromeDownloadsPageIframe(downloads) {
 export function openChromeDownloadsFromMenu() {
   window.__lertivaCloseChromeOverflowMenu?.();
   window.__lertivaDismissChromeSidePanel?.();
+  ensureChromeSettingsEmbedReleased();
   const go = window.__lertivaShellNavigateUrl;
   if (typeof go !== "function") {
     void window.__lertivaRunShellAction?.("openChromeDownloadsMenu");
@@ -8325,6 +8335,7 @@ export async function refreshChromeHistoryPageIframe() {
 export function openChromeHistoryFromMenu() {
   window.__lertivaCloseChromeOverflowMenu?.();
   window.__lertivaDismissChromeSidePanel?.();
+  ensureChromeSettingsEmbedReleased();
   const go = window.__lertivaShellNavigateUrl;
   if (typeof go !== "function") {
     void window.__lertivaRunShellAction?.("openChromeHistoryMenu");
@@ -8418,6 +8429,7 @@ export async function refreshChromePermissionsPageIframe() {
 export function openChromeSitePermissionsFromMenu() {
   window.__lertivaCloseChromeOverflowMenu?.();
   window.__lertivaDismissChromeSidePanel?.();
+  ensureChromeSettingsEmbedReleased();
   dismissLegacySitePermissionsSidePanel();
   const origin = permissionsSubjectOriginForShell();
   const target = buildSitePermissionsPageUrl(origin ?? undefined);
@@ -8429,6 +8441,20 @@ export function openChromeSitePermissionsFromMenu() {
   void go(target).catch((err) => {
     console.warn("openChromeSitePermissionsFromMenu", err);
     window.__lertivaShowNavError?.(String(err));
+  });
+}
+
+export function initEmbeddedChromePageExitShortcut(onExit) {
+  if (document.documentElement.dataset.embeddedChromeExitBoot === "1") return;
+  document.documentElement.dataset.embeddedChromeExitBoot = "1";
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape" || ev.defaultPrevented) return;
+    if (!isShellEmbeddedChromePageLocation(window.__lertivaActiveTabUrl)) return;
+    if (document.querySelector(".chrome-side-panel:not(.hidden)")) return;
+    const settings = document.getElementById("shell-settings-panel");
+    if (settings && !settings.classList.contains("hidden")) return;
+    ev.preventDefault();
+    onExit?.();
   });
 }
 

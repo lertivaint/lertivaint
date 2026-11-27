@@ -178,6 +178,16 @@ test("new tab updates strip when navigate response omits shell", async ({ page }
   await expect(page.locator("#tabs .tab[data-tab-id]")).toHaveCount(2);
 });
 
+test("overflow history opens chrome history page", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openChromeHistoryMenu"]').first().click();
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("navigate");
+  await expect(page.locator("#content")).toHaveAttribute("src", /history\.html/);
+});
+
 test("overflow new folder opens dialog only", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

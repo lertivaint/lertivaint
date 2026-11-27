@@ -22,16 +22,44 @@ pub struct ClosedTabEntry {
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+pub struct ClosedTabRecentEntry {
+    pub title: String,
+    pub url: String,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub struct ClosedTabsStatus {
     pub count: usize,
     pub can_reopen: bool,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub recent: Vec<ClosedTabRecentEntry>,
 }
 
 pub fn status(stack: &[ClosedTabEntry]) -> ClosedTabsStatus {
     let count = stack.len();
+    let recent: Vec<ClosedTabRecentEntry> = stack
+        .iter()
+        .take(8)
+        .filter_map(|entry| {
+            let url = entry
+                .web_url
+                .clone()
+                .or_else(|| entry.lertiva_url.clone())?;
+            Some(ClosedTabRecentEntry {
+                title: if entry.title.trim().is_empty() {
+                    url.clone()
+                } else {
+                    entry.title.clone()
+                },
+                url,
+            })
+        })
+        .collect();
     ClosedTabsStatus {
         count,
         can_reopen: count > 0,
+        recent,
     }
 }
 

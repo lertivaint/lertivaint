@@ -47,6 +47,21 @@ pub fn parse_url(input: &str) -> Result<Url, ParseError> {
     })
 }
 
+/// Ürün geçmiş sayfası — yerel `history.html` (Chrome `chrome://history` benzeri).
+pub fn is_product_history_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.contains("history.lertivaint") || lower.starts_with("chrome://history") {
+        return true;
+    }
+    parse_url(trimmed)
+        .ok()
+        .is_some_and(|u| u.host.eq_ignore_ascii_case("history.lertivaint"))
+}
+
 /// Ürün indirmeler sayfası — yerel `downloads.html` (Chrome `chrome://downloads` benzeri).
 pub fn is_product_downloads_url(raw: &str) -> bool {
     let trimmed = raw.trim();
@@ -64,7 +79,7 @@ pub fn is_product_downloads_url(raw: &str) -> bool {
 
 /// Kabuk iframe sayfaları (CEF atlanır).
 pub fn is_shell_embedded_page_url(raw: &str) -> bool {
-    is_product_newtab_url(raw) || is_product_downloads_url(raw)
+    is_product_newtab_url(raw) || is_product_downloads_url(raw) || is_product_history_url(raw)
 }
 
 /// Ürün yeni sekme URL’si — gerçek ağ yok; masaüstü kabuk yerel `start.html` gösterir.
@@ -106,6 +121,14 @@ mod tests {
         assert!(is_product_downloads_url("chrome://downloads"));
         assert!(is_shell_embedded_page_url("https://downloads.lertivaint/"));
         assert!(!is_product_downloads_url("https://example.com/"));
+    }
+
+    #[test]
+    fn product_history_url_detection() {
+        assert!(is_product_history_url("https://history.lertivaint/"));
+        assert!(is_product_history_url("chrome://history"));
+        assert!(is_shell_embedded_page_url("https://history.lertivaint/"));
+        assert!(!is_product_history_url("https://example.com/"));
     }
 
     #[test]

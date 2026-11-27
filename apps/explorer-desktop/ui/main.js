@@ -57,9 +57,13 @@ import {
   syncSearchProviderChromeSurfaces,
   maybeShowEuSearchChoiceDialog,
   isProductDownloadsLocation,
+  isProductHistoryLocation,
   syncChromeDownloadsPageIframe,
+  syncChromeHistoryPageIframe,
+  refreshChromeHistoryPageIframe,
   openChromeDownloadsFromMenu,
-} from "./shell-chrome.js?v=0.0.144-chrome-downloads-page-7ba5";
+  openChromeHistoryFromMenu,
+} from "./shell-chrome.js?v=0.0.149-chrome-history-page-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -477,13 +481,17 @@ function usesLocalStartPage(location) {
     lower.includes("newtab.lertivaint") ||
     lower === "about:newtab" ||
     lower.includes("start.html") ||
-    isProductDownloadsLocation(location)
+    isProductDownloadsLocation(location) ||
+    isProductHistoryLocation(location)
   );
 }
 
 function resolveContentFrameSrc(location) {
   if (isProductDownloadsLocation(location)) {
     return new URL("downloads.html", window.location.href).href;
+  }
+  if (isProductHistoryLocation(location)) {
+    return new URL("history.html", window.location.href).href;
   }
   if (
     !location ||
@@ -609,6 +617,9 @@ function omniboxDisplayLocation(location) {
   }
   if (isProductDownloadsLocation(location)) {
     return "chrome://downloads";
+  }
+  if (isProductHistoryLocation(location)) {
+    return "chrome://history";
   }
   return location;
 }
@@ -2492,6 +2503,8 @@ function applyDocumentTitle(view) {
     document.title = `${view.document_title} — ${base}`;
   } else if (isProductDownloadsLocation(view?.location)) {
     document.title = `${t("chrome-downloads-page-title")} — ${base}`;
+  } else if (isProductHistoryLocation(view?.location)) {
+    document.title = `${t("chrome-history-page-title")} — ${base}`;
   } else if (usesLocalStartPage(view?.location)) {
     document.title = `${t("newtab-title")} — ${base}`;
   } else if (view?.location) {
@@ -5242,6 +5255,41 @@ window.addEventListener("message", (ev) => {
     })();
     return;
   }
+  if (ev.data?.type === "lertivaint-history-ready") {
+    void refreshChromeHistoryPageIframe();
+    return;
+  }
+  if (ev.data?.type === "lertivaint-history-action") {
+    const action = String(ev.data.action ?? "");
+    const url = ev.data.url != null ? String(ev.data.url) : "";
+    void (async () => {
+      try {
+        switch (action) {
+          case "open":
+            if (url) await navigate(url);
+            break;
+          case "remove":
+            if (url) {
+              await invoke("shell_remove_browsing_history", { url });
+              await refreshChromeHistoryPageIframe();
+            }
+            break;
+          case "clearAll": {
+            const shell = await invoke("shell_clear_browsing_history");
+            renderShellChrome(shell);
+            await refreshChromeHistoryPageIframe();
+            break;
+          }
+          default:
+            break;
+        }
+        clearNavError();
+      } catch (err) {
+        showNavError(String(err));
+      }
+    })();
+    return;
+  }
   if (ev.data?.type === "lertivaint-downloads-action") {
     const action = String(ev.data.action ?? "");
     const id = ev.data.id != null ? Number(ev.data.id) : null;
@@ -7383,6 +7431,7 @@ window.__lertivaShellRemoveHistory = async (url) => {
     const shell = await invoke("shell_remove_browsing_history", { url });
     renderShellChrome(shell);
     await refreshHistoryPanel();
+    await refreshChromeHistoryPageIframe();
     clearNavError();
   } catch (err) {
     showNavError(String(err));
@@ -7394,6 +7443,7 @@ window.__lertivaShellClearHistory = async () => {
     const shell = await invoke("shell_clear_browsing_history");
     renderShellChrome(shell);
     await refreshHistoryPanel();
+    await refreshChromeHistoryPageIframe();
     clearNavError();
   } catch (err) {
     showNavError(String(err));
@@ -7789,8 +7839,7 @@ document.addEventListener("keydown", (ev) => {
   if (mod && ev.key.toLowerCase() === "h") {
     if (!chromeHistoryKeyboardShortcutEnabled()) return;
     ev.preventDefault();
-    openHistoryPanel();
-    refreshHistoryPanel();
+    openChromeHistoryFromMenu();
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "e") {

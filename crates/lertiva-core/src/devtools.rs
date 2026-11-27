@@ -457,6 +457,7 @@ pub fn inspector_frontend_url(
                 | "lighthouse"
                 | "application"
                 | "security"
+                | "recorder"
         ) {
             url.push_str("&panel=");
             url.push_str(panel);
@@ -1538,6 +1539,118 @@ pub fn cpf8_dt8_application_privacy_signoff_ready() -> bool {
         && cpf8_dt8_application_privacy_embedded_ready()
 }
 
+/// DT-10 — Chrome’da olmayan OSR / IPC / sandbox timeline (DevTools dock overlay).
+pub const CPF8_DT10_LERTIVA_ONLY_OVERLAYS_CONTRACT: &str = "cpf8-dt10-lertiva-only-overlays-v1";
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DevToolsLertivaTimelineLane {
+    pub id: String,
+    pub label: String,
+    pub value: String,
+    pub chrome_has_equivalent: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DevToolsLertivaTimelineSnapshot {
+    pub contract: &'static str,
+    pub lanes: Vec<DevToolsLertivaTimelineLane>,
+    pub lertiva_only_lane_count: usize,
+}
+
+#[derive(Clone, Debug)]
+pub struct DevToolsLertivaTimelineInput {
+    pub osr_fused_hz: f64,
+    pub osr_jank_count_60s: usize,
+    pub osr_coalesce_ready: bool,
+    pub sandbox_enforce_effective: bool,
+    pub site_per_process_enforced: bool,
+    pub shell_tab_count: usize,
+    pub devtools_enabled: bool,
+    pub devtools_port: u16,
+}
+
+pub fn devtools_lertiva_timeline_snapshot(
+    input: &DevToolsLertivaTimelineInput,
+) -> DevToolsLertivaTimelineSnapshot {
+    let lanes = vec![
+        DevToolsLertivaTimelineLane {
+            id: "osr".into(),
+            label: "OSR paint".into(),
+            value: format!(
+                "fused {:.1} Hz · jank {}/60s · coalesce {}",
+                input.osr_fused_hz,
+                input.osr_jank_count_60s,
+                if input.osr_coalesce_ready { "ready" } else { "off" }
+            ),
+            chrome_has_equivalent: false,
+        },
+        DevToolsLertivaTimelineLane {
+            id: "ipc".into(),
+            label: "Shell IPC".into(),
+            value: format!(
+                "{} tabs · DevTools port {} ({})",
+                input.shell_tab_count,
+                input.devtools_port,
+                if input.devtools_enabled { "on" } else { "off" }
+            ),
+            chrome_has_equivalent: false,
+        },
+        DevToolsLertivaTimelineLane {
+            id: "sandbox".into(),
+            label: "Sandbox".into(),
+            value: format!(
+                "enforce {} · site-isolation {}",
+                if input.sandbox_enforce_effective {
+                    "effective"
+                } else {
+                    "partial"
+                },
+                if input.site_per_process_enforced {
+                    "on"
+                } else {
+                    "off"
+                }
+            ),
+            chrome_has_equivalent: false,
+        },
+    ];
+    let lertiva_only_lane_count = lanes
+        .iter()
+        .filter(|lane| !lane.chrome_has_equivalent)
+        .count();
+    DevToolsLertivaTimelineSnapshot {
+        contract: CPF8_DT10_LERTIVA_ONLY_OVERLAYS_CONTRACT,
+        lanes,
+        lertiva_only_lane_count,
+    }
+}
+
+pub fn cpf8_dt10_lertiva_timeline_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_LERTIVA_TIMELINE")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+fn cpf8_dt10_lertiva_overlay_embedded_ready() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    const JS: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-devtools-lertiva-timeline.js"
+    ));
+    HTML.contains("devtools-lertiva-timeline")
+        && HTML.contains("id=\"devtools-lertiva-timeline-toggle\"")
+        && JS.contains(CPF8_DT10_LERTIVA_ONLY_OVERLAYS_CONTRACT)
+}
+
+pub fn cpf8_dt10_lertiva_only_signoff_ready() -> bool {
+    cpf8_dt10_lertiva_timeline_ready() && cpf8_dt10_lertiva_overlay_embedded_ready()
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -2113,6 +2226,25 @@ mod tests {
     fn cpf8_dt9_pml_ceiling_100() {
         assert!(cpf8_dt9_pml_ceiling_100_ready());
         assert_eq!(CPF8_PML_IN_APP_COMPLETE_PERCENT, 100);
+    }
+
+    #[test]
+    fn cpf8_dt10_lertiva_timeline_lanes() {
+        let snap = devtools_lertiva_timeline_snapshot(&DevToolsLertivaTimelineInput {
+            osr_fused_hz: 58.5,
+            osr_jank_count_60s: 2,
+            osr_coalesce_ready: true,
+            sandbox_enforce_effective: true,
+            site_per_process_enforced: true,
+            shell_tab_count: 3,
+            devtools_enabled: true,
+            devtools_port: 9222,
+        });
+        assert_eq!(snap.contract, CPF8_DT10_LERTIVA_ONLY_OVERLAYS_CONTRACT);
+        assert_eq!(snap.lanes.len(), 3);
+        assert_eq!(snap.lertiva_only_lane_count, 3);
+        assert!(cpf8_dt10_lertiva_overlay_embedded_ready());
+        assert!(cpf8_dt10_lertiva_only_signoff_ready());
     }
 
     #[test]

@@ -7,8 +7,8 @@
 |-----|---------|-------|--------|
 | **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Tamam |
 | **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Tamam (#1341) |
-| **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Bu dal |
-| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Planlı |
+| **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Tamam (#1342) |
+| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Bu dal |
 | **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Planlı |
 
 ## %100 tanımı (her faz)
@@ -43,3 +43,11 @@ Doğrulama: `node scripts/verify-cpf8-dt8-application-privacy-panels.mjs`
 - Ayarlar ve `shell-chrome.js` PML damgaları %100
 
 Doğrulama: `node scripts/verify-cpf8-dt9-pml-ceiling-100.mjs`
+
+## P3 kabul (DT-10)
+
+- Dock’ta **Lertiva timeline** paneli (OSR / shell IPC / sandbox şeritleri)
+- `shell_devtools_lertiva_timeline_snapshot` IPC
+- ⌥⌘T toggle
+
+Doğrulama: `node scripts/verify-cpf8-dt10-lertiva-only-overlays.mjs`

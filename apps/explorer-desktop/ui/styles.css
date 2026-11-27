@@ -1558,6 +1558,56 @@ html[data-chrome-a11y-theme="side-panel-focus-v1"] [id$="-panel-toggle"]:focus-v
   gap: 6px;
 }
 
+.devtools-lertiva-timeline {
+  padding: 6px 10px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--chrome-border, #2a2f3f);
+  background: rgb(14 18 26 / 0.92);
+}
+
+.devtools-lertiva-timeline.hidden {
+  display: none;
+}
+
+.devtools-lertiva-timeline-meta {
+  margin: 0 0 4px;
+  color: #9aa4b2;
+}
+
+.devtools-lertiva-timeline-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.devtools-lertiva-timeline-row {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.devtools-lertiva-timeline-badge {
+  flex: 0 0 auto;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #7ee787;
+}
+
+.devtools-lertiva-timeline-value {
+  color: #c9d1d9;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.devtools-lertiva-timeline-toggle {
+  font-size: 11px;
+}
+
 .devtools-dock-frame {
   flex: 1 1 auto;
   width: 100%;

@@ -62,6 +62,9 @@ probe "tab search premium" "chrome-tab-search-scrim" || FAIL=1
 probe "tab search rows" "chrome-tab-search-result-title" || FAIL=1
 probe "downloads page" "downloads.html" || FAIL=1
 probe "downloads navigate" "PRODUCT_DOWNLOADS_HOME" || FAIL=1
+probe "permissions page" "permissions.html" || FAIL=1
+probe "permissions navigate" "PRODUCT_PERMISSIONS_HOME" || FAIL=1
+probe "permissions full page" "chromeSitePermissionsFullPageEnabled" || FAIL=1
 
 rm -f "${STR_TMP}"
 

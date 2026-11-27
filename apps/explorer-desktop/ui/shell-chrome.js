@@ -4031,6 +4031,19 @@ export function chromeVisualParityFullPageSettings(openPanelId) {
   );
 }
 
+export function chromeSitePermissionsFullPageEnabled() {
+  return document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
+}
+
+function dismissLegacySitePermissionsSidePanel() {
+  const panel = document.getElementById("site-permissions-panel");
+  if (!panel || panel.classList.contains("hidden")) return;
+  panel.classList.add("hidden");
+  syncChromeSidePanelA11y(null);
+  const toggle = document.getElementById("site-permissions-toggle");
+  toggle?.setAttribute("aria-expanded", "false");
+}
+
 function ensureChromeSettingsEmbedResizeListener() {
   if (chromeSettingsEmbedResizeBound) return;
   chromeSettingsEmbedResizeBound = true;
@@ -6512,6 +6525,14 @@ function toggleSidePanel(id, open) {
   const el = document.getElementById(id);
   if (!el) return;
   const show = open ?? el.classList.contains("hidden");
+  if (id === "site-permissions-panel" && chromeSitePermissionsFullPageEnabled()) {
+    if (show) {
+      openChromeSitePermissionsFromMenu();
+    } else {
+      dismissLegacySitePermissionsSidePanel();
+    }
+    return;
+  }
   if (show) {
     document
       .querySelectorAll(".chrome-side-panel")
@@ -6640,10 +6661,14 @@ export async function refreshSitePermissionsPanel(origin) {
     origin: subject || null,
   });
   const surfaces = [
-    {
-      rows: "site-permissions-rows",
-      origin: "site-permissions-origin",
-    },
+    ...(chromeSitePermissionsFullPageEnabled()
+      ? []
+      : [
+          {
+            rows: "site-permissions-rows",
+            origin: "site-permissions-origin",
+          },
+        ]),
     {
       rows: "settings-site-permissions-rows",
       origin: "settings-site-permissions-origin",
@@ -8393,6 +8418,7 @@ export async function refreshChromePermissionsPageIframe() {
 export function openChromeSitePermissionsFromMenu() {
   window.__lertivaCloseChromeOverflowMenu?.();
   window.__lertivaDismissChromeSidePanel?.();
+  dismissLegacySitePermissionsSidePanel();
   const origin = permissionsSubjectOriginForShell();
   const target = buildSitePermissionsPageUrl(origin ?? undefined);
   const go = window.__lertivaShellNavigateUrl;

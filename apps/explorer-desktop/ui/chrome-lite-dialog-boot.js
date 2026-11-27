@@ -191,13 +191,17 @@
           title,
           parentId: null,
         });
-        await applyShell(shell);
-        window.__lertivaClearNavError?.();
-        window.__lertivaShowChromeToast?.(
-          document.documentElement.lang?.startsWith("tr")
-            ? "Klasör oluşturuldu"
-            : "Folder created",
-        );
+        if (typeof window.__lertivaShellChromeAfterBookmarkFolderCreate === "function") {
+          await window.__lertivaShellChromeAfterBookmarkFolderCreate(title, shell);
+        } else {
+          await applyShell(shell);
+          window.__lertivaClearNavError?.();
+          window.__lertivaShowChromeToast?.(
+            document.documentElement.lang?.startsWith("tr")
+              ? `«${title}» yer imi çubuğunda`
+              : `"${title}" is on the bookmark bar`,
+          );
+        }
       } catch (err) {
         console.warn("shell_create_bookmark_folder", err);
         window.__lertivaShowNavError?.(String(err));

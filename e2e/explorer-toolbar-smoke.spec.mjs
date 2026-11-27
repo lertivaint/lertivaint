@@ -36,7 +36,26 @@ test.beforeEach(async ({ page }) => {
             case "shell_snapshot":
               return structuredClone(base);
             case "shell_add_bookmark":
-            case "shell_create_bookmark_folder":
+              return {
+                ...base,
+                bookmark_bar: [{ kind: "url", title: "New Tab", url: base.active_location }],
+              };
+            case "shell_create_bookmark_folder": {
+              const folderTitle = args?.title ?? "Folder";
+              const nextShell = {
+                ...base,
+                bookmark_bar: [
+                  {
+                    kind: "folder",
+                    title: folderTitle,
+                    id: 42,
+                    bar_index: 0,
+                  },
+                ],
+              };
+              window.__mockShell = nextShell;
+              return nextShell;
+            }
             case "shell_create_tab_group":
               return {
                 ...base,
@@ -166,4 +185,14 @@ test("overflow new folder opens dialog only", async ({ page }) => {
   await page.locator('[data-shell-action="createBookmarkFolder"]').click();
   await expect(page.locator("#bookmark-folder-dialog")).toBeVisible();
   await expect(page.locator("#tab-group-dialog")).toBeHidden();
+});
+
+test("bookmark folder create shows chip on bookmark bar", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="createBookmarkFolder"]').click();
+  await page.locator("#bookmark-folder-input").fill("önemli");
+  await page.locator("#bookmark-folder-form button[value='ok']").click();
+  await expect(page.locator("#bookmark-bar .bookmark-folder")).toContainText("önemli");
+  await expect(page.locator("#bookmark-bar .bookmark-folder-just-created")).toBeVisible();
 });

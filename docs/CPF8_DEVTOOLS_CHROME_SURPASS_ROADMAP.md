@@ -1,4 +1,4 @@
-# CPF-8 — Chrome DevTools’u geçme yol haritası (DT-7…DT-11)
+# CPF-8 — Chrome DevTools’u geçme yol haritası (DT-7…DT-13)
 
 **Kontrat üst plan:** `cpf8-devtools-chrome-surpass-roadmap-v1`  
 **Ölçüm:** `shell_devtools_parity_status` → panel başına `*_competitor_ux_percent` + `field_completeness_percent`
@@ -10,7 +10,8 @@
 | **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Tamam (#1342) |
 | **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Tamam (#1344) |
 | **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Tamam (#1345) |
-| **P5 DT-12** | `cpf8-dt12-chrome-surpass-signoff-v1` | DT-7…11 zincir + Playwright; Mac saha isteğe bağlı | Bu dal |
+| **P5 DT-12** | `cpf8-dt12-chrome-surpass-signoff-v1` | DT-7…11 zincir + Playwright | Tamam (#1347) |
+| **P6 DT-13** | `cpf8-dt13-surpass-field-mac-v1` | Mac saha %100 (`field-signoff`) | Bu dal |
 
 ## %100 tanımı (her faz)
 
@@ -68,3 +69,21 @@ Doğrulama: `node scripts/verify-cpf8-dt11-recorder-cdp.mjs`
 - Mac saha (opsiyonel): `bash scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh --mac-smoke`
 
 Doğrulama: `node scripts/verify-cpf8-dt12-chrome-surpass-signoff.mjs`
+
+## P6 kabul (DT-13) — Saha
+
+Repo kapısı yeşil; **%100 saha** yalnızca Mac operatör kaydı ile tamamlanır.
+
+```bash
+# Repo (her platform)
+node scripts/verify-cpf8-dt13-surpass-field-mac.mjs
+
+# Mac — build + smoke + DT-6 field signoff
+bash scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh --mac-smoke --field-signoff
+# veya dmg yolu:
+bash scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh --mac-smoke --field-signoff "/Applications/Lertivaint Explorer.app"
+```
+
+Operatör çıktısı: `~/Library/Application Support/lertivaint/cpf8-devtools-field-100-signoff-last.json` (`field_completeness_percent` ≥ `CPF8_FIELD_MACOS_DAILY_MIN_PERCENT`, varsayılan 95).
+
+Doğrulama: `node scripts/verify-cpf8-dt13-surpass-field-mac.mjs`

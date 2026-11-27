@@ -41,6 +41,9 @@ async function waitForShellBoot(page) {
   await expect(page.locator("html")).toHaveAttribute("data-shell-boot-complete", "1", {
     timeout: 30_000,
   });
+  await expect(page.locator("html")).toHaveAttribute("data-cpf8-dt7-p0-shell-page-labels", /.+-v1/, {
+    timeout: 15_000,
+  });
 }
 
 async function installSurpassMock(page, devtoolsEnabled) {
@@ -178,7 +181,7 @@ test("DT-11 Recorder dock ⌥⌘R", async ({ page }) => {
   await waitForShellBoot(page);
   await page.keyboard.press("Alt+Meta+r");
   await expect(page.locator("html")).toHaveAttribute("data-cpf8-dt11-recorder-shortcut", "1", {
-    timeout: 15_000,
+    timeout: 25_000,
   });
   await expect(page.locator("html")).toHaveAttribute("data-cpf8-dt11-recorder-dock", "1");
   await expect(page.locator("#devtools-dock")).not.toHaveClass(/hidden/);

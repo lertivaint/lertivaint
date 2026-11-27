@@ -1712,6 +1712,23 @@ pub fn cpf8_dt12_chrome_surpass_signoff_ready() -> bool {
         && cpf8_dt12_chrome_surpass_e2e_embedded_ready()
 }
 
+/// DT-13 — surpass zinciri sonrası Mac saha %100 operatör kapısı.
+pub const CPF8_DT13_SURPASS_FIELD_MAC_CONTRACT: &str = "cpf8-dt13-surpass-field-mac-v1";
+
+fn cpf8_dt13_surpass_field_mac_script_ready() -> bool {
+    const SH: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh"
+    ));
+    SH.contains(CPF8_DT13_SURPASS_FIELD_MAC_CONTRACT)
+        && SH.contains("--field-signoff")
+        && SH.contains("mac-explorer-cpf8-devtools-field-100-signoff.sh")
+}
+
+pub fn cpf8_dt13_surpass_field_mac_signoff_ready() -> bool {
+    cpf8_dt12_chrome_surpass_signoff_ready() && cpf8_dt13_surpass_field_mac_script_ready()
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -2319,6 +2336,12 @@ mod tests {
     fn cpf8_dt12_chrome_surpass_signoff() {
         assert!(cpf8_dt12_chrome_surpass_e2e_embedded_ready());
         assert!(cpf8_dt12_chrome_surpass_signoff_ready());
+    }
+
+    #[test]
+    fn cpf8_dt13_surpass_field_mac() {
+        assert!(cpf8_dt13_surpass_field_mac_script_ready());
+        assert!(cpf8_dt13_surpass_field_mac_signoff_ready());
     }
 
     #[test]

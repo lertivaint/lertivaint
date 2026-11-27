@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Lertivaint Explorer</title>
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="stylesheet" href="styles.css?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" />
-    <link rel="stylesheet" href="product-premium.css?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" />
+    <link rel="stylesheet" href="styles.css?v=0.0.143-chrome-tab-search-parity-7ba5" />
+    <link rel="stylesheet" href="product-premium.css?v=0.0.143-chrome-tab-search-parity-7ba5" />
     <link
       rel="stylesheet"
-      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v11"
+      href="product-chrome-visual-parity.css?v=cpf4-chrome-visual-parity-v12"
     />
   </head>
   <body>
@@ -312,6 +312,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">+</span>
               <span class="chrome-overflow-label" data-i18n="chrome-menu-new-tab">Yeni sekme</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="newTab"></span>
             </button>
             <button
               type="button"
@@ -321,6 +322,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">▢</span>
               <span class="chrome-overflow-label" data-i18n="window-new">Yeni pencere</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="openNewWindow"></span>
             </button>
             <button
               type="button"
@@ -331,6 +333,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">◐</span>
               <span class="chrome-overflow-label" data-i18n="chrome-menu-incognito">Yeni gizli pencere</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="incognito"></span>
             </button>
             <div class="chrome-overflow-sep chrome-overflow-chrome-catalog" role="separator"></div>
             <button
@@ -341,6 +344,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">⌕</span>
               <span class="chrome-overflow-label" data-i18n="chrome-menu-tab-search">Sekmelerde ara</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="openChromeTabSearch"></span>
             </button>
             <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="home">
               <span class="chrome-overflow-icon" aria-hidden="true">⌂</span>
@@ -386,6 +390,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">↓</span>
               <span class="chrome-overflow-label" data-i18n="chrome-menu-downloads">İndirilenler</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="openChromeDownloadsMenu"></span>
             </button>
             <button
               type="button"
@@ -417,6 +422,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">⌚</span>
               <span class="chrome-overflow-label" data-i18n="history-panel-toggle">Geçmiş</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="openHistoryPanel"></span>
             </button>
             <button type="button" role="menuitem" class="chrome-overflow-item chrome-overflow-lertiva-only" data-shell-action="openSitePermissionsPanel">
               <span class="chrome-overflow-icon" aria-hidden="true">🔒</span>
@@ -440,6 +446,7 @@
             >
               <span class="chrome-overflow-icon" aria-hidden="true">⚙</span>
               <span class="chrome-overflow-label" data-i18n="shell-settings-toggle">Ayarlar</span>
+              <span class="chrome-overflow-accel" aria-hidden="true" data-chrome-menu-accel="openShellSettingsPanel"></span>
             </button>
             <div class="chrome-overflow-sep chrome-overflow-lertiva-only" role="separator"></div>
             <button
@@ -3147,6 +3154,12 @@
         Move to new window
       </button>
     </div>
+    <div
+      id="chrome-tab-search-scrim"
+      class="chrome-tab-search-scrim hidden"
+      data-cpf4-shell-chrome-100-tab-search-scrim="1"
+      aria-hidden="true"
+    ></div>
     <button
       type="button"
       id="chrome-tab-search-toggle"
@@ -3169,10 +3182,16 @@
       aria-labelledby="chrome-tab-search-heading"
       data-cpf4-shell-chrome-100-tab-search="1"
     >
-      <p id="chrome-tab-search-heading" class="chrome-tab-search-heading" data-i18n="tab-search-heading">
+      <p
+        id="chrome-tab-search-heading"
+        class="chrome-tab-search-heading visually-hidden"
+        data-i18n="tab-search-heading"
+      >
         Search tabs
       </p>
-      <input
+      <label class="chrome-tab-search-field chrome-tab-search-field-premium" for="chrome-tab-search-input">
+        <span class="chrome-tab-search-field-icon" aria-hidden="true">⌕</span>
+        <input
         type="search"
         id="chrome-tab-search-input"
         class="chrome-tab-search-input"
@@ -3182,6 +3201,7 @@
         data-i18n-attr="placeholder"
         placeholder="Sekmelerde ara"
       />
+      </label>
       <ul id="chrome-tab-search-results" class="chrome-tab-search-results" role="listbox"></ul>
     </div>
     <div
@@ -3197,17 +3217,18 @@
       role="tooltip"
       data-cpf4-shell-chrome-100-tab-hover-preview="1"
     ></div>
-    <script src="shell-actions-registry.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
+    <script src="shell-actions-registry.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
     <script src="shell-fluidity-diag-boot.js?v=cpf3-fluidity-saha-measure-v1-7ba5"></script>
-    <script src="chrome-omnibox-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
-    <script src="chrome-toolbar-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
-    <script src="chrome-overflow-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
+    <script src="chrome-omnibox-boot.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
+    <script src="chrome-toolbar-boot.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
+    <script src="chrome-overflow-menu-bind.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
+    <script src="chrome-overflow-boot.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
     <script src="chrome-profile-menu-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
-    <script src="explorer-tab-emergency-boot.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5"></script>
+    <script src="explorer-tab-emergency-boot.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.143-chrome-tab-search-parity-7ba5"></script>
     <script>
       (function () {
-        const WAVE = "0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
+        const WAVE = "0.0.143-chrome-tab-search-parity-7ba5";
         const t0 = Date.now();
         function bootWatchdogMaxMs(root) {
           if (root.dataset.shellMainModuleActive === "1") {

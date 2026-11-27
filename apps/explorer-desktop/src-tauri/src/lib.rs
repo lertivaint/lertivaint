@@ -565,7 +565,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
+    "0.0.143-chrome-tab-search-parity-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

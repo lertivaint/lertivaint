@@ -62,6 +62,12 @@ if (!html.includes("chrome-overflow-default-browser-promo")) {
 if (!html.includes('data-shell-action="openDefaultBrowserSettings"')) {
   errors.push("overflow menu missing openDefaultBrowserSettings shell action");
 }
+if (!html.includes("chrome-overflow-menu-bind.js")) {
+  errors.push("chrome-overflow-menu-bind.js missing (single overflow action delegate)");
+}
+if (!html.includes('data-chrome-menu-accel="newTab"')) {
+  errors.push("overflow menu missing Chrome-style keyboard accel hints");
+}
 if (!html.includes('id="bookmark-folder-dialog"')) {
   errors.push("bookmark-folder-dialog missing (Tauri-safe folder prompt)");
 }

@@ -80,7 +80,7 @@ test("CPF-4 Chrome 100 W6 secondary window chrome", async ({ page }) => {
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf4-shell-chrome-100-secondary-window", "1");
   await expect(page.locator(".chrome")).toHaveClass(/chrome-shell-secondary-window/);
-  await expect(page.locator("#chrome-window-context-pill")).toBeVisible();
+  await expect(page.locator("#chrome-window-context-pill")).toHaveCount(0);
   await expect(page.locator('[data-shell-action="openNewWindow"]')).toHaveAttribute(
     "data-cpf4-shell-chrome-100-new-window",
     "1",

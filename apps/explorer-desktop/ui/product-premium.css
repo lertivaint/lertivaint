@@ -262,11 +262,6 @@ html[data-cpf4-shell-chrome-settings-tree-ready="1"] .chrome-settings-depth-chip
   color: #188038;
 }
 
-/* CPF-4 Chrome 100 W6 — çoklu pencere */
-html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab-strip {
-  background: rgb(210 227 252 / 0.96);
-}
-
 /* CPF-4 Chrome 100 W10 — çoklu pencere golden roster */
 html[data-product-shell="premium-v2"] .chrome-multi-window-golden-roster {
   margin: 4px 12px 8px;
@@ -1079,6 +1074,7 @@ html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-ite
   display: flex;
   align-items: center;
   gap: 14px;
+  justify-content: space-between;
   width: 100%;
   padding: 11px 18px;
   border: none;
@@ -1093,6 +1089,17 @@ html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-ite
 
 html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-label {
   color: #f5f5f5 !important;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-menu .chrome-overflow-accel {
+  flex: 0 0 auto;
+  margin-left: 12px;
+  color: #a3a3a3 !important;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 html[data-product-shell="premium-v2"] .chrome-overflow-item:hover,
@@ -1650,6 +1657,17 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-toggle:hover {
   background: rgb(32 33 36 / 0.06);
 }
 
+html[data-product-shell="premium-v2"] .chrome-tab-search-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 11990;
+  background: rgb(32 33 36 / 0.32);
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-scrim.hidden {
+  display: none;
+}
+
 html[data-product-shell="premium-v2"] .chrome-tab-search {
   position: fixed;
   z-index: 12000;
@@ -1662,6 +1680,7 @@ html[data-product-shell="premium-v2"] .chrome-tab-search {
   background: #fff;
   box-shadow: 0 12px 32px rgb(32 33 36 / 0.22);
   border: 1px solid rgb(218 220 224);
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-input {
@@ -1671,6 +1690,19 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-input {
   border-radius: 8px;
   border: 1px solid rgb(218 220 224);
   font: inherit;
+  color: #202124;
+  background: #fff;
+  -webkit-text-fill-color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-input::placeholder {
+  color: #5f6368;
+  opacity: 1;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-heading {
+  margin: 0 0 8px;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-results {
@@ -1679,16 +1711,36 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-results {
   padding: 0;
   max-height: 240px;
   overflow: auto;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-result {
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-result:hover {
   background: rgb(32 33 36 / 0.06);
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-result-title {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-result-url {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #5f6368;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 html[data-product-shell="premium-v2"] .chrome-eu-search-choice {

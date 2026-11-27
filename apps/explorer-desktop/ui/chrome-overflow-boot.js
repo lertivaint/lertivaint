@@ -36,6 +36,11 @@
       menu.setAttribute("data-menu-open", "true");
       toggle.setAttribute("aria-expanded", "true");
       positionMenu(menu, toggle);
+      document
+        .getElementById("chrome-overflow-default-browser-promo")
+        ?.classList.remove("hidden");
+      document.getElementById("chrome-overflow-default-browser-sep")?.classList.remove("hidden");
+      window.__lertivaSyncChromeOverflowAccelerators?.();
     };
 
     const onToggle = (event) => {
@@ -60,25 +65,7 @@
       true,
     );
 
-    menu.querySelectorAll("[data-shell-action]").forEach((item) => {
-      item.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const action = item.getAttribute("data-shell-action");
-        if (action) window.__lertivaRunShellAction?.(action);
-        close();
-      });
-    });
-
-    menu.querySelectorAll("[data-overflow-vitrin]").forEach((item) => {
-      item.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        const url = item.getAttribute("data-overflow-vitrin");
-        if (url) window.open(url, "_blank", "noopener,noreferrer");
-        close();
-      });
-    });
+    window.__lertivaBindChromeOverflowMenuActions?.(menu, close);
 
     window.addEventListener("resize", () => {
       if (!menu.classList.contains("hidden")) positionMenu(menu, toggle);

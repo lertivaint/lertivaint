@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
             return { app_version: "0.0.40" };
           }
           if (cmd === "shell_build_identity") {
-            return { ui_main_cache_query: "0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" };
+            return { ui_main_cache_query: "0.0.143-chrome-tab-search-parity-7ba5" };
           }
           if (cmd === "shell_open_default_browser_settings" || cmd === "shell_open_external_url") {
             return null;
@@ -84,6 +84,7 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await expect(menu.locator("#chrome-overflow-default-browser-promo")).toBeVisible();
   await expect(menu.locator('[data-shell-action="openDefaultBrowserSettings"]')).toBeVisible();
   await expect(menu.locator('[data-shell-action="newTab"]')).toBeVisible();
+  await expect(menu.locator('[data-chrome-menu-accel="newTab"]')).not.toBeEmpty();
   await expect(menu.locator('[data-shell-action="home"]')).toBeVisible();
   await expect(menu.locator('[data-shell-action="tabPinActive"]')).toBeVisible();
   await expect(menu.locator("#chrome-overflow-product-ribbon")).not.toBeEmpty();

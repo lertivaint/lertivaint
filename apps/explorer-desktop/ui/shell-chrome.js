@@ -4291,6 +4291,8 @@ export function syncChromeShellChrome100NewWindowOverflowItem() {
     document.documentElement.getAttribute("data-cpf4-shell-chrome-100-new-window-chord") ??
     "Ctrl+Shift+N";
   item.setAttribute("title", chord);
+  const accel = item.querySelector('[data-chrome-menu-accel="openNewWindow"]');
+  if (accel) accel.textContent = chord;
 }
 
 /** CPF-4 Chrome %100 W6 — ikincil pencere chrome görseli. */
@@ -4303,21 +4305,7 @@ export function syncChromeShellChrome100SecondaryWindowChrome() {
   root.setAttribute("data-cpf4-shell-chrome-100-secondary-window", isSecondary ? "1" : "0");
   root.setAttribute("data-cpf4-shell-chrome-100-window-label", String(label));
   document.querySelector(".chrome")?.classList.toggle("chrome-shell-secondary-window", isSecondary);
-  let pill = document.getElementById("chrome-window-context-pill");
-  if (!pill) {
-    pill = document.createElement("div");
-    pill.id = "chrome-window-context-pill";
-    pill.className = "chrome-window-context-pill hidden";
-    pill.setAttribute("role", "status");
-    document.querySelector(".chrome")?.prepend(pill);
-  }
-  pill.classList.toggle("hidden", !isSecondary);
-  if (isSecondary) {
-    pill.textContent = t("chrome-secondary-window-label", { label });
-    pill.setAttribute("data-cpf4-shell-chrome-100-w6", "1");
-  } else {
-    pill.removeAttribute("data-cpf4-shell-chrome-100-w6");
-  }
+  document.getElementById("chrome-window-context-pill")?.remove();
 }
 
 export function syncChromeShellChrome100W6Markers(mw = {}) {
@@ -4330,6 +4318,7 @@ export function syncChromeShellChrome100W6Markers(mw = {}) {
     );
   }
   syncChromeShellChrome100NewWindowOverflowItem();
+  syncChromeOverflowMenuAccelerators();
   syncChromeShellChrome100SecondaryWindowChrome();
   if (
     mw.secondary_window_spawn_ready === undefined &&
@@ -5374,11 +5363,43 @@ export function initChromeTabHoverPreview() {
   root.setAttribute("data-cpf4-shell-chrome-100-tab-hover-preview-ready", "1");
 }
 
+function chromeTabSearchScrimEl() {
+  return document.getElementById("chrome-tab-search-scrim");
+}
+
+function syncChromeTabSearchAnchor() {
+  const dialog = document.getElementById("chrome-tab-search");
+  if (!dialog || dialog.classList.contains("hidden")) return;
+  const anchor = document.querySelector(".tab-strip") || document.querySelector("header.chrome");
+  if (!anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  const top = Math.max(8, Math.round(rect.bottom + 6));
+  dialog.style.top = `${top}px`;
+  dialog.style.left = "50%";
+  dialog.style.transform = "translateX(-50%)";
+}
+
 function hideChromeTabSearch() {
   const dialog = document.getElementById("chrome-tab-search");
+  const scrim = chromeTabSearchScrimEl();
   if (!dialog) return;
   dialog.classList.add("hidden");
   dialog.setAttribute("aria-hidden", "true");
+  scrim?.classList.add("hidden");
+  scrim?.setAttribute("aria-hidden", "true");
+}
+
+function resolveChromeTabSearchActiveId(tabs) {
+  const activeEl = document.querySelector(".tabs .tab.active[data-tab-id]");
+  if (activeEl?.dataset?.tabId) {
+    const fromDom = Number(activeEl.dataset.tabId);
+    if (Number.isFinite(fromDom)) return fromDom;
+  }
+  const shell = window.__lertivaShellState;
+  const fromShell = Number(shell?.active_tab_id ?? shell?.activeTabId);
+  if (Number.isFinite(fromShell)) return fromShell;
+  const fromTabs = tabs?.find((t) => t.is_active)?.id;
+  return Number.isFinite(Number(fromTabs)) ? Number(fromTabs) : null;
 }
 
 function renderChromeTabSearchResults(query, tabs) {
@@ -5386,6 +5407,7 @@ function renderChromeTabSearchResults(query, tabs) {
   if (!list) return;
   list.replaceChildren();
   const q = String(query ?? "").trim().toLowerCase();
+  const activeId = resolveChromeTabSearchActiveId(tabs);
   const rows = (tabs ?? []).filter((tab) => {
     if (!q) return true;
     const title = tabStripTitle(tab, tabs).toLowerCase();
@@ -5395,9 +5417,26 @@ function renderChromeTabSearchResults(query, tabs) {
   for (const tab of rows) {
     const item = document.createElement("li");
     item.className = "chrome-tab-search-result";
+    if (activeId != null && Number(tab.id) === activeId) {
+      item.classList.add("chrome-tab-search-result-active");
+    }
     item.setAttribute("role", "option");
+    item.dataset.tabId = String(tab.id);
     const title = tabStripTitle(tab, tabs);
-    item.textContent = `${title} — ${tab.location ?? ""}`;
+    const favicon = document.createElement("span");
+    favicon.className = "chrome-tab-search-result-favicon";
+    favicon.setAttribute("aria-hidden", "true");
+    const textWrap = document.createElement("span");
+    textWrap.className = "chrome-tab-search-result-text";
+    const titleEl = document.createElement("span");
+    titleEl.className = "chrome-tab-search-result-title";
+    titleEl.textContent = title;
+    const urlEl = document.createElement("span");
+    urlEl.className = "chrome-tab-search-result-url";
+    const loc = String(tab.location ?? "").trim();
+    urlEl.textContent = loc || "—";
+    textWrap.append(titleEl, urlEl);
+    item.append(favicon, textWrap);
     item.addEventListener("click", () => {
       hideChromeTabSearch();
       window.__lertivaShellActivateTab?.(tab.id);
@@ -5405,6 +5444,13 @@ function renderChromeTabSearchResults(query, tabs) {
     list.appendChild(item);
   }
   list.setAttribute("data-cpf4-shell-chrome-100-tab-search-count", String(rows.length));
+}
+
+function bindChromeTabSearchScrimOnce() {
+  const scrim = chromeTabSearchScrimEl();
+  if (!scrim || scrim.dataset.cpf4TabSearchScrimBound === "1") return;
+  scrim.dataset.cpf4TabSearchScrimBound = "1";
+  scrim.addEventListener("click", () => hideChromeTabSearch());
 }
 
 function collectChromeTabSearchRows() {
@@ -5419,13 +5465,19 @@ function collectChromeTabSearchRows() {
 export function openChromeTabSearch(tabs) {
   const dialog = document.getElementById("chrome-tab-search");
   const input = document.getElementById("chrome-tab-search-input");
+  const scrim = chromeTabSearchScrimEl();
   if (!dialog || !input) return;
+  bindChromeTabSearchScrimOnce();
   tabSearchTabsCache = tabs ?? [];
   dialog.classList.remove("hidden");
   dialog.setAttribute("aria-hidden", "false");
+  scrim?.classList.remove("hidden");
+  scrim?.setAttribute("aria-hidden", "false");
+  syncChromeTabSearchAnchor();
   input.value = "";
   renderChromeTabSearchResults("", tabSearchTabsCache);
   input.focus();
+  input.select();
 }
 
 export function initChromeTabSearch() {
@@ -5434,18 +5486,27 @@ export function initChromeTabSearch() {
   const input = document.getElementById("chrome-tab-search-input");
   if (!toggle || !dialog || !input || dialog.dataset.cpf4TabSearchBound === "1") return;
   dialog.dataset.cpf4TabSearchBound = "1";
+  bindChromeTabSearchScrimOnce();
   toggle.addEventListener("click", () => {
     openChromeTabSearch(collectChromeTabSearchRows());
   });
   input.addEventListener("input", () => {
     renderChromeTabSearchResults(input.value, tabSearchTabsCache);
   });
+  window.addEventListener(
+    "resize",
+    () => {
+      syncChromeTabSearchAnchor();
+    },
+    { passive: true },
+  );
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && !dialog.classList.contains("hidden")) {
       hideChromeTabSearch();
     }
   });
   dialog.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
+  dialog.setAttribute("data-chrome-tab-search-premium", "1");
   document.documentElement.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
 }
 
@@ -7777,6 +7838,7 @@ export function initChromeSidePanels({
   initChromeSettingsInstantSave();
   initChromeSidePanelA11y();
   initChromeOverflowMenu();
+  syncChromeOverflowMenuAccelerators();
   initChromeProfileMenu();
 }
 
@@ -7870,13 +7932,35 @@ export function initChromeProfileMenu() {
 let chromeOverflowMenuBound = false;
 let chromeOverflowTogglePointer = false;
 
-function syncChromeOverflowDefaultBrowserPromo() {
-  const promo = document.getElementById("chrome-overflow-default-browser-promo");
-  const sep = document.getElementById("chrome-overflow-default-browser-sep");
-  if (!promo || !sep) return;
-  const parity = document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
-  promo.classList.toggle("hidden", !parity);
-  sep.classList.toggle("hidden", !parity);
+const CHROME_OVERFLOW_MENU_ACCELS = {
+  newTab: { mac: "⌘T", other: "Ctrl+T" },
+  openNewWindow: { mac: "⌘N", other: "Ctrl+Shift+N" },
+  incognito: { mac: "⌘⇧N", other: "Ctrl+Shift+N" },
+  openChromeTabSearch: { mac: "⇧⌘A", other: "Ctrl+Shift+A" },
+  openChromeDownloadsMenu: { mac: "⌥⌘L", other: "Ctrl+J" },
+  openHistoryPanel: { mac: "⌘Y", other: "Ctrl+H" },
+  openShellSettingsPanel: { mac: "⌘,", other: "Ctrl+," },
+};
+
+function chromeOverflowAccelPlatformMac() {
+  return /Mac|iPhone|iPad|Macintosh/i.test(navigator.userAgent);
+}
+
+export function syncChromeOverflowMenuAccelerators() {
+  window.__lertivaSyncChromeOverflowAccelerators = syncChromeOverflowMenuAccelerators;
+  const mac = chromeOverflowAccelPlatformMac();
+  const newWinChord = document.documentElement.getAttribute(
+    "data-cpf4-shell-chrome-100-new-window-chord",
+  );
+  document.querySelectorAll("[data-chrome-menu-accel]").forEach((el) => {
+    const key = el.getAttribute("data-chrome-menu-accel");
+    if (!key) return;
+    let text = CHROME_OVERFLOW_MENU_ACCELS[key]?.[mac ? "mac" : "other"] ?? "";
+    if (key === "openNewWindow" && newWinChord) {
+      text = newWinChord;
+    }
+    el.textContent = text;
+  });
 }
 
 export function openDefaultBrowserSettingsFromMenu() {
@@ -7913,7 +7997,7 @@ function openChromeOverflowMenu() {
   menu.classList.remove("hidden");
   menu.setAttribute("data-menu-open", "true");
   toggle.setAttribute("aria-expanded", "true");
-  syncChromeOverflowDefaultBrowserPromo();
+  syncChromeOverflowMenuAccelerators();
   positionChromeOverflowMenu();
 }
 
@@ -7962,27 +8046,7 @@ export function initChromeOverflowMenu() {
 
   window.__lertivaToggleChromeOverflowMenu = () => onOverflowToggle(new Event("click"));
 
-  menu.querySelectorAll("[data-shell-action]").forEach((item) => {
-    item.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const action = item.getAttribute("data-shell-action");
-      if (action) window.__lertivaRunShellAction?.(action);
-      closeChromeOverflowMenu();
-    });
-  });
-
-  menu.querySelectorAll("[data-overflow-vitrin]").forEach((item) => {
-    item.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const url = item.getAttribute("data-overflow-vitrin");
-      if (url) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-      closeChromeOverflowMenu();
-    });
-  });
+  window.__lertivaBindChromeOverflowMenuActions?.(menu, closeChromeOverflowMenu);
 
   document.addEventListener("click", (event) => {
     if (menu.classList.contains("hidden")) return;

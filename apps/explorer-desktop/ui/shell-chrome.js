@@ -137,6 +137,7 @@ function isProductNewtabLocation(location) {
 }
 
 export const PRODUCT_DOWNLOADS_HOME = "https://downloads.lertivaint/";
+export const PRODUCT_HISTORY_HOME = "https://history.lertivaint/";
 
 export function isProductDownloadsLocation(location) {
   const lower = String(location ?? "").toLowerCase();
@@ -147,8 +148,21 @@ export function isProductDownloadsLocation(location) {
   );
 }
 
+export function isProductHistoryLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return (
+    lower.includes("history.lertivaint") ||
+    lower.startsWith("chrome://history") ||
+    lower.includes("history.html")
+  );
+}
+
 export function isShellEmbeddedPageLocation(location) {
-  return isProductNewtabLocation(location) || isProductDownloadsLocation(location);
+  return (
+    isProductNewtabLocation(location) ||
+    isProductDownloadsLocation(location) ||
+    isProductHistoryLocation(location)
+  );
 }
 
 /** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
@@ -3166,6 +3180,9 @@ export function omniboxChipModeFromInput(raw) {
   if (isProductDownloadsLocation(t) || t.toLowerCase().startsWith("chrome://downloads")) {
     return "secure";
   }
+  if (isProductHistoryLocation(t) || t.toLowerCase().startsWith("chrome://history")) {
+    return "secure";
+  }
   if (t.toLowerCase().includes("newtab.lertivaint") || t.toLowerCase().includes("lertivault.xyz")) {
     return "newtab";
   }
@@ -3296,6 +3313,7 @@ export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
   ensureChromeSettingsEmbedReleased();
   const prepared = prepareShellChromeView(shell);
+  window.__lertivaLastShellChrome = prepared;
   window.__lertivaActiveTabUrl = prepared.active_location ?? "";
   window.__lertivaDevToolsDockOnTabChange?.(prepared.active_location ?? "");
   const tabList = prepared.tabs;
@@ -3314,6 +3332,7 @@ export function renderShellChrome(shell) {
   renderZoomIndicator(prepared);
   renderDownloadShelf(prepared?.downloads);
   syncChromeDownloadsPageIframe(prepared?.downloads);
+  void refreshChromeHistoryPageIframe();
 
   tabsEl.replaceChildren();
   const rawGroups = prepared?.tab_groups?.groups ?? [];
@@ -7785,9 +7804,8 @@ export function initChromeSidePanels({
     });
   }
 
-  const openHistory = async () => {
-    toggleSidePanel("history-panel", true);
-    await onHistoryRefresh?.();
+  const openHistory = () => {
+    openChromeHistoryFromMenu();
   };
   const openSitePermissions = async () => {
     toggleSidePanel("site-permissions-panel", true);
@@ -7820,6 +7838,7 @@ export function initChromeSidePanels({
   });
 
   window.__lertivaRegisterShellAction?.("openHistoryPanel", openHistory);
+  window.__lertivaRegisterShellAction?.("openChromeHistoryMenu", openHistory);
   window.__lertivaRegisterShellAction?.("openSitePermissionsPanel", openSitePermissions);
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   window.__lertivaRegisterShellAction?.("openChromeDownloadsMenu", openChromeDownloadsFromMenu);
@@ -7976,6 +7995,7 @@ const CHROME_OVERFLOW_MENU_ACCELS = {
   incognito: { mac: "⌘⇧N", other: "Ctrl+Shift+N" },
   openChromeTabSearch: { mac: "⇧⌘A", other: "Ctrl+Shift+A" },
   openChromeDownloadsMenu: { mac: "⌥⌘L", other: "Ctrl+J" },
+  openChromeHistoryMenu: { mac: "⌘Y", other: "Ctrl+H" },
   openHistoryPanel: { mac: "⌘Y", other: "Ctrl+H" },
   openShellSettingsPanel: { mac: "⌘,", other: "Ctrl+," },
 };
@@ -8037,6 +8057,33 @@ function openChromeOverflowMenu() {
   toggle.setAttribute("aria-expanded", "true");
   syncChromeOverflowMenuAccelerators();
   positionChromeOverflowMenu();
+  if (typeof window.__lertivaLastShellChrome?.closed_tabs === "object") {
+    syncChromeOverflowHistoryFlyout(window.__lertivaLastShellChrome.closed_tabs);
+  }
+}
+
+function initChromeOverflowHistoryFlyout() {
+  const host = document.querySelector('[data-chrome-overflow-flyout="history"]');
+  const flyout = document.getElementById("chrome-overflow-history-flyout");
+  if (!host || !flyout || host.dataset.bound === "1") return;
+  host.dataset.bound = "1";
+  flyout.removeAttribute("hidden");
+  const trigger = document.getElementById("chrome-overflow-history-trigger");
+  const show = () => {
+    flyout.style.display = "block";
+    trigger?.setAttribute("aria-expanded", "true");
+  };
+  const hide = () => {
+    flyout.style.display = "";
+    trigger?.setAttribute("aria-expanded", "false");
+  };
+  host.addEventListener("mouseenter", show);
+  host.addEventListener("mouseleave", hide);
+  host.addEventListener("focusin", show);
+  host.addEventListener("focusout", (ev) => {
+    if (host.contains(ev.relatedTarget)) return;
+    hide();
+  });
 }
 
 export function initChromeOverflowMenu() {
@@ -8049,6 +8096,7 @@ export function initChromeOverflowMenu() {
     return;
   }
   chromeOverflowMenuBound = true;
+  initChromeOverflowHistoryFlyout();
 
   if (menu.parentElement !== document.body) {
     document.body.appendChild(menu);
@@ -8108,7 +8156,7 @@ export function initChromeOverflowMenu() {
 }
 
 export function openHistoryPanel() {
-  toggleSidePanel("history-panel", true);
+  openChromeHistoryFromMenu();
 }
 
 export function openSitePermissionsPanel() {
@@ -8156,6 +8204,87 @@ export function openChromeDownloadsFromMenu() {
     console.warn("openChromeDownloadsFromMenu", err);
     window.__lertivaShowNavError?.(String(err));
   });
+}
+
+export function syncChromeHistoryPageIframe(historyPayload) {
+  const active = String(window.__lertivaActiveTabUrl ?? "");
+  if (!isProductHistoryLocation(active)) return;
+  const frame = document.getElementById("content");
+  const win = frame?.contentWindow;
+  if (!win) return;
+  const entries = historyPayload?.entries ?? [];
+  win.postMessage(
+    {
+      type: "lertivaint-history-sync",
+      entries,
+      labels: {
+        clearAll: t("history-clear"),
+        today: t("chrome-history-page-today"),
+        yesterday: t("chrome-history-page-yesterday"),
+        remove: t("chrome-history-page-remove"),
+      },
+    },
+    "*",
+  );
+}
+
+export async function refreshChromeHistoryPageIframe() {
+  if (!isProductHistoryLocation(window.__lertivaActiveTabUrl)) return;
+  const invoke = window.__TAURI__?.core?.invoke;
+  if (typeof invoke !== "function") return;
+  try {
+    const payload = await invoke("shell_browsing_history", { query: "", limit: 128 });
+    syncChromeHistoryPageIframe(payload);
+  } catch (err) {
+    console.warn("refreshChromeHistoryPageIframe", err);
+  }
+}
+
+export function openChromeHistoryFromMenu() {
+  window.__lertivaCloseChromeOverflowMenu?.();
+  window.__lertivaDismissChromeSidePanel?.();
+  const go = window.__lertivaShellNavigateUrl;
+  if (typeof go !== "function") {
+    void window.__lertivaRunShellAction?.("openChromeHistoryMenu");
+    return;
+  }
+  void go(PRODUCT_HISTORY_HOME).catch((err) => {
+    console.warn("openChromeHistoryFromMenu", err);
+    window.__lertivaShowNavError?.(String(err));
+  });
+}
+
+function renderChromeOverflowHistoryFlyout(recentTabs) {
+  const list = document.getElementById("chrome-overflow-history-recent");
+  if (!list) return;
+  list.replaceChildren();
+  const items = recentTabs ?? [];
+  if (items.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "chrome-overflow-flyout-empty";
+    empty.textContent = t("chrome-menu-recent-tabs-empty");
+    list.appendChild(empty);
+    return;
+  }
+  for (const entry of items) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.role = "menuitem";
+    btn.className = "chrome-overflow-flyout-item";
+    const title = document.createElement("span");
+    title.className = "chrome-overflow-flyout-item-title";
+    title.textContent = entry.title || entry.url;
+    btn.appendChild(title);
+    btn.addEventListener("click", () => {
+      window.__lertivaCloseChromeOverflowMenu?.();
+      void window.__lertivaShellNavigateUrl?.(entry.url);
+    });
+    list.appendChild(btn);
+  }
+}
+
+export function syncChromeOverflowHistoryFlyout(closedTabs) {
+  renderChromeOverflowHistoryFlyout(closedTabs?.recent ?? []);
 }
 
 export function openChromeExtensionsFromMenu() {

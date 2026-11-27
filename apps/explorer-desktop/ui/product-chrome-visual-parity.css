@@ -1213,3 +1213,110 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-url {
   color: #5f6368 !important;
 }
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-host {
+  position: relative;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-item-has-flyout {
+  padding-right: 28px !important;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-caret {
+  position: absolute;
+  right: 12px;
+  color: #5f6368;
+  font-size: 14px;
+  pointer-events: none;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 2px);
+  min-width: 220px;
+  max-width: 300px;
+  padding: 4px 0;
+  border-radius: 4px;
+  border: 1px solid #dadce0;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgb(60 64 67 / 30%),
+    0 2px 6px 2px rgb(60 64 67 / 15%);
+  z-index: 1;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  .chrome-overflow-flyout-host:hover
+  .chrome-overflow-flyout,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  .chrome-overflow-flyout-host:focus-within
+  .chrome-overflow-flyout {
+  display: block;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 16px;
+  border: none;
+  background: #fff;
+  font-size: 13px;
+  color: #202124;
+  cursor: pointer;
+  text-align: left;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-row:hover {
+  background: #f1f3f4;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-sep {
+  margin: 4px 0;
+  border-top: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-heading {
+  margin: 6px 16px 4px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #5f6368;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-list {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-item {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 16px;
+  border: none;
+  background: #fff;
+  font-size: 13px;
+  color: #202124;
+  cursor: pointer;
+  text-align: left;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-item:hover {
+  background: #f1f3f4;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-item-title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-flyout-empty {
+  margin: 4px 16px 8px;
+  font-size: 12px;
+  color: #80868b;
+}

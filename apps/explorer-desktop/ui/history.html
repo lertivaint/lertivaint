@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geçmiş</title>
+    <link rel="stylesheet" href="chrome-history-page.css" />
+  </head>
+  <body>
+    <div class="chrome-history-page" data-chrome-history-page="1">
+      <header class="chrome-history-header">
+        <div class="chrome-history-brand">
+          <span class="chrome-history-logo" aria-hidden="true"></span>
+          <h1 id="chrome-history-title" data-i18n="chrome-history-page-title">Geçmiş</h1>
+        </div>
+        <div class="chrome-history-search-wrap">
+          <span class="chrome-history-search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="chrome-history-search"
+            class="chrome-history-search"
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n="chrome-history-page-search"
+            data-i18n-attr="placeholder,aria-label"
+            placeholder="Geçmişte ara"
+            aria-label="Geçmişte ara"
+          />
+        </div>
+        <div class="chrome-history-header-actions">
+          <button
+            type="button"
+            id="chrome-history-clear-all"
+            class="chrome-history-header-btn hidden"
+            data-i18n="history-clear"
+          >
+            Tümünü temizle
+          </button>
+        </div>
+      </header>
+      <div id="chrome-history-empty" class="chrome-history-empty">
+        <p class="chrome-history-empty-text" data-i18n="chrome-history-page-empty">
+          Ziyaret ettiğiniz sayfalar burada görünür
+        </p>
+      </div>
+      <div id="chrome-history-groups" class="chrome-history-groups hidden" role="list"></div>
+    </div>
+    <script src="chrome-history-page.js" defer></script>
+  </body>
+</html>

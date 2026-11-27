@@ -193,12 +193,21 @@ if (!js.includes("chrome-tab-search-result-title")) {
 if (!html.includes("downloads.html")) {
   errors.push("index.html: downloads.html chrome://downloads page missing");
 }
+if (!html.includes("history.html")) {
+  errors.push("index.html: history.html chrome://history page missing");
+}
 if (!js.includes("PRODUCT_DOWNLOADS_HOME")) {
   errors.push("shell-chrome.js: PRODUCT_DOWNLOADS_HOME missing");
+}
+if (!js.includes("PRODUCT_HISTORY_HOME")) {
+  errors.push("shell-chrome.js: PRODUCT_HISTORY_HOME missing");
 }
 const registry = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-actions-registry.js"), "utf8");
 if (!registry.includes("openChromeDownloadsMenu")) {
   errors.push("shell-actions-registry.js: early openChromeDownloadsMenu missing");
+}
+if (!registry.includes("openChromeHistoryMenu")) {
+  errors.push("shell-actions-registry.js: early openChromeHistoryMenu missing");
 }
 if (!js.includes('data-chrome-tab-search-premium", "1"')) {
   errors.push("shell-chrome.js: data-chrome-tab-search-premium marker missing");

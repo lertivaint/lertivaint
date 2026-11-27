@@ -7,6 +7,7 @@
 
   const HOME = "https://newtab.lertivaint/";
   const DOWNLOADS_HOME = "https://downloads.lertivaint/";
+  const HISTORY_HOME = "https://history.lertivaint/";
 
   async function shellEarlyNavigateEmbedded(url) {
     const fn = window.__TAURI__?.core?.invoke;
@@ -31,6 +32,19 @@
       window.__lertivaShowNavError?.(String(err));
     }
   };
+
+  actions.openChromeHistoryMenu = async function shellEarlyOpenHistoryMenu() {
+    window.__lertivaCloseChromeOverflowMenu?.();
+    window.__lertivaDismissChromeSidePanel?.();
+    try {
+      await shellEarlyNavigateEmbedded(HISTORY_HOME);
+    } catch (err) {
+      console.warn("[shell-actions] history navigate", err);
+      window.__lertivaShowNavError?.(String(err));
+    }
+  };
+
+  actions.openHistoryPanel = actions.openChromeHistoryMenu;
 
   actions.createBookmarkFolder = function shellEarlyCreateBookmarkFolder() {
     window.__lertivaCloseChromeOverflowMenu?.();

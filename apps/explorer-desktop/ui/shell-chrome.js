@@ -402,7 +402,7 @@ function cpf8DevToolsPmlPartialLine(dt, translate) {
       lhRemote,
     });
   }
-  if (dt.pml_profiling_panel_ready && inApp >= 72) {
+  if (dt.pml_profiling_panel_ready && inApp >= 100) {
     return translate("shell-settings-devtools-pml-ready", {
       engine,
       inApp,
@@ -554,7 +554,7 @@ function cpf8DevToolsTechnicalLine(dt) {
   const networkBit = `network=${dt.network_competitor_ux_percent ?? 0}`;
   const networkInAppBit = `network_in_app=${dt.network_in_app_percent ?? 0}`;
   const pmlBit =
-    dt.pml_shortcut_ready && (dt.pml_in_app_percent ?? 0) >= 72 ? "pml4=1" : "pml4=0";
+    dt.pml_shortcut_ready && (dt.pml_in_app_percent ?? 0) >= 100 ? "pml4=1" : "pml4=0";
   const pmlUxBit = `pml=${dt.pml_competitor_ux_percent ?? 0}`;
   const pmlInAppBit = `pml_in_app=${dt.pml_in_app_percent ?? 0}`;
   const lhBit = dt.lighthouse_embedded_panel_ready ? "lh_embed=1" : "lh_embed=0";

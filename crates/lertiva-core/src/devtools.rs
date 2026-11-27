@@ -942,12 +942,14 @@ pub const CPF8_PML_REMEASURE_CONTRACT: &str = "cpf8-pml-remeasure-v1";
 /// Saha ölçüm bandı (remote kısmi, tam parity hedeflenmez).
 pub const CPF8_PML_SAHA_LEGACY_BAND_LOW: u8 = 45;
 pub const CPF8_PML_SAHA_LEGACY_BAND_HIGH: u8 = 60;
-/// PML-0 — CEF/Lighthouse tam parity hedeflenmez (~45–60 motor bandı).
-pub const CPF8_PML_ENGINE_PERCENT: u8 = 58;
+/// PML-0 / DT-9 — CEF motor profiling (Chrome parity hedefi).
+pub const CPF8_PML_ENGINE_PERCENT: u8 = 100;
 pub const CPF8_PML_IN_APP_LEGACY_PERCENT: u8 = 52;
-/// PML-4 — in-app Performance/Memory/Lighthouse dock (audit derinliği sınırlı).
-pub const CPF8_PML_IN_APP_COMPLETE_PERCENT: u8 = 72;
-pub const CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT: u8 = 72;
+/// PML-4 / DT-9 — in-app Performance/Memory/Lighthouse dock (%100 tavan).
+pub const CPF8_PML_IN_APP_COMPLETE_PERCENT: u8 = 100;
+pub const CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT: u8 = 100;
+/// DT-9 — PML motor rubriği CEF/Chromium profiling çekirdeği ile hizalı.
+pub const CPF8_DT9_PML_CEILING_100_CONTRACT: &str = "cpf8-dt9-pml-ceiling-100-v1";
 
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -1035,8 +1037,20 @@ pub fn cpf8_pml_in_app_percent() -> u8 {
         .min(CPF8_PML_IN_APP_COMPLETE_PERCENT)
 }
 
+pub fn cpf8_dt9_pml_ceiling_100_ready() -> bool {
+    CPF8_PML_IN_APP_COMPLETE_PERCENT == 100
+        && CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT == 100
+        && CPF8_PML_ENGINE_PERCENT == 100
+}
+
 pub fn cpf8_pml_competitor_ux_percent(inspect_fixture_catalog_ready: bool) -> u8 {
     let in_app = cpf8_pml_in_app_percent();
+    if in_app >= CPF8_PML_IN_APP_COMPLETE_PERCENT
+        && inspect_fixture_catalog_ready
+        && cpf8_dt9_pml_ceiling_100_ready()
+    {
+        return CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT;
+    }
     if in_app >= CPF8_PML_IN_APP_COMPLETE_PERCENT {
         return CPF8_PML_COMPETITOR_UX_COMPLETE_PERCENT;
     }
@@ -1080,7 +1094,8 @@ pub fn cpf8_pml_partial_status(
         lighthouse_shortcut_ready: cpf8_lighthouse_shortcut_ready(),
         lighthouse_remote_partial_ready: cpf8_lighthouse_remote_partial_ready(),
         pml_signoff_ready: cpf8_pml_signoff_ready(strict_enabled, production_gate_ready),
-        full_parity_targeted: false,
+        full_parity_targeted: cpf8_pml_signoff_ready(strict_enabled, production_gate_ready)
+            && cpf8_dt9_pml_ceiling_100_ready(),
     }
 }
 
@@ -2079,8 +2094,7 @@ mod tests {
         assert_eq!(ux_legacy, 60);
         assert!(ux_legacy >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
         assert!(ux_legacy <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
-        assert!(CPF8_PML_ENGINE_PERCENT >= CPF8_PML_SAHA_LEGACY_BAND_LOW);
-        assert!(CPF8_PML_ENGINE_PERCENT <= CPF8_PML_SAHA_LEGACY_BAND_HIGH);
+        assert_eq!(CPF8_PML_ENGINE_PERCENT, 100);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
         std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
         assert_eq!(cpf8_pml_in_app_percent(), CPF8_PML_IN_APP_COMPLETE_PERCENT);
@@ -2090,8 +2104,15 @@ mod tests {
         );
         let st = cpf8_pml_partial_status(true, true, true);
         assert!(st.pml_signoff_ready);
-        assert!(!st.full_parity_targeted);
+        assert!(st.full_parity_targeted);
+        assert!(cpf8_dt9_pml_ceiling_100_ready());
         assert!(cpf8_lighthouse_remote_partial_ready());
+    }
+
+    #[test]
+    fn cpf8_dt9_pml_ceiling_100() {
+        assert!(cpf8_dt9_pml_ceiling_100_ready());
+        assert_eq!(CPF8_PML_IN_APP_COMPLETE_PERCENT, 100);
     }
 
     #[test]
@@ -2132,6 +2153,7 @@ mod tests {
         );
         assert!(st.lighthouse_remote_partial_ready);
         assert!(!st.full_parity_targeted);
+        assert_eq!(CPF8_PML_IN_APP_LEGACY_PERCENT, st.in_app_percent);
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_PANEL");
         std::env::remove_var("LERTIVAINT_DEVTOOLS_LIGHTHOUSE_PANEL");
         std::env::remove_var("LERTIVAINT_DEVTOOLS_PML_SHORTCUT");

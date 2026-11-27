@@ -14,6 +14,7 @@ chrome-overflow-footer-label = Sürüm ve yakınlaştırma
 chrome-overflow-search-revenue-off = Arama geliri: kapalı (partner onayı bekleniyor)
 chrome-overflow-search-revenue-staging = Arama geliri: hazırlık (PC yapılandırılmadı)
 chrome-overflow-search-revenue-live = Arama geliri: aktif (partner PC yapılandırıldı)
+chrome-menu-set-default-browser = Lertivaint’i varsayılan tarayıcınız olarak ayarlayın
 chrome-menu-new-tab = Yeni sekme
 chrome-menu-incognito = Yeni gizli pencere
 chrome-menu-downloads = İndirilenler

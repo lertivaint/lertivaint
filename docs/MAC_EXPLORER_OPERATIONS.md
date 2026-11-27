@@ -165,6 +165,12 @@ bash scripts/mac-explorer-open-daily-driver.sh   # eski dmg geçişi (yeni build
 
 ## Siyah ekran / `renderer exited without navigation_committed`
 
+Tek rapor (triage + sandbox JSON + arama verify):
+
+```bash
+bash scripts/mac-explorer-operator-health.sh "/Applications/Lertivaint Explorer.app"
+```
+
 1. Zombie süreçleri kapat: Activity Monitor → `Lertivaint Explorer` / `Renderer` / `Helper`
 2. Persist + **CEF motor önbelleği** sıfırla (açılışta google.com bile siyahsa önce bunu):
 

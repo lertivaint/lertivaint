@@ -1128,6 +1128,41 @@ html[data-product-shell="premium-v2"] .chrome-overflow-sep {
   border-top: 1px solid #404040;
 }
 
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-promo {
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 8px 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(37 99 235 / 22%);
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-promo:hover,
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-promo:focus-visible {
+  background: rgb(37 99 235 / 32%);
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-mark {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #7c3aed, #2563eb 55%, #0ea5e9);
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-label {
+  color: #bfdbfe !important;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-promo.hidden,
+html[data-product-shell="premium-v2"] .chrome-overflow-default-browser-sep.hidden {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] #nav-form-actions {
   display: flex;
   flex: 0 0 auto;

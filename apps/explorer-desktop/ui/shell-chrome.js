@@ -3269,6 +3269,7 @@ function syncChromeProfileMenuIdentity(shellProfiles) {
 
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
+  ensureChromeSettingsEmbedReleased();
   const prepared = prepareShellChromeView(shell);
   window.__lertivaActiveTabUrl = prepared.active_location ?? "";
   window.__lertivaDevToolsDockOnTabChange?.(prepared.active_location ?? "");
@@ -3529,7 +3530,21 @@ export function formatNavErrorMessage(message) {
 export function showNavError(message) {
   if (!navErrorEl) return;
   const kind = classifyChromeShellEdgeErrorKind(message);
+  const raw = String(message ?? "");
   navErrorEl.textContent = formatNavErrorMessage(message);
+  if (
+    raw.includes("navigation_committed") ||
+    raw.includes("renderer exited")
+  ) {
+    navErrorEl.setAttribute(
+      "title",
+      "Terminal: bash scripts/mac-explorer-operator-health.sh — Üretim sandbox kapalı, ⌘Q sonra CEF reset",
+    );
+    navErrorEl.dataset.navErrorDiag = "renderer_nav";
+  } else {
+    navErrorEl.removeAttribute("title");
+    delete navErrorEl.dataset.navErrorDiag;
+  }
   navErrorEl.classList.remove("hidden");
   navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-kind", kind);
   navErrorEl.setAttribute("data-cpf4-shell-chrome-100-edge-active", "1");
@@ -4011,6 +4026,20 @@ export function syncChromeSettingsPanelViewportMount(openPanelId) {
   } else {
     clearViewportMountMarker();
   }
+}
+
+/** Ayarlar kapalıyken embed/inert takılı kaldıysa sayfa tıklamalarını kilitler — temizle. */
+export function ensureChromeSettingsEmbedReleased() {
+  const panel = document.getElementById("shell-settings-panel");
+  if (panel && !panel.classList.contains("hidden")) return;
+  const root = document.documentElement;
+  const stuck =
+    root.dataset.chromeSettingsEmbed === "1" ||
+    root.dataset.chromeSidePanelOpen === "shell-settings-panel";
+  if (!stuck) return;
+  syncChromeVisualParitySettingsEmbed(null);
+  syncChromeSidePanelInert(null);
+  delete root.dataset.chromeSidePanelOpen;
 }
 
 /** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
@@ -6310,6 +6339,7 @@ export function initChromeSidePanelA11y() {
   syncChromeSettingsPaneChromeStyle();
   document.documentElement.dataset.cpf4r5ToolbarDensity = CPF4R5_TOOLBAR_DENSITY;
   window.__lertivaDismissChromeSidePanel = dismissOpenChromeSidePanel;
+  window.__lertivaEnsureChromeSettingsEmbedReleased = ensureChromeSettingsEmbedReleased;
   initToolbarTrailingChromeLayout();
   syncChromeSidePanelA11y(null);
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");
@@ -7707,6 +7737,10 @@ export function initChromeSidePanels({
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   window.__lertivaRegisterShellAction?.("openChromeDownloadsMenu", openChromeDownloadsFromMenu);
   window.__lertivaRegisterShellAction?.("openChromeExtensionsMenu", openChromeExtensionsFromMenu);
+  window.__lertivaRegisterShellAction?.(
+    "openDefaultBrowserSettings",
+    openDefaultBrowserSettingsFromMenu,
+  );
   document.getElementById("shell-settings-save")?.addEventListener("click", () =>
     window.__lertivaShellSaveSettings?.(),
   );
@@ -7836,6 +7870,20 @@ export function initChromeProfileMenu() {
 let chromeOverflowMenuBound = false;
 let chromeOverflowTogglePointer = false;
 
+function syncChromeOverflowDefaultBrowserPromo() {
+  const promo = document.getElementById("chrome-overflow-default-browser-promo");
+  const sep = document.getElementById("chrome-overflow-default-browser-sep");
+  if (!promo || !sep) return;
+  const parity = document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
+  promo.classList.toggle("hidden", !parity);
+  sep.classList.toggle("hidden", !parity);
+}
+
+export function openDefaultBrowserSettingsFromMenu() {
+  void window.__TAURI__?.core?.invoke("shell_open_default_browser_settings").catch(() => {});
+  closeChromeOverflowMenu();
+}
+
 function positionChromeOverflowMenu() {
   const menu = document.getElementById("chrome-overflow-menu");
   const toggle = document.getElementById("chrome-overflow-toggle");
@@ -7865,6 +7913,7 @@ function openChromeOverflowMenu() {
   menu.classList.remove("hidden");
   menu.setAttribute("data-menu-open", "true");
   toggle.setAttribute("aria-expanded", "true");
+  syncChromeOverflowDefaultBrowserPromo();
   positionChromeOverflowMenu();
 }
 

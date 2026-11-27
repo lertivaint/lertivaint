@@ -5123,6 +5123,8 @@ function initShellRendererNavigateEvents() {
 }
 
 async function navigate(raw) {
+  window.__lertivaDismissChromeSidePanel?.();
+  window.__lertivaEnsureChromeSettingsEmbedReleased?.();
   await runNavigate(() => invoke("navigate", { url: raw }), { hintUrl: raw });
 }
 

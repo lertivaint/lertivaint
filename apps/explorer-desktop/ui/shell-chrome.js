@@ -4291,6 +4291,8 @@ export function syncChromeShellChrome100NewWindowOverflowItem() {
     document.documentElement.getAttribute("data-cpf4-shell-chrome-100-new-window-chord") ??
     "Ctrl+Shift+N";
   item.setAttribute("title", chord);
+  const accel = item.querySelector('[data-chrome-menu-accel="openNewWindow"]');
+  if (accel) accel.textContent = chord;
 }
 
 /** CPF-4 Chrome %100 W6 — ikincil pencere chrome görseli. */
@@ -4330,6 +4332,7 @@ export function syncChromeShellChrome100W6Markers(mw = {}) {
     );
   }
   syncChromeShellChrome100NewWindowOverflowItem();
+  syncChromeOverflowMenuAccelerators();
   syncChromeShellChrome100SecondaryWindowChrome();
   if (
     mw.secondary_window_spawn_ready === undefined &&
@@ -7777,6 +7780,7 @@ export function initChromeSidePanels({
   initChromeSettingsInstantSave();
   initChromeSidePanelA11y();
   initChromeOverflowMenu();
+  syncChromeOverflowMenuAccelerators();
   initChromeProfileMenu();
 }
 
@@ -7870,6 +7874,37 @@ export function initChromeProfileMenu() {
 let chromeOverflowMenuBound = false;
 let chromeOverflowTogglePointer = false;
 
+const CHROME_OVERFLOW_MENU_ACCELS = {
+  newTab: { mac: "⌘T", other: "Ctrl+T" },
+  openNewWindow: { mac: "⌘N", other: "Ctrl+Shift+N" },
+  incognito: { mac: "⌘⇧N", other: "Ctrl+Shift+N" },
+  openChromeTabSearch: { mac: "⇧⌘A", other: "Ctrl+Shift+A" },
+  openChromeDownloadsMenu: { mac: "⌥⌘L", other: "Ctrl+J" },
+  openHistoryPanel: { mac: "⌘Y", other: "Ctrl+H" },
+  openShellSettingsPanel: { mac: "⌘,", other: "Ctrl+," },
+};
+
+function chromeOverflowAccelPlatformMac() {
+  return /Mac|iPhone|iPad|Macintosh/i.test(navigator.userAgent);
+}
+
+export function syncChromeOverflowMenuAccelerators() {
+  window.__lertivaSyncChromeOverflowAccelerators = syncChromeOverflowMenuAccelerators;
+  const mac = chromeOverflowAccelPlatformMac();
+  const newWinChord = document.documentElement.getAttribute(
+    "data-cpf4-shell-chrome-100-new-window-chord",
+  );
+  document.querySelectorAll("[data-chrome-menu-accel]").forEach((el) => {
+    const key = el.getAttribute("data-chrome-menu-accel");
+    if (!key) return;
+    let text = CHROME_OVERFLOW_MENU_ACCELS[key]?.[mac ? "mac" : "other"] ?? "";
+    if (key === "openNewWindow" && newWinChord) {
+      text = newWinChord;
+    }
+    el.textContent = text;
+  });
+}
+
 export function openDefaultBrowserSettingsFromMenu() {
   void window.__TAURI__?.core?.invoke("shell_open_default_browser_settings").catch(() => {});
   closeChromeOverflowMenu();
@@ -7904,6 +7939,7 @@ function openChromeOverflowMenu() {
   menu.classList.remove("hidden");
   menu.setAttribute("data-menu-open", "true");
   toggle.setAttribute("aria-expanded", "true");
+  syncChromeOverflowMenuAccelerators();
   positionChromeOverflowMenu();
 }
 
@@ -7952,27 +7988,7 @@ export function initChromeOverflowMenu() {
 
   window.__lertivaToggleChromeOverflowMenu = () => onOverflowToggle(new Event("click"));
 
-  menu.querySelectorAll("[data-shell-action]").forEach((item) => {
-    item.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const action = item.getAttribute("data-shell-action");
-      if (action) window.__lertivaRunShellAction?.(action);
-      closeChromeOverflowMenu();
-    });
-  });
-
-  menu.querySelectorAll("[data-overflow-vitrin]").forEach((item) => {
-    item.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const url = item.getAttribute("data-overflow-vitrin");
-      if (url) {
-        window.open(url, "_blank", "noopener,noreferrer");
-      }
-      closeChromeOverflowMenu();
-    });
-  });
+  window.__lertivaBindChromeOverflowMenuActions?.(menu, closeChromeOverflowMenu);
 
   document.addEventListener("click", (event) => {
     if (menu.classList.contains("hidden")) return;

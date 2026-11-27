@@ -56,7 +56,7 @@ import {
   initChromeSettingsTreeV2ProgramSignoff,
   syncSearchProviderChromeSurfaces,
   maybeShowEuSearchChoiceDialog,
-} from "./shell-chrome.js?v=0.0.140-chrome-overflow-default-browser-7ba5";
+} from "./shell-chrome.js?v=0.0.141-chrome-overflow-menu-accel-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -5180,13 +5180,21 @@ form.addEventListener("submit", (e) => {
   navigate(omnibox.value);
 });
 
+let shellNewTabInFlight = false;
+
 async function shellActionNewTab() {
-  await runNavigate(() =>
-    withShellInvokeTimeout(
-      invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }),
-      "new_tab",
-    ),
-  );
+  if (shellNewTabInFlight) return;
+  shellNewTabInFlight = true;
+  try {
+    await runNavigate(() =>
+      withShellInvokeTimeout(
+        invoke("new_tab", { url: PRODUCT_NEWTAB_HOME }),
+        "new_tab",
+      ),
+    );
+  } finally {
+    shellNewTabInFlight = false;
+  }
   const count = document.documentElement.dataset.shellTabCount;
   if (count) {
     showChromeToast(t("newtab-title") + ` (${count})`);

@@ -21,6 +21,31 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-ove
   font-size: 13px;
   line-height: 32px;
   color: #202124 !important;
+  justify-content: space-between;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  .chrome-overflow-menu
+  .chrome-overflow-item
+  .chrome-overflow-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-menu .chrome-overflow-accel {
+  flex: 0 0 auto;
+  margin-left: 24px;
+  color: #5f6368 !important;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 32px;
+  letter-spacing: 0.01em;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  .chrome-overflow-default-browser-promo
+  .chrome-overflow-accel {
+  display: none;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-overflow-menu .chrome-overflow-label {

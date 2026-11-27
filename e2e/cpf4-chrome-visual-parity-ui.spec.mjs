@@ -81,6 +81,8 @@ test("Chrome catalog overflow opens light menu", async ({ page }) => {
   await page.locator("#chrome-overflow-toggle").click();
   const menu = page.locator("#chrome-overflow-menu");
   await expect(menu).toBeVisible();
+  await expect(menu.locator("#chrome-overflow-default-browser-promo")).toBeVisible();
+  await expect(menu.locator('[data-shell-action="openDefaultBrowserSettings"]')).toBeVisible();
   await expect(menu.locator('[data-shell-action="newTab"]')).toBeVisible();
   await expect(menu.locator('[data-shell-action="home"]')).toBeVisible();
   await expect(menu.locator('[data-shell-action="tabPinActive"]')).toBeVisible();

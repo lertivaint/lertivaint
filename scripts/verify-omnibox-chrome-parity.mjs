@@ -56,6 +56,12 @@ if (!html.includes("chrome-overflow-boot.js")) {
 if (!html.includes('data-shell-action="openHistoryPanel"')) {
   errors.push("overflow menu missing openHistoryPanel shell action");
 }
+if (!html.includes("chrome-overflow-default-browser-promo")) {
+  errors.push("overflow menu missing default browser promo row");
+}
+if (!html.includes('data-shell-action="openDefaultBrowserSettings"')) {
+  errors.push("overflow menu missing openDefaultBrowserSettings shell action");
+}
 if (!html.includes('id="bookmark-folder-dialog"')) {
   errors.push("bookmark-folder-dialog missing (Tauri-safe folder prompt)");
 }

@@ -366,7 +366,31 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-sett
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .chrome-side-panel-close {
-  display: none !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  position: fixed;
+  top: calc(var(--lertiva-chrome-settings-inset-top, 88px) + 12px);
+  right: 20px;
+  z-index: 27002;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #5f6368;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-panel:not(.hidden)
+  .chrome-side-panel-close:hover {
+  background: #f1f3f4;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] #shell-settings-panel .shell-settings-search-wrap {

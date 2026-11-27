@@ -1477,6 +1477,12 @@ html[data-product-shell="premium-v2"] .chrome-lite-dialog {
   border: none;
   border-radius: 12px;
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
+  z-index: 2147483646;
+}
+
+html[data-product-shell="premium-v2"] .chrome-lite-dialog[open] {
+  position: fixed;
+  margin: auto;
 }
 
 html[data-product-shell="premium-v2"] .chrome-lite-dialog::backdrop {

@@ -229,10 +229,21 @@ function bindChromeLiteDialog(dialog) {
 }
 
 function openChromeLiteDialog(dialog, input) {
+  if (typeof window.__lertivaOpenChromeLiteDialog === "function") {
+    return window.__lertivaOpenChromeLiteDialog(dialog, input);
+  }
   if (!dialog) return false;
   dialog.removeAttribute("hidden");
-  if (typeof dialog.showModal !== "function") return false;
-  dialog.showModal();
+  try {
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.show?.();
+    }
+  } catch {
+    dialog.show?.();
+  }
+  dialog.style.zIndex = "2147483646";
   input?.focus();
   input?.select();
   return true;
@@ -304,6 +315,9 @@ function showChromeToast(message) {
   window.clearTimeout(el._hideTimer);
   el._hideTimer = window.setTimeout(() => el.classList.add("hidden"), 3200);
 }
+window.__lertivaShowChromeToast = showChromeToast;
+window.__lertivaShowNavError = showNavError;
+window.__lertivaClearNavError = clearNavError;
 
 async function shellActionAddBookmark() {
   try {
@@ -328,6 +342,7 @@ async function shellActionAddBookmark() {
   }
 }
 
+window.__lertivaShellCreateBookmarkFolder = shellActionCreateBookmarkFolder;
 async function shellActionCreateBookmarkFolder(title) {
   try {
     const shell = await invoke("shell_create_bookmark_folder", {
@@ -344,18 +359,23 @@ async function shellActionCreateBookmarkFolder(title) {
 
 function initBookmarkFolderDialog() {
   const dialog = document.getElementById("bookmark-folder-dialog");
-  const form = document.getElementById("bookmark-folder-form");
   const input = document.getElementById("bookmark-folder-input");
-  if (!dialog || !form || !input) return;
+  if (!dialog || !input) return;
   bindChromeLiteDialog(dialog);
 
-  window.__lertivaRegisterShellAction?.("createBookmarkFolder", () => {
+  const openFolderDialog = () => {
     input.value = t("bookmark-folder-default");
-    if (openChromeLiteDialog(dialog, input)) return;
-    const label = window.prompt(t("bookmark-folder-prompt"), t("bookmark-folder-default"));
-    if (label?.trim()) shellActionCreateBookmarkFolder(label.trim());
-  });
+    window.__lertivaCloseChromeOverflowMenu?.();
+    openChromeLiteDialog(dialog, input);
+  };
+  window.__lertivaOpenBookmarkFolderDialog = openFolderDialog;
+  window.__lertivaRegisterShellAction?.("createBookmarkFolder", openFolderDialog);
 
+  if (document.documentElement.dataset.chromeLiteDialogBoot === "1") {
+    return;
+  }
+  const form = document.getElementById("bookmark-folder-form");
+  if (!form) return;
   form.addEventListener("submit", async (event) => {
     const value = event.submitter?.value ?? "";
     if (value === "cancel") {
@@ -372,6 +392,7 @@ function initBookmarkFolderDialog() {
   });
 }
 
+window.__lertivaShellCreateTabGroup = shellActionTabGroupCreate;
 async function shellActionTabGroupCreate(label) {
   try {
     const shell = await invoke("shell_create_tab_group", { label });
@@ -385,18 +406,23 @@ async function shellActionTabGroupCreate(label) {
 
 function initTabGroupDialog() {
   const dialog = document.getElementById("tab-group-dialog");
-  const form = document.getElementById("tab-group-form");
   const input = document.getElementById("tab-group-input");
-  if (!dialog || !form || !input) return;
+  if (!dialog || !input) return;
   bindChromeLiteDialog(dialog);
 
-  window.__lertivaRegisterShellAction?.("tabGroupAdd", () => {
+  const openGroupDialog = () => {
     input.value = t("tab-group-default");
-    if (openChromeLiteDialog(dialog, input)) return;
-    const label = window.prompt(t("tab-group-prompt"), t("tab-group-default"));
-    if (label?.trim()) shellActionTabGroupCreate(label.trim());
-  });
+    window.__lertivaCloseChromeOverflowMenu?.();
+    openChromeLiteDialog(dialog, input);
+  };
+  window.__lertivaOpenTabGroupDialog = openGroupDialog;
+  window.__lertivaRegisterShellAction?.("tabGroupAdd", openGroupDialog);
 
+  if (document.documentElement.dataset.chromeLiteDialogBoot === "1") {
+    return;
+  }
+  const form = document.getElementById("tab-group-form");
+  if (!form) return;
   form.addEventListener("submit", async (event) => {
     const value = event.submitter?.value ?? "";
     if (value === "cancel") {

@@ -2435,6 +2435,8 @@ function applyDocumentTitle(view) {
   const base = "Lertivaint Explorer";
   if (view?.document_title) {
     document.title = `${view.document_title} — ${base}`;
+  } else if (isProductDownloadsLocation(view?.location)) {
+    document.title = `${t("chrome-downloads-page-title")} — ${base}`;
   } else if (usesLocalStartPage(view?.location)) {
     document.title = `${t("newtab-title")} — ${base}`;
   } else if (view?.location) {
@@ -5036,7 +5038,16 @@ function runNavigate(fn, { hintUrl } = {}) {
       resetOsrCompositorSession();
       delete osrStage?.dataset.osrCompositorLiveOnly;
     }
-    if (hinted && !usesLocalStartPage(hinted)) {
+    if (hinted && usesLocalStartPage(hinted)) {
+      osrStage.classList.add("hidden");
+      osrCanvas.classList.add("hidden");
+      frame.classList.remove("hidden");
+      frame.src = resolveContentFrameSrc(hinted);
+      syncShellNavLoadingChrome(false);
+      omnibox.value = omniboxDisplayLocation(hinted);
+      updateOmniboxPageInfo(hinted);
+      syncShellNtpState(hinted);
+    } else if (hinted && !usesLocalStartPage(hinted)) {
       frame.classList.add("hidden");
       syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });

@@ -6,6 +6,32 @@
   window.__lertivaShellActions = actions;
 
   const HOME = "https://newtab.lertivaint/";
+  const DOWNLOADS_HOME = "https://downloads.lertivaint/";
+
+  async function shellEarlyNavigateEmbedded(url) {
+    const fn = window.__TAURI__?.core?.invoke;
+    if (typeof window.__lertivaShellNavigateUrl === "function") {
+      await window.__lertivaShellNavigateUrl(url);
+      return;
+    }
+    if (typeof fn !== "function") {
+      throw new Error("Tauri invoke yok");
+    }
+    const view = await fn("navigate", { url });
+    await window.__lertivaApplyNavigateView?.(view);
+  }
+
+  actions.openChromeDownloadsMenu = async function shellEarlyOpenDownloadsMenu() {
+    window.__lertivaCloseChromeOverflowMenu?.();
+    window.__lertivaDismissChromeSidePanel?.();
+    try {
+      await shellEarlyNavigateEmbedded(DOWNLOADS_HOME);
+    } catch (err) {
+      console.warn("[shell-actions] downloads navigate", err);
+      window.__lertivaShowNavError?.(String(err));
+    }
+  };
+
   actions.newTab = async function shellEarlyNewTab() {
     const fn = window.__TAURI__?.core?.invoke;
     if (typeof fn !== "function") {

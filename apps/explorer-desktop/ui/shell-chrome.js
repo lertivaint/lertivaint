@@ -7820,6 +7820,18 @@ export function initChromeSidePanels({
   window.__lertivaRegisterShellAction?.("openShellSettingsPanel", openShellSettings);
   window.__lertivaRegisterShellAction?.("openChromeDownloadsMenu", openChromeDownloadsFromMenu);
   window.__lertivaRegisterShellAction?.("openChromeExtensionsMenu", openChromeExtensionsFromMenu);
+
+  const shelfToolbar = document.getElementById("download-shelf-toolbar");
+  if (shelfToolbar && shelfToolbar.dataset.downloadsHistoryBoot !== "1") {
+    shelfToolbar.dataset.downloadsHistoryBoot = "1";
+    shelfToolbar.addEventListener("click", (event) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".download-shelf-actions, button, a")) {
+        return;
+      }
+      openChromeDownloadsFromMenu();
+    });
+  }
   window.__lertivaRegisterShellAction?.(
     "openDefaultBrowserSettings",
     openDefaultBrowserSettingsFromMenu,
@@ -8129,7 +8141,17 @@ export function syncChromeDownloadsPageIframe(downloads) {
 }
 
 export function openChromeDownloadsFromMenu() {
-  void window.__lertivaShellNavigateUrl?.(PRODUCT_DOWNLOADS_HOME);
+  window.__lertivaCloseChromeOverflowMenu?.();
+  window.__lertivaDismissChromeSidePanel?.();
+  const go = window.__lertivaShellNavigateUrl;
+  if (typeof go !== "function") {
+    void window.__lertivaRunShellAction?.("openChromeDownloadsMenu");
+    return;
+  }
+  void go(PRODUCT_DOWNLOADS_HOME).catch((err) => {
+    console.warn("openChromeDownloadsFromMenu", err);
+    window.__lertivaShowNavError?.(String(err));
+  });
 }
 
 export function openChromeExtensionsFromMenu() {

@@ -196,6 +196,10 @@ if (!html.includes("downloads.html")) {
 if (!js.includes("PRODUCT_DOWNLOADS_HOME")) {
   errors.push("shell-chrome.js: PRODUCT_DOWNLOADS_HOME missing");
 }
+const registry = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/shell-actions-registry.js"), "utf8");
+if (!registry.includes("openChromeDownloadsMenu")) {
+  errors.push("shell-actions-registry.js: early openChromeDownloadsMenu missing");
+}
 if (!js.includes('data-chrome-tab-search-premium", "1"')) {
   errors.push("shell-chrome.js: data-chrome-tab-search-premium marker missing");
 }

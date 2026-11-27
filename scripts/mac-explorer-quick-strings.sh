@@ -29,6 +29,13 @@ echo ""
 
 STR_TMP="$(mktemp)"
 strings "${BIN}" >"${STR_TMP}" || true
+# apply-local-build rsync ile günceller; bazı iğneler yalnızca bundle UI'da (ör. chrome-overflow-menu-bind.js).
+UI_BUNDLE="${APP}/Contents/Resources/_up_/ui"
+if [[ -d "${UI_BUNDLE}" ]]; then
+  while IFS= read -r -d '' f; do
+    cat "${f}" >>"${STR_TMP}" 2>/dev/null || true
+  done < <(find "${UI_BUNDLE}" -type f \( -name '*.js' -o -name '*.html' -o -name '*.css' \) -print0)
+fi
 
 probe() {
   local label="$1"

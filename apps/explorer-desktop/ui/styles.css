@@ -29,6 +29,28 @@ dialog.chrome-lite-dialog[hidden] {
   display: none !important;
 }
 
+dialog.chrome-lite-dialog.chrome-lite-dialog-surface-open {
+  display: block !important;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2147483646;
+  margin: 0;
+  border: none;
+}
+
+.chrome-lite-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.chrome-lite-dialog-scrim.hidden {
+  display: none !important;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

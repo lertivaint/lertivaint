@@ -31,6 +31,37 @@ else
 fi
 echo ""
 
+echo "=== 2b) UI / shell dal uyarısı (runtime-diag) ==="
+RUNTIME="${SUPPORT}/explorer-runtime-diag-last.json"
+if [[ -f "${RUNTIME}" ]]; then
+  python3 - <<'PY' "${RUNTIME}" "${ROOT}"
+import json, sys, subprocess
+diag = json.load(open(sys.argv[1]))
+root = sys.argv[2]
+rt = diag.get("runtime") or {}
+wave = rt.get("shell_fix_wave") or "?"
+ui_q = rt.get("ui_main_cache_query") or "?"
+head = subprocess.run(
+    ["git", "-C", root, "rev-parse", "--short", "HEAD"],
+    capture_output=True,
+    text=True,
+)
+branch = subprocess.run(
+    ["git", "-C", root, "rev-parse", "--abbrev-ref", "HEAD"],
+    capture_output=True,
+    text=True,
+)
+print(f"runtime shell_fix_wave: {wave}")
+print(f"runtime ui_main_cache_query: {ui_q}")
+print(f"repo HEAD: {head.stdout.strip() or '?'} ({branch.stdout.strip() or '?'})")
+if "fix-settings-panel-exit" in (branch.stdout or "") and "fix-settings" not in ui_q:
+    print("UYARI: Dal fix-settings ama uygulama UI eski — apply-local-build şart.")
+PY
+else
+  echo "(explorer-runtime-diag-last.json yok — Explorer bir kez açılıp kapatılsın)"
+fi
+echo ""
+
 echo "=== 3) diagnostic JSON (varsa) ==="
 for f in \
   "${SUPPORT}/explorer-osr-last-nav.json" \

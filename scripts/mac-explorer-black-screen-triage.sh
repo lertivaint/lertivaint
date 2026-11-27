@@ -63,10 +63,10 @@ fi
 echo ""
 
 echo "--- 5) Karar ---"
-python3 - <<'PY' "${NAV}" "${SANDBOX}"
+python3 - <<'PY' "${NAV}" "${SANDBOX}" "${APP}"
 import json, sys
 
-nav_path, sand_path = sys.argv[1], sys.argv[2]
+nav_path, sand_path, app_path = sys.argv[1], sys.argv[2], sys.argv[3]
 verdict = "unknown"
 lines = []
 
@@ -89,7 +89,8 @@ else:
     embedded = sand.get("macos_embedded_cef_in_app")
 
     bad_combo = embedded and enforce and not seat
-    if (not ok and ("navigation_committed" in err or fw == 0)) or bad_combo:
+    nav_renderer_death = not ok and ("navigation_committed" in err or fw == 0)
+    if bad_combo or (nav_renderer_death and enforce):
         verdict = "A_enforce_renderer_death"
         lines += [
             "Kök neden: enforce açık + seatbelt kapalı (gömülü 0.0.43) → renderer ölür.",
@@ -98,6 +99,20 @@ else:
             "Ayarlar → Üretim sandbox KAPALI → ⌘Q → daily-driver tekrar",
             "Kalıcı: https://github.com/lertivaint/lertivaint/pull/1276 yeni dmg",
         ]
+    elif nav_renderer_death and not enforce:
+        verdict = "C_renderer_nav_fail_sandbox_off"
+        prod_off = sand.get("sandbox_enforcement_enabled") is False
+        lines += [
+            "Son nav başarısız; sandbox enforce KAPALI (persist/settings ile uyumlu).",
+            "Eski karar A_enforce değil: CEF oturumu, kapalı smoke veya eski UI/kod dalı.",
+            "osascript -e 'quit app \"Lertivaint Explorer\"'",
+            "LERTIVAINT_RESET_CEF=1 bash scripts/mac-explorer-reset-shell-state.sh",
+            "bash scripts/mac-explorer-apply-local-build.sh  # fix-settings dalı UI",
+            f"Explorer kapalıyken: bash scripts/mac-explorer-bundled-renderer-smoke.sh \"{app_path}\" https://example.com/",
+            "Sonra example.com → Bing; kırık sekme (bing) kapat veya yeni sekme",
+        ]
+        if prod_off:
+            lines.append("(cpf5: sandbox_enforcement_enabled=false — üretim sandbox zaten kapalı)")
     elif ok and fw > 0:
         hi_blank = blank is not None and float(blank) >= 0.92
         low_blank = blank is not None and float(blank) < 0.92

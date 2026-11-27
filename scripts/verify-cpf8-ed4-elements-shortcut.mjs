@@ -24,7 +24,7 @@ for (const [file, needles] of [
     ["F12", "__lertivaTryPageDevToolsShortcut", contract],
   ],
   [
-    path.join(root, "apps/explorer-desktop/ui/shell-fluidity-diag-boot.js"),
+    path.join(root, "apps/explorer-desktop/ui/shell-shortcut-dispatch.js"),
     ["__lertivaTryPageDevToolsShortcut"],
   ],
   [path.join(root, "apps/explorer-desktop/ui/main.js"), ["initPageDevToolsShortcuts"]],

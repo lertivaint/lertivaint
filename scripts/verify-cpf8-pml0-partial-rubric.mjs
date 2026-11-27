@@ -36,7 +36,17 @@ for (const [file, needles] of [
       "__lertivaTryPagePerformanceShortcut",
       "__lertivaTryPageMemoryShortcut",
       "__lertivaTryPageLighthouseShortcut",
-      'key.toLowerCase() === "l"',
+    ],
+  ],
+  [
+    path.join(root, "apps/explorer-desktop/ui/shell-shortcut-dispatch.js"),
+    [
+      'lower === "p"',
+      'lower === "m"',
+      'lower === "l"',
+      "__lertivaTryPagePerformanceShortcut",
+      "__lertivaTryPageMemoryShortcut",
+      "__lertivaTryPageLighthouseShortcut",
     ],
   ],
   [

@@ -26,7 +26,11 @@ for (const [file, needles] of [
   ],
   [
     path.join(root, "apps/explorer-desktop/ui/shell-page-devtools-shortcuts.js"),
-    ["__lertivaTryPageNetworkShortcut", 'key.toLowerCase() === "n"'],
+    ["__lertivaTryPageNetworkShortcut"],
+  ],
+  [
+    path.join(root, "apps/explorer-desktop/ui/shell-shortcut-dispatch.js"),
+    ['lower === "n"', "__lertivaTryPageNetworkShortcut"],
   ],
   [path.join(root, "apps/explorer-desktop/ui/shell-devtools-dock.js"), ["devtools-dock-network"]],
   [path.join(root, "docs/CPF8_PAGE_NETWORK_100_PLAN.md"), ["cpf8-page-network-100-plan-v1"]],

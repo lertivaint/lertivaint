@@ -1097,3 +1097,119 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .toolbar-om
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .toolbar-omnibox-trailing .shell-profile-badge-default {
   background: #e8eaed;
 }
+
+/* Chrome — Sekmelerde ara (tab search) */
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-scrim {
+  background: rgb(32 33 36 / 0.4);
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search {
+  width: min(560px, calc(100vw - 32px));
+  padding: 0;
+  border-radius: 8px;
+  border: none;
+  box-shadow:
+    0 4px 16px rgb(60 64 67 / 24%),
+    0 8px 24px rgb(60 64 67 / 18%);
+  color: #202124 !important;
+  overflow: hidden;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-field-icon {
+  flex: 0 0 auto;
+  width: 20px;
+  font-size: 16px;
+  line-height: 1;
+  color: #5f6368;
+  text-align: center;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #202124 !important;
+  -webkit-text-fill-color: #202124 !important;
+  background: transparent;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-input:focus {
+  outline: none;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-input::placeholder {
+  color: #5f6368 !important;
+  -webkit-text-fill-color: #5f6368 !important;
+  opacity: 1;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-results {
+  margin: 0;
+  padding: 6px 0;
+  max-height: min(360px, 52vh);
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 6px;
+  padding: 8px 10px;
+  border-radius: 4px;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result:hover,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result:focus-within {
+  background: #e8eaed;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-active {
+  background: #e8f0fe;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-active:hover {
+  background: #d2e3fc;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-favicon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background:
+    conic-gradient(
+      from 180deg at 50% 50%,
+      #7c3aed 0 90deg,
+      #2563eb 90deg 180deg,
+      #0ea5e9 180deg 270deg,
+      #6366f1 270deg 360deg
+    );
+  opacity: 0.92;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-title {
+  color: #202124 !important;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-tab-search-result-url {
+  color: #5f6368 !important;
+}

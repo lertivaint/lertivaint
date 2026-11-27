@@ -1657,6 +1657,17 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-toggle:hover {
   background: rgb(32 33 36 / 0.06);
 }
 
+html[data-product-shell="premium-v2"] .chrome-tab-search-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 11990;
+  background: rgb(32 33 36 / 0.32);
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-scrim.hidden {
+  display: none;
+}
+
 html[data-product-shell="premium-v2"] .chrome-tab-search {
   position: fixed;
   z-index: 12000;
@@ -1669,6 +1680,7 @@ html[data-product-shell="premium-v2"] .chrome-tab-search {
   background: #fff;
   box-shadow: 0 12px 32px rgb(32 33 36 / 0.22);
   border: 1px solid rgb(218 220 224);
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-input {
@@ -1678,6 +1690,19 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-input {
   border-radius: 8px;
   border: 1px solid rgb(218 220 224);
   font: inherit;
+  color: #202124;
+  background: #fff;
+  -webkit-text-fill-color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-input::placeholder {
+  color: #5f6368;
+  opacity: 1;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-heading {
+  margin: 0 0 8px;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-results {
@@ -1686,16 +1711,36 @@ html[data-product-shell="premium-v2"] .chrome-tab-search-results {
   padding: 0;
   max-height: 240px;
   overflow: auto;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-result {
   padding: 8px 10px;
   border-radius: 8px;
   cursor: pointer;
+  color: #202124;
 }
 
 html[data-product-shell="premium-v2"] .chrome-tab-search-result:hover {
   background: rgb(32 33 36 / 0.06);
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-result-title {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #202124;
+}
+
+html[data-product-shell="premium-v2"] .chrome-tab-search-result-url {
+  display: block;
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: #5f6368;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 html[data-product-shell="premium-v2"] .chrome-eu-search-choice {

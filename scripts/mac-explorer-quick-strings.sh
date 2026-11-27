@@ -58,6 +58,8 @@ probe "vitrin IPC" "vitrin_latest_release_version" || FAIL=1
 probe "overflow default browser" "chrome-overflow-default-browser-promo" || FAIL=1
 probe "overflow menu delegate" "overflowActionsBoot" || FAIL=1
 probe "overflow menu accel" "data-chrome-menu-accel" || FAIL=1
+probe "tab search premium" "chrome-tab-search-scrim" || FAIL=1
+probe "tab search rows" "chrome-tab-search-result-title" || FAIL=1
 
 rm -f "${STR_TMP}"
 

@@ -5363,11 +5363,43 @@ export function initChromeTabHoverPreview() {
   root.setAttribute("data-cpf4-shell-chrome-100-tab-hover-preview-ready", "1");
 }
 
+function chromeTabSearchScrimEl() {
+  return document.getElementById("chrome-tab-search-scrim");
+}
+
+function syncChromeTabSearchAnchor() {
+  const dialog = document.getElementById("chrome-tab-search");
+  if (!dialog || dialog.classList.contains("hidden")) return;
+  const anchor = document.querySelector(".tab-strip") || document.querySelector("header.chrome");
+  if (!anchor) return;
+  const rect = anchor.getBoundingClientRect();
+  const top = Math.max(8, Math.round(rect.bottom + 6));
+  dialog.style.top = `${top}px`;
+  dialog.style.left = "50%";
+  dialog.style.transform = "translateX(-50%)";
+}
+
 function hideChromeTabSearch() {
   const dialog = document.getElementById("chrome-tab-search");
+  const scrim = chromeTabSearchScrimEl();
   if (!dialog) return;
   dialog.classList.add("hidden");
   dialog.setAttribute("aria-hidden", "true");
+  scrim?.classList.add("hidden");
+  scrim?.setAttribute("aria-hidden", "true");
+}
+
+function resolveChromeTabSearchActiveId(tabs) {
+  const activeEl = document.querySelector(".tabs .tab.active[data-tab-id]");
+  if (activeEl?.dataset?.tabId) {
+    const fromDom = Number(activeEl.dataset.tabId);
+    if (Number.isFinite(fromDom)) return fromDom;
+  }
+  const shell = window.__lertivaShellState;
+  const fromShell = Number(shell?.active_tab_id ?? shell?.activeTabId);
+  if (Number.isFinite(fromShell)) return fromShell;
+  const fromTabs = tabs?.find((t) => t.is_active)?.id;
+  return Number.isFinite(Number(fromTabs)) ? Number(fromTabs) : null;
 }
 
 function renderChromeTabSearchResults(query, tabs) {
@@ -5375,6 +5407,7 @@ function renderChromeTabSearchResults(query, tabs) {
   if (!list) return;
   list.replaceChildren();
   const q = String(query ?? "").trim().toLowerCase();
+  const activeId = resolveChromeTabSearchActiveId(tabs);
   const rows = (tabs ?? []).filter((tab) => {
     if (!q) return true;
     const title = tabStripTitle(tab, tabs).toLowerCase();
@@ -5384,9 +5417,26 @@ function renderChromeTabSearchResults(query, tabs) {
   for (const tab of rows) {
     const item = document.createElement("li");
     item.className = "chrome-tab-search-result";
+    if (activeId != null && Number(tab.id) === activeId) {
+      item.classList.add("chrome-tab-search-result-active");
+    }
     item.setAttribute("role", "option");
+    item.dataset.tabId = String(tab.id);
     const title = tabStripTitle(tab, tabs);
-    item.textContent = `${title} — ${tab.location ?? ""}`;
+    const favicon = document.createElement("span");
+    favicon.className = "chrome-tab-search-result-favicon";
+    favicon.setAttribute("aria-hidden", "true");
+    const textWrap = document.createElement("span");
+    textWrap.className = "chrome-tab-search-result-text";
+    const titleEl = document.createElement("span");
+    titleEl.className = "chrome-tab-search-result-title";
+    titleEl.textContent = title;
+    const urlEl = document.createElement("span");
+    urlEl.className = "chrome-tab-search-result-url";
+    const loc = String(tab.location ?? "").trim();
+    urlEl.textContent = loc || "—";
+    textWrap.append(titleEl, urlEl);
+    item.append(favicon, textWrap);
     item.addEventListener("click", () => {
       hideChromeTabSearch();
       window.__lertivaShellActivateTab?.(tab.id);
@@ -5394,6 +5444,13 @@ function renderChromeTabSearchResults(query, tabs) {
     list.appendChild(item);
   }
   list.setAttribute("data-cpf4-shell-chrome-100-tab-search-count", String(rows.length));
+}
+
+function bindChromeTabSearchScrimOnce() {
+  const scrim = chromeTabSearchScrimEl();
+  if (!scrim || scrim.dataset.cpf4TabSearchScrimBound === "1") return;
+  scrim.dataset.cpf4TabSearchScrimBound = "1";
+  scrim.addEventListener("click", () => hideChromeTabSearch());
 }
 
 function collectChromeTabSearchRows() {
@@ -5408,13 +5465,19 @@ function collectChromeTabSearchRows() {
 export function openChromeTabSearch(tabs) {
   const dialog = document.getElementById("chrome-tab-search");
   const input = document.getElementById("chrome-tab-search-input");
+  const scrim = chromeTabSearchScrimEl();
   if (!dialog || !input) return;
+  bindChromeTabSearchScrimOnce();
   tabSearchTabsCache = tabs ?? [];
   dialog.classList.remove("hidden");
   dialog.setAttribute("aria-hidden", "false");
+  scrim?.classList.remove("hidden");
+  scrim?.setAttribute("aria-hidden", "false");
+  syncChromeTabSearchAnchor();
   input.value = "";
   renderChromeTabSearchResults("", tabSearchTabsCache);
   input.focus();
+  input.select();
 }
 
 export function initChromeTabSearch() {
@@ -5423,18 +5486,27 @@ export function initChromeTabSearch() {
   const input = document.getElementById("chrome-tab-search-input");
   if (!toggle || !dialog || !input || dialog.dataset.cpf4TabSearchBound === "1") return;
   dialog.dataset.cpf4TabSearchBound = "1";
+  bindChromeTabSearchScrimOnce();
   toggle.addEventListener("click", () => {
     openChromeTabSearch(collectChromeTabSearchRows());
   });
   input.addEventListener("input", () => {
     renderChromeTabSearchResults(input.value, tabSearchTabsCache);
   });
+  window.addEventListener(
+    "resize",
+    () => {
+      syncChromeTabSearchAnchor();
+    },
+    { passive: true },
+  );
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && !dialog.classList.contains("hidden")) {
       hideChromeTabSearch();
     }
   });
   dialog.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
+  dialog.setAttribute("data-chrome-tab-search-premium", "1");
   document.documentElement.setAttribute("data-cpf4-shell-chrome-100-tab-search-ready", "1");
 }
 

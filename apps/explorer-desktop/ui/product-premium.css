@@ -262,11 +262,6 @@ html[data-cpf4-shell-chrome-settings-tree-ready="1"] .chrome-settings-depth-chip
   color: #188038;
 }
 
-/* CPF-4 Chrome 100 W6 — çoklu pencere */
-html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window .tab-strip {
-  background: rgb(210 227 252 / 0.96);
-}
-
 /* CPF-4 Chrome 100 W10 — çoklu pencere golden roster */
 html[data-product-shell="premium-v2"] .chrome-multi-window-golden-roster {
   margin: 4px 12px 8px;

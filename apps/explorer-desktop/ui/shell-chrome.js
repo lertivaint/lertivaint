@@ -4305,21 +4305,7 @@ export function syncChromeShellChrome100SecondaryWindowChrome() {
   root.setAttribute("data-cpf4-shell-chrome-100-secondary-window", isSecondary ? "1" : "0");
   root.setAttribute("data-cpf4-shell-chrome-100-window-label", String(label));
   document.querySelector(".chrome")?.classList.toggle("chrome-shell-secondary-window", isSecondary);
-  let pill = document.getElementById("chrome-window-context-pill");
-  if (!pill) {
-    pill = document.createElement("div");
-    pill.id = "chrome-window-context-pill";
-    pill.className = "chrome-window-context-pill hidden";
-    pill.setAttribute("role", "status");
-    document.querySelector(".chrome")?.prepend(pill);
-  }
-  pill.classList.toggle("hidden", !isSecondary);
-  if (isSecondary) {
-    pill.textContent = t("chrome-secondary-window-label", { label });
-    pill.setAttribute("data-cpf4-shell-chrome-100-w6", "1");
-  } else {
-    pill.removeAttribute("data-cpf4-shell-chrome-100-w6");
-  }
+  document.getElementById("chrome-window-context-pill")?.remove();
 }
 
 export function syncChromeShellChrome100W6Markers(mw = {}) {

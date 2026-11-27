@@ -56,7 +56,7 @@ import {
   initChromeSettingsTreeV2ProgramSignoff,
   syncSearchProviderChromeSurfaces,
   maybeShowEuSearchChoiceDialog,
-} from "./shell-chrome.js?v=0.0.141-chrome-overflow-menu-accel-7ba5";
+} from "./shell-chrome.js?v=0.0.142-secondary-window-chrome-parity-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";

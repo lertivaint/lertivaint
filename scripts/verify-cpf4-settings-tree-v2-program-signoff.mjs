@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contract = "cpf4-settings-tree-v2-program-v1";
-const wave = "0.0.141-chrome-overflow-menu-accel-7ba5";
+const wave = "0.0.142-secondary-window-chrome-parity-7ba5";
 const errors = [];
 
 const chain = [

@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
             return { app_version: "0.0.40" };
           }
           if (cmd === "shell_build_identity") {
-            return { ui_main_cache_query: "0.0.141-chrome-overflow-menu-accel-7ba5" };
+            return { ui_main_cache_query: "0.0.142-secondary-window-chrome-parity-7ba5" };
           }
           if (cmd === "shell_open_default_browser_settings" || cmd === "shell_open_external_url") {
             return null;

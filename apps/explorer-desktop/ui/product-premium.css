@@ -1478,11 +1478,27 @@ html[data-product-shell="premium-v2"] .chrome-lite-dialog {
   border-radius: 12px;
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.22);
   z-index: 2147483646;
+  background: #fff;
 }
 
-html[data-product-shell="premium-v2"] .chrome-lite-dialog[open] {
+html[data-product-shell="premium-v2"] .chrome-lite-dialog[open],
+html[data-product-shell="premium-v2"] .chrome-lite-dialog.chrome-lite-dialog-surface-open {
   position: fixed;
-  margin: auto;
+  margin: 0;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+html[data-product-shell="premium-v2"] .chrome-lite-dialog-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  background: rgb(32 33 36 / 0.32);
+}
+
+html[data-product-shell="premium-v2"] .chrome-lite-dialog-scrim.hidden {
+  display: none !important;
 }
 
 html[data-product-shell="premium-v2"] .chrome-lite-dialog::backdrop {

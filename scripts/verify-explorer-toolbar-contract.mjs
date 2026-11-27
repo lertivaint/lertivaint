@@ -108,6 +108,12 @@ const liteDialogBoot = readFileSync(`${UI}/chrome-lite-dialog-boot.js`, "utf8");
 if (!liteDialogBoot.includes("createBookmarkFolder") || !liteDialogBoot.includes("tabGroupAdd")) {
   errors.push("chrome-lite-dialog-boot must wire folder + tab group dialogs");
 }
+if (!liteDialogBoot.includes("chrome-lite-dialog-surface-open") || !liteDialogBoot.includes("chrome-lite-dialog-scrim")) {
+  errors.push("chrome-lite-dialog-boot must use WKWebView scrim overlay");
+}
+if (!html.includes('id="chrome-lite-dialog-scrim"')) {
+  errors.push("index.html: chrome-lite-dialog-scrim missing");
+}
 if (!html.includes("chrome-lite-dialog-boot.js")) {
   errors.push("index.html must load chrome-lite-dialog-boot.js before main.js");
 }

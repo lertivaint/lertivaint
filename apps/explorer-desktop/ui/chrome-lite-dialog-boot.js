@@ -1,39 +1,79 @@
 /**
- * Yer imi klasörü + sekme grubu — overflow, main.js yüklenmeden önce çalışır (WebKit prompt yok).
+ * Yer imi klasörü + sekme grubu — WebKit/Tauri'de <dialog showModal> yerine scrim + sabit panel.
  */
 (function () {
   if (document.documentElement.dataset.chromeLiteDialogBoot === "1") return;
   document.documentElement.dataset.chromeLiteDialogBoot = "1";
 
+  const SCRIM_ID = "chrome-lite-dialog-scrim";
+  let activeDialog = null;
+
+  function scrimEl() {
+    return document.getElementById(SCRIM_ID);
+  }
+
+  function ensureBodyChild(el) {
+    if (el && el.parentElement !== document.body) {
+      document.body.appendChild(el);
+    }
+  }
+
   function bindDialog(dialog) {
     if (!dialog || dialog.dataset.bound === "1") return;
     dialog.dataset.bound = "1";
-    const sealHidden = () => dialog.setAttribute("hidden", "");
+    const sealHidden = () => {
+      dialog.classList.remove("chrome-lite-dialog-surface-open");
+      dialog.setAttribute("hidden", "");
+    };
     dialog.addEventListener("close", sealHidden);
     dialog.addEventListener("cancel", sealHidden);
+  }
+
+  function showScrim() {
+    const scrim = scrimEl();
+    if (!scrim) return;
+    ensureBodyChild(scrim);
+    scrim.classList.remove("hidden");
+    scrim.setAttribute("aria-hidden", "false");
+  }
+
+  function hideScrim() {
+    const scrim = scrimEl();
+    if (!scrim) return;
+    scrim.classList.add("hidden");
+    scrim.setAttribute("aria-hidden", "true");
   }
 
   function openDialog(dialog, input) {
     window.__lertivaCloseChromeOverflowMenu?.();
     window.__lertivaCloseChromeProfileMenu?.();
     if (!dialog) return false;
+    ensureBodyChild(dialog);
+    activeDialog = dialog;
     dialog.removeAttribute("hidden");
+    dialog.classList.add("chrome-lite-dialog-surface-open");
+    dialog.setAttribute("aria-modal", "true");
+    dialog.setAttribute("role", "dialog");
     document.documentElement.dataset.chromeLiteDialogOpen = "1";
+
+    let usedNative = false;
     try {
       if (typeof dialog.showModal === "function") {
         dialog.showModal();
-      } else if (typeof dialog.show === "function") {
-        dialog.show();
+        usedNative = dialog.open === true;
       }
     } catch (err) {
       console.warn("chrome-lite-dialog showModal", err);
+    }
+    if (!usedNative) {
       try {
         dialog.show?.();
       } catch {
-        /* non-modal fallback */
+        /* overlay CSS carries visibility */
       }
     }
-    dialog.style.zIndex = "2147483646";
+
+    showScrim();
     requestAnimationFrame(() => {
       input?.focus();
       input?.select();
@@ -48,8 +88,30 @@
     } catch {
       /* ignore */
     }
+    dialog.classList.remove("chrome-lite-dialog-surface-open");
     dialog.setAttribute("hidden", "");
-    delete document.documentElement.dataset.chromeLiteDialogOpen;
+    if (activeDialog === dialog) {
+      activeDialog = null;
+    }
+    if (!activeDialog) {
+      hideScrim();
+      delete document.documentElement.dataset.chromeLiteDialogOpen;
+    }
+  }
+
+  function bindScrimOnce() {
+    const scrim = scrimEl();
+    if (!scrim || scrim.dataset.bound === "1") return;
+    scrim.dataset.bound = "1";
+    scrim.addEventListener("click", () => {
+      if (activeDialog) closeDialog(activeDialog);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || ev.defaultPrevented) return;
+      if (!activeDialog) return;
+      ev.preventDefault();
+      closeDialog(activeDialog);
+    });
   }
 
   async function applyShell(shell) {
@@ -79,6 +141,7 @@
   const groupForm = document.getElementById("tab-group-form");
   const groupInput = document.getElementById("tab-group-input");
 
+  bindScrimOnce();
   bindDialog(folderDialog);
   bindDialog(groupDialog);
 
@@ -105,6 +168,7 @@
   };
 
   window.__lertivaOpenChromeLiteDialog = openDialog;
+  window.__lertivaCloseChromeLiteDialog = closeDialog;
 
   if (folderForm) {
     folderForm.addEventListener("submit", async (event) => {
@@ -172,6 +236,29 @@
       }
     });
   }
+
+  function wireToolbarFolderButtons() {
+    document.getElementById("bookmark-folder-add")?.addEventListener(
+      "click",
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.__lertivaOpenBookmarkFolderDialog?.();
+      },
+      true,
+    );
+    document.getElementById("tab-group-add")?.addEventListener(
+      "click",
+      (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        window.__lertivaOpenTabGroupDialog?.();
+      },
+      true,
+    );
+  }
+
+  wireToolbarFolderButtons();
 
   window.__lertivaRegisterShellAction?.(
     "createBookmarkFolder",

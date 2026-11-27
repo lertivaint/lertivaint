@@ -530,6 +530,10 @@ html[data-product-shell="premium-v2"] .chrome-window-context-pill.hidden {
   display: none;
 }
 
+html[data-product-shell="premium-v2"] .chrome.chrome-shell-secondary-window {
+  /* CPF-4 Chrome %100 W6 — ikincil pencere kabuk sınıfı */
+}
+
 html[data-product-shell="premium-v2"] [data-shell-action="openNewWindow"][data-cpf4-shell-chrome-100-new-window="1"] {
   font-weight: 500;
 }

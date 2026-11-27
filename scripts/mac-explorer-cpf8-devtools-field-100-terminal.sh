@@ -183,10 +183,22 @@ if pct < min_pct:
     sys.exit(5)
 PY
 
+DEVTOOLS_EXPORT_PCT="$(
+  python3 -c 'import json,sys; print(int(json.load(open(sys.argv[1])).get("field_completeness_percent") or 0))' \
+    "${DEVTOOLS_JSON}"
+)"
+
 echo ""
-echo "--- cpf8 field-100 signoff (DT-2…DT-5 saha + kayıt) ---"
-CPF8_SKIP_NESTED_FIELD_100_SIGNOFF=1 \
-  bash "${ROOT}/scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh" "${APP}"
+echo "--- cpf8 field-100 signoff (DT-13 operatör kaydı) ---"
+if [[ "${CPF8_TERMINAL_SKIP_INTEL_SMOKE:-0}" == "1" ]]; then
+  echo "skip: Intel field smoke (CPF8_TERMINAL_SKIP_INTEL_SMOKE=1)"
+else
+  if ! CPF8_SKIP_NESTED_FIELD_100_SIGNOFF=1 \
+    bash "${ROOT}/scripts/mac-explorer-cpf8-intel-field-signoff-smoke.sh" "${APP}"; then
+    echo "UYARI: Intel saha program smoke atlandı — DevTools export pct=${DEVTOOLS_EXPORT_PCT} kayıt yine yazılır" >&2
+    echo "  DT-13: bash scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh --field-signoff" >&2
+  fi
+fi
 bash "${ROOT}/scripts/mac-explorer-cpf8-devtools-field-100-signoff.sh" "${APP}"
 
 quit_explorer

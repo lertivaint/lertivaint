@@ -2,6 +2,7 @@
 
 import { initDevToolsTargetPicker } from "./shell-devtools-target-picker.js";
 import { initDevToolsDeviceToolbar } from "./shell-devtools-device-toolbar.js";
+import { initDevToolsLertivaTimeline } from "./shell-devtools-lertiva-timeline.js";
 
 let dockState = {
   targetUrl: "",
@@ -118,6 +119,11 @@ export function initDevToolsDock({
     onTargetChange: () => {},
   });
   initDevToolsDeviceToolbar({ translate });
+  const lertivaTimeline = initDevToolsLertivaTimeline({
+    invoke,
+    translate,
+    showNavError,
+  });
 
   const selectedTargetId = () => {
     const raw = targetPicker?.select?.value;
@@ -196,6 +202,7 @@ export function initDevToolsDock({
     }
     await syncDockButtons();
     await syncToolbarDevToolsBtn();
+    await lertivaTimeline.refresh?.();
   };
 
   const applyDomSmokeMeta = async () => {

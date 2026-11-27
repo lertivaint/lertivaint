@@ -565,7 +565,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.156-cpf8-dt8-application-privacy-7ba5";
+    "0.0.157-cpf8-dt10-lertiva-timeline-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -7028,6 +7028,32 @@ struct OsrFluidityStatusExport {
     status: OsrFluidityStatus,
 }
 
+/// DT-10 — DevTools dock Lertiva-only OSR/IPC/sandbox timeline.
+#[tauri::command]
+fn shell_devtools_lertiva_timeline_snapshot(
+    state: State<AppState>,
+) -> Result<lertiva_core::devtools::DevToolsLertivaTimelineSnapshot, String> {
+    let fluidity = shell_osr_fluidity_status();
+    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let site_pp = renderer.site_per_process_status();
+    let sandbox = build_shell_sandbox_parity_status(&shell, &site_pp);
+    let dt = lertiva_core::devtools::devtools_status();
+    let input = lertiva_core::devtools::DevToolsLertivaTimelineInput {
+        osr_fused_hz: fluidity.fused_hz_estimate,
+        osr_jank_count_60s: fluidity.scroll_jank_count_60s,
+        osr_coalesce_ready: fluidity.production_coalesce_ready,
+        sandbox_enforce_effective: sandbox.sandbox_enforce_effective,
+        site_per_process_enforced: sandbox.site_per_process_enforced,
+        shell_tab_count: sandbox.tab_count,
+        devtools_enabled: dt.enabled,
+        devtools_port: dt.port,
+    };
+    Ok(lertiva_core::devtools::devtools_lertiva_timeline_snapshot(
+        &input,
+    ))
+}
+
 /// Saha: Terminal’den `cat` ile okunabilir son fluidity JSON (tek snapshot — 2 sn pencere kayması yok).
 #[tauri::command]
 fn shell_export_osr_fluidity_status_json() -> Result<OsrFluidityStatusExport, String> {
@@ -11120,6 +11146,7 @@ pub fn run() {
             shell_page_application_frontend,
             shell_page_privacy_frontend,
             shell_devtools_page_targets,
+            shell_devtools_lertiva_timeline_snapshot,
             shell_export_osr_fluidity_status_json,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,

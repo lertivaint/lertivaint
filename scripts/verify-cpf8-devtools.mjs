@@ -137,4 +137,8 @@ execSync("node scripts/verify-cpf8-dt9-pml-ceiling-100.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-dt10-lertiva-only-overlays.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf8-devtools: ok");

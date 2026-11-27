@@ -3107,8 +3107,29 @@
             <button type="button" id="devtools-dock-close" data-i18n="devtools-dock-close">
               Kapat
             </button>
+            <button
+              type="button"
+              id="devtools-lertiva-timeline-toggle"
+              class="devtools-lertiva-timeline-toggle"
+              data-i18n="devtools-lertiva-timeline-toggle"
+              aria-pressed="false"
+            >
+              Lertiva timeline
+            </button>
           </div>
         </header>
+        <aside
+          id="devtools-lertiva-timeline"
+          class="devtools-lertiva-timeline hidden"
+          aria-label="Lertiva-only DevTools timeline"
+        >
+          <p
+            id="devtools-lertiva-timeline-meta"
+            class="devtools-lertiva-timeline-meta"
+            data-i18n="devtools-lertiva-timeline-meta"
+          ></p>
+          <ul id="devtools-lertiva-timeline-rows" class="devtools-lertiva-timeline-rows"></ul>
+        </aside>
         <iframe
           id="devtools-dock-frame"
           class="devtools-dock-frame"
@@ -3308,7 +3329,7 @@
     <script src="chrome-overflow-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
     <script src="chrome-profile-menu-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
     <script src="explorer-tab-emergency-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.156-cpf8-dt8-application-privacy-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.157-cpf8-dt10-lertiva-timeline-7ba5"></script>
     <script>
       (function () {
         const WAVE = "0.0.144-chrome-downloads-page-7ba5";

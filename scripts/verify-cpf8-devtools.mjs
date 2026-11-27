@@ -145,4 +145,8 @@ execSync("node scripts/verify-cpf8-dt11-recorder-cdp.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-dt12-chrome-surpass-signoff.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf8-devtools: ok");

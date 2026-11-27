@@ -8,8 +8,9 @@
 | **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Tamam |
 | **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Tamam (#1341) |
 | **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Tamam (#1342) |
-| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | PR açık |
-| **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Bu dal |
+| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Tamam (#1344) |
+| **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Tamam (#1345) |
+| **P5 DT-12** | `cpf8-dt12-chrome-surpass-signoff-v1` | DT-7…11 zincir + Playwright; Mac saha isteğe bağlı | Bu dal |
 
 ## %100 tanımı (her faz)
 
@@ -59,3 +60,11 @@ Doğrulama: `node scripts/verify-cpf8-dt10-lertiva-only-overlays.mjs`
 - `testdata/devtools/cpf8-recorder-replay-fixture.json` — CI replay planı (`replay_steps`)
 
 Doğrulama: `node scripts/verify-cpf8-dt11-recorder-cdp.mjs`
+
+## P5 kabul (DT-12)
+
+- DT-7…DT-11 verify betikleri tek komutta
+- Playwright: `e2e/cpf8-devtools-dt7-dt11-surpass.spec.mjs` (etiketler, timeline, recorder)
+- Mac saha (opsiyonel): `bash scripts/mac-explorer-cpf8-dt7-dt11-surpass-chain.sh --mac-smoke`
+
+Doğrulama: `node scripts/verify-cpf8-dt12-chrome-surpass-signoff.mjs`

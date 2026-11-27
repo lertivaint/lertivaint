@@ -1690,6 +1690,28 @@ pub fn cpf8_dt11_recorder_cdp_signoff_ready() -> bool {
         && cpf8_dt11_recorder_embedded_ready()
 }
 
+/// DT-12 — DT-7…DT-11 repo + Playwright surpass signoff.
+pub const CPF8_DT12_CHROME_SURPASS_SIGNOFF_CONTRACT: &str = "cpf8-dt12-chrome-surpass-signoff-v1";
+
+fn cpf8_dt12_chrome_surpass_e2e_embedded_ready() -> bool {
+    const E2E: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../e2e/cpf8-devtools-dt7-dt11-surpass.spec.mjs"
+    ));
+    E2E.contains(CPF8_DT12_CHROME_SURPASS_SIGNOFF_CONTRACT)
+        && E2E.contains(CPF8_DT11_RECORDER_CDP_CONTRACT)
+        && E2E.contains(CPF8_DT10_LERTIVA_ONLY_OVERLAYS_CONTRACT)
+}
+
+pub fn cpf8_dt12_chrome_surpass_signoff_ready() -> bool {
+    cpf8_shell_webview_inspector_labeled_ready()
+        && cpf8_dt8_application_privacy_signoff_ready()
+        && cpf8_dt9_pml_ceiling_100_ready()
+        && cpf8_dt10_lertiva_only_signoff_ready()
+        && cpf8_dt11_recorder_cdp_signoff_ready()
+        && cpf8_dt12_chrome_surpass_e2e_embedded_ready()
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -2291,6 +2313,12 @@ mod tests {
         assert_eq!(CPF8_DT11_RECORDER_CDP_CONTRACT, "cpf8-dt11-recorder-cdp-v1");
         assert!(cpf8_recorder_replay_fixture_ready());
         assert!(cpf8_dt11_recorder_cdp_signoff_ready());
+    }
+
+    #[test]
+    fn cpf8_dt12_chrome_surpass_signoff() {
+        assert!(cpf8_dt12_chrome_surpass_e2e_embedded_ready());
+        assert!(cpf8_dt12_chrome_surpass_signoff_ready());
     }
 
     #[test]

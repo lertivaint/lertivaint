@@ -2396,7 +2396,10 @@ export function initShellChrome({
   syncShellDeveloperSurfaceFromStorage();
   void bootstrapShellDeveloperSurface(window.__TAURI__?.core?.invoke);
 
-  window.__lertivaShellActivateTab = onActivate;
+  window.__lertivaShellActivateTab = (tabId) => {
+    dismissOpenChromeSidePanel();
+    onActivate(tabId);
+  };
   window.__lertivaShellCloseTab = onClose;
   window.__lertivaToggleTabGroupCollapsed = onToggleTabGroupCollapsed;
 
@@ -6333,6 +6336,9 @@ function toggleSidePanel(id, open) {
     focusChromeSidePanelClose(el);
   } else {
     el.classList.add("hidden");
+    if (id === "shell-settings-panel") {
+      syncChromeVisualParitySettingsEmbed(null);
+    }
     syncChromeSidePanelA11y(null);
     focusChromeSidePanelToggle(id);
   }
@@ -7686,9 +7692,15 @@ export function initChromeSidePanels({
   document.getElementById("site-permissions-toggle")?.addEventListener("click", () =>
     openSitePermissions(),
   );
-  document.getElementById("shell-settings-toggle")?.addEventListener("click", () =>
-    openShellSettings(),
-  );
+  document.getElementById("shell-settings-toggle")?.addEventListener("click", () => {
+    const panel = document.getElementById("shell-settings-panel");
+    const open = panel && !panel.classList.contains("hidden");
+    if (open) {
+      toggleSidePanel("shell-settings-panel", false);
+      return;
+    }
+    void openShellSettings();
+  });
 
   window.__lertivaRegisterShellAction?.("openHistoryPanel", openHistory);
   window.__lertivaRegisterShellAction?.("openSitePermissionsPanel", openSitePermissions);

@@ -565,7 +565,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapan
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.143-chrome-tab-search-parity-7ba5";
+    "0.0.144-chrome-downloads-page-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -621,7 +621,7 @@ fn clear_ntp_osr_cache(shell: &mut ShellState) {
         let TabKind::Web(url) = &tab.kind else {
             continue;
         };
-        if lertiva_shell::is_product_newtab_url(&url.to_string()) && tab.render_meta.is_some() {
+        if lertiva_shell::is_shell_embedded_page_url(&url.to_string()) && tab.render_meta.is_some() {
             tab.render_meta = None;
             cleared = true;
         }
@@ -908,7 +908,7 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     };
     let tab_id = tab.id;
     let url = url.to_string();
-    if lertiva_shell::is_product_newtab_url(&url) {
+    if lertiva_shell::is_shell_embedded_page_url(&url) {
         return Ok(());
     }
     if tab.render_meta.is_none() {
@@ -975,7 +975,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         .ok_or_else(|| "no active tab".to_string())?;
     match &tab.kind {
         TabKind::Web(url) => {
-            let is_ntp = lertiva_shell::is_product_newtab_url(&url.to_string());
+            let is_ntp = lertiva_shell::is_shell_embedded_page_url(&url.to_string());
             let use_iframe = shell_iframe_fallback(tab) || is_ntp;
             let cef_runtime_ready = cef_bundle_staged();
             Ok(NavigateView {
@@ -1072,7 +1072,7 @@ fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy)
     let TabKind::Web(url) = &tab.kind else {
         return false;
     };
-    if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+    if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
         return false;
     }
     if policy == SyncRendererPolicy::PreferCachedRender && tab.render_meta.is_some() {
@@ -2683,7 +2683,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         let TabKind::Web(url) = &tab.kind else {
             return Ok(());
         };
-        if shell_iframe_fallback(tab) || lertiva_shell::is_product_newtab_url(&url.to_string()) {
+        if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
             return Ok(());
         }
         if policy == SyncRendererPolicy::PreferCachedRender
@@ -2839,7 +2839,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     }
     let tab_id = tab.id;
     let url = url.to_string();
-    if lertiva_shell::is_product_newtab_url(&url) {
+    if lertiva_shell::is_shell_embedded_page_url(&url) {
         if let Some(t) = shell.tabs.iter_mut().find(|t| t.id == tab_id) {
             if t.render_meta.is_some() {
                 t.render_meta = None;
@@ -5319,7 +5319,7 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     };
     let tab_id = tab.id;
     let url = url.to_string();
-    if lertiva_shell::is_product_newtab_url(&url) {
+    if lertiva_shell::is_shell_embedded_page_url(&url) {
         return Ok(None);
     }
     // Deferred navigate clears meta until CEF commits; paint_tick must still pump the child.
@@ -11439,7 +11439,7 @@ mod ui_locale_tests {
         let mut shell = lertiva_shell::ShellState::new();
         shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
         let view = super::build_navigate_view(&shell).expect("navigate view");
-        assert!(lertiva_shell::is_product_newtab_url(&view.location));
+        assert!(lertiva_shell::is_shell_embedded_page_url(&view.location));
         assert!(
             view.use_iframe,
             "product newtab must use local start.html, not CEF OSR"

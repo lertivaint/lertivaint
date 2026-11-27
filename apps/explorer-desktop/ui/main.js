@@ -56,7 +56,10 @@ import {
   initChromeSettingsTreeV2ProgramSignoff,
   syncSearchProviderChromeSurfaces,
   maybeShowEuSearchChoiceDialog,
-} from "./shell-chrome.js?v=0.0.143-chrome-tab-search-parity-7ba5";
+  isProductDownloadsLocation,
+  syncChromeDownloadsPageIframe,
+  openChromeDownloadsFromMenu,
+} from "./shell-chrome.js?v=0.0.144-chrome-downloads-page-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
@@ -418,12 +421,21 @@ function usesLocalStartPage(location) {
   return (
     lower.includes("newtab.lertivaint") ||
     lower === "about:newtab" ||
-    lower.includes("start.html")
+    lower.includes("start.html") ||
+    isProductDownloadsLocation(location)
   );
 }
 
 function resolveContentFrameSrc(location) {
-  if (usesLocalStartPage(location)) {
+  if (isProductDownloadsLocation(location)) {
+    return new URL("downloads.html", window.location.href).href;
+  }
+  if (
+    !location ||
+    location.toLowerCase().includes("newtab.lertivaint") ||
+    location.toLowerCase() === "about:newtab" ||
+    location.toLowerCase().includes("start.html")
+  ) {
     return new URL("start.html", window.location.href).href;
   }
   return location;
@@ -518,12 +530,6 @@ async function applyIframeWebView(view) {
     void refreshEngineGateBanner();
   };
   frame.onload = onFrameReady;
-  if (usesLocalStartPage(view.location)) {
-    const startUrl = new URL("start.html", window.location.href).href;
-    frame.removeAttribute("srcdoc");
-    frame.src = startUrl;
-    return;
-  }
   frame.removeAttribute("srcdoc");
   frame.src = resolveContentFrameSrc(view.location);
 }
@@ -538,8 +544,16 @@ function syncShellNtpState(location) {
 }
 
 function omniboxDisplayLocation(location) {
-  if (usesLocalStartPage(location)) {
+  if (
+    !location ||
+    location.toLowerCase().includes("newtab.lertivaint") ||
+    location.toLowerCase() === "about:newtab" ||
+    location.toLowerCase().includes("start.html")
+  ) {
     return "";
+  }
+  if (isProductDownloadsLocation(location)) {
+    return "chrome://downloads";
   }
   return location;
 }
@@ -5150,6 +5164,63 @@ window.addEventListener("message", (ev) => {
     })();
     return;
   }
+  if (ev.data?.type === "lertivaint-downloads-ready") {
+    void (async () => {
+      try {
+        const snap = cachedBootShellSnap ?? (await invoke("shell_snapshot"));
+        const shell = prepareShellChromeView(snap);
+        syncChromeDownloadsPageIframe(shell.downloads);
+      } catch (err) {
+        console.warn("downloads page sync", err);
+      }
+    })();
+    return;
+  }
+  if (ev.data?.type === "lertivaint-downloads-action") {
+    const action = String(ev.data.action ?? "");
+    const id = ev.data.id != null ? Number(ev.data.id) : null;
+    void (async () => {
+      try {
+        switch (action) {
+          case "open":
+            if (Number.isFinite(id)) await invoke("shell_open_download", { id });
+            break;
+          case "reveal":
+            if (Number.isFinite(id)) await invoke("shell_show_download_in_folder", { id });
+            break;
+          case "remove":
+            if (Number.isFinite(id)) {
+              const shell = await invoke("shell_remove_download", { id });
+              renderShellChrome(shell);
+            }
+            break;
+          case "cancel":
+            if (Number.isFinite(id)) {
+              const shell = await invoke("shell_cancel_download", { id });
+              renderShellChrome(shell);
+            }
+            break;
+          case "retry":
+            if (Number.isFinite(id)) {
+              const shell = await invoke("shell_retry_download", { id });
+              renderShellChrome(shell);
+            }
+            break;
+          case "clearCompleted": {
+            const shell = await invoke("shell_clear_completed_downloads");
+            renderShellChrome(shell);
+            break;
+          }
+          default:
+            break;
+        }
+        clearNavError();
+      } catch (err) {
+        showNavError(String(err));
+      }
+    })();
+    return;
+  }
   if (ev.data?.type === "lertivaint-navigate" && ev.data.url) {
     const url = String(ev.data.url);
     omnibox.value = omniboxDisplayLocation(url) || url;
@@ -7646,7 +7717,7 @@ document.addEventListener("keydown", (ev) => {
   if (mod && !shift && ev.key.toLowerCase() === "j") {
     if (!chromeDownloadsShelfShortcutEnabled()) return;
     ev.preventDefault();
-    focusDownloadShelf();
+    openChromeDownloadsFromMenu();
     return;
   }
   if (mod && ev.key.toLowerCase() === "h") {

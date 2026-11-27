@@ -136,6 +136,21 @@ function isProductNewtabLocation(location) {
   );
 }
 
+export const PRODUCT_DOWNLOADS_HOME = "https://downloads.lertivaint/";
+
+export function isProductDownloadsLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return (
+    lower.includes("downloads.lertivaint") ||
+    lower.startsWith("chrome://downloads") ||
+    lower.includes("downloads.html")
+  );
+}
+
+export function isShellEmbeddedPageLocation(location) {
+  return isProductNewtabLocation(location) || isProductDownloadsLocation(location);
+}
+
 /** CPF-6 program R1 — dürüst web uyumluluk özeti (verify-cpf6-web-compat-r1-macos-ui.mjs). */
 /** CPF-8 program R6 — R0–R5 saha + verify bundle (cpf8-devtools-program-signoff-last.json). */
 function cpf8DevToolsProgramFieldLine(dt, translate) {
@@ -1820,6 +1835,9 @@ function tabStripTitle(tab, tabList = []) {
   if (tab.pinned) {
     return (tab.title || tab.location).slice(0, 1).toUpperCase();
   }
+  if (isProductDownloadsLocation(tab.location)) {
+    return t("chrome-downloads-page-title");
+  }
   if (isProductNewtabLocation(tab.location)) {
     const ntpTabs = tabList.filter((row) => isProductNewtabLocation(row.location));
     if (ntpTabs.length > 1) {
@@ -1843,6 +1861,7 @@ export const CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON = 1;
 
 function tabFaviconGlyph(tab) {
   if (tab.pinned) return "📌";
+  if (isProductDownloadsLocation(tab.location)) return "↓";
   if (isProductNewtabLocation(tab.location)) return "◆";
   const host = String(tab.location ?? "").replace(/^https?:\/\//i, "").split("/")[0];
   if (!host) return "⌁";
@@ -3137,11 +3156,13 @@ export function omniboxLooksLikeUrl(raw) {
 /** CPF-4R-1 — chip modu: newtab | secure | insecure | search */
 export function omniboxChipModeFromInput(raw) {
   const t = (raw ?? "").trim();
-  if (
-    !t ||
-    t.toLowerCase().includes("newtab.lertivaint") ||
-    t.toLowerCase().includes("lertivault.xyz")
-  ) {
+  if (!t) {
+    return "newtab";
+  }
+  if (isProductDownloadsLocation(t) || t.toLowerCase().startsWith("chrome://downloads")) {
+    return "secure";
+  }
+  if (t.toLowerCase().includes("newtab.lertivaint") || t.toLowerCase().includes("lertivault.xyz")) {
     return "newtab";
   }
   if (omniboxLooksLikeUrl(t)) {
@@ -3288,6 +3309,7 @@ export function renderShellChrome(shell) {
   renderFindBar(prepared?.find);
   renderZoomIndicator(prepared);
   renderDownloadShelf(prepared?.downloads);
+  syncChromeDownloadsPageIframe(prepared?.downloads);
 
   tabsEl.replaceChildren();
   const rawGroups = prepared?.tab_groups?.groups ?? [];
@@ -8087,13 +8109,27 @@ export function openShellSettingsPanel() {
   }
 }
 
+export function syncChromeDownloadsPageIframe(downloads) {
+  const active = String(window.__lertivaActiveTabUrl ?? "");
+  if (!isProductDownloadsLocation(active)) return;
+  const frame = document.getElementById("content");
+  const win = frame?.contentWindow;
+  if (!win) return;
+  const items = downloads?.items ?? [];
+  win.postMessage(
+    {
+      type: "lertivaint-downloads-sync",
+      items,
+      labels: {
+        clearCompleted: t("download-clear-completed"),
+      },
+    },
+    "*",
+  );
+}
+
 export function openChromeDownloadsFromMenu() {
-  const target =
-    document.getElementById("download-shelf-toolbar") ?? document.getElementById("download-shelf");
-  target?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-  if (target && typeof target.focus === "function") {
-    target.focus({ preventScroll: true });
-  }
+  void window.__lertivaShellNavigateUrl?.(PRODUCT_DOWNLOADS_HOME);
 }
 
 export function openChromeExtensionsFromMenu() {

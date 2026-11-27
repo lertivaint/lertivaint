@@ -47,6 +47,26 @@ pub fn parse_url(input: &str) -> Result<Url, ParseError> {
     })
 }
 
+/// Ürün indirmeler sayfası — yerel `downloads.html` (Chrome `chrome://downloads` benzeri).
+pub fn is_product_downloads_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.contains("downloads.lertivaint") || lower.starts_with("chrome://downloads") {
+        return true;
+    }
+    parse_url(trimmed)
+        .ok()
+        .is_some_and(|u| u.host.eq_ignore_ascii_case("downloads.lertivaint"))
+}
+
+/// Kabuk iframe sayfaları (CEF atlanır).
+pub fn is_shell_embedded_page_url(raw: &str) -> bool {
+    is_product_newtab_url(raw) || is_product_downloads_url(raw)
+}
+
 /// Ürün yeni sekme URL’si — gerçek ağ yok; masaüstü kabuk yerel `start.html` gösterir.
 pub fn is_product_newtab_url(raw: &str) -> bool {
     let trimmed = raw.trim();
@@ -78,6 +98,14 @@ mod tests {
         assert!(is_product_newtab_url("https://newtab.lertivaint/"));
         assert!(is_product_newtab_url("about:newtab"));
         assert!(!is_product_newtab_url("https://example.com/"));
+    }
+
+    #[test]
+    fn product_downloads_url_detection() {
+        assert!(is_product_downloads_url("https://downloads.lertivaint/"));
+        assert!(is_product_downloads_url("chrome://downloads"));
+        assert!(is_shell_embedded_page_url("https://downloads.lertivaint/"));
+        assert!(!is_product_downloads_url("https://example.com/"));
     }
 
     #[test]

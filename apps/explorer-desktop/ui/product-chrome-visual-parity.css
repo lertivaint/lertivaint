@@ -684,6 +684,23 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .shell-sett
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-settings-embed="1"] main.viewport #content,
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-settings-embed="1"] main.viewport #osr-stage {
   visibility: hidden;
+  pointer-events: none;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]:not([data-chrome-settings-embed="1"])
+  main.viewport
+  #content,
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]:not([data-chrome-settings-embed="1"])
+  main.viewport
+  #osr-stage {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
+  #shell-settings-panel.shell-settings-panel.hidden {
+  display: none !important;
+  pointer-events: none !important;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]

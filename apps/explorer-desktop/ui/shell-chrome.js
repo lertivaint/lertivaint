@@ -3269,6 +3269,7 @@ function syncChromeProfileMenuIdentity(shellProfiles) {
 
 export function renderShellChrome(shell) {
   if (!tabsEl || !shell) return;
+  ensureChromeSettingsEmbedReleased();
   const prepared = prepareShellChromeView(shell);
   window.__lertivaActiveTabUrl = prepared.active_location ?? "";
   window.__lertivaDevToolsDockOnTabChange?.(prepared.active_location ?? "");
@@ -4011,6 +4012,20 @@ export function syncChromeSettingsPanelViewportMount(openPanelId) {
   } else {
     clearViewportMountMarker();
   }
+}
+
+/** Ayarlar kapalıyken embed/inert takılı kaldıysa sayfa tıklamalarını kilitler — temizle. */
+export function ensureChromeSettingsEmbedReleased() {
+  const panel = document.getElementById("shell-settings-panel");
+  if (panel && !panel.classList.contains("hidden")) return;
+  const root = document.documentElement;
+  const stuck =
+    root.dataset.chromeSettingsEmbed === "1" ||
+    root.dataset.chromeSidePanelOpen === "shell-settings-panel";
+  if (!stuck) return;
+  syncChromeVisualParitySettingsEmbed(null);
+  syncChromeSidePanelInert(null);
+  delete root.dataset.chromeSidePanelOpen;
 }
 
 /** chrome://settings — ayar paneli yalnızca header altındaki içerik alanını kaplar. */
@@ -6310,6 +6325,7 @@ export function initChromeSidePanelA11y() {
   syncChromeSettingsPaneChromeStyle();
   document.documentElement.dataset.cpf4r5ToolbarDensity = CPF4R5_TOOLBAR_DENSITY;
   window.__lertivaDismissChromeSidePanel = dismissOpenChromeSidePanel;
+  window.__lertivaEnsureChromeSettingsEmbedReleased = ensureChromeSettingsEmbedReleased;
   initToolbarTrailingChromeLayout();
   syncChromeSidePanelA11y(null);
   window.__keyboardTourInvokeLog?.push("init_side_panel_a11y");

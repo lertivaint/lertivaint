@@ -26,15 +26,32 @@ if [[ ! -d "${PACK}" ]]; then
 fi
 
 PACK_BIN="${PACK}/Contents/MacOS/explorer-desktop"
+PACK_UI="${PACK}/Contents/Resources/_up_/ui/index.html"
+UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || true)"
+LIB_QUERY="$(grep -m1 'SHELL_UI_MAIN_CACHE_QUERY:' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
+  | sed -n 's/.*"\([^"]*\)".*/\1/p' || true)"
+
 REBUILD="${LERTIVAINT_APPLY_REBUILD:-auto}"
 if [[ "${REBUILD}" != "0" ]]; then
   NEED=0
+  if [[ -n "${LIB_QUERY}" && -n "${UI_QUERY}" && "${LIB_QUERY}" != "${UI_QUERY}" ]]; then
+    echo "[apply-local-build] lib.rs SHELL_UI_MAIN_CACHE_QUERY (${LIB_QUERY}) != index.html (${UI_QUERY}) — rebuild zorunlu"
+    NEED=1
+  fi
   if [[ -x "${PACK_BIN}" ]]; then
     if ! strings "${PACK_BIN}" 2>/dev/null | grep -Fq "vitrin_latest_release_version"; then
       echo "[apply-local-build] pack ikilisi eski UI (vitrin fetch/CORS) — rebuild zorunlu"
       NEED=1
     fi
+    if [[ -n "${LIB_QUERY}" ]] && ! strings "${PACK_BIN}" 2>/dev/null | grep -Fq "main.js?v=${LIB_QUERY}"; then
+      echo "[apply-local-build] ikili eski main.js önbellek anahtarı (${LIB_QUERY}) — rebuild zorunlu"
+      NEED=1
+    fi
   else
+    NEED=1
+  fi
+  if [[ -f "${PACK_UI}" && "${ROOT}/apps/explorer-desktop/ui/index.html" -nt "${PACK_UI}" ]]; then
+    echo "[apply-local-build] pack içi gömülü UI eski — rebuild + ui rsync zorunlu"
     NEED=1
   fi
   for src in \
@@ -68,6 +85,13 @@ if [[ "${REBUILD}" != "0" ]]; then
     cp "${ROOT}/target/release/explorer-desktop" "${PACK_BIN}"
     chmod +x "${PACK_BIN}"
   fi
+fi
+
+SYNC_UI="${ROOT}/scripts/mac-explorer-sync-ui-to-app.sh"
+if [[ -x "${SYNC_UI}" ]]; then
+  bash "${SYNC_UI}" "${PACK}"
+else
+  echo "[apply-local-build] UYARI: mac-explorer-sync-ui-to-app.sh yok — gömülü UI güncellenmedi"
 fi
 
 if [[ -x "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh" ]]; then

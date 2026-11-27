@@ -249,6 +249,22 @@ test("overflow site permissions opens chrome permissions page", async ({ page })
   await expect(page.locator("#content")).toHaveAttribute("src", /permissions\.html/);
 });
 
+test("embedded permissions Escape exits to new tab", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#chrome-overflow-toggle").click();
+  await page.locator('[data-shell-action="openSitePermissionsPanel"]').click();
+  await expect(page.locator("#content")).toHaveAttribute("src", /permissions\.html/);
+  const permFrame = page.frames().find((f) => f.url().includes("permissions.html"));
+  if (!permFrame) throw new Error("permissions.html iframe missing");
+  await permFrame.evaluate(() => {
+    window.parent.postMessage({ type: "lertivaint-embedded-exit" }, "*");
+  });
+  await expect
+    .poll(async () => page.evaluate(() => window.__toolbarSmokeLog))
+    .toContain("shell_go_back");
+  await expect(page.locator("#content")).toHaveAttribute("src", /start\.html/);
+});
+
 test("overflow new folder opens dialog only", async ({ page }) => {
   await page.goto("/");
   await page.locator("#chrome-overflow-toggle").click();

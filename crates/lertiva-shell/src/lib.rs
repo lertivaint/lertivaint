@@ -732,9 +732,10 @@ pub use shell_profiles::{
     DEFAULT_PROFILE_ID, PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT,
 };
 pub use shell_settings::{
-    default_search_engine_for_release_channel, is_product_newtab_url, resolve_omnibox_input,
-    resolve_omnibox_input_preview, resolve_omnibox_input_surface, resolve_omnibox_suggestion_url,
-    SearchEngine, ShellSettings, ShellStartupMode, PRODUCT_NEWTAB_HOME,
+    default_search_engine_for_release_channel, is_product_downloads_url, is_product_newtab_url,
+    is_shell_embedded_page_url, resolve_omnibox_input, resolve_omnibox_input_preview,
+    resolve_omnibox_input_surface, resolve_omnibox_suggestion_url, SearchEngine, ShellSettings,
+    ShellStartupMode, PRODUCT_DOWNLOADS_HOME, PRODUCT_NEWTAB_HOME,
 };
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
@@ -2279,10 +2280,21 @@ impl ShellState {
 }
 
 /// User omnibox input → navigable HTTPS URL.
+fn rewrite_chrome_internal_url(raw: &str) -> Option<String> {
+    let lower = raw.trim().to_ascii_lowercase();
+    if lower == "chrome://downloads" || lower.starts_with("chrome://downloads/") {
+        return Some(shell_settings::PRODUCT_DOWNLOADS_HOME.into());
+    }
+    None
+}
+
 pub fn normalize_navigation_url(raw: &str) -> Result<Url, ShellError> {
     let trimmed = raw.trim();
     if trimmed.is_empty() {
         return Err(ShellError::EmptyUrl);
+    }
+    if let Some(mapped) = rewrite_chrome_internal_url(trimmed) {
+        return Ok(parse_url(&mapped)?);
     }
     let with_scheme = if trimmed.contains("://") {
         trimmed.to_string()

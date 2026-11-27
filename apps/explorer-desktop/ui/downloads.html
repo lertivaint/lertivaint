@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>İndirme Geçmişi</title>
+    <link rel="stylesheet" href="chrome-downloads-page.css" />
+  </head>
+  <body>
+    <div class="chrome-downloads-page" data-chrome-downloads-page="1">
+      <header class="chrome-downloads-header">
+        <div class="chrome-downloads-brand">
+          <span class="chrome-downloads-logo" aria-hidden="true"></span>
+          <h1 id="chrome-downloads-title" data-i18n="chrome-downloads-page-title">İndirme Geçmişi</h1>
+        </div>
+        <div class="chrome-downloads-search-wrap">
+          <span class="chrome-downloads-search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="chrome-downloads-search"
+            class="chrome-downloads-search"
+            autocomplete="off"
+            spellcheck="false"
+            data-i18n="chrome-downloads-page-search"
+            data-i18n-attr="placeholder,aria-label"
+            placeholder="İndirme geçmişinde arayın"
+            aria-label="İndirme geçmişinde arayın"
+          />
+        </div>
+        <div class="chrome-downloads-header-actions">
+          <button
+            type="button"
+            id="chrome-downloads-clear-completed"
+            class="chrome-downloads-header-btn hidden"
+            data-i18n="download-clear-completed"
+          >
+            Tamamlananları temizle
+          </button>
+        </div>
+      </header>
+      <div id="chrome-downloads-empty" class="chrome-downloads-empty">
+        <div class="chrome-downloads-empty-icons" aria-hidden="true">
+          <span class="ico ico-doc"></span>
+          <span class="ico ico-music"></span>
+          <span class="ico ico-image"></span>
+          <span class="ico ico-video"></span>
+        </div>
+        <p class="chrome-downloads-empty-text" data-i18n="chrome-downloads-page-empty">
+          İndirdiğiniz dosyalar burada görünür
+        </p>
+      </div>
+      <ul id="chrome-downloads-list" class="chrome-downloads-list hidden" role="list"></ul>
+    </div>
+    <script src="chrome-downloads-page.js" defer></script>
+  </body>
+</html>

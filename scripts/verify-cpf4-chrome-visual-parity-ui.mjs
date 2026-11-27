@@ -104,9 +104,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.143-chrome-tab-search-parity-7ba5")) {
+if (!html.includes("0.0.144-chrome-downloads-page-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.143-chrome-tab-search-parity-7ba5",
+    "index.html: shell UI ship wave must be 0.0.144-chrome-downloads-page-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {
@@ -189,6 +189,12 @@ if (!html.includes('id="chrome-tab-search-scrim"')) {
 }
 if (!js.includes("chrome-tab-search-result-title")) {
   errors.push("shell-chrome.js: chrome tab search result title/url rows missing");
+}
+if (!html.includes("downloads.html")) {
+  errors.push("index.html: downloads.html chrome://downloads page missing");
+}
+if (!js.includes("PRODUCT_DOWNLOADS_HOME")) {
+  errors.push("shell-chrome.js: PRODUCT_DOWNLOADS_HOME missing");
 }
 if (!js.includes('data-chrome-tab-search-premium", "1"')) {
   errors.push("shell-chrome.js: data-chrome-tab-search-premium marker missing");

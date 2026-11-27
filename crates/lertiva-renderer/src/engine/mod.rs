@@ -13,7 +13,7 @@ mod cef_embed;
 #[cfg(feature = "cef-ffi")]
 mod cef_osr;
 
-use lertiva_net::{is_product_newtab_url, Url};
+use lertiva_net::{is_shell_embedded_page_url, Url};
 use std::sync::OnceLock;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -127,14 +127,14 @@ fn shell_ntp_skip_outcome() -> NavigateOutcome {
 }
 
 pub fn navigate_with_global(url: &Url) -> NavigateOutcome {
-    if is_product_newtab_url(&url.to_string()) {
+    if is_shell_embedded_page_url(&url.to_string()) {
         return shell_ntp_skip_outcome();
     }
     global_engine().navigate(url)
 }
 
 pub fn paint_tick_with_global(url: &Url) -> NavigateOutcome {
-    if is_product_newtab_url(&url.to_string()) {
+    if is_shell_embedded_page_url(&url.to_string()) {
         return shell_ntp_skip_outcome();
     }
     global_engine().paint_tick(url)

@@ -109,7 +109,10 @@ fn downloads_bookmarks_advanced_w21_js_ready() -> bool {
         && JS.contains(CPF4_SHELL_CHROME_100_W21_CONTRACT)
         && JS.contains("data-cpf4-shell-chrome-downloads-bookmarks-advanced-parity-percent")
         && MAIN.contains("shell_downloads_bookmarks_advanced_status")
+        && JS.contains("PRODUCT_DOWNLOADS_HOME")
+        && JS.contains("syncChromeDownloadsPageIframe")
         && HTML.contains("chrome-downloads-bookmarks-depth-status")
+        && HTML.contains("downloads.html")
 }
 
 fn downloads_bookmarks_field_audit_script_ready() -> bool {

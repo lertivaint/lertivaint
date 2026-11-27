@@ -4,6 +4,8 @@ use crate::{normalize_navigation_url, ShellError};
 
 /// Ürün yeni sekme; masaüstü UI bunu yerel `start.html` ile eşler (X-Frame / vitrin embed yok).
 pub const PRODUCT_NEWTAB_HOME: &str = "https://newtab.lertivaint/";
+/// Chrome `chrome://downloads` — masaüstü UI `downloads.html` ile eşler.
+pub const PRODUCT_DOWNLOADS_HOME: &str = "https://downloads.lertivaint/";
 use lertiva_net::Url;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -526,7 +528,9 @@ fn looks_like_url(raw: &str) -> bool {
     !t.contains(' ') && !t.contains('\t') && t.contains('.')
 }
 
-pub use lertiva_net::is_product_newtab_url;
+pub use lertiva_net::{
+    is_product_downloads_url, is_product_newtab_url, is_shell_embedded_page_url,
+};
 
 /// E7 F2.4 — yeni profil / varsayılan ayarlar (persist edilmiş profiller etkilenmez).
 pub fn default_search_engine_for_release_channel() -> SearchEngine {

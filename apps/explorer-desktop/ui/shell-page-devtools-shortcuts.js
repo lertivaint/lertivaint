@@ -1,5 +1,7 @@
 /** CPF-8 ED-4 — F12 / delegated ⌥⌘I → sayfa Elements dock (verify-cpf8-ed4-elements-shortcut.mjs). */
 
+import { dispatchShellShortcutKey } from "./shell-shortcut-dispatch.js";
+
 export const CPF8_ED4_ELEMENTS_SHORTCUT_CONTRACT = "cpf8-ed4-elements-shortcut-v1";
 
 export function initPageDevToolsShortcuts({
@@ -123,40 +125,10 @@ export function initPageDevToolsShortcuts({
 
   document.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
-    if (ev.key === "F12") {
-      ev.preventDefault();
-      tryOpenPageInspector();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "j") {
-      ev.preventDefault();
-      tryOpenPageConsole();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "s") {
-      ev.preventDefault();
-      tryOpenPageSources();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "n") {
-      ev.preventDefault();
-      tryOpenPageNetwork();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "p") {
-      ev.preventDefault();
-      tryOpenPagePerformance();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "m") {
-      ev.preventDefault();
-      tryOpenPageMemory();
-      return;
-    }
-    if (ev.altKey && ev.metaKey && ev.key.toLowerCase() === "l") {
-      ev.preventDefault();
-      tryOpenPageLighthouse();
-    }
+    const chord = ev.altKey && ev.metaKey;
+    if (ev.key !== "F12" && !chord) return;
+    ev.preventDefault();
+    dispatchShellShortcutKey(ev);
   });
 
   return {

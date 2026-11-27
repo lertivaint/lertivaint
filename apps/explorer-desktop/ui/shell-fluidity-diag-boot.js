@@ -250,27 +250,6 @@
 
   document.documentElement.dataset.shellFluidityDiagContract = CONTRACT;
 
-  document.addEventListener("keydown", (ev) => {
-    if (ev.defaultPrevented) return;
-    if (!ev.altKey || !ev.metaKey) return;
-    if (ev.key.toLowerCase() === "i") {
-      ev.preventDefault();
-      const tryPage = window.__lertivaTryPageDevToolsShortcut;
-      if (typeof tryPage === "function") {
-        tryPage().then((opened) => {
-          if (!opened) openOverlay(true);
-        });
-      } else {
-        openOverlay(true);
-      }
-      return;
-    }
-    if (ev.key.toLowerCase() === "f") {
-      ev.preventDefault();
-      openOverlay();
-    }
-  });
-
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", wireToolbar);
   } else {

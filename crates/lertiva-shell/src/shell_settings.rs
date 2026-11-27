@@ -485,7 +485,9 @@ impl ShellSettings {
         if crate::search_eu_choice::eu_search_choice_required(self, &region_iso)
             && self.search_engine != SearchEngine::DuckDuckGo
         {
-            return Err(ShellError::Persist("eu search engine choice required".into()));
+            return Err(ShellError::Persist(
+                "eu search engine choice required".into(),
+            ));
         }
         Ok(())
     }

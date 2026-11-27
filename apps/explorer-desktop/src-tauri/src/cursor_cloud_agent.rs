@@ -187,7 +187,10 @@ pub fn build_cursor_agent_prompt(
         .filter(|s| !s.trim().is_empty())
         .unwrap_or("Continue the Lertivaint Explorer Mac operator backlog from the attached bundle (parity gaps first).");
     let bundle_excerpt = if bundle_json.len() > 24_000 {
-        format!("{}…\n(truncated; full file on operator Mac)", &bundle_json[..24_000])
+        format!(
+            "{}…\n(truncated; full file on operator Mac)",
+            &bundle_json[..24_000]
+        )
     } else {
         bundle_json.to_string()
     };
@@ -325,7 +328,12 @@ pub fn launch_cursor_cloud_agent(
     user_goal: Option<&str>,
 ) -> Result<ShellCursorAgentLaunchResult, String> {
     if let Some(relay_url) = resolve_relay_url() {
-        return launch_cursor_cloud_agent_via_relay(bundle_json, bundle_path, user_goal, &relay_url);
+        return launch_cursor_cloud_agent_via_relay(
+            bundle_json,
+            bundle_path,
+            user_goal,
+            &relay_url,
+        );
     }
     let api_key = resolve_api_key().ok_or(
         "No relay URL and no CURSOR_API_KEY. Set LERTIVAINT_CURSOR_AGENT_RELAY_URL or CURSOR_API_KEY. See MAC_EXPLORER_OPERATIONS.md",
@@ -340,7 +348,8 @@ mod tests {
 
     #[test]
     fn prompt_includes_bundle_path() {
-        let prompt = build_cursor_agent_prompt(r#"{"contract":"x"}"#, Path::new("/tmp/b.json"), None);
+        let prompt =
+            build_cursor_agent_prompt(r#"{"contract":"x"}"#, Path::new("/tmp/b.json"), None);
         assert!(prompt.contains("/tmp/b.json"));
         assert!(prompt.contains("parity gaps"));
     }
@@ -356,5 +365,4 @@ mod tests {
         let host = relay_url_host_for_status("https://relay.example.com/v1/cursor-agent").unwrap();
         assert_eq!(host, "relay.example.com");
     }
-
 }

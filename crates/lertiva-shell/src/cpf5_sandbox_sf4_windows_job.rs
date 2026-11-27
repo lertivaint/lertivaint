@@ -29,8 +29,7 @@ fn windows_sandbox_module_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../crates/lertiva-core/src/windows_sandbox.rs"
     ));
-    RS.contains("try_apply_windows_renderer_job_object")
-        && RS.contains(WINDOWS_JOB_OBJECT_ENV)
+    RS.contains("try_apply_windows_renderer_job_object") && RS.contains(WINDOWS_JOB_OBJECT_ENV)
 }
 
 const WINDOWS_JOB_OBJECT_ENV: &str = "LERTIVAINT_WINDOWS_JOB_OBJECT";
@@ -73,14 +72,14 @@ pub fn cpf5_sandbox_sf4_windows_job_status() -> Cpf5SandboxSf4WindowsJobStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_SF4_WINDOWS_JOB_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxSf4WindowsJobFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf5SandboxSf4WindowsJobFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxSf4WindowsJobStatus {
         contract,
         windows_sandbox_module_ready: ready(|f| f.windows_sandbox_module)
             && windows_sandbox_module_ready(),
-        renderer_attach_hook_ready: ready(|f| f.renderer_attach_hook) && renderer_attach_hook_ready(),
+        renderer_attach_hook_ready: ready(|f| f.renderer_attach_hook)
+            && renderer_attach_hook_ready(),
         platform_phase_windows_job_ready: ready(|f| f.platform_phase_windows_job)
             && platform_phase_windows_job_ready(),
         adr_469_ready: ready(|f| f.adr_469) && adr_469_ready(),

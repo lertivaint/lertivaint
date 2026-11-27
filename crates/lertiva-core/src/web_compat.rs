@@ -155,7 +155,11 @@ pub fn distinct_fixture_categories() -> usize {
 }
 
 /// Saha özet bandı: günlük beta vs strict üretim kapısı.
-pub fn web_compat_field_tier(strict_enabled: bool, production_ready: bool, fixtures_valid: bool) -> &'static str {
+pub fn web_compat_field_tier(
+    strict_enabled: bool,
+    production_ready: bool,
+    fixtures_valid: bool,
+) -> &'static str {
     if production_ready && strict_enabled {
         "production_gate"
     } else if fixtures_valid {

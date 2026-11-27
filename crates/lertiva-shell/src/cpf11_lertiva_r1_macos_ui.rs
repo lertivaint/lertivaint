@@ -54,9 +54,8 @@ pub fn cpf11_lertiva_r1_macos_ui_status() -> Cpf11LertivaR1MacosUiStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF11_LERTIVA_R1_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf11LertivaR1MacosUiFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&Cpf11LertivaR1MacosUiFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf11LertivaR1MacosUiStatus {
         contract,
         settings_field_tier_honest_ui_ready: ready(|f| f.settings_field_tier_honest_ui)

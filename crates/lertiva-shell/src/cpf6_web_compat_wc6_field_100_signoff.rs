@@ -1,7 +1,7 @@
 //! CPF-6 WC-6 — çapraz platform web uyumluluk saha %100 signoff.
 
 use lertiva_core::web_compat::{
-    cpf6_field_completeness_ceiling, cpf6_field_100_operator_targets_met,
+    cpf6_field_100_operator_targets_met, cpf6_field_completeness_ceiling,
     CPF6_FIELD_CI_MATRIX_MIN_PERCENT, CPF6_FIELD_CROSS_PLATFORM_AVG_MIN_PERCENT,
     CPF6_FIELD_MACOS_DAILY_MIN_PERCENT,
 };
@@ -97,11 +97,13 @@ pub fn cpf6_web_compat_wc6_field_100_status() -> Cpf6WebCompatWc6Field100Status 
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_FIELD_100_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf6WebCompatWc6Field100Fixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf6WebCompatWc6Field100Fixture) -> bool| fixture.as_ref().is_some_and(flag);
     let ceiling = cpf6_field_completeness_ceiling();
     Cpf6WebCompatWc6Field100Status {
         contract,
-        wc0_through_wc5_wired_ready: ready(|f| f.wc0_through_wc5_wired) && wc0_through_wc5_wired_ready(),
+        wc0_through_wc5_wired_ready: ready(|f| f.wc0_through_wc5_wired)
+            && wc0_through_wc5_wired_ready(),
         r6_program_bundle_ready: ready(|f| f.r6_program_bundle) && r6_program_bundle_ready(),
         field_ceiling_100_ready: ready(|f| f.field_ceiling_100) && ceiling == 100,
         cross_platform_targets_ready: ready(|f| f.cross_platform_targets)
@@ -117,9 +119,9 @@ pub fn cpf6_web_compat_wc6_field_100_status() -> Cpf6WebCompatWc6Field100Status 
 
 pub fn cpf6_web_compat_wc6_field_100_ready() -> bool {
     let st = cpf6_web_compat_wc6_field_100_status();
-    cpf6_web_compat_wc6_field_100_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_FIELD_100_SIGNOFF_CONTRACT
-    }) && st.wc0_through_wc5_wired_ready
+    cpf6_web_compat_wc6_field_100_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_FIELD_100_SIGNOFF_CONTRACT)
+        && st.wc0_through_wc5_wired_ready
         && st.r6_program_bundle_ready
         && st.field_ceiling_100_ready
         && st.cross_platform_targets_ready

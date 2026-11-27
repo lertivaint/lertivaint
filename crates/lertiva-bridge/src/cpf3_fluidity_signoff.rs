@@ -110,10 +110,7 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         fixture.as_ref().is_some_and(|f| f.b5_osr_competitor) && b5_osr_competitor_documented();
     let program_complete_ready = cpf3_fluidity_program_complete_ready();
     let intel_hz_percent = fixture.as_ref().map(|f| f.intel_hz_percent).unwrap_or(0);
-    let scroll_jank_percent = fixture
-        .as_ref()
-        .map(|f| f.scroll_jank_percent)
-        .unwrap_or(0);
+    let scroll_jank_percent = fixture.as_ref().map(|f| f.scroll_jank_percent).unwrap_or(0);
     let arm64_present_percent = fixture
         .as_ref()
         .map(|f| f.arm64_present_percent)
@@ -122,9 +119,8 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         .as_ref()
         .map(|f| f.felt_fluidity_target_percent)
         .unwrap_or(0);
-    let cpf3_fluidity_program_ready = program_complete_ready
-        && aggregates_r0_through_r3_ready
-        && b5_osr_competitor_ready;
+    let cpf3_fluidity_program_ready =
+        program_complete_ready && aggregates_r0_through_r3_ready && b5_osr_competitor_ready;
     Cpf3FluidityProgramStatus {
         contract,
         program_complete_ready,
@@ -149,11 +145,9 @@ mod tests {
         assert!(cpf3_fluidity_program_complete_ready());
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/CPF3_FLUIDITY_100.md").is_file());
-        assert!(
-            root
-                .join("scripts/verify-cpf3-fluidity-100-program-complete.mjs")
-                .is_file()
-        );
+        assert!(root
+            .join("scripts/verify-cpf3-fluidity-100-program-complete.mjs")
+            .is_file());
         for (wave, script) in [
             ("r0", "verify-cpf3-fluidity-100-r0.mjs"),
             ("r1", "verify-cpf3-fluidity-100-r1.mjs"),

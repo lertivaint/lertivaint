@@ -43,8 +43,7 @@ fn field_probe_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf6-breakage-field-probe.mjs"
     ));
-    SCRIPT.contains(CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT)
-        && SCRIPT.contains("regression_url")
+    SCRIPT.contains(CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT) && SCRIPT.contains("regression_url")
 }
 
 fn operator_record_documented() -> bool {
@@ -74,9 +73,8 @@ pub fn cpf6_web_compat_r5_breakage_field_status() -> Cpf6WebCompatR5BreakageFiel
     let ready =
         |flag: fn(&Cpf6WebCompatR5BreakageFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let r2 = cpf6r2_breakage_report_status();
-    let competitor = r2.github_issue_template_ready
-        && r2.breakage_doc_ready
-        && r2.settings_report_surface_ready;
+    let competitor =
+        r2.github_issue_template_ready && r2.breakage_doc_ready && r2.settings_report_surface_ready;
     Cpf6WebCompatR5BreakageFieldStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)
@@ -91,9 +89,9 @@ pub fn cpf6_web_compat_r5_breakage_field_status() -> Cpf6WebCompatR5BreakageFiel
 
 pub fn cpf6_web_compat_r5_breakage_field_ready() -> bool {
     let st = cpf6_web_compat_r5_breakage_field_status();
-    cpf6_web_compat_r5_breakage_field_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf6_web_compat_r5_breakage_field_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_R5_BREAKAGE_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_breakage_report_ready

@@ -159,7 +159,8 @@ fn persist_dispatch_increment(
             count: 1,
         });
     }
-    let json = serde_json::to_string_pretty(&file).map_err(|e| ShellError::Persist(e.to_string()))?;
+    let json =
+        serde_json::to_string_pretty(&file).map_err(|e| ShellError::Persist(e.to_string()))?;
     fs::write(&path, format!("{json}\n"))?;
     let _ = prune_metrics_older_than(METRICS_RETENTION_DAYS);
     Ok(())
@@ -173,8 +174,8 @@ fn load_day_file(
 ) -> Result<SearchDispatchDayFile, ShellError> {
     if path.exists() {
         let raw = fs::read_to_string(path)?;
-        let mut parsed: SearchDispatchDayFile = serde_json::from_str(&raw)
-            .map_err(|e| ShellError::Persist(e.to_string()))?;
+        let mut parsed: SearchDispatchDayFile =
+            serde_json::from_str(&raw).map_err(|e| ShellError::Persist(e.to_string()))?;
         if parsed.contract.is_empty() {
             parsed.contract = SEARCH_DISPATCH_METRICS_CONTRACT.into();
         }
@@ -197,9 +198,8 @@ pub fn load_day_metrics(day_utc: &str) -> Result<SearchDispatchDayFile, ShellErr
 }
 
 pub fn export_metrics_csv(days: &[String]) -> Result<String, ShellError> {
-    let mut lines = vec![
-        "day_utc,provider,surface,revenue_eligible,channel,region_iso,count".to_string(),
-    ];
+    let mut lines =
+        vec!["day_utc,provider,surface,revenue_eligible,channel,region_iso,count".to_string()];
     for day in days {
         let file = load_day_metrics(day)?;
         for e in file.entries {
@@ -227,7 +227,9 @@ pub fn list_metric_day_files() -> Result<Vec<String>, ShellError> {
     for ent in fs::read_dir(dir)? {
         let Ok(ent) = ent else { continue };
         let name = ent.file_name().to_string_lossy().into_owned();
-        let Some(day) = name.strip_prefix("search-dispatch-").and_then(|s| s.strip_suffix(".json"))
+        let Some(day) = name
+            .strip_prefix("search-dispatch-")
+            .and_then(|s| s.strip_suffix(".json"))
         else {
             continue;
         };
@@ -251,7 +253,9 @@ pub fn prune_metrics_older_than(retention_days: u64) -> Result<u32, ShellError> 
     for ent in fs::read_dir(&dir)? {
         let Ok(ent) = ent else { continue };
         let name = ent.file_name().to_string_lossy().into_owned();
-        let Some(day_s) = name.strip_prefix("search-dispatch-").and_then(|s| s.strip_suffix(".json"))
+        let Some(day_s) = name
+            .strip_prefix("search-dispatch-")
+            .and_then(|s| s.strip_suffix(".json"))
         else {
             continue;
         };
@@ -323,16 +327,8 @@ mod tests {
         unsafe { std::env::set_var(ENV_SEARCH_METRICS_DIR, dir.to_string_lossy().as_ref()) };
         unsafe { std::env::set_var(ENV_METRICS_DAY_UTC, "2026-11-26") };
         unsafe { std::env::remove_var(ENV_SEARCH_METRICS_DISABLED) };
-        record_dispatch_event(
-            SearchEngine::Bing,
-            SearchDispatchSurface::Omnibox,
-            false,
-        );
-        record_dispatch_event(
-            SearchEngine::Bing,
-            SearchDispatchSurface::Omnibox,
-            false,
-        );
+        record_dispatch_event(SearchEngine::Bing, SearchDispatchSurface::Omnibox, false);
+        record_dispatch_event(SearchEngine::Bing, SearchDispatchSurface::Omnibox, false);
         let file = load_day_metrics("2026-11-26").unwrap();
         assert_eq!(file.entries.len(), 1);
         assert_eq!(file.entries[0].count, 2);

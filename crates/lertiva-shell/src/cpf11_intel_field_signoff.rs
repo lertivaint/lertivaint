@@ -92,10 +92,10 @@ pub fn cpf11_intel_field_signoff_status() -> Cpf11IntelFieldSignoffStatus {
         .as_ref()
         .map(|f| f.program_signoff_contract.clone())
         .unwrap_or_else(|| crate::CPF11R7_SIGNOFF_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf11IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf11IntelFieldSignoffFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let cpf10_dep = depends_on == crate::CPF10_INTEL_FIELD_SIGNOFF_CONTRACT;
-    let cpf10_intel_field_signoff_ready =
-        cpf10_dep && crate::cpf10_intel_field_signoff_ready();
+    let cpf10_intel_field_signoff_ready = cpf10_dep && crate::cpf10_intel_field_signoff_ready();
     let lertiva_dep = lertiva_contract == "cpf11-lertiva-v1";
     let lertiva_field_signoff_ready = lertiva_dep
         && crate::cpf11_lertiva_r1_field_ready()

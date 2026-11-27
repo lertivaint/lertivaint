@@ -85,7 +85,8 @@ fn aggregates_r0_r5_field_ready() -> bool {
         && crate::cpf6_web_compat_r1_macos_ui::cpf6_web_compat_r1_field_ready()
         && crate::cpf6_web_compat_r2_golden_field::cpf6_web_compat_r2_golden_field_ready()
         && crate::cpf6_web_compat_r3_wpt_field::cpf6_web_compat_r3_wpt_field_ready()
-        && crate::cpf6_web_compat_r4_golden_fifty_field::cpf6_web_compat_r4_golden_fifty_field_ready()
+        && crate::cpf6_web_compat_r4_golden_fifty_field::cpf6_web_compat_r4_golden_fifty_field_ready(
+        )
         && crate::cpf6_web_compat_r5_breakage_field::cpf6_web_compat_r5_breakage_field_ready()
 }
 
@@ -103,7 +104,8 @@ pub fn cpf6_web_compat_r6_program_status() -> Cpf6WebCompatR6ProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_R6_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf6WebCompatR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf6WebCompatR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf6WebCompatR6ProgramStatus {
         contract,
         aggregates_r0_r5_field_ready: ready(|f| f.aggregates_r0_r5_field)

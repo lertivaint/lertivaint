@@ -41,8 +41,7 @@ fn mock_smoke_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/cpf5-sandbox-r4-security-panel-mock-smoke.mjs"
     ));
-    SCRIPT.contains(CPF5_SANDBOX_R4_SECURITY_FIELD_CONTRACT)
-        && SCRIPT.contains("mixed_content")
+    SCRIPT.contains(CPF5_SANDBOX_R4_SECURITY_FIELD_CONTRACT) && SCRIPT.contains("mixed_content")
 }
 
 fn operator_record_documented() -> bool {
@@ -91,7 +90,8 @@ pub fn cpf5_sandbox_r4_security_panel_status() -> Cpf5SandboxR4SecurityPanelStat
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_R4_SECURITY_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxR4SecurityPanelFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5SandboxR4SecurityPanelFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxR4SecurityPanelStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)

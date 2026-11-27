@@ -91,9 +91,8 @@ pub fn intel_field_saha_suite_status() -> IntelFieldSahaSuiteStatus {
     let fast_chain_ready = ready(|f| f.program_parity_gate) && fast_chain_documented();
     let suite_script_ready = ready(|f| f.suite_script) && suite_script_documented();
     let program_parity_gate_ready = fast_chain_ready && suite_script_ready;
-    let intel_field_saha_suite_ready = program_parity_gate_ready
-        && shell_intel_field_program_ready
-        && suite_modes.len() >= 3;
+    let intel_field_saha_suite_ready =
+        program_parity_gate_ready && shell_intel_field_program_ready && suite_modes.len() >= 3;
     IntelFieldSahaSuiteStatus {
         contract,
         program_parity_gate_ready,
@@ -108,8 +107,7 @@ pub fn intel_field_saha_suite_status() -> IntelFieldSahaSuiteStatus {
 
 pub fn intel_field_saha_suite_ready() -> bool {
     let st = intel_field_saha_suite_status();
-    intel_field_saha_suite_fixture()
-        .is_some_and(|f| f.contract == INTEL_FIELD_SAHA_SUITE_CONTRACT)
+    intel_field_saha_suite_fixture().is_some_and(|f| f.contract == INTEL_FIELD_SAHA_SUITE_CONTRACT)
         && st.intel_field_saha_suite_ready
 }
 
@@ -121,7 +119,10 @@ mod tests {
     fn intel_field_saha_suite_fixture_parses() {
         let f = intel_field_saha_suite_fixture().expect("fixture");
         assert_eq!(f.contract, INTEL_FIELD_SAHA_SUITE_CONTRACT);
-        assert_eq!(f.depends_on, crate::SHELL_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT);
+        assert_eq!(
+            f.depends_on,
+            crate::SHELL_INTEL_FIELD_PROGRAM_CHAIN_CONTRACT
+        );
     }
 
     #[test]

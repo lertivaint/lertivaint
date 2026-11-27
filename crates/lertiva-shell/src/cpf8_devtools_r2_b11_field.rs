@@ -40,8 +40,7 @@ fn field_probe_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf8-b11-field-probe.mjs"
     ));
-    SCRIPT.contains(CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT)
-        && SCRIPT.contains("default_devtools_port")
+    SCRIPT.contains(CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT) && SCRIPT.contains("default_devtools_port")
 }
 
 fn operator_record_documented() -> bool {
@@ -68,7 +67,8 @@ pub fn cpf8_devtools_r2_b11_field_status() -> Cpf8DevToolsR2B11FieldStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf8DevToolsR2B11FieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf8DevToolsR2B11FieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let r0 = cpf8r0_devtools_catalog_status();
     let competitor_b11_floor_ready = r0.c11_fixture_floor_ready
         && r0.inspect_fixture_catalog_ready
@@ -86,9 +86,9 @@ pub fn cpf8_devtools_r2_b11_field_status() -> Cpf8DevToolsR2B11FieldStatus {
 
 pub fn cpf8_devtools_r2_b11_field_ready() -> bool {
     let st = cpf8_devtools_r2_b11_field_status();
-    cpf8_devtools_r2_b11_field_fixture().is_some_and(|f| {
-        f.contract == CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf8_devtools_r2_b11_field_fixture()
+        .is_some_and(|f| f.contract == CPF8_DEVTOOLS_R2_B11_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_b11_floor_ready

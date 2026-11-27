@@ -154,8 +154,7 @@ pub fn product_channel_label(
 pub fn evaluate_release_identity() -> ReleaseIdentity {
     let unsigned_daily_driver = sandbox::macos_embedded_unsigned_daily_driver_active();
     let macos_codesign_kind = macos_codesign_kind_for_current_exe().to_string();
-    let release_channel =
-        effective_release_channel(&macos_codesign_kind, unsigned_daily_driver);
+    let release_channel = effective_release_channel(&macos_codesign_kind, unsigned_daily_driver);
     let product_channel_label = product_channel_label(
         &release_channel,
         &macos_codesign_kind,

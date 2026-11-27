@@ -54,9 +54,7 @@ pub fn cpf12_mobile_r1_macos_ui_status() -> Cpf12MobileR1MacosUiStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF12_MOBILE_R1_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf12MobileR1MacosUiFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready = |flag: fn(&Cpf12MobileR1MacosUiFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf12MobileR1MacosUiStatus {
         contract,
         settings_field_tier_honest_ui_ready: ready(|f| f.settings_field_tier_honest_ui)
@@ -66,8 +64,7 @@ pub fn cpf12_mobile_r1_macos_ui_status() -> Cpf12MobileR1MacosUiStatus {
 
 pub fn cpf12_mobile_r1_field_ready() -> bool {
     let st = cpf12_mobile_r1_macos_ui_status();
-    cpf12_mobile_r1_macos_ui_fixture()
-        .is_some_and(|f| f.contract == CPF12_MOBILE_R1_FIELD_CONTRACT)
+    cpf12_mobile_r1_macos_ui_fixture().is_some_and(|f| f.contract == CPF12_MOBILE_R1_FIELD_CONTRACT)
         && st.settings_field_tier_honest_ui_ready
 }
 

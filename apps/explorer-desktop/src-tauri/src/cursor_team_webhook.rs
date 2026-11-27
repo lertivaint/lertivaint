@@ -159,9 +159,7 @@ pub fn post_cursor_bundle_team_webhook(
         .send_string(&payload.to_string())
         .map_err(|e| format!("Webhook POST failed: {e}"))?;
     let http_status = response.status();
-    let text = response
-        .into_string()
-        .unwrap_or_default();
+    let text = response.into_string().unwrap_or_default();
     if http_status < 200 || http_status >= 300 {
         return Err(format!(
             "Webhook HTTP {http_status}: {}",
@@ -189,7 +187,12 @@ mod tests {
 
     #[test]
     fn slack_payload_has_text() {
-        let v = build_webhook_payload("slack", r#"{"a":1}"#, Path::new("/tmp/b.json"), Some("ship"));
+        let v = build_webhook_payload(
+            "slack",
+            r#"{"a":1}"#,
+            Path::new("/tmp/b.json"),
+            Some("ship"),
+        );
         assert!(v.get("text").is_some());
     }
 

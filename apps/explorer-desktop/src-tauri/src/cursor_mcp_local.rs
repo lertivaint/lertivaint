@@ -76,7 +76,8 @@ pub fn forward_bundle_mcp_local(
     user_goal: Option<&str>,
     suggested_tools: &[&str],
 ) -> Result<ShellCursorMcpLocalResult, String> {
-    let url = resolve_mcp_local_url().ok_or("Localhost MCP URL not configured (option D, dev-only).")?;
+    let url =
+        resolve_mcp_local_url().ok_or("Localhost MCP URL not configured (option D, dev-only).")?;
     let excerpt = if bundle_json.len() > 32_000 {
         format!("{}…", &bundle_json[..32_000])
     } else {

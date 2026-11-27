@@ -96,9 +96,9 @@ pub fn cpf7_extensions_r4_golden_green_field_status() -> Cpf7ExtensionsR4GoldenG
 
 pub fn cpf7_extensions_r4_golden_green_field_ready() -> bool {
     let st = cpf7_extensions_r4_golden_green_field_status();
-    cpf7_extensions_r4_golden_green_field_fixture().is_some_and(|f| {
-        f.contract == CPF7_EXTENSIONS_R4_GOLDEN_GREEN_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf7_extensions_r4_golden_green_field_fixture()
+        .is_some_and(|f| f.contract == CPF7_EXTENSIONS_R4_GOLDEN_GREEN_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_golden_green_ready

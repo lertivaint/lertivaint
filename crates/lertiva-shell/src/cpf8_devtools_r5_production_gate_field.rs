@@ -76,8 +76,8 @@ fn competitor_production_gate_ready() -> bool {
         && DOC.contains(CPF8_DEVTOOLS_STRICT_ENV)
 }
 
-pub fn cpf8_devtools_r5_production_gate_field_fixture() -> Option<Cpf8DevToolsR5ProductionGateFieldFixture>
-{
+pub fn cpf8_devtools_r5_production_gate_field_fixture(
+) -> Option<Cpf8DevToolsR5ProductionGateFieldFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../testdata/shell/cpf8-devtools-r5-production-gate-field-fixture.json"
@@ -85,15 +85,15 @@ pub fn cpf8_devtools_r5_production_gate_field_fixture() -> Option<Cpf8DevToolsR5
     serde_json::from_str(EMBED).ok()
 }
 
-pub fn cpf8_devtools_r5_production_gate_field_status() -> Cpf8DevToolsR5ProductionGateFieldStatus
-{
+pub fn cpf8_devtools_r5_production_gate_field_status() -> Cpf8DevToolsR5ProductionGateFieldStatus {
     let fixture = cpf8_devtools_r5_production_gate_field_fixture();
     let contract = fixture
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF8_DEVTOOLS_R5_PRODUCTION_GATE_FIELD_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf8DevToolsR5ProductionGateFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf8DevToolsR5ProductionGateFieldFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let competitor_production_gate_ready =
         cpf8_devtools_r4_c11_field_ready() && competitor_production_gate_ready();
     Cpf8DevToolsR5ProductionGateFieldStatus {
@@ -110,9 +110,9 @@ pub fn cpf8_devtools_r5_production_gate_field_status() -> Cpf8DevToolsR5Producti
 
 pub fn cpf8_devtools_r5_production_gate_field_ready() -> bool {
     let st = cpf8_devtools_r5_production_gate_field_status();
-    cpf8_devtools_r5_production_gate_field_fixture().is_some_and(|f| {
-        f.contract == CPF8_DEVTOOLS_R5_PRODUCTION_GATE_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf8_devtools_r5_production_gate_field_fixture()
+        .is_some_and(|f| f.contract == CPF8_DEVTOOLS_R5_PRODUCTION_GATE_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_production_gate_ready

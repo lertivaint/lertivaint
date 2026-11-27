@@ -77,7 +77,8 @@ fn regression_url_env_ready() -> bool {
         && DOC.contains(CPF6_BREAKAGE_REGRESSION_URL_ENV)
 }
 
-pub fn cpf6_web_compat_wc5_breakage_production_fixture() -> Option<Cpf6WebCompatWc5BreakageProductionFixture> {
+pub fn cpf6_web_compat_wc5_breakage_production_fixture(
+) -> Option<Cpf6WebCompatWc5BreakageProductionFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../testdata/shell/cpf6-web-compat-wc5-breakage-production-fixture.json"
@@ -85,14 +86,16 @@ pub fn cpf6_web_compat_wc5_breakage_production_fixture() -> Option<Cpf6WebCompat
     serde_json::from_str(EMBED).ok()
 }
 
-pub fn cpf6_web_compat_wc5_breakage_production_status() -> Cpf6WebCompatWc5BreakageProductionStatus {
+pub fn cpf6_web_compat_wc5_breakage_production_status() -> Cpf6WebCompatWc5BreakageProductionStatus
+{
     let fixture = cpf6_web_compat_wc5_breakage_production_fixture();
     let contract = fixture
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_WC5_BREAKAGE_PRODUCTION_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf6WebCompatWc5BreakageProductionFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf6WebCompatWc5BreakageProductionFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let r2 = cpf6r2_breakage_report_status();
     Cpf6WebCompatWc5BreakageProductionStatus {
         contract,
@@ -113,9 +116,9 @@ pub fn cpf6_web_compat_wc5_breakage_production_status() -> Cpf6WebCompatWc5Break
 
 pub fn cpf6_web_compat_wc5_breakage_production_ready() -> bool {
     let st = cpf6_web_compat_wc5_breakage_production_status();
-    cpf6_web_compat_wc5_breakage_production_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_WC5_BREAKAGE_PRODUCTION_CONTRACT
-    }) && st.breakage_issue_template_release_ready
+    cpf6_web_compat_wc5_breakage_production_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_WC5_BREAKAGE_PRODUCTION_CONTRACT)
+        && st.breakage_issue_template_release_ready
         && st.r5_field_operator_scripts_ready
         && st.regression_url_env_ready
 }

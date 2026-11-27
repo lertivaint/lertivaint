@@ -96,8 +96,8 @@ pub fn cpf2_osr_program_status() -> Cpf2OsrProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF2_OSR_PROGRAM_COMPLETE_CONTRACT.to_string());
-    let aggregates_r0_through_r9_ready = fixture.as_ref().is_some_and(|f| f.aggregates_r0_through_r9)
-        && osr_plan_documented();
+    let aggregates_r0_through_r9_ready =
+        fixture.as_ref().is_some_and(|f| f.aggregates_r0_through_r9) && osr_plan_documented();
     let c5_osr_competitor_ready =
         fixture.as_ref().is_some_and(|f| f.c5_osr_competitor) && c5_osr_competitor_documented();
     let program_complete_ready = cpf2_osr_program_complete_ready();
@@ -140,11 +140,9 @@ mod tests {
         assert!(cpf2_osr_program_complete_ready());
         let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
         assert!(root.join("docs/CPF2_OSR_GPU_100.md").is_file());
-        assert!(
-            root
-                .join("scripts/verify-cpf2-osr-100-program-complete.mjs")
-                .is_file()
-        );
+        assert!(root
+            .join("scripts/verify-cpf2-osr-100-program-complete.mjs")
+            .is_file());
         for (wave, script) in [
             ("r0", "verify-cpf2-osr-100-r0.mjs"),
             ("r1", "verify-cpf2-osr-100-r1.mjs"),

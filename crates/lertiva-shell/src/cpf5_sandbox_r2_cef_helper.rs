@@ -61,8 +61,7 @@ fn adr_subprocess_helper_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../docs/adr/014-cef-subprocess-helper.md"
     ));
-    ADR.contains("cef_subprocess_helper")
-        && ADR.contains("LERTIVAINT_CEF_SUBPROCESS_PATH")
+    ADR.contains("cef_subprocess_helper") && ADR.contains("LERTIVAINT_CEF_SUBPROCESS_PATH")
 }
 
 pub fn cpf5_sandbox_r2_cef_helper_fixture() -> Option<Cpf5SandboxR2CefHelperFixture> {
@@ -79,7 +78,8 @@ pub fn cpf5_sandbox_r2_cef_helper_status() -> Cpf5SandboxR2CefHelperStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF5_SANDBOX_R2_CEF_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf5SandboxR2CefHelperFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf5SandboxR2CefHelperFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf5SandboxR2CefHelperStatus {
         contract,
         mac_field_smoke_script_ready: ready(|f| f.mac_field_smoke_script)
@@ -101,7 +101,8 @@ fn release_matrix_ready(fixture: &Option<Cpf5SandboxR2CefHelperFixture>) -> bool
 
 fn release_gate_contract_ready(fixture: &Option<Cpf5SandboxR2CefHelperFixture>) -> bool {
     fixture.as_ref().is_some_and(|f| {
-        f.release_gate_contract == crate::cpf5_sandbox_sf5_cef_helper_release::CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT
+        f.release_gate_contract
+            == crate::cpf5_sandbox_sf5_cef_helper_release::CPF5_SANDBOX_SF5_CEF_RELEASE_CONTRACT
     })
 }
 

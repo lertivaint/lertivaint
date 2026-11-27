@@ -105,18 +105,15 @@ pub fn cpf_consumer_surface_program_status() -> CpfConsumerSurfaceProgramStatus 
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF_CONSUMER_SURFACE_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&CpfConsumerSurfaceProgramFixture) -> bool| {
-        fixture.as_ref().is_some_and(flag)
-    };
+    let ready =
+        |flag: fn(&CpfConsumerSurfaceProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let consumer_shell_chrome_ready =
         ready(|f| f.consumer_shell_chrome) && consumer_shell_chrome_ready();
     let consumer_boot_markers_ready =
         ready(|f| f.consumer_boot_markers) && consumer_boot_markers_ready();
-    let consumer_r1_chain_ready =
-        ready(|f| f.consumer_r1_chain) && consumer_r1_chain_ready();
+    let consumer_r1_chain_ready = ready(|f| f.consumer_r1_chain) && consumer_r1_chain_ready();
     let cpf4_product_consumer_ready = consumer_shell_chrome_ready;
-    let cpf5_through_cpf12_consumer_ready =
-        consumer_shell_chrome_ready && consumer_r1_chain_ready;
+    let cpf5_through_cpf12_consumer_ready = consumer_shell_chrome_ready && consumer_r1_chain_ready;
     let consumer_surface_program_ready = ready(|f| f.program_parity_gate)
         && cpf4_product_consumer_ready
         && cpf5_through_cpf12_consumer_ready

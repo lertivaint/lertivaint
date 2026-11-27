@@ -95,7 +95,8 @@ pub fn cpf8_devtools_r6_program_status() -> Cpf8DevToolsR6ProgramStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF8_DEVTOOLS_R6_PROGRAM_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf8DevToolsR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf8DevToolsR6ProgramFixture) -> bool| fixture.as_ref().is_some_and(flag);
     Cpf8DevToolsR6ProgramStatus {
         contract,
         aggregates_r0_r5_field_ready: ready(|f| f.aggregates_r0_r5_field)

@@ -338,8 +338,7 @@ pub fn profile_extension_install_count(profile_id: &str) -> usize {
             rd.filter_map(|e| e.ok())
                 .filter(|e| {
                     e.path().is_dir()
-                        || e
-                            .file_name()
+                        || e.file_name()
                             .to_string_lossy()
                             .eq_ignore_ascii_case("manifest.json")
                 })
@@ -396,7 +395,10 @@ pub fn profile_insight_live(
     }))
 }
 
-pub fn write_profile_export_bundle(insight: &ShellProfileInsight, entry: &ShellProfileEntry) -> Result<PathBuf, ShellError> {
+pub fn write_profile_export_bundle(
+    insight: &ShellProfileInsight,
+    entry: &ShellProfileEntry,
+) -> Result<PathBuf, ShellError> {
     let dir = profile_data_dir(&insight.profile_id)?;
     fs::create_dir_all(&dir).map_err(|_| ShellError::PersistPathUnavailable)?;
     let bundle = ShellProfileExportBundle {
@@ -407,7 +409,9 @@ pub fn write_profile_export_bundle(insight: &ShellProfileInsight, entry: &ShellP
             .unwrap_or(0),
         profile: entry.clone(),
         insight: insight.clone(),
-        persist_relpath: crate::cpf4r4_profiles::profile_persist_relative_suffix(&insight.profile_id),
+        persist_relpath: crate::cpf4r4_profiles::profile_persist_relative_suffix(
+            &insight.profile_id,
+        ),
     };
     let json =
         serde_json::to_string_pretty(&bundle).map_err(|_| ShellError::PersistPathUnavailable)?;

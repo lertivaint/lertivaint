@@ -5,8 +5,7 @@ use crate::cpf7r2_sideload_signature::{
 };
 use serde::{Deserialize, Serialize};
 
-pub const CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT: &str =
-    "cpf7-extensions-r3-sideload-field-v1";
+pub const CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT: &str = "cpf7-extensions-r3-sideload-field-v1";
 
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -44,8 +43,7 @@ fn field_probe_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf7-sideload-field-probe.mjs"
     ));
-    SCRIPT.contains(CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT)
-        && SCRIPT.contains("extension_id")
+    SCRIPT.contains(CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT) && SCRIPT.contains("extension_id")
 }
 
 fn operator_record_documented() -> bool {
@@ -72,8 +70,9 @@ pub fn cpf7_extensions_r3_sideload_field_status() -> Cpf7ExtensionsR3SideloadFie
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT.to_string());
-    let ready =
-        |flag: fn(&Cpf7ExtensionsR3SideloadFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready = |flag: fn(&Cpf7ExtensionsR3SideloadFieldFixture) -> bool| {
+        fixture.as_ref().is_some_and(flag)
+    };
     let r2 = cpf7r2_sideload_signature_status();
     let competitor = r2.rules_digest_gate_ready
         && r2.sideload_panel_bindings_ready
@@ -93,9 +92,9 @@ pub fn cpf7_extensions_r3_sideload_field_status() -> Cpf7ExtensionsR3SideloadFie
 
 pub fn cpf7_extensions_r3_sideload_field_ready() -> bool {
     let st = cpf7_extensions_r3_sideload_field_status();
-    cpf7_extensions_r3_sideload_field_fixture().is_some_and(|f| {
-        f.contract == CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf7_extensions_r3_sideload_field_fixture()
+        .is_some_and(|f| f.contract == CPF7_EXTENSIONS_R3_SIDELOAD_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_sideload_ready

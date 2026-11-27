@@ -42,8 +42,7 @@ fn field_probe_script_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../scripts/mac-explorer-cpf6-wpt-field-probe.mjs"
     ));
-    SCRIPT.contains(CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT)
-        && SCRIPT.contains("test_limit")
+    SCRIPT.contains(CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT) && SCRIPT.contains("test_limit")
 }
 
 fn operator_record_documented() -> bool {
@@ -70,7 +69,8 @@ pub fn cpf6_web_compat_r3_wpt_field_status() -> Cpf6WebCompatR3WptFieldStatus {
         .as_ref()
         .map(|f| f.contract.clone())
         .unwrap_or_else(|| CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT.to_string());
-    let ready = |flag: fn(&Cpf6WebCompatR3WptFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
+    let ready =
+        |flag: fn(&Cpf6WebCompatR3WptFieldFixture) -> bool| fixture.as_ref().is_some_and(flag);
     let r3 = cpf6r3_wpt_subset_status();
     Cpf6WebCompatR3WptFieldStatus {
         contract,
@@ -81,16 +81,17 @@ pub fn cpf6_web_compat_r3_wpt_field_status() -> Cpf6WebCompatR3WptFieldStatus {
         competitor_wpt_subset_ready: r3.wpt_subset_manifest_ready
             && r3.ci_workflow_hook_ready
             && r3.settings_wpt_surface_ready,
-        wpt_field_test_limit: CPF6_WPT_FIELD_DEFAULT_LIMIT.min(r3.wpt_subset_count.max(CPF6R3_WPT_SUBSET_MIN)),
+        wpt_field_test_limit: CPF6_WPT_FIELD_DEFAULT_LIMIT
+            .min(r3.wpt_subset_count.max(CPF6R3_WPT_SUBSET_MIN)),
         wpt_subset_count: r3.wpt_subset_count,
     }
 }
 
 pub fn cpf6_web_compat_r3_wpt_field_ready() -> bool {
     let st = cpf6_web_compat_r3_wpt_field_status();
-    cpf6_web_compat_r3_wpt_field_fixture().is_some_and(|f| {
-        f.contract == CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT
-    }) && st.mac_field_smoke_script_ready
+    cpf6_web_compat_r3_wpt_field_fixture()
+        .is_some_and(|f| f.contract == CPF6_WEB_COMPAT_R3_WPT_FIELD_CONTRACT)
+        && st.mac_field_smoke_script_ready
         && st.field_probe_script_ready
         && st.operator_record_ready
         && st.competitor_wpt_subset_ready

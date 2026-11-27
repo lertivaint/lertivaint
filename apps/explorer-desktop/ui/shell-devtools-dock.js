@@ -107,7 +107,11 @@ export function initDevToolsDock({
 
   const mountDock = async (panel) => {
     if (await gateDisabled()) {
-      showNavError(translate("devtools-open-page-disabled"));
+      if (typeof window.__lertivaNotifyPageDevToolsDisabled === "function") {
+        window.__lertivaNotifyPageDevToolsDisabled();
+      } else {
+        showNavError(translate("devtools-open-page-disabled"));
+      }
       return;
     }
     let view;
@@ -128,6 +132,7 @@ export function initDevToolsDock({
     }
     clearNavError();
     setDockOpen(true);
+    window.__lertivaMarkDevToolsSurface?.("page");
     showDockTarget(view, translate);
     document.documentElement.dataset.cpf8ElementsDockEd2 = "1";
     if (panel === "console") {
@@ -177,7 +182,11 @@ export function initDevToolsDock({
 
   const openSmokeFixture = async () => {
     if (await gateDisabled()) {
-      showNavError(translate("devtools-open-page-disabled"));
+      if (typeof window.__lertivaNotifyPageDevToolsDisabled === "function") {
+        window.__lertivaNotifyPageDevToolsDisabled();
+      } else {
+        showNavError(translate("devtools-open-page-disabled"));
+      }
       return;
     }
     const rel =

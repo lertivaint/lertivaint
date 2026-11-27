@@ -73,6 +73,7 @@ import {
 } from "./shell-chrome.js?v=0.0.152-chrome-embedded-pages-exit-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
+import { initDevToolsEntryHints } from "./shell-devtools-entry-hints.js";
 import {
   SHELL_IFRAME_SHORTCUT_CONTRACT,
   dispatchShellShortcutKey,
@@ -8291,6 +8292,20 @@ async function initDevToolsSettings() {
   const portRow = document.getElementById("devtools-port-row");
   const bindLine = document.getElementById("devtools-bind-line");
   if (!applyBtn || !statusEl || !toggle || !window.__TAURI__?.core) return;
+
+  const openSettingsDevToolsPanel = () => {
+    const panel = document.getElementById("devtools-panel");
+    if (panel) {
+      panel.open = true;
+      panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }
+  };
+
+  initDevToolsEntryHints({
+    translate: t,
+    showNavError,
+    openSettingsDevToolsPanel,
+  });
 
   const syncOptInUi = (acknowledged) => {
     toggle.disabled = !acknowledged;

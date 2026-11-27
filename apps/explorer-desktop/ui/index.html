@@ -3052,9 +3052,15 @@
         class="devtools-dock hidden"
         data-i18n="devtools-dock-aria"
         data-i18n-attr="aria-label"
-        aria-label="Sayfa Elements inspector dock"
+        aria-label="Sayfa DevTools dock (Chromium / CEF)"
       >
         <header class="devtools-dock-toolbar">
+          <span
+            id="devtools-surface-badge-page"
+            class="devtools-surface-badge devtools-surface-badge--page"
+            data-i18n="devtools-surface-badge-page"
+            >Sayfa (CEF)</span
+          >
           <span id="devtools-dock-target" class="devtools-dock-target" role="status"></span>
           <p id="devtools-dock-mismatch" class="devtools-dock-mismatch hidden" role="alert"></p>
           <p id="devtools-dock-inspect-hint" class="devtools-dock-inspect-hint hidden" role="note"></p>
@@ -3276,7 +3282,7 @@
     <script src="chrome-overflow-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
     <script src="chrome-profile-menu-boot.js?v=0.0.140-chrome-profile-menu-7ba5"></script>
     <script src="explorer-tab-emergency-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
-    <script type="module" src="main.js?v=0.0.154-chrome-embedded-pages-exit-7ba5"></script>
+    <script type="module" src="main.js?v=0.0.155-cpf8-dt7-p0-shell-page-labels-7ba5"></script>
     <script>
       (function () {
         const WAVE = "0.0.144-chrome-downloads-page-7ba5";

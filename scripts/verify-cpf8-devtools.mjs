@@ -125,4 +125,8 @@ execSync("node scripts/verify-cpf8-devtools-dt1-chain.mjs", {
   stdio: "inherit",
   cwd: root,
 });
+execSync("node scripts/verify-cpf8-dt7-p0-shell-page-labels.mjs", {
+  stdio: "inherit",
+  cwd: root,
+});
 console.log("verify-cpf8-devtools: ok");

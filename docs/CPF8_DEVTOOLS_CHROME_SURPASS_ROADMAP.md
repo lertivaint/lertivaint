@@ -1,0 +1,28 @@
+# CPF-8 — Chrome DevTools’u geçme yol haritası (DT-7…DT-11)
+
+**Kontrat üst plan:** `cpf8-devtools-chrome-surpass-roadmap-v1`  
+**Ölçüm:** `shell_devtools_parity_status` → panel başına `*_competitor_ux_percent` + `field_completeness_percent`
+
+| Faz | Kontrat | Hedef | Durum |
+|-----|---------|-------|--------|
+| **P0 DT-7** | `cpf8-dt7-p0-shell-page-labels-v1` | Kabuk vs sayfa etiketleri; port kapalı yönlendirme | Bu dal |
+| **P1 DT-8** | `cpf8-dt8-application-privacy-panels-v1` | Application + Privacy dock + ⌥⌘ kısayollar | Planlı |
+| **P2 DT-9** | `cpf8-dt9-pml-ceiling-100-v1` | Performance/Memory/Lighthouse rubrik tavanı %100 | Planlı |
+| **P3 DT-10** | `cpf8-dt10-lertiva-only-overlays-v1` | OSR/IPC/sandbox timeline (Chrome’da yok) | Planlı |
+| **P4 DT-11** | `cpf8-dt11-recorder-cdp-v1` | Recorder + CI replay | Planlı |
+
+## %100 tanımı (her faz)
+
+1. **Repo verify** — ilgili `scripts/verify-cpf8-dt*-*.mjs` yeşil  
+2. **Rubrik** — `lertiva_core::devtools` alan yüzdeleri hedef tavan (strict + fixture)  
+3. **E2E** — en az bir Playwright smoke (dock veya kısayol)  
+4. **Saha** — `cpf8-devtools-status-last.json` `field_completeness_percent` ≥ 95 (günlük) / 100 (strict)
+
+## P0 kabul (DT-7)
+
+- Dock başlığında **Sayfa (CEF/Chromium)** rozeti  
+- Kabuk Web Inspector düğmeleri **Kabuk (WebKit)** olarak etiketli  
+- F12 / toolbar / panel kısayolları port kapalıyken sessiz kalmaz → Ayarlar DevTools paneli açılır  
+- `cpf8_shell_webview_inspector_labeled` rust kapısı gömülü UI işaretlerini doğrular
+
+Doğrulama: `node scripts/verify-cpf8-dt7-p0-shell-page-labels.mjs`

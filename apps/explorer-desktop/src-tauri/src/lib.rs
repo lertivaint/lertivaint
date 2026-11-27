@@ -5218,12 +5218,13 @@ fn shell_resolve_omnibox_input(
     raw: String,
     surface: Option<String>,
 ) -> Result<String, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let surf = surface
         .as_deref()
         .map(lertiva_shell::search_dispatch_surface_from_str)
         .unwrap_or(lertiva_shell::SearchDispatchSurface::Omnibox);
-    let url = lertiva_shell::resolve_omnibox_input_surface(&shell.settings, &raw, surf)
+    let url = shell
+        .resolve_omnibox_input_surface(&raw, surf)
         .map_err(|e| e.to_string())?;
     Ok(url.to_string())
 }
@@ -5234,9 +5235,7 @@ fn shell_search_provider_status(
     state: State<AppState>,
 ) -> Result<lertiva_shell::SearchProviderStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(lertiva_shell::evaluate_search_provider_status(
-        &shell.settings,
-    ))
+    Ok(shell.search_provider_status())
 }
 
 /// ADR-471 F6.2 — AB arama motoru seçim ekranı durumu.
@@ -5245,7 +5244,7 @@ fn shell_eu_search_choice_status(
     state: State<AppState>,
 ) -> Result<lertiva_shell::EuSearchChoiceStatus, String> {
     let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    Ok(lertiva_shell::eu_search_choice_status(&shell.settings))
+    Ok(shell.eu_search_choice_status())
 }
 
 #[tauri::command]

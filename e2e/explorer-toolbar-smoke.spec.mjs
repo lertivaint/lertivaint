@@ -128,6 +128,29 @@ test.beforeEach(async ({ page }) => {
   }, MOCK_SHELL);
 });
 
+test("ntp iframe forwards F12 to shell devtools shortcut bridge", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(
+    () => typeof window.__lertivaApplyNavigateView === "function",
+  );
+  const ntpFrame = page.frames().find((f) => f.url().includes("start.html"));
+  if (!ntpFrame) throw new Error("start.html iframe missing");
+  await ntpFrame.evaluate(() => {
+    window.parent.postMessage(
+      {
+        type: "lertivaint-shell-shortcut",
+        contract: "shell-iframe-shortcut-v1",
+        key: "F12",
+      },
+      "*",
+    );
+  });
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-shell-iframe-shortcut-bridge",
+    "shell-iframe-shortcut-v1",
+  );
+});
+
 test("ntp iframe fills the main viewport", async ({ page }) => {
   await page.goto("/");
   const main = page.locator("main.viewport");

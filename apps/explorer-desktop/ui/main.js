@@ -73,6 +73,11 @@ import {
 } from "./shell-chrome.js?v=0.0.152-chrome-embedded-pages-exit-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
+import {
+  SHELL_IFRAME_SHORTCUT_CONTRACT,
+  dispatchShellShortcutKey,
+  initIframeShellShortcutForward,
+} from "./shell-shortcut-dispatch.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
@@ -599,6 +604,12 @@ async function applyIframeWebView(view) {
   frame.classList.remove("hidden");
   frame.removeAttribute("sandbox");
   const onFrameReady = () => {
+    try {
+      const childDoc = frame.contentWindow?.document;
+      if (childDoc) initIframeShellShortcutForward(childDoc);
+    } catch (err) {
+      console.warn("content frame shortcut bridge", err);
+    }
     void syncProductVersionLabels();
     void postNtpIframeMeta();
     void refreshEngineGateBanner();
@@ -5278,6 +5289,13 @@ window.addEventListener("message", (ev) => {
   }
   if (ev.data?.type === "lertivaint-embedded-exit") {
     void runNavigate(() => invoke("shell_go_back"));
+    return;
+  }
+  if (ev.data?.type === "lertivaint-shell-shortcut") {
+    if (ev.source !== frame.contentWindow) return;
+    document.documentElement.dataset.shellIframeShortcutBridge =
+      ev.data.contract ?? SHELL_IFRAME_SHORTCUT_CONTRACT;
+    dispatchShellShortcutKey(ev.data);
     return;
   }
   if (ev.data?.type === "lertivaint-history-action") {

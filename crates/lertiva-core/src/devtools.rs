@@ -357,9 +357,22 @@ pub fn select_devtools_page_target<'a>(
     targets: &'a [DevtoolsCdpTarget],
     preferred_url: Option<&str>,
 ) -> Option<&'a DevtoolsCdpTarget> {
+    select_devtools_page_target_with_id(targets, preferred_url, None)
+}
+
+pub fn select_devtools_page_target_with_id<'a>(
+    targets: &'a [DevtoolsCdpTarget],
+    preferred_url: Option<&str>,
+    preferred_target_id: Option<&str>,
+) -> Option<&'a DevtoolsCdpTarget> {
     let pages: Vec<&DevtoolsCdpTarget> = targets.iter().filter(|t| t.kind == "page").collect();
     if pages.is_empty() {
         return None;
+    }
+    if let Some(id) = preferred_target_id.filter(|s| !s.is_empty()) {
+        if let Some(found) = pages.iter().find(|t| t.id == id) {
+            return Some(found);
+        }
     }
     if let Some(pref) = preferred_url {
         let want = normalize_url_for_devtools_match(pref);
@@ -371,6 +384,30 @@ pub fn select_devtools_page_target<'a>(
         }
     }
     pages.first().copied()
+}
+
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub struct DevtoolsPageTargetSummary {
+    pub id: String,
+    pub title: String,
+    pub url: String,
+}
+
+pub fn devtools_page_target_summaries(
+    targets_json: &str,
+) -> Result<Vec<DevtoolsPageTargetSummary>, PageInspectorError> {
+    let targets =
+        parse_devtools_cdp_targets(targets_json).map_err(|_| PageInspectorError::NoPageTarget)?;
+    Ok(targets
+        .iter()
+        .filter(|t| t.kind == "page")
+        .map(|t| DevtoolsPageTargetSummary {
+            id: t.id.clone(),
+            title: t.title.clone(),
+            url: t.url.clone(),
+        })
+        .collect())
 }
 
 fn percent_encode_inspector_ws_param(host_path: &str) -> String {
@@ -418,6 +455,8 @@ pub fn inspector_frontend_url(
                 | "performance"
                 | "memory"
                 | "lighthouse"
+                | "application"
+                | "security"
         ) {
             url.push_str("&panel=");
             url.push_str(panel);
@@ -431,9 +470,18 @@ pub fn page_inspector_frontend_view(
     preferred_url: Option<&str>,
     panel: Option<&str>,
 ) -> Result<PageInspectorFrontendView, PageInspectorError> {
+    page_inspector_frontend_view_with_target_id(targets_json, preferred_url, None, panel)
+}
+
+pub fn page_inspector_frontend_view_with_target_id(
+    targets_json: &str,
+    preferred_url: Option<&str>,
+    preferred_target_id: Option<&str>,
+    panel: Option<&str>,
+) -> Result<PageInspectorFrontendView, PageInspectorError> {
     let targets =
         parse_devtools_cdp_targets(targets_json).map_err(|_| PageInspectorError::NoPageTarget)?;
-    let target = select_devtools_page_target(&targets, preferred_url)
+    let target = select_devtools_page_target_with_id(&targets, preferred_url, preferred_target_id)
         .ok_or(PageInspectorError::NoPageTarget)?;
     let frontend_url = inspector_frontend_url(&target.web_socket_debugger_url, panel)?;
     Ok(PageInspectorFrontendView {
@@ -1418,6 +1466,63 @@ pub fn cpf8_shell_dev_console_status(
     }
 }
 
+/// DT-8 — Application + Privacy (security) dock, hedef seçici, device toolbar.
+pub const CPF8_DT8_APPLICATION_PRIVACY_CONTRACT: &str = "cpf8-dt8-application-privacy-panels-v1";
+pub const CPF8_DT8_IN_APP_COMPLETE_PERCENT: u8 = 100;
+
+pub fn cpf8_page_application_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_APPLICATION_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_page_privacy_panel_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_PAGE_PRIVACY_PANEL")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_devtools_target_picker_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_TARGET_PICKER")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+pub fn cpf8_devtools_device_toolbar_ready() -> bool {
+    !std::env::var("LERTIVAINT_DEVTOOLS_DEVICE_TOOLBAR")
+        .map(|v| v == "0" || v.eq_ignore_ascii_case("false"))
+        .unwrap_or(false)
+}
+
+fn cpf8_dt8_application_privacy_embedded_ready() -> bool {
+    const HTML: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/index.html"
+    ));
+    const PICKER: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-devtools-target-picker.js"
+    ));
+    const DEVICE: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/shell-devtools-device-toolbar.js"
+    ));
+    HTML.contains("devtools-dock-application")
+        && HTML.contains("devtools-dock-privacy")
+        && HTML.contains("id=\"devtools-target-picker\"")
+        && HTML.contains("id=\"devtools-device-toolbar\"")
+        && PICKER.contains(CPF8_DT8_APPLICATION_PRIVACY_CONTRACT)
+        && DEVICE.contains("cpf8Dt8DeviceToolbar")
+}
+
+pub fn cpf8_dt8_application_privacy_signoff_ready() -> bool {
+    cpf8_page_application_panel_ready()
+        && cpf8_page_privacy_panel_ready()
+        && cpf8_devtools_target_picker_ready()
+        && cpf8_devtools_device_toolbar_ready()
+        && cpf8_dt8_application_privacy_embedded_ready()
+}
+
 /// Saha özet bandı: fixture stub vs günlük beta vs strict üretim kapısı.
 pub fn devtools_field_tier(
     strict_enabled: bool,
@@ -2040,6 +2145,14 @@ mod tests {
         assert_eq!(picked.id, "AAAAAAAA");
         let view = page_inspector_frontend_view(CPF8_CDP_TARGETS_FIXTURE_JSON, None, None)
             .expect("frontend");
+        let by_id = page_inspector_frontend_view_with_target_id(
+            CPF8_CDP_TARGETS_FIXTURE_JSON,
+            None,
+            Some("AAAAAAAA"),
+            None,
+        )
+        .expect("by id");
+        assert_eq!(by_id.target_id, "AAAAAAAA");
         assert!(view
             .frontend_url
             .contains("chrome-devtools-frontend.appspot.com"));
@@ -2079,5 +2192,23 @@ mod tests {
         )
         .expect("lighthouse panel");
         assert!(lighthouse_url.contains("panel=lighthouse"));
+        let application_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("application"),
+        )
+        .expect("application panel");
+        assert!(application_url.contains("panel=application"));
+        let security_url = inspector_frontend_url(
+            "ws://127.0.0.1:9222/devtools/page/AAAAAAAA",
+            Some("security"),
+        )
+        .expect("security panel");
+        assert!(security_url.contains("panel=security"));
+    }
+
+    #[test]
+    fn cpf8_dt8_application_privacy_embedded() {
+        assert!(cpf8_dt8_application_privacy_embedded_ready());
+        assert!(cpf8_dt8_application_privacy_signoff_ready());
     }
 }

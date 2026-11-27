@@ -7870,15 +7870,6 @@ export function initChromeProfileMenu() {
 let chromeOverflowMenuBound = false;
 let chromeOverflowTogglePointer = false;
 
-function syncChromeOverflowDefaultBrowserPromo() {
-  const promo = document.getElementById("chrome-overflow-default-browser-promo");
-  const sep = document.getElementById("chrome-overflow-default-browser-sep");
-  if (!promo || !sep) return;
-  const parity = document.documentElement.getAttribute("data-chrome-visual-parity") === "1";
-  promo.classList.toggle("hidden", !parity);
-  sep.classList.toggle("hidden", !parity);
-}
-
 export function openDefaultBrowserSettingsFromMenu() {
   void window.__TAURI__?.core?.invoke("shell_open_default_browser_settings").catch(() => {});
   closeChromeOverflowMenu();
@@ -7913,7 +7904,6 @@ function openChromeOverflowMenu() {
   menu.classList.remove("hidden");
   menu.setAttribute("data-menu-open", "true");
   toggle.setAttribute("aria-expanded", "true");
-  syncChromeOverflowDefaultBrowserPromo();
   positionChromeOverflowMenu();
 }
 

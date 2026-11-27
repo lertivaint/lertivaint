@@ -55,6 +55,7 @@ probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
 probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
 probe "CPF-3 shm blit cache" "presentOsrLiveFrameFromCachedShmFast" || FAIL=1
 probe "vitrin IPC" "vitrin_latest_release_version" || FAIL=1
+probe "overflow default browser" "chrome-overflow-default-browser-promo" || FAIL=1
 
 rm -f "${STR_TMP}"
 

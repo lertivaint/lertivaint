@@ -51,7 +51,7 @@ test.beforeEach(async ({ page }) => {
             return { app_version: "0.0.40" };
           }
           if (cmd === "shell_build_identity") {
-            return { ui_main_cache_query: "0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5" };
+            return { ui_main_cache_query: "0.0.140-chrome-overflow-default-browser-7ba5" };
           }
           if (cmd === "shell_open_default_browser_settings" || cmd === "shell_open_external_url") {
             return null;

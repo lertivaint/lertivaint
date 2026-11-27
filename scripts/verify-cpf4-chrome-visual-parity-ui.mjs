@@ -50,14 +50,17 @@ if (
 if (!js.includes("CHROME_PARITY_SETTINGS_PAGE_INERT")) {
   errors.push("shell-chrome.js: CHROME_PARITY_SETTINGS_PAGE_INERT missing");
 }
-if (!html.includes("cpf4-chrome-visual-parity-v11")) {
-  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v11+");
+if (!html.includes("cpf4-chrome-visual-parity-v12")) {
+  errors.push("index.html: product-chrome-visual-parity.css must be cache-busted v12+");
 }
 if (!html.includes("chrome-profile-menu")) {
   errors.push("index.html: chrome-profile-menu missing (Chrome profile popover)");
 }
 if (!html.includes("chrome-profile-menu-boot.js")) {
   errors.push("index.html: chrome-profile-menu-boot.js script missing");
+}
+if (!css.includes(".chrome-overflow-default-browser-promo")) {
+  errors.push("product-chrome-visual-parity.css: default browser overflow promo missing");
 }
 if (!css.includes(".chrome-profile-menu-card")) {
   errors.push("product-chrome-visual-parity.css: chrome profile menu styles missing");
@@ -101,9 +104,9 @@ if (!html.includes('id="settings-profile-summary-extensions"')) {
 if (!html.includes('id="shell-profile-export-bundle"')) {
   errors.push("index.html: shell-profile-export-bundle missing");
 }
-if (!html.includes("0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5")) {
+if (!html.includes("0.0.140-chrome-overflow-default-browser-7ba5")) {
   errors.push(
-    "index.html: shell UI ship wave must be 0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5",
+    "index.html: shell UI ship wave must be 0.0.140-chrome-overflow-default-browser-7ba5",
   );
 }
 if (!html.includes('data-cpf4-settings-tree-v2-s1')) {

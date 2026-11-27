@@ -56,7 +56,7 @@ import {
   initChromeSettingsTreeV2ProgramSignoff,
   syncSearchProviderChromeSurfaces,
   maybeShowEuSearchChoiceDialog,
-} from "./shell-chrome.js?v=0.0.139-cpf4-settings-tree-v2-program-signoff-7ba5";
+} from "./shell-chrome.js?v=0.0.140-chrome-overflow-default-browser-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";

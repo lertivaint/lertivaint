@@ -36,6 +36,10 @@
       menu.setAttribute("data-menu-open", "true");
       toggle.setAttribute("aria-expanded", "true");
       positionMenu(menu, toggle);
+      document
+        .getElementById("chrome-overflow-default-browser-promo")
+        ?.classList.remove("hidden");
+      document.getElementById("chrome-overflow-default-browser-sep")?.classList.remove("hidden");
     };
 
     const onToggle = (event) => {

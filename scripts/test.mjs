@@ -44,6 +44,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-ui-paint-guard.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-committed-tab-telemetry.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

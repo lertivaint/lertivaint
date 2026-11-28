@@ -70,6 +70,13 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - Aktif sekme: `lastShellChromeSnapshot` (`shellActiveTabId`)
 - Sözleşme: `mac-osr-ui-paint-guard-p13-v1`
 
+## P16 input ↔ CEF belge gecikmesi
+
+- `osr_input` kabul sonrası tek `paint_tick` + `RenderView` ack içinde (UI çift IPC yok)
+- `explorer-osr-last-input.json`: `post_input_paint_committed`, `cef_document_paint_lag_ms`
+- Sign-off: kabul + `post_input_paint_committed=false` → `input_cef_paint_lag`
+- Sözleşme: `mac-osr-input-cef-lag-p16-v1`
+
 ## P15 çoklu pencere OSR yönlendirme
 
 - `NavigateView.viewport_window_label` — UI stale global emit guard

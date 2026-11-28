@@ -50,6 +50,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-multi-window-routing.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-input-cef-lag.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

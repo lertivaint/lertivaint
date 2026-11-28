@@ -431,6 +431,12 @@ struct OsrInputAckView {
     echo: Option<String>,
     /// `shim_reject:` veya bridge hatası özeti (terminal `explorer-osr-last-input.json`).
     reject_reason: Option<String>,
+    /// Kabul sonrası CEF paint_tick meta commit (aktif sekme guard).
+    post_input_paint_committed: bool,
+    /// Girdi IPC başlangıcından paint_tick bitişine ms.
+    cef_document_paint_lag_ms: Option<u64>,
+    /// UI ikinci round-trip atlaması için post-input kare.
+    render: Option<RenderView>,
 }
 
 #[derive(Serialize)]
@@ -623,7 +629,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.164-mac-osr-multi-window-p15-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.165-mac-osr-input-cef-lag-p16-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -654,6 +660,8 @@ pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str =
 /// P15 çoklu pencere OSR yönlendirme; `verify-mac-osr-multi-window-routing.mjs`.
 pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str =
     "mac-osr-multi-window-p15-v1";
+/// P16 input → CEF belge paint gecikmesi; `verify-mac-osr-input-cef-lag.mjs`.
+pub(crate) const MAC_OSR_INPUT_CEF_LAG_CONTRACT: &str = "mac-osr-input-cef-lag-p16-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -2541,6 +2549,8 @@ struct ExplorerOsrInputDiag {
     echo: Option<String>,
     reject_reason: Option<String>,
     cef_runtime_ready: bool,
+    post_input_paint_committed: bool,
+    cef_document_paint_lag_ms: Option<u64>,
 }
 
 #[derive(Serialize, Deserialize)]
@@ -2556,6 +2566,8 @@ struct ExplorerOsrTabSyncSnapshot {
     last_input_tab_id: Option<u32>,
     last_input_accepted: Option<bool>,
     input_matches_active: Option<bool>,
+    last_input_post_paint_committed: Option<bool>,
+    last_input_cef_paint_lag_ms: Option<u64>,
     osr_tab_sync_line: String,
     paint_tick_hz_estimate: f64,
     live_frame_hz_estimate: f64,
@@ -2579,6 +2591,10 @@ fn evaluate_osr_tab_field_signoff(snap: &ExplorerOsrTabSyncSnapshot) -> (bool, V
     }
     if snap.input_matches_active == Some(false) {
         failures.push("input_wrong_tab".into());
+    }
+    if snap.last_input_accepted == Some(true) && snap.last_input_post_paint_committed == Some(false)
+    {
+        failures.push("input_cef_paint_lag".into());
     }
     if snap.live_frame_hz_estimate > snap.paint_tick_hz_estimate * 3.0
         && snap.live_frame_hz_estimate >= 10.0
@@ -2677,6 +2693,11 @@ fn persist_explorer_osr_tab_sync_snapshot(
         last_input_tab_id: input.as_ref().map(|d| d.tab_id),
         last_input_accepted: input.as_ref().map(|d| d.accepted),
         input_matches_active: input.as_ref().map(|d| d.tab_id == active_tab_id),
+        last_input_post_paint_committed: input
+            .as_ref()
+            .filter(|d| d.accepted)
+            .map(|d| d.post_input_paint_committed),
+        last_input_cef_paint_lag_ms: input.as_ref().and_then(|d| d.cef_document_paint_lag_ms),
         osr_tab_sync_line,
         paint_tick_hz_estimate,
         live_frame_hz_estimate,
@@ -2717,6 +2738,8 @@ fn persist_explorer_osr_input_diag(
     accepted: bool,
     echo: Option<&str>,
     reject_reason: Option<&str>,
+    post_input_paint_committed: bool,
+    cef_document_paint_lag_ms: Option<u64>,
 ) {
     let Some(path) = explorer_osr_input_diag_path() else {
         return;
@@ -2737,6 +2760,8 @@ fn persist_explorer_osr_input_diag(
         echo: echo.map(str::to_string),
         reject_reason: reject_reason.map(str::to_string),
         cef_runtime_ready: cef_bundle_staged(),
+        post_input_paint_committed,
+        cef_document_paint_lag_ms,
     };
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -2745,9 +2770,41 @@ fn persist_explorer_osr_input_diag(
         let _ = std::fs::write(&path, json);
     }
     eprintln!(
-        "[explorer-osr-diag] input tab={tab_id} kind={kind} accepted={accepted} {:?}",
+        "[explorer-osr-diag] input tab={tab_id} kind={kind} accepted={accepted} post_paint={post_input_paint_committed} lag_ms={cef_document_paint_lag_ms:?} {:?}",
         reject_reason
     );
+}
+
+fn osr_input_apply_post_paint(
+    state: &AppState,
+    host: &mut RendererHost,
+    tab_id: u32,
+    url: &str,
+    started: std::time::Instant,
+) -> (bool, u64, Option<RenderView>) {
+    let mut shell = match state.shell.lock() {
+        Ok(s) => s,
+        Err(_) => {
+            return (false, started.elapsed().as_millis() as u64, None);
+        }
+    };
+    if shell.active_tab_id != tab_id {
+        return (false, started.elapsed().as_millis() as u64, None);
+    }
+    match host.paint_tick_tab(tab_id, url) {
+        Ok(nav) => {
+            shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
+            let render = shell
+                .tabs
+                .iter()
+                .find(|t| t.id == tab_id)
+                .and_then(|t| t.render_meta.as_ref())
+                .map(render_view_from_meta);
+            let lag_ms = started.elapsed().as_millis() as u64;
+            (true, lag_ms, render)
+        }
+        Err(_) => (false, started.elapsed().as_millis() as u64, None),
+    }
 }
 
 fn reject_reason_from_input_ack(accepted: bool, echo: Option<&str>) -> Option<String> {
@@ -3624,6 +3681,8 @@ struct ShellRuntimeDiagView {
     osr_tab_field_signoff_contract: String,
     osr_committed_tab_telemetry_contract: String,
     osr_multi_window_routing_contract: String,
+    last_input_cef_paint_lag_ms: Option<u64>,
+    osr_input_cef_lag_contract: String,
 }
 
 fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
@@ -3677,6 +3736,7 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
     ) = shell_osr_runtime_tab_sync(shell);
     let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
     let live_frame_hz_estimate = osr_live_frame_hz_estimate();
+    let input_diag = read_explorer_osr_input_diag_file();
     let committed = osr_renderer_committed_tab_id_or_active(shell);
     let active_matches_committed = shell.active_tab_id == committed;
     let signoff_probe = ExplorerOsrTabSyncSnapshot {
@@ -3690,6 +3750,11 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         last_input_tab_id: in_tab,
         last_input_accepted: in_ok,
         input_matches_active: in_match,
+        last_input_post_paint_committed: input_diag
+            .as_ref()
+            .filter(|d| d.accepted)
+            .map(|d| d.post_input_paint_committed),
+        last_input_cef_paint_lag_ms: input_diag.and_then(|d| d.cef_document_paint_lag_ms),
         osr_tab_sync_line: osr_tab_sync_line.clone(),
         paint_tick_hz_estimate,
         live_frame_hz_estimate,
@@ -3728,6 +3793,8 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_tab_field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
         osr_committed_tab_telemetry_contract: MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT.to_string(),
         osr_multi_window_routing_contract: MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT.to_string(),
+        last_input_cef_paint_lag_ms: input_diag.and_then(|d| d.cef_document_paint_lag_ms),
+        osr_input_cef_lag_contract: MAC_OSR_INPUT_CEF_LAG_CONTRACT.to_string(),
     }
 }
 
@@ -7929,6 +7996,7 @@ fn osr_input(
     y_permille: Option<u16>,
     key: Option<String>,
 ) -> Result<OsrInputAckView, String> {
+    let input_started = std::time::Instant::now();
     let (tab_id, url, osr_shm_hint, active_tab_id) = {
         let shell = state.shell.lock().map_err(|e| e.to_string())?;
         let tab = shell
@@ -7966,6 +8034,8 @@ fn osr_input(
                 false,
                 None,
                 Some(&msg),
+                false,
+                None,
             );
             let committed = osr_renderer_committed_tab_id();
             let committed_for_snap = if committed > 0 {
@@ -7981,6 +8051,16 @@ fn osr_input(
             msg
         })?;
     let reject_reason = reject_reason_from_input_ack(ack.accepted, ack.echo.as_deref());
+    let (post_input_paint_committed, lag_ms, render) = if ack.accepted && cef_bundle_staged() {
+        osr_input_apply_post_paint(&state, &mut host, tab_id, &url, input_started)
+    } else {
+        (false, input_started.elapsed().as_millis() as u64, None)
+    };
+    let cef_lag_for_diag = if ack.accepted {
+        Some(lag_ms)
+    } else {
+        None
+    };
     persist_explorer_osr_input_diag(
         tab_id,
         &url,
@@ -7990,6 +8070,8 @@ fn osr_input(
         ack.accepted,
         ack.echo.as_deref(),
         reject_reason.as_deref(),
+        post_input_paint_committed,
+        cef_lag_for_diag,
     );
     let committed = osr_renderer_committed_tab_id();
     let committed_for_snap = if committed > 0 {
@@ -7997,23 +8079,22 @@ fn osr_input(
     } else {
         active_tab_id
     };
+    let shm_hint = render
+        .as_ref()
+        .and_then(|r| r.osr_full_shm_path.clone())
+        .or(osr_shm_hint);
     persist_explorer_osr_tab_sync_snapshot(
         active_tab_id,
         committed_for_snap,
-        osr_shm_hint.as_deref(),
+        shm_hint.as_deref(),
     );
-    if ack.accepted {
-        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-        if shell.active_tab_id == tab_id {
-            if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
-                shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
-            }
-        }
-    }
     Ok(OsrInputAckView {
         accepted: ack.accepted,
         echo: ack.echo,
         reject_reason,
+        post_input_paint_committed,
+        cef_document_paint_lag_ms: cef_lag_for_diag,
+        render,
     })
 }
 
@@ -12265,6 +12346,34 @@ mod ui_locale_tests {
     }
 
     #[test]
+    fn osr_tab_signoff_flags_input_cef_paint_lag() {
+        let snap = super::ExplorerOsrTabSyncSnapshot {
+            ts_unix_ms: 0,
+            shell_fix_wave: "t".into(),
+            active_tab_id: 2,
+            committed_tab_id: 2,
+            osr_full_shm_path: None,
+            shm_matches_committed_tab: true,
+            active_matches_committed: true,
+            last_input_tab_id: Some(2),
+            last_input_accepted: Some(true),
+            input_matches_active: Some(true),
+            last_input_post_paint_committed: Some(false),
+            last_input_cef_paint_lag_ms: Some(42),
+            osr_tab_sync_line: String::new(),
+            paint_tick_hz_estimate: 0.0,
+            live_frame_hz_estimate: 0.0,
+            field_signoff_contract: super::MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.into(),
+            field_signoff_ready: false,
+            field_signoff_failures: Vec::new(),
+            field_signoff_notes: Vec::new(),
+        };
+        let (ready, failures, _) = super::evaluate_osr_tab_field_signoff(&snap);
+        assert!(!ready);
+        assert!(failures.iter().any(|f| f == "input_cef_paint_lag"));
+    }
+
+    #[test]
     fn osr_tab_field_signoff_failures_detect_mismatch() {
         let snap = super::ExplorerOsrTabSyncSnapshot {
             ts_unix_ms: 0,
@@ -12277,6 +12386,8 @@ mod ui_locale_tests {
             last_input_tab_id: Some(1),
             last_input_accepted: Some(false),
             input_matches_active: Some(true),
+            last_input_post_paint_committed: None,
+            last_input_cef_paint_lag_ms: None,
             osr_tab_sync_line: String::new(),
             paint_tick_hz_estimate: 0.0,
             live_frame_hz_estimate: 0.0,

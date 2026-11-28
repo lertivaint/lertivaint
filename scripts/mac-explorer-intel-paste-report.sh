@@ -183,6 +183,7 @@ for name in (
     "intel-field-saha-suite-last.json",
     "cpf5-sandbox-field-100-signoff-last.json",
     "cpf8-devtools-field-100-signoff-last.json",
+    "mac-osr-tab-sync-signoff.ok",
 ):
     p = os.path.join(support, name)
     if os.path.isfile(p):
@@ -198,6 +199,7 @@ sec("3b) Saha signoff (terminal kapısı)")
 for label, fname in (
     ("CPF-5", "cpf5-sandbox-field-100-signoff-last.json"),
     ("CPF-8", "cpf8-devtools-field-100-signoff-last.json"),
+    ("OSR tab sync", "explorer-osr-daily-driver-signoff-last.json"),
 ):
     j = load_json(os.path.join(support, fname))
     if not j:

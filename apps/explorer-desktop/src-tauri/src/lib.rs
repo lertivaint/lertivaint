@@ -573,6 +573,8 @@ pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-sig
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
 pub(crate) const MAC_OSR_DAILY_DRIVER_SIGNOFF_CHAIN_CONTRACT: &str =
     "mac-osr-daily-driver-signoff-chain-v1";
+/// P6 program kapanış kaydı; `verify-mac-osr-program-signoff.mjs` ile hizalı.
+pub(crate) const MAC_OSR_PROGRAM_SIGNOFF_CONTRACT: &str = "mac-osr-program-signoff-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -3688,6 +3690,7 @@ fn build_shell_developer_cursor_bundle(
         "bash scripts/mac-explorer-osr-tab-field-signoff.sh".into(),
         "bash scripts/mac-explorer-osr-input-diagnose.sh".into(),
         "bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh".into(),
+        "bash scripts/mac-explorer-osr-program-signoff.sh".into(),
     ];
     let support_export_filenames = vec![
         "explorer-developer-cursor-bundle-last.json".into(),
@@ -3695,6 +3698,7 @@ fn build_shell_developer_cursor_bundle(
         "explorer-osr-tab-sync.json".into(),
         "explorer-osr-last-input.json".into(),
         "mac-osr-tab-sync-signoff.ok".into(),
+        "explorer-osr-daily-driver-signoff-last.json".into(),
         "cpf8-devtools-status-last.json".into(),
         "cpf9-sync-status-last.json".into(),
         "cpf3-fluidity-status-last.json".into(),

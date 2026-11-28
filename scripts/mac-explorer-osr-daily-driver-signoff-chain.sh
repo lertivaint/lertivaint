@@ -42,4 +42,5 @@ fi
 export LERTIVAINT_OSR_TAB_SIGNOFF_STRICT="$([[ "${STRICT}" == true ]] && echo 1 || echo 0)"
 bash "${ROOT}/scripts/mac-explorer-full-terminal-diagnose.sh" "${APP}" || true
 bash "${ROOT}/scripts/mac-explorer-osr-tab-field-signoff.sh" "${APP}"
-echo "OK: ${CONTRACT} mac-field"
+bash "${ROOT}/scripts/mac-explorer-osr-program-signoff.sh" "${APP}"
+echo "OK: ${CONTRACT} mac-field + P6 program record"

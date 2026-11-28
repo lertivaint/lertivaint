@@ -30,6 +30,7 @@ const required = [
   "renderer-exited-concurrent-smoke",
   "mac-osr-tab-sync-signoff",
   "explorer-osr-tab-sync.json",
+  "explorer-osr-daily-driver-signoff-last.json",
   "parity_gaps",
   "verify_commands",
   "fn shell_cursor_agent_preflight",

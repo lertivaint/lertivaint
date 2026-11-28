@@ -1,0 +1,11 @@
+{
+  "contract": "mac-osr-program-signoff-v1",
+  "record": {
+    "contract": "mac-osr-program-signoff-v1",
+    "chain_contract": "mac-osr-daily-driver-signoff-chain-v1",
+    "tab_sync_contract": "mac-osr-tab-sync-signoff-v1",
+    "field_signoff_ready": true,
+    "field_completeness_percent": 100,
+    "field_tier": "osr-tab-sync-pass"
+  }
+}

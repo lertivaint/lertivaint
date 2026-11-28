@@ -38,6 +38,9 @@ if (!fs.existsSync(chainSh)) {
   if (!chain.includes("mac-explorer-osr-tab-field-signoff.sh")) {
     errors.push("chain script: field signoff hook");
   }
+  if (!chain.includes("mac-explorer-osr-program-signoff.sh")) {
+    errors.push("chain script: P6 program signoff");
+  }
 }
 
 const doc = path.join(root, "docs/osr-three-layer-tab-sync.md");

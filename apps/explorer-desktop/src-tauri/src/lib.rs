@@ -3086,17 +3086,17 @@ fn renderer_sync_detached(
     let renderer_host: &lertiva_bridge::RendererHost = &renderer;
     let plan: RendererSyncPlan = with_shell_state(state, window_label, |shell| {
         if !active_tab_wants_cef_navigate(shell, policy, Some(renderer_host)) {
-            return Err("skip: no cef navigate".into());
+            return Err("skip: no cef navigate".to_string());
         }
         let Some(tab) = shell.active_tab() else {
-            return Err("skip: no active tab".into());
+            return Err("skip: no active tab".to_string());
         };
         let TabKind::Web(url) = &tab.kind else {
-            return Err("skip: not web tab".into());
+            return Err("skip: not web tab".to_string());
         };
         if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
         {
-            return Err("skip: iframe tab".into());
+            return Err("skip: iframe tab".to_string());
         }
         Ok(RendererSyncPlan {
             tab_id: tab.id,
@@ -3178,15 +3178,15 @@ fn spawn_paint_tick_resync_async(app: AppHandle, window_label: String) {
         let outcome = (|| -> Result<(NavigateView, bool), String> {
             let (tab_id, url) = with_shell_state(&state, &window_label, |shell| {
                 let Some(tab) = shell.active_tab() else {
-                    return Err("no active tab".into());
+                    return Err("no active tab".to_string());
                 };
                 let TabKind::Web(url) = &tab.kind else {
-                    return Err("not a web tab".into());
+                    return Err("not a web tab".to_string());
                 };
                 if shell_iframe_fallback(tab)
                     || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
                 {
-                    return Err("skip iframe tab".into());
+                    return Err("skip iframe tab".to_string());
                 }
                 Ok((tab.id, url.to_string()))
             })??;

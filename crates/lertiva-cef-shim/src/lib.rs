@@ -107,7 +107,7 @@ fn browser_init_argv() -> Vec<std::ffi::CString> {
     let first: Vec<std::ffi::CString> = process_argv().into_iter().next().into_iter().collect();
     #[cfg(target_os = "macos")]
     {
-        return browser_init_argv_mac(first);
+        browser_init_argv_mac(first)
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -150,7 +150,7 @@ fn start_macos_embedded_message_pump() {
         .spawn(|| {
             while MAC_PUMP_RUNNING.load(Ordering::SeqCst) {
                 if INIT.load(Ordering::Acquire) {
-                    let _ = with_cef_message_loop(|| {
+                    with_cef_message_loop(|| {
                         if let Ok(l) = lib() {
                             l.do_message_loop_work();
                         }

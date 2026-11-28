@@ -8,7 +8,13 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CONTRACT="mac-explorer-field-baseline-v1"
-APP="${1:-/Applications/Lertivaint Explorer.app}"
+DEFAULT_APP="/Applications/Lertivaint Explorer.app"
+APP="${DEFAULT_APP}"
+for arg in "$@"; do
+  if [[ "${arg}" == *".app"* ]]; then
+    APP="${arg}"
+  fi
+done
 BIN="${APP}/Contents/MacOS/explorer-desktop"
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 NAV="${SUPPORT}/explorer-osr-last-nav.json"

@@ -24,7 +24,7 @@ Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPOR
 
 Faz planı (0→7): bu dosyada Faz 0–7; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
-**Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
+**Shell yorumu:** Komut satırının sonuna `# not` eklemeyin — zsh bazen `#`’yi argüman sayar (`app: #`, `NEED_APPLY_LOCAL_BUILD` sahte alarmı). Her komutu **ayrı satırda**, yorumsuz çalıştırın.
 
 ## Faz 1 — verify dalga pini (ürün kapıları)
 

@@ -46,7 +46,7 @@ pub fn remember_osr_view(width_dip: u32, height_dip: u32, device_scale: f32) {
 fn default_device_scale() -> f32 {
     #[cfg(target_os = "macos")]
     {
-        return 2.0;
+        2.0
     }
     #[cfg(not(target_os = "macos"))]
     {

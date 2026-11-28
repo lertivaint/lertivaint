@@ -136,7 +136,9 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
-    if [[ -f "${SUPPORT}/mac-faz6-cpf-parity-field.ok" ]]; then
+    if [[ -f "${SUPPORT}/mac-faz7-daily-lock-field.ok" ]]; then
+      echo "  Intel Faz 0→7: TAMAM — günlük: open-daily-driver + baseline + paste --refresh"
+    elif [[ -f "${SUPPORT}/mac-faz6-cpf-parity-field.ok" ]]; then
       echo "  Devam: Faz 7 daily lock: bash scripts/mac-explorer-faz7-daily-lock-field.sh --check --stamp"
     elif [[ -f "${SUPPORT}/mac-faz5-parity-dual-field.ok" ]]; then
       echo "  Devam: Faz 6 CPF parity: bash scripts/mac-explorer-faz6-cpf-parity-field.sh"

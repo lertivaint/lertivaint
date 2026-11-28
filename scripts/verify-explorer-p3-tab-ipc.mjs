@@ -19,7 +19,7 @@ if (!lib.includes("shell_tab_probe_new") || !lib.includes("LERTIVAINT_SHELL_TAB_
   console.error("verify-explorer-p3-tab-ipc: shell_tab_probe_new missing");
   process.exit(1);
 }
-const waveMatch = lib.match(/EXPLORER_SHELL_FIX_WAVE: &str = "([^"]+)"/);
+const waveMatch = lib.match(/EXPLORER_SHELL_FIX_WAVE: &str =\s*\n?\s*"([^"]+)"/);
 const wave = waveMatch?.[1];
 if (!wave || !/^0\.0\.\d+-/.test(wave)) {
   console.error("verify-explorer-p3-tab-ipc: EXPLORER_SHELL_FIX_WAVE missing or invalid");

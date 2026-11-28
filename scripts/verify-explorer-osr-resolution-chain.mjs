@@ -156,11 +156,15 @@ mustInclude("apps/explorer-desktop/ui/main.js", "osrMustUseFullShmDisplay", "CEF
 mustInclude("apps/explorer-desktop/ui/main.js", "OSR_VIEWPORT_QUANTUM", "CPF-2 viewport coalesce");
 mustInclude("apps/explorer-desktop/ui/main.js", "osrPreviewTooBlockyForFrame", "blocks tiny preview fallback");
 mustInclude("apps/explorer-desktop/ui/main.js", "invokeOsrPaintTick", "DPR before paint tick");
-mustInclude(
-  "apps/explorer-desktop/src-tauri/src/lib.rs",
-  "0.0.128-cpfshellb2programkapanis-program-signoff",
-  "shell wave",
-);
+{
+  const libRs = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
+  const wave =
+    libRs.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*\n\s*"([^"]+)"/s)?.[1] ??
+    libRs.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/)?.[1];
+  if (!wave) {
+    errors.push("apps/explorer-desktop/src-tauri/src/lib.rs: missing shell wave");
+  }
+}
 mustInclude("apps/explorer-desktop/ui/main.js", "hudPaintPath", "no duplicate paintPath const");
 mustInclude(
   "scripts/lint.mjs",

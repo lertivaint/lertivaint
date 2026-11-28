@@ -327,7 +327,7 @@ fn record_renderer_nav_err(msg: String) {
 fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
     use lertiva_bridge::BridgeError;
     match err {
-        BridgeError::NoReply | BridgeError::SpawnFailed => true,
+        BridgeError::NoReply | BridgeError::SpawnFailed | BridgeError::IpcTimedOut => true,
         BridgeError::Core(e) => {
             let m = e.to_string();
             m.contains("Broken pipe") || m.contains("broken pipe") || m.contains("Unexpected EOF")
@@ -363,6 +363,52 @@ fn prepare_cef_user_data_recover_dir() -> Option<std::path::PathBuf> {
     std::fs::create_dir_all(&dir).ok()?;
     std::env::set_var("LERTIVAINT_CEF_USER_DATA", &dir);
     Some(dir)
+}
+
+fn explorer_nav_operator_hint(err: Option<&str>) -> Option<String> {
+    let msg = err?;
+    let lower = msg.to_ascii_lowercase();
+    if lower.contains("navigation_committed")
+        || lower.contains("timed out")
+        || lower.contains("ipc read")
+        || lower.contains("noreply")
+    {
+        return Some(
+            "CEF profil/motor: LERTIVAINT_RESET_CEF=1 bash scripts/mac-explorer-reset-shell-state.sh; golden smoke için önce Explorer ⌘Q".into(),
+        );
+    }
+    if lower.contains("spawn") {
+        return Some(
+            "Terminal smoke önce Explorer ⌘Q (scripts/mac-explorer-smoke-preflight.sh)".into(),
+        );
+    }
+    None
+}
+
+/// Önceki oturumda `NoReply`/timeout kaldıysa paylaşımlı `cef/` yerine taze `cef-recover` kullan.
+fn maybe_recover_cef_profile_after_prior_ipc_failure() {
+    #[cfg(not(target_os = "macos"))]
+    {
+        return;
+    }
+    if std::env::var("LERTIVAINT_CEF_USER_DATA").is_ok() {
+        return;
+    }
+    let Some(diag) = read_explorer_osr_nav_diag_file() else {
+        return;
+    };
+    if diag.ok {
+        return;
+    }
+    if explorer_nav_operator_hint(diag.err.as_deref()).is_none() {
+        return;
+    }
+    if let Some(dir) = prepare_cef_user_data_recover_dir() {
+        explorer_trace(&format!(
+            "setup: cef-profile-recover after prior nav err dir={}",
+            dir.display()
+        ));
+    }
 }
 
 /// Kabuk: `NoReply` sonrası zombie helper temizliği (golden smoke GUI ile çakışması dahil).
@@ -697,10 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.174-fix-mac-osr-renderer-lock-scope-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.175-fix-mac-osr-noreply-cef-recover-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.174-fix-mac-osr-renderer-lock-scope-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.175-fix-mac-osr-noreply-cef-recover-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -731,6 +777,8 @@ pub(crate) const MAC_OSR_INPUT_CEF_LAG_CONTRACT: &str = "mac-osr-input-cef-lag-p
 pub(crate) const MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT: &str = "mac-osr-renderer-mutex-scope-v1";
 /// Mac GUI OSR E2E CI kapısı; `verify-mac-explorer-gui-osr-e2e-ci.mjs`.
 pub(crate) const MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT: &str = "mac-explorer-gui-osr-e2e-ci-v1";
+/// NoReply / IPC timeout + CEF profil kurtarma; `verify-mac-osr-nav-ipc-recovery.mjs`.
+pub(crate) const MAC_OSR_NAV_IPC_RECOVERY_CONTRACT: &str = "mac-osr-nav-ipc-recovery-v1";
 /// P17 P11–P16 sekme program kapanışı; `verify-mac-osr-tab-sync-program-complete.mjs`.
 pub(crate) const MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-tab-sync-program-complete-p17-v1";
@@ -763,6 +811,7 @@ const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
     MAC_OSR_UI_PAINT_GUARD_CONTRACT,
     MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT,
     MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT,
+    MAC_OSR_NAV_IPC_RECOVERY_CONTRACT,
     MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT,
     MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT,
     MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT,
@@ -1372,6 +1421,8 @@ struct ExplorerOsrNavDiag {
     shm_blank_ratio: Option<f64>,
     ui_would_reject_shm: Option<bool>,
     shm_read_error: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    operator_hint: Option<String>,
 }
 
 fn explorer_osr_diag_path() -> Option<std::path::PathBuf> {
@@ -2981,6 +3032,7 @@ fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
         shm_blank_ratio: None,
         ui_would_reject_shm: None,
         shm_read_error: None,
+        operator_hint: None,
     };
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
@@ -3106,6 +3158,7 @@ fn persist_explorer_osr_nav_diag(
             0,
         ),
     };
+    let operator_hint = explorer_nav_operator_hint(err.as_deref());
     let diag = ExplorerOsrNavDiag {
         ts_unix_ms,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -3122,6 +3175,7 @@ fn persist_explorer_osr_nav_diag(
         shm_blank_ratio,
         ui_would_reject_shm,
         shm_read_error,
+        operator_hint: operator_hint.clone(),
     };
     eprintln!(
         "[explorer-osr-diag] {} tab={} url={} shm={:?} blank={:?} readable={shm_readable} err={:?}",
@@ -12190,6 +12244,7 @@ pub fn run() {
                 {
                     lertiva_core::sandbox::apply_macos_embedded_unsigned_daily_driver_env();
                     lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+                    maybe_recover_cef_profile_after_prior_ipc_failure();
                 }
             }
             if truthy_env("LERTIVAINT_OPERATOR_EXPORT_ON_BOOT") {
@@ -12617,6 +12672,22 @@ mod ui_locale_tests {
     #[test]
     fn deferred_renderer_sync_not_busy_by_default() {
         assert!(!super::deferred_renderer_sync_in_progress());
+    }
+
+    #[test]
+    fn renderer_navigate_recoverable_includes_ipc_timeout() {
+        use lertiva_bridge::BridgeError;
+        assert!(super::renderer_navigate_recoverable(
+            &BridgeError::IpcTimedOut
+        ));
+        assert!(super::renderer_navigate_recoverable(&BridgeError::NoReply));
+    }
+
+    #[test]
+    fn explorer_nav_operator_hint_for_noreply() {
+        let hint =
+            super::explorer_nav_operator_hint(Some("renderer exited without navigation_committed"));
+        assert!(hint.is_some_and(|h| h.contains("RESET_CEF")));
     }
 
     #[test]

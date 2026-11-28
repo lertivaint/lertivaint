@@ -15,6 +15,17 @@ fi
 
 if command -v python3 >/dev/null 2>&1; then
   python3 -m json.tool "${DIAG}"
+  python3 - <<'PY' "${DIAG}"
+import json, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as f:
+    d = json.load(f)
+hint = d.get("operator_hint")
+if hint:
+    print("")
+    print("=== operator_hint ===")
+    print(hint)
+PY
 else
   cat "${DIAG}"
 fi

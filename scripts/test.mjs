@@ -22,6 +22,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-r3-cef-ready.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-search-provider-program.mjs", { stdio: "inherit" });
   execSync("node scripts/verify-mac-osr-tab-sync-signoff.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-mac-osr-daily-driver-signoff-chain.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

@@ -47,6 +47,19 @@ bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 3. **Motor** — `shell_engine_status` (son `last_renderer_nav_error` dahil)
 4. **Cursor** — `shell_developer_cursor_bundle` + `~/Library/Application Support/lertivaint/explorer-developer-cursor-bundle-last.json` (parity % + verify komutları — Cloud Agent’a ekleyin)
 5. **DevTools saha %** — `shell_devtools_parity_status` + `~/Library/Application Support/lertivaint/cpf8-devtools-status-last.json` (`field_completeness_percent`, `strict`/`gate` için DT-5)
+
+### OSR tab/viewport sign-off (P5 — Intel günlük sürücü)
+
+Sekme–viewport uyumsuzluğu veya `shim_reject: no live browser host` sonrası:
+
+```bash
+bash scripts/mac-explorer-apply-local-build.sh
+# Explorer: Google OSR tık + iki sekme geçişi
+bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field
+# Sıkı kapı: --strict
+```
+
+Çıktılar: `explorer-osr-tab-sync.json`, `mac-osr-tab-sync-signoff.ok`. Ayrıntı: `docs/osr-three-layer-tab-sync.md`.
 6. **Cursor agent** — Geliştirici hub → **Cursor agent başlat** (isteğe bağlı hedef metni). **A)** relay URL veya **E)** doğrudan API anahtarı (aşağıda).
 7. **Kopyala** — panoya JSON
 

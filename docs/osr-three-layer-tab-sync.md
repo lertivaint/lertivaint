@@ -32,3 +32,9 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 
 - `bash scripts/mac-explorer-osr-tab-field-signoff.sh` — repo rubric + sync json; PASS → `mac-osr-tab-sync-signoff.ok`
 - `bash scripts/mac-explorer-intel-daily-ship-gate.sh` — yumuşak P4 (|| true); sıkı: `LERTIVAINT_OSR_TAB_SIGNOFF_STRICT=1`
+
+## P5 operatör zinciri
+
+- `bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh` — repo only (CI)
+- Saha: `bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field [--strict]`
+- Sözleşme: `mac-osr-daily-driver-signoff-chain-v1`

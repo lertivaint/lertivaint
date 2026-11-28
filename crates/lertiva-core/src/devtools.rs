@@ -307,6 +307,7 @@ pub const CPF8_ELEMENTS_IN_APP_BASELINE_PERCENT: u8 = 18;
 pub const CPF8_ELEMENTS_IN_APP_ED1_PERCENT: u8 = 92;
 /// Pinned DevTools Frontend rev for CEF remote debugging attach.
 pub const CPF8_DEVTOOLS_FRONTEND_SERVE_REV: &str = "69332626163f6871335e8bd9e9b737e5b52dd082";
+#[cfg_attr(not(test), allow(dead_code))]
 const CPF8_CDP_TARGETS_FIXTURE_JSON: &str =
     include_str!("../../../testdata/devtools/cpf8-cdp-targets-fixture.json");
 
@@ -1033,9 +1034,10 @@ pub fn cpf8_pml_in_app_percent() -> u8 {
     {
         return CPF8_PML_IN_APP_COMPLETE_PERCENT;
     }
-    elements
-        .max(CPF8_PML_IN_APP_LEGACY_PERCENT)
-        .min(CPF8_PML_IN_APP_COMPLETE_PERCENT)
+    elements.clamp(
+        CPF8_PML_IN_APP_LEGACY_PERCENT,
+        CPF8_PML_IN_APP_COMPLETE_PERCENT,
+    )
 }
 
 pub fn cpf8_dt9_pml_ceiling_100_ready() -> bool {
@@ -1174,8 +1176,10 @@ pub fn cpf8_unified_dock_competitor_ux_percent(inspect_fixture_catalog_ready: bo
     if in_app > CPF8_UNIFIED_DOCK_LEGACY_PERCENT {
         ux = ux.saturating_add((in_app - CPF8_UNIFIED_DOCK_LEGACY_PERCENT).min(12));
     }
-    ux.min(CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH)
-        .max(CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW)
+    ux.clamp(
+        CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_LOW,
+        CPF8_UNIFIED_DOCK_SAHA_LEGACY_BAND_HIGH,
+    )
 }
 
 pub fn cpf8_unified_dock_entry_signoff_ready(
@@ -1444,8 +1448,10 @@ pub fn cpf8_shell_dev_console_competitor_ux_percent(inspect_fixture_catalog_read
     if in_app > CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT {
         ux = ux.saturating_add((in_app - CPF8_SHELL_DEV_CONSOLE_LEGACY_PERCENT).min(10));
     }
-    ux.min(CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH)
-        .max(CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW)
+    ux.clamp(
+        CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_LOW,
+        CPF8_SHELL_DEV_CONSOLE_SAHA_LEGACY_BAND_HIGH,
+    )
 }
 
 pub fn cpf8_shell_dev_console_signoff_ready(

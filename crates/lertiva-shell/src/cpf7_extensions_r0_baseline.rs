@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub const CPF7_EXTENSIONS_BASELINE_CONTRACT: &str = "cpf7-extensions-baseline-v1";
 pub const CPF7_EXTENSIONS_R0_BASELINE_CONTRACT: &str = "cpf7-extensions-r0-baseline-v1";
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct Cpf7ExtensionsR0BaselineFixture {
@@ -71,6 +72,7 @@ fn verify_script_ready() -> bool {
     SCRIPT.contains(CPF7_EXTENSIONS_BASELINE_CONTRACT)
 }
 
+#[allow(dead_code)]
 pub fn cpf7_extensions_r0_baseline_fixture() -> Option<Cpf7ExtensionsR0BaselineFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

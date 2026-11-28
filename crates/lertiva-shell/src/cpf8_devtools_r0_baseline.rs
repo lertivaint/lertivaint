@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub const CPF8_DEVTOOLS_BASELINE_CONTRACT: &str = "cpf8-devtools-baseline-v1";
 pub const CPF8_DEVTOOLS_R0_BASELINE_CONTRACT: &str = "cpf8-devtools-r0-baseline-v1";
 
+#[allow(dead_code)]
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub struct Cpf8DevToolsR0BaselineFixture {
@@ -83,6 +84,7 @@ fn verify_script_ready() -> bool {
     SCRIPT.contains(CPF8_DEVTOOLS_BASELINE_CONTRACT)
 }
 
+#[allow(dead_code)]
 pub fn cpf8_devtools_r0_baseline_fixture() -> Option<Cpf8DevToolsR0BaselineFixture> {
     const EMBED: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

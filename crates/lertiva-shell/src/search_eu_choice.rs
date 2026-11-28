@@ -79,8 +79,10 @@ mod tests {
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         // SAFETY: test-only env lock
         unsafe { std::env::set_var(crate::search_dispatch_metrics::ENV_REGION_ISO, "DE") };
-        let mut settings = ShellSettings::default();
-        settings.search_engine = SearchEngine::Bing;
+        let settings = ShellSettings {
+            search_engine: SearchEngine::Bing,
+            ..Default::default()
+        };
         let err = settings.validate().expect_err("bing before eu choice");
         match err {
             crate::ShellError::Persist(msg) => assert!(msg.contains("eu search")),
@@ -93,8 +95,10 @@ mod tests {
     fn eu_validate_allows_ddg_before_choice() {
         let _guard = ENV_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         unsafe { std::env::set_var(crate::search_dispatch_metrics::ENV_REGION_ISO, "DE") };
-        let mut settings = ShellSettings::default();
-        settings.search_engine = SearchEngine::DuckDuckGo;
+        let settings = ShellSettings {
+            search_engine: SearchEngine::DuckDuckGo,
+            ..Default::default()
+        };
         settings.validate().expect("ddg ok before eu choice");
         unsafe { std::env::remove_var(crate::search_dispatch_metrics::ENV_REGION_ISO) };
     }

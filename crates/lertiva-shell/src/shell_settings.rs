@@ -34,18 +34,13 @@ pub enum SearchEngine {
 }
 
 /// CPF-4 settings tree S2 — third-party çerez politikası (Chrome ölçeği UI + profil persist).
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum ThirdPartyCookiesPolicy {
     AllowAll,
+    #[default]
     BlockThirdParty,
     BlockAll,
-}
-
-impl Default for ThirdPartyCookiesPolicy {
-    fn default() -> Self {
-        Self::BlockThirdParty
-    }
 }
 
 /// CPF-4 settings tree S4 — arayüz dili tercihi.

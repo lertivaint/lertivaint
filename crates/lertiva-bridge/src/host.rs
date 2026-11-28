@@ -767,6 +767,7 @@ pub enum BridgeError {
     PaintTickNeedsNavigate,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn same_site_paint_tick_needs_navigate(live_tab: Option<u32>, tab_id: u32) -> bool {
     live_tab != Some(tab_id)
 }

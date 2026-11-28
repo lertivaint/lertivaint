@@ -56,7 +56,7 @@ fn export_cmd(rest: &[String]) {
     }
     if csv {
         match export_metrics_csv(&days) {
-            Ok(body) => print!("{body}\n"),
+            Ok(body) => println!("{body}"),
             Err(e) => {
                 eprintln!("export failed: {e}");
                 std::process::exit(1);

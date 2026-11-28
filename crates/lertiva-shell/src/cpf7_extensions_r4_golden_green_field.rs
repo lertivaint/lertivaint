@@ -1,6 +1,6 @@
 //! CPF-7 program R4 — referans golden manifest saha smoke (5 hedef).
 
-use crate::cpf7r3_golden_green::{cpf7r3_golden_green_status, CPF7R3_GOLDEN_GREEN_CONTRACT};
+use crate::cpf7r3_golden_green::cpf7r3_golden_green_status;
 use lertiva_extensions::CPF7_REFERENCE_GOLDEN_COUNT;
 use serde::{Deserialize, Serialize};
 
@@ -121,6 +121,9 @@ mod tests {
 
     #[test]
     fn golden_green_field_matches_r3_contract() {
-        assert_eq!(CPF7R3_GOLDEN_GREEN_CONTRACT, "cpf7r3-golden-green-v1");
+        assert_eq!(
+            crate::cpf7r3_golden_green::CPF7R3_GOLDEN_GREEN_CONTRACT,
+            "cpf7r3-golden-green-v1"
+        );
     }
 }

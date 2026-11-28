@@ -1,6 +1,6 @@
 //! CPF-6 program R4 — golden canlı 50 katalog saha smoke (günlük alt küme, tam 50 için tam matris).
 
-use crate::cpf6r4_golden_fifty::{cpf6r4_golden_fifty_status, CPF6R4_GOLDEN_FIFTY_CONTRACT};
+use crate::cpf6r4_golden_fifty::cpf6r4_golden_fifty_status;
 use lertiva_core::web_compat::CPF6_GOLDEN_LIVE_TARGET;
 use serde::{Deserialize, Serialize};
 
@@ -119,6 +119,9 @@ mod tests {
     #[test]
     fn cpf6_web_compat_r4_field_gate() {
         assert!(cpf6_web_compat_r4_golden_fifty_field_ready());
-        assert_eq!(CPF6R4_GOLDEN_FIFTY_CONTRACT, "cpf6r4-golden-fifty-v1");
+        assert_eq!(
+            crate::cpf6r4_golden_fifty::CPF6R4_GOLDEN_FIFTY_CONTRACT,
+            "cpf6r4-golden-fifty-v1"
+        );
     }
 }

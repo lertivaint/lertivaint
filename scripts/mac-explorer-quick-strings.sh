@@ -19,7 +19,7 @@ if [[ ! -x "${BIN}" ]]; then
   exit 3
 fi
 
-SRC_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE:' apps/explorer-desktop/src-tauri/src/lib.rs 2>/dev/null | sed -n 's/.*= "\([^"]*\)".*/\1/p' | head -1)"
+SRC_WAVE="$(grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | tail -1 | sed -n 's/.*"\([^"]*\)".*/\1/p')"
 UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || true)"
 
 echo "=== mac-explorer-quick-strings ==="

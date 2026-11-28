@@ -1,6 +1,6 @@
 //! CPF-6 program R2 — macOS golden URL bundled renderer saha smoke.
 
-use crate::cpf6r1_golden_smoke::{cpf6r1_golden_smoke_status, CPF6R1_GOLDEN_ANCHOR_HOSTS};
+use crate::cpf6r1_golden_smoke::cpf6r1_golden_smoke_status;
 use serde::{Deserialize, Serialize};
 
 pub const CPF6_WEB_COMPAT_R2_GOLDEN_FIELD_CONTRACT: &str = "cpf6-web-compat-r2-golden-field-v1";
@@ -109,6 +109,6 @@ mod tests {
 
     #[test]
     fn golden_field_anchors_documented() {
-        assert!(!CPF6R1_GOLDEN_ANCHOR_HOSTS.is_empty());
+        assert!(!crate::cpf6r1_golden_smoke::CPF6R1_GOLDEN_ANCHOR_HOSTS.is_empty());
     }
 }

@@ -214,13 +214,7 @@ pub fn apply_macos_embedded_unsigned_daily_driver_env() {
 pub fn production_sandbox_preference_enabled() -> bool {
     match std::env::var(PRODUCTION_SANDBOX_PREF_ENV) {
         Ok(v) => v == "1" || v.eq_ignore_ascii_case("true"),
-        Err(_) => {
-            if macos_embedded_unsigned_daily_driver_active() {
-                false
-            } else {
-                true
-            }
-        }
+        Err(_) => !macos_embedded_unsigned_daily_driver_active(),
     }
 }
 
@@ -353,20 +347,22 @@ pub fn sandbox_field_tier() -> &'static str {
     #[cfg(target_os = "linux")]
     {
         if crate::linux_seccomp::linux_seccomp_production_requested() {
-            return "linux_seccomp_production";
+            "linux_seccomp_production"
+        } else {
+            "linux_capability_matrix"
         }
-        return "linux_capability_matrix";
     }
     #[cfg(target_os = "windows")]
     {
         if crate::windows_sandbox::windows_sandbox_production_requested() {
-            return "windows_job_production";
+            "windows_job_production"
+        } else {
+            "windows_stub"
         }
-        return "windows_stub";
     }
     #[cfg(all(not(target_os = "linux"), not(target_os = "windows")))]
     {
-        return match platform_sandbox_phase() {
+        match platform_sandbox_phase() {
             PlatformSandboxPhase::LinuxCapabilityMatrix => "linux_capability_matrix",
             PlatformSandboxPhase::WindowsStub | PlatformSandboxPhase::WindowsJobObject => {
                 "windows_stub"
@@ -380,11 +376,12 @@ pub fn sandbox_field_tier() -> &'static str {
                     "macos_stub"
                 }
             }
-        };
+        }
     }
 }
 
 /// CPF-5R-0 rubrik: operatör `shell_sandbox_parity_status` ile izler (~40–50 beta).
+#[allow(clippy::too_many_arguments)]
 pub fn cpf5_field_completeness_percent(
     cef_runtime_ready: bool,
     cef_subprocess_helper_ready: bool,
@@ -524,7 +521,7 @@ mod tests {
     fn cpf5r0_field_tier_and_rubric() {
         assert!(!sandbox_field_tier().is_empty());
         let pct = cpf5_field_completeness_percent(true, true, false, 0, false, false, true, true);
-        assert!(pct >= 25 && pct <= 100);
+        assert!((25..=100).contains(&pct));
     }
 
     #[cfg(target_os = "macos")]

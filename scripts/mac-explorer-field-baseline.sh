@@ -81,7 +81,9 @@ stamp_line() {
   local p="$1"
   local label="$2"
   if [[ -f "${p}" ]]; then
-    stat -f "  OK %Sm %z bytes %N (%label)" -t "%Y-%m-%d %H:%M:%S" "${p}" "${label}"
+    local meta
+    meta="$(stat -f "%Sm %z bytes %N" -t "%Y-%m-%d %H:%M:%S" "${p}")"
+    echo "  OK ${meta} (${label})"
   else
     echo "  -- ${label}: yok"
   fi

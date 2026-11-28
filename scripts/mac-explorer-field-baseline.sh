@@ -130,7 +130,11 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
-    echo "  Devam: Faz 3 canvas: bash scripts/mac-explorer-faz3-ui-canvas-field.sh"
+    if [[ -f "${SUPPORT}/mac-faz3-ui-canvas-field.ok" ]]; then
+      echo "  Devam: Faz 4 fluidity: bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh"
+    else
+      echo "  Devam: Faz 3 canvas: bash scripts/mac-explorer-faz3-ui-canvas-field.sh"
+    fi
     echo "  Günlük: bash scripts/mac-explorer-open-daily-driver.sh"
     ;;
   NEED_APPLY_LOCAL_BUILD)

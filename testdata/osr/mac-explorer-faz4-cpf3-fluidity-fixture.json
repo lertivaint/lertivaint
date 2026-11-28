@@ -1,0 +1,26 @@
+{
+  "contract": "mac-explorer-faz4-cpf3-fluidity-v1",
+  "intel_min_fused_hz": 12,
+  "scenarios": [
+    {
+      "id": "F1",
+      "title": "Günlük vs signoff (dual view)",
+      "steps": "bash scripts/mac-explorer-intel-paste-report.sh --refresh — §4 CPF-3 pct null olabilir (Dock/günlük export); signoff ayrı yoldan."
+    },
+    {
+      "id": "F2",
+      "title": "Saha Hz örnekleme",
+      "steps": "example.com — 30 sn scroll — Geliştirici Hub → Akıcılık; cpf3-fluidity-status-last.json güncellenir."
+    },
+    {
+      "id": "F3",
+      "title": "Faz 4 kapı (--check)",
+      "steps": "status dosyası: live_frame_sample_count≥2 ve fused_hz_estimate≥12 (Intel min); yoksa F2 tekrar."
+    },
+    {
+      "id": "F4",
+      "title": "Strict %100 (isteğe bağlı)",
+      "steps": "bash scripts/mac-explorer-cpf3-field-100-signoff.sh — tam CPF-3 program signoff."
+    }
+  ]
+}

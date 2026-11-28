@@ -98,6 +98,8 @@ const required = [
   path.join(root, "scripts/verify-mac-osr-field-program-record.mjs"),
   path.join(root, "testdata/osr/mac-osr-field-program-record-fixture.json"),
   path.join(root, "scripts/verify-mac-osr-intel-paste-program-bridge.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-program-signoff-chain.sh"),
+  path.join(root, "scripts/verify-mac-osr-program-signoff-chain.mjs"),
   path.join(root, "testdata/osr/mac-osr-tab-sync-signoff.json"),
   path.join(root, "testdata/osr/mac-osr-program-signoff-fixture.json"),
   path.join(root, "crates/lertiva-bridge/src/cpf2_osr_signoff.rs"),

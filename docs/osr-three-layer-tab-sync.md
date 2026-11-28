@@ -98,6 +98,14 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `active_tab_wants_cef_navigate` + `cef_displays_tab` PreferCachedRender ile hizalı
 - Sözleşme: `mac-osr-same-site-tab-p11-v1`
 
+## P21 program sign-off zinciri
+
+- `bash scripts/mac-explorer-osr-program-signoff-chain.sh` — repo verify
+- Saha: `bash scripts/mac-explorer-osr-program-signoff-chain.sh --mac-field` → P18 tur + Intel paste + stamp
+- Stamp: `mac-osr-three-layer-program-signoff.ok` (P19 kaydı ile birlikte yazılır)
+- Sıkı kapı: `LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT=1`
+- Sözleşme: `mac-osr-program-signoff-chain-p21-v1`
+
 ## P20 Intel paste program köprüsü
 
 - `bash scripts/mac-explorer-intel-paste-report.sh` — bölüm 3b **OSR three-layer** (P19 JSON)

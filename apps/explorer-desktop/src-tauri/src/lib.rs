@@ -563,11 +563,13 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.159-fix-mac-osr-input-live-host-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.160-fix-mac-osr-tab-signoff-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.159-fix-mac-osr-input-live-host-7ba5";
+    "0.0.160-fix-mac-osr-tab-signoff-7ba5";
+/// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
+pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -2454,6 +2456,37 @@ struct ExplorerOsrTabSyncSnapshot {
     last_input_accepted: Option<bool>,
     input_matches_active: Option<bool>,
     osr_tab_sync_line: String,
+    paint_tick_hz_estimate: f64,
+    live_frame_hz_estimate: f64,
+    field_signoff_contract: String,
+    field_signoff_ready: bool,
+    field_signoff_failures: Vec<String>,
+    field_signoff_notes: Vec<String>,
+}
+
+fn evaluate_osr_tab_field_signoff(snap: &ExplorerOsrTabSyncSnapshot) -> (bool, Vec<String>, Vec<String>) {
+    let mut failures = Vec::new();
+    let mut notes = Vec::new();
+    if !snap.active_matches_committed {
+        failures.push("active_commit_mismatch".into());
+    }
+    if snap.osr_full_shm_path.is_some() && !snap.shm_matches_committed_tab {
+        failures.push("shm_tab_mismatch".into());
+    }
+    if snap.last_input_accepted == Some(false) {
+        failures.push("input_rejected".into());
+    }
+    if snap.input_matches_active == Some(false) {
+        failures.push("input_wrong_tab".into());
+    }
+    if snap.live_frame_hz_estimate > snap.paint_tick_hz_estimate * 3.0
+        && snap.live_frame_hz_estimate >= 10.0
+    {
+        notes.push(
+            "live_frame_hz ahead of paint_tick_hz (SHM cache blit; CEF commit may lag)".into(),
+        );
+    }
+    (failures.is_empty(), failures, notes)
 }
 
 fn explorer_osr_tab_sync_path() -> Option<std::path::PathBuf> {
@@ -2530,7 +2563,9 @@ fn persist_explorer_osr_tab_sync_snapshot(
         .unwrap_or(0);
     let osr_tab_sync_line =
         build_osr_tab_sync_line(active_tab_id, committed_tab_id, osr_full_shm_path, input.as_ref());
-    let snap = ExplorerOsrTabSyncSnapshot {
+    let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
+    let live_frame_hz_estimate = osr_live_frame_hz_estimate();
+    let mut snap = ExplorerOsrTabSyncSnapshot {
         ts_unix_ms,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         active_tab_id,
@@ -2542,14 +2577,27 @@ fn persist_explorer_osr_tab_sync_snapshot(
         last_input_accepted: input.as_ref().map(|d| d.accepted),
         input_matches_active: input.as_ref().map(|d| d.tab_id == active_tab_id),
         osr_tab_sync_line,
+        paint_tick_hz_estimate,
+        live_frame_hz_estimate,
+        field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
+        field_signoff_ready: false,
+        field_signoff_failures: Vec::new(),
+        field_signoff_notes: Vec::new(),
     };
+    let (ready, failures, notes) = evaluate_osr_tab_field_signoff(&snap);
+    snap.field_signoff_ready = ready;
+    snap.field_signoff_failures = failures;
+    snap.field_signoff_notes = notes;
     if let Some(parent) = path.parent() {
         let _ = std::fs::create_dir_all(parent);
     }
     if let Ok(json) = serde_json::to_string_pretty(&snap) {
         let _ = std::fs::write(&path, json);
     }
-    eprintln!("[explorer-osr-diag] sync {}", snap.osr_tab_sync_line);
+    eprintln!(
+        "[explorer-osr-diag] sync {} signoff={}",
+        snap.osr_tab_sync_line, snap.field_signoff_ready
+    );
 }
 
 fn explorer_osr_input_diag_path() -> Option<std::path::PathBuf> {
@@ -3324,6 +3372,10 @@ struct ShellRuntimeDiagView {
     last_osr_input_accepted: Option<bool>,
     last_osr_input_matches_active: Option<bool>,
     osr_tab_sync_line: String,
+    paint_tick_hz_estimate: f64,
+    live_frame_hz_estimate: f64,
+    osr_tab_field_signoff_ready: bool,
+    osr_tab_field_signoff_contract: String,
 }
 
 fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
@@ -3367,8 +3419,36 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
     let tab_probe_env = shell_tab_probe_enabled();
     let compositor = shell_osr_compositor_gate();
-    let (osr_active_shm_path, osr_shm_matches_active_tab, in_tab, in_ok, in_match, osr_tab_sync_line) =
-        shell_osr_runtime_tab_sync(shell);
+    let (
+        osr_active_shm_path,
+        osr_shm_matches_active_tab,
+        in_tab,
+        in_ok,
+        in_match,
+        osr_tab_sync_line,
+    ) = shell_osr_runtime_tab_sync(shell);
+    let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
+    let live_frame_hz_estimate = osr_live_frame_hz_estimate();
+    let signoff_probe = ExplorerOsrTabSyncSnapshot {
+        ts_unix_ms: 0,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        active_tab_id: shell.active_tab_id,
+        committed_tab_id: shell.active_tab_id,
+        osr_full_shm_path: osr_active_shm_path.clone(),
+        shm_matches_committed_tab: osr_shm_matches_active_tab,
+        active_matches_committed: true,
+        last_input_tab_id: in_tab,
+        last_input_accepted: in_ok,
+        input_matches_active: in_match,
+        osr_tab_sync_line: osr_tab_sync_line.clone(),
+        paint_tick_hz_estimate,
+        live_frame_hz_estimate,
+        field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
+        field_signoff_ready: false,
+        field_signoff_failures: Vec::new(),
+        field_signoff_notes: Vec::new(),
+    };
+    let (osr_tab_field_signoff_ready, _, _) = evaluate_osr_tab_field_signoff(&signoff_probe);
     ShellRuntimeDiagView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -3390,6 +3470,10 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         last_osr_input_accepted: in_ok,
         last_osr_input_matches_active: in_match,
         osr_tab_sync_line,
+        paint_tick_hz_estimate,
+        live_frame_hz_estimate,
+        osr_tab_field_signoff_ready,
+        osr_tab_field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
     }
 }
 
@@ -11832,6 +11916,33 @@ mod ui_locale_tests {
         assert!(line.contains("active=2"));
         assert!(line.contains("commit_active=1"));
         assert!(line.contains("shm_tab=1"));
+    }
+
+    #[test]
+    fn osr_tab_field_signoff_failures_detect_mismatch() {
+        let snap = super::ExplorerOsrTabSyncSnapshot {
+            ts_unix_ms: 0,
+            shell_fix_wave: "t".into(),
+            active_tab_id: 1,
+            committed_tab_id: 2,
+            osr_full_shm_path: Some("/tmp/lertivaint-osr-1.bgra".into()),
+            shm_matches_committed_tab: false,
+            active_matches_committed: false,
+            last_input_tab_id: Some(1),
+            last_input_accepted: Some(false),
+            input_matches_active: Some(true),
+            osr_tab_sync_line: String::new(),
+            paint_tick_hz_estimate: 0.0,
+            live_frame_hz_estimate: 0.0,
+            field_signoff_contract: super::MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.into(),
+            field_signoff_ready: false,
+            field_signoff_failures: Vec::new(),
+            field_signoff_notes: Vec::new(),
+        };
+        let (ready, failures, _) = super::evaluate_osr_tab_field_signoff(&snap);
+        assert!(!ready);
+        assert!(failures.iter().any(|f| f == "active_commit_mismatch"));
+        assert!(failures.iter().any(|f| f == "input_rejected"));
     }
 
     #[test]

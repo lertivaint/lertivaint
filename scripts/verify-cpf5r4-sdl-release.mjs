@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -12,11 +13,6 @@ const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
-const waveMatch = lib.match(
-  /EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/,
-);
-const wave = waveMatch?.[1];
-const uiQuery = lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/)?.[1];
 const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
@@ -26,11 +22,7 @@ const shellChrome = fs.readFileSync(
   "utf8",
 );
 
-if (!wave) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE missing");
-} else if (uiQuery && uiQuery !== wave) {
-  errors.push("lib.rs: SHELL_UI_MAIN_CACHE_QUERY must match EXPLORER_SHELL_FIX_WAVE");
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 if (!lib.includes('SHELL_CPF5R4_SDL_CONTRACT: &str = "cpf5r4-sdl-v1"')) {
   errors.push("lib.rs: SHELL_CPF5R4_SDL_CONTRACT missing");
 }

@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -21,10 +22,7 @@ const shellChrome = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 
 if (!lib.includes('SHELL_SANDBOX_CPF5_CONTRACT: &str = "cpf5-sandbox-v1"')) {
   errors.push("lib.rs: SHELL_SANDBOX_CPF5_CONTRACT missing");

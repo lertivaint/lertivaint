@@ -65,6 +65,16 @@ if (fixture.mac_osr_three_layer_program_signoff_contract !== "mac-osr-three-laye
 if (fixture.mac_osr_field_program_record_contract !== "mac-osr-field-program-record-p19-v1") {
   errors.push("cpf-intel-field-program fixture: mac_osr_field_program_record_contract");
 }
+if (fixture.mac_osr_intel_paste_program_bridge_contract !== "mac-osr-intel-paste-program-bridge-p20-v1") {
+  errors.push("cpf-intel-field-program fixture: mac_osr_intel_paste_program_bridge_contract");
+}
+const gatePaste = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-intel-daily-ship-gate.sh"),
+  "utf8",
+);
+if (!gatePaste.includes("verify-mac-osr-intel-paste-program-bridge.mjs")) {
+  errors.push("intel-daily-ship-gate: intel paste program bridge");
+}
 
 if (errors.length) {
   console.error("verify-mac-osr-intel-field-bridge: FAIL");

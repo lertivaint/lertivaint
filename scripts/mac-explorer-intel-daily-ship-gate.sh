@@ -7,6 +7,7 @@ APP="${1:-/Applications/Lertivaint Explorer.app}"
 
 node "${ROOT}/scripts/verify-cpf0-ship-lock.mjs"
 node "${ROOT}/scripts/verify-mac-osr-intel-field-bridge.mjs"
+node "${ROOT}/scripts/verify-mac-osr-intel-paste-program-bridge.mjs"
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   export LERTIVAINT_GOLDEN_URL_LIMIT="${LERTIVAINT_GOLDEN_URL_LIMIT:-3}"

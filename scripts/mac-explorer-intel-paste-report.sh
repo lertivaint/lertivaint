@@ -386,9 +386,17 @@ for name, script in checks:
         print(f"  {name}: SKIP ({e})")
 
 sec("8) Sonraki komutlar (sıra)")
+faz8_stamp = os.path.join(support, "mac-faz8-intel-autopilot-field.ok")
 faz7_stamp = os.path.join(support, "mac-faz7-daily-lock-field.ok")
-if os.path.isfile(faz7_stamp):
+if os.path.isfile(faz8_stamp):
+    print("  Intel Faz 0→8: TAMAM (mac-faz8-intel-autopilot-field.ok)")
+    print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
+    print("  Baseline: bash scripts/mac-explorer-field-baseline.sh")
+    print("  Rapor yenile: bash scripts/mac-explorer-intel-paste-report.sh --refresh")
+elif os.path.isfile(faz7_stamp):
     print("  Intel Faz 0→7: TAMAM (mac-faz7-daily-lock-field.ok)")
+    print("  Faz 8 autopilot: bash scripts/mac-explorer-faz8-intel-autopilot-field.sh")
+    print("  Tur: bash scripts/mac-explorer-intel-operator-autopilot.sh")
     print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
     print("  Baseline: bash scripts/mac-explorer-field-baseline.sh")
     print("  Rapor yenile: bash scripts/mac-explorer-intel-paste-report.sh --refresh")

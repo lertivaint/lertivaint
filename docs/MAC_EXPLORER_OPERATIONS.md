@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→7): bu dosyada Faz 0–7; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→8): bu dosyada Faz 0–8; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** Komut satırının sonuna `# not` eklemeyin — zsh bazen `#`’yi argüman sayar (`app: #`, `NEED_APPLY_LOCAL_BUILD` sahte alarmı). Her komutu **ayrı satırda**, yorumsuz çalıştırın.
 
@@ -131,6 +131,21 @@ bash scripts/mac-explorer-open-daily-driver.sh
 **Kapı:** Faz 0 `verdict: ALIGNED`; Faz 2–6 stamp dosyaları; `cpf8-devtools-status-last.json` **pct=100** + `production_gate` (günlük Dock export 85% artık zorunlu değil). `shell-daily-smoke.ok` yoksa yalnızca uyarı.
 
 Kopyala-yapıştır: `BEGIN_AGENT_FAZ7_REPORT` … `END_AGENT_FAZ7_REPORT`. Repo: `node scripts/verify-mac-explorer-faz7-daily-lock.mjs`
+
+## Faz 8 — intel operator autopilot (siyah ekran / motor turu)
+
+Önkoşul: Faz 7 stamp. GUI omnibox/Hub yok — terminal turu:
+
+```bash
+bash scripts/mac-explorer-faz8-intel-autopilot-field.sh
+bash scripts/mac-explorer-intel-operator-autopilot.sh
+bash scripts/mac-explorer-faz8-intel-autopilot-field.sh --check --stamp
+bash scripts/mac-explorer-intel-paste-report.sh --refresh
+```
+
+**Kapı:** `explorer-osr-last-nav.json` **ok**, dalga repo ile aynı, `shm_blank_ratio≤0.92`; `explorer-osr-smoke-result.json` **ok** (autopilot GUI smoke). İsteğe bağlı: `bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c` (üretim sandbox dene).
+
+Kopyala-yapıştır: `BEGIN_AGENT_FAZ8_REPORT` … `END_AGENT_FAZ8_REPORT`. Repo: `node scripts/verify-mac-explorer-faz8-intel-autopilot.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

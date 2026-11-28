@@ -46,7 +46,7 @@ pub fn message_loop_tick(backend_label: &str) {
         cef::CefMessagePump::tick();
     }
     #[cfg(feature = "cef-embed")]
-    if backend_label.contains("cef-embed") {
+    if backend_label == "cef-embed-osr" {
         lertiva_cef_shim::do_message_loop_work();
     }
 }

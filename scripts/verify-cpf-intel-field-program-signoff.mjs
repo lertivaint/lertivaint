@@ -95,6 +95,9 @@ if (fixture.mac_osr_tab_sync_program_complete_contract !== "mac-osr-tab-sync-pro
 if (fixture.mac_osr_three_layer_program_signoff_contract !== "mac-osr-three-layer-program-signoff-p18-v1") {
   errors.push("fixture mac_osr_three_layer_program_signoff_contract");
 }
+if (fixture.mac_osr_field_program_record_contract !== "mac-osr-field-program-record-p19-v1") {
+  errors.push("fixture mac_osr_field_program_record_contract");
+}
 
 const smoke = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-cpf-intel-field-program-signoff-smoke.sh"),

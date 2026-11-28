@@ -30,6 +30,7 @@ if (!fs.existsSync(signoffSh)) {
   for (const needle of [
     "verify-mac-osr-three-layer-program-signoff.mjs",
     "mac-explorer-osr-daily-driver-program-complete.sh",
+    "mac-explorer-osr-field-program-record.sh",
     "--mac-field",
   ]) {
     if (!sh.includes(needle)) {

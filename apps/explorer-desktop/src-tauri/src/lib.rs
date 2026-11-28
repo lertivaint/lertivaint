@@ -630,7 +630,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
 pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
-    "0.0.167-mac-osr-three-layer-program-signoff-p18-7ba5";
+    "0.0.168-mac-osr-field-program-record-p19-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -669,6 +669,9 @@ pub(crate) const MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT: &str =
 /// P18 P0–P17 holistik program sign-off; `verify-mac-osr-three-layer-program-signoff.mjs`.
 pub(crate) const MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT: &str =
     "mac-osr-three-layer-program-signoff-p18-v1";
+/// P19 saha program kaydı; `verify-mac-osr-field-program-record.mjs`.
+pub(crate) const MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT: &str =
+    "mac-osr-field-program-record-p19-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -4022,6 +4025,7 @@ fn build_shell_developer_cursor_bundle(
         "explorer-osr-last-input.json".into(),
         "mac-osr-tab-sync-signoff.ok".into(),
         "explorer-osr-daily-driver-signoff-last.json".into(),
+        "explorer-osr-three-layer-program-record-last.json".into(),
         "cpf8-devtools-status-last.json".into(),
         "cpf9-sync-status-last.json".into(),
         "cpf3-fluidity-status-last.json".into(),

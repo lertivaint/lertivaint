@@ -43,6 +43,20 @@
       }
     },
     {
+      "id": "fail_input_wrong_tab",
+      "expect_ready": false,
+      "expect_failures": ["input_wrong_tab"],
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": "/tmp/lertivaint-osr-2.bgra",
+        "shm_matches_committed_tab": true,
+        "last_input_accepted": true,
+        "input_matches_active": false,
+        "paint_tick_hz_estimate": 10,
+        "live_frame_hz_estimate": 10
+      }
+    },
+    {
       "id": "fail_input_rejected",
       "expect_ready": false,
       "expect_failures": ["input_rejected"],

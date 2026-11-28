@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (1→7): bu dosyada Faz 0–1; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→7): bu dosyada Faz 0–2; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
 
@@ -36,6 +36,24 @@ node scripts/verify-faz1-shell-wave-pins.mjs
 ```
 
 Envanter yalnızca raporlar; CPF **program-signoff** verify’leri hâlâ tarihsel pin taşıyabilir. Intel paste §3–§4 kapıları: `verify-cpf4r4-profiles`, `verify-cpf4r5-ui`, `verify-cpf5-sandbox-security`, `verify-cpf6-web-compat`, `verify-cpf5r4-sdl-release`.
+
+## Faz 2 — tab race (üç katman, saha)
+
+Önkoşul: Faz 0 `ALIGNED`, Explorer açık. Ayrıntı: `docs/osr-three-layer-tab-sync.md`.
+
+```bash
+cd ~/lertivaint && git pull origin main
+bash scripts/mac-explorer-faz2-tab-race-field.sh
+# Senaryoları S1→S6 sırayla uygula, sonra:
+bash scripts/mac-explorer-osr-input-diagnose.sh
+bash scripts/mac-explorer-faz2-tab-race-field.sh --check --stamp
+```
+
+**`verdict: PASS`** → `field_signoff_ready=true`, deferred nav yok, sync dalgası repo ile uyumlu. İsteğe bağlı stamp: `~/Library/Application Support/lertivaint/mac-faz2-tab-race-field.ok`.
+
+Sıkı kapı: `LERTIVAINT_FAZ2_TAB_RACE_STRICT=1 bash scripts/mac-explorer-faz2-tab-race-field.sh --check`
+
+Repo kapısı: `node scripts/verify-mac-explorer-faz2-tab-race.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

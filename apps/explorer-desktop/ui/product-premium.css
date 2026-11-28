@@ -16,6 +16,30 @@ html[data-product-shell="premium-v2"] .session-restore-banner[data-cpf4-shell-ch
     0 4px 8px rgb(60 64 67 / 0.12);
 }
 
+/* CPF-4 Chrome 100 W17 — kill→restore CTA + telemetry chip (styles.css tabanı; premium yüzey) */
+html[data-product-shell="premium-v2"] .session-restore-restore {
+  font-weight: 500;
+}
+
+html[data-product-shell="premium-v2"] .session-kill-telemetry-chip {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #5f6368;
+  background: rgb(241 243 244);
+  border: 1px solid rgb(218 220 224);
+}
+
+html[data-product-shell="premium-v2"] .session-kill-telemetry-chip.hidden {
+  display: none;
+}
+
+html[data-cpf4-shell-chrome-session-kill-restore-ready="1"][data-product-shell="premium-v2"] {
+  --cpf4-session-kill-restore-ready: 1;
+}
+
 html[data-product-shell="premium-v2"][data-cpf4-shell-chrome-100-session-operator-green="1"] {
   --cpf4-session-operator-green: 1;
 }

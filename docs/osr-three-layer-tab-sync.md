@@ -16,9 +16,14 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 ## Runtime diag
 
 - `~/Library/Application Support/lertivaint/explorer-osr-tab-sync.json` — `osr_tab_sync_line` (active, commit, shm, input)
-- `shell_runtime_diag` IPC — aynı alanlar (`osr_tab_sync_line`, `osr_shm_matches_active_tab`, …)
+- `field_signoff_ready` / `field_signoff_failures` — sözleşme `mac-osr-tab-sync-signoff-v1` (`verify-mac-osr-tab-sync-signoff.mjs`)
+- `paint_tick_hz_estimate` vs `live_frame_hz_estimate` — yüksek `live` tek başına FAIL değil (not olarak yazılır)
+- `shell_runtime_diag` IPC — aynı alanlar + `osr_tab_field_signoff_ready`
 - `NavigateView.viewport_tab_id` — UI stale `shell-navigate-rendered` reddi
 
-## Mac doğrulama
+## Mac doğrulama (P3 sign-off)
 
-`scripts/mac-explorer-apply-local-build.sh` ile dalı derleyin; `scripts/mac-explorer-osr-input-diagnose.sh` bölüm 0 ve `shell_fix_wave` `0.0.159-fix-mac-osr-input-live-host-7ba5` olmalı.
+1. `bash scripts/mac-explorer-apply-local-build.sh`
+2. Google OSR tık + iki sekme geçişi
+3. `bash scripts/mac-explorer-osr-input-diagnose.sh` — bölüm 0 `SIGNOFF field_ready=PASS`
+4. `shell_fix_wave` `0.0.160-fix-mac-osr-tab-signoff-7ba5`

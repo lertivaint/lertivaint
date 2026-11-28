@@ -1,0 +1,74 @@
+{
+  "contract": "mac-osr-tab-sync-signoff-v1",
+  "cases": [
+    {
+      "id": "pass_clean",
+      "expect_ready": true,
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": "/tmp/lertivaint-osr-2.bgra",
+        "shm_matches_committed_tab": true,
+        "last_input_accepted": true,
+        "input_matches_active": true,
+        "paint_tick_hz_estimate": 11,
+        "live_frame_hz_estimate": 83
+      }
+    },
+    {
+      "id": "fail_commit_mismatch",
+      "expect_ready": false,
+      "expect_failures": ["active_commit_mismatch"],
+      "snapshot": {
+        "active_matches_committed": false,
+        "osr_full_shm_path": null,
+        "shm_matches_committed_tab": false,
+        "last_input_accepted": true,
+        "input_matches_active": true,
+        "paint_tick_hz_estimate": 0,
+        "live_frame_hz_estimate": 0
+      }
+    },
+    {
+      "id": "fail_shm_tab",
+      "expect_ready": false,
+      "expect_failures": ["shm_tab_mismatch"],
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": "/tmp/lertivaint-osr-1.bgra",
+        "shm_matches_committed_tab": false,
+        "last_input_accepted": null,
+        "input_matches_active": null,
+        "paint_tick_hz_estimate": 10,
+        "live_frame_hz_estimate": 60
+      }
+    },
+    {
+      "id": "fail_input_rejected",
+      "expect_ready": false,
+      "expect_failures": ["input_rejected"],
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": null,
+        "shm_matches_committed_tab": false,
+        "last_input_accepted": false,
+        "input_matches_active": true,
+        "paint_tick_hz_estimate": 5,
+        "live_frame_hz_estimate": 5
+      }
+    },
+    {
+      "id": "pass_live_ahead_note_only",
+      "expect_ready": true,
+      "expect_notes_contains": "live_frame_hz ahead of paint_tick_hz",
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": "/tmp/lertivaint-osr-3.bgra",
+        "shm_matches_committed_tab": true,
+        "last_input_accepted": true,
+        "input_matches_active": true,
+        "paint_tick_hz_estimate": 11,
+        "live_frame_hz_estimate": 83
+      }
+    }
+  ]
+}

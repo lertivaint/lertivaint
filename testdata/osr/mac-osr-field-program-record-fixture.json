@@ -1,0 +1,13 @@
+{
+  "contract": "mac-osr-field-program-record-p19-v1",
+  "record": {
+    "contract": "mac-osr-field-program-record-p19-v1",
+    "program_signoff_contract": "mac-osr-program-signoff-v1",
+    "daily_driver_program_complete_contract": "mac-osr-daily-driver-program-complete-v1",
+    "tab_sync_program_complete_contract": "mac-osr-tab-sync-program-complete-p17-v1",
+    "three_layer_program_signoff_contract": "mac-osr-three-layer-program-signoff-p18-v1",
+    "field_signoff_ready": true,
+    "field_completeness_percent": 100,
+    "field_tier": "osr-three-layer-program-pass"
+  }
+}

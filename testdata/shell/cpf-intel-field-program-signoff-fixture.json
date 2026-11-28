@@ -7,5 +7,6 @@
   "mac_osr_intel_field_bridge_contract": "mac-osr-intel-field-bridge-p8-v1",
   "mac_osr_tab_sync_program_complete_contract": "mac-osr-tab-sync-program-complete-p17-v1",
   "mac_osr_three_layer_program_signoff_contract": "mac-osr-three-layer-program-signoff-p18-v1",
+  "mac_osr_field_program_record_contract": "mac-osr-field-program-record-p19-v1",
   "program_parity_gate": true
 }

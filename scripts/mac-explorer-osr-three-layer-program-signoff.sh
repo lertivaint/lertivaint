@@ -25,6 +25,7 @@ echo "contract: mac-osr-three-layer-program-signoff-p18-v1"
 node "${ROOT}/scripts/verify-mac-osr-three-layer-program-signoff.mjs"
 if [[ "${MAC_FIELD}" == "1" ]]; then
   bash "${ROOT}/scripts/mac-explorer-osr-daily-driver-program-complete.sh" --mac-field "${APP}"
+  bash "${ROOT}/scripts/mac-explorer-osr-field-program-record.sh" "${APP}"
 else
   bash "${ROOT}/scripts/mac-explorer-osr-daily-driver-program-complete.sh" "${APP}"
 fi

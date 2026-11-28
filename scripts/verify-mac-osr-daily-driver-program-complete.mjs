@@ -30,6 +30,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT") ||
+  !lib.includes("mac-osr-field-program-record-p19-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -75,6 +81,8 @@ for (const script of [
   "verify-mac-osr-tab-sync-program-complete.mjs",
   "verify-mac-osr-three-layer-program-signoff.mjs",
   "mac-explorer-osr-three-layer-program-signoff.sh",
+  "verify-mac-osr-field-program-record.mjs",
+  "mac-explorer-osr-field-program-record.sh",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

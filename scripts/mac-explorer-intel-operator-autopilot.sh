@@ -170,10 +170,16 @@ run_gui_osr_smoke() {
 }
 
 export_parity_json() {
+  local cpf5_field="${1:-0}"
   section "Parity JSON (terminal, GUI yok)"
   quit_explorer
   set +e
-  bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}"
+  if [[ "${cpf5_field}" == "1" ]]; then
+    LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1 \
+      bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}"
+  else
+    bash "${ROOT}/scripts/mac-explorer-export-operator-parity-json.sh" "${APP}"
+  fi
   local rc=$?
   set -e
   if [[ -f "${SANDBOX_JSON}" ]]; then
@@ -217,11 +223,12 @@ if [[ "${DO_FAZ_C}" -eq 1 ]]; then
   section "4) Faz C — üretim sandbox AÇ"
   patch_production_sandbox_pref 1
   run_gui_osr_smoke "faz_c_production_sandbox_açık" || true
-  export_parity_json || true
+  # Gömülü dmg: persist tek başına headless export rubriğini yükseltmez; SF-6 terminal ölçümü ile aynı env.
+  export_parity_json 1 || true
   if [[ -f "${SANDBOX_JSON}" ]]; then
     pct="$(python3 -c "import json; print(json.load(open('${SANDBOX_JSON}')).get('field_completeness_percent',0))")"
     if [[ "${pct}" -lt 70 ]]; then
-      gaps+=("Faz C: sandbox export %${pct} < 70 — seatbelt/enforce beklenen artış yok")
+      gaps+=("Faz C: sandbox field export %${pct} < 70 — LERTIVAINT_CPF5_SANDBOX_FIELD_EXPORT=1 sonrası beklenen ≥70")
     fi
   fi
   echo ""

@@ -13,7 +13,11 @@ const gpu = readFileSync("crates/lertiva-osr-gpu/src/macos_product.rs", "utf8");
 const desktop = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
 
-if (!stage.includes("cef_framework_embedded") || !stage.includes("explorer-renderer")) {
+if (
+  !stage.includes("write-cef-bundle-manifest.mjs") ||
+  !stage.includes("LERTIVAINT_CEF_MANIFEST_EMBEDDED") ||
+  !stage.includes("explorer-renderer")
+) {
   console.error("verify-product-development-wave-6: stage UD4.1 fields");
   process.exit(1);
 }

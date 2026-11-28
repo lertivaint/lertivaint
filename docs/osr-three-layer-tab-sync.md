@@ -64,6 +64,13 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-osr-input-diagnose.sh` — repo `verify-mac-osr-runtime-probe.mjs`
 - Sözleşme: `mac-osr-runtime-probe-p9-v1`
 
+## P11 aynı origin çok sekme
+
+- Site child başına tek CEF belge — `RendererHost.site_cef_live_tab`
+- `PaintTickNeedsNavigate` → sekme geçişinde önce navigate (yanlış SHM boyası yok)
+- `active_tab_wants_cef_navigate` + `cef_displays_tab` PreferCachedRender ile hizalı
+- Sözleşme: `mac-osr-same-site-tab-p11-v1`
+
 ## P10 program kapanış (P0–P9)
 
 - `bash scripts/mac-explorer-osr-daily-driver-program-complete.sh` — repo (smoke + tüm verify)

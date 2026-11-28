@@ -82,6 +82,7 @@ check_marker "osr tab signoff" "mac-osr-tab-sync-signoff-v1" || FAIL=1
 check_marker "osr ship lock" "mac-osr-ship-lock-p7-v1" || FAIL=1
 check_marker "osr intel bridge" "mac-osr-intel-field-bridge-p8-v1" || FAIL=1
 check_marker "osr runtime probe" "mac-osr-runtime-probe-p9-v1" || FAIL=1
+check_marker "osr same-site tab" "mac-osr-same-site-tab-p11-v1" || FAIL=1
 
 if grep -Fq 'await initI18n()' "${STR_TMP}" && ! grep -Fq 'const i18nReady = initI18n()' "${STR_TMP}"; then
   echo "  UYARI: gömülü main.js hâlâ üst düzey await initI18n kullanıyor olabilir"

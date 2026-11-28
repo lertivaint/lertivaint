@@ -6,7 +6,8 @@ CONTRACT="mac-explorer-faz7-daily-lock-v1"
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 FAZ6_STAMP="${SUPPORT}/mac-faz6-cpf-parity-field.ok"
 STAMP_NAME="mac-faz7-daily-lock-field.ok"
-APP="${1:-/Applications/Lertivaint Explorer.app}"
+DEFAULT_APP="/Applications/Lertivaint Explorer.app"
+APP="${DEFAULT_APP}"
 CHECK=0
 STAMP=0
 
@@ -15,8 +16,14 @@ for arg in "$@"; do
     --check) CHECK=1 ;;
     --stamp) STAMP=1 ;;
     -h|--help)
-      echo "Usage: mac-explorer-faz7-daily-lock-field.sh [app.app] [--check] [--stamp]"
+      echo "Usage: mac-explorer-faz7-daily-lock-field.sh [--check] [--stamp]"
+      echo "       mac-explorer-faz7-daily-lock-field.sh /path/Explorer.app [--check] [--stamp]"
       exit 0
+      ;;
+    *)
+      if [[ "${arg}" == *".app"* ]]; then
+        APP="${arg}"
+      fi
       ;;
   esac
 done

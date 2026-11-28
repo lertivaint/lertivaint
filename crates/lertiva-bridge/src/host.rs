@@ -114,6 +114,8 @@ pub struct RendererHost {
     config: RendererHostConfig,
     supervisor: ProcessSupervisor,
     children: HashMap<SiteKey, RendererChild>,
+    /// Site child başına CEF yüzeyinde son commit alan sekme (aynı origin çok sekme).
+    site_cef_live_tab: HashMap<SiteKey, u32>,
     fd_gateway: Option<OsrFdGateway>,
     osr_viewport: OsrViewportHint,
 }
@@ -125,9 +127,23 @@ impl RendererHost {
             config,
             supervisor: ProcessSupervisor::new(),
             children: HashMap::new(),
+            site_cef_live_tab: HashMap::new(),
             fd_gateway,
             osr_viewport: OsrViewportHint::default(),
         }
+    }
+
+    /// CEF subprocess bu `tab_id` belgesini mi boyuyor? (aynı `SiteKey` kardeş sekmeler için).
+    pub fn cef_displays_tab(&self, tab_id: u32, raw_url: &str) -> bool {
+        let Ok(url) = parse_url(raw_url) else {
+            return false;
+        };
+        let site = SiteKey::from_host(&url.host);
+        self.site_cef_live_tab.get(&site).copied() == Some(tab_id)
+    }
+
+    fn mark_cef_live_tab(&mut self, site: &SiteKey, tab_id: u32) {
+        self.site_cef_live_tab.insert(site.clone(), tab_id);
     }
 
     pub fn with_defaults() -> Self {
@@ -193,7 +209,10 @@ impl RendererHost {
         let mut last = None;
         for attempt in 0..CEF_COLD_NAV_ATTEMPTS {
             match self.navigate_tab_once(tab_id, &url, &site) {
-                Ok(nav) => return Ok(nav),
+                Ok(nav) => {
+                    self.mark_cef_live_tab(&site, tab_id);
+                    return Ok(nav);
+                }
                 Err(e) if is_renderer_ipc_dead(&e) && attempt + 1 < CEF_COLD_NAV_ATTEMPTS => {
                     self.log_child_exit_if_trace(&site, "navigate");
                     self.evict_child_for_site(&site);
@@ -390,6 +409,9 @@ impl RendererHost {
         if !self.children.contains_key(site) {
             return Err(BridgeError::PaintTickSkipped);
         }
+        if self.site_cef_live_tab.get(site).copied() != Some(tab_id) {
+            return Err(BridgeError::PaintTickNeedsNavigate);
+        }
         if let Some(child) = self.children.get_mut(site) {
             if child
                 .child
@@ -425,6 +447,7 @@ impl RendererHost {
                 }
             }
         }
+        self.mark_cef_live_tab(site, tab_id);
         Ok(result)
     }
 
@@ -456,6 +479,7 @@ impl RendererHost {
     }
 
     fn evict_child_for_site(&mut self, site: &SiteKey) {
+        self.site_cef_live_tab.remove(site);
         if let Some(mut child) = self.children.remove(site) {
             let shutdown = IpcEnvelope {
                 version: IpcEnvelope::PROTOCOL_VERSION,
@@ -739,6 +763,12 @@ pub enum BridgeError {
     NoReply,
     #[error("paint tick skipped (no live renderer session)")]
     PaintTickSkipped,
+    #[error("paint tick needs navigate (same-site sibling tab)")]
+    PaintTickNeedsNavigate,
+}
+
+pub(crate) fn same_site_paint_tick_needs_navigate(live_tab: Option<u32>, tab_id: u32) -> bool {
+    live_tab != Some(tab_id)
 }
 
 /// Paylaşılan `…/cef` kilidi yüzünden ikinci site child’ında `cef_initialize` düşmesin.
@@ -1075,6 +1105,23 @@ mod tests {
         let mut host = RendererHost::with_defaults();
         let err = host.paint_tick_tab(1, "https://example.com/").unwrap_err();
         assert!(matches!(err, BridgeError::PaintTickSkipped));
+    }
+
+    #[test]
+    fn same_site_paint_tick_needs_navigate_when_sibling_live() {
+        assert!(same_site_paint_tick_needs_navigate(Some(2), 1));
+        assert!(!same_site_paint_tick_needs_navigate(Some(1), 1));
+        assert!(same_site_paint_tick_needs_navigate(None, 1));
+    }
+
+    #[test]
+    fn cef_displays_tab_tracks_site_live_tab() {
+        let mut host = RendererHost::with_defaults();
+        assert!(!host.cef_displays_tab(1, "https://example.com/a"));
+        let site = SiteKey::from_host("example.com");
+        host.mark_cef_live_tab(&site, 2);
+        assert!(!host.cef_displays_tab(1, "https://example.com/a"));
+        assert!(host.cef_displays_tab(2, "https://example.com/b"));
     }
 
     #[test]

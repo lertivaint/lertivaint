@@ -563,7 +563,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.160-fix-mac-osr-tab-signoff-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.161-mac-osr-same-site-tab-p11-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -582,7 +582,10 @@ pub(crate) const MAC_OSR_INTEL_FIELD_BRIDGE_CONTRACT: &str = "mac-osr-intel-fiel
 /// P9 ikili runtime probe; `verify-mac-osr-runtime-probe.mjs` ile hizalı.
 pub(crate) const MAC_OSR_RUNTIME_PROBE_CONTRACT: &str = "mac-osr-runtime-probe-p9-v1";
 /// P10 günlük sürücü program kapanışı; `verify-mac-osr-daily-driver-program-complete.mjs`.
-pub(crate) const MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT: &str = "mac-osr-daily-driver-program-complete-v1";
+pub(crate) const MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT: &str =
+    "mac-osr-daily-driver-program-complete-v1";
+/// P11 aynı origin çok sekme; `verify-mac-osr-same-site-multi-tab.mjs`.
+pub(crate) const MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT: &str = "mac-osr-same-site-tab-p11-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1101,7 +1104,11 @@ fn sync_renderer_after_shell_edit(
 }
 
 /// CEF navigate IPC uzun sürebilir; kabuk önce URL’yi çizer, renderer arka planda biter.
-fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy) -> bool {
+fn active_tab_wants_cef_navigate(
+    shell: &ShellState,
+    policy: SyncRendererPolicy,
+    host: Option<&lertiva_bridge::RendererHost>,
+) -> bool {
     if !cef_bundle_staged() {
         return false;
     }
@@ -1118,7 +1125,10 @@ fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy)
         && tab.render_meta.is_some()
         && tab_osr_shm_matches_tab_id(tab)
     {
-        return false;
+        let url_s = url.to_string();
+        if host.is_some_and(|h| h.cef_displays_tab(tab.id, &url_s)) {
+            return false;
+        }
     }
     true
 }
@@ -1129,7 +1139,10 @@ fn build_shell_view_after_mutation(
     shell: &mut ShellState,
     policy: SyncRendererPolicy,
 ) -> Result<(NavigateView, bool), String> {
-    let defer = active_tab_wants_cef_navigate(shell, policy);
+    let defer = {
+        let host = state.renderer.lock().ok();
+        active_tab_wants_cef_navigate(shell, policy, host.as_deref())
+    };
     if defer {
         // Eski OSR meta yanıtı siyah canvas gösterir — CEF bitene kadar render=null.
         clear_active_tab_render_meta(shell);
@@ -2880,9 +2893,11 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
     }
     let plan = {
         let shell = state.shell.lock().map_err(|e| e.to_string())?;
-        if !active_tab_wants_cef_navigate(&shell, policy) {
+        let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+        if !active_tab_wants_cef_navigate(&shell, policy, Some(renderer.as_ref())) {
             return Err("skip: no cef navigate".into());
         }
+        drop(renderer);
         let Some(tab) = shell.active_tab() else {
             return Err("skip: no active tab".into());
         };
@@ -2891,11 +2906,6 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         };
         if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
             return Err("skip: iframe tab".into());
-        }
-        if policy == SyncRendererPolicy::PreferCachedRender
-            && shell.active_render_meta_cached().is_some()
-        {
-            return Err("skip: cached render".into());
         }
         RendererSyncPlan {
             tab_id: tab.id,
@@ -2988,8 +2998,17 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
             };
             let nav = {
                 let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-                host.paint_tick_tab(tab_id, &url)
-                    .map_err(|e| e.to_string())?
+                match host.paint_tick_tab(tab_id, &url) {
+                    Ok(nav) => nav,
+                    Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => {
+                        explorer_trace(&format!(
+                            "paint_tick resync: same-site navigate tab={tab_id} url={url}"
+                        ));
+                        host.navigate_tab(tab_id, &url)
+                            .map_err(|e| e.to_string())?
+                    }
+                    Err(e) => return Err(e.to_string()),
+                }
             };
             let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
             let meta = TabRenderMeta::from_navigation(&nav);
@@ -3121,7 +3140,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
         push_renderer_zoom(shell, host, tab_id, &url, zoom);
     }
     if policy == SyncRendererPolicy::PreferCachedRender
-        && shell.active_render_meta_cached().is_some()
+        && !active_tab_wants_cef_navigate(shell, policy, Some(host))
     {
         return;
     }
@@ -5715,6 +5734,9 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
             return Ok(None);
         }
+        Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => host
+            .navigate_tab(tab_id, &url)
+            .map_err(|e| e.to_string())?,
         Err(e) => {
             clear_active_tab_render_meta(&mut shell);
             shell.persist_if_enabled();
@@ -12026,8 +12048,33 @@ mod ui_locale_tests {
     fn active_tab_wants_cef_navigate_skips_product_ntp() {
         let shell = lertiva_shell::ShellState::new();
         assert!(
-            !super::active_tab_wants_cef_navigate(&shell, super::SyncRendererPolicy::ForceNavigate),
+            !super::active_tab_wants_cef_navigate(
+                &shell,
+                super::SyncRendererPolicy::ForceNavigate,
+                None,
+            ),
             "default tab is product NTP — must not block shell on CEF navigate"
+        );
+    }
+
+    #[test]
+    fn active_tab_wants_cef_navigate_cached_meta_needs_navigate_when_cef_other_tab() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.new_tab("https://example.com/two").unwrap();
+        let tab_id = shell.active_tab_id;
+        shell.tabs.iter_mut().find(|t| t.id == tab_id).unwrap().render_meta =
+            Some(lertiva_shell::TabRenderMeta {
+                osr_full_shm_path: Some(format!("/tmp/lertivaint-osr-{tab_id}.bgra")),
+                ..Default::default()
+            });
+        let host = lertiva_bridge::RendererHost::with_defaults();
+        assert!(
+            super::active_tab_wants_cef_navigate(
+                &shell,
+                super::SyncRendererPolicy::PreferCachedRender,
+                Some(&host),
+            ),
+            "CEF live tab unknown — must not skip navigate on PreferCachedRender"
         );
     }
 

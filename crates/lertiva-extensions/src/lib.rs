@@ -190,6 +190,7 @@ pub fn extensions_field_tier(
 }
 
 /// CPF-7 program R0 rubrik (~45–65 beta Intel günlük sürücü).
+#[allow(clippy::too_many_arguments)]
 pub fn cpf7_field_completeness_percent(
     reference_golden_five_ready: bool,
     mv3_mvp_api_floor_ready: bool,

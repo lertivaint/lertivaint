@@ -104,7 +104,7 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         .unwrap_or_else(|| CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT.to_string());
     let aggregates_r0_through_r3_ready = fixture
         .as_ref()
-        .is_some_and(|f| aggregates_r0_through_r7_fixture(f))
+        .is_some_and(aggregates_r0_through_r7_fixture)
         && fluidity_plan_documented();
     let b5_osr_competitor_ready =
         fixture.as_ref().is_some_and(|f| f.b5_osr_competitor) && b5_osr_competitor_documented();

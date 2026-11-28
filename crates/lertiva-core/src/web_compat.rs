@@ -174,6 +174,7 @@ pub fn web_compat_field_tier(
 }
 
 /// CPF-6 program R0 rubrik (~40–55 beta Intel günlük sürücü).
+#[allow(clippy::too_many_arguments)]
 pub fn cpf6_field_completeness_percent(
     fixture_catalog_ready: bool,
     c9_fixture_floor_ready: bool,
@@ -284,7 +285,7 @@ mod tests {
     fn cpf6_field_tier_and_rubric() {
         assert!(!web_compat_field_tier(false, false, false).is_empty());
         let pct = cpf6_field_completeness_percent(true, true, true, true, true, true, true, false);
-        assert!(pct >= 50 && pct <= 100);
+        assert!((50..=100).contains(&pct));
     }
 
     #[test]

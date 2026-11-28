@@ -1,5 +1,6 @@
 //! Linux renderer seccomp BPF (B4.1 / CPF-5 SF-3).
 
+#[cfg(target_os = "linux")]
 use crate::sandbox::{
     linux_seccomp_profile_label, sandbox_enforcement_effective, sandbox_enforcement_enabled,
 };
@@ -27,7 +28,7 @@ pub fn linux_seccomp_production_requested() -> bool {
 pub fn try_apply_linux_renderer_seccomp() -> Result<(), String> {
     #[cfg(not(target_os = "linux"))]
     {
-        return Ok(());
+        Ok(())
     }
     #[cfg(target_os = "linux")]
     {

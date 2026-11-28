@@ -14,4 +14,11 @@ else
   echo "[intel-daily-ship-gate] skip .app smoke (Darwin .app yok: ${APP})"
 fi
 
+# P4 OSR tab sync: varsayılan yumuşak (sync json yoksa geç); LERTIVAINT_OSR_TAB_SIGNOFF_STRICT=1 ile kapı.
+if [[ "${LERTIVAINT_OSR_TAB_SIGNOFF_STRICT:-0}" == "1" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-osr-tab-field-signoff.sh" "${APP}"
+else
+  bash "${ROOT}/scripts/mac-explorer-osr-tab-field-signoff.sh" "${APP}" || true
+fi
+
 bash "${ROOT}/scripts/mac-explorer-intel-paste-report.sh"

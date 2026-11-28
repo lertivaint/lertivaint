@@ -90,7 +90,7 @@ fn shell_web_location_matches_plan(
             return false;
         };
         shell.active_tab_id == plan.tab_id
-            && matches!(&tab.kind, TabKind::Web(url) if url.as_str() == plan.url.as_str())
+            && matches!(&tab.kind, TabKind::Web(url) if url.to_string() == plan.url)
     })
     .unwrap_or(false)
 }
@@ -743,10 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.176-mac-osr-holistic-wave-p23-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.177-fix-mac-osr-url-match-compile-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.176-mac-osr-holistic-wave-p23-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.177-fix-mac-osr-url-match-compile-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -2758,6 +2758,26 @@ fn deferred_navigate_diag_pending() -> bool {
             .as_deref()
             .is_some_and(|e| e == "deferred-navigate-in-progress")
     })
+}
+
+/// Önceki süreç navigate ortasında öldüyse `deferred-navigate-in-progress` saha kapılarını kilitler.
+fn clear_orphan_deferred_nav_diag_on_boot() {
+    let Some(mut diag) = read_explorer_osr_nav_diag_file() else {
+        return;
+    };
+    if diag.err.as_deref() != Some("deferred-navigate-in-progress") {
+        return;
+    }
+    let err = "deferred-navigate-orphaned-boot";
+    diag.err = Some(err.into());
+    diag.operator_hint = explorer_nav_operator_hint(Some(err));
+    let Some(path) = explorer_osr_diag_path() else {
+        return;
+    };
+    if let Ok(json) = serde_json::to_string_pretty(&diag) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!("[explorer-osr-diag] cleared orphan deferred-navigate-in-progress on boot");
 }
 
 fn evaluate_osr_tab_field_signoff(
@@ -12251,6 +12271,7 @@ pub fn run() {
                 {
                     lertiva_core::sandbox::apply_macos_embedded_unsigned_daily_driver_env();
                     lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+                    clear_orphan_deferred_nav_diag_on_boot();
                     maybe_recover_cef_profile_after_prior_ipc_failure();
                 }
             }
@@ -12699,11 +12720,12 @@ mod ui_locale_tests {
 
     #[test]
     fn shell_web_location_matches_active_web_tab() {
+        use lertiva_net::parse_url;
         use lertiva_shell::{ShellState, TabKind};
         let mut shell = ShellState::new();
         let tab_id = shell.active_tab_id;
         let url = "https://www.google.com/";
-        shell.tabs[0].kind = TabKind::Web(url.into());
+        shell.tabs[0].kind = TabKind::Web(parse_url(url).expect("url"));
         let mut plan = super::RendererSyncPlan {
             tab_id,
             url: url.to_string(),
@@ -12711,11 +12733,11 @@ mod ui_locale_tests {
             push_zoom: false,
         };
         let matches = shell.active_tab_id == plan.tab_id
-            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.as_str() == plan.url.as_str());
+            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.to_string() == plan.url);
         assert!(matches);
         plan.url = "https://example.com/".to_string();
         let matches_stale = shell.active_tab_id == plan.tab_id
-            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.as_str() == plan.url.as_str());
+            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.to_string() == plan.url);
         assert!(!matches_stale);
     }
 

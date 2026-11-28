@@ -21,6 +21,7 @@ for (const needle of [
   "queue_deferred_renderer_sync_rerun",
   "deferred-navigate-stale-apply",
   "shell-deferred-nav-aborted",
+  "clear_orphan_deferred_nav_diag_on_boot",
 ]) {
   if (!lib.includes(needle)) {
     errors.push(`lib.rs: missing ${needle}`);

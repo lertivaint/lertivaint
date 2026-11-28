@@ -84,7 +84,7 @@ fn dispatch_osr_input(
     tab_url: Option<&str>,
 ) -> (bool, String) {
     #[cfg(feature = "cef-embed")]
-    if backend.contains("cef-embed") {
+    if backend == "cef-embed-osr" {
         let try_send = |echo: &mut String| -> (bool, String) {
             match lertiva_cef_shim::send_osr_input(
                 kind,
@@ -675,6 +675,29 @@ mod tests {
         std::env::remove_var("LERTIVAINT_OSR_DMABUF");
         std::env::remove_var("LERTIVAINT_OSR_SHM");
         std::env::remove_var("LERTIVAINT_CEF_ACCELERATED_FD");
+    }
+
+    #[test]
+    fn ud15_osr_input_accepts_when_cef_embed_shim_missing() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        std::env::remove_var("LERTIVAINT_PAINT_BACKEND");
+        let msg = IpcEnvelope {
+            version: IpcEnvelope::PROTOCOL_VERSION,
+            from: ProcessRole::Browser,
+            payload: IpcPayload::OsrInput {
+                tab_id: 9,
+                kind: "key_down".into(),
+                x_permille: 0,
+                y_permille: 0,
+                key: Some("Enter".into()),
+            },
+        };
+        let replies = handle_envelope(&msg).unwrap();
+        let IpcPayload::InputAck { accepted, echo, .. } = &replies[0].payload else {
+            panic!("expected input_ack");
+        };
+        assert!(*accepted, "echo={echo:?}");
+        assert!(echo.as_deref().is_some_and(|s| s.contains("Enter")));
     }
 
     #[test]

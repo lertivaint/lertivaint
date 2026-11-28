@@ -63,3 +63,10 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-runtime-probe.sh` — ikili `strings` ile OSR sözleşme işaretleri (P0–P8)
 - `bash scripts/mac-explorer-osr-input-diagnose.sh` — repo `verify-mac-osr-runtime-probe.mjs`
 - Sözleşme: `mac-osr-runtime-probe-p9-v1`
+
+## P10 program kapanış (P0–P9)
+
+- `bash scripts/mac-explorer-osr-daily-driver-program-complete.sh` — repo (smoke + tüm verify)
+- Saha: `bash scripts/mac-explorer-osr-daily-driver-program-complete.sh --mac-field`
+- `bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field` içerik olarak aynı saha turu
+- Sözleşme: `mac-osr-daily-driver-program-complete-v1`

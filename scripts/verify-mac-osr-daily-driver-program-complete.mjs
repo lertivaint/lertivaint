@@ -1,0 +1,73 @@
+#!/usr/bin/env node
+/** P10 — Mac OSR günlük sürücü program kapanış rubriği (P0–P9). */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const contract = "mac-osr-daily-driver-program-complete-v1";
+const errors = [];
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+if (
+  !lib.includes("MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT") ||
+  !lib.includes(contract)
+) {
+  errors.push("lib.rs: MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT");
+}
+
+const completeSh = path.join(
+  root,
+  "scripts/mac-explorer-osr-daily-driver-program-complete.sh",
+);
+if (!fs.existsSync(completeSh)) {
+  errors.push("mac-explorer-osr-daily-driver-program-complete.sh missing");
+} else {
+  const sh = fs.readFileSync(completeSh, "utf8");
+  for (const needle of [
+    "verify-mac-osr-daily-driver-program-complete.mjs",
+    "mac-explorer-osr-program-complete-smoke.sh",
+    "mac-explorer-osr-daily-driver-signoff-chain.sh",
+    "--mac-field",
+  ]) {
+    if (!sh.includes(needle)) {
+      errors.push(`program-complete.sh: missing ${needle}`);
+    }
+  }
+}
+
+const doc = fs.readFileSync(
+  path.join(root, "docs/osr-three-layer-tab-sync.md"),
+  "utf8",
+);
+if (!doc.includes("P10")) {
+  errors.push("osr-three-layer-tab-sync.md: P10 section");
+}
+
+for (const script of [
+  "verify-mac-osr-tab-sync-signoff.mjs",
+  "verify-mac-osr-daily-driver-signoff-chain.mjs",
+  "verify-mac-osr-program-signoff.mjs",
+  "verify-mac-osr-ship-lock-integration.mjs",
+  "verify-mac-osr-intel-field-bridge.mjs",
+  "verify-mac-osr-runtime-probe.mjs",
+]) {
+  if (!fs.existsSync(path.join(root, "scripts", script))) {
+    errors.push(`missing ${script}`);
+  }
+}
+
+const test = fs.readFileSync(path.join(root, "scripts/test.mjs"), "utf8");
+if (!test.includes("verify-mac-osr-daily-driver-program-complete.mjs")) {
+  errors.push("test.mjs: verify-mac-osr-daily-driver-program-complete");
+}
+
+if (errors.length) {
+  console.error("verify-mac-osr-daily-driver-program-complete: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log(`verify-mac-osr-daily-driver-program-complete: ok (${contract})`);

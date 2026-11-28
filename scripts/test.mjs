@@ -35,6 +35,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-runtime-probe.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-daily-driver-program-complete.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

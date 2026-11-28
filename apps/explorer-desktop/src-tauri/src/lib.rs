@@ -743,10 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.177-fix-mac-osr-url-match-compile-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.178-fix-osr-tab-signoff-stale-input-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.177-fix-mac-osr-url-match-compile-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.178-fix-osr-tab-signoff-stale-input-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -2839,6 +2839,11 @@ fn read_explorer_osr_input_diag_file() -> Option<ExplorerOsrInputDiag> {
     serde_json::from_str(&raw).ok()
 }
 
+/// Saha sign-off yalnızca güncel dalga ile yazılmış input diag’ını kullanır (eski tıklama P4’ü kilitlemesin).
+fn read_explorer_osr_input_diag_for_signoff() -> Option<ExplorerOsrInputDiag> {
+    read_explorer_osr_input_diag_file().filter(|d| d.shell_fix_wave == EXPLORER_SHELL_FIX_WAVE)
+}
+
 fn build_osr_tab_sync_line(
     active_tab_id: u32,
     committed_tab_id: u32,
@@ -2882,7 +2887,7 @@ fn persist_explorer_osr_tab_sync_snapshot(
     let Some(path) = explorer_osr_tab_sync_path() else {
         return;
     };
-    let input = read_explorer_osr_input_diag_file();
+    let input = read_explorer_osr_input_diag_for_signoff();
     let shm_matches_committed_tab = osr_full_shm_path
         .map(|p| osr_shm_path_matches_tab(p, committed_tab_id))
         .unwrap_or(false);

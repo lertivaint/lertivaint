@@ -66,6 +66,9 @@ if (!lib.includes('MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-s
 if (!lib.includes("fn evaluate_osr_tab_field_signoff")) {
   errors.push("lib.rs: evaluate_osr_tab_field_signoff");
 }
+if (!lib.includes("read_explorer_osr_input_diag_for_signoff")) {
+  errors.push("lib.rs: read_explorer_osr_input_diag_for_signoff");
+}
 if (!lib.includes("field_signoff_ready")) {
   errors.push("lib.rs: field_signoff_ready on ExplorerOsrTabSyncSnapshot");
 }

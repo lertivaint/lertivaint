@@ -1641,7 +1641,7 @@ function scheduleOsrPaintAfterInput() {
     void (async () => {
       try {
         const render = await invokeOsrPaintTick();
-        if (render) {
+        if (render && renderMatchesActiveShellTab(render)) {
           await applyRenderPreview(render);
         }
         await reportWheelScrollJankSample(lastOsrPaintTickDurationMs);
@@ -2614,11 +2614,22 @@ function installOsrInputHandlers() {
       const ack = await invoke("osr_input", payload);
       if (ack?.accepted) {
         frame?.classList?.add("hidden");
+        const ackRender =
+          ack?.render && renderMetaReadyForDisplay(ack.render)
+            ? ack.render
+            : null;
         if (payload.kind === "wheel") {
           scheduleOsrPaintAfterInput();
+        } else if (
+          ackRender &&
+          renderMatchesActiveShellTab(ackRender)
+        ) {
+          await applyRenderPreview(ackRender);
         } else {
           const render = await invokeOsrPaintTick();
-          if (render) await applyRenderPreview(render);
+          if (render && renderMatchesActiveShellTab(render)) {
+            await applyRenderPreview(render);
+          }
         }
       } else {
         const reason = ack?.reject_reason || ack?.echo || "input_rejected";

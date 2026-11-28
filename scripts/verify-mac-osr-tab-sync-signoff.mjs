@@ -39,6 +39,12 @@ function evaluateOsrTabFieldSignoff(snap) {
   if (snap.input_matches_active === false) {
     failures.push("input_wrong_tab");
   }
+  if (
+    snap.last_input_accepted === true &&
+    snap.last_input_post_paint_committed === false
+  ) {
+    failures.push("input_cef_paint_lag");
+  }
   const live = Number(snap.live_frame_hz_estimate) || 0;
   const paint = Number(snap.paint_tick_hz_estimate) || 0;
   if (live > paint * 3 && live >= 10) {

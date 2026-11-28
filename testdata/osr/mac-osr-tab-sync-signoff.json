@@ -57,6 +57,21 @@
       }
     },
     {
+      "id": "fail_input_cef_paint_lag",
+      "expect_ready": false,
+      "expect_failures": ["input_cef_paint_lag"],
+      "snapshot": {
+        "active_matches_committed": true,
+        "osr_full_shm_path": "/tmp/lertivaint-osr-2.bgra",
+        "shm_matches_committed_tab": true,
+        "last_input_accepted": true,
+        "last_input_post_paint_committed": false,
+        "input_matches_active": true,
+        "paint_tick_hz_estimate": 10,
+        "live_frame_hz_estimate": 10
+      }
+    },
+    {
       "id": "pass_live_ahead_note_only",
       "expect_ready": true,
       "expect_notes_contains": "live_frame_hz ahead of paint_tick_hz",

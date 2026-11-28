@@ -386,6 +386,7 @@ for name, script in checks:
         print(f"  {name}: SKIP ({e})")
 
 sec("8) Sonraki komutlar (sıra)")
+print("  Faz 0 baseline: bash scripts/mac-explorer-field-baseline.sh")
 print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
 print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
 print("  Sandbox %100: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh")

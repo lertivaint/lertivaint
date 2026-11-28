@@ -1,6 +1,28 @@
 # macOS Explorer — operasyon (CPF-0 ship)
 
-**Dalga:** `EXPLORER_SHELL_FIX_WAVE` (`0.0.128-cpfshellb2programkapanis-program-signoff` — CPF-4R-5 dmg rubrik). CPF-4R-5: `verify-cpf4r5-ui.mjs` + `docs/SHELL_DAILY_DRIVER_CHECKLIST.md` UI rubriği ≥74.
+**Dalga (güncel):** `EXPLORER_SHELL_FIX_WAVE` ve `SHELL_UI_MAIN_CACHE_QUERY` — `apps/explorer-desktop/src-tauri/src/lib.rs` ile `ui/index.html` `main.js?v=…` aynı olmalı. Repodan okuma: `node scripts/read-shell-ui-cache-query.mjs`. Eski sabit pin (`0.0.128-…`) yalnızca bazı CPF program verify’lerinde tarihsel referans; saha gerçeği bu dalga dizesidir.
+
+## Faz 0 — field baseline (tek gerçeklik çizgisi)
+
+Her yeni işe başlamadan veya `git pull` sonrası (Rust/UI değiştiyse mutlaka):
+
+```bash
+cd ~/lertivaint && git pull origin main
+bash scripts/mac-explorer-field-baseline.sh
+```
+
+**Çıkış `verdict: ALIGNED`** → repo dalgası, kurulu ikili (`runtime-probe`) ve (varsa) `explorer-osr-last-nav.json` uyumlu.
+
+**`NEED_APPLY_LOCAL_BUILD`** → script değil, motor/UI değiştiyse:
+
+```bash
+bash scripts/mac-explorer-apply-local-build.sh
+bash scripts/mac-explorer-field-baseline.sh
+```
+
+Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
+
+Faz planı (1→7): bu dosyada Faz 0; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

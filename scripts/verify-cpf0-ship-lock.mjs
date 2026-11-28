@@ -90,6 +90,8 @@ const required = [
   path.join(root, "scripts/verify-mac-osr-ship-lock-integration.mjs"),
   path.join(root, "scripts/verify-mac-osr-intel-field-bridge.mjs"),
   path.join(root, "scripts/verify-mac-osr-runtime-probe.mjs"),
+  path.join(root, "scripts/mac-explorer-field-baseline.sh"),
+  path.join(root, "scripts/verify-mac-explorer-field-baseline.mjs"),
   path.join(root, "scripts/mac-explorer-osr-daily-driver-program-complete.sh"),
   path.join(root, "scripts/verify-mac-osr-daily-driver-program-complete.mjs"),
   path.join(root, "scripts/mac-explorer-osr-tab-sync-program-complete.sh"),

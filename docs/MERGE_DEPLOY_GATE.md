@@ -6,7 +6,7 @@
 #537 plan → integration (program-e1-e13)
 #477 integration → main (A0 + program)
 #538 b1-rust-product → integration (ürün B1–B13, 13/13)
-#543 product-development-wave-1 → main (UD0–UD6; A0.PD)
+#543 product-development-wave-1 → main (UD0–UD6; A0.PD) · `cursor/product-development-wave-1-7ba5`
 #571…#581 shell-product S0–S10 → main (yığın; tepe #581 · `cursor/shell-product-s10-7ba5`)
 ```
 

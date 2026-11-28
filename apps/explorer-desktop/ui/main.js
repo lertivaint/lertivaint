@@ -600,6 +600,10 @@ async function loadNtpStartHtml() {
 }
 
 async function applyIframeWebView(view) {
+  stopCpf3OsrLiveFrameRaf();
+  clearCpf3OsrShmDisplayCache();
+  stopNavPendingPaintPump();
+  setOsrLoading(false);
   osrStage.classList.add("hidden");
   osrCanvas.classList.add("hidden");
   frame.classList.remove("hidden");
@@ -5146,11 +5150,14 @@ function runNavigate(fn, { hintUrl } = {}) {
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
-    clearCpf3OsrShmDisplayCache();
     const isTabActivateOnly = !hinted;
     const keepOsrFrame =
       !osrStage.classList.contains("hidden") &&
       (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
+    // P1 — sekme geçişi / geçiş sırasında son kareyi tut; gereksiz gri tam ekran yükleme azalır.
+    if (!((isTabActivateOnly || hinted) && keepOsrFrame)) {
+      clearCpf3OsrShmDisplayCache();
+    }
     if (!keepOsrFrame) {
       resetOsrCompositorSession();
       delete osrStage?.dataset.osrCompositorLiveOnly;
@@ -5234,6 +5241,22 @@ function runNavigate(fn, { hintUrl } = {}) {
   return task;
 }
 
+function navigateViewMatchesActiveShell(view) {
+  const shellActive =
+    view?.shell?.active_tab_id ?? view?.shell?.activeTabId;
+  const viewport = view?.viewport_tab_id ?? view?.viewportTabId;
+  if (viewport != null && shellActive != null && Number(viewport) !== Number(shellActive)) {
+    return false;
+  }
+  const id = shellActive;
+  const cur =
+    lastShellChromeSnapshot?.active_tab_id ?? lastShellChromeSnapshot?.activeTabId;
+  if (id == null || cur == null) {
+    return true;
+  }
+  return Number(id) === Number(cur);
+}
+
 function initShellRendererNavigateEvents() {
   const listen = window.__TAURI__?.event?.listen;
   if (!listen || initShellRendererNavigateEvents._done) return;
@@ -5241,6 +5264,13 @@ function initShellRendererNavigateEvents() {
   void listen("shell-navigate-rendered", (ev) => {
     void (async () => {
       const view = ev.payload;
+      if (view?.shell) {
+        lastShellChromeSnapshot = view.shell;
+      }
+      if (!navigateViewMatchesActiveShell(view)) {
+        console.warn("shell-navigate-rendered: stale (tab switched)");
+        return;
+      }
       const ready = renderMetaReadyForDisplay(view?.render);
       try {
         await applyNavigateView(ready ? view : { ...view, render: null });

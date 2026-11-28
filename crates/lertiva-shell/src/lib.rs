@@ -1570,17 +1570,26 @@ impl ShellState {
         omnibox_history::update_title_for_url(&mut self.omnibox_history, url, title);
     }
 
-    pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
+    /// OSR commit'i belirli bir sekmeye yazar (arka plan navigate için zorunlu).
+    pub fn set_tab_render_meta(
+        &mut self,
+        tab_id: u32,
+        meta: TabRenderMeta,
+    ) -> Result<(), ShellError> {
         let tab = self
             .tabs
             .iter_mut()
-            .find(|t| t.id == self.active_tab_id)
-            .ok_or(ShellError::NoActiveTab)?;
+            .find(|t| t.id == tab_id)
+            .ok_or(ShellError::TabNotFound)?;
         if !meta.document_title.is_empty() {
             tab.title = meta.document_title.clone();
         }
         tab.render_meta = Some(meta);
         Ok(())
+    }
+
+    pub fn set_active_render_meta(&mut self, meta: TabRenderMeta) -> Result<(), ShellError> {
+        self.set_tab_render_meta(self.active_tab_id, meta)
     }
 
     /// UD2.5 — navigation commit sonrası sekme başlığını renderer ile hizala.
@@ -3001,6 +3010,32 @@ mod tests {
             shell.active_document_title().as_deref(),
             Some("Example Domain")
         );
+    }
+
+    #[test]
+    fn set_tab_render_meta_writes_inactive_tab() {
+        let mut shell = ShellState::new();
+        let second = shell.new_tab("https://example.org/").unwrap();
+        shell.activate_tab(1).unwrap();
+        assert_eq!(shell.active_tab_id, 1);
+        let meta = TabRenderMeta {
+            osr_checksum_hex: "tab-two-only".into(),
+            ..TabRenderMeta::default()
+        };
+        shell.set_tab_render_meta(second, meta).unwrap();
+        assert_eq!(
+            shell
+                .tabs
+                .iter()
+                .find(|t| t.id == second)
+                .unwrap()
+                .render_meta
+                .as_ref()
+                .unwrap()
+                .osr_checksum_hex,
+            "tab-two-only"
+        );
+        assert!(shell.active_tab().unwrap().render_meta.is_none());
     }
 
     #[test]

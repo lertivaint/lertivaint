@@ -18,6 +18,16 @@ echo ""
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 INPUT_JSON="${SUPPORT}/explorer-osr-last-input.json"
 NAV_JSON="${SUPPORT}/explorer-osr-last-nav.json"
+SYNC_JSON="${SUPPORT}/explorer-osr-tab-sync.json"
+
+echo "--- 0) osr_tab_sync (tek satır: active / shm / input) ---"
+if [[ -f "${SYNC_JSON}" ]]; then
+  grep -E '"osr_tab_sync_line"|active_matches_committed|shm_matches_committed' "${SYNC_JSON}" || cat "${SYNC_JSON}"
+else
+  echo "YOK: ${SYNC_JSON}"
+  echo "  → Geliştirici paneli veya OSR tıklaması sonrası oluşur (dalga 0.0.159-fix-mac-osr+)."
+fi
+echo ""
 
 echo "--- 1) son osr_input (UI tıklaması sonrası) ---"
 if [[ -f "${INPUT_JSON}" ]]; then

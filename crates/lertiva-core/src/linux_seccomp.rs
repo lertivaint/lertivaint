@@ -109,8 +109,6 @@ fn errno() -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn sf3_seccomp_production_requested_respects_env() {
         let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
@@ -119,6 +117,7 @@ mod tests {
         std::env::remove_var("LERTIVAINT_PRODUCTION_RENDERER");
         #[cfg(target_os = "linux")]
         {
+            use super::linux_seccomp_production_requested;
             assert!(!linux_seccomp_production_requested());
             std::env::set_var("LERTIVAINT_SANDBOX_ENFORCE", "1");
             std::env::set_var("LERTIVAINT_SECCOMP_PROFILE", "bpf-renderer-minimal");
@@ -131,6 +130,11 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn sf3_renderer_seccomp_attach_smoke() {
+        use super::{
+            linux_seccomp_attached, try_apply_linux_renderer_seccomp, LINUX_SECCOMP_ATTACHED,
+        };
+        use std::sync::atomic::Ordering;
+
         let _lock = crate::test_util::ENV_LOCK.lock().expect("env lock");
         std::env::set_var("LERTIVAINT_SECCOMP_PROFILE", "bpf-renderer-minimal");
         std::env::remove_var("LERTIVAINT_SECCOMP_ATTACH");

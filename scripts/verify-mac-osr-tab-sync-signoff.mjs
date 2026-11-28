@@ -69,6 +69,9 @@ if (!lib.includes("fn evaluate_osr_tab_field_signoff")) {
 if (!lib.includes("read_explorer_osr_input_diag_for_signoff")) {
   errors.push("lib.rs: read_explorer_osr_input_diag_for_signoff");
 }
+if (!lib.includes("d.tab_id == active_tab_id")) {
+  errors.push("lib.rs: signoff input must match active_tab_id (cross-tab stale)");
+}
 if (!lib.includes("field_signoff_ready")) {
   errors.push("lib.rs: field_signoff_ready on ExplorerOsrTabSyncSnapshot");
 }

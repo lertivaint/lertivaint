@@ -31,6 +31,11 @@
       "id": "S6",
       "title": "Deferred navigate kuyruğu",
       "steps": "Yavaş sayfa veya omnibox navigate sırasında sekme değiştir → bitince explorer-osr-last-nav.json’da deferred-navigate-in-progress olmamalı."
+    },
+    {
+      "id": "S7",
+      "title": "Sign-off yenileme (0.0.179+ önerilir)",
+      "steps": "Aktif sekmede bir OSR tık veya sekme çubuğunda son aktif sekmeye bir kez daha tık; ardından --check. Eski sekmeden kalan input artık signoff’ta yok sayılır."
     }
   ],
   "pass_requires": [

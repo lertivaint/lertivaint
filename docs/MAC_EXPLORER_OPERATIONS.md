@@ -44,10 +44,12 @@ Envanter yalnızca raporlar; CPF **program-signoff** verify’leri hâlâ tarihs
 ```bash
 cd ~/lertivaint && git pull origin main
 bash scripts/mac-explorer-faz2-tab-race-field.sh
-# Senaryoları S1→S6 sırayla uygula, sonra:
+# Senaryoları S1→S7 sırayla uygula (S7: aktif sekmede OSR tık veya sekme değiştir), sonra:
 bash scripts/mac-explorer-osr-input-diagnose.sh
 bash scripts/mac-explorer-faz2-tab-race-field.sh --check --stamp
 ```
+
+**`input_wrong_tab` (eski `0.0.178`):** S4 sonrası son tıklama eski sekmede kalır — normal race; `0.0.179+` sign-off yalnızca aktif sekmeye ait input sayar. Yine de S7 ile apply-local-build önerilir.
 
 **`verdict: PASS`** → `field_signoff_ready=true`, deferred nav yok, sync dalgası repo ile uyumlu. İsteğe bağlı stamp: `~/Library/Application Support/lertivaint/mac-faz2-tab-race-field.ok`.
 

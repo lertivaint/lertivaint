@@ -9,6 +9,21 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
 
+const fieldSignoffSh = path.join(
+  root,
+  "scripts/mac-explorer-osr-tab-field-signoff.sh",
+);
+if (!fs.existsSync(fieldSignoffSh)) {
+  errors.push("scripts/mac-explorer-osr-tab-field-signoff.sh missing");
+}
+const shipGate = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-intel-daily-ship-gate.sh"),
+  "utf8",
+);
+if (!shipGate.includes("mac-explorer-osr-tab-field-signoff.sh")) {
+  errors.push("intel-daily-ship-gate: missing osr tab field signoff hook");
+}
+
 function evaluateOsrTabFieldSignoff(snap) {
   const failures = [];
   const notes = [];

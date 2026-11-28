@@ -27,3 +27,8 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 2. Google OSR tık + iki sekme geçişi
 3. `bash scripts/mac-explorer-osr-input-diagnose.sh` — bölüm 0 `SIGNOFF field_ready=PASS`
 4. `shell_fix_wave` `0.0.160-fix-mac-osr-tab-signoff-7ba5`
+
+## P4 günlük kapı
+
+- `bash scripts/mac-explorer-osr-tab-field-signoff.sh` — repo rubric + sync json; PASS → `mac-osr-tab-sync-signoff.ok`
+- `bash scripts/mac-explorer-intel-daily-ship-gate.sh` — yumuşak P4 (|| true); sıkı: `LERTIVAINT_OSR_TAB_SIGNOFF_STRICT=1`

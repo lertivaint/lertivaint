@@ -3682,10 +3682,15 @@ fn build_shell_developer_cursor_bundle(
         "node scripts/verify-cpf8-ed2-devtools-dock.mjs".into(),
         "node scripts/verify-cpf9-sync-pwa.mjs".into(),
         "node scripts/verify-shell-developer-cursor-bundle.mjs".into(),
+        "bash scripts/mac-explorer-osr-tab-field-signoff.sh".into(),
+        "bash scripts/mac-explorer-osr-input-diagnose.sh".into(),
     ];
     let support_export_filenames = vec![
         "explorer-developer-cursor-bundle-last.json".into(),
         "explorer-runtime-diag-last.json".into(),
+        "explorer-osr-tab-sync.json".into(),
+        "explorer-osr-last-input.json".into(),
+        "mac-osr-tab-sync-signoff.ok".into(),
         "cpf8-devtools-status-last.json".into(),
         "cpf9-sync-status-last.json".into(),
         "cpf3-fluidity-status-last.json".into(),
@@ -3700,6 +3705,11 @@ fn build_shell_developer_cursor_bundle(
             id: "renderer-exited-concurrent-smoke".into(),
             summary: "Terminal bundled smoke while Explorer GUI is open".into(),
             operator_mitigation: "Quit Explorer (⌘Q) before golden smoke; preflight exit 8".into(),
+        },
+        DeveloperKnownIssue {
+            id: "mac-osr-tab-sync-signoff".into(),
+            summary: "OSR viewport/tab/input desync or rejected clicks on Intel daily driver".into(),
+            operator_mitigation: "apply-local-build → tık + sekme geçişi → bash scripts/mac-explorer-osr-tab-field-signoff.sh; export LERTIVAINT_OSR_TAB_SIGNOFF_STRICT=1 for ship gate".into(),
         },
     ];
     if devtools.elements_remote_attach_only && !devtools.unified_dock_signoff_ready {

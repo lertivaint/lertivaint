@@ -1262,7 +1262,7 @@ struct RendererSyncPlan {
     push_zoom: bool,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrNavDiag {
     ts_unix_ms: u128,
@@ -2596,11 +2596,36 @@ struct ExplorerOsrTabSyncSnapshot {
     field_signoff_notes: Vec<String>,
 }
 
+fn read_explorer_osr_nav_diag_file() -> Option<ExplorerOsrNavDiag> {
+    let path = explorer_osr_diag_path()?;
+    let raw = std::fs::read_to_string(path).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn deferred_navigate_diag_pending() -> bool {
+    read_explorer_osr_nav_diag_file().is_some_and(|diag| {
+        diag.err
+            .as_deref()
+            .is_some_and(|e| e == "deferred-navigate-in-progress")
+    })
+}
+
 fn evaluate_osr_tab_field_signoff(
     snap: &ExplorerOsrTabSyncSnapshot,
 ) -> (bool, Vec<String>, Vec<String>) {
     let mut failures = Vec::new();
     let mut notes = Vec::new();
+    if deferred_navigate_diag_pending() {
+        failures.push("nav_pending".into());
+    } else if let Some(nav) = read_explorer_osr_nav_diag_file() {
+        if !nav.ok {
+            if nav.err.as_deref() != Some("deferred-navigate-in-progress") {
+                failures.push("nav_not_ok".into());
+            }
+        } else if nav.paint_backend.is_none() || nav.osr_full_shm_path.is_none() {
+            failures.push("nav_no_osr_paint".into());
+        }
+    }
     if !snap.active_matches_committed {
         failures.push("active_commit_mismatch".into());
     }
@@ -2875,6 +2900,33 @@ fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
         "[explorer-osr-diag] pending tab={} url={}",
         plan.tab_id, plan.url
     );
+    persist_explorer_osr_tab_sync_snapshot(plan.tab_id, plan.tab_id, None);
+}
+
+fn finalize_deferred_nav_diag_if_still_pending(state: &AppState, window_label: &str, err: &str) {
+    if !deferred_navigate_diag_pending() {
+        return;
+    }
+    let plan = with_shell_state(state, window_label, |shell| {
+        let tab = shell.active_tab()?;
+        let TabKind::Web(url) = &tab.kind else {
+            return None;
+        };
+        Some(RendererSyncPlan {
+            tab_id: tab.id,
+            url: url.to_string(),
+            zoom: tab.zoom_factor,
+            push_zoom: false,
+        })
+    })
+    .ok()
+    .flatten();
+    let Some(plan) = plan else {
+        return;
+    };
+    let active_tab =
+        with_shell_state(state, window_label, |shell| shell.active_tab_id).unwrap_or(plan.tab_id);
+    persist_explorer_osr_nav_diag(&plan, &Err(err.to_string()), active_tab);
 }
 
 fn persist_explorer_osr_nav_diag(
@@ -3306,6 +3358,12 @@ fn spawn_renderer_sync_async_inner(
                 SyncRendererPolicy::ForceNavigate,
                 rerun_window,
             );
+        } else {
+            let stale_err = match &outcome {
+                Err(e) => format!("deferred-navigate-failed: {e}"),
+                Ok(_) => "deferred-navigate-aborted".into(),
+            };
+            finalize_deferred_nav_diag_if_still_pending(&state, &window_label_thread, &stale_err);
         }
     });
 }
@@ -12378,6 +12436,56 @@ mod ui_locale_tests {
         let (ready, failures, _) = super::evaluate_osr_tab_field_signoff(&snap);
         assert!(!ready);
         assert!(failures.iter().any(|f| f == "input_cef_paint_lag"));
+    }
+
+    #[test]
+    fn osr_tab_field_signoff_flags_nav_pending_from_last_nav_file() {
+        let dir = std::env::temp_dir().join(format!(
+            "lertivaint-osr-nav-pending-test-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("tempdir");
+        let support = dir.join("Library/Application Support/lertivaint");
+        std::fs::create_dir_all(&support).expect("mkdir");
+        let nav_path = support.join("explorer-osr-last-nav.json");
+        std::fs::write(
+            &nav_path,
+            r#"{"ts_unix_ms":1,"shell_fix_wave":"t","tab_id":1,"url":"https://example.com","ok":false,"err":"deferred-navigate-in-progress","paint_backend":null,"osr_full_shm_path":null,"frame_width":0,"frame_height":0,"osr_byte_len":0,"shm_readable":false,"shm_blank_ratio":null,"ui_would_reject_shm":null,"shm_read_error":null}"#,
+        )
+        .expect("write nav");
+        let prev_home = std::env::var("HOME").ok();
+        std::env::set_var("HOME", &dir);
+        let snap = super::ExplorerOsrTabSyncSnapshot {
+            ts_unix_ms: 0,
+            shell_fix_wave: "t".into(),
+            active_tab_id: 1,
+            committed_tab_id: 1,
+            osr_full_shm_path: None,
+            shm_matches_committed_tab: true,
+            active_matches_committed: true,
+            last_input_tab_id: None,
+            last_input_accepted: None,
+            input_matches_active: None,
+            last_input_post_paint_committed: None,
+            last_input_cef_paint_lag_ms: None,
+            osr_tab_sync_line: String::new(),
+            paint_tick_hz_estimate: 0.0,
+            live_frame_hz_estimate: 0.0,
+            field_signoff_contract: super::MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.into(),
+            field_signoff_ready: false,
+            field_signoff_failures: Vec::new(),
+            field_signoff_notes: Vec::new(),
+        };
+        let (ready, failures, _) = super::evaluate_osr_tab_field_signoff(&snap);
+        if let Some(h) = prev_home {
+            std::env::set_var("HOME", h);
+        } else {
+            std::env::remove_var("HOME");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+        assert!(!ready);
+        assert!(failures.iter().any(|f| f == "nav_pending"));
     }
 
     #[test]

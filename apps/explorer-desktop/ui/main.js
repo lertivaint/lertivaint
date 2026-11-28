@@ -5128,7 +5128,13 @@ function runNavigate(fn, { hintUrl } = {}) {
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
+    clearCpf3OsrShmDisplayCache();
+    const isTabActivateOnly = !hinted;
+    if (isTabActivateOnly) {
+      lastOsrLayoutRender = null;
+    }
     const keepOsrFrame =
+      !isTabActivateOnly &&
       !osrStage.classList.contains("hidden") &&
       (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
     if (!keepOsrFrame) {

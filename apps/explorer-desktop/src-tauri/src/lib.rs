@@ -2971,11 +2971,11 @@ fn activate_tab(
     let (view, defer) = build_shell_view_after_mutation(
         &state,
         &mut shell,
-        SyncRendererPolicy::PreferCachedRender,
+        SyncRendererPolicy::ForceNavigate,
     )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::PreferCachedRender);
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
     }
     Ok(view)
 }

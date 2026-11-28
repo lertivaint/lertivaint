@@ -10,6 +10,11 @@ node "${ROOT}/scripts/verify-mac-osr-intel-field-bridge.mjs"
 node "${ROOT}/scripts/verify-mac-osr-intel-paste-program-bridge.mjs"
 node "${ROOT}/scripts/verify-mac-osr-program-signoff-chain.mjs"
 node "${ROOT}/scripts/verify-mac-osr-holistic-program-complete.mjs"
+node "${ROOT}/scripts/verify-mac-osr-deferred-plan-queue.mjs"
+node "${ROOT}/scripts/verify-mac-osr-renderer-mutex-scope.mjs"
+node "${ROOT}/scripts/verify-mac-explorer-gui-osr-e2e-ci.mjs"
+node "${ROOT}/scripts/verify-mac-osr-nav-ipc-recovery.mjs"
+node "${ROOT}/scripts/verify-mac-osr-daily-driver-holistic-wave.mjs"
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   export LERTIVAINT_GOLDEN_URL_LIMIT="${LERTIVAINT_GOLDEN_URL_LIMIT:-3}"

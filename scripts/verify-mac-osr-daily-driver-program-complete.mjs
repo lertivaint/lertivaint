@@ -54,6 +54,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_DAILY_DRIVER_HOLISTIC_WAVE_CONTRACT") ||
+  !lib.includes("mac-osr-daily-driver-holistic-wave-p23-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_DAILY_DRIVER_HOLISTIC_WAVE_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -107,6 +113,11 @@ for (const script of [
   "verify-mac-osr-holistic-program-complete.mjs",
   "mac-explorer-osr-holistic-program-complete.sh",
   "mac-explorer-osr-strict-three-layer-gate.sh",
+  "verify-mac-osr-deferred-plan-queue.mjs",
+  "verify-mac-osr-renderer-mutex-scope.mjs",
+  "verify-mac-explorer-gui-osr-e2e-ci.mjs",
+  "verify-mac-osr-nav-ipc-recovery.mjs",
+  "verify-mac-osr-daily-driver-holistic-wave.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

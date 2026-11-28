@@ -33,6 +33,7 @@ struct WebhookAck {
     open_url: Option<String>,
     thread_url: Option<String>,
     agent_url: Option<String>,
+    #[allow(dead_code)]
     ok: Option<bool>,
 }
 

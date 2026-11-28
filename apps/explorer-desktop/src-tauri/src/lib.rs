@@ -92,6 +92,11 @@ fn emit_shell_navigate_render_error(app: &AppHandle, window_label: &str, err: St
     let _ = app.emit_to(window_label, "shell-navigate-render-error", err);
 }
 
+/// Sekme değişimi vb. nedeniyle deferred navigate emit edilmedi — UI `navPending` kaldırır.
+fn emit_shell_deferred_nav_aborted(app: &AppHandle, window_label: &str) {
+    let _ = app.emit_to(window_label, "shell-deferred-nav-aborted", ());
+}
+
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
 pub(crate) const OSR_LIVE_ACTIVE_INTERVAL_MS: u32 = 16;
 /// CPF-3R-1 — wheel coalesce + refresh paint burst (`main.js` + `perf_budget.rs`).
@@ -633,7 +638,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
     "0.0.171-mac-osr-holistic-program-complete-p22-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.160-fix-mac-osr-tab-signoff-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.172-fix-mac-osr-holistic-daily-driver-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -678,6 +683,25 @@ pub(crate) const MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT: &str =
 /// P22 holistik program kapanışı; `verify-mac-osr-holistic-program-complete.mjs`.
 pub(crate) const MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-holistic-program-complete-p22-v1";
+
+/// Terminal `verify-mac-osr-*.mjs` kontratları — Rust çağrı grafiğinde tutulur.
+#[allow(dead_code)]
+const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
+    MAC_OSR_DAILY_DRIVER_SIGNOFF_CHAIN_CONTRACT,
+    MAC_OSR_PROGRAM_SIGNOFF_CONTRACT,
+    MAC_OSR_SHIP_LOCK_INTEGRATION_CONTRACT,
+    MAC_OSR_INTEL_FIELD_BRIDGE_CONTRACT,
+    MAC_OSR_RUNTIME_PROBE_CONTRACT,
+    MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT,
+    MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT,
+    MAC_OSR_UI_PAINT_GUARD_CONTRACT,
+    MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT,
+    MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT,
+    MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT,
+    MAC_OSR_INTEL_PASTE_PROGRAM_BRIDGE_CONTRACT,
+    MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT,
+    MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT,
+];
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -3108,7 +3132,18 @@ fn with_shell_state_mut<R>(
     }
 }
 
-const DEFERRED_NAV_PAINT_RESYNC_ATTEMPTS: u32 = 60;
+/// JS `OSR_BLANK_FRAME_MAX_RATIO` ile hizalı (`main.js`).
+const OSR_BLANK_FRAME_MAX_RATIO: f64 = 0.92;
+const DEFERRED_NAV_PAINT_RESYNC_ATTEMPTS: u32 = 160;
+
+fn navigation_shm_mostly_blank(path: &str) -> bool {
+    match lertiva_core::osr_shm::read_bgra(path) {
+        Ok((_, _, bgra)) => {
+            lertiva_core::osr_shm::blank_pixel_ratio(&bgra) > OSR_BLANK_FRAME_MAX_RATIO
+        }
+        Err(_) => true,
+    }
+}
 
 fn navigation_display_ready(nav: &lertiva_bridge::NavigationResult) -> bool {
     if nav.paint_backend.starts_with("cef-embed-error:")
@@ -3119,7 +3154,13 @@ fn navigation_display_ready(nav: &lertiva_bridge::NavigationResult) -> bool {
     if nav.frame_width == 0 || nav.frame_height == 0 || nav.osr_byte_len == 0 {
         return false;
     }
-    nav.osr_full_shm_path.is_some() || !nav.osr_preview_bgra_base64.is_empty()
+    if let Some(ref path) = nav.osr_full_shm_path {
+        if navigation_shm_mostly_blank(path) {
+            return false;
+        }
+        return true;
+    }
+    !nav.osr_preview_bgra_base64.is_empty()
 }
 
 fn renderer_follow_up_paint_after_navigate(
@@ -3206,6 +3247,10 @@ fn renderer_sync_detached(
         })
     })??;
     persist_explorer_osr_nav_pending(&plan);
+    #[cfg(target_os = "macos")]
+    {
+        lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+    }
     if plan.push_zoom {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);
@@ -3387,6 +3432,7 @@ fn spawn_renderer_sync_async_inner(
             }
             Ok((_, false)) => {
                 explorer_trace("deferred renderer sync: skip emit (tab switched during navigate)");
+                emit_shell_deferred_nav_aborted(&app_thread, &window_label_thread);
                 finalize_deferred_nav_diag_if_still_pending(
                     &state,
                     &window_label_thread,
@@ -3470,8 +3516,11 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
     {
         return;
     }
+    #[cfg(target_os = "macos")]
+    lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
     match renderer_navigate_tab_with_recovery(host, tab_id, &url) {
         Ok(nav) => {
+            let nav = renderer_follow_up_paint_after_navigate(host, tab_id, &url, nav);
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
@@ -5422,7 +5471,7 @@ fn shell_export_profile_bundle(
 
 #[tauri::command]
 fn shell_reveal_profile_data_folder(
-    state: State<AppState>,
+    _state: State<AppState>,
     profile_id: String,
 ) -> Result<(), String> {
     let dir = lertiva_shell::profile_data_dir(&profile_id).map_err(|e| e.to_string())?;
@@ -7969,7 +8018,7 @@ fn resolve_shell_page_devtools_view(
 /// DT-8 — CDP `page` hedef listesi (dock hedef seçici).
 #[tauri::command]
 fn shell_devtools_page_targets(
-    state: State<AppState>,
+    _state: State<AppState>,
 ) -> Result<Vec<lertiva_core::devtools::DevtoolsPageTargetSummary>, String> {
     lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
     let status = lertiva_core::devtools::devtools_status();
@@ -12031,6 +12080,11 @@ pub fn run() {
             }
             if cef_bundle_staged() {
                 explorer_trace("setup: skip startup CEF navigate (async on first user nav)");
+                #[cfg(target_os = "macos")]
+                {
+                    lertiva_core::sandbox::apply_macos_embedded_unsigned_daily_driver_env();
+                    lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
+                }
             }
             if truthy_env("LERTIVAINT_OPERATOR_EXPORT_ON_BOOT") {
                 match write_operator_parity_exports(state.inner()) {
@@ -12530,11 +12584,22 @@ mod ui_locale_tests {
             osr_device_scale: 2.0,
         };
         assert!(!super::navigation_display_ready(&empty));
-        let with_shm = lertiva_bridge::NavigationResult {
-            osr_full_shm_path: Some("/tmp/lertivaint-osr-1.bgra".into()),
+        let with_preview = lertiva_bridge::NavigationResult {
+            osr_preview_bgra_base64: "YQ==".into(),
             ..empty.clone()
         };
-        assert!(super::navigation_display_ready(&with_shm));
+        assert!(super::navigation_display_ready(&with_preview));
+        let with_missing_shm = lertiva_bridge::NavigationResult {
+            osr_full_shm_path: Some(format!(
+                "/tmp/lertivaint-osr-missing-{}.bgra",
+                std::process::id()
+            )),
+            ..empty.clone()
+        };
+        assert!(
+            !super::navigation_display_ready(&with_missing_shm),
+            "unreadable shm must not count as display-ready"
+        );
     }
 
     #[test]

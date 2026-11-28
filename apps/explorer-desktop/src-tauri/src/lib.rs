@@ -3326,6 +3326,10 @@ fn spawn_renderer_sync_async_inner(
             Ok((view, still_active))
         })();
         explorer_trace("deferred renderer sync: end");
+        let stale_err = match &outcome {
+            Err(e) => format!("deferred-navigate-failed: {e}"),
+            Ok(_) => "deferred-navigate-aborted".into(),
+        };
         match outcome {
             Ok((view, true)) => {
                 emit_shell_navigate_rendered(&app_thread, &window_label_thread, &view);
@@ -3359,10 +3363,6 @@ fn spawn_renderer_sync_async_inner(
                 rerun_window,
             );
         } else {
-            let stale_err = match &outcome {
-                Err(e) => format!("deferred-navigate-failed: {e}"),
-                Ok(_) => "deferred-navigate-aborted".into(),
-            };
             finalize_deferred_nav_diag_if_still_pending(&state, &window_label_thread, &stale_err);
         }
     });

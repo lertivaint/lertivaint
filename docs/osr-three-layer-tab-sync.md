@@ -50,3 +50,10 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs`
 - `bash scripts/mac-explorer-osr-program-complete-smoke.sh` — CPF-2R-10 + P7 doğrulama
 - Sözleşme: `mac-osr-ship-lock-p7-v1`
+
+## P8 Intel field köprüsü
+
+- `bash scripts/mac-explorer-intel-daily-ship-gate.sh` — `verify-mac-osr-intel-field-bridge.mjs` (repo) + yumuşak P4 saha
+- `bash scripts/mac-explorer-cpf-intel-field-program-signoff-smoke.sh` — Intel program + P8 bridge
+- `testdata/shell/cpf-intel-field-program-signoff-fixture.json` — `mac_osr_*` sözleşme alanları
+- Sözleşme: `mac-osr-intel-field-bridge-p8-v1`

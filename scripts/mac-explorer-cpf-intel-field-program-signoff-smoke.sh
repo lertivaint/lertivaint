@@ -8,6 +8,7 @@ echo "=== mac-explorer-cpf-intel-field-program-signoff-smoke ==="
 echo "contract: cpf-intel-field-program-signoff-v1 (consumer surface → CPF-12 Intel → PROGRAM-R-7)"
 
 node "${ROOT}/scripts/verify-cpf-intel-field-program-signoff.mjs"
+node "${ROOT}/scripts/verify-mac-osr-intel-field-bridge.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: ship-lock Mac smokes (not macOS)"

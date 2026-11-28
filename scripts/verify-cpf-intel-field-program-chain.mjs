@@ -35,6 +35,19 @@ if (!fs.existsSync(shipLock)) {
   if (!lock.includes("verify-cpf-intel-field-program-chain.mjs")) {
     errors.push("cpf0-ship-lock-verify.sh: missing verify-cpf-intel-field-program-chain.mjs");
   }
+  if (!lock.includes("verify-mac-osr-program-signoff.mjs")) {
+    errors.push("cpf0-ship-lock-verify.sh: missing verify-mac-osr-program-signoff.mjs");
+  }
+}
+
+const bridge = path.join(root, "scripts/verify-mac-osr-intel-field-bridge.mjs");
+if (!fs.existsSync(bridge)) {
+  errors.push("verify-mac-osr-intel-field-bridge.mjs missing");
+} else {
+  const bridgeSrc = fs.readFileSync(bridge, "utf8");
+  if (!bridgeSrc.includes("mac-osr-intel-field-bridge-p8-v1")) {
+    errors.push("verify-mac-osr-intel-field-bridge: contract marker");
+  }
 }
 
 for (const doc of [

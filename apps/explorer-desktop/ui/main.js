@@ -710,10 +710,33 @@ function osrShmMatchesActiveTab(render, activeTabId) {
   return path.includes(needle);
 }
 
+function shellActiveTabId() {
+  return (
+    lastShellChromeSnapshot?.active_tab_id ??
+    lastShellChromeSnapshot?.activeTabId ??
+    null
+  );
+}
+
+/** P13 — stale LVOS / preview reddi (applyNavigateView ile aynı kural). */
+function renderMatchesActiveShellTab(render) {
+  if (!render) {
+    return false;
+  }
+  const activeTabId = shellActiveTabId();
+  if (!activeTabId) {
+    return true;
+  }
+  return osrShmMatchesActiveTab(render, activeTabId);
+}
+
 function presentOsrLiveFrameFromCachedShmFast() {
   const r = lastOsrLayoutRender;
   const cache = cpf3OsrShmDisplayCache;
   if (!r?.osr_full_shm_path || !cache || cache.path !== r.osr_full_shm_path) {
+    return false;
+  }
+  if (!renderMatchesActiveShellTab(r)) {
     return false;
   }
   if (
@@ -1412,6 +1435,9 @@ async function presentOsrLiveFrameFromCachedShm() {
     osrStage.classList.contains("hidden") ||
     osrCanvas.classList.contains("hidden")
   ) {
+    return false;
+  }
+  if (!renderMatchesActiveShellTab(r)) {
     return false;
   }
   try {
@@ -2383,6 +2409,14 @@ function paintOsrPreviewFromRender(r) {
 
 async function paintOsrFromRender(r) {
   if (!r || !renderMetaReadyForDisplay(r)) {
+    return false;
+  }
+  if (!renderMatchesActiveShellTab(r)) {
+    console.warn(
+      "paintOsrFromRender: stale render",
+      r.osr_full_shm_path,
+      shellActiveTabId(),
+    );
     return false;
   }
   restoreCompositorPaintFromRender(r);

@@ -927,7 +927,7 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
     }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
-        .set_active_render_meta(meta)
+        .set_tab_render_meta(tab_id, meta)
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(())
@@ -2691,28 +2691,28 @@ fn persist_explorer_osr_nav_diag(
 }
 
 /// Uzun `navigate_tab` sırasında shell Mutex tutulmaz — aksi halde tüm Tauri invoke’ları (poll) kilitlenir.
-fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<(), String> {
+fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<u32, String> {
     if !cef_bundle_staged() {
-        return Ok(());
+        return Err("skip: cef not staged".into());
     }
     let plan = {
         let shell = state.shell.lock().map_err(|e| e.to_string())?;
         if !active_tab_wants_cef_navigate(&shell, policy) {
-            return Ok(());
+            return Err("skip: no cef navigate".into());
         }
         let Some(tab) = shell.active_tab() else {
-            return Ok(());
+            return Err("skip: no active tab".into());
         };
         let TabKind::Web(url) = &tab.kind else {
-            return Ok(());
+            return Err("skip: not web tab".into());
         };
         if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
-            return Ok(());
+            return Err("skip: iframe tab".into());
         }
         if policy == SyncRendererPolicy::PreferCachedRender
             && shell.active_render_meta_cached().is_some()
         {
-            return Ok(());
+            return Err("skip: cached render".into());
         }
         RendererSyncPlan {
             tab_id: tab.id,
@@ -2758,7 +2758,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
                     plan.tab_id, plan.url, nav.paint_backend
                 ));
             }
-            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_tab_render_meta(plan.tab_id, meta);
             let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
         }
         Err(e) => {
@@ -2775,7 +2775,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         }
     }
     shell.persist_if_enabled();
-    Ok(())
+    Ok(plan.tab_id)
 }
 
 fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
@@ -2787,7 +2787,7 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
     let app_thread = app.clone();
     std::thread::spawn(move || {
         let state = app_thread.state::<AppState>();
-        let outcome = (|| -> Result<NavigateView, String> {
+        let outcome = (|| -> Result<(NavigateView, bool), String> {
             let (tab_id, url) = {
                 let shell = state.shell.lock().map_err(|e| e.to_string())?;
                 let Some(tab) = shell.active_tab() else {
@@ -2810,19 +2810,24 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
             };
             let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
             let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_tab_render_meta(tab_id, meta);
             let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
             shell.persist_if_enabled();
-            build_navigate_view(&shell)
+            let still_active = shell.active_tab_id == tab_id;
+            let view = build_navigate_view(&shell)?;
+            Ok((view, still_active))
         })();
         match outcome {
-            Ok(view) => {
+            Ok((view, still_active)) if still_active => {
                 if let Ok(payload) = serde_json::to_value(&view) {
                     let _ = app_thread.emit("shell-navigate-rendered", payload);
                 }
             }
+            Ok(_) => {
+                explorer_trace("paint_tick resync: skip emit (tab no longer active)");
+            }
             Err(e) => {
-                if e != "skip iframe tab" {
+                if !e.starts_with("skip") {
                     explorer_trace(&format!("paint_tick resync: {e}"));
                 }
             }
@@ -2857,14 +2862,16 @@ fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
         let _clear = ClearDeferredBusy;
         let state = app_thread.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
-        let outcome = (|| -> Result<NavigateView, String> {
-            renderer_sync_detached(&state, policy)?;
+        let outcome = (|| -> Result<(NavigateView, bool), String> {
+            let committed_tab = renderer_sync_detached(&state, policy)?;
             let shell = state.shell.lock().map_err(|e| e.to_string())?;
-            build_navigate_view(&shell)
+            let still_active = shell.active_tab_id == committed_tab;
+            let view = build_navigate_view(&shell)?;
+            Ok((view, still_active))
         })();
         explorer_trace("deferred renderer sync: end");
         match outcome {
-            Ok(view) => match serde_json::to_value(&view) {
+            Ok((view, true)) => match serde_json::to_value(&view) {
                 Ok(payload) => {
                     let _ = app_thread.emit("shell-navigate-rendered", payload);
                 }
@@ -2875,6 +2882,10 @@ fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
                     );
                 }
             },
+            Ok((_, false)) => {
+                explorer_trace("deferred renderer sync: skip emit (tab switched during navigate)");
+            }
+            Err(err) if err.starts_with("skip:") => {}
             Err(err) => {
                 let _ = app_thread.emit("shell-navigate-render-error", err);
             }
@@ -2937,7 +2948,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
                 *guard = None;
             }
             let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_tab_render_meta(tab_id, meta);
             let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
         }
         Err(e) => {
@@ -5417,7 +5428,7 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
     }
     let meta = TabRenderMeta::from_navigation(&nav);
     shell
-        .set_active_render_meta(meta.clone())
+        .set_tab_render_meta(tab_id, meta.clone())
         .map_err(|e| e.to_string())?;
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
@@ -7409,7 +7420,7 @@ fn osr_input(
         let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
         if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
             let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_tab_render_meta(tab_id, meta);
         }
     }
     Ok(OsrInputAckView {

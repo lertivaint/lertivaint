@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+/** P9 — Mac OSR contract markers in runtime-probe binary check. */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const contract = "mac-osr-runtime-probe-p9-v1";
+const errors = [];
+
+const lib = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+if (!lib.includes(`MAC_OSR_RUNTIME_PROBE_CONTRACT: &str = "${contract}"`)) {
+  errors.push("lib.rs: MAC_OSR_RUNTIME_PROBE_CONTRACT");
+}
+
+const probe = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-runtime-probe.sh"),
+  "utf8",
+);
+for (const needle of [
+  "mac-osr-tab-sync-signoff-v1",
+  "mac-osr-ship-lock-p7-v1",
+  "mac-osr-intel-field-bridge-p8-v1",
+  contract,
+]) {
+  if (!probe.includes(needle)) {
+    errors.push(`runtime-probe.sh: missing marker ${needle}`);
+  }
+}
+
+const inputDiag = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-osr-input-diagnose.sh"),
+  "utf8",
+);
+if (!inputDiag.includes("verify-mac-osr-runtime-probe.mjs")) {
+  errors.push("osr-input-diagnose: should reference verify-mac-osr-runtime-probe for operators");
+}
+
+if (errors.length) {
+  console.error("verify-mac-osr-runtime-probe: FAIL");
+  for (const e of errors) console.error(`  - ${e}`);
+  process.exit(1);
+}
+console.log(`verify-mac-osr-runtime-probe: ok (${contract})`);

@@ -3108,6 +3108,54 @@ fn with_shell_state_mut<R>(
     }
 }
 
+const DEFERRED_NAV_PAINT_RESYNC_ATTEMPTS: u32 = 60;
+
+fn navigation_display_ready(nav: &lertiva_bridge::NavigationResult) -> bool {
+    if nav.paint_backend.starts_with("cef-embed-error:")
+        || nav.paint_backend.starts_with("paint-tick:skipped")
+    {
+        return false;
+    }
+    if nav.frame_width == 0 || nav.frame_height == 0 || nav.osr_byte_len == 0 {
+        return false;
+    }
+    nav.osr_full_shm_path.is_some() || !nav.osr_preview_bgra_base64.is_empty()
+}
+
+fn renderer_follow_up_paint_after_navigate(
+    host: &mut lertiva_bridge::RendererHost,
+    tab_id: u32,
+    url: &str,
+    mut nav: lertiva_bridge::NavigationResult,
+) -> lertiva_bridge::NavigationResult {
+    if navigation_display_ready(&nav) {
+        return nav;
+    }
+    for attempt in 0..DEFERRED_NAV_PAINT_RESYNC_ATTEMPTS {
+        match host.paint_tick_tab(tab_id, url) {
+            Ok(tick) => {
+                nav = tick;
+                if navigation_display_ready(&nav) {
+                    explorer_trace(&format!(
+                        "deferred navigate paint resync ok attempt={attempt} tab={tab_id}"
+                    ));
+                    break;
+                }
+            }
+            Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => break,
+            Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {}
+            Err(e) => {
+                explorer_trace(&format!(
+                    "deferred navigate paint resync err attempt={attempt}: {e}"
+                ));
+                break;
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    nav
+}
+
 fn with_shell_state<R>(
     state: &AppState,
     window_label: &str,
@@ -3164,7 +3212,13 @@ fn renderer_sync_detached(
     }
     let nav_result = {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-        renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
+        let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)?;
+        Ok(renderer_follow_up_paint_after_navigate(
+            &mut host,
+            plan.tab_id,
+            &plan.url,
+            nav,
+        ))
     };
     let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
     let active_tab_for_diag = with_shell_state(state, window_label, |shell| shell.active_tab_id)?;
@@ -3326,20 +3380,32 @@ fn spawn_renderer_sync_async_inner(
             Ok((view, still_active))
         })();
         explorer_trace("deferred renderer sync: end");
-        let stale_err = match &outcome {
-            Err(e) => format!("deferred-navigate-failed: {e}"),
-            Ok(_) => "deferred-navigate-aborted".into(),
-        };
         match outcome {
             Ok((view, true)) => {
                 emit_shell_navigate_rendered(&app_thread, &window_label_thread, &view);
             }
             Ok((_, false)) => {
                 explorer_trace("deferred renderer sync: skip emit (tab switched during navigate)");
+                finalize_deferred_nav_diag_if_still_pending(
+                    &state,
+                    &window_label_thread,
+                    "deferred-navigate-aborted-tab-switch",
+                );
             }
-            Err(err) if err.starts_with("skip:") => {}
+            Err(err) if err.starts_with("skip:") => {
+                finalize_deferred_nav_diag_if_still_pending(
+                    &state,
+                    &window_label_thread,
+                    &format!("deferred-navigate-skipped: {err}"),
+                );
+            }
             Err(err) => {
-                emit_shell_navigate_render_error(&app_thread, &window_label_thread, err);
+                emit_shell_navigate_render_error(&app_thread, &window_label_thread, err.clone());
+                finalize_deferred_nav_diag_if_still_pending(
+                    &state,
+                    &window_label_thread,
+                    &format!("deferred-navigate-failed: {err}"),
+                );
             }
         }
         let rerun = DEFERRED_RENDERER_SYNC_PENDING
@@ -3362,8 +3428,6 @@ fn spawn_renderer_sync_async_inner(
                 SyncRendererPolicy::ForceNavigate,
                 rerun_window,
             );
-        } else {
-            finalize_deferred_nav_diag_if_still_pending(&state, &window_label_thread, &stale_err);
         }
     });
 }
@@ -12436,6 +12500,40 @@ mod ui_locale_tests {
         let (ready, failures, _) = super::evaluate_osr_tab_field_signoff(&snap);
         assert!(!ready);
         assert!(failures.iter().any(|f| f == "input_cef_paint_lag"));
+    }
+
+    #[test]
+    fn navigation_display_ready_requires_shm_or_preview() {
+        let empty = lertiva_bridge::NavigationResult {
+            url: "https://example.com".into(),
+            title: String::new(),
+            renderer_id: 1,
+            paint_backend: "cef-embed:ok".into(),
+            cef_api_hash: None,
+            frame_width: 800,
+            frame_height: 600,
+            osr_pixel_format: "bgra8".into(),
+            osr_byte_len: 1_920_000,
+            osr_checksum_hex: "dead".into(),
+            osr_preview_width: 0,
+            osr_preview_height: 0,
+            osr_preview_bgra_base64: String::new(),
+            osr_full_shm_path: None,
+            osr_full_fd_sent: false,
+            osr_dma_buf_hint: None,
+            osr_cef_accelerated_stub: false,
+            osr_accelerated_fd: None,
+            zoom_factor: 1.0,
+            osr_view_width_dip: 400,
+            osr_view_height_dip: 300,
+            osr_device_scale: 2.0,
+        };
+        assert!(!super::navigation_display_ready(&empty));
+        let with_shm = lertiva_bridge::NavigationResult {
+            osr_full_shm_path: Some("/tmp/lertivaint-osr-1.bgra".into()),
+            ..empty.clone()
+        };
+        assert!(super::navigation_display_ready(&with_shm));
     }
 
     #[test]

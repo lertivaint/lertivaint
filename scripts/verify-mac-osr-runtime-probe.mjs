@@ -35,6 +35,7 @@ for (const needle of [
   "mac-osr-field-program-record-p19-v1",
   "mac-osr-intel-paste-program-bridge-p20-v1",
   "mac-osr-program-signoff-chain-p21-v1",
+  "mac-osr-holistic-program-complete-p22-v1",
 ]) {
   if (!probe.includes(needle)) {
     errors.push(`runtime-probe.sh: missing marker ${needle}`);

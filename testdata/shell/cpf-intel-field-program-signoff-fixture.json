@@ -10,5 +10,6 @@
   "mac_osr_field_program_record_contract": "mac-osr-field-program-record-p19-v1",
   "mac_osr_intel_paste_program_bridge_contract": "mac-osr-intel-paste-program-bridge-p20-v1",
   "mac_osr_program_signoff_chain_contract": "mac-osr-program-signoff-chain-p21-v1",
+  "mac_osr_holistic_program_complete_contract": "mac-osr-holistic-program-complete-p22-v1",
   "program_parity_gate": true
 }

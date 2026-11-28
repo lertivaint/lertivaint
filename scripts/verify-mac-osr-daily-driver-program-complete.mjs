@@ -48,6 +48,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT") ||
+  !lib.includes("mac-osr-holistic-program-complete-p22-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -98,6 +104,9 @@ for (const script of [
   "verify-mac-osr-intel-paste-program-bridge.mjs",
   "verify-mac-osr-program-signoff-chain.mjs",
   "mac-explorer-osr-program-signoff-chain.sh",
+  "verify-mac-osr-holistic-program-complete.mjs",
+  "mac-explorer-osr-holistic-program-complete.sh",
+  "mac-explorer-osr-strict-three-layer-gate.sh",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

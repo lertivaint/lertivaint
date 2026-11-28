@@ -9,6 +9,7 @@ node "${ROOT}/scripts/verify-cpf0-ship-lock.mjs"
 node "${ROOT}/scripts/verify-mac-osr-intel-field-bridge.mjs"
 node "${ROOT}/scripts/verify-mac-osr-intel-paste-program-bridge.mjs"
 node "${ROOT}/scripts/verify-mac-osr-program-signoff-chain.mjs"
+node "${ROOT}/scripts/verify-mac-osr-holistic-program-complete.mjs"
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   export LERTIVAINT_GOLDEN_URL_LIMIT="${LERTIVAINT_GOLDEN_URL_LIMIT:-3}"
@@ -22,6 +23,17 @@ if [[ "${LERTIVAINT_OSR_TAB_SIGNOFF_STRICT:-0}" == "1" ]]; then
   bash "${ROOT}/scripts/mac-explorer-osr-tab-field-signoff.sh" "${APP}"
 else
   bash "${ROOT}/scripts/mac-explorer-osr-tab-field-signoff.sh" "${APP}" || true
+fi
+
+if [[ "${LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT:-0}" == "1" ]]; then
+  bash "${ROOT}/scripts/mac-explorer-osr-strict-three-layer-gate.sh" "${APP}"
+else
+  STAMP="${HOME}/Library/Application Support/lertivaint/mac-osr-three-layer-program-signoff.ok"
+  if [[ -f "${STAMP}" ]]; then
+    echo "[intel-daily-ship-gate] P21 stamp present (soft OK)"
+  else
+    echo "[intel-daily-ship-gate] P21 stamp yok — holistik saha: mac-explorer-osr-holistic-program-complete.sh --mac-field"
+  fi
 fi
 
 bash "${ROOT}/scripts/mac-explorer-intel-paste-report.sh"

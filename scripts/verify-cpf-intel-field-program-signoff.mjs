@@ -83,6 +83,12 @@ if (fixture.depends_on !== "cpf12-intel-field-signoff-v1") {
 if (fixture.consumer_surface_contract !== consumerContract) {
   errors.push(`fixture consumer_surface_contract expected ${consumerContract}`);
 }
+if (fixture.mac_osr_program_signoff_contract !== "mac-osr-program-signoff-v1") {
+  errors.push("fixture mac_osr_program_signoff_contract");
+}
+if (fixture.mac_osr_intel_field_bridge_contract !== "mac-osr-intel-field-bridge-p8-v1") {
+  errors.push("fixture mac_osr_intel_field_bridge_contract");
+}
 
 const smoke = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-cpf-intel-field-program-signoff-smoke.sh"),

@@ -3,5 +3,7 @@
   "depends_on": "cpf12-intel-field-signoff-v1",
   "program_signoff_contract": "cpfprogramr7-signoff-v1",
   "consumer_surface_contract": "cpf-consumer-surface-program-v1",
+  "mac_osr_program_signoff_contract": "mac-osr-program-signoff-v1",
+  "mac_osr_intel_field_bridge_contract": "mac-osr-intel-field-bridge-p8-v1",
   "program_parity_gate": true
 }

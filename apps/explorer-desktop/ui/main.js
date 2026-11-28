@@ -5340,6 +5340,21 @@ function initShellRendererNavigateEvents() {
           stopNavPendingPaintPump();
           syncShellNavLoadingChrome(false);
           delete document.documentElement.dataset.navPending;
+        } else {
+          startNavPendingPaintPump();
+          void pollNavigateViewUntilRender()
+            .then(async (finalView) => {
+              await applyNavigateView(finalView);
+              await kickOsrPaintBurst(finalView, { force: true });
+              enableOsrProductionFluidity();
+              clearNavError();
+              stopNavPendingPaintPump();
+              syncShellNavLoadingChrome(false);
+              delete document.documentElement.dataset.navPending;
+            })
+            .catch((pollErr) => {
+              console.warn("shell-navigate-rendered follow-up poll", pollErr);
+            });
         }
       } catch (err) {
         console.warn("shell-navigate-rendered", err);

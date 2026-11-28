@@ -575,6 +575,8 @@ pub(crate) const MAC_OSR_DAILY_DRIVER_SIGNOFF_CHAIN_CONTRACT: &str =
     "mac-osr-daily-driver-signoff-chain-v1";
 /// P6 program kapanış kaydı; `verify-mac-osr-program-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_PROGRAM_SIGNOFF_CONTRACT: &str = "mac-osr-program-signoff-v1";
+/// P7 CPF-0 ship-lock entegrasyonu; `verify-mac-osr-ship-lock-integration.mjs` ile hizalı.
+pub(crate) const MAC_OSR_SHIP_LOCK_INTEGRATION_CONTRACT: &str = "mac-osr-ship-lock-p7-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

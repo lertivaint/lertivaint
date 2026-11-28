@@ -26,6 +26,9 @@ if (existsSync("Cargo.toml")) {
     stdio: "inherit",
   });
   execSync("node scripts/verify-mac-osr-program-signoff.mjs", { stdio: "inherit" });
+  execSync("node scripts/verify-mac-osr-ship-lock-integration.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

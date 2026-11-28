@@ -44,3 +44,9 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-osr-program-signoff.sh` — `explorer-osr-daily-driver-signoff-last.json` (`field_completeness_percent: 100`)
 - Zincir `--mac-field` P6 kaydını otomatik yazar; Intel paste raporunda **OSR tab sync** satırı
 - Sözleşme: `mac-osr-program-signoff-v1`
+
+## P7 CPF-0 ship-lock
+
+- `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs`
+- `bash scripts/mac-explorer-osr-program-complete-smoke.sh` — CPF-2R-10 + P7 doğrulama
+- Sözleşme: `mac-osr-ship-lock-p7-v1`

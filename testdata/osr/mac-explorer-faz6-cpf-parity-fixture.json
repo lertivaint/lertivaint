@@ -1,0 +1,28 @@
+{
+  "contract": "mac-explorer-faz6-cpf-parity-v1",
+  "cpf6789_min_percent": 100,
+  "cpf8_signoff_min_percent": 95,
+  "cpf8_terminal_min_percent": 100,
+  "scenarios": [
+    {
+      "id": "G1",
+      "title": "Paste snapshot",
+      "steps": "bash scripts/mac-explorer-intel-paste-report.sh --refresh — §4; cpf6/7/9 günlük 100 beklenir."
+    },
+    {
+      "id": "G2",
+      "title": "CPF-8 dual kapatma",
+      "steps": "Explorer kapalı; ayrı satır: bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh"
+    },
+    {
+      "id": "G3",
+      "title": "Faz 6 kapı (--check)",
+      "steps": "cpf6/7/9 status pct≥100; cpf8 signoff≥95 veya terminal export pct=100 production_gate."
+    },
+    {
+      "id": "G4",
+      "title": "Shell notu",
+      "steps": "zsh: komut satırına # yorum ekleme — unknown file attribute hatası."
+    }
+  ]
+}

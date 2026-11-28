@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→7): bu dosyada Faz 0–5; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→7): bu dosyada Faz 0–6; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
 
@@ -103,6 +103,20 @@ bash scripts/mac-explorer-faz5-parity-dual-field.sh --check --stamp
 İsteğe bağlı P4: `bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh`
 
 Repo: `node scripts/verify-mac-explorer-faz5-parity-dual.mjs`
+
+## Faz 6 — CPF-6…9 parity (paste + CPF-8 signoff)
+
+Önkoşul: Faz 5 stamp. **zsh:** komut satırına `# yorum` ekleme — `unknown file attribute` hatası; her komut ayrı satır.
+
+```bash
+bash scripts/mac-explorer-intel-paste-report.sh --refresh
+bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh   # isteğe bağlı; Explorer kapalı
+bash scripts/mac-explorer-faz6-cpf-parity-field.sh --check --stamp
+```
+
+**Kapı:** `cpf6/7/9` status **pct=100**; **cpf8** için `cpf8-devtools-field-100-signoff-last.json` **≥95** (günlük export 85% ile birlikte yeterli) veya terminal export **pct=100** `production_gate`. CPF-5 günlük 50% paste sonrası normal (Faz 5 stamp).
+
+Repo: `node scripts/verify-mac-explorer-faz6-cpf-parity.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

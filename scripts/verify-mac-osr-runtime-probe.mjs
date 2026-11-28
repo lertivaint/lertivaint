@@ -27,6 +27,7 @@ for (const needle of [
   contract,
   "mac-osr-same-site-tab-p11-v1",
   "mac-osr-ui-paint-guard-p13-v1",
+  "mac-osr-committed-tab-p14-v1",
 ]) {
   if (!probe.includes(needle)) {
     errors.push(`runtime-probe.sh: missing marker ${needle}`);

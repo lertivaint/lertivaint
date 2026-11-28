@@ -70,6 +70,13 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - Aktif sekme: `lastShellChromeSnapshot` (`shellActiveTabId`)
 - Sözleşme: `mac-osr-ui-paint-guard-p13-v1`
 
+## P14 committed tab telemetrisi
+
+- `OSR_RENDERER_COMMITTED_TAB_ID` — son başarılı CEF navigate/paint_tick commit
+- `explorer-osr-tab-sync.json`: `committed_tab_id` ≠ her zaman `active_tab_id` kopyası
+- `shell_osr_runtime_tab_sync`, runtime diag, `osr_input` snapshot — gerçek commit + aktif guard
+- Sözleşme: `mac-osr-committed-tab-p14-v1`
+
 ## P11 aynı origin çok sekme
 
 - Site child başına tek CEF belge — `RendererHost.site_cef_live_tab`

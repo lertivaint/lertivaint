@@ -23,6 +23,7 @@ use lertiva_bridge::{resolve_renderer_bin, RendererHost, RendererHostConfig};
 use lertiva_shell::{ShellState, TabKind, TabRenderMeta, TabSummary};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -33,6 +34,44 @@ static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::
 static OSR_LIVE_FRAME_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 static OSR_LIVE_FRAME_LAST_SAMPLE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 static OSR_COMPOSITOR_PRESENT_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
+/// Son başarılı CEF navigate/paint_tick commit’i (OSR telemetri).
+static OSR_RENDERER_COMMITTED_TAB_ID: AtomicU32 = AtomicU32::new(0);
+
+fn record_osr_renderer_committed_tab(tab_id: u32) {
+    OSR_RENDERER_COMMITTED_TAB_ID.store(tab_id, Ordering::Relaxed);
+}
+
+fn osr_renderer_committed_tab_id() -> u32 {
+    OSR_RENDERER_COMMITTED_TAB_ID.load(Ordering::Relaxed)
+}
+
+fn osr_renderer_committed_tab_id_or_active(shell: &ShellState) -> u32 {
+    let committed = osr_renderer_committed_tab_id();
+    if committed > 0 {
+        committed
+    } else {
+        shell.active_tab_id
+    }
+}
+
+fn shell_tab_osr_shm_path(shell: &ShellState, tab_id: u32) -> Option<String> {
+    shell
+        .tabs
+        .iter()
+        .find(|t| t.id == tab_id)
+        .and_then(|t| t.render_meta.as_ref())
+        .and_then(|m| m.osr_full_shm_path.clone())
+}
+
+fn shell_apply_renderer_navigation_meta(
+    shell: &mut ShellState,
+    tab_id: u32,
+    nav: &lertiva_bridge::NavigationResult,
+) {
+    let meta = TabRenderMeta::from_navigation(nav);
+    let _ = shell.set_tab_render_meta(tab_id, meta);
+    record_osr_renderer_committed_tab(tab_id);
+}
 
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
 pub(crate) const OSR_LIVE_ACTIVE_INTERVAL_MS: u32 = 16;
@@ -563,7 +602,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.162-mac-osr-ui-paint-guard-p13-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.163-mac-osr-committed-tab-p14-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -588,6 +627,9 @@ pub(crate) const MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT: &str =
 pub(crate) const MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT: &str = "mac-osr-same-site-tab-p11-v1";
 /// P13 WebView canvas/RAF tab guard; `verify-mac-osr-ui-paint-guard.mjs`.
 pub(crate) const MAC_OSR_UI_PAINT_GUARD_CONTRACT: &str = "mac-osr-ui-paint-guard-p13-v1";
+/// P14 renderer committed_tab telemetrisi; `verify-mac-osr-committed-tab-telemetry.mjs`.
+pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str =
+    "mac-osr-committed-tab-p14-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -947,10 +989,7 @@ fn repaint_active_web_tab(shell: &mut ShellState, host: &mut RendererHost) -> Re
         clear_active_tab_render_meta(shell);
         return Ok(());
     }
-    let meta = TabRenderMeta::from_navigation(&nav);
-    shell
-        .set_tab_render_meta(tab_id, meta)
-        .map_err(|e| e.to_string())?;
+    shell_apply_renderer_navigation_meta(shell, tab_id, &nav);
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(())
 }
@@ -2933,7 +2972,6 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
-            let meta = TabRenderMeta::from_navigation(nav);
             if let Some(ref path) = nav.osr_full_shm_path {
                 if let Ok((w, h, bgra)) = lertiva_core::osr_shm::read_bgra(path) {
                     let blank = lertiva_core::osr_shm::blank_pixel_ratio(&bgra);
@@ -2953,7 +2991,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
                     plan.tab_id, plan.url, nav.paint_backend
                 ));
             }
-            let _ = shell.set_tab_render_meta(plan.tab_id, meta);
+            shell_apply_renderer_navigation_meta(&mut shell, plan.tab_id, nav);
             let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
         }
         Err(e) => {
@@ -3013,8 +3051,7 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
                 }
             };
             let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-            let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_tab_render_meta(tab_id, meta);
+            shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
             let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
             shell.persist_if_enabled();
             let still_active = shell.active_tab_id == tab_id;
@@ -3151,8 +3188,7 @@ fn sync_renderer(shell: &mut ShellState, host: &mut RendererHost, policy: SyncRe
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
-            let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_tab_render_meta(tab_id, meta);
+            shell_apply_renderer_navigation_meta(shell, tab_id, &nav);
             let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
         }
         Err(e) => {
@@ -3405,11 +3441,14 @@ struct ShellRuntimeDiagView {
     last_osr_input_tab_id: Option<u32>,
     last_osr_input_accepted: Option<bool>,
     last_osr_input_matches_active: Option<bool>,
+    osr_renderer_committed_tab_id: u32,
+    osr_active_matches_committed: bool,
     osr_tab_sync_line: String,
     paint_tick_hz_estimate: f64,
     live_frame_hz_estimate: f64,
     osr_tab_field_signoff_ready: bool,
     osr_tab_field_signoff_contract: String,
+    osr_committed_tab_telemetry_contract: String,
 }
 
 fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
@@ -3420,23 +3459,23 @@ fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
     Option<bool>,
     String,
 ) {
-    let tab = shell.active_tab();
-    let shm_path = tab
-        .and_then(|t| t.render_meta.as_ref())
-        .and_then(|m| m.osr_full_shm_path.clone());
-    let shm_matches = tab.map(tab_osr_shm_matches_tab_id).unwrap_or(false);
+    let committed = osr_renderer_committed_tab_id_or_active(shell);
+    let active = shell.active_tab_id;
+    let shm_path = shell_tab_osr_shm_path(shell, committed).or_else(|| shell_tab_osr_shm_path(shell, active));
+    let shm_matches = shell
+        .tabs
+        .iter()
+        .find(|t| t.id == committed)
+        .map(tab_osr_shm_matches_tab_id)
+        .unwrap_or(false);
     let input = read_explorer_osr_input_diag_file();
     let line = build_osr_tab_sync_line(
-        shell.active_tab_id,
-        shell.active_tab_id,
+        active,
+        committed,
         shm_path.as_deref(),
         input.as_ref(),
     );
-    persist_explorer_osr_tab_sync_snapshot(
-        shell.active_tab_id,
-        shell.active_tab_id,
-        shm_path.as_deref(),
-    );
+    persist_explorer_osr_tab_sync_snapshot(active, committed, shm_path.as_deref());
     (
         shm_path,
         shm_matches,
@@ -3463,14 +3502,16 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
     ) = shell_osr_runtime_tab_sync(shell);
     let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
     let live_frame_hz_estimate = osr_live_frame_hz_estimate();
+    let committed = osr_renderer_committed_tab_id_or_active(shell);
+    let active_matches_committed = shell.active_tab_id == committed;
     let signoff_probe = ExplorerOsrTabSyncSnapshot {
         ts_unix_ms: 0,
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         active_tab_id: shell.active_tab_id,
-        committed_tab_id: shell.active_tab_id,
+        committed_tab_id: committed,
         osr_full_shm_path: osr_active_shm_path.clone(),
         shm_matches_committed_tab: osr_shm_matches_active_tab,
-        active_matches_committed: true,
+        active_matches_committed,
         last_input_tab_id: in_tab,
         last_input_accepted: in_ok,
         input_matches_active: in_match,
@@ -3503,11 +3544,14 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         last_osr_input_tab_id: in_tab,
         last_osr_input_accepted: in_ok,
         last_osr_input_matches_active: in_match,
+        osr_renderer_committed_tab_id: committed,
+        osr_active_matches_committed: active_matches_committed,
         osr_tab_sync_line,
         paint_tick_hz_estimate,
         live_frame_hz_estimate,
         osr_tab_field_signoff_ready,
         osr_tab_field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
+        osr_committed_tab_telemetry_contract: MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT.to_string(),
     }
 }
 
@@ -5749,9 +5793,7 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         return Ok(None);
     }
     let meta = TabRenderMeta::from_navigation(&nav);
-    shell
-        .set_tab_render_meta(tab_id, meta.clone())
-        .map_err(|e| e.to_string())?;
+    shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
 }
@@ -7693,20 +7735,22 @@ fn osr_input(
     y_permille: Option<u16>,
     key: Option<String>,
 ) -> Result<OsrInputAckView, String> {
-    let shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let tab = shell
-        .active_tab()
-        .ok_or_else(|| "no active tab".to_string())?;
-    let TabKind::Web(url) = &tab.kind else {
-        return Err("active tab is not web".into());
+    let (tab_id, url, osr_shm_hint, active_tab_id) = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let tab = shell
+            .active_tab()
+            .ok_or_else(|| "no active tab".to_string())?;
+        let TabKind::Web(url) = &tab.kind else {
+            return Err("active tab is not web".into());
+        };
+        let tab_id = tab.id;
+        let url = url.to_string();
+        let osr_shm_hint = tab
+            .render_meta
+            .as_ref()
+            .and_then(|m| m.osr_full_shm_path.clone());
+        (tab_id, url, osr_shm_hint, shell.active_tab_id)
     };
-    let tab_id = tab.id;
-    let url = url.to_string();
-    let osr_shm_hint = tab
-        .render_meta
-        .as_ref()
-        .and_then(|m| m.osr_full_shm_path.clone());
-    drop(shell);
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let ack = host
         .send_osr_input(
@@ -7729,9 +7773,15 @@ fn osr_input(
                 None,
                 Some(&msg),
             );
+            let committed = osr_renderer_committed_tab_id();
+            let committed_for_snap = if committed > 0 {
+                committed
+            } else {
+                active_tab_id
+            };
             persist_explorer_osr_tab_sync_snapshot(
-                tab_id,
-                tab_id,
+                active_tab_id,
+                committed_for_snap,
                 osr_shm_hint.as_deref(),
             );
             msg
@@ -7747,12 +7797,23 @@ fn osr_input(
         ack.echo.as_deref(),
         reject_reason.as_deref(),
     );
-    persist_explorer_osr_tab_sync_snapshot(tab_id, tab_id, osr_shm_hint.as_deref());
+    let committed = osr_renderer_committed_tab_id();
+    let committed_for_snap = if committed > 0 {
+        committed
+    } else {
+        active_tab_id
+    };
+    persist_explorer_osr_tab_sync_snapshot(
+        active_tab_id,
+        committed_for_snap,
+        osr_shm_hint.as_deref(),
+    );
     if ack.accepted {
         let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-        if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
-            let meta = TabRenderMeta::from_navigation(&nav);
-            let _ = shell.set_tab_render_meta(tab_id, meta);
+        if shell.active_tab_id == tab_id {
+            if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
+                shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
+            }
         }
     }
     Ok(OsrInputAckView {
@@ -11953,6 +12014,12 @@ mod ui_locale_tests {
         tab.render_meta.as_mut().unwrap().osr_full_shm_path =
             Some("/tmp/lertivaint-osr-3.bgra".into());
         assert!(super::tab_osr_shm_matches_tab_id(&tab));
+    }
+
+    #[test]
+    fn osr_renderer_committed_tab_atomic_tracks_tab() {
+        super::record_osr_renderer_committed_tab(9);
+        assert_eq!(super::osr_renderer_committed_tab_id(), 9);
     }
 
     #[test]

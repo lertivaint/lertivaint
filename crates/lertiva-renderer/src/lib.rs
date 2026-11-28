@@ -53,7 +53,16 @@ fn handle_osr_input(
         Some(k) => format!("{kind}:{k}"),
         None => format!("{kind}@{x_permille},{y_permille}"),
     };
-    let (accepted, echo) = dispatch_osr_input(backend, kind, x_permille, y_permille, key, echo);
+    let tab_url = tab_url(tab_id).ok();
+    let (accepted, echo) = dispatch_osr_input(
+        backend,
+        kind,
+        x_permille,
+        y_permille,
+        key,
+        echo,
+        tab_url.as_deref(),
+    );
     Ok(IpcEnvelope {
         version: IpcEnvelope::PROTOCOL_VERSION,
         from: ProcessRole::Renderer,
@@ -72,24 +81,40 @@ fn dispatch_osr_input(
     y_permille: u16,
     key: Option<&str>,
     mut echo: String,
+    tab_url: Option<&str>,
 ) -> (bool, String) {
     #[cfg(feature = "cef-embed")]
     if backend.contains("cef-embed") {
-        return match lertiva_cef_shim::send_osr_input(
-            kind,
-            i32::from(x_permille),
-            i32::from(y_permille),
-            key,
-        ) {
-            Ok(()) => (true, echo),
-            Err(e) => {
-                let detail = format!("shim_reject:{e}");
-                eprintln!("[lertiva-renderer] osr input {detail}");
-                echo.push('|');
-                echo.push_str(&detail);
-                (false, echo)
+        let try_send = |echo: &mut String| -> (bool, String) {
+            match lertiva_cef_shim::send_osr_input(
+                kind,
+                i32::from(x_permille),
+                i32::from(y_permille),
+                key,
+            ) {
+                Ok(()) => (true, echo.clone()),
+                Err(e) => {
+                    let detail = format!("shim_reject:{e}");
+                    eprintln!("[lertiva-renderer] osr input {detail}");
+                    echo.push('|');
+                    echo.push_str(&detail);
+                    (false, echo.clone())
+                }
             }
         };
+        let (accepted, out) = try_send(&mut echo);
+        if accepted {
+            return (true, out);
+        }
+        if out.contains("no live browser host") {
+            if let Some(url) = tab_url {
+                if let Ok(parsed) = lertiva_net::parse_url(url) {
+                    let _ = navigate_with_global(&parsed);
+                    return try_send(&mut echo);
+                }
+            }
+        }
+        return (false, out);
     }
     engine::message_loop_tick(backend);
     (true, echo)

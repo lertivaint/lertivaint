@@ -697,6 +697,15 @@ function clearCpf3OsrShmDisplayCache() {
   cpf3OsrShmDisplayCache = null;
 }
 
+function osrShmMatchesActiveTab(render, activeTabId) {
+  const path = render?.osr_full_shm_path;
+  if (!path || !activeTabId) {
+    return true;
+  }
+  const needle = `lertivaint-osr-${activeTabId}`;
+  return path.includes(needle);
+}
+
 function presentOsrLiveFrameFromCachedShmFast() {
   const r = lastOsrLayoutRender;
   const cache = cpf3OsrShmDisplayCache;
@@ -2712,8 +2721,17 @@ async function applyNavigateView(view) {
     return;
   }
 
+  const activeTabId = shell?.active_tab_id ?? shell?.activeTabId;
   let r = view.render;
   if (r && !renderMetaReadyForDisplay(r)) {
+    r = null;
+  }
+  if (r && activeTabId && !osrShmMatchesActiveTab(r, activeTabId)) {
+    console.warn(
+      "applyNavigateView: render shm tab mismatch",
+      r.osr_full_shm_path,
+      activeTabId,
+    );
     r = null;
   }
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
@@ -5130,11 +5148,7 @@ function runNavigate(fn, { hintUrl } = {}) {
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
     clearCpf3OsrShmDisplayCache();
     const isTabActivateOnly = !hinted;
-    if (isTabActivateOnly) {
-      lastOsrLayoutRender = null;
-    }
     const keepOsrFrame =
-      !isTabActivateOnly &&
       !osrStage.classList.contains("hidden") &&
       (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
     if (!keepOsrFrame) {
@@ -5158,7 +5172,6 @@ function runNavigate(fn, { hintUrl } = {}) {
       if (keepOsrFrame) {
         osrStage.classList.remove("hidden");
         osrCanvas.classList.remove("hidden");
-        setOsrLoading(true);
       } else if (renderStatus) {
         clearNavError();
         renderStatus.textContent = t("nav-loading-pending");
@@ -5171,6 +5184,9 @@ function runNavigate(fn, { hintUrl } = {}) {
       const view = await fn();
       await applyNavigateView(navigateViewForApply(view));
       holdPending = viewNeedsAsyncRenderer(view);
+      if (isTabActivateOnly && view?.tab_kind === "web" && !view?.use_iframe) {
+        void kickOsrPaintBurst(view, { force: true });
+      }
       if (!holdPending && renderMetaReadyForDisplay(view?.render)) {
         enableOsrProductionFluidity();
         void kickOsrPaintBurst(view, { force: true });

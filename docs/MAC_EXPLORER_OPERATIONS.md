@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→8): bu dosyada Faz 0–8; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→9): bu dosyada Faz 0–9; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** Komut satırının sonuna `# not` eklemeyin — zsh bazen `#`’yi argüman sayar (`app: #`, `NEED_APPLY_LOCAL_BUILD` sahte alarmı). Her komutu **ayrı satırda**, yorumsuz çalıştırın.
 
@@ -146,6 +146,21 @@ bash scripts/mac-explorer-intel-paste-report.sh --refresh
 **Kapı:** `explorer-osr-last-nav.json` **ok**, dalga repo ile aynı, `shm_blank_ratio≤0.92`; `explorer-osr-smoke-result.json` **ok** (autopilot GUI smoke). İsteğe bağlı: `bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c` (üretim sandbox dene).
 
 Kopyala-yapıştır: `BEGIN_AGENT_FAZ8_REPORT` … `END_AGENT_FAZ8_REPORT`. Repo: `node scripts/verify-mac-explorer-faz8-intel-autopilot.mjs`
+
+## Faz 9 — intel daily ship gate (günlük kapı turu)
+
+Önkoşul: Faz 8 stamp. Explorer kapalı veya ship gate smoke sonrası kapanmış olabilir:
+
+```bash
+bash scripts/mac-explorer-faz9-intel-daily-ship-gate-field.sh
+bash scripts/mac-explorer-intel-daily-ship-gate.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-faz9-intel-daily-ship-gate-field.sh --check --stamp
+bash scripts/mac-explorer-intel-paste-report.sh --refresh
+```
+
+**Kapı:** `verify-cpf0-ship-lock` + OSR program bridge verify’ları; `shell-daily-smoke.ok` + tab sync / üç katman stamp’leri; CPF-5/8 **field-100** signoff JSON (≥100); `explorer-osr-last-nav.json` **ok**. İsteğe bağlı holistik: `mac-explorer-osr-holistic-program-complete.sh --mac-field`.
+
+Kopyala-yapıştır: `BEGIN_AGENT_FAZ9_REPORT` … `END_AGENT_FAZ9_REPORT`. Repo: `node scripts/verify-mac-explorer-faz9-intel-daily-ship-gate.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

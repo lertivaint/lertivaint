@@ -579,6 +579,8 @@ pub(crate) const MAC_OSR_PROGRAM_SIGNOFF_CONTRACT: &str = "mac-osr-program-signo
 pub(crate) const MAC_OSR_SHIP_LOCK_INTEGRATION_CONTRACT: &str = "mac-osr-ship-lock-p7-v1";
 /// P8 Intel günlük kapı × OSR program; `verify-mac-osr-intel-field-bridge.mjs` ile hizalı.
 pub(crate) const MAC_OSR_INTEL_FIELD_BRIDGE_CONTRACT: &str = "mac-osr-intel-field-bridge-p8-v1";
+/// P9 ikili runtime probe; `verify-mac-osr-runtime-probe.mjs` ile hizalı.
+pub(crate) const MAC_OSR_RUNTIME_PROBE_CONTRACT: &str = "mac-osr-runtime-probe-p9-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

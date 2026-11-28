@@ -57,3 +57,9 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-cpf-intel-field-program-signoff-smoke.sh` — Intel program + P8 bridge
 - `testdata/shell/cpf-intel-field-program-signoff-fixture.json` — `mac_osr_*` sözleşme alanları
 - Sözleşme: `mac-osr-intel-field-bridge-p8-v1`
+
+## P9 runtime probe
+
+- `bash scripts/mac-explorer-runtime-probe.sh` — ikili `strings` ile OSR sözleşme işaretleri (P0–P8)
+- `bash scripts/mac-explorer-osr-input-diagnose.sh` — repo `verify-mac-osr-runtime-probe.mjs`
+- Sözleşme: `mac-osr-runtime-probe-p9-v1`

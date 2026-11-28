@@ -1,0 +1,34 @@
+{
+  "contract": "mac-explorer-faz7-daily-lock-v1",
+  "cpf8_terminal_min_percent": 100,
+  "required_stamps": [
+    "mac-faz2-tab-race-field.ok",
+    "mac-faz3-ui-canvas-field.ok",
+    "mac-faz4-cpf3-fluidity-field.ok",
+    "mac-faz5-parity-dual-field.ok",
+    "mac-faz6-cpf-parity-field.ok"
+  ],
+  "daily_smoke_stamp": "shell-daily-smoke.ok",
+  "scenarios": [
+    {
+      "id": "G1",
+      "title": "Faz 0 baseline ALIGNED",
+      "steps": "bash scripts/mac-explorer-field-baseline.sh → verdict: ALIGNED"
+    },
+    {
+      "id": "G2",
+      "title": "Faz 2–6 stamps",
+      "steps": "required_stamps under ~/Library/Application Support/lertivaint/"
+    },
+    {
+      "id": "G3",
+      "title": "CPF-8 terminal export",
+      "steps": "cpf8-devtools-status-last.json pct=100 tier=production_gate (strict terminal)"
+    },
+    {
+      "id": "G4",
+      "title": "Günlük açılış (isteğe bağlı)",
+      "steps": "bash scripts/mac-explorer-open-daily-driver.sh"
+    }
+  ]
+}

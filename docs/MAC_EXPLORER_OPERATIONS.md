@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→7): bu dosyada Faz 0–6; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→7): bu dosyada Faz 0–7; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
 
@@ -117,6 +117,20 @@ bash scripts/mac-explorer-faz6-cpf-parity-field.sh --check --stamp
 **Kapı:** `cpf6/7/9` status **pct=100**; **cpf8** için `cpf8-devtools-field-100-signoff-last.json` **≥95** (günlük export 85% ile birlikte yeterli) veya terminal export **pct=100** `production_gate`. CPF-5 günlük 50% paste sonrası normal (Faz 5 stamp).
 
 Repo: `node scripts/verify-mac-explorer-faz6-cpf-parity.mjs`
+
+## Faz 7 — daily lock (Intel saha 0→7 kapanış)
+
+Önkoşul: Faz 6 stamp; **CPF-8 terminal** `bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh` (Explorer kapalı, `target/release/explorer-desktop` ile **pct=100** `production_gate`).
+
+```bash
+bash scripts/mac-explorer-field-baseline.sh
+bash scripts/mac-explorer-faz7-daily-lock-field.sh --check --stamp
+bash scripts/mac-explorer-open-daily-driver.sh
+```
+
+**Kapı:** Faz 0 `verdict: ALIGNED`; Faz 2–6 stamp dosyaları; `cpf8-devtools-status-last.json` **pct=100** + `production_gate` (günlük Dock export 85% artık zorunlu değil). `shell-daily-smoke.ok` yoksa yalnızca uyarı.
+
+Kopyala-yapıştır: `BEGIN_AGENT_FAZ7_REPORT` … `END_AGENT_FAZ7_REPORT`. Repo: `node scripts/verify-mac-explorer-faz7-daily-lock.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 
@@ -264,7 +278,7 @@ bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c
 
 Motor smoke → persist üretim sandbox → GUI `LERTIVAINT_EXPLORER_OSR_GUI_SMOKE` → `explorer-osr-last-nav.json` → `--export-operator-parity-json`.
 
-**Runbook (Faz 0→5, terminalde tek çıktı):**
+**Runbook (Faz 0→7, terminalde tek çıktı):**
 
 ```bash
 bash scripts/mac-explorer-intel-black-screen-runbook.sh

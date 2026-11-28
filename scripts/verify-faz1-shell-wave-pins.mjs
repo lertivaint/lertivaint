@@ -13,6 +13,8 @@ const migrated = new Set([
   "verify-cpf6-web-compat.mjs",
   "verify-cpf4r5-ui.mjs",
   "verify-cpf4r4-profiles.mjs",
+  "verify-cpf4r7-program-signoff.mjs",
+  "verify-cpf5r3-security-panel.mjs",
 ]);
 
 const scriptsDir = path.join(root, "scripts");

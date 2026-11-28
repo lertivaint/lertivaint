@@ -22,6 +22,14 @@ if (!lib.includes("explorer-osr-three-layer-program-record-last.json")) {
 const recordSh = path.join(root, "scripts/mac-explorer-osr-field-program-record.sh");
 if (!fs.existsSync(recordSh)) {
   errors.push("mac-explorer-osr-field-program-record.sh missing");
+} else {
+  const recordBody = fs.readFileSync(recordSh, "utf8");
+  if (!recordBody.includes("TAB_SYNC_STAMP") || !recordBody.includes("mac-osr-tab-sync-signoff.ok")) {
+    errors.push("field-program-record: P4 tab-sync stamp prerequisite");
+  }
+  if (!recordBody.includes("THREE_LAYER_STAMP") || !recordBody.includes("mac-osr-three-layer-program-signoff.ok")) {
+    errors.push("field-program-record: P18 three-layer stamp output");
+  }
 }
 
 const holistic = fs.readFileSync(

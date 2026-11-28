@@ -3067,18 +3067,25 @@ fn activate_tab(
 #[tauri::command]
 fn shell_reopen_closed_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    clear_osr_cache_if_iframe_only(&mut shell);
     shell.reopen_closed_tab().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::PreferCachedRender,
+    )?;
+    drop(shell);
     if defer {
-        drop(shell);
         spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    } else {
+        spawn_paint_tick_resync_async(app);
     }
     Ok(view)
 }
 
 #[tauri::command]
 fn close_tab(
+    app: AppHandle,
     state: State<AppState>,
     tab_id: u32,
     window_label: Option<String>,
@@ -3092,10 +3099,20 @@ fn close_tab(
         });
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    clear_osr_cache_if_iframe_only(&mut shell);
     shell.close_tab(tab_id).map_err(|e| e.to_string())?;
-    sync_renderer_after_shell_edit(&state, &mut shell, SyncRendererPolicy::PreferCachedRender)?;
-    shell.persist_if_enabled();
-    build_navigate_view(&shell)
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::PreferCachedRender,
+    )?;
+    drop(shell);
+    if defer {
+        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    } else {
+        spawn_paint_tick_resync_async(app);
+    }
+    Ok(view)
 }
 
 #[derive(Serialize)]

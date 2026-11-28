@@ -5150,11 +5150,14 @@ function runNavigate(fn, { hintUrl } = {}) {
     let holdPending = false;
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
-    clearCpf3OsrShmDisplayCache();
     const isTabActivateOnly = !hinted;
     const keepOsrFrame =
       !osrStage.classList.contains("hidden") &&
       (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
+    // P1 — sekme geçişi / geçiş sırasında son kareyi tut; gereksiz gri tam ekran yükleme azalır.
+    if (!((isTabActivateOnly || hinted) && keepOsrFrame)) {
+      clearCpf3OsrShmDisplayCache();
+    }
     if (!keepOsrFrame) {
       resetOsrCompositorSession();
       delete osrStage?.dataset.osrCompositorLiveOnly;
@@ -5255,6 +5258,9 @@ function initShellRendererNavigateEvents() {
   void listen("shell-navigate-rendered", (ev) => {
     void (async () => {
       const view = ev.payload;
+      if (view?.shell) {
+        lastShellChromeSnapshot = view.shell;
+      }
       if (!navigateViewMatchesActiveShell(view)) {
         console.warn("shell-navigate-rendered: stale (tab switched)");
         return;

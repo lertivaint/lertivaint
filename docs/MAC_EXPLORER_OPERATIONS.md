@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→7): bu dosyada Faz 0–3; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→7): bu dosyada Faz 0–5; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
 
@@ -87,6 +87,22 @@ bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp
 **Dual view:** `mac-explorer-intel-paste-report.sh` §4’te `CPF-3 fluidity: pct=null` günlük (Dock) modda beklenen olabilir; Faz 4 `--check` yalnızca `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json` içinde `live_frame_sample_count≥2` ve `fused_hz_estimate≥12` (Intel) ister. Tam program: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
 
 Repo: `node scripts/verify-mac-explorer-faz4-cpf3-fluidity.mjs`
+
+## Faz 5 — parity dual (CPF-5 günlük vs terminal %100)
+
+Önkoşul: Faz 4 stamp; `production_sandbox_enabled=False` günlük sürücüde yaygın.
+
+```bash
+bash scripts/mac-explorer-intel-paste-report.sh --refresh   # P1: §4 vs §3b dual view
+bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh
+bash scripts/mac-explorer-faz5-parity-dual-field.sh --check --stamp
+```
+
+**Dual view:** Paste §4 `CPF-5: pct=50` (embedded, enforce/seatbelt kapalı) ile §3b `pct=100` signoff kaydı birlikte normal. Faz 5 `--check` terminal export (`cpf5-sandbox-status-last.json` **pct=100**, `production_sandbox`) ve `cpf5-sandbox-field-100-signoff-last.json` (≥95) ister. `verify-cpf5r3-security-panel` dalga pini uyarısı saha smoke’ta atlanabilir (R4 mock smoke OK).
+
+İsteğe bağlı P4: `bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh`
+
+Repo: `node scripts/verify-mac-explorer-faz5-parity-dual.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 
@@ -234,7 +250,7 @@ bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c
 
 Motor smoke → persist üretim sandbox → GUI `LERTIVAINT_EXPLORER_OSR_GUI_SMOKE` → `explorer-osr-last-nav.json` → `--export-operator-parity-json`.
 
-**Runbook (Faz 0→4, terminalde tek çıktı):**
+**Runbook (Faz 0→5, terminalde tek çıktı):**
 
 ```bash
 bash scripts/mac-explorer-intel-black-screen-runbook.sh

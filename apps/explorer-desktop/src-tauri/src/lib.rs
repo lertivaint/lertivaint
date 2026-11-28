@@ -697,10 +697,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.173-fix-mac-osr-deferred-plan-queue-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.174-fix-mac-osr-renderer-lock-scope-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.173-fix-mac-osr-deferred-plan-queue-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.174-fix-mac-osr-renderer-lock-scope-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -727,6 +727,10 @@ pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str = "mac-osr-commi
 pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str = "mac-osr-multi-window-p15-v1";
 /// P16 input → CEF belge paint gecikmesi; `verify-mac-osr-input-cef-lag.mjs`.
 pub(crate) const MAC_OSR_INPUT_CEF_LAG_CONTRACT: &str = "mac-osr-input-cef-lag-p16-v1";
+/// Deferred navigate renderer Mutex scope; `verify-mac-osr-renderer-mutex-scope.mjs`.
+pub(crate) const MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT: &str = "mac-osr-renderer-mutex-scope-v1";
+/// Mac GUI OSR E2E CI kapısı; `verify-mac-explorer-gui-osr-e2e-ci.mjs`.
+pub(crate) const MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT: &str = "mac-explorer-gui-osr-e2e-ci-v1";
 /// P17 P11–P16 sekme program kapanışı; `verify-mac-osr-tab-sync-program-complete.mjs`.
 pub(crate) const MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-tab-sync-program-complete-p17-v1";
@@ -757,6 +761,8 @@ const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
     MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT,
     MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT,
     MAC_OSR_UI_PAINT_GUARD_CONTRACT,
+    MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT,
+    MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT,
     MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT,
     MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT,
     MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT,
@@ -3285,29 +3291,33 @@ fn renderer_sync_detached(
     if !cef_bundle_staged() {
         return Err("skip: cef not staged".into());
     }
-    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
-    let renderer_host: &lertiva_bridge::RendererHost = &renderer;
-    let plan: RendererSyncPlan = with_shell_state(state, window_label, |shell| {
-        if !active_tab_wants_cef_navigate(shell, policy, Some(renderer_host)) {
-            return Err("skip: no cef navigate".to_string());
-        }
-        let Some(tab) = shell.active_tab() else {
-            return Err("skip: no active tab".to_string());
-        };
-        let TabKind::Web(url) = &tab.kind else {
-            return Err("skip: not web tab".to_string());
-        };
-        if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
-        {
-            return Err("skip: iframe tab".to_string());
-        }
-        Ok(RendererSyncPlan {
-            tab_id: tab.id,
-            url: url.to_string(),
-            zoom: tab.zoom_factor,
-            push_zoom: tab.render_meta.is_some(),
-        })
-    })??;
+    // Uzun navigate_tab IPC sırasında renderer Mutex tutulmaz — paint_tick try_lock ile pompa devam eder.
+    let plan: RendererSyncPlan = {
+        let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+        let renderer_host: &lertiva_bridge::RendererHost = &renderer;
+        with_shell_state(state, window_label, |shell| {
+            if !active_tab_wants_cef_navigate(shell, policy, Some(renderer_host)) {
+                return Err("skip: no cef navigate".to_string());
+            }
+            let Some(tab) = shell.active_tab() else {
+                return Err("skip: no active tab".to_string());
+            };
+            let TabKind::Web(url) = &tab.kind else {
+                return Err("skip: not web tab".to_string());
+            };
+            if shell_iframe_fallback(tab)
+                || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
+            {
+                return Err("skip: iframe tab".to_string());
+            }
+            Ok(RendererSyncPlan {
+                tab_id: tab.id,
+                url: url.to_string(),
+                zoom: tab.zoom_factor,
+                push_zoom: tab.render_meta.is_some(),
+            })
+        })??
+    };
     let plan = refresh_renderer_sync_plan_from_shell(state, window_label, plan)?;
     persist_explorer_osr_nav_pending(&plan);
     #[cfg(target_os = "macos")]

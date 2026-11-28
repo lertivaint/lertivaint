@@ -14,6 +14,7 @@ echo "=== mac-explorer-osr-input-diagnose ==="
 echo "app: ${APP}"
 echo "repo wave: $(grep -m1 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" | sed 's/.*"\([^"]*\)".*/\1/')"
 node "${ROOT}/scripts/verify-mac-osr-runtime-probe.mjs"
+node "${ROOT}/scripts/verify-mac-osr-three-layer-program-signoff.mjs"
 echo ""
 
 SUPPORT="${HOME}/Library/Application Support/lertivaint"

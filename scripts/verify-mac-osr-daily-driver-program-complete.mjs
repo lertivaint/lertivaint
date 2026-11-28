@@ -24,6 +24,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT") ||
+  !lib.includes("mac-osr-three-layer-program-signoff-p18-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -36,6 +42,7 @@ if (!fs.existsSync(completeSh)) {
   for (const needle of [
     "verify-mac-osr-daily-driver-program-complete.mjs",
     "verify-mac-osr-tab-sync-program-complete.mjs",
+    "verify-mac-osr-three-layer-program-signoff.mjs",
     "mac-explorer-osr-program-complete-smoke.sh",
     "mac-explorer-osr-daily-driver-signoff-chain.sh",
     "--mac-field",
@@ -66,6 +73,8 @@ for (const script of [
   "verify-mac-osr-multi-window-routing.mjs",
   "verify-mac-osr-input-cef-lag.mjs",
   "verify-mac-osr-tab-sync-program-complete.mjs",
+  "verify-mac-osr-three-layer-program-signoff.mjs",
+  "mac-explorer-osr-three-layer-program-signoff.sh",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

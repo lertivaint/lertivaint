@@ -24,6 +24,7 @@ echo "contract: mac-osr-daily-driver-program-complete-v1"
 
 node "${ROOT}/scripts/verify-mac-osr-daily-driver-program-complete.mjs"
 node "${ROOT}/scripts/verify-mac-osr-tab-sync-program-complete.mjs"
+node "${ROOT}/scripts/verify-mac-osr-three-layer-program-signoff.mjs"
 bash "${ROOT}/scripts/mac-explorer-osr-program-complete-smoke.sh" "${APP}"
 
 if [[ "${MAC_FIELD}" == "1" ]]; then

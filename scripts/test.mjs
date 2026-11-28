@@ -56,6 +56,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-tab-sync-program-complete.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-three-layer-program-signoff.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

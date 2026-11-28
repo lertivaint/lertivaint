@@ -74,6 +74,20 @@ bash scripts/mac-explorer-faz3-ui-canvas-field.sh --check --stamp
 
 Repo: `node scripts/verify-mac-explorer-faz3-ui-canvas.mjs`
 
+## Faz 4 — CPF-3 fluidity (dual view: paste §4 vs signoff)
+
+Önkoşul: Faz 3 PASS stamp veya manuel C1–C4 tamam.
+
+```bash
+bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh
+# F2 scroll + Hub Akıcılık, sonra:
+bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp
+```
+
+**Dual view:** `mac-explorer-intel-paste-report.sh` §4’te `CPF-3 fluidity: pct=null` günlük (Dock) modda beklenen olabilir; Faz 4 `--check` yalnızca `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json` içinde `live_frame_sample_count≥2` ve `fused_hz_estimate≥12` (Intel) ister. Tam program: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
+
+Repo: `node scripts/verify-mac-explorer-faz4-cpf3-fluidity.mjs`
+
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 
 Tüm yollar main’de; ship sonrası hub’da beş kanal:

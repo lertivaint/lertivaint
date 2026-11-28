@@ -26,19 +26,21 @@ echo "--- 0) osr_tab_sync (tek satır: active / shm / input) ---"
 if [[ -f "${SYNC_JSON}" ]]; then
   grep -E '"osr_tab_sync_line"|field_signoff_ready|field_signoff_failures|paint_tick_hz_estimate|live_frame_hz_estimate|active_matches_committed|shm_matches_committed' "${SYNC_JSON}" || cat "${SYNC_JSON}"
   echo ""
+  REPO_WAVE="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
   node -e "
 const fs=require('fs');
 const p=process.argv[1];
+const repoWave=process.argv[2]||'';
 const j=JSON.parse(fs.readFileSync(p,'utf8'));
 const wave=j.shell_fix_wave||'';
 const ok=j.field_signoff_ready===true;
 const hz='paint='+(j.paint_tick_hz_estimate??0).toFixed(1)+' live='+(j.live_frame_hz_estimate??0).toFixed(1);
-if(!wave.includes('fix-mac-osr')){
-  console.log('WARN: shell_fix_wave eski ('+wave+') — apply-local-build gerekli');
+if(repoWave && wave && wave!==repoWave){
+  console.log('WARN: sync dalgası repo ile farklı ('+wave+' vs '+repoWave+') — apply-local-build');
 }
 console.log('SIGNOFF field_ready='+(ok?'PASS':'FAIL')+' '+hz+' failures='+(j.field_signoff_failures||[]).join(','));
 if(!ok){ process.exitCode=3; }
-" "${SYNC_JSON}" || echo "  → Tab/sekme/shm/input uyumsuz; P0–P3 dalgası ve taze build şart."
+" "${SYNC_JSON}" "${REPO_WAVE}" || echo "  → Tab/sekme/shm/input uyumsuz; taze build ve aktif sekmede OSR tık."
 else
   echo "YOK: ${SYNC_JSON}"
   echo "  → Geliştirici paneli veya OSR tıklaması sonrası oluşur (dalga 0.0.160-fix-mac-osr+)."

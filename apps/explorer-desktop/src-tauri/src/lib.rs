@@ -12685,7 +12685,9 @@ mod ui_locale_tests {
 
     #[test]
     fn tab_osr_shm_matches_tab_id_rejects_cross_tab_path() {
-        let mut tab = lertiva_shell::Tab::new_web(3, "https://example.com/");
+        let mut shell = lertiva_shell::ShellState::new();
+        let mut tab = shell.tabs[0].clone();
+        tab.id = 3;
         tab.render_meta = Some(lertiva_shell::TabRenderMeta {
             osr_full_shm_path: Some("/tmp/lertivaint/osr-shm/lertivaint-osr-1.bgra".into()),
             ..lertiva_shell::TabRenderMeta::default()

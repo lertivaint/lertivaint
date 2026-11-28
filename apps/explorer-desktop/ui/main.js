@@ -5242,7 +5242,13 @@ function runNavigate(fn, { hintUrl } = {}) {
 }
 
 function navigateViewMatchesActiveShell(view) {
-  const id = view?.shell?.active_tab_id ?? view?.shell?.activeTabId;
+  const shellActive =
+    view?.shell?.active_tab_id ?? view?.shell?.activeTabId;
+  const viewport = view?.viewport_tab_id ?? view?.viewportTabId;
+  if (viewport != null && shellActive != null && Number(viewport) !== Number(shellActive)) {
+    return false;
+  }
+  const id = shellActive;
   const cur =
     lastShellChromeSnapshot?.active_tab_id ?? lastShellChromeSnapshot?.activeTabId;
   if (id == null || cur == null) {

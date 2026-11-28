@@ -416,6 +416,8 @@ struct NavigateView {
     location: String,
     /// UD2.5 — pencere / sekme başlığı (renderer belge başlığı).
     document_title: String,
+    /// Bu görünümün render/url bağlamı (aktif sekme ile karşılaştırılır).
+    viewport_tab_id: u32,
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
@@ -561,11 +563,11 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapanis-program-signoff";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.159-fix-mac-osr-input-live-host-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.158-cpf8-dt11-recorder-dock-7ba5";
+    "0.0.159-fix-mac-osr-input-live-host-7ba5";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1007,6 +1009,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 document_title: shell
                     .active_document_title()
                     .unwrap_or_else(|| tab.title.clone()),
+                viewport_tab_id: tab.id,
                 tab_kind: "web".into(),
                 lertiva_product: None,
                 use_iframe,
@@ -1019,6 +1022,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
         TabKind::Lertiva { preview_json, .. } => Ok(NavigateView {
             location: tab.display_location(),
             document_title: tab.title.clone(),
+            viewport_tab_id: tab.id,
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
@@ -2436,6 +2440,118 @@ struct ExplorerOsrInputDiag {
     cef_runtime_ready: bool,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+struct ExplorerOsrTabSyncSnapshot {
+    ts_unix_ms: u128,
+    shell_fix_wave: String,
+    active_tab_id: u32,
+    committed_tab_id: u32,
+    osr_full_shm_path: Option<String>,
+    shm_matches_committed_tab: bool,
+    active_matches_committed: bool,
+    last_input_tab_id: Option<u32>,
+    last_input_accepted: Option<bool>,
+    input_matches_active: Option<bool>,
+    osr_tab_sync_line: String,
+}
+
+fn explorer_osr_tab_sync_path() -> Option<std::path::PathBuf> {
+    std::env::var_os("HOME").map(|home| {
+        std::path::PathBuf::from(home)
+            .join("Library/Application Support/lertivaint/explorer-osr-tab-sync.json")
+    })
+}
+
+fn osr_shm_path_matches_tab(path: &str, tab_id: u32) -> bool {
+    path.contains(&format!("lertivaint-osr-{tab_id}"))
+}
+
+fn read_explorer_osr_input_diag_file() -> Option<ExplorerOsrInputDiag> {
+    let path = explorer_osr_input_diag_path()?;
+    let raw = std::fs::read_to_string(path).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn build_osr_tab_sync_line(
+    active_tab_id: u32,
+    committed_tab_id: u32,
+    osr_full_shm_path: Option<&str>,
+    input: Option<&ExplorerOsrInputDiag>,
+) -> String {
+    let shm_match = osr_full_shm_path
+        .map(|p| osr_shm_path_matches_tab(p, committed_tab_id))
+        .unwrap_or(false);
+    let (in_tab, in_ok, in_match) = input.map_or((None, None, None), |d| {
+        (
+            Some(d.tab_id),
+            Some(d.accepted),
+            Some(d.tab_id == active_tab_id),
+        )
+    });
+    let in_tab_s = in_tab
+        .map(|id| id.to_string())
+        .unwrap_or_else(|| "-".to_string());
+    let in_ok_s = in_ok
+        .map(|v| if v { "1" } else { "0" })
+        .unwrap_or("-");
+    let in_match_s = in_match
+        .map(|v| if v { "1" } else { "0" })
+        .unwrap_or("-");
+    let shm_tail = osr_full_shm_path
+        .and_then(|p| p.rsplit('/').next())
+        .unwrap_or("-");
+    format!(
+        "active={active_tab_id} commit={committed_tab_id} commit_active={} shm_tab={} shm={shm_tail} input_tab={in_tab_s} input_ok={in_ok_s} input_active={in_match_s}",
+        if active_tab_id == committed_tab_id {
+            "1"
+        } else {
+            "0"
+        },
+        if shm_match { "1" } else { "0" }
+    )
+}
+
+fn persist_explorer_osr_tab_sync_snapshot(
+    active_tab_id: u32,
+    committed_tab_id: u32,
+    osr_full_shm_path: Option<&str>,
+) {
+    let Some(path) = explorer_osr_tab_sync_path() else {
+        return;
+    };
+    let input = read_explorer_osr_input_diag_file();
+    let shm_matches_committed_tab = osr_full_shm_path
+        .map(|p| osr_shm_path_matches_tab(p, committed_tab_id))
+        .unwrap_or(false);
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let osr_tab_sync_line =
+        build_osr_tab_sync_line(active_tab_id, committed_tab_id, osr_full_shm_path, input.as_ref());
+    let snap = ExplorerOsrTabSyncSnapshot {
+        ts_unix_ms,
+        shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
+        active_tab_id,
+        committed_tab_id,
+        osr_full_shm_path: osr_full_shm_path.map(str::to_string),
+        shm_matches_committed_tab,
+        active_matches_committed: active_tab_id == committed_tab_id,
+        last_input_tab_id: input.as_ref().map(|d| d.tab_id),
+        last_input_accepted: input.as_ref().map(|d| d.accepted),
+        input_matches_active: input.as_ref().map(|d| d.tab_id == active_tab_id),
+        osr_tab_sync_line,
+    };
+    if let Some(parent) = path.parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&snap) {
+        let _ = std::fs::write(&path, json);
+    }
+    eprintln!("[explorer-osr-diag] sync {}", snap.osr_tab_sync_line);
+}
+
 fn explorer_osr_input_diag_path() -> Option<std::path::PathBuf> {
     std::env::var_os("HOME").map(|home| {
         std::path::PathBuf::from(home)
@@ -2537,6 +2653,7 @@ fn persist_explorer_osr_nav_pending(plan: &RendererSyncPlan) {
 fn persist_explorer_osr_nav_diag(
     plan: &RendererSyncPlan,
     nav_result: &Result<&lertiva_bridge::NavigationResult, String>,
+    shell_active_tab_id: u32,
 ) {
     let Some(path) = explorer_osr_diag_path() else {
         return;
@@ -2650,6 +2767,11 @@ fn persist_explorer_osr_nav_diag(
     if let Ok(json) = serde_json::to_string_pretty(&diag) {
         let _ = std::fs::write(&path, json);
     }
+    persist_explorer_osr_tab_sync_snapshot(
+        shell_active_tab_id,
+        plan.tab_id,
+        osr_full_shm_path.as_deref(),
+    );
     if gui_osr_smoke_enabled() && ok {
         let blank_ok = shm_blank_ratio.map(|b| b <= 0.92).unwrap_or(false);
         let chain_one_to_one = shm_readable
@@ -2734,7 +2856,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
     let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
     match &nav_result {
         Ok(nav) => {
-            persist_explorer_osr_nav_diag(&plan, &diag_nav);
+            persist_explorer_osr_nav_diag(&plan, &diag_nav, shell.active_tab_id);
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
@@ -2763,7 +2885,7 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         }
         Err(e) => {
             let msg = e.to_string();
-            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()));
+            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()), shell.active_tab_id);
             record_renderer_nav_err(msg.clone());
             explorer_trace(&format!(
                 "navigate_tab tab={} url={} err={msg}",
@@ -3196,6 +3318,47 @@ struct ShellRuntimeDiagView {
     last_renderer_nav_error: Option<String>,
     /// Ship WKWebView — Inspector konsoluna yapıştırma yok; kabuk paneli kullanın.
     devtools_console_readonly: bool,
+    osr_active_shm_path: Option<String>,
+    osr_shm_matches_active_tab: bool,
+    last_osr_input_tab_id: Option<u32>,
+    last_osr_input_accepted: Option<bool>,
+    last_osr_input_matches_active: Option<bool>,
+    osr_tab_sync_line: String,
+}
+
+fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
+    Option<String>,
+    bool,
+    Option<u32>,
+    Option<bool>,
+    Option<bool>,
+    String,
+) {
+    let tab = shell.active_tab();
+    let shm_path = tab
+        .and_then(|t| t.render_meta.as_ref())
+        .and_then(|m| m.osr_full_shm_path.clone());
+    let shm_matches = tab.map(tab_osr_shm_matches_tab_id).unwrap_or(false);
+    let input = read_explorer_osr_input_diag_file();
+    let line = build_osr_tab_sync_line(
+        shell.active_tab_id,
+        shell.active_tab_id,
+        shm_path.as_deref(),
+        input.as_ref(),
+    );
+    persist_explorer_osr_tab_sync_snapshot(
+        shell.active_tab_id,
+        shell.active_tab_id,
+        shm_path.as_deref(),
+    );
+    (
+        shm_path,
+        shm_matches,
+        input.as_ref().map(|d| d.tab_id),
+        input.as_ref().map(|d| d.accepted),
+        input.as_ref().map(|d| d.tab_id == shell.active_tab_id),
+        line,
+    )
 }
 
 fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
@@ -3204,6 +3367,8 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         .is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
     let tab_probe_env = shell_tab_probe_enabled();
     let compositor = shell_osr_compositor_gate();
+    let (osr_active_shm_path, osr_shm_matches_active_tab, in_tab, in_ok, in_match, osr_tab_sync_line) =
+        shell_osr_runtime_tab_sync(shell);
     ShellRuntimeDiagView {
         app_version: env!("CARGO_PKG_VERSION").to_string(),
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
@@ -3219,6 +3384,12 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_compositor_surface_live: compositor.surface_live,
         last_renderer_nav_error: last_renderer_nav_err(),
         devtools_console_readonly: true,
+        osr_active_shm_path,
+        osr_shm_matches_active_tab,
+        last_osr_input_tab_id: in_tab,
+        last_osr_input_accepted: in_ok,
+        last_osr_input_matches_active: in_match,
+        osr_tab_sync_line,
     }
 }
 
@@ -7397,6 +7568,10 @@ fn osr_input(
     };
     let tab_id = tab.id;
     let url = url.to_string();
+    let osr_shm_hint = tab
+        .render_meta
+        .as_ref()
+        .and_then(|m| m.osr_full_shm_path.clone());
     drop(shell);
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let ack = host
@@ -7420,6 +7595,11 @@ fn osr_input(
                 None,
                 Some(&msg),
             );
+            persist_explorer_osr_tab_sync_snapshot(
+                tab_id,
+                tab_id,
+                osr_shm_hint.as_deref(),
+            );
             msg
         })?;
     let reject_reason = reject_reason_from_input_ack(ack.accepted, ack.echo.as_deref());
@@ -7433,6 +7613,7 @@ fn osr_input(
         ack.echo.as_deref(),
         reject_reason.as_deref(),
     );
+    persist_explorer_osr_tab_sync_snapshot(tab_id, tab_id, osr_shm_hint.as_deref());
     if ack.accepted {
         let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
         if let Ok(nav) = host.paint_tick_tab(tab_id, &url) {
@@ -11638,6 +11819,19 @@ mod ui_locale_tests {
         tab.render_meta.as_mut().unwrap().osr_full_shm_path =
             Some("/tmp/lertivaint-osr-3.bgra".into());
         assert!(super::tab_osr_shm_matches_tab_id(&tab));
+    }
+
+    #[test]
+    fn osr_tab_sync_line_formats_active_shm_input() {
+        let line = super::build_osr_tab_sync_line(
+            2,
+            2,
+            Some("/tmp/lertivaint-osr/lertivaint-osr-2.bgra"),
+            None,
+        );
+        assert!(line.contains("active=2"));
+        assert!(line.contains("commit_active=1"));
+        assert!(line.contains("shm_tab=1"));
     }
 
     #[test]

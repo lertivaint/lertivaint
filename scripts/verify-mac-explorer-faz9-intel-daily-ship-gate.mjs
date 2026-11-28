@@ -20,8 +20,17 @@ const fixture = JSON.parse(
   ),
 );
 if (fixture.contract !== contract) errors.push("fixture contract");
-const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
-if (!ops.includes("Faz 9 — intel daily ship gate")) errors.push("ops Faz 9");
+const opsPath = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");
+const ops = fs.existsSync(opsPath) ? fs.readFileSync(opsPath, "utf8") : "";
+if (!ops.includes("Faz 9 — intel daily ship gate")) {
+  if (process.env.CI) {
+    errors.push("ops Faz 9");
+  } else {
+    console.warn(
+      "verify-mac-explorer-faz9-intel-daily-ship-gate: WARN ops Faz 9 (main sparse — merge sonrası pull veya docs checkout)",
+    );
+  }
+}
 
 if (errors.length) {
   console.error("verify-mac-explorer-faz9-intel-daily-ship-gate: FAIL");

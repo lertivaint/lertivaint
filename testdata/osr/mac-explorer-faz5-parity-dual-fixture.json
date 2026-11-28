@@ -1,0 +1,27 @@
+{
+  "contract": "mac-explorer-faz5-parity-dual-v1",
+  "cpf5_terminal_min_percent": 100,
+  "cpf5_signoff_min_percent": 95,
+  "scenarios": [
+    {
+      "id": "P1",
+      "title": "Paste dual view",
+      "steps": "bash scripts/mac-explorer-intel-paste-report.sh --refresh — §4 CPF-5 pct=50 (Dock) vs §3b signoff pct=100 beklenir."
+    },
+    {
+      "id": "P2",
+      "title": "Terminal %100 export",
+      "steps": "bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh — cpf5-sandbox-status-last.json pct=100 tier=production_sandbox."
+    },
+    {
+      "id": "P3",
+      "title": "Faz 5 kapı (--check)",
+      "steps": "status pct≥100 + cpf5-sandbox-field-100-signoff-last.json pct≥95; günlük persist sandbox=False iken §4 düşük pct normal."
+    },
+    {
+      "id": "P4",
+      "title": "CPF-8 dual (isteğe bağlı)",
+      "steps": "bash scripts/mac-explorer-cpf8-devtools-field-100-terminal.sh — günlük 85 vs signoff 100 parity."
+    }
+  ]
+}

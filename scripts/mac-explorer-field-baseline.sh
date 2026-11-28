@@ -130,7 +130,9 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
-    if [[ -f "${SUPPORT}/mac-faz3-ui-canvas-field.ok" ]]; then
+    if [[ -f "${SUPPORT}/mac-faz4-cpf3-fluidity-field.ok" ]]; then
+      echo "  Devam: Faz 5 parity: bash scripts/mac-explorer-faz5-parity-dual-field.sh"
+    elif [[ -f "${SUPPORT}/mac-faz3-ui-canvas-field.ok" ]]; then
       echo "  Devam: Faz 4 fluidity: bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh"
     else
       echo "  Devam: Faz 3 canvas: bash scripts/mac-explorer-faz3-ui-canvas-field.sh"

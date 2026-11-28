@@ -56,6 +56,12 @@ if (fixture.mac_osr_program_signoff_contract !== "mac-osr-program-signoff-v1") {
 if (fixture.mac_osr_intel_field_bridge_contract !== contract) {
   errors.push("cpf-intel-field-program fixture: mac_osr_intel_field_bridge_contract");
 }
+if (fixture.mac_osr_tab_sync_program_complete_contract !== "mac-osr-tab-sync-program-complete-p17-v1") {
+  errors.push("cpf-intel-field-program fixture: mac_osr_tab_sync_program_complete_contract");
+}
+if (fixture.mac_osr_three_layer_program_signoff_contract !== "mac-osr-three-layer-program-signoff-p18-v1") {
+  errors.push("cpf-intel-field-program fixture: mac_osr_three_layer_program_signoff_contract");
+}
 
 if (errors.length) {
   console.error("verify-mac-osr-intel-field-bridge: FAIL");

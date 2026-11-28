@@ -88,6 +88,7 @@ check_marker "osr committed tab" "mac-osr-committed-tab-p14-v1" || FAIL=1
 check_marker "osr multi window" "mac-osr-multi-window-p15-v1" || FAIL=1
 check_marker "osr input cef lag" "mac-osr-input-cef-lag-p16-v1" || FAIL=1
 check_marker "osr tab-sync program" "mac-osr-tab-sync-program-complete-p17-v1" || FAIL=1
+check_marker "osr three-layer program" "mac-osr-three-layer-program-signoff-p18-v1" || FAIL=1
 
 if grep -Fq 'await initI18n()' "${STR_TMP}" && ! grep -Fq 'const i18nReady = initI18n()' "${STR_TMP}"; then
   echo "  UYARI: gömülü main.js hâlâ üst düzey await initI18n kullanıyor olabilir"

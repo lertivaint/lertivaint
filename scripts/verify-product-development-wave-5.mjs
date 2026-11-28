@@ -11,7 +11,10 @@ const tauri = readFileSync("apps/explorer-desktop/src-tauri/tauri.conf.json", "u
 const desktop = readFileSync("apps/explorer-desktop/src-tauri/src/lib.rs", "utf8");
 const mainJs = readFileSync("apps/explorer-desktop/ui/main.js", "utf8");
 
-if (!stage.includes("cef-bundle-manifest.json") || !stage.includes("arm64")) {
+if (
+  !stage.includes("write-cef-bundle-manifest.mjs") ||
+  !stage.includes("MANIFEST_ARCH=arm64")
+) {
   console.error("verify-product-development-wave-5: CEF stage manifest");
   process.exit(1);
 }

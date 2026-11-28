@@ -9,7 +9,9 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const libRs = path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs");
 const lib = fs.readFileSync(libRs, "utf8");
-const waveMatch = lib.match(/EXPLORER_SHELL_FIX_WAVE: &str = "([^"]+)"/);
+const waveMatch = lib.match(
+  /EXPLORER_SHELL_FIX_WAVE: &str =\s*\n?\s*"([^"]+)"/,
+);
 const wave = waveMatch?.[1];
 
 const required = [

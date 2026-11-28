@@ -633,8 +633,7 @@ pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
     "0.0.171-mac-osr-holistic-program-complete-p22-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.160-fix-mac-osr-tab-signoff-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.160-fix-mac-osr-tab-signoff-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -656,11 +655,9 @@ pub(crate) const MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT: &str = "mac-osr-same-site
 /// P13 WebView canvas/RAF tab guard; `verify-mac-osr-ui-paint-guard.mjs`.
 pub(crate) const MAC_OSR_UI_PAINT_GUARD_CONTRACT: &str = "mac-osr-ui-paint-guard-p13-v1";
 /// P14 renderer committed_tab telemetrisi; `verify-mac-osr-committed-tab-telemetry.mjs`.
-pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str =
-    "mac-osr-committed-tab-p14-v1";
+pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str = "mac-osr-committed-tab-p14-v1";
 /// P15 çoklu pencere OSR yönlendirme; `verify-mac-osr-multi-window-routing.mjs`.
-pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str =
-    "mac-osr-multi-window-p15-v1";
+pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str = "mac-osr-multi-window-p15-v1";
 /// P16 input → CEF belge paint gecikmesi; `verify-mac-osr-input-cef-lag.mjs`.
 pub(crate) const MAC_OSR_INPUT_CEF_LAG_CONTRACT: &str = "mac-osr-input-cef-lag-p16-v1";
 /// P17 P11–P16 sekme program kapanışı; `verify-mac-osr-tab-sync-program-complete.mjs`.
@@ -736,7 +733,8 @@ fn clear_ntp_osr_cache(shell: &mut ShellState) {
         let TabKind::Web(url) = &tab.kind else {
             continue;
         };
-        if lertiva_shell::is_shell_embedded_page_url(&url.to_string()) && tab.render_meta.is_some() {
+        if lertiva_shell::is_shell_embedded_page_url(&url.to_string()) && tab.render_meta.is_some()
+        {
             tab.render_meta = None;
             cleared = true;
         }
@@ -2554,7 +2552,7 @@ fn persist_explorer_osr_smoke_result(result: &ExplorerOsrSmokeResult) {
     );
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 struct ExplorerOsrInputDiag {
     ts_unix_ms: u128,
@@ -2568,7 +2566,9 @@ struct ExplorerOsrInputDiag {
     echo: Option<String>,
     reject_reason: Option<String>,
     cef_runtime_ready: bool,
+    #[serde(default)]
     post_input_paint_committed: bool,
+    #[serde(default)]
     cef_document_paint_lag_ms: Option<u64>,
 }
 
@@ -2596,7 +2596,9 @@ struct ExplorerOsrTabSyncSnapshot {
     field_signoff_notes: Vec<String>,
 }
 
-fn evaluate_osr_tab_field_signoff(snap: &ExplorerOsrTabSyncSnapshot) -> (bool, Vec<String>, Vec<String>) {
+fn evaluate_osr_tab_field_signoff(
+    snap: &ExplorerOsrTabSyncSnapshot,
+) -> (bool, Vec<String>, Vec<String>) {
     let mut failures = Vec::new();
     let mut notes = Vec::new();
     if !snap.active_matches_committed {
@@ -2661,12 +2663,8 @@ fn build_osr_tab_sync_line(
     let in_tab_s = in_tab
         .map(|id| id.to_string())
         .unwrap_or_else(|| "-".to_string());
-    let in_ok_s = in_ok
-        .map(|v| if v { "1" } else { "0" })
-        .unwrap_or("-");
-    let in_match_s = in_match
-        .map(|v| if v { "1" } else { "0" })
-        .unwrap_or("-");
+    let in_ok_s = in_ok.map(|v| if v { "1" } else { "0" }).unwrap_or("-");
+    let in_match_s = in_match.map(|v| if v { "1" } else { "0" }).unwrap_or("-");
     let shm_tail = osr_full_shm_path
         .and_then(|p| p.rsplit('/').next())
         .unwrap_or("-");
@@ -2697,8 +2695,12 @@ fn persist_explorer_osr_tab_sync_snapshot(
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
-    let osr_tab_sync_line =
-        build_osr_tab_sync_line(active_tab_id, committed_tab_id, osr_full_shm_path, input.as_ref());
+    let osr_tab_sync_line = build_osr_tab_sync_line(
+        active_tab_id,
+        committed_tab_id,
+        osr_full_shm_path,
+        input.as_ref(),
+    );
     let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
     let live_frame_hz_estimate = osr_live_frame_hz_estimate();
     let mut snap = ExplorerOsrTabSyncSnapshot {
@@ -3081,8 +3083,9 @@ fn renderer_sync_detached(
         return Err("skip: cef not staged".into());
     }
     let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let renderer_host: &lertiva_bridge::RendererHost = &renderer;
     let plan: RendererSyncPlan = with_shell_state(state, window_label, |shell| {
-        if !active_tab_wants_cef_navigate(shell, policy, Some(renderer.as_ref())) {
+        if !active_tab_wants_cef_navigate(shell, policy, Some(renderer_host)) {
             return Err("skip: no cef navigate".into());
         }
         let Some(tab) = shell.active_tab() else {
@@ -3091,7 +3094,8 @@ fn renderer_sync_detached(
         let TabKind::Web(url) = &tab.kind else {
             return Err("skip: not web tab".into());
         };
-        if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
+        if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
+        {
             return Err("skip: iframe tab".into());
         }
         Ok(RendererSyncPlan {
@@ -3194,8 +3198,7 @@ fn spawn_paint_tick_resync_async(app: AppHandle, window_label: String) {
                         explorer_trace(&format!(
                             "paint_tick resync: same-site navigate tab={tab_id} url={url}"
                         ));
-                        host.navigate_tab(tab_id, &url)
-                            .map_err(|e| e.to_string())?
+                        host.navigate_tab(tab_id, &url).map_err(|e| e.to_string())?
                     }
                     Err(e) => return Err(e.to_string()),
                 }
@@ -3207,7 +3210,7 @@ fn spawn_paint_tick_resync_async(app: AppHandle, window_label: String) {
                 let still_active = shell.active_tab_id == tab_id;
                 let view = build_navigate_view_for_window(shell, &window_label)?;
                 Ok((view, still_active))
-            })
+            })?
         })();
         match outcome {
             Ok((view, still_active)) if still_active => {
@@ -3261,12 +3264,10 @@ fn spawn_renderer_sync_async_inner(
         let state = app_thread.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<(NavigateView, bool), String> {
-            let committed_tab =
-                renderer_sync_detached(&state, policy, &window_label_thread)?;
-            let still_active =
-                with_shell_state(&state, &window_label_thread, |shell| {
-                    shell.active_tab_id == committed_tab
-                })?;
+            let committed_tab = renderer_sync_detached(&state, policy, &window_label_thread)?;
+            let still_active = with_shell_state(&state, &window_label_thread, |shell| {
+                shell.active_tab_id == committed_tab
+            })?;
             let view = with_shell_state(&state, &window_label_thread, |shell| {
                 build_navigate_view_for_window(shell, &window_label_thread)
             })??;
@@ -3376,13 +3377,12 @@ fn shell_promote_cef_osr(app: AppHandle, state: State<AppState>) -> Result<Navig
         return Err("cef runtime not ready".into());
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -3420,13 +3420,12 @@ fn navigate(
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -3469,13 +3468,12 @@ fn new_tab(
         shell.tabs.len(),
         shell.active_tab_id
     ));
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -3704,7 +3702,9 @@ struct ShellRuntimeDiagView {
     osr_input_cef_lag_contract: String,
 }
 
-fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
+fn shell_osr_runtime_tab_sync(
+    shell: &ShellState,
+) -> (
     Option<String>,
     bool,
     Option<u32>,
@@ -3714,7 +3714,8 @@ fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
 ) {
     let committed = osr_renderer_committed_tab_id_or_active(shell);
     let active = shell.active_tab_id;
-    let shm_path = shell_tab_osr_shm_path(shell, committed).or_else(|| shell_tab_osr_shm_path(shell, active));
+    let shm_path =
+        shell_tab_osr_shm_path(shell, committed).or_else(|| shell_tab_osr_shm_path(shell, active));
     let shm_matches = shell
         .tabs
         .iter()
@@ -3722,12 +3723,7 @@ fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
         .map(tab_osr_shm_matches_tab_id)
         .unwrap_or(false);
     let input = read_explorer_osr_input_diag_file();
-    let line = build_osr_tab_sync_line(
-        active,
-        committed,
-        shm_path.as_deref(),
-        input.as_ref(),
-    );
+    let line = build_osr_tab_sync_line(active, committed, shm_path.as_deref(), input.as_ref());
     persist_explorer_osr_tab_sync_snapshot(active, committed, shm_path.as_deref());
     (
         shm_path,
@@ -3773,7 +3769,9 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
             .as_ref()
             .filter(|d| d.accepted)
             .map(|d| d.post_input_paint_committed),
-        last_input_cef_paint_lag_ms: input_diag.and_then(|d| d.cef_document_paint_lag_ms),
+        last_input_cef_paint_lag_ms: input_diag
+            .as_ref()
+            .and_then(|d| d.cef_document_paint_lag_ms),
         osr_tab_sync_line: osr_tab_sync_line.clone(),
         paint_tick_hz_estimate,
         live_frame_hz_estimate,
@@ -3812,7 +3810,9 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_tab_field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
         osr_committed_tab_telemetry_contract: MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT.to_string(),
         osr_multi_window_routing_contract: MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT.to_string(),
-        last_input_cef_paint_lag_ms: input_diag.and_then(|d| d.cef_document_paint_lag_ms),
+        last_input_cef_paint_lag_ms: input_diag
+            .as_ref()
+            .and_then(|d| d.cef_document_paint_lag_ms),
         osr_input_cef_lag_contract: MAC_OSR_INPUT_CEF_LAG_CONTRACT.to_string(),
     }
 }
@@ -4453,20 +4453,18 @@ fn run_gui_osr_smoke_boot(app: &AppHandle, state: &State<AppState>) {
         eprintln!("[explorer-gui-osr-smoke] boot navigate_active failed");
         return;
     }
-    let defer =
-        match build_shell_view_after_mutation(
-            state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )
-        {
-            Ok((_, d)) => d,
-            Err(e) => {
-                eprintln!("[explorer-gui-osr-smoke] build_shell_view: {e}");
-                return;
-            }
-        };
+    let defer = match build_shell_view_after_mutation(
+        state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    ) {
+        Ok((_, d)) => d,
+        Err(e) => {
+            eprintln!("[explorer-gui-osr-smoke] build_shell_view: {e}");
+            return;
+        }
+    };
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -5992,13 +5990,12 @@ fn shell_complete_eu_search_choice(
 fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -6062,9 +6059,9 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
             return Ok(None);
         }
-        Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => host
-            .navigate_tab(tab_id, &url)
-            .map_err(|e| e.to_string())?,
+        Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => {
+            host.navigate_tab(tab_id, &url).map_err(|e| e.to_string())?
+        }
         Err(e) => {
             clear_active_tab_render_meta(&mut shell);
             shell.persist_if_enabled();
@@ -7848,7 +7845,9 @@ fn resolve_shell_page_devtools_view(
 
 /// DT-8 — CDP `page` hedef listesi (dock hedef seçici).
 #[tauri::command]
-fn shell_devtools_page_targets(state: State<AppState>) -> Result<Vec<lertiva_core::devtools::DevtoolsPageTargetSummary>, String> {
+fn shell_devtools_page_targets(
+    state: State<AppState>,
+) -> Result<Vec<lertiva_core::devtools::DevtoolsPageTargetSummary>, String> {
     lertiva_core::devtools::page_inspector_user_gate().map_err(|e| e.to_string())?;
     let status = lertiva_core::devtools::devtools_status();
     let body = fetch_devtools_json_list(&status.bind_host, status.port)?;
@@ -8077,11 +8076,7 @@ fn osr_input(
     } else {
         (false, input_started.elapsed().as_millis() as u64, None)
     };
-    let cef_lag_for_diag = if ack.accepted {
-        Some(lag_ms)
-    } else {
-        None
-    };
+    let cef_lag_for_diag = if ack.accepted { Some(lag_ms) } else { None };
     persist_explorer_osr_input_diag(
         tab_id,
         &url,
@@ -8104,11 +8099,7 @@ fn osr_input(
         .as_ref()
         .and_then(|r| r.osr_full_shm_path.clone())
         .or(osr_shm_hint);
-    persist_explorer_osr_tab_sync_snapshot(
-        active_tab_id,
-        committed_for_snap,
-        shm_hint.as_deref(),
-    );
+    persist_explorer_osr_tab_sync_snapshot(active_tab_id, committed_for_snap, shm_hint.as_deref());
     Ok(OsrInputAckView {
         accepted: ack.accepted,
         echo: ack.echo,
@@ -8124,13 +8115,12 @@ fn osr_input(
 fn shell_go_back(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_back_active().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -8147,13 +8137,12 @@ fn shell_go_back(app: AppHandle, state: State<AppState>) -> Result<NavigateView,
 fn shell_go_forward(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_forward_active().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -8170,13 +8159,12 @@ fn shell_go_forward(app: AppHandle, state: State<AppState>) -> Result<NavigateVi
 fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<NavigateView, String> {
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_home_active().map_err(|e| e.to_string())?;
-    let (view, defer) =
-        build_shell_view_after_mutation(
-            &state,
-            &mut shell,
-            SyncRendererPolicy::ForceNavigate,
-            lertiva_shell::PRIMARY_WINDOW_LABEL,
-        )?;
+    let (view, defer) = build_shell_view_after_mutation(
+        &state,
+        &mut shell,
+        SyncRendererPolicy::ForceNavigate,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
+    )?;
     if defer {
         drop(shell);
         spawn_renderer_sync_async(
@@ -12328,9 +12316,7 @@ mod ui_locale_tests {
     fn tab_osr_shm_matches_tab_id_rejects_cross_tab_path() {
         let mut tab = lertiva_shell::Tab::new_web(3, "https://example.com/");
         tab.render_meta = Some(lertiva_shell::TabRenderMeta {
-            osr_full_shm_path: Some(
-                "/tmp/lertivaint/osr-shm/lertivaint-osr-1.bgra".into(),
-            ),
+            osr_full_shm_path: Some("/tmp/lertivaint/osr-shm/lertivaint-osr-1.bgra".into()),
             ..lertiva_shell::TabRenderMeta::default()
         });
         assert!(!super::tab_osr_shm_matches_tab_id(&tab));
@@ -12492,11 +12478,15 @@ mod ui_locale_tests {
         let mut shell = lertiva_shell::ShellState::new();
         shell.new_tab("https://example.com/two").unwrap();
         let tab_id = shell.active_tab_id;
-        shell.tabs.iter_mut().find(|t| t.id == tab_id).unwrap().render_meta =
-            Some(lertiva_shell::TabRenderMeta {
-                osr_full_shm_path: Some(format!("/tmp/lertivaint-osr-{tab_id}.bgra")),
-                ..Default::default()
-            });
+        shell
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .unwrap()
+            .render_meta = Some(lertiva_shell::TabRenderMeta {
+            osr_full_shm_path: Some(format!("/tmp/lertivaint-osr-{tab_id}.bgra")),
+            ..Default::default()
+        });
         let host = lertiva_bridge::RendererHost::with_defaults();
         assert!(
             super::active_tab_wants_cef_navigate(

@@ -12,7 +12,7 @@ fi
 
 echo "=== mac-explorer-full-terminal-diagnose ==="
 echo "app: ${APP}"
-echo "repo wave: $(grep -m1 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" | sed 's/.*"\([^"]*\)".*/\1/')"
+echo "repo wave: $(grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" | tail -1 | sed -n 's/.*"\([^"]*\)".*/\1/p')"
 echo ""
 
 echo "--- 1) black-viewport-report ---"

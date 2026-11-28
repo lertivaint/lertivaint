@@ -969,6 +969,30 @@ fn lertiva_product_from_preview(preview: &str) -> Option<String> {
         .map(String::from)
 }
 
+fn tab_osr_shm_matches_tab_id(tab: &lertiva_shell::Tab) -> bool {
+    let Some(meta) = tab.render_meta.as_ref() else {
+        return false;
+    };
+    match meta.osr_full_shm_path.as_deref() {
+        None => true,
+        Some(path) => {
+            let needle = format!("lertivaint-osr-{}", tab.id);
+            path.contains(&needle)
+        }
+    }
+}
+
+fn tab_render_view_for_navigate(tab: &lertiva_shell::Tab, use_iframe: bool) -> Option<RenderView> {
+    if use_iframe {
+        return None;
+    }
+    let meta = tab.render_meta.as_ref()?;
+    if meta.osr_full_shm_path.is_some() && !tab_osr_shm_matches_tab_id(tab) {
+        return None;
+    }
+    Some(render_view_from_meta(meta))
+}
+
 fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
     let tab = shell
         .active_tab()
@@ -988,11 +1012,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                 use_iframe,
                 cef_runtime_ready,
                 preview_json: None,
-                render: if use_iframe {
-                    None
-                } else {
-                    tab.render_meta.as_ref().map(render_view_from_meta)
-                },
+                render: tab_render_view_for_navigate(tab, use_iframe),
                 shell: shell_chrome(shell),
             })
         }
@@ -1075,7 +1095,10 @@ fn active_tab_wants_cef_navigate(shell: &ShellState, policy: SyncRendererPolicy)
     if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
         return false;
     }
-    if policy == SyncRendererPolicy::PreferCachedRender && tab.render_meta.is_some() {
+    if policy == SyncRendererPolicy::PreferCachedRender
+        && tab.render_meta.is_some()
+        && tab_osr_shm_matches_tab_id(tab)
+    {
         return false;
     }
     true
@@ -2759,6 +2782,54 @@ fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
     spawn_renderer_sync_async_inner(app, policy);
 }
 
+/// Aktif sekme için tam navigate yerine paint_tick — sekme geçişi hızlı kalır, CEF canlı kalır.
+fn spawn_paint_tick_resync_async(app: AppHandle) {
+    let app_thread = app.clone();
+    std::thread::spawn(move || {
+        let state = app_thread.state::<AppState>();
+        let outcome = (|| -> Result<NavigateView, String> {
+            let (tab_id, url) = {
+                let shell = state.shell.lock().map_err(|e| e.to_string())?;
+                let Some(tab) = shell.active_tab() else {
+                    return Err("no active tab".into());
+                };
+                let TabKind::Web(url) = &tab.kind else {
+                    return Err("not a web tab".into());
+                };
+                if shell_iframe_fallback(tab)
+                    || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
+                {
+                    return Err("skip iframe tab".into());
+                }
+                (tab.id, url.to_string())
+            };
+            let nav = {
+                let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+                host.paint_tick_tab(tab_id, &url)
+                    .map_err(|e| e.to_string())?
+            };
+            let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+            let meta = TabRenderMeta::from_navigation(&nav);
+            let _ = shell.set_active_render_meta(meta);
+            let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+            shell.persist_if_enabled();
+            build_navigate_view(&shell)
+        })();
+        match outcome {
+            Ok(view) => {
+                if let Ok(payload) = serde_json::to_value(&view) {
+                    let _ = app_thread.emit("shell-navigate-rendered", payload);
+                }
+            }
+            Err(e) => {
+                if e != "skip iframe tab" {
+                    explorer_trace(&format!("paint_tick resync: {e}"));
+                }
+            }
+        }
+    });
+}
+
 fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
     {
         let mut busy = DEFERRED_RENDERER_SYNC_BUSY
@@ -2971,11 +3042,13 @@ fn activate_tab(
     let (view, defer) = build_shell_view_after_mutation(
         &state,
         &mut shell,
-        SyncRendererPolicy::ForceNavigate,
+        SyncRendererPolicy::PreferCachedRender,
     )?;
+    drop(shell);
     if defer {
-        drop(shell);
         spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+    } else {
+        spawn_paint_tick_resync_async(app);
     }
     Ok(view)
 }
@@ -11522,6 +11595,21 @@ mod ui_locale_tests {
             "product newtab must use local start.html, not CEF OSR"
         );
         assert!(view.render.is_none());
+    }
+
+    #[test]
+    fn tab_osr_shm_matches_tab_id_rejects_cross_tab_path() {
+        let mut tab = lertiva_shell::Tab::new_web(3, "https://example.com/");
+        tab.render_meta = Some(lertiva_shell::TabRenderMeta {
+            osr_full_shm_path: Some(
+                "/tmp/lertivaint/osr-shm/lertivaint-osr-1.bgra".into(),
+            ),
+            ..lertiva_shell::TabRenderMeta::default()
+        });
+        assert!(!super::tab_osr_shm_matches_tab_id(&tab));
+        tab.render_meta.as_mut().unwrap().osr_full_shm_path =
+            Some("/tmp/lertivaint-osr-3.bgra".into());
+        assert!(super::tab_osr_shm_matches_tab_id(&tab));
     }
 
     #[test]

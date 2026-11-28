@@ -22,7 +22,7 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (0→7): bu dosyada Faz 0–2; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (0→7): bu dosyada Faz 0–3; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
 
@@ -56,6 +56,23 @@ bash scripts/mac-explorer-faz2-tab-race-field.sh --check --stamp
 Sıkı kapı: `LERTIVAINT_FAZ2_TAB_RACE_STRICT=1 bash scripts/mac-explorer-faz2-tab-race-field.sh --check`
 
 Repo kapısı: `node scripts/verify-mac-explorer-faz2-tab-race.mjs`
+
+## Faz 3 — UI canvas / SHM görünürlük (Intel chain-only)
+
+Önkoşul: Faz 2 PASS, `google.com` OSR yüklü.
+
+```bash
+cd ~/lertivaint && git pull origin main
+bash scripts/mac-explorer-faz3-ui-canvas-field.sh
+# C1–C4 (C5 isteğe bağlı, Explorer kapalıyken gui smoke), sonra:
+bash scripts/mac-explorer-faz3-ui-canvas-field.sh --check --stamp
+```
+
+**Intel (`x86_64`):** `surface_visible` false olabilir; `--check` `explorer-osr-last-nav.json` (paint + blank ≤ 0.92) ve `field_signoff_ready` ister. **arm64:** GUI smoke’ta `surface_visible` true beklenir.
+
+İsteğe bağlı C5: `bash scripts/mac-explorer-app-gui-osr-smoke.sh` (Explorer kapalı).
+
+Repo: `node scripts/verify-mac-explorer-faz3-ui-canvas.mjs`
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

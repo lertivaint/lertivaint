@@ -1145,6 +1145,9 @@ extern "C" lertiva_cef_status_t lertiva_cef_osr_repaint_cached(
     if (!g_initialized.load()) {
         return fail("call lertiva_cef_osr_init first");
     }
+    if (active_host() == nullptr) {
+        return fail("no live browser host");
+    }
     if (on_paint == nullptr) {
         return fail("missing on_paint");
     }

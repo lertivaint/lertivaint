@@ -449,7 +449,7 @@ impl RendererHost {
     fn ensure_child_for_site(&mut self, site: &SiteKey) -> Result<&mut RendererChild, BridgeError> {
         if !self.children.contains_key(site) {
             let fd_sock = self.fd_gateway.as_ref().map(|g| g.socket_path.as_path());
-            let child = spawn_renderer(&self.config, fd_sock)?;
+            let child = spawn_renderer(&self.config, fd_sock, site)?;
             self.children.insert(site.clone(), child);
         }
         self.children.get_mut(site).ok_or(BridgeError::SpawnFailed)
@@ -741,9 +741,41 @@ pub enum BridgeError {
     PaintTickSkipped,
 }
 
+/// Paylaşılan `…/cef` kilidi yüzünden ikinci site child’ında `cef_initialize` düşmesin.
+fn cef_user_data_dir_for_site(site: &SiteKey) -> Option<PathBuf> {
+    if std::env::var("LERTIVAINT_CEF_USER_DATA").is_ok() {
+        return None;
+    }
+    let home = std::env::var_os("HOME")?;
+    #[cfg(target_os = "macos")]
+    let base = PathBuf::from(home).join("Library/Application Support/lertivaint/cef-sites");
+    #[cfg(not(target_os = "macos"))]
+    let base = PathBuf::from(home).join(".local/share/lertivaint/cef-sites");
+    Some(base.join(site_cef_profile_slug(&site.0)))
+}
+
+pub(crate) fn site_cef_profile_slug(host: &str) -> String {
+    let mut slug = String::with_capacity(host.len());
+    for ch in host.chars() {
+        if ch.is_ascii_alphanumeric() || ch == '-' || ch == '.' {
+            slug.push(ch);
+        } else {
+            slug.push('_');
+        }
+    }
+    if slug.is_empty() {
+        slug.push_str("default");
+    }
+    if slug.len() > 96 {
+        slug.truncate(96);
+    }
+    slug
+}
+
 fn spawn_renderer(
     config: &RendererHostConfig,
     fd_sock: Option<&std::path::Path>,
+    site: &SiteKey,
 ) -> Result<RendererChild, BridgeError> {
     let mut cmd = Command::new(&config.renderer_bin);
     cmd.stdin(Stdio::piped())
@@ -753,6 +785,13 @@ fn spawn_renderer(
         cmd.env(
             "LERTIVAINT_OSR_FD_SOCK",
             sock.to_string_lossy().into_owned(),
+        );
+    }
+    if let Some(user_data) = cef_user_data_dir_for_site(site) {
+        let _ = std::fs::create_dir_all(&user_data);
+        cmd.env(
+            "LERTIVAINT_CEF_USER_DATA",
+            user_data.to_string_lossy().into_owned(),
         );
     }
     crate::renderer_env::apply_production_renderer_env(&mut cmd);
@@ -972,6 +1011,13 @@ mod tests {
         let ack = osr_input_in_memory(3, "key_down", 0, 0, Some("Enter")).unwrap();
         assert!(ack.accepted);
         assert!(ack.echo.as_deref().is_some_and(|s| s.contains("Enter")));
+    }
+
+    #[test]
+    fn site_cef_profile_slug_sanitizes_host() {
+        assert_eq!(site_cef_profile_slug("www.google.com"), "www.google.com");
+        assert_eq!(site_cef_profile_slug("a/b:c"), "a_b_c");
+        assert_eq!(site_cef_profile_slug(""), "default");
     }
 
     #[test]

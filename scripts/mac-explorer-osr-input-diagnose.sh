@@ -82,6 +82,12 @@ if [[ -x "${ROOT}/scripts/mac-explorer-bundled-renderer-smoke.sh" ]] && [[ -n "$
   export LERTIVAINT_MACOS_CEF_STAGE_DIR="${STAGE}"
   export LERTIVAINT_CEF_SHIM_PATH="${SHIM}"
   URL="${SMOKE_URL:-https://www.google.com/}"
+  export LERTIVAINT_CEF_USER_DATA="${TMPDIR:-/tmp}/lertivaint-osr-input-diag-$$"
+  rm -rf "${LERTIVAINT_CEF_USER_DATA}"
+  mkdir -p "${LERTIVAINT_CEF_USER_DATA}"
+  if pgrep -x explorer-desktop >/dev/null 2>&1 || pgrep -f "Lertivaint Explorer" >/dev/null 2>&1; then
+    echo "not: Explorer açık — adım 5 paylaşılan …/cef yerine izole profil kullanır (${LERTIVAINT_CEF_USER_DATA})."
+  fi
   LAUNCHER="${STAGE}/bin/explorer-renderer"
   REAL_BIN="${STAGE}/bin/explorer-renderer-bin"
   RENDERER_BIN="${REAL_BIN}"

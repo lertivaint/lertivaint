@@ -770,14 +770,34 @@ fn apply_cef_sandbox_child_defaults(cmd: &mut Command) {
 }
 
 #[cfg(target_os = "macos")]
+fn clamp_embedded_macos_child_osr_e2e_leaks(cmd: &mut Command) {
+    cmd.env("LERTIVAINT_CEF_ENABLE_GPU", "0");
+    for (key, value) in [
+        ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "0"),
+        ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "0"),
+        ("LERTIVAINT_OSR_GPU", "0"),
+        ("LERTIVAINT_OSR_DMABUF", "0"),
+        ("LERTIVAINT_OSR_FD", "0"),
+        ("LERTIVAINT_CEF_SCM_WGPU_E2E", "0"),
+        ("LERTIVAINT_CEF_FD_PRIME_SCM", "0"),
+        ("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "0"),
+    ] {
+        cmd.env(key, value);
+    }
+}
+
+#[cfg(target_os = "macos")]
 fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     if !macos_embedded_cef_bundle_child() {
         return;
     }
+    clamp_embedded_macos_child_osr_e2e_leaks(cmd);
     let Some(root) = super::macos_cef_bundle::resolve_macos_cef_bundle_root() else {
+        clamp_embedded_macos_child_sandbox_enforce(cmd);
         return;
     };
     let Some(manifest) = super::macos_cef_bundle::load_macos_cef_bundle_manifest() else {
+        clamp_embedded_macos_child_sandbox_enforce(cmd);
         return;
     };
     cmd.env("LERTIVAINT_MACOS_CEF_STAGE_DIR", &root);
@@ -804,19 +824,6 @@ fn apply_macos_embedded_cef_renderer_env(cmd: &mut Command) {
     }
     if std::env::var("LERTIVAINT_MACOS_DESKTOP_BETA").is_err() {
         cmd.env("LERTIVAINT_MACOS_DESKTOP_BETA", "1");
-    }
-    cmd.env("LERTIVAINT_CEF_ENABLE_GPU", "0");
-    for (key, value) in [
-        ("LERTIVAINT_MACOS_METAL_EXTERNAL_TEXTURE", "0"),
-        ("LERTIVAINT_TAURI_WGPU_EXTERNAL_TEXTURE", "0"),
-        ("LERTIVAINT_OSR_GPU", "0"),
-        ("LERTIVAINT_OSR_DMABUF", "0"),
-        ("LERTIVAINT_OSR_FD", "0"),
-        ("LERTIVAINT_CEF_SCM_WGPU_E2E", "0"),
-        ("LERTIVAINT_CEF_FD_PRIME_SCM", "0"),
-        ("LERTIVAINT_CEF_ACCELERATED_PAINT_LIVE", "0"),
-    ] {
-        cmd.env(key, value);
     }
     if std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS").is_err() {
         cmd.env("LERTIVAINT_CEF_OSR_TIMEOUT_MS", "90000");
@@ -876,6 +883,10 @@ pub fn apply_production_renderer_env(cmd: &mut Command) {
         if let Ok(v) = std::env::var(key) {
             cmd.env(key, v);
         }
+    }
+    #[cfg(target_os = "macos")]
+    if macos_embedded_cef_bundle_child() {
+        clamp_embedded_macos_child_osr_e2e_leaks(cmd);
     }
     let paint = resolve_production_paint_backend();
     cmd.env("LERTIVAINT_PAINT_BACKEND", &paint);

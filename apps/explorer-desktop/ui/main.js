@@ -5268,7 +5268,8 @@ function runNavigate(fn, { hintUrl } = {}) {
       setOsrLoading(false);
     } finally {
       const blankStuck = document.documentElement.dataset.osrBlackFrameGate === "1";
-      if (!blankStuck) {
+      const stillPending = root.dataset.navPending === "1";
+      if (!blankStuck && !stillPending) {
         stopNavPendingPaintPump();
         syncShellNavLoadingChrome(false);
         if (!holdPending) {
@@ -5367,6 +5368,12 @@ function initShellRendererNavigateEvents() {
     syncShellNavLoadingChrome(false);
     setOsrLoading(false);
     showNavError(String(ev.payload ?? t("nav-error-renderer")));
+  });
+  void listen("shell-deferred-nav-aborted", () => {
+    delete document.documentElement.dataset.navPending;
+    stopNavPendingPaintPump();
+    syncShellNavLoadingChrome(false);
+    setOsrLoading(false);
   });
 }
 

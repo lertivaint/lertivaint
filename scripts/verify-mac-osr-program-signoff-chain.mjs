@@ -69,6 +69,10 @@ if (!gate.includes("verify-mac-osr-program-signoff-chain.mjs")) {
   errors.push("intel-daily-ship-gate: P21 verify");
 }
 
+if (!fs.existsSync(path.join(root, "scripts/verify-mac-osr-holistic-program-complete.mjs"))) {
+  errors.push("missing verify-mac-osr-holistic-program-complete.mjs (P22)");
+}
+
 const doc = fs.readFileSync(
   path.join(root, "docs/osr-three-layer-tab-sync.md"),
   "utf8",

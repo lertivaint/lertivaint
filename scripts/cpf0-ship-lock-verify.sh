@@ -88,6 +88,7 @@ node scripts/verify-mac-osr-three-layer-program-signoff.mjs
 node scripts/verify-mac-osr-field-program-record.mjs
 node scripts/verify-mac-osr-intel-paste-program-bridge.mjs
 node scripts/verify-mac-osr-program-signoff-chain.mjs
+node scripts/verify-mac-osr-holistic-program-complete.mjs
 
 if [[ "$(uname -s)" == "Darwin" && -d "${APP}" ]]; then
   bash scripts/mac-explorer-osr-parity-matrix.sh "${APP}"

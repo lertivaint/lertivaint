@@ -27,6 +27,7 @@ for (const needle of [
   "verify-mac-osr-ship-lock-integration.mjs",
   "verify-mac-osr-program-signoff-chain.mjs",
   "verify-mac-osr-intel-paste-program-bridge.mjs",
+  "verify-mac-osr-holistic-program-complete.mjs",
 ]) {
   if (!shipLock.includes(needle)) {
     errors.push(`cpf0-ship-lock-verify.sh: missing ${needle}`);

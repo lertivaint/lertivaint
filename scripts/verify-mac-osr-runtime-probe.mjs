@@ -30,6 +30,7 @@ for (const needle of [
   "mac-osr-committed-tab-p14-v1",
   "mac-osr-multi-window-p15-v1",
   "mac-osr-input-cef-lag-p16-v1",
+  "mac-osr-tab-sync-program-complete-p17-v1",
 ]) {
   if (!probe.includes(needle)) {
     errors.push(`runtime-probe.sh: missing marker ${needle}`);

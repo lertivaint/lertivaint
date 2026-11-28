@@ -629,7 +629,8 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.165-mac-osr-input-cef-lag-p16-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
+    "0.0.166-mac-osr-tab-sync-program-complete-p17-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -662,6 +663,9 @@ pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str =
     "mac-osr-multi-window-p15-v1";
 /// P16 input → CEF belge paint gecikmesi; `verify-mac-osr-input-cef-lag.mjs`.
 pub(crate) const MAC_OSR_INPUT_CEF_LAG_CONTRACT: &str = "mac-osr-input-cef-lag-p16-v1";
+/// P17 P11–P16 sekme program kapanışı; `verify-mac-osr-tab-sync-program-complete.mjs`.
+pub(crate) const MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT: &str =
+    "mac-osr-tab-sync-program-complete-p17-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

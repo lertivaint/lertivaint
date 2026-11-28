@@ -98,6 +98,13 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `active_tab_wants_cef_navigate` + `cef_displays_tab` PreferCachedRender ile hizalı
 - Sözleşme: `mac-osr-same-site-tab-p11-v1`
 
+## P17 sekme program kapanışı (P11–P16)
+
+- `bash scripts/mac-explorer-osr-tab-sync-program-complete.sh` — P11–P16 repo verify zinciri
+- Saha: `bash scripts/mac-explorer-osr-tab-sync-program-complete.sh --mac-field`
+- P10 smoke zinciri `verify-mac-osr-tab-sync-program-complete.mjs` + P11–P16 verify’ları çalıştırır
+- Sözleşme: `mac-osr-tab-sync-program-complete-p17-v1`
+
 ## P10 program kapanış (P0–P9)
 
 - `bash scripts/mac-explorer-osr-daily-driver-program-complete.sh` — repo (smoke + tüm verify)

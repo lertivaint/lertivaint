@@ -251,7 +251,34 @@ impl RendererHost {
     ) -> Result<InputAckResult, BridgeError> {
         let url = parse_url(raw_url).map_err(BridgeError::Net)?;
         let site = SiteKey::from_host(&url.host);
-        let child = self.ensure_child_for_site(&site)?;
+        self.ensure_renderer_warm_for_osr_input(tab_id, raw_url, &site);
+        let ack = self.send_osr_input_once(&site, tab_id, kind, x_permille, y_permille, key)?;
+        if !osr_input_ack_needs_live_host(&ack) {
+            return Ok(ack);
+        }
+        if renderer_host_trace_enabled() {
+            eprintln!("[lertiva-bridge] osr_input rewarm tab={tab_id} site={site:?} url={raw_url}");
+        }
+        let _ = self.navigate_tab(tab_id, raw_url);
+        let retry = self.send_osr_input_once(&site, tab_id, kind, x_permille, y_permille, key)?;
+        if !osr_input_ack_needs_live_host(&retry) {
+            return Ok(retry);
+        }
+        self.evict_child_for_site(&site);
+        self.navigate_tab(tab_id, raw_url)?;
+        self.send_osr_input_once(&site, tab_id, kind, x_permille, y_permille, key)
+    }
+
+    fn send_osr_input_once(
+        &mut self,
+        site: &SiteKey,
+        tab_id: u32,
+        kind: &str,
+        x_permille: u16,
+        y_permille: u16,
+        key: Option<&str>,
+    ) -> Result<InputAckResult, BridgeError> {
+        let child = self.ensure_child_for_site(site)?;
         let msg = IpcEnvelope {
             version: IpcEnvelope::PROTOCOL_VERSION,
             from: ProcessRole::Browser,
@@ -264,7 +291,25 @@ impl RendererHost {
             },
         };
         write_frame(&mut child.stdin, &msg).map_err(BridgeError::Core)?;
-        self.read_until_input_ack(&site, tab_id)
+        self.read_until_input_ack(site, tab_id)
+    }
+
+    fn ensure_renderer_warm_for_osr_input(&mut self, tab_id: u32, raw_url: &str, site: &SiteKey) {
+        if !self.children.contains_key(site) {
+            let _ = self.navigate_tab(tab_id, raw_url);
+            return;
+        }
+        if self.site_renderer_child_exited(site) {
+            self.evict_child_for_site(site);
+            let _ = self.navigate_tab(tab_id, raw_url);
+        }
+    }
+
+    fn site_renderer_child_exited(&mut self, site: &SiteKey) -> bool {
+        let Some(child) = self.children.get_mut(site) else {
+            return false;
+        };
+        child.child.try_wait().ok().flatten().is_some()
     }
 
     /// UD1.4 — aynı URL ile message-loop + yeniden boya.
@@ -672,6 +717,16 @@ fn is_renderer_ipc_dead(err: &BridgeError) -> bool {
     }
 }
 
+/// Cached OSR boya (repaint_cached) shim’de canlı `g_browser` olmadan da devam edebilir.
+pub(crate) fn osr_input_ack_needs_live_host(ack: &InputAckResult) -> bool {
+    if ack.accepted {
+        return false;
+    }
+    ack.echo.as_deref().is_some_and(|e| {
+        e.contains("no live browser host") || e.contains("call lertiva_cef_osr_init first")
+    })
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum BridgeError {
     #[error(transparent)]
@@ -917,6 +972,20 @@ mod tests {
         let ack = osr_input_in_memory(3, "key_down", 0, 0, Some("Enter")).unwrap();
         assert!(ack.accepted);
         assert!(ack.echo.as_deref().is_some_and(|s| s.contains("Enter")));
+    }
+
+    #[test]
+    fn osr_input_ack_needs_live_host_detects_shim_reject() {
+        let ack = InputAckResult {
+            accepted: false,
+            echo: Some("pointer_up@429,60|shim_reject:CEF shim: no live browser host".into()),
+        };
+        assert!(osr_input_ack_needs_live_host(&ack));
+        let ok = InputAckResult {
+            accepted: true,
+            echo: Some("pointer_down@500,350".into()),
+        };
+        assert!(!osr_input_ack_needs_live_host(&ok));
     }
 
     #[test]

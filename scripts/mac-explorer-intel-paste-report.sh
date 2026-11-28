@@ -387,6 +387,7 @@ for name, script in checks:
 
 sec("8) Sonraki komutlar (sıra)")
 print("  Faz 0 baseline: bash scripts/mac-explorer-field-baseline.sh")
+print("  Faz 2 tab race: bash scripts/mac-explorer-faz2-tab-race-field.sh --check")
 print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
 print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
 print("  Sandbox %100: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh")

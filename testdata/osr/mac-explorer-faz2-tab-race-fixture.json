@@ -1,0 +1,41 @@
+{
+  "contract": "mac-explorer-faz2-tab-race-v1",
+  "signoff_rubric": "mac-osr-tab-sync-signoff-v1",
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Hızlı sekme değişimi (navigate sürerken)",
+      "steps": "Sekme A: google.com yüklensin → Ctrl+T sekme B → omnibox boş NTP → hemen sekme A’ya dön → OSR’ye bir tık."
+    },
+    {
+      "id": "S2",
+      "title": "Aynı origin iki sekme",
+      "steps": "İki sekmede google.com → sekme çubuğunda A↔B en az 3 hızlı geçiş → aktif sekmede OSR tık."
+    },
+    {
+      "id": "S3",
+      "title": "Önbellekli sekme + omnibox URL",
+      "steps": "Sekme A (google) → omnibox example.com Enter → sekme B’ye geç → tekrar A → görüntü A’ya ait kalmalı."
+    },
+    {
+      "id": "S4",
+      "title": "Input race",
+      "steps": "Sekme A OSR tık → hemen sekme B → B’de tık/scroll; explorer-osr-tab-sync input_matches_active true kalmalı."
+    },
+    {
+      "id": "S5",
+      "title": "OSR link → yeni sekme → geri",
+      "steps": "Google OSR sonuç tık (yeni sekme) → eski sekmeye dön → her iki sekmede doğru içerik/OSR."
+    },
+    {
+      "id": "S6",
+      "title": "Deferred navigate kuyruğu",
+      "steps": "Yavaş sayfa veya omnibox navigate sırasında sekme değiştir → bitince explorer-osr-last-nav.json’da deferred-navigate-in-progress olmamalı."
+    }
+  ],
+  "pass_requires": [
+    "field_signoff_ready",
+    "no_deferred_nav_in_last_nav",
+    "wave_aligned_with_repo"
+  ]
+}

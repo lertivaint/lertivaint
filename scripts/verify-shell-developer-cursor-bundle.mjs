@@ -28,6 +28,8 @@ const required = [
   "explorer-developer-cursor-bundle-last.json",
   "devtools-console-readonly",
   "renderer-exited-concurrent-smoke",
+  "mac-osr-tab-sync-signoff",
+  "explorer-osr-tab-sync.json",
   "parity_gaps",
   "verify_commands",
   "fn shell_cursor_agent_preflight",

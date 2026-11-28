@@ -1,5 +1,6 @@
 /**
  * ⋮ overflow menü — modül yüklenmeden önce bağlanır (Tauri/WebKit güvenilir tıklama).
+ * Tıklama: [data-shell-action] → __lertivaRunShellAction (chrome-overflow-menu-bind.js).
  */
 (function () {
   function positionMenu(menu, toggle) {

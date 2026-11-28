@@ -14,6 +14,7 @@
         "testdata/cef/",
         "testdata/shell/",
         "testdata/devtools/",
+        "testdata/osr/",
         "testdata/distribution/",
         "testdata/extensions/",
         "testdata/lertiva/",
@@ -32,6 +33,10 @@
         "threat-models/",
         "branding/",
         "integrations/README.md",
+        "integrations/cursor-agent-relay/",
+        "integrations/cursor-github-issue/",
+        "integrations/cursor-mcp-local/",
+        "integrations/cursor-team-webhook/",
         "deploy/",
         "native/",
         "archive/"

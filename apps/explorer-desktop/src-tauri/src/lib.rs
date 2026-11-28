@@ -31,6 +31,69 @@ static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING_WINDOW: Mutex<Option<String>> = Mutex::new(None);
+
+fn deferred_renderer_sync_in_progress() -> bool {
+    DEFERRED_RENDERER_SYNC_BUSY
+        .lock()
+        .map(|busy| *busy)
+        .unwrap_or(false)
+}
+
+fn queue_deferred_renderer_sync_rerun(window_label: &str) {
+    if let Ok(mut pending) = DEFERRED_RENDERER_SYNC_PENDING.lock() {
+        *pending = true;
+    }
+    if let Ok(mut pending_window) = DEFERRED_RENDERER_SYNC_PENDING_WINDOW.lock() {
+        *pending_window = Some(window_label.to_string());
+    }
+}
+
+/// Omnibox hızlı güncellemesi: navigate başlamadan önce aktif sekme URL’sini oku.
+fn refresh_renderer_sync_plan_from_shell(
+    state: &AppState,
+    window_label: &str,
+    plan: RendererSyncPlan,
+) -> Result<RendererSyncPlan, String> {
+    let current = with_shell_state(state, window_label, |shell| {
+        let tab = shell.active_tab()?;
+        let TabKind::Web(url) = &tab.kind else {
+            return None;
+        };
+        if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string())
+        {
+            return None;
+        }
+        Some(RendererSyncPlan {
+            tab_id: tab.id,
+            url: url.to_string(),
+            zoom: tab.zoom_factor,
+            push_zoom: tab.render_meta.is_some(),
+        })
+    })?
+    .ok_or_else(|| "skip: no active tab".to_string())?;
+    if current.tab_id != plan.tab_id || current.url != plan.url {
+        explorer_trace(&format!(
+            "deferred plan refresh tab={} url={} (was tab={} url={})",
+            current.tab_id, current.url, plan.tab_id, plan.url
+        ));
+    }
+    Ok(current)
+}
+
+fn shell_web_location_matches_plan(
+    state: &AppState,
+    window_label: &str,
+    plan: &RendererSyncPlan,
+) -> bool {
+    with_shell_state(state, window_label, |shell| {
+        let Some(tab) = shell.active_tab() else {
+            return false;
+        };
+        shell.active_tab_id == plan.tab_id
+            && matches!(&tab.kind, TabKind::Web(url) if url.as_str() == plan.url.as_str())
+    })
+    .unwrap_or(false)
+}
 static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 static OSR_LIVE_FRAME_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 static OSR_LIVE_FRAME_LAST_SAMPLE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
@@ -634,11 +697,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
-    "0.0.171-mac-osr-holistic-program-complete-p22-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.173-fix-mac-osr-deferred-plan-queue-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.172-fix-mac-osr-holistic-daily-driver-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.173-fix-mac-osr-deferred-plan-queue-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -3246,6 +3308,7 @@ fn renderer_sync_detached(
             push_zoom: tab.render_meta.is_some(),
         })
     })??;
+    let plan = refresh_renderer_sync_plan_from_shell(state, window_label, plan)?;
     persist_explorer_osr_nav_pending(&plan);
     #[cfg(target_os = "macos")]
     {
@@ -3255,6 +3318,7 @@ fn renderer_sync_detached(
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);
     }
+    let plan = refresh_renderer_sync_plan_from_shell(state, window_label, plan)?;
     let nav_result: Result<lertiva_bridge::NavigationResult, String> = {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
@@ -3270,6 +3334,19 @@ fn renderer_sync_detached(
     let active_tab_for_diag = with_shell_state(state, window_label, |shell| shell.active_tab_id)?;
     match &nav_result {
         Ok(nav) => {
+            if !shell_web_location_matches_plan(state, window_label, &plan) {
+                persist_explorer_osr_nav_diag(
+                    &plan,
+                    &Err("deferred-navigate-stale-apply".into()),
+                    active_tab_for_diag,
+                );
+                explorer_trace(&format!(
+                    "deferred navigate stale apply — re-queue tab={} url={}",
+                    plan.tab_id, plan.url
+                ));
+                queue_deferred_renderer_sync_rerun(window_label);
+                return Ok(plan.tab_id);
+            }
             persist_explorer_osr_nav_diag(&plan, &diag_nav, active_tab_for_diag);
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
@@ -3342,11 +3419,21 @@ fn spawn_paint_tick_resync_async(app: AppHandle, window_label: String) {
                 }
                 Ok((tab.id, url.to_string()))
             })??;
+            let defer_navigate = deferred_renderer_sync_in_progress();
             let nav = {
-                let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+                let mut host = match state.renderer.try_lock() {
+                    Ok(guard) => guard,
+                    Err(_) => return Err("skip: renderer busy".to_string()),
+                };
                 match host.paint_tick_tab(tab_id, &url) {
                     Ok(nav) => nav,
+                    Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {
+                        return Err("skip: paint tick skipped".to_string());
+                    }
                     Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => {
+                        if defer_navigate {
+                            return Err("skip: deferred navigate in progress".to_string());
+                        }
                         explorer_trace(&format!(
                             "paint_tick resync: same-site navigate tab={tab_id} url={url}"
                         ));
@@ -3390,12 +3477,7 @@ fn spawn_renderer_sync_async_inner(
             .lock()
             .unwrap_or_else(|e| e.into_inner());
         if *busy {
-            if let Ok(mut pending) = DEFERRED_RENDERER_SYNC_PENDING.lock() {
-                *pending = true;
-            }
-            if let Ok(mut pending_window) = DEFERRED_RENDERER_SYNC_PENDING_WINDOW.lock() {
-                *pending_window = Some(window_label.clone());
-            }
+            queue_deferred_renderer_sync_rerun(&window_label);
             explorer_trace("deferred renderer sync: queued (busy)");
             return;
         }
@@ -6209,20 +6291,26 @@ fn shell_osr_device_scale(app: AppHandle) -> Result<f32, String> {
 /// UD1.4 — aktif web sekmesi için OSR paint tick.
 #[tauri::command]
 fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> {
-    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-    let tab = shell
-        .active_tab()
-        .ok_or_else(|| "no active tab".to_string())?;
-    let TabKind::Web(url) = &tab.kind else {
-        return Ok(None);
+    let (tab_id, url) = {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        let tab = shell
+            .active_tab()
+            .ok_or_else(|| "no active tab".to_string())?;
+        let TabKind::Web(url) = &tab.kind else {
+            return Ok(None);
+        };
+        let url = url.to_string();
+        if lertiva_shell::is_shell_embedded_page_url(&url) {
+            return Ok(None);
+        }
+        (tab.id, url)
     };
-    let tab_id = tab.id;
-    let url = url.to_string();
-    if lertiva_shell::is_shell_embedded_page_url(&url) {
-        return Ok(None);
-    }
-    // Deferred navigate clears meta until CEF commits; paint_tick must still pump the child.
-    let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
+    // Deferred navigate clears meta until CEF commits; paint_tick without shell meta must still pump the child.
+    let defer_navigate = deferred_renderer_sync_in_progress();
+    let mut host = match state.renderer.try_lock() {
+        Ok(guard) => guard,
+        Err(_) => return Ok(None),
+    };
     let nav = match host.paint_tick_tab(tab_id, &url) {
         Ok(nav) => {
             record_osr_paint_tick_sample();
@@ -6232,9 +6320,13 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
             return Ok(None);
         }
         Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => {
+            if defer_navigate {
+                return Ok(None);
+            }
             host.navigate_tab(tab_id, &url).map_err(|e| e.to_string())?
         }
         Err(e) => {
+            let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
             clear_active_tab_render_meta(&mut shell);
             shell.persist_if_enabled();
             return Err(e.to_string());
@@ -6244,6 +6336,10 @@ fn osr_paint_tick(state: State<AppState>) -> Result<Option<RenderView>, String> 
         return Ok(None);
     }
     let meta = TabRenderMeta::from_navigation(&nav);
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    if shell.active_tab_id != tab_id {
+        return Ok(None);
+    }
     shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
     let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
     Ok(Some(render_view_from_meta(&meta)))
@@ -12506,6 +12602,33 @@ mod ui_locale_tests {
     fn osr_renderer_committed_tab_atomic_tracks_tab() {
         super::record_osr_renderer_committed_tab(9);
         assert_eq!(super::osr_renderer_committed_tab_id(), 9);
+    }
+
+    #[test]
+    fn deferred_renderer_sync_not_busy_by_default() {
+        assert!(!super::deferred_renderer_sync_in_progress());
+    }
+
+    #[test]
+    fn shell_web_location_matches_active_web_tab() {
+        use lertiva_shell::{ShellState, TabKind};
+        let mut shell = ShellState::new();
+        let tab_id = shell.active_tab_id;
+        let url = "https://www.google.com/";
+        shell.tabs[0].kind = TabKind::Web(url.into());
+        let mut plan = super::RendererSyncPlan {
+            tab_id,
+            url: url.to_string(),
+            zoom: 1.0,
+            push_zoom: false,
+        };
+        let matches = shell.active_tab_id == plan.tab_id
+            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.as_str() == plan.url.as_str());
+        assert!(matches);
+        plan.url = "https://example.com/".to_string();
+        let matches_stale = shell.active_tab_id == plan.tab_id
+            && matches!(&shell.tabs[0].kind, TabKind::Web(u) if u.as_str() == plan.url.as_str());
+        assert!(!matches_stale);
     }
 
     #[test]

@@ -24,8 +24,8 @@ const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 if (fixture.contract !== contract) {
   errors.push("faz2 fixture contract mismatch");
 }
-if (!Array.isArray(fixture.scenarios) || fixture.scenarios.length < 6) {
-  errors.push("faz2 fixture needs >= 6 scenarios");
+if (!Array.isArray(fixture.scenarios) || fixture.scenarios.length < 7) {
+  errors.push("faz2 fixture needs >= 7 scenarios (S7 sign-off refresh)");
 }
 
 const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");

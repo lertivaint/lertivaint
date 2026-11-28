@@ -743,10 +743,12 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.178-fix-osr-tab-signoff-stale-input-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
+    "0.0.179-fix-osr-signoff-stale-cross-tab-input-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.178-fix-osr-tab-signoff-stale-input-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
+    "0.0.179-fix-osr-signoff-stale-cross-tab-input-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -2839,9 +2841,11 @@ fn read_explorer_osr_input_diag_file() -> Option<ExplorerOsrInputDiag> {
     serde_json::from_str(&raw).ok()
 }
 
-/// Saha sign-off yalnızca güncel dalga ile yazılmış input diag’ını kullanır (eski tıklama P4’ü kilitlemesin).
-fn read_explorer_osr_input_diag_for_signoff() -> Option<ExplorerOsrInputDiag> {
-    read_explorer_osr_input_diag_file().filter(|d| d.shell_fix_wave == EXPLORER_SHELL_FIX_WAVE)
+/// Saha sign-off: güncel dalga ve **aktif sekme** ile yazılmış son input (S4 race sonrası eski sekme tıklaması P4’ü kilitlemesin).
+fn read_explorer_osr_input_diag_for_signoff(active_tab_id: u32) -> Option<ExplorerOsrInputDiag> {
+    read_explorer_osr_input_diag_file()
+        .filter(|d| d.shell_fix_wave == EXPLORER_SHELL_FIX_WAVE)
+        .filter(|d| d.tab_id == active_tab_id)
 }
 
 fn build_osr_tab_sync_line(
@@ -2887,7 +2891,7 @@ fn persist_explorer_osr_tab_sync_snapshot(
     let Some(path) = explorer_osr_tab_sync_path() else {
         return;
     };
-    let input = read_explorer_osr_input_diag_for_signoff();
+    let input = read_explorer_osr_input_diag_for_signoff(active_tab_id);
     let shm_matches_committed_tab = osr_full_shm_path
         .map(|p| osr_shm_path_matches_tab(p, committed_tab_id))
         .unwrap_or(false);
@@ -3846,6 +3850,11 @@ fn activate_tab(
     if lertiva_shell::is_secondary_window_label(&label) {
         let (view, defer) = state.with_shell_mut(&label, |shell| {
             shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
+            let active = shell.active_tab_id;
+            let committed = osr_renderer_committed_tab_id_or_active(shell);
+            let shm = shell_tab_osr_shm_path(shell, committed)
+                .or_else(|| shell_tab_osr_shm_path(shell, active));
+            persist_explorer_osr_tab_sync_snapshot(active, committed, shm.as_deref());
             build_shell_view_after_mutation(
                 &state,
                 shell,
@@ -3863,6 +3872,11 @@ fn activate_tab(
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
+    let active = shell.active_tab_id;
+    let committed = osr_renderer_committed_tab_id_or_active(&shell);
+    let shm = shell_tab_osr_shm_path(&shell, committed)
+        .or_else(|| shell_tab_osr_shm_path(&shell, active));
+    persist_explorer_osr_tab_sync_snapshot(active, committed, shm.as_deref());
     let (view, defer) = build_shell_view_after_mutation(
         &state,
         &mut shell,
@@ -4072,15 +4086,17 @@ fn shell_osr_runtime_tab_sync(
         .find(|t| t.id == committed)
         .map(tab_osr_shm_matches_tab_id)
         .unwrap_or(false);
-    let input = read_explorer_osr_input_diag_file();
-    let line = build_osr_tab_sync_line(active, committed, shm_path.as_deref(), input.as_ref());
+    let input_raw = read_explorer_osr_input_diag_file();
+    let line = build_osr_tab_sync_line(active, committed, shm_path.as_deref(), input_raw.as_ref());
     persist_explorer_osr_tab_sync_snapshot(active, committed, shm_path.as_deref());
     (
         shm_path,
         shm_matches,
-        input.as_ref().map(|d| d.tab_id),
-        input.as_ref().map(|d| d.accepted),
-        input.as_ref().map(|d| d.tab_id == shell.active_tab_id),
+        input_raw.as_ref().map(|d| d.tab_id),
+        input_raw.as_ref().map(|d| d.accepted),
+        input_raw
+            .as_ref()
+            .map(|d| d.tab_id == shell.active_tab_id),
         line,
     )
 }
@@ -4102,6 +4118,7 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
     let paint_tick_hz_estimate = osr_paint_tick_hz_estimate();
     let live_frame_hz_estimate = osr_live_frame_hz_estimate();
     let input_diag = read_explorer_osr_input_diag_file();
+    let input_signoff = read_explorer_osr_input_diag_for_signoff(shell.active_tab_id);
     let committed = osr_renderer_committed_tab_id_or_active(shell);
     let active_matches_committed = shell.active_tab_id == committed;
     let signoff_probe = ExplorerOsrTabSyncSnapshot {
@@ -4112,14 +4129,16 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_full_shm_path: osr_active_shm_path.clone(),
         shm_matches_committed_tab: osr_shm_matches_active_tab,
         active_matches_committed,
-        last_input_tab_id: in_tab,
-        last_input_accepted: in_ok,
-        input_matches_active: in_match,
-        last_input_post_paint_committed: input_diag
+        last_input_tab_id: input_signoff.as_ref().map(|d| d.tab_id),
+        last_input_accepted: input_signoff.as_ref().map(|d| d.accepted),
+        input_matches_active: input_signoff
+            .as_ref()
+            .map(|d| d.tab_id == shell.active_tab_id),
+        last_input_post_paint_committed: input_signoff
             .as_ref()
             .filter(|d| d.accepted)
             .map(|d| d.post_input_paint_committed),
-        last_input_cef_paint_lag_ms: input_diag
+        last_input_cef_paint_lag_ms: input_signoff
             .as_ref()
             .and_then(|d| d.cef_document_paint_lag_ms),
         osr_tab_sync_line: osr_tab_sync_line.clone(),
@@ -12754,6 +12773,40 @@ mod ui_locale_tests {
         let view = super::build_navigate_view_for_window(&shell, "explorer-secondary-2")
             .expect("navigate view");
         assert_eq!(view.viewport_window_label, "explorer-secondary-2");
+    }
+
+    #[test]
+    fn osr_input_signoff_ignores_stale_other_tab_input() {
+        let dir = std::env::temp_dir().join(format!(
+            "lertivaint-osr-input-cross-tab-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&dir);
+        let support = dir.join("Library/Application Support/lertivaint");
+        std::fs::create_dir_all(&support).expect("mkdir");
+        let wave = super::EXPLORER_SHELL_FIX_WAVE;
+        let input_path = support.join("explorer-osr-last-input.json");
+        std::fs::write(
+            &input_path,
+            format!(
+                r#"{{"tab_id":1,"url":"https://example.com","kind":"pointer_down","accepted":true,"shell_fix_wave":"{wave}","post_input_paint_committed":true}}"#,
+            ),
+        )
+        .expect("write input");
+        let prev_home = std::env::var("HOME").ok();
+        std::env::set_var("HOME", &dir);
+        assert!(
+            super::read_explorer_osr_input_diag_for_signoff(2).is_none(),
+            "stale input on tab 1 must not sign off tab 2"
+        );
+        let one = super::read_explorer_osr_input_diag_for_signoff(1).expect("tab 1");
+        assert_eq!(one.tab_id, 1);
+        if let Some(h) = prev_home {
+            std::env::set_var("HOME", h);
+        } else {
+            std::env::remove_var("HOME");
+        }
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

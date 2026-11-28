@@ -113,6 +113,13 @@ fi
 
 if [[ "${SIGNOFF_READY}" != "true" ]]; then
   echo "FAIL: field_signoff_ready=false (tab race rubric)"
+  if [[ "${SIGNOFF_FAILURES}" == *"input_wrong_tab"* ]]; then
+    echo "  → S7: aktif sekmede OSR tık; 0.0.179+ apply-local-build ile cross-tab stale input yok sayılır"
+    echo "  → diagnose: last input tab vs active (explorer-osr-last-input.json)"
+  fi
+  if [[ "${SIGNOFF_FAILURES}" == *"input_cef_paint_lag"* ]]; then
+    echo "  → Google yüklendikten sonra aktif sekmede OSR tık"
+  fi
   echo "verdict: FAIL_TAB_SYNC"
   echo "END_AGENT_FAZ2_REPORT"
   if [[ "${STRICT}" == "1" ]]; then exit 4; fi

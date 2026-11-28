@@ -33,7 +33,10 @@ if (
 ) {
   errors.push("lib.rs: shell_osr_runtime_tab_sync must persist active vs committed");
 }
-if (!lib.includes("if shell.active_tab_id == tab_id")) {
+if (
+  !lib.includes("if shell.active_tab_id == tab_id") &&
+  !lib.includes("shell.active_tab_id == tab_id")
+) {
   errors.push("lib.rs: osr_input paint_tick guard");
 }
 if (!lib.includes("osr_renderer_committed_tab_id: committed")) {

@@ -53,6 +53,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-input-cef-lag.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-tab-sync-program-complete.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

@@ -12,6 +12,15 @@ node "${ROOT}/scripts/verify-mac-osr-tab-sync-signoff.mjs"
 node "${ROOT}/scripts/verify-mac-osr-daily-driver-signoff-chain.mjs"
 node "${ROOT}/scripts/verify-mac-osr-program-signoff.mjs"
 node "${ROOT}/scripts/verify-mac-osr-ship-lock-integration.mjs"
+node "${ROOT}/scripts/verify-mac-osr-tab-sync-program-complete.mjs"
+for v in \
+  verify-mac-osr-same-site-multi-tab.mjs \
+  verify-mac-osr-ui-paint-guard.mjs \
+  verify-mac-osr-committed-tab-telemetry.mjs \
+  verify-mac-osr-multi-window-routing.mjs \
+  verify-mac-osr-input-cef-lag.mjs; do
+  node "${ROOT}/scripts/${v}"
+done
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
   echo "operatör: Intel P100 matris (R-4) + platform roster (R-9) canlı notu"

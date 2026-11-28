@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** P10 — Mac OSR günlük sürücü program kapanış rubriği (P0–P9). */
+/** P10 — Mac OSR günlük sürücü program kapanış rubriği (P0–P9 + P17 P11–P16 kapısı). */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +18,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT") ||
+  !lib.includes("mac-osr-tab-sync-program-complete-p17-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -29,6 +35,7 @@ if (!fs.existsSync(completeSh)) {
   const sh = fs.readFileSync(completeSh, "utf8");
   for (const needle of [
     "verify-mac-osr-daily-driver-program-complete.mjs",
+    "verify-mac-osr-tab-sync-program-complete.mjs",
     "mac-explorer-osr-program-complete-smoke.sh",
     "mac-explorer-osr-daily-driver-signoff-chain.sh",
     "--mac-field",
@@ -58,6 +65,7 @@ for (const script of [
   "verify-mac-osr-committed-tab-telemetry.mjs",
   "verify-mac-osr-multi-window-routing.mjs",
   "verify-mac-osr-input-cef-lag.mjs",
+  "verify-mac-osr-tab-sync-program-complete.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

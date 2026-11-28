@@ -12,7 +12,7 @@ fi
 
 echo "=== mac-explorer-osr-input-diagnose ==="
 echo "app: ${APP}"
-echo "repo wave: $(grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" | tail -1 | sed -n 's/.*"\([^"]*\)".*/\1/p')"
+echo "repo wave: $(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
 node "${ROOT}/scripts/verify-mac-osr-runtime-probe.mjs"
 node "${ROOT}/scripts/verify-mac-osr-three-layer-program-signoff.mjs"
 echo ""

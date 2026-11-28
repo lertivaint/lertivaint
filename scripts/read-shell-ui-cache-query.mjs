@@ -11,9 +11,12 @@ const indexPath = join(root, "apps/explorer-desktop/ui/index.html");
 let query = "";
 if (existsSync(libPath)) {
   const lib = readFileSync(libPath, "utf8");
-  const m = lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/s);
-  if (m) {
-    query = m[1];
+  const wave = lib.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/);
+  const ui = lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/s);
+  if (wave) {
+    query = wave[1];
+  } else if (ui) {
+    query = ui[1];
   }
 }
 if (!query && existsSync(indexPath)) {

@@ -30,10 +30,7 @@ for req in "${STAMP_FILE}" "${SYNC_JSON}" "${P6_RECORD}"; do
   fi
 done
 
-WAVE_REPO="$(
-  grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
-    | tail -1 | sed -n 's/.*"\([^"]*\)".*/\1/p'
-)"
+WAVE_REPO="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
 
 node -e "
 const fs = require('fs');

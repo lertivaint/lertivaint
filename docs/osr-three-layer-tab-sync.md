@@ -75,6 +75,7 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `osr_input` kabul sonrası tek `paint_tick` + `RenderView` ack içinde (UI çift IPC yok)
 - `explorer-osr-last-input.json`: `post_input_paint_committed`, `cef_document_paint_lag_ms`
 - Sign-off: kabul + `post_input_paint_committed=false` → `input_cef_paint_lag`
+- `explorer-osr-tab-sync.json` yalnızca güncel `shell_fix_wave` ile yazılmış `last-input` kaydını kullanır (eski dalga P4’ü kilitlemez)
 - Sözleşme: `mac-osr-input-cef-lag-p16-v1`
 
 ## P15 çoklu pencere OSR yönlendirme

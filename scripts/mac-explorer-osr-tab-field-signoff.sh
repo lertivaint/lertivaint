@@ -18,11 +18,7 @@ echo "=== mac-explorer-osr-tab-field-signoff (P4) ==="
 
 node "${ROOT}/scripts/verify-mac-osr-tab-sync-signoff.mjs"
 
-WAVE_REPO="$(
-  grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
-    | tail -1 \
-    | sed -n 's/.*"\([^"]*\)".*/\1/p'
-)"
+WAVE_REPO="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
 echo "repo wave: ${WAVE_REPO}"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
@@ -82,6 +78,9 @@ echo "SIGNOFF field_ready=${SIGNOFF_READY} ${SIGNOFF_HZ} failures=${SIGNOFF_FAIL
 
 if [[ "${SIGNOFF_READY}" != "true" ]]; then
   echo "HATA: field_signoff_ready=false — bash scripts/mac-explorer-osr-input-diagnose.sh"
+  if [[ "${SIGNOFF_FAILURES}" == *"input_cef_paint_lag"* ]]; then
+    echo "  → Google yüklendikten sonra OSR canvas’a bir kez tıklayın; ardından bu script’i tekrarlayın."
+  fi
   exit 4
 fi
 

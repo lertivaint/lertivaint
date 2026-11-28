@@ -3210,9 +3210,10 @@ fn renderer_sync_detached(
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let _ = host.set_zoom_tab(plan.tab_id, &plan.url, plan.zoom);
     }
-    let nav_result = {
+    let nav_result: Result<lertiva_bridge::NavigationResult, String> = {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-        let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)?;
+        let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
+            .map_err(|e| e.to_string())?;
         Ok(renderer_follow_up_paint_after_navigate(
             &mut host,
             plan.tab_id,

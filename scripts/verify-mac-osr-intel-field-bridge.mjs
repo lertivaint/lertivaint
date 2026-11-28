@@ -68,6 +68,9 @@ if (fixture.mac_osr_field_program_record_contract !== "mac-osr-field-program-rec
 if (fixture.mac_osr_intel_paste_program_bridge_contract !== "mac-osr-intel-paste-program-bridge-p20-v1") {
   errors.push("cpf-intel-field-program fixture: mac_osr_intel_paste_program_bridge_contract");
 }
+if (fixture.mac_osr_program_signoff_chain_contract !== "mac-osr-program-signoff-chain-p21-v1") {
+  errors.push("cpf-intel-field-program fixture: mac_osr_program_signoff_chain_contract");
+}
 const gatePaste = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-intel-daily-ship-gate.sh"),
   "utf8",

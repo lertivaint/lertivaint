@@ -65,6 +65,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-intel-paste-program-bridge.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-program-signoff-chain.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

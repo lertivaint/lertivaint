@@ -42,6 +42,12 @@ if (
 ) {
   errors.push("lib.rs: MAC_OSR_INTEL_PASTE_PROGRAM_BRIDGE_CONTRACT");
 }
+if (
+  !lib.includes("MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT") ||
+  !lib.includes("mac-osr-program-signoff-chain-p21-v1")
+) {
+  errors.push("lib.rs: MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT");
+}
 
 const completeSh = path.join(
   root,
@@ -90,6 +96,8 @@ for (const script of [
   "verify-mac-osr-field-program-record.mjs",
   "mac-explorer-osr-field-program-record.sh",
   "verify-mac-osr-intel-paste-program-bridge.mjs",
+  "verify-mac-osr-program-signoff-chain.mjs",
+  "mac-explorer-osr-program-signoff-chain.sh",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

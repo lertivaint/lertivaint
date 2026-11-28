@@ -91,6 +91,7 @@ check_marker "osr tab-sync program" "mac-osr-tab-sync-program-complete-p17-v1" |
 check_marker "osr three-layer program" "mac-osr-three-layer-program-signoff-p18-v1" || FAIL=1
 check_marker "osr field program record" "mac-osr-field-program-record-p19-v1" || FAIL=1
 check_marker "osr intel paste bridge" "mac-osr-intel-paste-program-bridge-p20-v1" || FAIL=1
+check_marker "osr program signoff chain" "mac-osr-program-signoff-chain-p21-v1" || FAIL=1
 
 if grep -Fq 'await initI18n()' "${STR_TMP}" && ! grep -Fq 'const i18nReady = initI18n()' "${STR_TMP}"; then
   echo "  UYARI: gömülü main.js hâlâ üst düzey await initI18n kullanıyor olabilir"

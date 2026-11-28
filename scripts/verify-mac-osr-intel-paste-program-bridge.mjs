@@ -26,6 +26,9 @@ if (!paste.includes("verify-mac-osr-intel-paste-program-bridge.mjs")) {
 if (!paste.includes("explorer-osr-three-layer-program-record-last.json")) {
   errors.push("intel-paste-report: P19 three-layer record");
 }
+if (!paste.includes("mac-osr-three-layer-program-signoff.ok")) {
+  errors.push("intel-paste-report: P21 stamp");
+}
 if (!paste.includes(contract)) {
   errors.push("intel-paste-report: P20 contract banner");
 }

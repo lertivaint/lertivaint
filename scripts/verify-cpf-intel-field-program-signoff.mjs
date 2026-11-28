@@ -101,6 +101,9 @@ if (fixture.mac_osr_field_program_record_contract !== "mac-osr-field-program-rec
 if (fixture.mac_osr_intel_paste_program_bridge_contract !== "mac-osr-intel-paste-program-bridge-p20-v1") {
   errors.push("fixture mac_osr_intel_paste_program_bridge_contract");
 }
+if (fixture.mac_osr_program_signoff_chain_contract !== "mac-osr-program-signoff-chain-p21-v1") {
+  errors.push("fixture mac_osr_program_signoff_chain_contract");
+}
 
 const smoke = fs.readFileSync(
   path.join(root, "scripts/mac-explorer-cpf-intel-field-program-signoff-smoke.sh"),

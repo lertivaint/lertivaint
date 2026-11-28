@@ -187,6 +187,7 @@ for name in (
     "cpf5-sandbox-field-100-signoff-last.json",
     "cpf8-devtools-field-100-signoff-last.json",
     "mac-osr-tab-sync-signoff.ok",
+    "mac-osr-three-layer-program-signoff.ok",
 ):
     p = os.path.join(support, name)
     if os.path.isfile(p):

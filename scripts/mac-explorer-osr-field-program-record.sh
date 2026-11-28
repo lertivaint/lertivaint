@@ -9,6 +9,8 @@ STAMP_FILE="${RECORD_DIR}/mac-osr-tab-sync-signoff.ok"
 SYNC_JSON="${RECORD_DIR}/explorer-osr-tab-sync.json"
 P6_RECORD="${RECORD_DIR}/explorer-osr-daily-driver-signoff-last.json"
 OUT_RECORD="${RECORD_DIR}/explorer-osr-three-layer-program-record-last.json"
+STAMP_FILE="${RECORD_DIR}/mac-osr-three-layer-program-signoff.ok"
+STAMP_CONTENT="mac-osr-program-signoff-chain-p21-v1"
 
 echo "=== mac-explorer-osr-field-program-record (P19) ==="
 echo "contract: ${CONTRACT}"
@@ -73,5 +75,9 @@ fs.mkdirSync(require('path').dirname(outPath), { recursive: true });
 fs.writeFileSync(outPath, JSON.stringify(record, null, 2));
 console.log('OK: wrote', outPath);
 " "${SYNC_JSON}" "${P6_RECORD}" "${OUT_RECORD}" "${CONTRACT}" "${WAVE_REPO}" "${APP}"
+
+mkdir -p "${RECORD_DIR}"
+printf '%s\n' "${STAMP_CONTENT}" > "${STAMP_FILE}"
+echo "OK: wrote ${STAMP_FILE}"
 
 echo "operatör: explorer-osr-three-layer-program-record-last.json — P19 saha kapanış"

@@ -8,6 +8,10 @@ echo "=== mac-explorer-osr-program-complete-smoke ==="
 echo "contract: cpf2-osr-program-complete-v1"
 
 node "${ROOT}/scripts/verify-cpf2-osr-100-program-complete.mjs"
+node "${ROOT}/scripts/verify-mac-osr-tab-sync-signoff.mjs"
+node "${ROOT}/scripts/verify-mac-osr-daily-driver-signoff-chain.mjs"
+node "${ROOT}/scripts/verify-mac-osr-program-signoff.mjs"
+node "${ROOT}/scripts/verify-mac-osr-ship-lock-integration.mjs"
 
 if [[ "$(uname -s)" == "Darwin" ]] && [[ -d "${APP}" ]]; then
   echo "operatör: Intel P100 matris (R-4) + platform roster (R-9) canlı notu"

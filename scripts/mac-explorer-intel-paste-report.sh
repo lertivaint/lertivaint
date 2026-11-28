@@ -392,6 +392,7 @@ print("  Faz 3 UI canvas: bash scripts/mac-explorer-faz3-ui-canvas-field.sh --ch
 print("  Faz 4 CPF-3 Hz: bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp")
 print("  Faz 5 parity dual: bash scripts/mac-explorer-faz5-parity-dual-field.sh --check --stamp")
 print("  Faz 6 CPF 6-9: bash scripts/mac-explorer-faz6-cpf-parity-field.sh --check --stamp")
+print("  Faz 7 daily lock: bash scripts/mac-explorer-faz7-daily-lock-field.sh --check --stamp")
 print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")
 print("  Rapor yenile:  bash scripts/mac-explorer-intel-paste-report.sh --refresh")
 print("  Sandbox %100: bash scripts/mac-explorer-cpf5-sandbox-field-100-terminal.sh")

@@ -4,9 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
+const PROGRAM_WAVE = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -25,10 +27,7 @@ const signoffRs = fs.readFileSync(
   "utf8",
 );
 
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 if (!lib.includes('SHELL_CPF4R7_SIGNOFF_CONTRACT: &str = "cpf4r7-signoff-v1"')) {
   errors.push("lib.rs: SHELL_CPF4R7_SIGNOFF_CONTRACT missing");
 }
@@ -80,8 +79,8 @@ if (!signoffRs.includes("cpf4_4_download_shelf")) {
 if (!signoffRs.includes("real_competitor_r5_checklist")) {
   errors.push("cpf4r7_signoff.rs: real_competitor_r5_checklist gate missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpf4r7_signoff.rs: CPF4R_PROGRAM_LAST_WAVE must be ${wave}`);
+if (!signoffRs.includes(PROGRAM_WAVE)) {
+  errors.push(`cpf4r7_signoff.rs: CPF4R_PROGRAM_LAST_WAVE must be ${PROGRAM_WAVE}`);
 }
 
 const fixture = path.join(root, "testdata/shell/cpf4r7-signoff-fixture.json");
@@ -109,7 +108,7 @@ if (!fs.existsSync(e2e)) {
     "cpf4_3_bookmark_dnd_ready",
     "cpf4_4_download_shelf_ready",
     "real_competitor_r5_ready",
-    wave,
+    PROGRAM_WAVE,
     "data-cpf43-bookmark-dnd-ready",
   ]) {
     if (!e2eSrc.includes(needle)) {

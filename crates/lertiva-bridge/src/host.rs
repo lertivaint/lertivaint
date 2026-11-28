@@ -11,7 +11,9 @@ use std::collections::HashMap;
 use std::io::BufReader;
 use std::path::PathBuf;
 use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::mpsc::{self, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct OsrViewportHint {
@@ -604,22 +606,50 @@ impl RendererHost {
         tab_id: u32,
     ) -> Result<NavigationResult, BridgeError> {
         let child = self.children.get(site).ok_or(BridgeError::SpawnFailed)?;
-        let mut guard = child.reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
-        loop {
-            match read_frame(&mut *guard)? {
-                Some(env) => {
-                    if let IpcPayload::NavigationCommitted { tab_id: got, .. } = &env.payload {
-                        if *got == tab_id {
-                            if let Some(result) = navigation_from_payload(env.payload) {
-                                return Ok(result);
+        let reader = Arc::clone(&child.reader);
+        let timeout = Duration::from_millis(bridge_ipc_read_timeout_ms());
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let result = (|| -> Result<NavigationResult, BridgeError> {
+                let mut guard = reader.lock().map_err(|_| BridgeError::SpawnFailed)?;
+                loop {
+                    match read_frame(&mut *guard)? {
+                        Some(env) => {
+                            if let IpcPayload::NavigationCommitted { tab_id: got, .. } =
+                                &env.payload
+                            {
+                                if *got == tab_id {
+                                    if let Some(result) = navigation_from_payload(env.payload) {
+                                        return Ok(result);
+                                    }
+                                }
                             }
                         }
+                        None => return Err(BridgeError::NoReply),
                     }
                 }
-                None => return Err(BridgeError::NoReply),
-            }
+            })();
+            let _ = tx.send(result);
+        });
+        match rx.recv_timeout(timeout) {
+            Ok(result) => result,
+            Err(RecvTimeoutError::Timeout) => Err(BridgeError::IpcTimedOut),
+            Err(RecvTimeoutError::Disconnected) => Err(BridgeError::SpawnFailed),
         }
     }
+}
+
+fn bridge_ipc_read_timeout_ms() -> u64 {
+    std::env::var("LERTIVAINT_BRIDGE_IPC_READ_TIMEOUT_MS")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .or_else(|| {
+            std::env::var("LERTIVAINT_CEF_OSR_TIMEOUT_MS")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .map(|cef_ms: u64| cef_ms.saturating_add(30_000))
+        })
+        .unwrap_or(120_000)
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -731,7 +761,7 @@ fn renderer_host_trace_enabled() -> bool {
 
 fn is_renderer_ipc_dead(err: &BridgeError) -> bool {
     match err {
-        BridgeError::NoReply => true,
+        BridgeError::NoReply | BridgeError::IpcTimedOut => true,
         BridgeError::Core(BrowserError::Codec { message }) => {
             message.contains("Broken pipe")
                 || message.contains("broken pipe")
@@ -761,6 +791,8 @@ pub enum BridgeError {
     SpawnFailed,
     #[error("renderer exited without navigation_committed")]
     NoReply,
+    #[error("renderer ipc read timed out waiting for navigation_committed")]
+    IpcTimedOut,
     #[error("paint tick skipped (no live renderer session)")]
     PaintTickSkipped,
     #[error("paint tick needs navigate (same-site sibling tab)")]
@@ -1049,6 +1081,19 @@ mod tests {
         assert_eq!(site_cef_profile_slug("www.google.com"), "www.google.com");
         assert_eq!(site_cef_profile_slug("a/b:c"), "a_b_c");
         assert_eq!(site_cef_profile_slug(""), "default");
+    }
+
+    #[test]
+    fn ipc_timed_out_counts_as_dead_renderer() {
+        assert!(is_renderer_ipc_dead(&BridgeError::IpcTimedOut));
+    }
+
+    #[test]
+    fn bridge_ipc_read_timeout_defaults_sane() {
+        let _lock = crate::test_sts_env::BRIDGE_ENV_LOCK.lock().unwrap();
+        std::env::remove_var("LERTIVAINT_BRIDGE_IPC_READ_TIMEOUT_MS");
+        std::env::remove_var("LERTIVAINT_CEF_OSR_TIMEOUT_MS");
+        assert_eq!(bridge_ipc_read_timeout_ms(), 120_000);
     }
 
     #[test]

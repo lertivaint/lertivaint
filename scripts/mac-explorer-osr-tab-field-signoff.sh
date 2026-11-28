@@ -12,6 +12,7 @@ STAMP_NAME="mac-osr-tab-sync-signoff.ok"
 STAMP_CONTENT="mac-osr-tab-sync-signoff-v1"
 SUPPORT="${HOME}/Library/Application Support/lertivaint"
 SYNC_JSON="${SUPPORT}/explorer-osr-tab-sync.json"
+NAV_JSON="${SUPPORT}/explorer-osr-last-nav.json"
 
 echo "=== mac-explorer-osr-tab-field-signoff (P4) ==="
 
@@ -48,6 +49,15 @@ else
   if [[ "${STRICT}" == "1" ]]; then
     exit 2
   fi
+fi
+
+if [[ -f "${NAV_JSON}" ]] && grep -q 'deferred-navigate-in-progress' "${NAV_JSON}" 2>/dev/null; then
+  echo "HATA: deferred navigate devam ediyor — sayfa yüklenene kadar bekleyin (veya Explorer'ı yeniden başlatın)"
+  echo "  sonra: omnibox → Google, OSR canvas tık, bash scripts/mac-explorer-osr-input-diagnose.sh"
+  if [[ "${STRICT}" == "1" ]]; then
+    exit 5
+  fi
+  exit 0
 fi
 
 if [[ ! -f "${SYNC_JSON}" ]]; then

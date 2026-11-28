@@ -130,7 +130,7 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
-    echo "  Devam: Faz 2 tab race: bash scripts/mac-explorer-faz2-tab-race-field.sh"
+    echo "  Devam: Faz 3 canvas: bash scripts/mac-explorer-faz3-ui-canvas-field.sh"
     echo "  Günlük: bash scripts/mac-explorer-open-daily-driver.sh"
     ;;
   NEED_APPLY_LOCAL_BUILD)

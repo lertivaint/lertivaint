@@ -1,0 +1,38 @@
+{
+  "contract": "mac-explorer-faz3-ui-canvas-v1",
+  "intel_matrix_profile": "intel_big_sur_embedded",
+  "shm_blank_ratio_max": 0.92,
+  "scenarios": [
+    {
+      "id": "C1",
+      "title": "OSR görünür katman",
+      "steps": "Omnibox → https://www.google.com — siyah viewport değil; OSR canvas üzerinde scroll/tık mümkün."
+    },
+    {
+      "id": "C2",
+      "title": "SHM / boyut zinciri",
+      "steps": "Yükleme bitince explorer-osr-last-nav.json: ok, paint_backend, osr_full_shm_path, frame_width/height > 0."
+    },
+    {
+      "id": "C3",
+      "title": "Boş kare oranı",
+      "steps": "shm_blank_ratio ≤ 0.92 (siyah kare kapısı); ok değilse apply-local-build + tam çıkış."
+    },
+    {
+      "id": "C4",
+      "title": "Input ↔ canvas (Faz 2 ile)",
+      "steps": "Aktif sekmede OSR tık; explorer-osr-tab-sync field_signoff_ready true."
+    },
+    {
+      "id": "C5",
+      "title": "Intel GUI smoke (isteğe bağlı)",
+      "steps": "Explorer tamamen kapalıyken: bash scripts/mac-explorer-app-gui-osr-smoke.sh — chain_one_to_one; surface_visible Intel’de zorunlu değil."
+    }
+  ],
+  "pass_requires": [
+    "nav_ok_with_osr_paint",
+    "shm_blank_within_budget",
+    "tab_sync_signoff_ready",
+    "wave_aligned"
+  ]
+}

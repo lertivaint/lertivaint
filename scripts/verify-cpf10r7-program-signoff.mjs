@@ -4,10 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const PROGRAM_WAVE = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -22,9 +23,7 @@ const signoffRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 if (!lib.includes('SHELL_CPF10R7_SIGNOFF_CONTRACT: &str = "cpf10r7-signoff-v1"')) {
   errors.push("lib.rs: SHELL_CPF10R7_SIGNOFF_CONTRACT missing");
 }
@@ -73,8 +72,8 @@ if (!signoffRs.includes("cpf10_distribution")) {
 if (!signoffRs.includes("c7_distribution_competitor")) {
   errors.push("cpf10r7_signoff.rs: c7_distribution_competitor gate missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpf10r7_signoff.rs: CPF10R_PROGRAM_LAST_WAVE must be ${wave}`);
+if (!signoffRs.includes(PROGRAM_WAVE)) {
+  errors.push(`cpf10r7_signoff.rs: CPF10R_PROGRAM_LAST_WAVE must be ${PROGRAM_WAVE}`);
 }
 
 const fixture = path.join(root, "testdata/shell/cpf10r7-signoff-fixture.json");
@@ -95,7 +94,7 @@ if (!fs.existsSync(e2e)) {
   for (const needle of [
     "cpf10_distribution_ready",
     "c7_distribution_competitor_ready",
-    wave,
+    PROGRAM_WAVE,
     "data-cpf10-distribution-program-ready",
   ]) {
     if (!e2eSrc.includes(needle)) {

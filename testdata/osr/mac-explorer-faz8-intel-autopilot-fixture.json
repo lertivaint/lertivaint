@@ -1,0 +1,22 @@
+{
+  "contract": "mac-explorer-faz8-intel-autopilot-v1",
+  "faz7_stamp": "mac-faz7-daily-lock-field.ok",
+  "shm_blank_ratio_max": 0.92,
+  "scenarios": [
+    {
+      "id": "A1",
+      "title": "Operatör autopilot (Dock benzeri)",
+      "steps": "bash scripts/mac-explorer-intel-operator-autopilot.sh"
+    },
+    {
+      "id": "A2",
+      "title": "Faz C (isteğe bağlı)",
+      "steps": "bash scripts/mac-explorer-intel-operator-autopilot.sh --faz-c"
+    },
+    {
+      "id": "A3",
+      "title": "Paste snapshot",
+      "steps": "bash scripts/mac-explorer-intel-paste-report.sh --refresh"
+    }
+  ]
+}

@@ -18,7 +18,12 @@ for v in \
   verify-mac-osr-ui-paint-guard.mjs \
   verify-mac-osr-committed-tab-telemetry.mjs \
   verify-mac-osr-multi-window-routing.mjs \
-  verify-mac-osr-input-cef-lag.mjs; do
+  verify-mac-osr-input-cef-lag.mjs \
+  verify-mac-osr-deferred-plan-queue.mjs \
+  verify-mac-osr-renderer-mutex-scope.mjs \
+  verify-mac-explorer-gui-osr-e2e-ci.mjs \
+  verify-mac-osr-nav-ipc-recovery.mjs \
+  verify-mac-osr-daily-driver-holistic-wave.mjs; do
   node "${ROOT}/scripts/${v}"
 done
 

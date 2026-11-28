@@ -743,10 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.175-fix-mac-osr-noreply-cef-recover-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.176-mac-osr-holistic-wave-p23-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.175-fix-mac-osr-noreply-cef-recover-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.176-mac-osr-holistic-wave-p23-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -779,6 +779,11 @@ pub(crate) const MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT: &str = "mac-osr-renderer
 pub(crate) const MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT: &str = "mac-explorer-gui-osr-e2e-ci-v1";
 /// NoReply / IPC timeout + CEF profil kurtarma; `verify-mac-osr-nav-ipc-recovery.mjs`.
 pub(crate) const MAC_OSR_NAV_IPC_RECOVERY_CONTRACT: &str = "mac-osr-nav-ipc-recovery-v1";
+/// Deferred plan refresh + stale apply; `verify-mac-osr-deferred-plan-queue.mjs`.
+pub(crate) const MAC_OSR_DEFERRED_PLAN_QUEUE_CONTRACT: &str = "mac-osr-deferred-plan-queue-v1";
+/// P23 #1393–#1395 ship-lock zinciri; `verify-mac-osr-daily-driver-holistic-wave.mjs`.
+pub(crate) const MAC_OSR_DAILY_DRIVER_HOLISTIC_WAVE_CONTRACT: &str =
+    "mac-osr-daily-driver-holistic-wave-p23-v1";
 /// P17 P11–P16 sekme program kapanışı; `verify-mac-osr-tab-sync-program-complete.mjs`.
 pub(crate) const MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-tab-sync-program-complete-p17-v1";
@@ -812,6 +817,8 @@ const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
     MAC_OSR_RENDERER_MUTEX_SCOPE_CONTRACT,
     MAC_EXPLORER_GUI_OSR_E2E_CI_CONTRACT,
     MAC_OSR_NAV_IPC_RECOVERY_CONTRACT,
+    MAC_OSR_DEFERRED_PLAN_QUEUE_CONTRACT,
+    MAC_OSR_DAILY_DRIVER_HOLISTIC_WAVE_CONTRACT,
     MAC_OSR_TAB_SYNC_PROGRAM_COMPLETE_CONTRACT,
     MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT,
     MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT,

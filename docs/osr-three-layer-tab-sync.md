@@ -98,6 +98,12 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `active_tab_wants_cef_navigate` + `cef_displays_tab` PreferCachedRender ile hizalı
 - Sözleşme: `mac-osr-same-site-tab-p11-v1`
 
+## P23 günlük sürücü holistik dalga (#1393–#1395)
+
+- Ship-lock: `verify-mac-osr-deferred-plan-queue.mjs`, `verify-mac-osr-renderer-mutex-scope.mjs`, `verify-mac-explorer-gui-osr-e2e-ci.mjs`, `verify-mac-osr-nav-ipc-recovery.mjs`
+- Kapı: `verify-mac-osr-daily-driver-holistic-wave.mjs` (`cpf0-ship-lock-verify.sh`, `mac-explorer-intel-daily-ship-gate.sh`)
+- Sözleşme: `mac-osr-daily-driver-holistic-wave-p23-v1`
+
 ## P22 holistik program kapanışı
 
 - `bash scripts/mac-explorer-osr-holistic-program-complete.sh` — P21 repo zinciri

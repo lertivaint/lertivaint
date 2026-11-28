@@ -62,6 +62,12 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-nav-ipc-recovery.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-osr-deferred-plan-queue.mjs", {
+    stdio: "inherit",
+  });
+  execSync("node scripts/verify-mac-osr-daily-driver-holistic-wave.mjs", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-mac-osr-tab-sync-program-complete.mjs", {
     stdio: "inherit",
   });

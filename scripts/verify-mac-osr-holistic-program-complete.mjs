@@ -48,6 +48,9 @@ if (!gate.includes("LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT")) {
 if (!gate.includes("mac-explorer-osr-strict-three-layer-gate.sh")) {
   errors.push("intel-daily-ship-gate: strict three-layer gate script");
 }
+if (!gate.includes("verify-mac-osr-daily-driver-holistic-wave.mjs")) {
+  errors.push("intel-daily-ship-gate: P23 holistic wave verify");
+}
 const strictSh = path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh");
 if (!fs.existsSync(strictSh)) {
   errors.push("mac-explorer-osr-strict-three-layer-gate.sh missing");

@@ -22,7 +22,20 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
-Faz planı (1→7): bu dosyada Faz 0; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+Faz planı (1→7): bu dosyada Faz 0–1; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
+
+**Shell yorumu:** `git pull origin main` satırının sonuna `# not` yazmayın — zsh/bash `#` öncesini komut sayar, sonrası yorumdur; ayrı satırda yazın.
+
+## Faz 1 — verify dalga pini (ürün kapıları)
+
+Güncel saha dalgası `lib.rs` içinden okunur (`scripts/lib/explorer-shell-fix-wave.mjs`). Ürün verify’leri artık sabit `0.0.128-…` ile lib’i kırmamalı.
+
+```bash
+cd ~/lertivaint && git pull origin main
+node scripts/verify-faz1-shell-wave-pins.mjs
+```
+
+Envanter yalnızca raporlar; CPF **program-signoff** verify’leri hâlâ tarihsel pin taşıyabilir. Intel paste §3–§4 kapıları: `verify-cpf4r4-profiles`, `verify-cpf4r5-ui`, `verify-cpf5-sandbox-security`, `verify-cpf6-web-compat`, `verify-cpf5r4-sdl-release`.
 
 ## Cursor operatör matrisi (A–E) — repo doğrulama
 

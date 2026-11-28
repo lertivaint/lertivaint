@@ -154,9 +154,13 @@ mod tests {
 
     #[test]
     fn product_permissions_url_detection() {
-        assert!(is_product_permissions_url("https://permissions.lertivaint/"));
+        assert!(is_product_permissions_url(
+            "https://permissions.lertivaint/"
+        ));
         assert!(is_product_permissions_url("chrome://settings/content"));
-        assert!(is_shell_embedded_page_url("https://permissions.lertivaint/"));
+        assert!(is_shell_embedded_page_url(
+            "https://permissions.lertivaint/"
+        ));
         assert!(!is_product_permissions_url("https://example.com/"));
     }
 

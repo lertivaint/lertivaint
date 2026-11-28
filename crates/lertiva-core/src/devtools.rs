@@ -1582,7 +1582,11 @@ pub fn devtools_lertiva_timeline_snapshot(
                 "fused {:.1} Hz · jank {}/60s · coalesce {}",
                 input.osr_fused_hz,
                 input.osr_jank_count_60s,
-                if input.osr_coalesce_ready { "ready" } else { "off" }
+                if input.osr_coalesce_ready {
+                    "ready"
+                } else {
+                    "off"
+                }
             ),
             chrome_has_equivalent: false,
         },
@@ -1679,8 +1683,7 @@ fn cpf8_dt11_recorder_embedded_ready() -> bool {
         env!("CARGO_MANIFEST_DIR"),
         "/../../apps/explorer-desktop/ui/index.html"
     ));
-    HTML.contains("devtools-dock-recorder")
-        && HTML.contains("id=\"devtools-dock-recorder\"")
+    HTML.contains("devtools-dock-recorder") && HTML.contains("id=\"devtools-dock-recorder\"")
 }
 
 pub fn cpf8_dt11_recorder_cdp_signoff_ready() -> bool {

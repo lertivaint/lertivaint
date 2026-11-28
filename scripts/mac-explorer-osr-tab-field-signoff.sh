@@ -18,8 +18,9 @@ echo "=== mac-explorer-osr-tab-field-signoff (P4) ==="
 node "${ROOT}/scripts/verify-mac-osr-tab-sync-signoff.mjs"
 
 WAVE_REPO="$(
-  grep -m1 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
-    | sed 's/.*"\([^"]*\)".*/\1/'
+  grep -A1 'pub(crate) const EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
+    | tail -1 \
+    | sed -n 's/.*"\([^"]*\)".*/\1/p'
 )"
 echo "repo wave: ${WAVE_REPO}"
 

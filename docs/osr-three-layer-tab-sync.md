@@ -98,6 +98,12 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `active_tab_wants_cef_navigate` + `cef_displays_tab` PreferCachedRender ile hizalı
 - Sözleşme: `mac-osr-same-site-tab-p11-v1`
 
+## P20 Intel paste program köprüsü
+
+- `bash scripts/mac-explorer-intel-paste-report.sh` — bölüm 3b **OSR three-layer** (P19 JSON)
+- `bash scripts/mac-explorer-intel-daily-ship-gate.sh` — repo `verify-mac-osr-intel-paste-program-bridge.mjs`
+- Sözleşme: `mac-osr-intel-paste-program-bridge-p20-v1`
+
 ## P19 saha program kaydı (P0–P18)
 
 - `explorer-osr-three-layer-program-record-last.json` — P6 kaydı + P17/P18 sözleşmeleri

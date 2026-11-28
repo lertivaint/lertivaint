@@ -48,6 +48,14 @@ if (fixture.record.three_layer_program_signoff_contract !== "mac-osr-three-layer
   errors.push("fixture: three_layer_program_signoff_contract");
 }
 
+const paste = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-intel-paste-report.sh"),
+  "utf8",
+);
+if (!paste.includes("explorer-osr-three-layer-program-record-last.json")) {
+  errors.push("intel-paste-report: three-layer program record");
+}
+
 const doc = fs.readFileSync(
   path.join(root, "docs/osr-three-layer-tab-sync.md"),
   "utf8",

@@ -37,6 +37,8 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 2
 fi
 
+node "${ROOT}/scripts/verify-mac-osr-intel-paste-program-bridge.mjs"
+
 quit_explorer() {
   osascript -e 'quit app "Lertivaint Explorer"' 2>/dev/null || true
   pkill -x explorer-desktop 2>/dev/null || true
@@ -67,6 +69,7 @@ fi
 
 echo "BEGIN_AGENT_PASTE_REPORT"
 echo "=== mac-explorer-intel-paste-report ==="
+echo "osr_paste_program_bridge: mac-osr-intel-paste-program-bridge-p20-v1"
 echo "generated_utc: $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 echo "repo: ${ROOT}"
 echo "git: $(git -C "${ROOT}" rev-parse --short HEAD 2>/dev/null || echo '?')"
@@ -200,6 +203,7 @@ for label, fname in (
     ("CPF-5", "cpf5-sandbox-field-100-signoff-last.json"),
     ("CPF-8", "cpf8-devtools-field-100-signoff-last.json"),
     ("OSR tab sync", "explorer-osr-daily-driver-signoff-last.json"),
+    ("OSR three-layer", "explorer-osr-three-layer-program-record-last.json"),
 ):
     j = load_json(os.path.join(support, fname))
     if not j:
@@ -209,7 +213,13 @@ for label, fname in (
     tier = j.get("field_tier")
     rec = j.get("recorded_at_ms")
     rec_s = datetime.fromtimestamp(rec / 1000).isoformat(timespec="seconds") if rec else "?"
-    print(f"  {label}: pct={pct} tier={tier} (kayıt {rec_s})")
+    extra = ""
+    if fname == "explorer-osr-three-layer-program-record-last.json":
+        extra = (
+            f" three_layer={j.get('three_layer_program_signoff_contract')} "
+            f"tab_sync_prog={j.get('tab_sync_program_complete_contract')}"
+        )
+    print(f"  {label}: pct={pct} tier={tier} (kayıt {rec_s}){extra}")
 print(
     "  Not: bölüm 4/5 günlük headless export (Dock, sandbox=kapalı) — "
     "signoff ile farklı olması beklenir; tam ölçüm: cpf5/cpf8 *-field-100-terminal.sh"

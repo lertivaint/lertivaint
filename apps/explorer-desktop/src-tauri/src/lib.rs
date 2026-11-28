@@ -630,7 +630,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
 pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
-    "0.0.168-mac-osr-field-program-record-p19-7ba5";
+    "0.0.169-mac-osr-intel-paste-program-bridge-p20-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -672,6 +672,9 @@ pub(crate) const MAC_OSR_THREE_LAYER_PROGRAM_SIGNOFF_CONTRACT: &str =
 /// P19 saha program kaydı; `verify-mac-osr-field-program-record.mjs`.
 pub(crate) const MAC_OSR_FIELD_PROGRAM_RECORD_CONTRACT: &str =
     "mac-osr-field-program-record-p19-v1";
+/// P20 Intel paste × P19 program kaydı; `verify-mac-osr-intel-paste-program-bridge.mjs`.
+pub(crate) const MAC_OSR_INTEL_PASTE_PROGRAM_BRIDGE_CONTRACT: &str =
+    "mac-osr-intel-paste-program-bridge-p20-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

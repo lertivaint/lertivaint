@@ -59,7 +59,7 @@ bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field
 # Sıkı kapı: --strict
 ```
 
-Çıktılar: `explorer-osr-tab-sync.json`, `mac-osr-tab-sync-signoff.ok`, `explorer-osr-daily-driver-signoff-last.json` (P6), `explorer-osr-three-layer-program-record-last.json` (P19). Holistik P0–P17: `bash scripts/mac-explorer-osr-three-layer-program-signoff.sh [--mac-field]`. Ayrıntı: `docs/osr-three-layer-tab-sync.md`.
+Çıktılar: `explorer-osr-tab-sync.json`, `mac-osr-tab-sync-signoff.ok`, `explorer-osr-daily-driver-signoff-last.json` (P6), `explorer-osr-three-layer-program-record-last.json` (P19). Holistik P0–P17: `bash scripts/mac-explorer-osr-three-layer-program-signoff.sh [--mac-field]`. Intel paste (P20): `bash scripts/mac-explorer-intel-paste-report.sh` üç katman kaydını 3b’de listeler. Ayrıntı: `docs/osr-three-layer-tab-sync.md`.
 6. **Cursor agent** — Geliştirici hub → **Cursor agent başlat** (isteğe bağlı hedef metni). **A)** relay URL veya **E)** doğrudan API anahtarı (aşağıda).
 7. **Kopyala** — panoya JSON
 

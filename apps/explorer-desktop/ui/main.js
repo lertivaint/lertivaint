@@ -274,6 +274,7 @@ const SHELL_WINDOW_LABEL_COMMANDS = new Set([
   "navigate",
   "new_tab",
   "close_tab",
+  "activate_tab",
   "shell_session_restore_snapshot",
 ]);
 
@@ -5276,6 +5277,15 @@ function runNavigate(fn, { hintUrl } = {}) {
 }
 
 function navigateViewMatchesActiveShell(view) {
+  const viewWindow =
+    view?.viewport_window_label ?? view?.viewportWindowLabel;
+  if (
+    viewWindow != null &&
+    cachedShellWindowLabel != null &&
+    String(viewWindow) !== String(cachedShellWindowLabel)
+  ) {
+    return false;
+  }
   const shellActive =
     view?.shell?.active_tab_id ?? view?.shell?.activeTabId;
   const viewport = view?.viewport_tab_id ?? view?.viewportTabId;
@@ -5298,12 +5308,16 @@ function initShellRendererNavigateEvents() {
   void listen("shell-navigate-rendered", (ev) => {
     void (async () => {
       const view = ev.payload;
+      if (!navigateViewMatchesActiveShell(view)) {
+        const viewWin =
+          view?.viewport_window_label ?? view?.viewportWindowLabel ?? "?";
+        console.warn(
+          `shell-navigate-rendered: stale (window/tab) want=${cachedShellWindowLabel ?? "?"} got=${viewWin}`,
+        );
+        return;
+      }
       if (view?.shell) {
         lastShellChromeSnapshot = view.shell;
-      }
-      if (!navigateViewMatchesActiveShell(view)) {
-        console.warn("shell-navigate-rendered: stale (tab switched)");
-        return;
       }
       const ready = renderMetaReadyForDisplay(view?.render);
       try {

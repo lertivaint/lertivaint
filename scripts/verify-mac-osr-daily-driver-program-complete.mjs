@@ -56,6 +56,7 @@ for (const script of [
   "verify-mac-osr-runtime-probe.mjs",
   "verify-mac-osr-ui-paint-guard.mjs",
   "verify-mac-osr-committed-tab-telemetry.mjs",
+  "verify-mac-osr-multi-window-routing.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

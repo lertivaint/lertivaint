@@ -30,6 +30,7 @@ use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, Webvi
 static LAST_RENDERER_NAV_ERR: Mutex<Option<String>> = Mutex::new(None);
 static DEFERRED_RENDERER_SYNC_BUSY: Mutex<bool> = Mutex::new(false);
 static DEFERRED_RENDERER_SYNC_PENDING: Mutex<bool> = Mutex::new(false);
+static DEFERRED_RENDERER_SYNC_PENDING_WINDOW: Mutex<Option<String>> = Mutex::new(None);
 static OSR_PAINT_TICK_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 static OSR_LIVE_FRAME_SAMPLES: Mutex<Vec<std::time::Instant>> = Mutex::new(Vec::new());
 static OSR_LIVE_FRAME_LAST_SAMPLE: Mutex<Option<std::time::Instant>> = Mutex::new(None);
@@ -71,6 +72,24 @@ fn shell_apply_renderer_navigation_meta(
     let meta = TabRenderMeta::from_navigation(nav);
     let _ = shell.set_tab_render_meta(tab_id, meta);
     record_osr_renderer_committed_tab(tab_id);
+}
+
+fn shell_persist_for_window(shell: &mut ShellState, window_label: &str) {
+    if lertiva_shell::is_secondary_window_label(window_label) {
+        shell.persist_if_enabled_for_window(window_label);
+    } else {
+        shell.persist_if_enabled();
+    }
+}
+
+fn emit_shell_navigate_rendered(app: &AppHandle, window_label: &str, view: &NavigateView) {
+    if let Ok(payload) = serde_json::to_value(view) {
+        let _ = app.emit_to(window_label, "shell-navigate-rendered", payload);
+    }
+}
+
+fn emit_shell_navigate_render_error(app: &AppHandle, window_label: &str, err: String) {
+    let _ = app.emit_to(window_label, "shell-navigate-render-error", err);
 }
 
 /// Kabuk canlı paint döngüsü hedefi (CPF-3); `verify-cpf3-fluidity-budget.mjs` ile hizalı.
@@ -457,6 +476,8 @@ struct NavigateView {
     document_title: String,
     /// Bu görünümün render/url bağlamı (aktif sekme ile karşılaştırılır).
     viewport_tab_id: u32,
+    /// P15 — hangi Tauri penceresine ait (global emit stale guard).
+    viewport_window_label: String,
     tab_kind: String,
     lertiva_product: Option<String>,
     use_iframe: bool,
@@ -602,7 +623,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.163-mac-osr-committed-tab-p14-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.164-mac-osr-multi-window-p15-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -630,6 +651,9 @@ pub(crate) const MAC_OSR_UI_PAINT_GUARD_CONTRACT: &str = "mac-osr-ui-paint-guard
 /// P14 renderer committed_tab telemetrisi; `verify-mac-osr-committed-tab-telemetry.mjs`.
 pub(crate) const MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT: &str =
     "mac-osr-committed-tab-p14-v1";
+/// P15 çoklu pencere OSR yönlendirme; `verify-mac-osr-multi-window-routing.mjs`.
+pub(crate) const MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT: &str =
+    "mac-osr-multi-window-p15-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")
@@ -1055,6 +1079,13 @@ fn tab_render_view_for_navigate(tab: &lertiva_shell::Tab, use_iframe: bool) -> O
 }
 
 fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
+    build_navigate_view_for_window(shell, lertiva_shell::PRIMARY_WINDOW_LABEL)
+}
+
+fn build_navigate_view_for_window(
+    shell: &ShellState,
+    viewport_window_label: &str,
+) -> Result<NavigateView, String> {
     let tab = shell
         .active_tab()
         .ok_or_else(|| "no active tab".to_string())?;
@@ -1069,6 +1100,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
                     .active_document_title()
                     .unwrap_or_else(|| tab.title.clone()),
                 viewport_tab_id: tab.id,
+                viewport_window_label: viewport_window_label.to_string(),
                 tab_kind: "web".into(),
                 lertiva_product: None,
                 use_iframe,
@@ -1082,6 +1114,7 @@ fn build_navigate_view(shell: &ShellState) -> Result<NavigateView, String> {
             location: tab.display_location(),
             document_title: tab.title.clone(),
             viewport_tab_id: tab.id,
+            viewport_window_label: viewport_window_label.to_string(),
             tab_kind: "lertiva".into(),
             lertiva_product: lertiva_product_from_preview(preview_json),
             use_iframe: false,
@@ -1179,6 +1212,7 @@ fn build_shell_view_after_mutation(
     state: &State<AppState>,
     shell: &mut ShellState,
     policy: SyncRendererPolicy,
+    window_label: &str,
 ) -> Result<(NavigateView, bool), String> {
     let defer = {
         let host = state.renderer.lock().ok();
@@ -1187,13 +1221,13 @@ fn build_shell_view_after_mutation(
     if defer {
         // Eski OSR meta yanıtı siyah canvas gösterir — CEF bitene kadar render=null.
         clear_active_tab_render_meta(shell);
-        let view = build_navigate_view(shell)?;
-        shell.persist_if_enabled();
+        let view = build_navigate_view_for_window(shell, window_label)?;
+        shell_persist_for_window(shell, window_label);
         return Ok((view, true));
     }
     sync_renderer_after_shell_edit(state, shell, policy)?;
-    shell.persist_if_enabled();
-    Ok((build_navigate_view(shell)?, false))
+    shell_persist_for_window(shell, window_label);
+    Ok((build_navigate_view_for_window(shell, window_label)?, false))
 }
 
 struct RendererSyncPlan {
@@ -2927,18 +2961,54 @@ fn persist_explorer_osr_nav_diag(
     }
 }
 
+fn with_shell_state_mut<R>(
+    state: &AppState,
+    window_label: &str,
+    f: impl FnOnce(&mut ShellState) -> R,
+) -> Result<R, String> {
+    if lertiva_shell::is_secondary_window_label(window_label) {
+        let mut map = state.secondary_shells.lock().map_err(|e| e.to_string())?;
+        let shell = map
+            .get_mut(window_label)
+            .ok_or_else(|| format!("secondary shell missing: {window_label}"))?;
+        Ok(f(shell))
+    } else {
+        let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+        Ok(f(&mut shell))
+    }
+}
+
+fn with_shell_state<R>(
+    state: &AppState,
+    window_label: &str,
+    f: impl FnOnce(&ShellState) -> R,
+) -> Result<R, String> {
+    if lertiva_shell::is_secondary_window_label(window_label) {
+        let map = state.secondary_shells.lock().map_err(|e| e.to_string())?;
+        let shell = map
+            .get(window_label)
+            .ok_or_else(|| format!("secondary shell missing: {window_label}"))?;
+        Ok(f(shell))
+    } else {
+        let shell = state.shell.lock().map_err(|e| e.to_string())?;
+        Ok(f(&shell))
+    }
+}
+
 /// Uzun `navigate_tab` sırasında shell Mutex tutulmaz — aksi halde tüm Tauri invoke’ları (poll) kilitlenir.
-fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Result<u32, String> {
+fn renderer_sync_detached(
+    state: &AppState,
+    policy: SyncRendererPolicy,
+    window_label: &str,
+) -> Result<u32, String> {
     if !cef_bundle_staged() {
         return Err("skip: cef not staged".into());
     }
-    let plan = {
-        let shell = state.shell.lock().map_err(|e| e.to_string())?;
-        let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
-        if !active_tab_wants_cef_navigate(&shell, policy, Some(renderer.as_ref())) {
+    let renderer = state.renderer.lock().map_err(|e| e.to_string())?;
+    let plan: RendererSyncPlan = with_shell_state(state, window_label, |shell| {
+        if !active_tab_wants_cef_navigate(shell, policy, Some(renderer.as_ref())) {
             return Err("skip: no cef navigate".into());
         }
-        drop(renderer);
         let Some(tab) = shell.active_tab() else {
             return Err("skip: no active tab".into());
         };
@@ -2948,13 +3018,13 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         if shell_iframe_fallback(tab) || lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
             return Err("skip: iframe tab".into());
         }
-        RendererSyncPlan {
+        Ok(RendererSyncPlan {
             tab_id: tab.id,
             url: url.to_string(),
             zoom: tab.zoom_factor,
             push_zoom: tab.render_meta.is_some(),
-        }
-    };
+        })
+    })??;
     persist_explorer_osr_nav_pending(&plan);
     if plan.push_zoom {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
@@ -2964,11 +3034,11 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
     };
-    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
+    let active_tab_for_diag = with_shell_state(state, window_label, |shell| shell.active_tab_id)?;
     match &nav_result {
         Ok(nav) => {
-            persist_explorer_osr_nav_diag(&plan, &diag_nav, shell.active_tab_id);
+            persist_explorer_osr_nav_diag(&plan, &diag_nav, active_tab_for_diag);
             if let Ok(mut guard) = LAST_RENDERER_NAV_ERR.lock() {
                 *guard = None;
             }
@@ -2991,38 +3061,42 @@ fn renderer_sync_detached(state: &AppState, policy: SyncRendererPolicy) -> Resul
                     plan.tab_id, plan.url, nav.paint_backend
                 ));
             }
-            shell_apply_renderer_navigation_meta(&mut shell, plan.tab_id, nav);
-            let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
+            with_shell_state_mut(state, window_label, |shell| {
+                shell_apply_renderer_navigation_meta(shell, plan.tab_id, nav);
+                let _ = shell.set_document_title_from_renderer(plan.tab_id, &nav.title);
+                shell_persist_for_window(shell, window_label);
+            })?;
         }
         Err(e) => {
             let msg = e.to_string();
-            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()), shell.active_tab_id);
+            persist_explorer_osr_nav_diag(&plan, &Err(msg.clone()), active_tab_for_diag);
             record_renderer_nav_err(msg.clone());
             explorer_trace(&format!(
                 "navigate_tab tab={} url={} err={msg}",
                 plan.tab_id, plan.url
             ));
             eprintln!("[explorer-renderer] navigate_tab failed: {msg}");
-            shell.persist_if_enabled();
+            with_shell_state_mut(state, window_label, |shell| {
+                shell_persist_for_window(shell, window_label);
+            })?;
             return Err(msg);
         }
     }
-    shell.persist_if_enabled();
     Ok(plan.tab_id)
 }
 
-fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy) {
-    spawn_renderer_sync_async_inner(app, policy);
+fn spawn_renderer_sync_async(app: AppHandle, policy: SyncRendererPolicy, window_label: &str) {
+    spawn_renderer_sync_async_inner(app, policy, window_label.to_string());
 }
 
 /// Aktif sekme için tam navigate yerine paint_tick — sekme geçişi hızlı kalır, CEF canlı kalır.
-fn spawn_paint_tick_resync_async(app: AppHandle) {
+fn spawn_paint_tick_resync_async(app: AppHandle, window_label: String) {
     let app_thread = app.clone();
     std::thread::spawn(move || {
+        let window_label = window_label;
         let state = app_thread.state::<AppState>();
         let outcome = (|| -> Result<(NavigateView, bool), String> {
-            let (tab_id, url) = {
-                let shell = state.shell.lock().map_err(|e| e.to_string())?;
+            let (tab_id, url) = with_shell_state(&state, &window_label, |shell| {
                 let Some(tab) = shell.active_tab() else {
                     return Err("no active tab".into());
                 };
@@ -3034,8 +3108,8 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
                 {
                     return Err("skip iframe tab".into());
                 }
-                (tab.id, url.to_string())
-            };
+                Ok((tab.id, url.to_string()))
+            })??;
             let nav = {
                 let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
                 match host.paint_tick_tab(tab_id, &url) {
@@ -3050,19 +3124,18 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
                     Err(e) => return Err(e.to_string()),
                 }
             };
-            let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
-            shell_apply_renderer_navigation_meta(&mut shell, tab_id, &nav);
-            let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
-            shell.persist_if_enabled();
-            let still_active = shell.active_tab_id == tab_id;
-            let view = build_navigate_view(&shell)?;
-            Ok((view, still_active))
+            with_shell_state_mut(&state, &window_label, |shell| {
+                shell_apply_renderer_navigation_meta(shell, tab_id, &nav);
+                let _ = shell.set_document_title_from_renderer(tab_id, &nav.title);
+                shell_persist_for_window(shell, &window_label);
+                let still_active = shell.active_tab_id == tab_id;
+                let view = build_navigate_view_for_window(shell, &window_label)?;
+                Ok((view, still_active))
+            })
         })();
         match outcome {
             Ok((view, still_active)) if still_active => {
-                if let Ok(payload) = serde_json::to_value(&view) {
-                    let _ = app_thread.emit("shell-navigate-rendered", payload);
-                }
+                emit_shell_navigate_rendered(&app_thread, &window_label, &view);
             }
             Ok(_) => {
                 explorer_trace("paint_tick resync: skip emit (tab no longer active)");
@@ -3076,7 +3149,11 @@ fn spawn_paint_tick_resync_async(app: AppHandle) {
     });
 }
 
-fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
+fn spawn_renderer_sync_async_inner(
+    app: AppHandle,
+    policy: SyncRendererPolicy,
+    window_label: String,
+) {
     {
         let mut busy = DEFERRED_RENDERER_SYNC_BUSY
             .lock()
@@ -3085,12 +3162,16 @@ fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
             if let Ok(mut pending) = DEFERRED_RENDERER_SYNC_PENDING.lock() {
                 *pending = true;
             }
+            if let Ok(mut pending_window) = DEFERRED_RENDERER_SYNC_PENDING_WINDOW.lock() {
+                *pending_window = Some(window_label.clone());
+            }
             explorer_trace("deferred renderer sync: queued (busy)");
             return;
         }
         *busy = true;
     }
     let app_thread = app.clone();
+    let window_label_thread = window_label.clone();
     std::thread::spawn(move || {
         struct ClearDeferredBusy;
         impl Drop for ClearDeferredBusy {
@@ -3104,31 +3185,28 @@ fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
         let state = app_thread.state::<AppState>();
         explorer_trace("deferred renderer sync: start");
         let outcome = (|| -> Result<(NavigateView, bool), String> {
-            let committed_tab = renderer_sync_detached(&state, policy)?;
-            let shell = state.shell.lock().map_err(|e| e.to_string())?;
-            let still_active = shell.active_tab_id == committed_tab;
-            let view = build_navigate_view(&shell)?;
+            let committed_tab =
+                renderer_sync_detached(&state, policy, &window_label_thread)?;
+            let still_active =
+                with_shell_state(&state, &window_label_thread, |shell| {
+                    shell.active_tab_id == committed_tab
+                })?;
+            let view = with_shell_state(&state, &window_label_thread, |shell| {
+                build_navigate_view_for_window(shell, &window_label_thread)
+            })??;
             Ok((view, still_active))
         })();
         explorer_trace("deferred renderer sync: end");
         match outcome {
-            Ok((view, true)) => match serde_json::to_value(&view) {
-                Ok(payload) => {
-                    let _ = app_thread.emit("shell-navigate-rendered", payload);
-                }
-                Err(e) => {
-                    let _ = app_thread.emit(
-                        "shell-navigate-render-error",
-                        format!("serialize navigate view: {e}"),
-                    );
-                }
-            },
+            Ok((view, true)) => {
+                emit_shell_navigate_rendered(&app_thread, &window_label_thread, &view);
+            }
             Ok((_, false)) => {
                 explorer_trace("deferred renderer sync: skip emit (tab switched during navigate)");
             }
             Err(err) if err.starts_with("skip:") => {}
             Err(err) => {
-                let _ = app_thread.emit("shell-navigate-render-error", err);
+                emit_shell_navigate_render_error(&app_thread, &window_label_thread, err);
             }
         }
         let rerun = DEFERRED_RENDERER_SYNC_PENDING
@@ -3139,9 +3217,18 @@ fn spawn_renderer_sync_async_inner(app: AppHandle, policy: SyncRendererPolicy) {
                 again
             })
             .unwrap_or(false);
+        let rerun_window = DEFERRED_RENDERER_SYNC_PENDING_WINDOW
+            .lock()
+            .ok()
+            .and_then(|mut pending_window| pending_window.take())
+            .unwrap_or_else(|| window_label_thread.clone());
         if rerun {
             explorer_trace("deferred renderer sync: draining queued");
-            spawn_renderer_sync_async_inner(app_thread, SyncRendererPolicy::ForceNavigate);
+            spawn_renderer_sync_async_inner(
+                app_thread,
+                SyncRendererPolicy::ForceNavigate,
+                rerun_window,
+            );
         }
     });
 }
@@ -3214,10 +3301,19 @@ fn shell_promote_cef_osr(app: AppHandle, state: State<AppState>) -> Result<Navig
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -3231,20 +3327,37 @@ fn navigate(
 ) -> Result<NavigateView, String> {
     let label = shell_window_label(window_label);
     if lertiva_shell::is_secondary_window_label(&label) {
-        return state.with_shell_mut(&label, |shell| {
+        let (view, defer) = state.with_shell_mut(&label, |shell| {
             shell.navigate_active(&url).map_err(|e| e.to_string())?;
-            shell.persist_if_enabled_for_window(&label);
-            build_navigate_view(shell)
-        });
+            build_shell_view_after_mutation(
+                &state,
+                shell,
+                SyncRendererPolicy::ForceNavigate,
+                &label,
+            )
+        })?;
+        if defer {
+            spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate, &label);
+        }
+        return Ok(view);
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.navigate_active(&url).map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -3258,11 +3371,19 @@ fn new_tab(
 ) -> Result<NavigateView, String> {
     let label = shell_window_label(window_label);
     if lertiva_shell::is_secondary_window_label(&label) {
-        return state.with_shell_mut(&label, |shell| {
+        let (view, defer) = state.with_shell_mut(&label, |shell| {
             shell.new_tab(&url).map_err(|e| e.to_string())?;
-            shell.persist_if_enabled_for_window(&label);
-            build_navigate_view(shell)
-        });
+            build_shell_view_after_mutation(
+                &state,
+                shell,
+                SyncRendererPolicy::ForceNavigate,
+                &label,
+            )
+        })?;
+        if defer {
+            spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate, &label);
+        }
+        return Ok(view);
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
@@ -3273,10 +3394,19 @@ fn new_tab(
         shell.active_tab_id
     ));
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -3286,7 +3416,26 @@ fn activate_tab(
     app: AppHandle,
     state: State<AppState>,
     tab_id: u32,
+    window_label: Option<String>,
 ) -> Result<NavigateView, String> {
+    let label = shell_window_label(window_label);
+    if lertiva_shell::is_secondary_window_label(&label) {
+        let (view, defer) = state.with_shell_mut(&label, |shell| {
+            shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
+            build_shell_view_after_mutation(
+                &state,
+                shell,
+                SyncRendererPolicy::PreferCachedRender,
+                &label,
+            )
+        })?;
+        if defer {
+            spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate, &label);
+        } else {
+            spawn_paint_tick_resync_async(app, label.clone());
+        }
+        return Ok(view);
+    }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
@@ -3294,12 +3443,17 @@ fn activate_tab(
         &state,
         &mut shell,
         SyncRendererPolicy::PreferCachedRender,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
     )?;
     drop(shell);
     if defer {
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     } else {
-        spawn_paint_tick_resync_async(app);
+        spawn_paint_tick_resync_async(app, lertiva_shell::PRIMARY_WINDOW_LABEL.to_string());
     }
     Ok(view)
 }
@@ -3313,12 +3467,17 @@ fn shell_reopen_closed_tab(app: AppHandle, state: State<AppState>) -> Result<Nav
         &state,
         &mut shell,
         SyncRendererPolicy::PreferCachedRender,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
     )?;
     drop(shell);
     if defer {
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     } else {
-        spawn_paint_tick_resync_async(app);
+        spawn_paint_tick_resync_async(app, lertiva_shell::PRIMARY_WINDOW_LABEL.to_string());
     }
     Ok(view)
 }
@@ -3332,11 +3491,21 @@ fn close_tab(
 ) -> Result<NavigateView, String> {
     let label = shell_window_label(window_label);
     if lertiva_shell::is_secondary_window_label(&label) {
-        return state.with_shell_mut(&label, |shell| {
+        let (view, defer) = state.with_shell_mut(&label, |shell| {
             shell.close_tab(tab_id).map_err(|e| e.to_string())?;
-            shell.persist_if_enabled_for_window(&label);
-            build_navigate_view(shell)
-        });
+            build_shell_view_after_mutation(
+                &state,
+                shell,
+                SyncRendererPolicy::PreferCachedRender,
+                &label,
+            )
+        })?;
+        if defer {
+            spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate, &label);
+        } else {
+            spawn_paint_tick_resync_async(app, label.clone());
+        }
+        return Ok(view);
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
@@ -3345,12 +3514,17 @@ fn close_tab(
         &state,
         &mut shell,
         SyncRendererPolicy::PreferCachedRender,
+        lertiva_shell::PRIMARY_WINDOW_LABEL,
     )?;
     drop(shell);
     if defer {
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     } else {
-        spawn_paint_tick_resync_async(app);
+        spawn_paint_tick_resync_async(app, lertiva_shell::PRIMARY_WINDOW_LABEL.to_string());
     }
     Ok(view)
 }
@@ -3449,6 +3623,7 @@ struct ShellRuntimeDiagView {
     osr_tab_field_signoff_ready: bool,
     osr_tab_field_signoff_contract: String,
     osr_committed_tab_telemetry_contract: String,
+    osr_multi_window_routing_contract: String,
 }
 
 fn shell_osr_runtime_tab_sync(shell: &ShellState) -> (
@@ -3552,6 +3727,7 @@ fn shell_runtime_diag_view(shell: &ShellState) -> ShellRuntimeDiagView {
         osr_tab_field_signoff_ready,
         osr_tab_field_signoff_contract: MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT.to_string(),
         osr_committed_tab_telemetry_contract: MAC_OSR_COMMITTED_TAB_TELEMETRY_CONTRACT.to_string(),
+        osr_multi_window_routing_contract: MAC_OSR_MULTI_WINDOW_ROUTING_CONTRACT.to_string(),
     }
 }
 
@@ -4190,7 +4366,12 @@ fn run_gui_osr_smoke_boot(app: &AppHandle, state: &State<AppState>) {
         return;
     }
     let defer =
-        match build_shell_view_after_mutation(state, &mut shell, SyncRendererPolicy::ForceNavigate)
+        match build_shell_view_after_mutation(
+            state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )
         {
             Ok((_, d)) => d,
             Err(e) => {
@@ -4200,7 +4381,11 @@ fn run_gui_osr_smoke_boot(app: &AppHandle, state: &State<AppState>) {
         };
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app.clone(), SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app.clone(),
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     eprintln!("[explorer-gui-osr-smoke] boot navigate {url}");
 }
@@ -5720,10 +5905,19 @@ fn refresh_tab(app: AppHandle, state: State<AppState>) -> Result<NavigateView, S
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.refresh_active().map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -7829,10 +8023,19 @@ fn shell_go_back(app: AppHandle, state: State<AppState>) -> Result<NavigateView,
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_back_active().map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -7843,10 +8046,19 @@ fn shell_go_forward(app: AppHandle, state: State<AppState>) -> Result<NavigateVi
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.go_forward_active().map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -7857,10 +8069,19 @@ fn shell_navigate_home(app: AppHandle, state: State<AppState>) -> Result<Navigat
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     shell.navigate_home_active().map_err(|e| e.to_string())?;
     let (view, defer) =
-        build_shell_view_after_mutation(&state, &mut shell, SyncRendererPolicy::ForceNavigate)?;
+        build_shell_view_after_mutation(
+            &state,
+            &mut shell,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        )?;
     if defer {
         drop(shell);
-        spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate);
+        spawn_renderer_sync_async(
+            app,
+            SyncRendererPolicy::ForceNavigate,
+            lertiva_shell::PRIMARY_WINDOW_LABEL,
+        );
     }
     Ok(view)
 }
@@ -12020,6 +12241,14 @@ mod ui_locale_tests {
     fn osr_renderer_committed_tab_atomic_tracks_tab() {
         super::record_osr_renderer_committed_tab(9);
         assert_eq!(super::osr_renderer_committed_tab_id(), 9);
+    }
+
+    #[test]
+    fn navigate_view_carries_viewport_window_label() {
+        let shell = lertiva_shell::ShellState::new();
+        let view = super::build_navigate_view_for_window(&shell, "explorer-secondary-2")
+            .expect("navigate view");
+        assert_eq!(view.viewport_window_label, "explorer-secondary-2");
     }
 
     #[test]

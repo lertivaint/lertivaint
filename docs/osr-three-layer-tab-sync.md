@@ -70,6 +70,13 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - Aktif sekme: `lastShellChromeSnapshot` (`shellActiveTabId`)
 - Sözleşme: `mac-osr-ui-paint-guard-p13-v1`
 
+## P15 çoklu pencere OSR yönlendirme
+
+- `NavigateView.viewport_window_label` — UI stale global emit guard
+- `emit_to(window_label, shell-navigate-rendered)` — yalnızca hedef WebView
+- İkincil pencere `navigate` / `new_tab` / `close_tab` / `activate_tab` → CEF defer + window-scoped sync
+- Sözleşme: `mac-osr-multi-window-p15-v1`
+
 ## P14 committed tab telemetrisi
 
 - `OSR_RENDERER_COMMITTED_TAB_ID` — son başarılı CEF navigate/paint_tick commit

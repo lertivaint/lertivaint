@@ -26,6 +26,7 @@ for (const needle of [
   "mac-osr-intel-field-bridge-p8-v1",
   contract,
   "mac-osr-same-site-tab-p11-v1",
+  "mac-osr-ui-paint-guard-p13-v1",
 ]) {
   if (!probe.includes(needle)) {
     errors.push(`runtime-probe.sh: missing marker ${needle}`);

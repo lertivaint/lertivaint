@@ -64,6 +64,12 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-osr-input-diagnose.sh` — repo `verify-mac-osr-runtime-probe.mjs`
 - Sözleşme: `mac-osr-runtime-probe-p9-v1`
 
+## P13 UI paint guard
+
+- `renderMatchesActiveShellTab` — `paintOsrFromRender`, RAF fast path, cached SHM blit
+- Aktif sekme: `lastShellChromeSnapshot` (`shellActiveTabId`)
+- Sözleşme: `mac-osr-ui-paint-guard-p13-v1`
+
 ## P11 aynı origin çok sekme
 
 - Site child başına tek CEF belge — `RendererHost.site_cef_live_tab`

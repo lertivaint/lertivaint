@@ -54,6 +54,7 @@ for (const script of [
   "verify-mac-osr-ship-lock-integration.mjs",
   "verify-mac-osr-intel-field-bridge.mjs",
   "verify-mac-osr-runtime-probe.mjs",
+  "verify-mac-osr-ui-paint-guard.mjs",
 ]) {
   if (!fs.existsSync(path.join(root, "scripts", script))) {
     errors.push(`missing ${script}`);

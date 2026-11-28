@@ -563,7 +563,7 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.161-mac-osr-same-site-tab-p11-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.162-mac-osr-ui-paint-guard-p13-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
 pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
@@ -586,6 +586,8 @@ pub(crate) const MAC_OSR_DAILY_DRIVER_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-daily-driver-program-complete-v1";
 /// P11 aynı origin çok sekme; `verify-mac-osr-same-site-multi-tab.mjs`.
 pub(crate) const MAC_OSR_SAME_SITE_MULTI_TAB_CONTRACT: &str = "mac-osr-same-site-tab-p11-v1";
+/// P13 WebView canvas/RAF tab guard; `verify-mac-osr-ui-paint-guard.mjs`.
+pub(crate) const MAC_OSR_UI_PAINT_GUARD_CONTRACT: &str = "mac-osr-ui-paint-guard-p13-v1";
 
 fn explorer_trace(msg: &str) {
     let on = std::env::var("LERTIVAINT_EXPLORER_TRACE")

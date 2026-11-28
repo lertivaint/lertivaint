@@ -5,11 +5,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP="${1:-/Applications/Lertivaint Explorer.app}"
 CONTRACT="mac-osr-field-program-record-p19-v1"
 RECORD_DIR="${HOME}/Library/Application Support/lertivaint"
-STAMP_FILE="${RECORD_DIR}/mac-osr-tab-sync-signoff.ok"
+TAB_SYNC_STAMP="${RECORD_DIR}/mac-osr-tab-sync-signoff.ok"
 SYNC_JSON="${RECORD_DIR}/explorer-osr-tab-sync.json"
 P6_RECORD="${RECORD_DIR}/explorer-osr-daily-driver-signoff-last.json"
 OUT_RECORD="${RECORD_DIR}/explorer-osr-three-layer-program-record-last.json"
-STAMP_FILE="${RECORD_DIR}/mac-osr-three-layer-program-signoff.ok"
+THREE_LAYER_STAMP="${RECORD_DIR}/mac-osr-three-layer-program-signoff.ok"
 STAMP_CONTENT="mac-osr-program-signoff-chain-p21-v1"
 
 echo "=== mac-explorer-osr-field-program-record (P19) ==="
@@ -22,7 +22,7 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
-for req in "${STAMP_FILE}" "${SYNC_JSON}" "${P6_RECORD}"; do
+for req in "${TAB_SYNC_STAMP}" "${SYNC_JSON}" "${P6_RECORD}"; do
   if [[ ! -f "${req}" ]]; then
     echo "HATA: eksik dosya ${req}" >&2
     echo "  önce: bash scripts/mac-explorer-osr-three-layer-program-signoff.sh --mac-field \"${APP}\"" >&2
@@ -74,7 +74,7 @@ console.log('OK: wrote', outPath);
 " "${SYNC_JSON}" "${P6_RECORD}" "${OUT_RECORD}" "${CONTRACT}" "${WAVE_REPO}" "${APP}"
 
 mkdir -p "${RECORD_DIR}"
-printf '%s\n' "${STAMP_CONTENT}" > "${STAMP_FILE}"
-echo "OK: wrote ${STAMP_FILE}"
+printf '%s\n' "${STAMP_CONTENT}" > "${THREE_LAYER_STAMP}"
+echo "OK: wrote ${THREE_LAYER_STAMP}"
 
 echo "operatör: explorer-osr-three-layer-program-record-last.json — P19 saha kapanış"

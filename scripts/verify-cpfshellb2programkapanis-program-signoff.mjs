@@ -4,10 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const programWave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -22,9 +23,7 @@ const shipLock = fs.readFileSync(path.join(root, "scripts/cpf0-ship-lock-verify.
 const parityDoc = fs.readFileSync(path.join(root, "docs/SHELL_COMPETITOR_PARITY.md"), "utf8");
 const plan = fs.readFileSync(path.join(root, "docs/COMPETITOR_UX_100_PHASED_PLAN.md"), "utf8");
 
-if (!lib.includes("EXPLORER_SHELL_FIX_WAVE") || !lib.includes(wave)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 if (!lib.includes("SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT")) {
   errors.push("lib.rs: SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT missing");
 }
@@ -42,8 +41,8 @@ if (!mainJs.includes("shell_cpf_shell_b2_program_kapanis_parity_status")) {
 if (!signoffRs.includes("cpfshellb2programkapanis_competitor_contract_ready")) {
   errors.push("cpfshellb2programkapanis_signoff.rs: gate missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpfshellb2programkapanis_signoff.rs: last wave must be ${wave}`);
+if (!signoffRs.includes(programWave)) {
+  errors.push(`cpfshellb2programkapanis_signoff.rs: last wave must be ${programWave}`);
 }
 
 for (const needle of [

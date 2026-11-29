@@ -5,9 +5,15 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
+function libRsStrConst(libRsText, constName) {
+  const name = constName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const multiline = new RegExp(`${name}:\\s*&str\\s*=\\s*\\n\\s*"([^"]+)"`, "m");
+  const single = new RegExp(`${name}:\\s*&str\\s*=\\s*"([^"]+)"`, "m");
+  return (libRsText.match(multiline) || libRsText.match(single))?.[1] ?? null;
+}
+
 export function explorerShellFixWaveFromLibRs(libRsText) {
-  const m = libRsText.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/);
-  return m?.[1] ?? null;
+  return libRsStrConst(libRsText, "EXPLORER_SHELL_FIX_WAVE");
 }
 
 export function readExplorerShellFixWave() {
@@ -22,9 +28,15 @@ export function verifyExplorerShellFixWaveInLib(libRsText, errors) {
     errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE missing");
     return null;
   }
-  const ui = libRsText.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/)?.[1];
-  if (ui && ui !== wave) {
-    errors.push("lib.rs: SHELL_UI_MAIN_CACHE_QUERY must match EXPLORER_SHELL_FIX_WAVE");
+  const ui = libRsStrConst(libRsText, "SHELL_UI_MAIN_CACHE_QUERY");
+  if (!ui) {
+    errors.push("lib.rs: SHELL_UI_MAIN_CACHE_QUERY missing");
+    return wave;
+  }
+  if (ui !== wave) {
+    errors.push(
+      `lib.rs: EXPLORER_SHELL_FIX_WAVE must match SHELL_UI_MAIN_CACHE_QUERY (got wave=${wave} ui=${ui})`,
+    );
   }
   return wave;
 }

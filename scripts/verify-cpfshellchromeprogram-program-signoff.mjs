@@ -5,10 +5,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
 import { libRsConstValue } from "./rust-lib-const-value.mjs";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const programWave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -27,9 +28,7 @@ const shipLock = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
+verifyExplorerShellFixWaveInLib(lib, errors);
 if (
   !libRsConstValue(
     lib,
@@ -53,8 +52,8 @@ if (!mainJs.includes("shell_cpf_shell_chrome_program_parity_status")) {
 if (!signoffRs.includes("cpfshellchromeprogram_competitor_contract_ready")) {
   errors.push("cpfshellchromeprogram_signoff.rs: gate missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpfshellchromeprogram_signoff.rs: last wave must be ${wave}`);
+if (!signoffRs.includes(programWave)) {
+  errors.push(`cpfshellchromeprogram_signoff.rs: last wave must be ${programWave}`);
 }
 
 if (!shipLock.includes("verify-cpfshellchromeprogram-program-signoff.mjs")) {

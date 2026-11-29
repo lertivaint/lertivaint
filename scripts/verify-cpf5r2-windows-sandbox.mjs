@@ -4,15 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
+verifyExplorerShellFixWaveInLib(lib, errors);
 const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
@@ -26,9 +27,6 @@ const processModel = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
 if (!lib.includes('SHELL_CPF5R2_WINDOWS_CONTRACT: &str = "cpf5r2-windows-v1"')) {
   errors.push("lib.rs: SHELL_CPF5R2_WINDOWS_CONTRACT missing");
 }

@@ -1025,6 +1025,7 @@ dependencies = [
  "lertiva-extensions",
  "lertiva-integration-bootstrap",
  "lertiva-mobile",
+ "lertiva-net",
  "lertiva-osr-gpu",
  "lertiva-shell",
  "lertiva-sync",

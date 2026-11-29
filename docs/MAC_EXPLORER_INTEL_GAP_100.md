@@ -6,8 +6,8 @@ Operatör hedefi: üç katman / yarış / fluidity / dağıtım / kısmi yama ma
 |-------|------|-------------|-----------|--------|
 | **1** | Üç katmanlı mimari | `verify-mac-explorer-madde1-three-layer-100.mjs` | `mac-explorer-madde1-three-layer-100-field.sh --check --stamp` | **tamam** |
 | **2** | Asenkron yarış / P0 | `verify-mac-explorer-madde2-tab-race-100.mjs` | `mac-explorer-madde2-tab-race-100-field.sh --check --stamp` | **tamam** |
-| **3** | CPF-3 performans vs doğruluk | `verify-mac-explorer-madde3-fluidity-truth-100.mjs` | `mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp` | **aktif** |
-| **4** | Dağıtım döngüsü | `madde4-distribution-wave-100` | baseline + apply zorunlu kapı | sırada |
+| **3** | CPF-3 performans vs doğruluk | `verify-mac-explorer-madde3-fluidity-truth-100.mjs` | `mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp` | **tamam** |
+| **4** | Dağıtım döngüsü | `verify-mac-explorer-madde4-distribution-wave-100.mjs` | `mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp` | **aktif** |
 | **5** | Kısmi yamalar (#1354+) | `madde5-nav-meta-guard-100` | tüm platform saha parity | sırada |
 
 ## Madde 1 — Üç katmanlı mimari %100
@@ -68,3 +68,18 @@ bash scripts/mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp
 **Tam program signoff (isteğe bağlı strict):** `bash scripts/mac-explorer-cpf3-field-100-signoff.sh` · `LERTIVAINT_MADDE3_STRICT=1` Madde 3 field.
 
 **Stamp:** `mac-madde3-fluidity-truth-100.ok`
+
+## Madde 4 — Dağıtım döngüsü %100
+
+**Kabul:** Madde 3 stamp; `mac-explorer-field-baseline.sh` → `verdict: ALIGNED`; `quick-strings` dalga/UI tamam; nav `shell_fix_wave` = repo dalgası; `mac-madde4-distribution-wave-100.ok`.
+
+```bash
+cd ~/lertivaint && git pull origin main
+bash scripts/mac-explorer-field-baseline.sh
+# NEED_APPLY_LOCAL_BUILD ise:
+bash scripts/mac-explorer-apply-local-build.sh
+bash scripts/mac-explorer-field-baseline.sh
+bash scripts/mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp
+```
+
+**Stamp:** `mac-madde4-distribution-wave-100.ok`

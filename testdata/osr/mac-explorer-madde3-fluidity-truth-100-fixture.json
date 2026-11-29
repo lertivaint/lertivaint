@@ -1,0 +1,21 @@
+{
+  "contract": "mac-explorer-madde3-fluidity-truth-100-v1",
+  "title": "Madde 3 — CPF-3 performans vs doğruluk %100",
+  "intel_min_fused_hz": 12,
+  "repo_verifies": [
+    "verify-mac-explorer-faz4-cpf3-fluidity.mjs",
+    "verify-cpf3-fluidity-competitor-rubric.mjs",
+    "verify-cpf3-field-100-signoff.mjs"
+  ],
+  "field_prerequisite_stamps": [
+    "mac-madde2-tab-race-100.ok",
+    "mac-faz4-cpf3-fluidity-field.ok"
+  ],
+  "pass_requires": {
+    "madde2_stamp": true,
+    "faz4_field_stamp": true,
+    "cpf3_live_samples_min": 2,
+    "cpf3_fused_hz_min": 12,
+    "paste_dual_view_unified": true
+  }
+}

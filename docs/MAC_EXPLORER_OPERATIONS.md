@@ -48,6 +48,17 @@ bash scripts/mac-explorer-madde2-tab-race-100-field.sh --check --stamp
 
 Stamp: `mac-madde2-tab-race-100.ok` · plan: `docs/MAC_EXPLORER_INTEL_GAP_100.md` (Madde 2).
 
+## Madde 3 — CPF-3 fluidity truth %100
+
+Önkoşul: `mac-madde2-tab-race-100.ok`. Paste §4 `pct=null` ile saha `fused_hz` aynı dosyada birleşir (dual view).
+
+```bash
+bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp
+bash scripts/mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp
+```
+
+Stamp: `mac-madde3-fluidity-truth-100.ok` · tam CPF-3: `mac-explorer-cpf3-field-100-signoff.sh` (R5 JSON fixture — ayrı `*-r5-intel-tier.sh` yok).
+
 ## Faz 1 — verify dalga pini (ürün kapıları)
 
 Güncel saha dalgası `lib.rs` içinden okunur (`scripts/lib/explorer-shell-fix-wave.mjs`). Ürün verify’leri artık sabit `0.0.128-…` ile lib’i kırmamalı.

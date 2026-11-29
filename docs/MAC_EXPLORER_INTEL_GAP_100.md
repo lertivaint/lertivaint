@@ -5,8 +5,8 @@ Operatör hedefi: üç katman / yarış / fluidity / dağıtım / kısmi yama ma
 | Madde | Konu | Repo kapısı | Saha %100 | Durum |
 |-------|------|-------------|-----------|--------|
 | **1** | Üç katmanlı mimari | `verify-mac-explorer-madde1-three-layer-100.mjs` | `mac-explorer-madde1-three-layer-100-field.sh --check --stamp` | **tamam** |
-| **2** | Asenkron yarış / P0 | `verify-mac-explorer-madde2-tab-race-100.mjs` | `mac-explorer-madde2-tab-race-100-field.sh --check --stamp` | **aktif** |
-| **3** | CPF-3 performans vs doğruluk | `madde3-fluidity-truth-100` | unified Hz paste + signoff | sırada |
+| **2** | Asenkron yarış / P0 | `verify-mac-explorer-madde2-tab-race-100.mjs` | `mac-explorer-madde2-tab-race-100-field.sh --check --stamp` | **tamam** |
+| **3** | CPF-3 performans vs doğruluk | `verify-mac-explorer-madde3-fluidity-truth-100.mjs` | `mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp` | **aktif** |
 | **4** | Dağıtım döngüsü | `madde4-distribution-wave-100` | baseline + apply zorunlu kapı | sırada |
 | **5** | Kısmi yamalar (#1354+) | `madde5-nav-meta-guard-100` | tüm platform saha parity | sırada |
 
@@ -52,3 +52,19 @@ bash scripts/mac-explorer-madde2-tab-race-100-field.sh --check --stamp
 **Stamp:** `~/Library/Application Support/lertivaint/mac-madde2-tab-race-100.ok`
 
 Crash penceresi: `LERTIVAINT_MADDE2_CRASH_HOURS=24` (varsayılan).
+
+## Madde 3 — CPF-3 performans vs doğruluk %100
+
+**Kabul:** Madde 2 stamp; Faz 4 fluidity PASS + `mac-faz4-cpf3-fluidity-field.ok`; `cpf3-fluidity-status-last.json` içinde `live_frame_sample_count≥2` ve `fused_hz_estimate≥12`; paste §4 **unified Hz** (`saha_fused_hz` / `felt` — `pct=null` günlük export ile çelişki değil); `mac-madde3-fluidity-truth-100.ok`.
+
+```bash
+cd ~/lertivaint && git pull origin main
+# F2 scroll + Hub Akıcılık, sonra:
+bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp
+bash scripts/mac-explorer-intel-paste-report.sh --refresh
+bash scripts/mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp
+```
+
+**Tam program signoff (isteğe bağlı strict):** `bash scripts/mac-explorer-cpf3-field-100-signoff.sh` · `LERTIVAINT_MADDE3_STRICT=1` Madde 3 field.
+
+**Stamp:** `mac-madde3-fluidity-truth-100.ok`

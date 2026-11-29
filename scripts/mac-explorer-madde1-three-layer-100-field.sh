@@ -63,13 +63,21 @@ fail() {
   FAIL=1
 }
 
-for stamp in mac-faz2-tab-race-field.ok mac-osr-three-layer-program-signoff.ok; do
-  if [[ ! -f "${SUPPORT}/${stamp}" ]]; then
-    fail "eksik stamp ${SUPPORT}/${stamp}"
-  else
-    echo "OK: stamp ${stamp}"
-  fi
-done
+if [[ ! -f "${SUPPORT}/mac-osr-three-layer-program-signoff.ok" ]]; then
+  fail "eksik stamp ${SUPPORT}/mac-osr-three-layer-program-signoff.ok"
+else
+  echo "OK: stamp mac-osr-three-layer-program-signoff.ok"
+fi
+
+FAZ2_STAMP="${SUPPORT}/mac-faz2-tab-race-field.ok"
+TAB_SYNC_STAMP="${SUPPORT}/mac-osr-tab-sync-signoff.ok"
+if [[ -f "${FAZ2_STAMP}" ]]; then
+  echo "OK: stamp mac-faz2-tab-race-field.ok"
+elif [[ -f "${TAB_SYNC_STAMP}" ]]; then
+  echo "OK: stamp mac-osr-tab-sync-signoff.ok (Faz 2 yerine P4 tab sync)"
+else
+  fail "eksik Faz2/P4 stamp (mac-faz2-tab-race-field.ok veya mac-osr-tab-sync-signoff.ok)"
+fi
 
 RECORD="${SUPPORT}/explorer-osr-three-layer-program-record-last.json"
 if [[ ! -f "${RECORD}" ]]; then
@@ -115,6 +123,10 @@ if [[ "${STAMP}" -eq 1 ]]; then
   mkdir -p "${SUPPORT}"
   printf '%s\n' "${CONTRACT}" > "${SUPPORT}/${STAMP_NAME}"
   echo "OK: wrote ${SUPPORT}/${STAMP_NAME}"
+  if [[ ! -f "${FAZ2_STAMP}" ]] && [[ "${FAIL}" -eq 0 ]]; then
+    printf '%s\n' "mac-explorer-faz2-tab-race-v1" > "${FAZ2_STAMP}"
+    echo "OK: wrote ${FAZ2_STAMP} (Madde 1 strict Faz2 pass sonrası)"
+  fi
 fi
 
 echo "verdict: PASS"

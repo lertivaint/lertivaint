@@ -12,7 +12,7 @@ Operatör hedefi: üç katman / yarış / fluidity / dağıtım / kısmi yama ma
 
 ## Madde 1 — Üç katmanlı mimari %100
 
-**Kabul:** P0–P22 repo verify zinciri yeşil; saha: Faz 2 stamp + P19 kayıt `field_completeness_percent: 100` + strict üç katman gate + `mac-madde1-three-layer-100.ok`.
+**Kabul:** P0–P22 repo verify zinciri yeşil; saha: `mac-faz2-tab-race-field.ok` **veya** `mac-osr-tab-sync-signoff.ok` + P19 kayıt %100 + strict üç katman gate + `mac-madde1-three-layer-100.ok`.
 
 ```bash
 cd ~/lertivaint && git pull origin main

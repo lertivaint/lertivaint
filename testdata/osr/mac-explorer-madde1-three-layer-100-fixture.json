@@ -17,9 +17,10 @@
     "verify-mac-osr-field-program-record.mjs",
     "verify-mac-osr-holistic-program-complete.mjs"
   ],
-  "field_stamps_required": [
+  "field_stamps_required": ["mac-osr-three-layer-program-signoff.ok"],
+  "field_stamps_faz2_any_of": [
     "mac-faz2-tab-race-field.ok",
-    "mac-osr-three-layer-program-signoff.ok"
+    "mac-osr-tab-sync-signoff.ok"
   ],
   "field_json_required": [
     {

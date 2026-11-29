@@ -7,6 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contract = "mac-explorer-madde1-three-layer-100-v1";
+const fieldCheckOnly = process.env.LERTIVAINT_MADDE1_FIELD_CHECK === "1";
 const errors = [];
 
 const fixturePath = path.join(
@@ -40,16 +41,20 @@ if (!fs.existsSync(gapDoc)) {
   errors.push("MAC_EXPLORER_INTEL_GAP_100.md: Madde 1 section");
 }
 
-const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");
-if (!fs.readFileSync(ops, "utf8").includes("madde1-three-layer-100")) {
-  errors.push("MAC_EXPLORER_OPERATIONS.md: Madde 1 gate");
-}
+if (!fieldCheckOnly) {
+  const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");
+  if (!fs.readFileSync(ops, "utf8").includes("madde1-three-layer-100")) {
+    errors.push("MAC_EXPLORER_OPERATIONS.md: Madde 1 gate");
+  }
 
-const faz2Fixture = path.join(root, "testdata/osr/mac-explorer-faz2-tab-race-fixture.json");
-const faz2 = JSON.parse(fs.readFileSync(faz2Fixture, "utf8"));
-const s8 = faz2.scenarios?.find((s) => s.id === "S8");
-if (!s8) {
-  errors.push("faz2 fixture: missing S8 multi-window scenario (Madde 1)");
+  const faz2Fixture = path.join(root, "testdata/osr/mac-explorer-faz2-tab-race-fixture.json");
+  const faz2 = JSON.parse(fs.readFileSync(faz2Fixture, "utf8"));
+  const s8 = faz2.scenarios?.find((s) => s.id === "S8");
+  if (!s8) {
+    errors.push("faz2 fixture: missing S8 multi-window scenario (Madde 1)");
+  }
+} else {
+  console.log("verify-mac-explorer-madde1-three-layer-100: field-check (skip ops/S8 repo pins)");
 }
 
 if (errors.length) {

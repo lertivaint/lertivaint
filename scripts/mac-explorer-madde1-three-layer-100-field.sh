@@ -33,7 +33,11 @@ echo "madde: 1 (üç katmanlı mimari)"
 echo "repo_wave: $(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || echo '?')"
 echo "app: ${APP}"
 
-node "${ROOT}/scripts/verify-mac-explorer-madde1-three-layer-100.mjs"
+if [[ "${CHECK}" -eq 1 ]]; then
+  LERTIVAINT_MADDE1_FIELD_CHECK=1 node "${ROOT}/scripts/verify-mac-explorer-madde1-three-layer-100.mjs"
+else
+  node "${ROOT}/scripts/verify-mac-explorer-madde1-three-layer-100.mjs"
+fi
 
 if [[ "${CHECK}" -eq 0 ]]; then
   echo ""

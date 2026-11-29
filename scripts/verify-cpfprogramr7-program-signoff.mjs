@@ -7,7 +7,7 @@ import { execSync } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const programR7Wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
@@ -26,8 +26,20 @@ const shipLock = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
+const waveMatch =
+  lib.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*\n\s*"([^"]+)"/) ||
+  lib.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/);
+const uiMatch =
+  lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*\n\s*"([^"]+)"/) ||
+  lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/);
+if (!waveMatch) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE missing");
+} else if (!uiMatch) {
+  errors.push("lib.rs: SHELL_UI_MAIN_CACHE_QUERY missing");
+} else if (waveMatch[1] !== uiMatch[1]) {
+  errors.push(
+    `lib.rs: EXPLORER_SHELL_FIX_WAVE must match SHELL_UI_MAIN_CACHE_QUERY (got wave=${waveMatch[1]} ui=${uiMatch[1]})`,
+  );
 }
 if (!lib.includes('SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT: &str = "cpfprogramr7-signoff-v1"')) {
   errors.push("lib.rs: SHELL_CPFPROGRAMR7_SIGNOFF_CONTRACT missing");
@@ -62,8 +74,10 @@ if (!signoffRs.includes("cpfprogramr7_competitor_contract_ready")) {
 if (!signoffRs.includes("CPF_PROGRAM_R7_TARGETS")) {
   errors.push("cpfprogramr7_signoff.rs: CPF_PROGRAM_R7_TARGETS missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpfprogramr7_signoff.rs: CPF_PROGRAM_R7_LAST_WAVE must be ${wave}`);
+if (!signoffRs.includes(programR7Wave)) {
+  errors.push(
+    `cpfprogramr7_signoff.rs: CPF_PROGRAM_R7_LAST_WAVE must be ${programR7Wave}`,
+  );
 }
 
 for (const script of [

@@ -1,0 +1,14 @@
+{
+  "contract": "mac-explorer-madde5-nav-meta-guard-100-v1",
+  "title": "Madde 5 — nav meta guard (#1354+) %100",
+  "repo_verifies": [
+    "verify-mac-explorer-madde2-tab-race-100.mjs",
+    "verify-mac-osr-committed-tab-telemetry.mjs"
+  ],
+  "field_prerequisite_stamps": [
+    "mac-madde4-distribution-wave-100.ok",
+    "mac-madde3-fluidity-truth-100.ok",
+    "mac-madde2-tab-race-100.ok",
+    "mac-madde1-three-layer-100.ok"
+  ]
+}

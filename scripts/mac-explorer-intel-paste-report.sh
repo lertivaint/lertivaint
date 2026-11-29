@@ -192,6 +192,7 @@ for name in (
     "mac-madde2-tab-race-100.ok",
     "mac-madde3-fluidity-truth-100.ok",
     "mac-madde4-distribution-wave-100.ok",
+    "mac-madde5-nav-meta-guard-100.ok",
     "mac-faz4-cpf3-fluidity-field.ok",
 ):
     p = os.path.join(support, name)
@@ -404,8 +405,14 @@ madde1_stamp = os.path.join(support, "mac-madde1-three-layer-100.ok")
 madde2_stamp = os.path.join(support, "mac-madde2-tab-race-100.ok")
 madde3_stamp = os.path.join(support, "mac-madde3-fluidity-truth-100.ok")
 madde4_stamp = os.path.join(support, "mac-madde4-distribution-wave-100.ok")
+madde5_stamp = os.path.join(support, "mac-madde5-nav-meta-guard-100.ok")
 faz8_stamp = os.path.join(support, "mac-faz8-intel-autopilot-field.ok")
 faz7_stamp = os.path.join(support, "mac-faz7-daily-lock-field.ok")
+if os.path.isfile(madde5_stamp):
+    print("  Madde 5 nav meta guard: %100 (mac-madde5-nav-meta-guard-100.ok)")
+    print("  Intel beş madde planı: TAMAM (Madde 1–5 stamp)")
+elif os.path.isfile(madde4_stamp):
+    print("  Madde 5 nav meta: bekliyor — bash scripts/mac-explorer-madde5-nav-meta-guard-100-field.sh --check --stamp")
 if os.path.isfile(madde4_stamp):
     print("  Madde 4 dağıtım döngüsü: %100 (mac-madde4-distribution-wave-100.ok)")
 elif os.path.isfile(madde3_stamp):

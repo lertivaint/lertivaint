@@ -59,6 +59,17 @@ bash scripts/mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp
 
 Stamp: `mac-madde3-fluidity-truth-100.ok` · tam CPF-3: `mac-explorer-cpf3-field-100-signoff.sh` (R5 JSON fixture — ayrı `*-r5-intel-tier.sh` yok).
 
+## Madde 4 — dağıtım döngüsü %100
+
+Önkoşul: `mac-madde3-fluidity-truth-100.ok`. Faz 0 baseline ALIGNED + apply-local-build yolu.
+
+```bash
+bash scripts/mac-explorer-field-baseline.sh
+bash scripts/mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp
+```
+
+Stamp: `mac-madde4-distribution-wave-100.ok`.
+
 ## Faz 1 — verify dalga pini (ürün kapıları)
 
 Güncel saha dalgası `lib.rs` içinden okunur (`scripts/lib/explorer-shell-fix-wave.mjs`). Ürün verify’leri artık sabit `0.0.128-…` ile lib’i kırmamalı.

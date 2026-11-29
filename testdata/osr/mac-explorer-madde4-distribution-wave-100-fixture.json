@@ -1,0 +1,20 @@
+{
+  "contract": "mac-explorer-madde4-distribution-wave-100-v1",
+  "title": "Madde 4 — dağıtım döngüsü %100",
+  "repo_verifies": [
+    "verify-mac-explorer-field-baseline.mjs",
+    "verify-faz1-shell-wave-pins.mjs"
+  ],
+  "field_prerequisite_stamps": ["mac-madde3-fluidity-truth-100.ok"],
+  "distribution_scripts": [
+    "mac-explorer-field-baseline.sh",
+    "mac-explorer-apply-local-build.sh",
+    "mac-explorer-quick-strings.sh"
+  ],
+  "pass_requires": {
+    "madde3_stamp": true,
+    "baseline_verdict_aligned": true,
+    "runtime_probe_wave_ok": true,
+    "bundle_index_wave_ok": true
+  }
+}

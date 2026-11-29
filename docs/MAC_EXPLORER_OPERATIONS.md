@@ -70,6 +70,18 @@ bash scripts/mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp
 
 Stamp: `mac-madde4-distribution-wave-100.ok`.
 
+## Madde 5 — nav meta guard (#1354+) %100
+
+Önkoşul: `mac-madde4-distribution-wave-100.ok`. Cross-tab stale input / committed tab meta.
+
+```bash
+bash scripts/mac-explorer-osr-input-diagnose.sh
+LERTIVAINT_FAZ2_TAB_RACE_STRICT=1 bash scripts/mac-explorer-faz2-tab-race-field.sh --check
+bash scripts/mac-explorer-madde5-nav-meta-guard-100-field.sh --check --stamp
+```
+
+Stamp: `mac-madde5-nav-meta-guard-100.ok`.
+
 ## Faz 1 — verify dalga pini (ürün kapıları)
 
 Güncel saha dalgası `lib.rs` içinden okunur (`scripts/lib/explorer-shell-fix-wave.mjs`). Ürün verify’leri artık sabit `0.0.128-…` ile lib’i kırmamalı.

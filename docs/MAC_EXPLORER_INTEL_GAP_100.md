@@ -7,8 +7,8 @@ Operatör hedefi: üç katman / yarış / fluidity / dağıtım / kısmi yama ma
 | **1** | Üç katmanlı mimari | `verify-mac-explorer-madde1-three-layer-100.mjs` | `mac-explorer-madde1-three-layer-100-field.sh --check --stamp` | **tamam** |
 | **2** | Asenkron yarış / P0 | `verify-mac-explorer-madde2-tab-race-100.mjs` | `mac-explorer-madde2-tab-race-100-field.sh --check --stamp` | **tamam** |
 | **3** | CPF-3 performans vs doğruluk | `verify-mac-explorer-madde3-fluidity-truth-100.mjs` | `mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp` | **tamam** |
-| **4** | Dağıtım döngüsü | `verify-mac-explorer-madde4-distribution-wave-100.mjs` | `mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp` | **aktif** |
-| **5** | Kısmi yamalar (#1354+) | `madde5-nav-meta-guard-100` | tüm platform saha parity | sırada |
+| **4** | Dağıtım döngüsü | `verify-mac-explorer-madde4-distribution-wave-100.mjs` | `mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp` | **tamam** |
+| **5** | Kısmi yamalar (#1354+) | `verify-mac-explorer-madde5-nav-meta-guard-100.mjs` | `mac-explorer-madde5-nav-meta-guard-100-field.sh --check --stamp` | **aktif** |
 
 ## Madde 1 — Üç katmanlı mimari %100
 
@@ -83,3 +83,20 @@ bash scripts/mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp
 ```
 
 **Stamp:** `mac-madde4-distribution-wave-100.ok`
+
+## Madde 5 — Nav meta guard (#1354+) %100
+
+**Kabul:** Madde 1–4 stamp; repo: committed-tab telemetry + nav IPC recovery + deferred plan + Madde 2 verify; saha: `explorer-osr-last-nav.json` yeşil, `deferred-navigate-in-progress` yok; `explorer-osr-tab-sync.json` → `field_signoff_ready` ve `active_matches_committed`; son input aktif sekmeyle uyumlu; `LERTIVAINT_FAZ2_TAB_RACE_STRICT=1` PASS; `mac-madde5-nav-meta-guard-100.ok`.
+
+```bash
+cd ~/lertivaint && git pull origin main
+node scripts/verify-mac-explorer-madde5-nav-meta-guard-100.mjs
+
+# macOS (önce Madde 4 stamp):
+bash scripts/mac-explorer-osr-input-diagnose.sh
+LERTIVAINT_FAZ2_TAB_RACE_STRICT=1 bash scripts/mac-explorer-faz2-tab-race-field.sh --check
+bash scripts/mac-explorer-madde5-nav-meta-guard-100-field.sh --check --stamp
+LERTIVAINT_MADDE5_STRICT=1 bash scripts/mac-explorer-madde5-nav-meta-guard-100-field.sh --check --stamp
+```
+
+**Stamp:** `mac-madde5-nav-meta-guard-100.ok` — beş madde tamamlandığında Intel gap planı saha %100 kapanır.

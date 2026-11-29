@@ -1,0 +1,24 @@
+{
+  "contract": "cpf1-motor-faz0-v1",
+  "title": "CPF-1 motor Faz 0 — ship kilidi önkoşul",
+  "repo_verifies": ["verify-cpf0-ship-lock.mjs", "verify-c3-cef-competitor.mjs"],
+  "field_prerequisite_stamps": ["mac-madde4-distribution-wave-100.ok"],
+  "motor_scripts": [
+    "cpf0-ship-lock-verify.sh",
+    "mac-explorer-bundled-renderer-smoke.sh",
+    "mac-explorer-golden-url-smoke.sh",
+    "mac-explorer-smoke-preflight.sh"
+  ],
+  "pass_requires": {
+    "madde4_stamp": true,
+    "baseline_verdict_aligned": true,
+    "bundled_smoke_example_ok": true,
+    "cpf0_repo_verify": true
+  },
+  "next_phase": {
+    "faz": 1,
+    "wave": "CPF-1R-1",
+    "field_script": "mac-explorer-cpf1-motor-faz1-field.sh",
+    "hint": "golden 50 URL — henüz faz1 field script ayrı dalgada"
+  }
+}

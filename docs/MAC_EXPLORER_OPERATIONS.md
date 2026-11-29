@@ -448,26 +448,34 @@ bash scripts/mac-explorer-osr-parity-matrix.sh "/Applications/Lertivaint Explore
 LERTIVAINT_EXPLORER_TRACE=1 bash scripts/mac-explorer-launch-trace.sh
 ```
 
-4. Golden URL (bundled renderer) — **Explorer tamamen kapalıyken** (`⌘Q`); açıkken smoke ikinci CEF motoru başlatır → GUI’de `renderer exited without navigation_committed`. Smoke artık **exit 8** ile durur (`mac-explorer-smoke-preflight.sh`); zorunlu bypass: `LERTIVAINT_ALLOW_CONCURRENT_SMOKE=1`.
+4. **CPF-1 motor Faz 0** (ship kilidi — Madde 4 stamp sonrası; `cpf1-motor-faz0-v1`):
+
+```bash
+bash scripts/mac-explorer-cpf1-motor-faz0-field.sh --check --stamp
+```
+
+Önkoşul: `mac-madde4-distribution-wave-100.ok` · baseline **ALIGNED** · bundled `example.com`. İsteğe bağlı aynı oturumda golden 50: `LERTIVAINT_CPF1_FAZ0_GOLDEN=1`.
+
+5. Golden URL (bundled renderer) — **Explorer tamamen kapalıyken** (`⌘Q`); açıkken smoke ikinci CEF motoru başlatır → GUI’de `renderer exited without navigation_committed`. Smoke artık **exit 8** ile durur (`mac-explorer-smoke-preflight.sh`); zorunlu bypass: `LERTIVAINT_ALLOW_CONCURRENT_SMOKE=1`. (Motor **Faz 1** / CPF-1R-1.)
 
 ```bash
 bash scripts/mac-explorer-golden-url-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-5. Motor çoklu sekme mock (CPF-1R-4):
+6. Motor çoklu sekme mock (CPF-1R-4):
 
 ```bash
 bash scripts/mac-explorer-bundled-renderer-multi-tab-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-6. Motor soğuk boot (CPF-1R-2, taze CEF profili × N):
+7. Motor soğuk boot (CPF-1R-2, taze CEF profili × N):
 
 ```bash
 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"
 LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-7. Motor Big Sur stabilite (CPF-1R-5, ICU + Helper + bundled nav):
+8. Motor Big Sur stabilite (CPF-1R-5, ICU + Helper + bundled nav):
 
 ```bash
 bash scripts/mac-explorer-cef-big-sur-stability-smoke.sh "/Applications/Lertivaint Explorer.app"
@@ -475,7 +483,7 @@ bash scripts/mac-explorer-cef-big-sur-stability-smoke.sh "/Applications/Lertivai
 
 Intel Big Sur (Playwright waiver): `bash scripts/mac-explorer-preflight-big-sur-skip.sh`
 
-8. Motor bellek / helper tavanı (CPF-1R-6):
+9. Motor bellek / helper tavanı (CPF-1R-6):
 
 ```bash
 bash scripts/mac-explorer-cef-motor-memory-soak-smoke.sh "/Applications/Lertivaint Explorer.app"
@@ -484,14 +492,14 @@ LERTIVAINT_CPF1_GOLDEN_NAV_LIMIT=50 bash scripts/mac-explorer-cef-motor-memory-s
 
 Zombie helper: `bash scripts/mac-explorer-reset-shell-state.sh`
 
-9. Motor uzun oturum (CPF-1R-7, 4×50 golden → stamp):
+10. Motor uzun oturum (CPF-1R-7, 4×50 golden → stamp):
 
 ```bash
 bash scripts/mac-explorer-cef-motor-long-session-smoke.sh "/Applications/Lertivaint Explorer.app"
 cat ~/Library/Application\ Support/lertivaint/cef-motor-long-session.ok
 ```
 
-10. Motor program kapanış (CPF-1R-10, R-2…R-9 + C3 repo zinciri):
+11. Motor program kapanış (CPF-1R-10, R-2…R-9 + C3 repo zinciri):
 
 ```bash
 node scripts/verify-cpf1-cef-motor-100-program-complete.mjs

@@ -51,6 +51,18 @@
 
 ---
 
+## Faz 0 — operatör kapısı (CPF-0 önkoşul)
+
+Madde 4 (dağıtım) stamp sonrası motor yolunun ilk saha adımı:
+
+```bash
+bash scripts/mac-explorer-cpf1-motor-faz0-field.sh --check --stamp
+# İsteğe bağlı aynı oturumda golden 50:
+LERTIVAINT_CPF1_FAZ0_GOLDEN=1 bash scripts/mac-explorer-cpf1-motor-faz0-field.sh --check --stamp
+```
+
+Çıktı: `mac-cpf1-motor-faz0.ok` · sonraki **Faz 1** = R-1 golden (`mac-explorer-golden-url-smoke.sh`).
+
 ## R-0 kapanış (CPF-0 — mevcut)
 
 ```bash

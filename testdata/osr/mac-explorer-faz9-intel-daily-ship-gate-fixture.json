@@ -1,0 +1,28 @@
+{
+  "contract": "mac-explorer-faz9-intel-daily-ship-gate-v1",
+  "faz8_stamp": "mac-faz8-intel-autopilot-field.ok",
+  "required_stamps": [
+    "shell-daily-smoke.ok",
+    "shell-kill-restore-smoke.ok",
+    "mac-osr-tab-sync-signoff.ok",
+    "mac-osr-three-layer-program-signoff.ok"
+  ],
+  "signoff_json_min_percent": 100,
+  "scenarios": [
+    {
+      "id": "S1",
+      "title": "Intel daily ship gate",
+      "steps": "bash scripts/mac-explorer-intel-daily-ship-gate.sh \"/Applications/Lertivaint Explorer.app\""
+    },
+    {
+      "id": "S2",
+      "title": "Holistik OSR (isteğe bağlı)",
+      "steps": "bash scripts/mac-explorer-osr-holistic-program-complete.sh --mac-field"
+    },
+    {
+      "id": "S3",
+      "title": "Paste snapshot",
+      "steps": "bash scripts/mac-explorer-intel-paste-report.sh --refresh"
+    }
+  ]
+}

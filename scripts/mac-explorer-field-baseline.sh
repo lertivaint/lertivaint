@@ -136,8 +136,10 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
-    if [[ -f "${SUPPORT}/mac-faz8-intel-autopilot-field.ok" ]]; then
-      echo "  Intel Faz 0→8: TAMAM — günlük: open-daily-driver + baseline + paste --refresh"
+    if [[ -f "${SUPPORT}/mac-faz9-intel-daily-ship-gate-field.ok" ]]; then
+      echo "  Intel Faz 0→9: TAMAM — günlük: open-daily-driver + baseline + paste --refresh"
+    elif [[ -f "${SUPPORT}/mac-faz8-intel-autopilot-field.ok" ]]; then
+      echo "  Devam: Faz 9 ship gate: bash scripts/mac-explorer-faz9-intel-daily-ship-gate-field.sh"
     elif [[ -f "${SUPPORT}/mac-faz7-daily-lock-field.ok" ]]; then
       echo "  Devam: Faz 8 autopilot: bash scripts/mac-explorer-faz8-intel-autopilot-field.sh"
     elif [[ -f "${SUPPORT}/mac-faz6-cpf-parity-field.ok" ]]; then

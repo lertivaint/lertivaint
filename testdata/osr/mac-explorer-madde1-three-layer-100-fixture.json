@@ -1,0 +1,36 @@
+{
+  "contract": "mac-explorer-madde1-three-layer-100-v1",
+  "title": "Madde 1 — üç katmanlı mimari %100",
+  "repo_verifies": [
+    "verify-mac-explorer-faz2-tab-race.mjs",
+    "verify-mac-osr-tab-sync-signoff.mjs",
+    "verify-mac-osr-same-site-multi-tab.mjs",
+    "verify-mac-osr-ui-paint-guard.mjs",
+    "verify-mac-osr-committed-tab-telemetry.mjs",
+    "verify-mac-osr-multi-window-routing.mjs",
+    "verify-mac-osr-input-cef-lag.mjs",
+    "verify-mac-osr-deferred-plan-queue.mjs",
+    "verify-mac-osr-renderer-mutex-scope.mjs",
+    "verify-mac-osr-nav-ipc-recovery.mjs",
+    "verify-mac-osr-tab-sync-program-complete.mjs",
+    "verify-mac-osr-three-layer-program-signoff.mjs",
+    "verify-mac-osr-field-program-record.mjs",
+    "verify-mac-osr-holistic-program-complete.mjs"
+  ],
+  "field_stamps_required": [
+    "mac-faz2-tab-race-field.ok",
+    "mac-osr-three-layer-program-signoff.ok"
+  ],
+  "field_json_required": [
+    {
+      "path": "explorer-osr-three-layer-program-record-last.json",
+      "keys": ["field_signoff_ready", "field_completeness_percent"]
+    }
+  ],
+  "pass_requires": {
+    "field_signoff_ready": true,
+    "field_completeness_percent": 100,
+    "deferred_nav_absent_in_last_nav": true,
+    "wave_aligned_with_repo": true
+  }
+}

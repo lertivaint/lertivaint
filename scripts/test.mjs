@@ -86,6 +86,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-holistic-program-complete.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-explorer-madde1-three-layer-100.mjs", {
+    stdio: "inherit",
+  });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");
 }

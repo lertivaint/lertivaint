@@ -123,7 +123,11 @@ if [[ -f "${NAV_JSON}" ]]; then
 fi
 
 if [[ "${STRICT}" == "1" ]]; then
-  if ! bash "${ROOT}/scripts/mac-explorer-field-baseline.sh" "${APP}" 2>&1 | grep -q '^verdict: ALIGNED'; then
+  # grep -q closes the pipe early; with pipefail the baseline writer can SIGPIPE (exit 141).
+  set +o pipefail
+  baseline_out="$(bash "${ROOT}/scripts/mac-explorer-field-baseline.sh" "${APP}" 2>&1)" || true
+  set -o pipefail
+  if ! printf '%s\n' "${baseline_out}" | grep -q '^verdict: ALIGNED'; then
     fail "STRICT: baseline ALIGNED"
   else
     echo "OK: baseline ALIGNED (strict)"

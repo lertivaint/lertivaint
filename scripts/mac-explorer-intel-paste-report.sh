@@ -387,8 +387,13 @@ for name, script in checks:
 
 sec("8) Sonraki komutlar (sıra)")
 faz9_stamp = os.path.join(support, "mac-faz9-intel-daily-ship-gate-field.ok")
+madde1_stamp = os.path.join(support, "mac-madde1-three-layer-100.ok")
 faz8_stamp = os.path.join(support, "mac-faz8-intel-autopilot-field.ok")
 faz7_stamp = os.path.join(support, "mac-faz7-daily-lock-field.ok")
+if os.path.isfile(madde1_stamp):
+    print("  Madde 1 üç katman: %100 (mac-madde1-three-layer-100.ok)")
+elif os.path.isfile(faz9_stamp):
+    print("  Madde 1 üç katman: bekliyor — bash scripts/mac-explorer-madde1-three-layer-100-field.sh --check --stamp")
 if os.path.isfile(faz9_stamp):
     print("  Intel Faz 0→9: TAMAM (mac-faz9-intel-daily-ship-gate-field.ok)")
     print("  Günlük açılış: bash scripts/mac-explorer-open-daily-driver.sh")

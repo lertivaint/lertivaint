@@ -36,6 +36,11 @@
       "id": "S7",
       "title": "Sign-off yenileme (0.0.179+ önerilir)",
       "steps": "Aktif sekmede bir OSR tık veya sekme çubuğunda son aktif sekmeye bir kez daha tık; ardından --check. Eski sekmeden kalan input artık signoff’ta yok sayılır."
+    },
+    {
+      "id": "S8",
+      "title": "Çoklu pencere (P15)",
+      "steps": "Cmd+N ikinci pencere → her pencerede farklı OSR URL → pencereler arası geçiş → aktif pencerede OSR tık; sync json field_signoff_ready kalmalı."
     }
   ],
   "pass_requires": [

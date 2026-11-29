@@ -26,6 +26,17 @@ Faz planı (0→9): bu dosyada Faz 0–9; OSR üç katman P0–P23: `docs/osr-th
 
 **Shell yorumu:** Komut satırının sonuna `# not` eklemeyin — zsh bazen `#`’yi argüman sayar (`app: #`, `NEED_APPLY_LOCAL_BUILD` sahte alarmı). Her komutu **ayrı satırda**, yorumsuz çalıştırın.
 
+## Madde 1 — üç katman %100 (Intel gap kapanışı)
+
+Beş maddelik plan: `docs/MAC_EXPLORER_INTEL_GAP_100.md`. Madde 1, P0–P22 repo zincirini ve saha stamp’lerini tek kapıda toplar.
+
+```bash
+node scripts/verify-mac-explorer-madde1-three-layer-100.mjs
+bash scripts/mac-explorer-madde1-three-layer-100-field.sh --check --stamp
+```
+
+Faz 2 senaryoları **S1–S8** (S8 çoklu pencere). Repo: `verify-mac-explorer-madde1-three-layer-100.mjs` · stamp: `mac-madde1-three-layer-100.ok`.
+
 ## Faz 1 — verify dalga pini (ürün kapıları)
 
 Güncel saha dalgası `lib.rs` içinden okunur (`scripts/lib/explorer-shell-fix-wave.mjs`). Ürün verify’leri artık sabit `0.0.128-…` ile lib’i kırmamalı.
@@ -44,7 +55,7 @@ Envanter yalnızca raporlar; CPF **program-signoff** verify’leri hâlâ tarihs
 ```bash
 cd ~/lertivaint && git pull origin main
 bash scripts/mac-explorer-faz2-tab-race-field.sh
-# Senaryoları S1→S7 sırayla uygula (S7: aktif sekmede OSR tık veya sekme değiştir), sonra:
+# Senaryoları S1→S8 sırayla uygula (S7/S8: sign-off yenileme + çoklu pencere), sonra:
 bash scripts/mac-explorer-osr-input-diagnose.sh
 bash scripts/mac-explorer-faz2-tab-race-field.sh --check --stamp
 ```

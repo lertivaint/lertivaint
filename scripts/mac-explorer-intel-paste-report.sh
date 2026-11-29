@@ -190,6 +190,8 @@ for name in (
     "mac-osr-three-layer-program-signoff.ok",
     "mac-madde1-three-layer-100.ok",
     "mac-madde2-tab-race-100.ok",
+    "mac-madde3-fluidity-truth-100.ok",
+    "mac-faz4-cpf3-fluidity-field.ok",
 ):
     p = os.path.join(support, name)
     if os.path.isfile(p):
@@ -245,7 +247,15 @@ for label, fname in programs:
     pct = j.get("field_completeness_percent")
     tier = j.get("field_tier")
     extra = ""
-    if fname == "cpf5-sandbox-status-last.json":
+    if fname == "cpf3-fluidity-status-last.json":
+        fused = j.get("fused_hz_estimate")
+        felt = j.get("felt_fluidity_estimate_percent")
+        live_n = j.get("live_frame_sample_count")
+        if fused is not None:
+            extra = f" saha_fused_hz={fused} felt={felt} live_samples={live_n}"
+        if pct is None and fused is not None:
+            extra += " (pct=null günlük export — Hz saha truth)"
+    elif fname == "cpf5-sandbox-status-last.json":
         extra = (
             f" enforce={j.get('sandbox_enforce_effective')} "
             f"seatbelt={j.get('macos_seatbelt_effective')} "
@@ -391,8 +401,13 @@ sec("8) Sonraki komutlar (sıra)")
 faz9_stamp = os.path.join(support, "mac-faz9-intel-daily-ship-gate-field.ok")
 madde1_stamp = os.path.join(support, "mac-madde1-three-layer-100.ok")
 madde2_stamp = os.path.join(support, "mac-madde2-tab-race-100.ok")
+madde3_stamp = os.path.join(support, "mac-madde3-fluidity-truth-100.ok")
 faz8_stamp = os.path.join(support, "mac-faz8-intel-autopilot-field.ok")
 faz7_stamp = os.path.join(support, "mac-faz7-daily-lock-field.ok")
+if os.path.isfile(madde3_stamp):
+    print("  Madde 3 CPF-3 fluidity truth: %100 (mac-madde3-fluidity-truth-100.ok)")
+elif os.path.isfile(madde2_stamp):
+    print("  Madde 3 CPF-3: bekliyor — bash scripts/mac-explorer-madde3-fluidity-truth-100-field.sh --check --stamp")
 if os.path.isfile(madde2_stamp):
     print("  Madde 2 tab race / P0: %100 (mac-madde2-tab-race-100.ok)")
 elif os.path.isfile(madde1_stamp):

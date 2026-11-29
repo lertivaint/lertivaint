@@ -21,8 +21,20 @@ const mobileRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes('EXPLORER_SHELL_FIX_WAVE: &str = "0.0.128-cpfshellb2programkapanis-program-signoff"')) {
-  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE must be 0.0.128-cpfshellb2programkapanis-program-signoff");
+const waveMatch =
+  lib.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*\n\s*"([^"]+)"/) ||
+  lib.match(/EXPLORER_SHELL_FIX_WAVE:\s*&str\s*=\s*"([^"]+)"/);
+const uiMatch =
+  lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*\n\s*"([^"]+)"/) ||
+  lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/);
+if (!waveMatch) {
+  errors.push("lib.rs: EXPLORER_SHELL_FIX_WAVE missing");
+} else if (!uiMatch) {
+  errors.push("lib.rs: SHELL_UI_MAIN_CACHE_QUERY missing");
+} else if (waveMatch[1] !== uiMatch[1]) {
+  errors.push(
+    `lib.rs: EXPLORER_SHELL_FIX_WAVE must match SHELL_UI_MAIN_CACHE_QUERY (got wave=${waveMatch[1]} ui=${uiMatch[1]})`,
+  );
 }
 if (!lib.includes('SHELL_MOBILE_CPF12_CONTRACT: &str = "cpf12-mobile-v1"')) {
   errors.push("lib.rs: SHELL_MOBILE_CPF12_CONTRACT missing");

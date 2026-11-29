@@ -4,15 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
+verifyExplorerShellFixWaveInLib(lib, errors);
 const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
@@ -26,9 +27,6 @@ const shelfRs = fs.readFileSync(
   "utf8",
 );
 
-if (!lib.includes(`EXPLORER_SHELL_FIX_WAVE: &str = "${wave}"`)) {
-  errors.push(`lib.rs: EXPLORER_SHELL_FIX_WAVE must be ${wave}`);
-}
 for (const needle of [
   "shell_cancel_download",
   "shell_download_shelf_parity_status",

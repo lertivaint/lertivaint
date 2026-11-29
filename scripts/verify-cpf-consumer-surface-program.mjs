@@ -4,16 +4,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execSync } from "node:child_process";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const contract = "cpf-consumer-surface-program-v1";
-const wave = "0.0.128-cpfshellb2programkapanis-program-signoff";
+const programWave = "0.0.128-cpfshellb2programkapanis-program-signoff";
 const errors = [];
 
 const lib = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
   "utf8",
 );
+verifyExplorerShellFixWaveInLib(lib, errors);
 const mainJs = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/main.js"),
   "utf8",
@@ -86,8 +88,8 @@ for (const surface of [
 if (!signoffRs.includes("cpf_consumer_surface_program_ready")) {
   errors.push("cpf_consumer_surface_program.rs: gate missing");
 }
-if (!signoffRs.includes(wave)) {
-  errors.push(`cpf_consumer_surface_program.rs: wave must be ${wave}`);
+if (!signoffRs.includes(programWave)) {
+  errors.push(`cpf_consumer_surface_program.rs: wave must be ${programWave}`);
 }
 
 const r1Scripts = [

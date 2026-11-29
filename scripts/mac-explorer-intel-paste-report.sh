@@ -188,6 +188,8 @@ for name in (
     "cpf8-devtools-field-100-signoff-last.json",
     "mac-osr-tab-sync-signoff.ok",
     "mac-osr-three-layer-program-signoff.ok",
+    "mac-madde1-three-layer-100.ok",
+    "mac-madde2-tab-race-100.ok",
 ):
     p = os.path.join(support, name)
     if os.path.isfile(p):
@@ -388,8 +390,13 @@ for name, script in checks:
 sec("8) Sonraki komutlar (sıra)")
 faz9_stamp = os.path.join(support, "mac-faz9-intel-daily-ship-gate-field.ok")
 madde1_stamp = os.path.join(support, "mac-madde1-three-layer-100.ok")
+madde2_stamp = os.path.join(support, "mac-madde2-tab-race-100.ok")
 faz8_stamp = os.path.join(support, "mac-faz8-intel-autopilot-field.ok")
 faz7_stamp = os.path.join(support, "mac-faz7-daily-lock-field.ok")
+if os.path.isfile(madde2_stamp):
+    print("  Madde 2 tab race / P0: %100 (mac-madde2-tab-race-100.ok)")
+elif os.path.isfile(madde1_stamp):
+    print("  Madde 2 tab race / P0: bekliyor — bash scripts/mac-explorer-madde2-tab-race-100-field.sh --check --stamp")
 if os.path.isfile(madde1_stamp):
     print("  Madde 1 üç katman: %100 (mac-madde1-three-layer-100.ok)")
 elif os.path.isfile(faz9_stamp):

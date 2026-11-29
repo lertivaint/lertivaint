@@ -1,0 +1,24 @@
+{
+  "contract": "mac-explorer-madde2-tab-race-100-v1",
+  "title": "Madde 2 — asenkron yarış / P0 %100",
+  "repo_verifies": [
+    "verify-mac-explorer-faz2-tab-race.mjs",
+    "verify-mac-osr-deferred-plan-queue.mjs",
+    "verify-mac-osr-renderer-mutex-scope.mjs",
+    "verify-mac-osr-nav-ipc-recovery.mjs",
+    "verify-mac-osr-input-cef-lag.mjs"
+  ],
+  "field_prerequisite_stamps": ["mac-madde1-three-layer-100.ok"],
+  "field_stamps_any_of": [
+    "mac-faz2-tab-race-field.ok",
+    "mac-osr-tab-sync-signoff.ok"
+  ],
+  "pass_requires": {
+    "madde1_stamp": true,
+    "faz2_strict_pass": true,
+    "deferred_nav_absent_in_last_nav": true,
+    "field_signoff_ready": true,
+    "no_renderer_crash_since_last_nav_ok": true,
+    "wave_aligned_with_repo": true
+  }
+}

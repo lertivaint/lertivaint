@@ -14,13 +14,39 @@
           <h1 id="chrome-fluidity-title" data-i18n="chrome-fluidity-page-title">CPF-3 akıcılık</h1>
         </div>
       </header>
+
+      <section
+        id="chrome-fluidity-summary"
+        class="chrome-fluidity-summary"
+        aria-label="Akıcılık özeti"
+      >
+        <div class="chrome-fluidity-score-block">
+          <span id="chrome-fluidity-score-value" class="chrome-fluidity-score-value">—</span>
+          <span class="chrome-fluidity-score-caption">Hissedilen skor</span>
+        </div>
+        <div class="chrome-fluidity-summary-meta">
+          <p id="chrome-fluidity-tier-line" class="chrome-fluidity-summary-line">Katman: —</p>
+          <p id="chrome-fluidity-hz-line" class="chrome-fluidity-summary-line">Birleşik Hz: —</p>
+          <p id="chrome-fluidity-mode-line" class="chrome-fluidity-summary-line">Kurulum: —</p>
+        </div>
+      </section>
+
       <nav
         class="chrome-fluidity-tabs"
         role="tablist"
         aria-label="Akıcılık diagnostik sekmeleri"
         id="chrome-fluidity-tabs"
       ></nav>
-      <pre id="chrome-fluidity-output" class="chrome-fluidity-output" aria-live="polite"></pre>
+
+      <section class="chrome-fluidity-panel" role="tabpanel" id="chrome-fluidity-panel">
+        <div id="chrome-fluidity-rich" class="chrome-fluidity-rich"></div>
+        <details id="chrome-fluidity-raw-wrap" class="chrome-fluidity-raw-wrap hidden">
+          <summary>Ham JSON</summary>
+          <pre id="chrome-fluidity-output" class="chrome-fluidity-output" aria-live="polite"></pre>
+        </details>
+      </section>
+
+      <footer id="chrome-fluidity-footer" class="chrome-fluidity-footer" aria-label="Sürüm"></footer>
     </div>
     <script src="chrome-fluidity-page.js" defer></script>
   </body>

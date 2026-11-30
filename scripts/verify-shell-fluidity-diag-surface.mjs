@@ -99,8 +99,18 @@ const fluidityPage = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/ui/chrome-fluidity-page.js"),
   "utf8",
 );
-if (!fluidityPage.includes('id: "runtime"')) {
-  errors.push("chrome-fluidity-page.js: runtime tab");
+const fluidityHtml = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/fluidity.html"),
+  "utf8",
+);
+if (!fluidityHtml.includes("id=\"chrome-fluidity-summary\"")) {
+  errors.push("fluidity.html: premium summary band");
+}
+if (!fluidityPage.includes('id: "status"')) {
+  errors.push("chrome-fluidity-page.js: performans tab");
+}
+if (!fluidityPage.includes("DEFAULT_PANE = \"status\"")) {
+  errors.push("chrome-fluidity-page.js: default performans pane");
 }
 if (!fluidityPage.includes('id: "copy"')) {
   errors.push("chrome-fluidity-page.js: copy tab");

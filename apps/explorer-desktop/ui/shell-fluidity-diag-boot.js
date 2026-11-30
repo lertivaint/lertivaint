@@ -230,7 +230,7 @@
         btn.addEventListener("click", (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
-          openFluidityDiag({ preferRuntime: true });
+          openFluidityDiag();
         });
       }
       syncToolbarVisibility(btn);

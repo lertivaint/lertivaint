@@ -6891,6 +6891,8 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.cpf3FluidityProgramCompleteContract =
         cpf3fluid.cpf3_fluidity_program_complete_contract ??
         CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT;
+      document.documentElement.dataset.cpf3FluidityChromePremiumContract =
+        cpf3fluid.cpf3_fluidity_chrome_premium_contract ?? "cpf3-fluidity-chrome-premium-v1";
       document.documentElement.dataset.cpf3FluidityProgramReady = cpf3fluid.cpf3_fluidity_program_ready
         ? "1"
         : "0";

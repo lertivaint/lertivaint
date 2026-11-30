@@ -24,6 +24,9 @@ if (!plan.includes("verify-cpf3-fluidity-100-r5.mjs")) {
 if (!plan.includes("shell-fluidity-diag")) {
   errors.push("CPF3_FLUIDITY_100.md: shell fluidity diag surface");
 }
+if (!plan.includes("cpf3-fluidity-chrome-premium-v1")) {
+  errors.push("CPF3_FLUIDITY_100.md: chrome fluidity premium contract");
+}
 
 const perf = fs.readFileSync(path.join(root, "crates/lertiva-core/src/perf_budget.rs"), "utf8");
 if (!perf.includes("OSR_FLUIDITY_INTEL_FELT_MID_HZ: f64 = 30.0")) {

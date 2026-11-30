@@ -17,6 +17,8 @@ for (const marker of [
   "data-cpf3-fluidity-scroll-jank-percent",
   "data-cpf3-fluidity-arm64-present-percent",
   "data-cpf3-fluidity-program-ready",
+  "cpf3-fluidity-chrome-premium-v1",
+  "data-cpf3-fluidity-chrome-premium-contract",
 ]) {
   if (!plan.includes(marker)) {
     errors.push(`CPF3_FLUIDITY_100.md: ${marker}`);
@@ -41,6 +43,12 @@ if (
 if (!lib.includes("shell_cpf3_fluidity_program_parity_status")) {
   errors.push("lib.rs: shell_cpf3_fluidity_program_parity_status");
 }
+if (!lib.includes('CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT: &str = "cpf3-fluidity-chrome-premium-v1"')) {
+  errors.push("lib.rs: CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT");
+}
+if (!lib.includes("cpf3_fluidity_chrome_premium_contract")) {
+  errors.push("lib.rs: shell_cpf3_fluidity_program_parity_status chrome premium field");
+}
 
 if (
   !mainJs.includes('CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1"')
@@ -55,6 +63,7 @@ for (const marker of [
   "dataset.cpf3FluidityScrollJankPercent",
   "dataset.cpf3FluidityArm64PresentPercent",
   "dataset.cpf3FluidityProgramReady",
+  "dataset.cpf3FluidityChromePremiumContract",
 ]) {
   if (!mainJs.includes(marker)) {
     errors.push(`main.js: missing ${marker}`);
@@ -95,6 +104,15 @@ try {
   execSync("node scripts/verify-cpf3-fluidity-100-r7.mjs", { cwd: root, stdio: "inherit" });
 } catch (e) {
   console.error("verify-cpf3-fluidity-100-program-complete: FAIL — verify-cpf3-fluidity-100-r7.mjs");
+  process.exit(1);
+}
+
+try {
+  execSync("node scripts/verify-shell-fluidity-diag-surface.mjs", { cwd: root, stdio: "inherit" });
+} catch (e) {
+  console.error(
+    "verify-cpf3-fluidity-100-program-complete: FAIL — verify-shell-fluidity-diag-surface.mjs",
+  );
   process.exit(1);
 }
 

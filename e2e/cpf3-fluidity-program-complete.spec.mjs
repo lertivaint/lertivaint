@@ -38,6 +38,7 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "shell_cpf3_fluidity_program_parity_status") {
             return {
               cpf3_fluidity_program_complete_contract: "cpf3-fluidity-program-complete-v1",
+              cpf3_fluidity_chrome_premium_contract: "cpf3-fluidity-chrome-premium-v1",
               program_complete_ready: true,
               aggregates_r0_through_r3_ready: true,
               b5_osr_competitor_ready: true,
@@ -63,6 +64,10 @@ test("CPF-3 fluidity program-complete markers", async ({ page }) => {
     "data-cpf3-fluidity-program-complete-contract",
     "cpf3-fluidity-program-complete-v1",
     { timeout: 15_000 },
+  );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf3-fluidity-chrome-premium-contract",
+    "cpf3-fluidity-chrome-premium-v1",
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-program-ready", "1");
   await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-phase-count", "8");

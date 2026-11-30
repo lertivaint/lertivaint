@@ -4641,7 +4641,7 @@ fn read_fluidity_status_history_file() -> Result<FluidityStatusHistoryFile, Stri
 }
 
 fn append_fluidity_status_history(st: &OsrFluidityStatus) {
-    let Ok(dir) = explorer_support_dir() else {
+    let Some(dir) = explorer_support_dir() else {
         return;
     };
     let _ = std::fs::create_dir_all(&dir);

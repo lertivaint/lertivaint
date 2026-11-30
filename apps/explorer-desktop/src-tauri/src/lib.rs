@@ -182,6 +182,8 @@ pub const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT: &str =
     "cpf3-fluidity-osr-compositor-fusion-v1";
 /// Kabuk içi CPF-3 akıcılık diagnostik yüzeyi (`shell-fluidity-diag-v1`).
 pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
+/// `chrome://fluidity` premium P0–P6 gömülü yüzey (`verify-shell-fluidity-diag-surface.mjs`).
+pub const CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT: &str = "cpf3-fluidity-chrome-premium-v1";
 /// Cursor / Cloud Agent operatör paketi (`verify-shell-developer-cursor-bundle.mjs`).
 pub const SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT: &str = "shell-developer-cursor-bundle-v1";
 /// Ayarlar → Geliştirici hub özet yüzeyi (`verify-shell-developer-hub.mjs`).
@@ -755,10 +757,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.184-fluidity-chrome-page-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.185-fluidity-premium-ship-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.184-fluidity-chrome-page-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.185-fluidity-premium-ship-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -13482,6 +13484,14 @@ mod ui_locale_tests {
         assert_eq!(
             super::SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT,
             "shell-fluidity-diag-v1"
+        );
+    }
+
+    #[test]
+    fn cpf3_fluidity_chrome_premium_contract() {
+        assert_eq!(
+            super::CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT,
+            "cpf3-fluidity-chrome-premium-v1"
         );
     }
 

@@ -176,6 +176,19 @@ if (!lib.includes("SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT")) {
 if (!cargo.includes('features = ["devtools"]')) {
   errors.push("Cargo.toml: tauri devtools feature");
 }
+if (!lib.includes('CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT: &str = "cpf3-fluidity-chrome-premium-v1"')) {
+  errors.push("lib.rs: CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT");
+}
+if (
+  !fluidityHtml.includes(
+    'data-chrome-fluidity-premium-contract="cpf3-fluidity-chrome-premium-v1"',
+  )
+) {
+  errors.push("fluidity.html: premium contract marker");
+}
+if (uiQuery && !fluidityHtml.includes(`chrome-fluidity-page.js?v=${uiQuery}`)) {
+  errors.push(`fluidity.html: chrome-fluidity-page.js?v= must match SHELL_UI_MAIN_CACHE_QUERY (${uiQuery})`);
+}
 
 if (errors.length) {
   console.error("verify-shell-fluidity-diag-surface: FAIL");

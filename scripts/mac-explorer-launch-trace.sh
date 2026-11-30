@@ -52,6 +52,7 @@ if [[ -n "${WANT_WAVE}" ]]; then
 fi
 BIN_WAVE_OK=0
 UI_WAVE_OK=0
+INDEX_WAVE_OK=0
 if [[ -n "${WANT_WAVE}" ]] && strings "${BIN}" 2>/dev/null | grep -Fq "${WANT_WAVE}"; then
   BIN_WAVE_OK=1
   echo "ikili doğrulama: kabuk dalgası ${WANT_WAVE} (explorer-desktop)"
@@ -60,14 +61,24 @@ if [[ -n "${WANT_WAVE}" && -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MA
   UI_WAVE_OK=1
   echo "UI doğrulama: main.js dalgası ${WANT_WAVE}"
 fi
-if [[ -n "${WANT_WAVE}" && "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 0 ]]; then
+INDEX_HTML=""
+if [[ -n "${WANT_WAVE}" ]]; then
+  INDEX_HTML="${APP_DIR}/Contents/Resources/_up_/ui/index.html"
+  [[ -f "${INDEX_HTML}" ]] || INDEX_HTML="${APP_DIR}/Contents/Resources/ui/index.html"
+fi
+if [[ -n "${WANT_WAVE}" && -n "${INDEX_HTML}" && -f "${INDEX_HTML}" ]] &&
+  grep -q "main.js?v=${WANT_WAVE}" "${INDEX_HTML}" 2>/dev/null; then
+  INDEX_WAVE_OK=1
+  echo "UI doğrulama: index.html main.js?v=${WANT_WAVE}"
+fi
+if [[ -n "${WANT_WAVE}" && "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 0 && "${INDEX_WAVE_OK}" -eq 0 ]]; then
   echo ""
   echo "HATA: Kurulu /Applications dalgası kaynak ağacıyla uyuşmuyor (${WANT_WAVE})."
   echo "  git pull tek başına yetmez — yeniden derleyip Applications'a kurun:"
   echo "  bash scripts/mac-vitrin-publish-cef-auto.sh"
   echo ""
-elif [[ "${BIN_WAVE_OK}" -eq 0 && "${UI_WAVE_OK}" -eq 1 ]]; then
-  echo "NOT: ikili strings dalgası yok; UI main.js eşleşiyor — release strip olabilir, ship genelde doğru."
+elif [[ "${BIN_WAVE_OK}" -eq 0 && ( "${UI_WAVE_OK}" -eq 1 || "${INDEX_WAVE_OK}" -eq 1 ) ]]; then
+  echo "NOT: ikili strings dalgası yok; bundle UI dalgası eşleşiyor — release strip olabilir, ship genelde doğru."
 fi
 echo ""
 if [[ "${CARGO_VER}" == "0.0.26" ]]; then

@@ -743,10 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.180-shell-nav-pending-paint-s2-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.181-fix-deferred-nav-stale-shm-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.180-shell-nav-pending-paint-s2-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.181-fix-deferred-nav-stale-shm-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -3161,7 +3161,7 @@ fn persist_explorer_osr_nav_diag(
                 }
             }
             (
-                true,
+                navigation_display_ready(nav),
                 None,
                 Some(nav.paint_backend.clone()),
                 nav.osr_full_shm_path.clone(),
@@ -3319,6 +3319,43 @@ fn navigation_display_ready(nav: &lertiva_bridge::NavigationResult) -> bool {
     !nav.osr_preview_bgra_base64.is_empty()
 }
 
+fn navigation_urls_match_plan(plan_url: &str, committed_url: &str) -> bool {
+    match (
+        lertiva_net::parse_url(plan_url),
+        lertiva_net::parse_url(committed_url),
+    ) {
+        (Ok(plan), Ok(committed)) => plan.host == committed.host,
+        _ => plan_url.trim().eq_ignore_ascii_case(committed_url.trim()),
+    }
+}
+
+fn deferred_navigation_trusted(
+    nav: &lertiva_bridge::NavigationResult,
+    plan_url: &str,
+    host: &mut lertiva_bridge::RendererHost,
+) -> bool {
+    navigation_display_ready(nav)
+        && host.site_renderer_child_live(plan_url)
+        && navigation_urls_match_plan(plan_url, &nav.url)
+}
+
+fn deferred_navigation_untrusted_detail(
+    nav: &lertiva_bridge::NavigationResult,
+    plan_url: &str,
+    host: &mut lertiva_bridge::RendererHost,
+) -> String {
+    if !navigation_display_ready(nav) {
+        return "display-not-ready".into();
+    }
+    if !host.site_renderer_child_live(plan_url) {
+        return "renderer-child-dead".into();
+    }
+    if !navigation_urls_match_plan(plan_url, &nav.url) {
+        return format!("url-mismatch plan={plan_url} committed={}", nav.url);
+    }
+    "unknown".into()
+}
+
 fn renderer_follow_up_paint_after_navigate(
     host: &mut lertiva_bridge::RendererHost,
     tab_id: u32,
@@ -3421,12 +3458,15 @@ fn renderer_sync_detached(
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
         let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
             .map_err(|e| e.to_string())?;
-        Ok(renderer_follow_up_paint_after_navigate(
-            &mut host,
-            plan.tab_id,
-            &plan.url,
-            nav,
-        ))
+        let nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
+        if !deferred_navigation_trusted(&nav, &plan.url, &host) {
+            let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &host);
+            return Err(format!(
+                "deferred navigate untrusted ({detail}) tab={} url={}",
+                plan.tab_id, plan.url
+            ));
+        }
+        Ok(nav)
     };
     let diag_nav = nav_result.as_ref().map_err(|e| e.to_string());
     let active_tab_for_diag = with_shell_state(state, window_label, |shell| shell.active_tab_id)?;
@@ -12889,6 +12929,18 @@ mod ui_locale_tests {
             !super::navigation_display_ready(&with_missing_shm),
             "unreadable shm must not count as display-ready"
         );
+    }
+
+    #[test]
+    fn navigation_urls_match_plan_ignores_path_slash() {
+        assert!(super::navigation_urls_match_plan(
+            "https://www.google.com",
+            "https://www.google.com/"
+        ));
+        assert!(!super::navigation_urls_match_plan(
+            "https://example.com/",
+            "https://google.com/"
+        ));
     }
 
     #[test]

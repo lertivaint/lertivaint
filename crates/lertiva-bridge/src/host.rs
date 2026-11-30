@@ -190,6 +190,18 @@ impl RendererHost {
         self.supervisor.process_count()
     }
 
+    /// Site renderer child hâlâ yaşıyor mu (SIGSEGV / cef_initialize fail sonrası stale LVOS yok sayılır).
+    pub fn site_renderer_child_live(&mut self, raw_url: &str) -> bool {
+        let Ok(url) = parse_url(raw_url) else {
+            return false;
+        };
+        let site = SiteKey::from_host(&url.host);
+        let Some(child) = self.children.get_mut(&site) else {
+            return false;
+        };
+        child.child.try_wait().ok().flatten().is_none()
+    }
+
     pub fn site_per_process_status(&self) -> SitePerProcessStatus {
         SitePerProcessStatus::from_counts(
             sandbox_enforcement_enabled(),
@@ -1176,6 +1188,12 @@ mod tests {
         assert_eq!(host.process_count(), 0);
         host.restart_all_renderers();
         assert_eq!(host.process_count(), 0);
+    }
+
+    #[test]
+    fn site_renderer_child_live_false_without_child() {
+        let mut host = RendererHost::with_defaults();
+        assert!(!host.site_renderer_child_live("https://example.com/"));
     }
 
     #[test]

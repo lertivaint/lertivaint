@@ -1243,14 +1243,12 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-ove
   box-shadow:
     0 1px 2px rgb(60 64 67 / 30%),
     0 2px 6px 2px rgb(60 64 67 / 15%);
-  z-index: 1;
+  z-index: 2;
+  display: none;
 }
 
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
-  .chrome-overflow-flyout-host:hover
-  .chrome-overflow-flyout,
-html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"]
-  .chrome-overflow-flyout-host:focus-within
+  .chrome-overflow-flyout-host[data-flyout-open="1"]
   .chrome-overflow-flyout {
   display: block;
 }

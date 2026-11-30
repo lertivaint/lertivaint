@@ -8130,7 +8130,67 @@ function positionChromeOverflowMenu() {
   menu.style.pointerEvents = "auto";
 }
 
+function closeAllChromeOverflowFlyouts() {
+  document.querySelectorAll("[data-chrome-overflow-flyout]").forEach((host) => {
+    host.removeAttribute("data-flyout-open");
+  });
+  document.querySelectorAll(".chrome-overflow-flyout").forEach((flyout) => {
+    flyout.setAttribute("hidden", "");
+    flyout.style.display = "";
+  });
+  document.querySelectorAll(".chrome-overflow-item-has-flyout").forEach((trigger) => {
+    trigger.setAttribute("aria-expanded", "false");
+  });
+}
+
+function bindChromeOverflowFlyoutHost(host, options = {}) {
+  if (!host || host.dataset.flyoutBound === "1") return;
+  const flyout = host.querySelector(".chrome-overflow-flyout");
+  const trigger = host.querySelector(".chrome-overflow-item-has-flyout");
+  if (!flyout || !trigger) return;
+  host.dataset.flyoutBound = "1";
+  flyout.setAttribute("hidden", "");
+
+  const openFlyout = () => {
+    closeAllChromeOverflowFlyouts();
+    host.setAttribute("data-flyout-open", "1");
+    flyout.removeAttribute("hidden");
+    trigger.setAttribute("aria-expanded", "true");
+  };
+  const closeFlyout = () => {
+    host.removeAttribute("data-flyout-open");
+    flyout.setAttribute("hidden", "");
+    flyout.style.display = "";
+    trigger.setAttribute("aria-expanded", "false");
+  };
+
+  host.addEventListener("mouseenter", openFlyout);
+  host.addEventListener("mouseleave", closeFlyout);
+  host.addEventListener("focusin", openFlyout);
+  host.addEventListener("focusout", (ev) => {
+    if (host.contains(ev.relatedTarget)) return;
+    closeFlyout();
+  });
+
+  if (typeof options.onTriggerClick === "function") {
+    trigger.addEventListener("click", (ev) => {
+      if (ev.target?.closest?.(".chrome-overflow-flyout")) return;
+      options.onTriggerClick(ev, { host, openFlyout, closeFlyout });
+    });
+  }
+
+  const rowSel = options.rowSelector ?? ".chrome-overflow-flyout-row";
+  flyout.querySelectorAll(rowSel).forEach((row) => {
+    row.addEventListener("click", (ev) => {
+      if (typeof options.onRowClick === "function") {
+        options.onRowClick(ev, row, { host, openFlyout, closeFlyout });
+      }
+    });
+  });
+}
+
 function closeChromeOverflowMenu() {
+  closeAllChromeOverflowFlyouts();
   const menu = document.getElementById("chrome-overflow-menu");
   const toggle = document.getElementById("chrome-overflow-toggle");
   menu?.classList.add("hidden");
@@ -8142,6 +8202,7 @@ function openChromeOverflowMenu() {
   const menu = document.getElementById("chrome-overflow-menu");
   const toggle = document.getElementById("chrome-overflow-toggle");
   if (!menu || !toggle) return;
+  closeAllChromeOverflowFlyouts();
   closeChromeProfileMenu();
   menu.classList.remove("hidden");
   menu.setAttribute("data-menu-open", "true");
@@ -8155,25 +8216,32 @@ function openChromeOverflowMenu() {
 
 function initChromeOverflowHistoryFlyout() {
   const host = document.querySelector('[data-chrome-overflow-flyout="history"]');
-  const flyout = document.getElementById("chrome-overflow-history-flyout");
-  if (!host || !flyout || host.dataset.bound === "1") return;
-  host.dataset.bound = "1";
-  flyout.removeAttribute("hidden");
-  const trigger = document.getElementById("chrome-overflow-history-trigger");
-  const show = () => {
-    flyout.style.display = "block";
-    trigger?.setAttribute("aria-expanded", "true");
-  };
-  const hide = () => {
-    flyout.style.display = "";
-    trigger?.setAttribute("aria-expanded", "false");
-  };
-  host.addEventListener("mouseenter", show);
-  host.addEventListener("mouseleave", hide);
-  host.addEventListener("focusin", show);
-  host.addEventListener("focusout", (ev) => {
-    if (host.contains(ev.relatedTarget)) return;
-    hide();
+  bindChromeOverflowFlyoutHost(host);
+}
+
+function initChromeOverflowFluidityFlyoutFromShell() {
+  const host = document.querySelector('[data-chrome-overflow-flyout="fluidity"]');
+  bindChromeOverflowFlyoutHost(host, {
+    rowSelector: "[data-fluidity-pane]",
+    onRowClick: (ev, row, { closeFlyout }) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const pane = row.getAttribute("data-fluidity-pane");
+      closeFlyout();
+      closeChromeOverflowMenu();
+      if (pane && typeof window.__lertivaOpenFluidityDiag === "function") {
+        window.__lertivaOpenFluidityDiag({ pane });
+      }
+    },
+    onTriggerClick: (ev, { host: flyoutHost, openFlyout, closeFlyout }) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (flyoutHost?.getAttribute("data-flyout-open") === "1") {
+        closeFlyout();
+        return;
+      }
+      openFlyout();
+    },
   });
 }
 
@@ -8188,9 +8256,13 @@ export function initChromeOverflowMenu() {
   }
   chromeOverflowMenuBound = true;
   initChromeOverflowHistoryFlyout();
+  initChromeOverflowFluidityFlyoutFromShell();
   if (typeof window.__lertivaWireFluidityDiagToolbar === "function") {
     window.__lertivaWireFluidityDiagToolbar();
   }
+
+  window.__lertivaCloseAllChromeOverflowFlyouts = closeAllChromeOverflowFlyouts;
+  window.__lertivaBindChromeOverflowFlyoutHost = bindChromeOverflowFlyoutHost;
 
   if (menu.parentElement !== document.body) {
     document.body.appendChild(menu);

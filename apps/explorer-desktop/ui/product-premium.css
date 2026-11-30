@@ -1245,6 +1245,11 @@ html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"]) .e
   display: none;
 }
 
+html[data-product-shell="premium-v2"]:not([data-shell-developer-surface="1"])
+  .chrome-overflow-flyout-row[data-fluidity-pane]:not([data-fluidity-pane-consumer="1"]) {
+  display: none !important;
+}
+
 html[data-product-shell="premium-v2"] .toolbar-trailing .product-ribbon {
   display: inline-flex;
   margin: 0 4px 0 auto;

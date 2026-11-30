@@ -1,6 +1,9 @@
 (function () {
   const DEFAULT_PANE = "status";
 
+  /** P5 — günlük sürücü: yalnızca performans + sistem özeti. */
+  const CONSUMER_PANE_IDS = new Set(["status", "runtime"]);
+
   const PANE_DEFS = [
     { id: "status", labelKey: "chrome-fluidity-tab-status" },
     { id: "runtime", labelKey: "chrome-fluidity-tab-runtime" },
@@ -25,6 +28,8 @@
   const hzLine = document.getElementById("chrome-fluidity-hz-line");
   const modeLine = document.getElementById("chrome-fluidity-mode-line");
   const footerEl = document.getElementById("chrome-fluidity-footer");
+  const consumerHintEl = document.getElementById("chrome-fluidity-consumer-hint");
+  const operatorBadgeEl = document.getElementById("chrome-fluidity-operator-badge");
 
   let activePane = DEFAULT_PANE;
   let pendingRuns = new Map();
@@ -58,6 +63,40 @@
     }
   }
 
+  function isOperatorSurface() {
+    return document.documentElement.dataset.fluidityOperatorSurface === "1";
+  }
+
+  function applySurfaceMode(operator) {
+    document.documentElement.dataset.fluidityOperatorSurface = operator ? "1" : "0";
+    consumerHintEl?.classList.toggle("hidden", Boolean(operator));
+    operatorBadgeEl?.classList.toggle("hidden", !operator);
+    if (consumerHintEl && !operator) {
+      consumerHintEl.textContent = L("chrome-fluidity-consumer-hint");
+    }
+    if (operatorBadgeEl && operator) {
+      operatorBadgeEl.textContent = L("chrome-fluidity-operator-badge");
+    }
+  }
+
+  function visiblePaneDefs() {
+    return isOperatorSurface()
+      ? PANE_DEFS
+      : PANE_DEFS.filter((p) => CONSUMER_PANE_IDS.has(p.id));
+  }
+
+  function ensureConsumerPane() {
+    if (isOperatorSurface()) return;
+    if (!CONSUMER_PANE_IDS.has(activePane)) {
+      setActiveTab(DEFAULT_PANE);
+      if (richEl && lastStatus) {
+        richEl.innerHTML = renderPerformance(lastStatus, "");
+      } else {
+        showLoading();
+      }
+    }
+  }
+
   function tierLabelForKey(key) {
     const k = String(key ?? "").toLowerCase();
     if (k === "contract") return L("chrome-fluidity-tier-contract");
@@ -83,9 +122,15 @@
   function syncTabButtonLabels() {
     tabsEl?.querySelectorAll("[data-fluidity-pane-tab]").forEach((btn) => {
       const paneId = btn.getAttribute("data-fluidity-pane-tab");
-      const def = PANE_DEFS.find((p) => p.id === paneId);
+      const def = visiblePaneDefs().find((p) => p.id === paneId);
       if (def) btn.textContent = L(def.labelKey);
     });
+  }
+
+  function rebuildTabs() {
+    if (!tabsEl) return;
+    tabsEl.replaceChildren();
+    buildTabs();
   }
 
   function refreshLocalizedViews() {
@@ -423,7 +468,8 @@
   function showRaw(text, visible) {
     lastRawText = text;
     if (outEl) outEl.textContent = text;
-    rawWrap?.classList.toggle("hidden", !visible);
+    const show = Boolean(visible) && isOperatorSurface();
+    rawWrap?.classList.toggle("hidden", !show);
   }
 
   function showLoading() {
@@ -489,6 +535,9 @@
   }
 
   function renderMeasureGuide() {
+    if (!isOperatorSurface()) {
+      return "";
+    }
     return `
       <div class="chrome-fluidity-guide">
         <h2 class="chrome-fluidity-section-title">${escapeHtml(L("chrome-fluidity-guide-title"))}</h2>
@@ -552,7 +601,11 @@
       <div class="chrome-fluidity-grid-metrics">${hzCards}</div>
       <p class="chrome-fluidity-chips" aria-label="${escapeHtml(L("chrome-fluidity-budget-aria"))}">${chips}</p>
       ${renderMeasureGuide()}
-      ${rawTail ? `<p class="chrome-fluidity-muted chrome-fluidity-tail">${escapeHtml(rawTail)}</p>` : ""}
+      ${
+        isOperatorSurface() && rawTail
+          ? `<p class="chrome-fluidity-muted chrome-fluidity-tail">${escapeHtml(rawTail)}</p>`
+          : ""
+      }
     `;
   }
 
@@ -713,7 +766,7 @@
 
   function buildTabs() {
     if (!tabsEl) return;
-    for (const pane of PANE_DEFS) {
+    for (const pane of visiblePaneDefs()) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chrome-fluidity-tab";
@@ -732,8 +785,11 @@
   }
 
   function bootstrap(pane) {
-    const start = pane || paneFromLocation() || DEFAULT_PANE;
-    if (PANE_DEFS.some((p) => p.id === start)) {
+    let start = pane || paneFromLocation() || DEFAULT_PANE;
+    if (!isOperatorSurface() && !CONSUMER_PANE_IDS.has(start)) {
+      start = DEFAULT_PANE;
+    }
+    if (visiblePaneDefs().some((p) => p.id === start)) {
       setActiveTab(start);
       showLoading();
       postRun(start);
@@ -753,6 +809,9 @@
         document.documentElement.lang = ev.data.locale === "en" ? "en" : "tr";
       }
       applyEmbeddedChromeTheme(ev.data.theme);
+      applySurfaceMode(Boolean(ev.data.operator));
+      rebuildTabs();
+      ensureConsumerPane();
       refreshLocalizedViews();
       const pane = ev.data.pane;
       bootstrap(pane || null);
@@ -816,6 +875,7 @@
     window.parent?.postMessage?.({ type: "lertivaint-embedded-exit" }, "*");
   });
 
+  applySurfaceMode(false);
   buildTabs();
   applyStaticDomLabels();
   applySummary();

@@ -1,0 +1,125 @@
+/* chrome://downloads | chrome://fluidity — kabuk koyu tema (Ayarlar → Görünüm). */
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-shell-chrome-theme="light"]) {
+    color-scheme: dark;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) body {
+    background: #202124;
+    color: #e8eaed;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-downloads-search-wrap {
+    background: #303134;
+    border-color: #5f6368;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-downloads-item {
+    border-color: #3c4043;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-summary {
+    background: linear-gradient(135deg, #1a3a5c 0%, #1e3d32 100%);
+    border-color: #3c4043;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-tab {
+    background: #303134;
+    border-color: #5f6368;
+    color: #e8eaed;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-tab-active {
+    background: #394457;
+    border-color: #8ab4f8;
+    color: #aecbfa;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-metric,
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-card,
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-trend {
+    background: #303134;
+    border-color: #5f6368;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-muted {
+    color: #9aa0a6;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-compare-table thead th {
+    background: #303134;
+    color: #9aa0a6;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-compare-table th,
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-compare-table td {
+    border-color: #3c4043;
+  }
+
+  html:not([data-shell-chrome-theme="light"]) .chrome-fluidity-output {
+    background: #171717;
+    color: #e8eaed;
+  }
+}
+
+html[data-shell-chrome-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-shell-chrome-theme="dark"] body {
+  background: #202124;
+  color: #e8eaed;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-downloads-search-wrap {
+  background: #303134;
+  border-color: #5f6368;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-downloads-item {
+  border-color: #3c4043;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-summary {
+  background: linear-gradient(135deg, #1a3a5c 0%, #1e3d32 100%);
+  border-color: #3c4043;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-tab {
+  background: #303134;
+  border-color: #5f6368;
+  color: #e8eaed;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-tab-active {
+  background: #394457;
+  border-color: #8ab4f8;
+  color: #aecbfa;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-metric,
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-card,
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-trend {
+  background: #303134;
+  border-color: #5f6368;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-muted {
+  color: #9aa0a6;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-compare-table thead th {
+  background: #303134;
+  color: #9aa0a6;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-compare-table th,
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-compare-table td {
+  border-color: #3c4043;
+}
+
+html[data-shell-chrome-theme="dark"] .chrome-fluidity-output {
+  background: #171717;
+  color: #e8eaed;
+}

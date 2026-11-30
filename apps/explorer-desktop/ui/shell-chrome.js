@@ -5996,6 +5996,7 @@ export function initChromeSettingsAppearanceDepth(meta = {}) {
   syncOut();
   theme?.addEventListener("change", () => {
     document.documentElement.dataset.shellChromeTheme = theme.value;
+    syncChromeFluidityPageIframe();
   });
   const ready =
     meta.appearance_chrome_scale_ready === undefined
@@ -8376,6 +8377,120 @@ export function openShellSettingsPanel() {
   }
 }
 
+function chromeEmbeddedThemeFromShell() {
+  const theme = document.documentElement.dataset.shellChromeTheme;
+  if (theme === "dark" || theme === "light") return theme;
+  return "system";
+}
+
+const CHROME_FLUIDITY_LABEL_IDS = [
+  "chrome-fluidity-page-title",
+  "chrome-fluidity-summary-aria",
+  "chrome-fluidity-tabs-aria",
+  "chrome-fluidity-score-caption",
+  "chrome-fluidity-raw-json",
+  "chrome-fluidity-footer-aria",
+  "chrome-fluidity-tab-status",
+  "chrome-fluidity-tab-runtime",
+  "chrome-fluidity-tab-baseline",
+  "chrome-fluidity-tab-engine",
+  "chrome-fluidity-tab-devtools",
+  "chrome-fluidity-tab-cursor",
+  "chrome-fluidity-tab-copy",
+  "chrome-fluidity-tab-page-devtools",
+  "chrome-fluidity-tab-shell-inspector",
+  "chrome-fluidity-loading",
+  "chrome-fluidity-tier-contract",
+  "chrome-fluidity-tier-mid",
+  "chrome-fluidity-tier-aspirational",
+  "chrome-fluidity-summary-tier",
+  "chrome-fluidity-summary-hz",
+  "chrome-fluidity-summary-setup",
+  "chrome-fluidity-perf-empty",
+  "chrome-fluidity-system-empty",
+  "chrome-fluidity-baseline-missing",
+  "chrome-fluidity-baseline-wait",
+  "chrome-fluidity-trend-aria",
+  "chrome-fluidity-trend-title",
+  "chrome-fluidity-trend-felt",
+  "chrome-fluidity-trend-hz",
+  "chrome-fluidity-trend-empty",
+  "chrome-fluidity-guide-title",
+  "chrome-fluidity-guide-step-1",
+  "chrome-fluidity-guide-step-2",
+  "chrome-fluidity-guide-step-3",
+  "chrome-fluidity-metric-fused",
+  "chrome-fluidity-metric-live",
+  "chrome-fluidity-metric-paint",
+  "chrome-fluidity-metric-compositor",
+  "chrome-fluidity-metric-ref",
+  "chrome-fluidity-budget-aria",
+  "chrome-fluidity-chip-jank-ok",
+  "chrome-fluidity-chip-jank-high",
+  "chrome-fluidity-chip-coalesce-ok",
+  "chrome-fluidity-chip-coalesce-miss",
+  "chrome-fluidity-chip-arm64-ok",
+  "chrome-fluidity-chip-arm64-low",
+  "chrome-fluidity-compare-lead",
+  "chrome-fluidity-compare-col-metric",
+  "chrome-fluidity-compare-col-baseline",
+  "chrome-fluidity-compare-col-now",
+  "chrome-fluidity-compare-col-delta",
+  "chrome-fluidity-compare-felt",
+  "chrome-fluidity-compare-jank",
+  "chrome-fluidity-compare-summary-up",
+  "chrome-fluidity-compare-summary-down",
+  "chrome-fluidity-compare-summary-neutral",
+  "chrome-fluidity-compare-hint",
+  "chrome-fluidity-mode-load-hint",
+  "chrome-fluidity-mode-cef-osr",
+  "chrome-fluidity-mode-cef-osr-hint",
+  "chrome-fluidity-mode-cef-embed",
+  "chrome-fluidity-mode-cef-embed-hint",
+  "chrome-fluidity-mode-vitrin",
+  "chrome-fluidity-mode-vitrin-hint",
+  "chrome-fluidity-card-motor",
+  "chrome-fluidity-card-paint",
+  "chrome-fluidity-card-tab",
+  "chrome-fluidity-callout-vitrin-title",
+  "chrome-fluidity-callout-vitrin-body",
+  "chrome-fluidity-callout-compositor-title",
+  "chrome-fluidity-callout-compositor-body",
+  "chrome-fluidity-callout-shm-title",
+  "chrome-fluidity-callout-shm-body",
+  "chrome-fluidity-callout-tab-title",
+  "chrome-fluidity-callout-tab-body",
+  "chrome-fluidity-callout-nav-title",
+  "chrome-fluidity-callout-waiver-title",
+  "chrome-fluidity-callout-waiver-body",
+  "chrome-fluidity-callout-jank-title",
+  "chrome-fluidity-callout-jank-body",
+  "chrome-fluidity-sys-cef",
+  "chrome-fluidity-sys-cef-ready",
+  "chrome-fluidity-sys-cef-missing",
+  "chrome-fluidity-sys-tabs",
+  "chrome-fluidity-sys-nav-err",
+  "chrome-fluidity-sys-nav-ok",
+  "chrome-fluidity-sys-compositor",
+  "chrome-fluidity-sys-compositor-live",
+  "chrome-fluidity-sys-compositor-off",
+  "chrome-fluidity-word-yes",
+  "chrome-fluidity-word-no",
+  "chrome-fluidity-sys-committed",
+  "chrome-fluidity-sys-shm",
+  "chrome-fluidity-sys-input",
+  "chrome-fluidity-word-accept",
+  "chrome-fluidity-word-reject",
+];
+
+export function buildChromeFluidityPageLabels() {
+  const labels = {};
+  for (const id of CHROME_FLUIDITY_LABEL_IDS) {
+    labels[id] = t(id);
+  }
+  return labels;
+}
+
 export function syncChromeDownloadsPageIframe(downloads) {
   const active = String(window.__lertivaActiveTabUrl ?? "");
   if (!isProductDownloadsLocation(active)) return;
@@ -8390,6 +8505,8 @@ export function syncChromeDownloadsPageIframe(downloads) {
       labels: {
         clearCompleted: t("download-clear-completed"),
       },
+      theme: chromeEmbeddedThemeFromShell(),
+      locale: document.documentElement.lang || "tr",
     },
     "*",
   );
@@ -8405,6 +8522,9 @@ export function syncChromeFluidityPageIframe() {
     {
       type: "lertivaint-fluidity-sync",
       pane: fluidityPaneFromLocation(active),
+      labels: buildChromeFluidityPageLabels(),
+      theme: chromeEmbeddedThemeFromShell(),
+      locale: document.documentElement.lang || "tr",
     },
     "*",
   );

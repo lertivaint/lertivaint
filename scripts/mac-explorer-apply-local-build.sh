@@ -31,6 +31,21 @@ UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || 
 LIB_QUERY="$(grep -m1 'SHELL_UI_MAIN_CACHE_QUERY:' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" \
   | sed -n 's/.*"\([^"]*\)".*/\1/p' || true)"
 
+if [[ -d "${ROOT}/.git" ]]; then
+  if git -C "${ROOT}" fetch origin main 2>/dev/null; then
+  ORIGIN_WAVE="$(
+    git -C "${ROOT}" show "origin/main:apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null \
+      | grep -m1 'SHELL_UI_MAIN_CACHE_QUERY:' \
+      | sed -n 's/.*"\([^"]*\)".*/\1/p' || true
+  )"
+  if [[ -n "${ORIGIN_WAVE}" && -n "${LIB_QUERY}" && "${LIB_QUERY}" != "${ORIGIN_WAVE}" ]]; then
+    echo "[apply-local-build] UYARI: yerel dalga (${LIB_QUERY}) ≠ origin/main (${ORIGIN_WAVE})"
+    echo "  önce: cd \"${ROOT}\" && git checkout main && git pull --ff-only origin main"
+    echo "  (# ile başlayan satır shell yorumu — git komutu değil)"
+  fi
+  fi
+fi
+
 REBUILD="${LERTIVAINT_APPLY_REBUILD:-auto}"
 if [[ "${REBUILD}" != "0" ]]; then
   NEED=0
@@ -163,4 +178,12 @@ if [[ -x "${ROOT}/scripts/mac-explorer-quick-strings.sh" ]]; then
     echo "[apply-local-build] HATA: Applications ikilisi hâlâ eski gömülü UI"
     exit 4
   fi
+fi
+
+APP_UI="${TARGET}/Contents/Resources/_up_/ui/index.html"
+if [[ -f "${APP_UI}" ]]; then
+  echo ""
+  echo "[apply-local-build] dalga doğrula (Applications bundle UI):"
+  echo "  grep 'main.js?v=' \"${APP_UI}\""
+  grep 'main.js?v=' "${APP_UI}" || true
 fi

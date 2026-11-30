@@ -514,3 +514,135 @@ body {
 .chrome-fluidity-compare-neutral {
   color: #5f6368;
 }
+
+.chrome-fluidity-agent-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px 16px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+
+.chrome-fluidity-agent-meta dt {
+  margin: 0;
+  color: #5f6368;
+  font-weight: 500;
+}
+
+.chrome-fluidity-agent-meta dd {
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.chrome-fluidity-agent-tpl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.chrome-fluidity-agent-tpl {
+  border: 1px solid #dadce0;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.chrome-fluidity-agent-tpl-active {
+  border-color: #1a73e8;
+  background: #e8f0fe;
+  color: #1967d2;
+}
+
+.chrome-fluidity-agent-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 720px) {
+  .chrome-fluidity-agent-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.chrome-fluidity-agent-card {
+  padding: 12px 14px;
+  border: 1px solid #e8eaed;
+  border-radius: 8px;
+}
+
+.chrome-fluidity-agent-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.chrome-fluidity-agent-mono code {
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.chrome-fluidity-agent-exports {
+  margin-bottom: 12px;
+  font-size: 0.85rem;
+}
+
+.chrome-fluidity-agent-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.chrome-fluidity-agent-btn {
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  background: #1a73e8;
+  color: #fff;
+  cursor: pointer;
+}
+
+.chrome-fluidity-agent-btn-secondary {
+  background: #fff;
+  color: #1a73e8;
+  border: 1px solid #dadce0;
+}
+
+.chrome-fluidity-agent-body {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 420px;
+  overflow: auto;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  background: #f1f3f4;
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+:root[data-shell-chrome-theme="dark"] .chrome-fluidity-agent-meta {
+  background: #292a2d;
+}
+
+:root[data-shell-chrome-theme="dark"] .chrome-fluidity-agent-body {
+  background: #202124;
+}
+
+:root[data-shell-chrome-theme="dark"] .chrome-fluidity-agent-tpl {
+  background: #292a2d;
+  border-color: #5f6368;
+  color: #e8eaed;
+}

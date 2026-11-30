@@ -5579,10 +5579,14 @@ window.addEventListener("message", (ev) => {
     if (ev.source !== frame.contentWindow) return;
     const paneId = String(ev.data.paneId ?? "");
     const requestId = ev.data.requestId;
+    const template =
+      ev.data.template != null ? String(ev.data.template) : undefined;
     void (async () => {
       try {
         const text =
-          (await window.__lertivaFluidityDiagRunPane?.(paneId)) ?? "";
+          (await window.__lertivaFluidityDiagRunPane?.(paneId, {
+            template,
+          })) ?? "";
         ev.source?.postMessage?.(
           { type: "lertivaint-fluidity-pane-result", requestId, text },
           "*",

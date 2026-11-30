@@ -168,10 +168,34 @@
           sink.append("\n\n(sayfa DevTools henüz hazır değil — inspector portunu açın)");
         }
       },
+      agent: async (options = {}) => {
+        const template = String(options.template ?? "cursor");
+        let block = "";
+        try {
+          const report = await tauriInvoke("shell_operator_agent_report", { template });
+          sink.showJson("shell_operator_agent_report", report);
+          block = report?.body ? String(report.body) : sink.text();
+          lastDiagClipboard = block;
+        } catch (err) {
+          block = `shell_operator_agent_report hata: ${err}\n`;
+          sink.block = block;
+          lastDiagClipboard = block;
+        }
+        try {
+          const path = await tauriInvoke("shell_export_operator_agent_report", { template });
+          const suffix = `\n\n(dosya: ${path})`;
+          lastDiagClipboard = block + suffix;
+          sink.block = block + suffix;
+        } catch (err) {
+          const suffix = `\n\n(export hata: ${err})`;
+          lastDiagClipboard = block + suffix;
+          sink.block = block + suffix;
+        }
+      },
     };
   }
 
-  async function runFluidityDiagPane(paneId) {
+  async function runFluidityDiagPane(paneId, options = {}) {
     const sink = createTextSink();
     const wired = buildPaneHandlers(sink);
     const fn = wired[paneId];
@@ -179,7 +203,7 @@
       throw new Error(`Bilinmeyen akıcılık paneli: ${paneId}`);
     }
     try {
-      await fn();
+      await fn(options);
       return sink.text();
     } catch (err) {
       return String(err);

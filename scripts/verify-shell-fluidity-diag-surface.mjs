@@ -189,6 +189,34 @@ if (
 if (uiQuery && !fluidityHtml.includes(`chrome-fluidity-page.js?v=${uiQuery}`)) {
   errors.push(`fluidity.html: chrome-fluidity-page.js?v= must match SHELL_UI_MAIN_CACHE_QUERY (${uiQuery})`);
 }
+if (!lib.includes("mod operator_agent_terminal")) {
+  errors.push("lib.rs: operator_agent_terminal module");
+}
+if (!lib.includes('SHELL_OPERATOR_AGENT_TERMINAL_CONTRACT: &str =')) {
+  errors.push("lib.rs: SHELL_OPERATOR_AGENT_TERMINAL_CONTRACT");
+}
+if (!lib.includes("fn shell_operator_agent_report")) {
+  errors.push("lib.rs: shell_operator_agent_report");
+}
+if (!lib.includes("fn shell_export_operator_agent_report")) {
+  errors.push("lib.rs: shell_export_operator_agent_report");
+}
+if (!boot.includes("shell_operator_agent_report")) {
+  errors.push("shell-fluidity-diag-boot.js: agent pane invoke");
+}
+if (!fluidityPage.includes('id: "agent"')) {
+  errors.push("chrome-fluidity-page.js: agent tab");
+}
+if (
+  !fluidityHtml.includes(
+    'data-chrome-fluidity-agent-contract="shell-operator-agent-terminal-v1"',
+  )
+) {
+  errors.push("fluidity.html: agent terminal contract marker");
+}
+if (!trFtl.includes("chrome-fluidity-tab-agent")) {
+  errors.push("tr.ftl: agent terminal tab label");
+}
 
 if (errors.length) {
   console.error("verify-shell-fluidity-diag-surface: FAIL");

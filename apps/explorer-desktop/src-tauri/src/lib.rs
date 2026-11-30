@@ -2,6 +2,7 @@ mod cursor_cloud_agent;
 mod cursor_github_issue;
 mod cursor_mcp_local;
 mod cursor_team_webhook;
+mod operator_agent_terminal;
 
 use cursor_cloud_agent::{
     cursor_agent_preflight, launch_cursor_cloud_agent, ShellCursorAgentLaunchResult,
@@ -184,6 +185,9 @@ pub const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT: &str =
 pub const SHELL_FLUIDITY_DIAG_SURFACE_CONTRACT: &str = "shell-fluidity-diag-v1";
 /// `chrome://fluidity` premium P0–P6 gömülü yüzey (`verify-shell-fluidity-diag-surface.mjs`).
 pub const CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT: &str = "cpf3-fluidity-chrome-premium-v1";
+/// Operatör AI terminali — şablonlu Cursor/ajan raporu (`verify-shell-fluidity-diag-surface.mjs`).
+pub const SHELL_OPERATOR_AGENT_TERMINAL_CONTRACT: &str =
+    operator_agent_terminal::SHELL_OPERATOR_AGENT_TERMINAL_CONTRACT;
 /// Cursor / Cloud Agent operatör paketi (`verify-shell-developer-cursor-bundle.mjs`).
 pub const SHELL_DEVELOPER_CURSOR_BUNDLE_CONTRACT: &str = "shell-developer-cursor-bundle-v1";
 /// Ayarlar → Geliştirici hub özet yüzeyi (`verify-shell-developer-hub.mjs`).
@@ -337,8 +341,11 @@ fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
 
 fn renderer_navigate_recoverable_message(message: &str) -> bool {
     let m = message.to_ascii_lowercase();
-    m.contains("broken pipe") || m.contains("unexpected eof") || m.contains("cef_initialize")
-        || m.contains("cef-embed-error") || m.contains("cef_load_library")
+    m.contains("broken pipe")
+        || m.contains("unexpected eof")
+        || m.contains("cef_initialize")
+        || m.contains("cef-embed-error")
+        || m.contains("cef_load_library")
         || m.contains("renderer ipc dead")
 }
 
@@ -757,10 +764,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.186-fluidity-premium-program-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.187-operator-agent-terminal-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.186-fluidity-premium-program-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.187-operator-agent-terminal-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -3486,7 +3493,8 @@ fn renderer_sync_detached(
                 std::thread::sleep(std::time::Duration::from_millis(450));
                 nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
                     .map_err(|e| e.to_string())?;
-                nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
+                nav =
+                    renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
             }
             if !deferred_navigation_trusted(&nav, &plan.url, &mut host) {
                 let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &mut host);
@@ -4474,6 +4482,7 @@ fn build_shell_developer_cursor_bundle(
         "cpf8-devtools-status-last.json".into(),
         "cpf9-sync-status-last.json".into(),
         "cpf3-fluidity-status-last.json".into(),
+        "explorer-operator-agent-report-last.md".into(),
     ];
     let mut known_issues = vec![
         DeveloperKnownIssue {
@@ -4531,6 +4540,47 @@ fn shell_developer_cursor_bundle(
     state: State<AppState>,
 ) -> Result<ShellDeveloperCursorBundle, String> {
     build_shell_developer_cursor_bundle(&state)
+}
+
+fn build_shell_operator_agent_report(
+    template: String,
+    state: &AppState,
+) -> Result<operator_agent_terminal::ShellOperatorAgentReport, String> {
+    let bundle = build_shell_developer_cursor_bundle(state)?;
+    let fluidity = shell_osr_fluidity_status();
+    let devtools = build_shell_devtools_parity_status();
+    let bundle_v = serde_json::to_value(&bundle).map_err(|e| format!("bundle json: {e}"))?;
+    let fluidity_v = serde_json::to_value(&fluidity).map_err(|e| format!("fluidity json: {e}"))?;
+    let devtools_v = serde_json::to_value(&devtools).map_err(|e| format!("devtools json: {e}"))?;
+    operator_agent_terminal::build_operator_agent_report(
+        &template,
+        &bundle_v,
+        &fluidity_v,
+        &devtools_v,
+    )
+}
+
+#[tauri::command]
+fn shell_operator_agent_report(
+    template: String,
+    state: State<AppState>,
+) -> Result<operator_agent_terminal::ShellOperatorAgentReport, String> {
+    build_shell_operator_agent_report(template, &state)
+}
+
+#[tauri::command]
+fn shell_export_operator_agent_report(
+    template: String,
+    state: State<AppState>,
+) -> Result<String, String> {
+    let report = build_shell_operator_agent_report(template, &state)?;
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join("explorer-operator-agent-report-last.md");
+    let tmp = dir.join("explorer-operator-agent-report-last.md.tmp");
+    std::fs::write(&tmp, &report.body).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 fn truthy_env(key: &str) -> bool {
@@ -12555,6 +12605,8 @@ pub fn run() {
             shell_runtime_diag,
             shell_export_runtime_diag_json,
             shell_developer_cursor_bundle,
+            shell_operator_agent_report,
+            shell_export_operator_agent_report,
             shell_export_developer_cursor_bundle_json,
             shell_export_operator_parity_json_files,
             shell_cursor_agent_preflight,
@@ -13064,7 +13116,9 @@ mod ui_locale_tests {
         assert!(super::renderer_navigate_recoverable_message(
             "renderer ipc dead during paint_tick"
         ));
-        assert!(!super::renderer_navigate_recoverable_message("policy denied"));
+        assert!(!super::renderer_navigate_recoverable_message(
+            "policy denied"
+        ));
     }
 
     #[test]
@@ -13288,10 +13342,7 @@ mod ui_locale_tests {
     #[test]
     fn cpf3_fluidity_status_history_contract_default() {
         let file = super::FluidityStatusHistoryFile::default();
-        assert_eq!(
-            file.contract,
-            super::CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT
-        );
+        assert_eq!(file.contract, super::CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT);
         assert!(file.entries.is_empty());
     }
 

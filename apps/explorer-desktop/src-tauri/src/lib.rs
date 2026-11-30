@@ -3459,8 +3459,8 @@ fn renderer_sync_detached(
         let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
             .map_err(|e| e.to_string())?;
         let nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
-        if !deferred_navigation_trusted(&nav, &plan.url, &host) {
-            let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &host);
+        if !deferred_navigation_trusted(&nav, &plan.url, &mut host) {
+            let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &mut host);
             return Err(format!(
                 "deferred navigate untrusted ({detail}) tab={} url={}",
                 plan.tab_id, plan.url

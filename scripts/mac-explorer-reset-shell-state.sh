@@ -25,7 +25,10 @@ if [[ "${RESET_CEF}" == "1" ]] || [[ "${RESET_CEF}" == "true" ]]; then
   sleep 1
   pkill -f "Lertivaint Explorer Renderer" 2>/dev/null || true
   pkill -f "Lertivaint Explorer Helper" 2>/dev/null || true
-  for cef_dir in "${LERTIVAINT_SUPPORT}/cef" "${LERTIVAINT_SUPPORT}/cef-recover"; do
+  for cef_dir in \
+    "${LERTIVAINT_SUPPORT}/cef" \
+    "${LERTIVAINT_SUPPORT}/cef-recover" \
+    "${LERTIVAINT_SUPPORT}/cef-sites"; do
     if [[ -d "${cef_dir}" ]]; then
       echo "[reset-shell-state] CEF önbelleği siliniyor: ${cef_dir}"
       rm -rf "${cef_dir}"

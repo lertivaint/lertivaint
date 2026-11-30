@@ -612,7 +612,8 @@ pub use grafana_org_secrets::{grafana_org_secrets_manifest, GrafanaOrgSecretsMan
 pub use grafana_schedule::{grafana_contact_schedule_status, GrafanaContactScheduleStatus};
 pub use host::{
     find_in_page_in_memory, navigate_in_memory, resolve_renderer_bin, set_zoom_in_memory,
-    BridgeError, FindInPageResult, NavigationResult, RendererHost, RendererHostConfig,
+    remove_site_cef_user_data_for_url, site_cef_user_data_dir_for_host, BridgeError,
+    FindInPageResult, NavigationResult, RendererHost, RendererHostConfig,
     ZoomLevelAckResult,
 };
 pub use http_service::service_get;

@@ -328,12 +328,20 @@ fn renderer_navigate_recoverable(err: &lertiva_bridge::BridgeError) -> bool {
     use lertiva_bridge::BridgeError;
     match err {
         BridgeError::NoReply | BridgeError::SpawnFailed | BridgeError::IpcTimedOut => true,
-        BridgeError::Core(e) => {
-            let m = e.to_string();
-            m.contains("Broken pipe") || m.contains("broken pipe") || m.contains("Unexpected EOF")
-        }
+        BridgeError::Core(e) => renderer_navigate_recoverable_message(&e.to_string()),
         _ => false,
     }
+}
+
+fn renderer_navigate_recoverable_message(message: &str) -> bool {
+    let m = message.to_ascii_lowercase();
+    m.contains("broken pipe") || m.contains("unexpected eof") || m.contains("cef_initialize")
+        || m.contains("cef-embed-error") || m.contains("cef_load_library")
+        || m.contains("renderer ipc dead")
+}
+
+fn deferred_navigation_untrusted_recoverable(detail: &str) -> bool {
+    matches!(detail, "display-not-ready" | "renderer-child-dead")
 }
 
 fn lertivaint_support_dir() -> Option<std::path::PathBuf> {
@@ -372,9 +380,12 @@ fn explorer_nav_operator_hint(err: Option<&str>) -> Option<String> {
         || lower.contains("timed out")
         || lower.contains("ipc read")
         || lower.contains("noreply")
+        || lower.contains("cef_initialize")
+        || lower.contains("cef-embed-error")
+        || lower.contains("display-not-ready")
     {
         return Some(
-            "CEF profil/motor: LERTIVAINT_RESET_CEF=1 bash scripts/mac-explorer-reset-shell-state.sh; golden smoke için önce Explorer ⌘Q".into(),
+            "CEF profil/motor: ⌘Q sonra bash scripts/mac-explorer-smoke-renderer-cleanup.sh && LERTIVAINT_RESET_CEF=1 bash scripts/mac-explorer-reset-shell-state.sh && bash scripts/mac-explorer-apply-local-build.sh".into(),
         );
     }
     if lower.contains("spawn") {
@@ -423,6 +434,7 @@ fn renderer_navigate_tab_with_recovery(
             explorer_trace(&format!(
                 "navigate_tab cold-restart tab={tab_id} url={url} err={first}"
             ));
+            let _ = lertiva_bridge::remove_site_cef_user_data_for_url(url);
             #[cfg(target_os = "macos")]
             lertiva_core::sandbox::align_macos_embedded_child_sandbox_env();
             host.restart_all_renderers();
@@ -743,10 +755,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.181-fix-deferred-nav-stale-shm-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.182-fix-cef-site-init-recover-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.181-fix-deferred-nav-stale-shm-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.182-fix-cef-site-init-recover-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -3456,15 +3468,30 @@ fn renderer_sync_detached(
     let plan = refresh_renderer_sync_plan_from_shell(state, window_label, plan)?;
     let nav_result: Result<lertiva_bridge::NavigationResult, String> = {
         let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
-        let nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
+        let mut nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
             .map_err(|e| e.to_string())?;
-        let nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
+        nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
         if !deferred_navigation_trusted(&nav, &plan.url, &mut host) {
             let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &mut host);
-            return Err(format!(
-                "deferred navigate untrusted ({detail}) tab={} url={}",
-                plan.tab_id, plan.url
-            ));
+            if deferred_navigation_untrusted_recoverable(&detail) {
+                explorer_trace(&format!(
+                    "deferred navigate site-cef-recover detail={detail} tab={} url={}",
+                    plan.tab_id, plan.url
+                ));
+                let _ = lertiva_bridge::remove_site_cef_user_data_for_url(&plan.url);
+                host.restart_all_renderers();
+                std::thread::sleep(std::time::Duration::from_millis(450));
+                nav = renderer_navigate_tab_with_recovery(&mut host, plan.tab_id, &plan.url)
+                    .map_err(|e| e.to_string())?;
+                nav = renderer_follow_up_paint_after_navigate(&mut host, plan.tab_id, &plan.url, nav);
+            }
+            if !deferred_navigation_trusted(&nav, &plan.url, &mut host) {
+                let detail = deferred_navigation_untrusted_detail(&nav, &plan.url, &mut host);
+                return Err(format!(
+                    "deferred navigate untrusted ({detail}) tab={} url={}",
+                    plan.tab_id, plan.url
+                ));
+            }
         }
         Ok(nav)
     };
@@ -12940,6 +12967,30 @@ mod ui_locale_tests {
         assert!(!super::navigation_urls_match_plan(
             "https://example.com/",
             "https://google.com/"
+        ));
+    }
+
+    #[test]
+    fn renderer_navigate_recoverable_includes_cef_initialize() {
+        assert!(super::renderer_navigate_recoverable_message(
+            "cef_initialize failed"
+        ));
+        assert!(super::renderer_navigate_recoverable_message(
+            "renderer ipc dead during paint_tick"
+        ));
+        assert!(!super::renderer_navigate_recoverable_message("policy denied"));
+    }
+
+    #[test]
+    fn deferred_untrusted_recoverable_for_display_and_child_dead() {
+        assert!(super::deferred_navigation_untrusted_recoverable(
+            "display-not-ready"
+        ));
+        assert!(super::deferred_navigation_untrusted_recoverable(
+            "renderer-child-dead"
+        ));
+        assert!(!super::deferred_navigation_untrusted_recoverable(
+            "url-mismatch plan=x committed=y"
         ));
     }
 

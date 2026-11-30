@@ -829,6 +829,43 @@ fn cef_user_data_dir_for_site(site: &SiteKey) -> Option<PathBuf> {
     Some(base.join(site_cef_profile_slug(&site.0)))
 }
 
+/// macOS günlük sürücü: `~/Library/Application Support/lertivaint/cef-sites/<slug>`.
+pub fn site_cef_user_data_dir_for_host(host: &str) -> Option<PathBuf> {
+    if std::env::var("LERTIVAINT_CEF_USER_DATA").is_ok() {
+        return None;
+    }
+    let home = std::env::var_os("HOME")?;
+    #[cfg(target_os = "macos")]
+    let base = PathBuf::from(home).join("Library/Application Support/lertivaint/cef-sites");
+    #[cfg(not(target_os = "macos"))]
+    let base = PathBuf::from(home).join(".local/share/lertivaint/cef-sites");
+    Some(base.join(site_cef_profile_slug(host)))
+}
+
+/// Bozuk site profili (`cef_initialize failed`, kilit) — child yeniden spawn öncesi.
+pub fn remove_site_cef_user_data_for_url(raw_url: &str) -> bool {
+    let Ok(url) = parse_url(raw_url) else {
+        return false;
+    };
+    let Some(dir) = site_cef_user_data_dir_for_host(&url.host) else {
+        return false;
+    };
+    match std::fs::remove_dir_all(&dir) {
+        Ok(()) => {
+            eprintln!("[lertiva-bridge] removed site cef profile {}", dir.display());
+            true
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,
+        Err(e) => {
+            eprintln!(
+                "[lertiva-bridge] site cef profile remove failed {}: {e}",
+                dir.display()
+            );
+            false
+        }
+    }
+}
+
 pub(crate) fn site_cef_profile_slug(host: &str) -> String {
     let mut slug = String::with_capacity(host.len());
     for ch in host.chars() {
@@ -1194,6 +1231,13 @@ mod tests {
     fn site_renderer_child_live_false_without_child() {
         let mut host = RendererHost::with_defaults();
         assert!(!host.site_renderer_child_live("https://example.com/"));
+    }
+
+    #[test]
+    fn site_cef_user_data_dir_slug_matches_spawn_env() {
+        assert_eq!(site_cef_profile_slug("duckduckgo.com"), "duckduckgo.com");
+        let spawned = site_cef_user_data_dir_for_host("duckduckgo.com").expect("path");
+        assert!(spawned.to_string_lossy().contains("duckduckgo.com"));
     }
 
     #[test]

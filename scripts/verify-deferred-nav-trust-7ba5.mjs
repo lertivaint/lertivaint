@@ -28,8 +28,11 @@ for (const needle of [
   }
 }
 
-if (!lib.includes("0.0.181-fix-deferred-nav-stale-shm-7ba5")) {
-  errors.push("EXPLORER_SHELL_FIX_WAVE 0.0.181");
+if (
+  !lib.includes("0.0.182-fix-cef-site-init-recover-7ba5") &&
+  !lib.includes("deferred_navigation_untrusted_recoverable")
+) {
+  errors.push("deferred nav trust + cef site recover");
 }
 
 if (errors.length) {

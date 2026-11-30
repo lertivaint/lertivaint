@@ -8188,6 +8188,9 @@ export function initChromeOverflowMenu() {
   }
   chromeOverflowMenuBound = true;
   initChromeOverflowHistoryFlyout();
+  if (typeof window.__lertivaWireFluidityDiagToolbar === "function") {
+    window.__lertivaWireFluidityDiagToolbar();
+  }
 
   if (menu.parentElement !== document.body) {
     document.body.appendChild(menu);

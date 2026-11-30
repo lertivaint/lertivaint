@@ -1,26 +1,14 @@
 /**
- * CPF-3 akıcılık diagnostik — main.js / Ayarlar beklemeden Tauri invoke.
+ * CPF-3 akıcılık diagnostik — chrome://fluidity iç sayfa (indirme geçmişi gibi sekme).
  */
 (function () {
   const CONTRACT = "shell-fluidity-diag-v1";
+  const PRODUCT_FLUIDITY_HOME = "https://fluidity.lertivaint/";
   /** Ship WKWebView — Inspector açılır ama konsol satırına yazı yok; invoke Hz panelinden. */
   const INSPECTOR_CONSOLE_READONLY_HINT =
     "Inspector konsolu salt okunur (Tauri/WebKit ship). invoke kullanmak için Durum veya Kopyala.";
 
-  const FLUIDITY_PANES = [
-    { id: "runtime", label: "Runtime", tabId: "shell-fluidity-diag-overlay-runtime" },
-    { id: "cursor", label: "Cursor", tabId: "shell-fluidity-diag-overlay-cursor" },
-    { id: "devtools", label: "DevTools %", tabId: "shell-fluidity-diag-overlay-devtools" },
-    { id: "engine", label: "Motor", tabId: "shell-fluidity-diag-overlay-engine" },
-    { id: "status", label: "Akıcılık", tabId: "shell-fluidity-diag-overlay-status" },
-    { id: "baseline", label: "Baseline", tabId: "shell-fluidity-diag-overlay-baseline" },
-    { id: "copy", label: "Kopyala", tabId: "shell-fluidity-diag-overlay-copy" },
-    { id: "page-devtools", label: "Sayfa DevTools", tabId: "shell-fluidity-diag-overlay-page-devtools" },
-    { id: "shell-inspector", label: "Kabuk inspector", tabId: "shell-fluidity-diag-overlay-shell-inspector" },
-  ];
-
   let lastDiagClipboard = "";
-  let overlayPaneHandlers = null;
 
   function tauriInvoke(cmd, args) {
     const fn = window.__TAURI__?.core?.invoke;
@@ -39,10 +27,38 @@
     toggle?.setAttribute("aria-expanded", "false");
   }
 
-  async function copyLastDiagText(body) {
+  function buildFluidityPageUrl(pane) {
+    if (!pane) return PRODUCT_FLUIDITY_HOME;
+    const join = PRODUCT_FLUIDITY_HOME.includes("?") ? "&" : "?";
+    return `${PRODUCT_FLUIDITY_HOME}${join}pane=${encodeURIComponent(pane)}`;
+  }
+
+  function createTextSink() {
+    const parts = [];
+    return {
+      set block(value) {
+        parts.length = 0;
+        parts.push(String(value ?? ""));
+      },
+      append(value) {
+        parts.push(String(value ?? ""));
+      },
+      showJson(title, data) {
+        const block = `${title}\n${JSON.stringify(data, null, 2)}`;
+        lastDiagClipboard = block;
+        parts.length = 0;
+        parts.push(block);
+      },
+      text() {
+        return parts.join("");
+      },
+    };
+  }
+
+  async function copyLastDiagText(sink) {
     const text = lastDiagClipboard.trim();
     if (!text) {
-      if (body) body.textContent = "Önce Durum veya Baseline ile JSON alın.";
+      sink.block = "Önce Durum veya Baseline ile JSON alın.";
       return;
     }
     try {
@@ -56,83 +72,82 @@
         document.execCommand("copy");
         ta.remove();
       }
-      if (body) body.textContent += "\n\n(panoya kopyalandı)";
+      sink.append("\n\n(panoya kopyalandı)");
     } catch (err) {
-      if (body) body.textContent += `\n\n(kopya hatası: ${err})`;
+      sink.append(`\n\n(kopya hatası: ${err})`);
     }
   }
 
-  function buildOverlayPaneHandlers(root, body, showJson) {
+  function buildPaneHandlers(sink) {
     return {
       runtime: async () => {
-        const runtime = await tauriInvoke("shell_runtime_diag");
-        showJson("shell_runtime_diag", runtime);
+        sink.showJson("shell_runtime_diag", await tauriInvoke("shell_runtime_diag"));
         const path = await tauriInvoke("shell_export_runtime_diag_json");
         const suffix = `\n\n(dosya: ${path})`;
         lastDiagClipboard += suffix;
-        if (body) body.textContent += suffix;
+        sink.append(suffix);
       },
       cursor: async () => {
         let block = "";
         try {
-          showJson("shell_developer_cursor_bundle", await tauriInvoke("shell_developer_cursor_bundle"));
-          block = body?.textContent ?? "";
+          sink.showJson("shell_developer_cursor_bundle", await tauriInvoke("shell_developer_cursor_bundle"));
+          block = sink.text();
         } catch (err) {
           block = `shell_developer_cursor_bundle hata: ${err}\n`;
-          if (body) body.textContent = block;
+          sink.block = block;
         }
         try {
           const path = await tauriInvoke("shell_export_developer_cursor_bundle_json");
           const suffix = `\n\n(dosya: ${path})`;
           lastDiagClipboard = block + suffix;
-          if (body) body.textContent = block + suffix;
+          sink.block = block + suffix;
         } catch (err) {
           const suffix = `\n\n(export hata: ${err})`;
           lastDiagClipboard = block + suffix;
-          if (body) body.textContent = block + suffix;
+          sink.block = block + suffix;
         }
       },
       devtools: async () => {
         let block = "";
         try {
-          showJson("shell_devtools_parity_status", await tauriInvoke("shell_devtools_parity_status"));
-          block = body?.textContent ?? "";
+          sink.showJson("shell_devtools_parity_status", await tauriInvoke("shell_devtools_parity_status"));
+          block = sink.text();
         } catch (err) {
           block = `shell_devtools_parity_status hata: ${err}\n`;
-          if (body) body.textContent = block;
+          sink.block = block;
         }
         try {
           const path = await tauriInvoke("shell_export_devtools_parity_status_json");
           const suffix = `\n\n(dosya: ${path})`;
           lastDiagClipboard = block + suffix;
-          if (body) body.textContent = block + suffix;
+          sink.block = block + suffix;
         } catch (err) {
           const suffix = `\n\n(export hata: ${err})`;
           lastDiagClipboard = block + suffix;
-          if (body) body.textContent = block + suffix;
+          sink.block = block + suffix;
         }
       },
       engine: async () => {
-        showJson("shell_engine_status", await tauriInvoke("shell_engine_status"));
+        sink.showJson("shell_engine_status", await tauriInvoke("shell_engine_status"));
       },
       status: async () => {
         const ex = await tauriInvoke("shell_export_osr_fluidity_status_json");
         const st = ex?.status ?? ex;
-        showJson("shell_osr_fluidity_status", st);
+        sink.showJson("shell_osr_fluidity_status", st);
         const suffix =
           `\n\n(dosya: ${ex.path})\n` +
           `(yazılan live=${ex.live_frame_sample_count} fused=${ex.fused_hz_estimate})`;
         lastDiagClipboard += suffix;
-        if (body) body.textContent += suffix;
+        sink.append(suffix);
       },
       baseline: async () => {
-        showJson(
+        sink.showJson(
           "shell_osr_fluidity_baseline_snapshot",
           await tauriInvoke("shell_osr_fluidity_baseline_snapshot"),
         );
       },
       copy: async () => {
-        copyLastDiagText(body);
+        await copyLastDiagText(sink);
       },
       "shell-inspector": async () => {
         if (typeof window.__lertivaOpenShellWebInspector === "function") {
@@ -140,115 +155,46 @@
         } else {
           await tauriInvoke("shell_open_web_inspector");
         }
-        if (body) {
-          body.textContent += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
-          lastDiagClipboard += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
-        }
+        sink.append(`\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`);
+        lastDiagClipboard += `\n\n${INSPECTOR_CONSOLE_READONLY_HINT}`;
       },
       "page-devtools": async () => {
         if (typeof window.__lertivaOpenFluidityPageDevTools === "function") {
           await window.__lertivaOpenFluidityPageDevTools();
-        } else if (body) {
-          body.textContent += "\n\n(sayfa DevTools henüz hazır değil — inspector portunu açın)";
+        } else {
+          sink.append("\n\n(sayfa DevTools henüz hazır değil — inspector portunu açın)");
         }
       },
     };
   }
 
-  function setActiveFluidityTab(root, paneId) {
-    root.querySelectorAll("[data-fluidity-pane-tab]").forEach((btn) => {
-      const active = btn.getAttribute("data-fluidity-pane-tab") === paneId;
-      btn.classList.toggle("shell-fluidity-diag-tab-active", active);
-      btn.setAttribute("aria-selected", active ? "true" : "false");
-    });
-  }
-
-  async function runFluidityPane(root, paneId) {
-    const body = root.querySelector("#shell-fluidity-diag-overlay-body");
-    if (!overlayPaneHandlers) return;
-    const fn = overlayPaneHandlers[paneId];
-    if (!fn) return;
-    setActiveFluidityTab(root, paneId);
+  async function runFluidityDiagPane(paneId) {
+    const sink = createTextSink();
+    const wired = buildPaneHandlers(sink);
+    const fn = wired[paneId];
+    if (!fn) {
+      throw new Error(`Bilinmeyen akıcılık paneli: ${paneId}`);
+    }
     try {
       await fn();
+      return sink.text();
     } catch (err) {
-      if (body) body.textContent = String(err);
+      return String(err);
     }
   }
 
-  function ensureOverlay() {
-    let root = document.getElementById("shell-fluidity-diag-overlay");
-    if (root) return root;
-
-    root = document.createElement("div");
-    root.id = "shell-fluidity-diag-overlay";
-    root.className = "shell-fluidity-diag-overlay hidden";
-    root.setAttribute("role", "dialog");
-    root.setAttribute("aria-modal", "true");
-
-    const tabButtons = FLUIDITY_PANES.map(
-      (p) =>
-        `<button type="button" role="tab" class="chrome-action shell-fluidity-diag-tab" data-fluidity-pane-tab="${p.id}" id="${p.tabId}" aria-selected="false">${p.label}</button>`,
-    ).join("");
-
-    root.innerHTML =
-      '<div class="shell-fluidity-diag-overlay-card">' +
-      '<div class="shell-fluidity-diag-overlay-header">' +
-      "<strong>CPF-3 akıcılık</strong>" +
-      '<button type="button" id="shell-fluidity-diag-overlay-close" class="chrome-action">×</button>' +
-      "</div>" +
-      `<div class="shell-fluidity-diag-overlay-tabs" role="tablist" aria-label="Akıcılık alt sekmeler">${tabButtons}</div>` +
-      '<pre id="shell-fluidity-diag-overlay-body" class="shell-fluidity-diag-output"></pre>' +
-      "</div>";
-    document.body.appendChild(root);
-
-    const body = root.querySelector("#shell-fluidity-diag-overlay-body");
-    const showJson = (title, data) => {
-      const block = `${title}\n${JSON.stringify(data, null, 2)}`;
-      lastDiagClipboard = block;
-      if (body) body.textContent = block;
-    };
-
-    overlayPaneHandlers = buildOverlayPaneHandlers(root, body, showJson);
-
-    root.querySelector("#shell-fluidity-diag-overlay-close")?.addEventListener("click", () => {
-      root.classList.add("hidden");
-    });
-    root.addEventListener("click", (ev) => {
-      if (ev.target === root) root.classList.add("hidden");
-    });
-
-    for (const pane of FLUIDITY_PANES) {
-      const tabBtn = root.querySelector(`[data-fluidity-pane-tab="${pane.id}"]`);
-      tabBtn?.addEventListener("click", () => {
-        runFluidityPane(root, pane.id);
-      });
-    }
-
-    window.__lertivaSyncFluidityPageDevToolsButtons?.().catch(() => {});
-
-    return root;
-  }
-
-  const FLUIDITY_MEASURE_HINT =
-    "Saha Hz (2 sn pencere): Hub kapalıyken https://example.com üzerinde 30 sn scroll → bu panelde Akıcılık.\n" +
-    "Terminal cpf3-fluidity-status-last.json yalnızca son Akıcılık export’unu gösterir; ölçüm sırası: scroll → Akıcılık → python3.\n" +
-    "Ship: strings …/explorer-desktop | grep presentOsrLiveFrameFromCachedShmFast";
-
-  function openOverlay(options = {}) {
+  function openFluidityDiag(options = {}) {
     const pane = typeof options === "string" ? options : options?.pane;
     const preferRuntime = options?.preferRuntime === true;
-    const root = ensureOverlay();
-    root.classList.remove("hidden");
-    const body = root.querySelector("#shell-fluidity-diag-overlay-body");
-    if (body && !body.textContent?.trim()) {
-      body.textContent = FLUIDITY_MEASURE_HINT;
+    closeChromeOverflowMenu();
+    const url = buildFluidityPageUrl(preferRuntime ? "runtime" : pane);
+    const go = window.__lertivaShellNavigateUrl;
+    if (typeof go === "function") {
+      void go(url);
+      return;
     }
-    if (pane) {
-      runFluidityPane(root, pane);
-    } else if (preferRuntime) {
-      runFluidityPane(root, "runtime");
-    }
+    window.location.hash = "";
+    console.warn("fluidity diag: shell navigate yok", url);
   }
 
   function operatorSurfaceEnabled() {
@@ -284,7 +230,7 @@
         btn.addEventListener("click", (ev) => {
           ev.preventDefault();
           ev.stopPropagation();
-          openOverlay();
+          openFluidityDiag({ preferRuntime: true });
         });
       }
       syncToolbarVisibility(btn);
@@ -302,6 +248,8 @@
     wireToolbar();
   }
 
-  window.__lertivaOpenFluidityDiag = openOverlay;
+  window.__lertivaOpenFluidityDiag = openFluidityDiag;
   window.__lertivaWireFluidityDiagToolbar = wireToolbar;
+  window.__lertivaFluidityDiagRunPane = runFluidityDiagPane;
+  window.__lertivaBuildFluidityPageUrl = buildFluidityPageUrl;
 })();

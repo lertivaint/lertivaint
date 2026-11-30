@@ -19,10 +19,10 @@ export function dispatchShellShortcutKey(detail) {
     const tryPage = window.__lertivaTryPageDevToolsShortcut;
     if (typeof tryPage === "function") {
       tryPage().then((opened) => {
-        if (!opened) window.__lertivaOpenFluidityDiag?.(true);
+        if (!opened) window.__lertivaOpenFluidityDiag?.({ preferRuntime: true });
       });
     } else {
-      window.__lertivaOpenFluidityDiag?.(true);
+      window.__lertivaOpenFluidityDiag?.({ preferRuntime: true });
     }
     return;
   }

@@ -732,11 +732,11 @@ pub use shell_profiles::{
     DEFAULT_PROFILE_ID, PROFILE_ACCENT_COLORS, PROFILE_BUNDLE_CONTRACT,
 };
 pub use shell_settings::{
-    default_search_engine_for_release_channel, is_product_downloads_url, is_product_history_url,
-    is_product_newtab_url, is_product_permissions_url, is_shell_embedded_page_url,
-    resolve_omnibox_input, resolve_omnibox_input_preview, resolve_omnibox_input_surface,
-    resolve_omnibox_suggestion_url, SearchEngine, ShellSettings, ShellStartupMode,
-    PRODUCT_DOWNLOADS_HOME, PRODUCT_NEWTAB_HOME,
+    default_search_engine_for_release_channel, is_product_downloads_url, is_product_fluidity_url,
+    is_product_history_url, is_product_newtab_url, is_product_permissions_url,
+    is_shell_embedded_page_url, resolve_omnibox_input, resolve_omnibox_input_preview,
+    resolve_omnibox_input_surface, resolve_omnibox_suggestion_url, SearchEngine, ShellSettings,
+    ShellStartupMode, PRODUCT_DOWNLOADS_HOME, PRODUCT_FLUIDITY_HOME, PRODUCT_NEWTAB_HOME,
 };
 pub use site_permissions::{
     SitePermissionDecision, SitePermissionKind, SitePermissionRow, SitePermissionsPanelStatus,
@@ -2332,6 +2332,9 @@ fn rewrite_chrome_internal_url(raw: &str) -> Option<String> {
         || lower.starts_with("chrome://site-settings/")
     {
         return Some(shell_settings::PRODUCT_PERMISSIONS_HOME.into());
+    }
+    if lower == "chrome://fluidity" || lower.starts_with("chrome://fluidity/") {
+        return Some(shell_settings::PRODUCT_FLUIDITY_HOME.into());
     }
     None
 }

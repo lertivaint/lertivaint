@@ -59,7 +59,9 @@ import {
   isProductDownloadsLocation,
   isProductHistoryLocation,
   isProductPermissionsLocation,
+  isProductFluidityLocation,
   syncChromeDownloadsPageIframe,
+  syncChromeFluidityPageIframe,
   syncChromeHistoryPageIframe,
   refreshChromeHistoryPageIframe,
   syncChromePermissionsPageIframe,
@@ -497,7 +499,8 @@ function usesLocalStartPage(location) {
     lower.includes("start.html") ||
     isProductDownloadsLocation(location) ||
     isProductHistoryLocation(location) ||
-    isProductPermissionsLocation(location)
+    isProductPermissionsLocation(location) ||
+    isProductFluidityLocation(location)
   );
 }
 
@@ -510,6 +513,9 @@ function resolveContentFrameSrc(location) {
   }
   if (isProductPermissionsLocation(location)) {
     return new URL("permissions.html", window.location.href).href;
+  }
+  if (isProductFluidityLocation(location)) {
+    return new URL("fluidity.html", window.location.href).href;
   }
   if (
     !location ||
@@ -651,6 +657,9 @@ function omniboxDisplayLocation(location) {
   }
   if (isProductPermissionsLocation(location)) {
     return "chrome://settings/content";
+  }
+  if (isProductFluidityLocation(location)) {
+    return "chrome://fluidity";
   }
   return location;
 }
@@ -2701,6 +2710,8 @@ function applyDocumentTitle(view) {
     document.title = `${t("chrome-history-page-title")} — ${base}`;
   } else if (isProductPermissionsLocation(view?.location)) {
     document.title = `${t("chrome-permissions-page-title")} — ${base}`;
+  } else if (isProductFluidityLocation(view?.location)) {
+    document.title = `${t("chrome-fluidity-page-title")} — ${base}`;
   } else if (usesLocalStartPage(view?.location)) {
     document.title = `${t("newtab-title")} — ${base}`;
   } else if (view?.location) {
@@ -5556,6 +5567,38 @@ window.addEventListener("message", (ev) => {
       } catch (err) {
         console.warn("ntp resolve search failed", err);
         await navigate(raw);
+      }
+    })();
+    return;
+  }
+  if (ev.data?.type === "lertivaint-fluidity-ready") {
+    syncChromeFluidityPageIframe();
+    return;
+  }
+  if (ev.data?.type === "lertivaint-fluidity-run-pane") {
+    if (ev.source !== frame.contentWindow) return;
+    const paneId = String(ev.data.paneId ?? "");
+    const requestId = ev.data.requestId;
+    void (async () => {
+      try {
+        const text =
+          (await window.__lertivaFluidityDiagRunPane?.(paneId)) ?? "";
+        ev.source?.postMessage?.(
+          { type: "lertivaint-fluidity-pane-result", requestId, text },
+          "*",
+        );
+        clearNavError();
+      } catch (err) {
+        ev.source?.postMessage?.(
+          {
+            type: "lertivaint-fluidity-pane-result",
+            requestId,
+            text: String(err),
+            error: true,
+          },
+          "*",
+        );
+        showNavError(String(err));
       }
     })();
     return;

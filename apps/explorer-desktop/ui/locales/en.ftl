@@ -667,6 +667,7 @@ download-shelf-label = Downloads
 chrome-downloads-page-title = Download history
 chrome-downloads-page-search = Search download history
 chrome-downloads-page-empty = Files you download appear here
+chrome-fluidity-page-title = CPF-3 fluidity
 chrome-history-page-title = History
 chrome-history-page-search = Search history
 chrome-history-page-empty = Pages you visit appear here

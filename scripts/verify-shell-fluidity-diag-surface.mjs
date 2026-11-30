@@ -86,6 +86,15 @@ if (uiQuery && mainJsV && mainJsV !== uiQuery) {
 if (!lib.includes("fn shell_export_osr_fluidity_status_json")) {
   errors.push("lib.rs: shell_export_osr_fluidity_status_json");
 }
+if (!lib.includes("fn shell_fluidity_status_history")) {
+  errors.push("lib.rs: shell_fluidity_status_history");
+}
+if (!lib.includes("CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT")) {
+  errors.push("lib.rs: CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT");
+}
+if (!boot.includes("shell_fluidity_status_history")) {
+  errors.push("shell-fluidity-diag-boot.js: status history pane");
+}
 if (!lib.includes("fn shell_export_runtime_diag_json")) {
   errors.push("lib.rs: shell_export_runtime_diag_json");
 }
@@ -117,6 +126,9 @@ if (!fluidityPage.includes("renderCompare")) {
 }
 if (!fluidityPage.includes("renderSystemCallouts")) {
   errors.push("chrome-fluidity-page.js: system callouts P2");
+}
+if (!fluidityPage.includes("renderTrend")) {
+  errors.push("chrome-fluidity-page.js: export trend P3");
 }
 if (!fluidityPage.includes('id: "copy"')) {
   errors.push("chrome-fluidity-page.js: copy tab");

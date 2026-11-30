@@ -154,6 +154,62 @@ body {
   line-height: 1.45;
 }
 
+.chrome-fluidity-trend-host:empty {
+  display: none;
+}
+
+.chrome-fluidity-trend {
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border: 1px solid #dadce0;
+  border-radius: 10px;
+  background: #f8f9fa;
+}
+
+.chrome-fluidity-trend-meta {
+  margin: 0 0 12px;
+  font-size: 0.75rem;
+  color: #80868b;
+}
+
+.chrome-fluidity-trend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.chrome-fluidity-trend-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #5f6368;
+}
+
+.chrome-fluidity-spark {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 48px;
+}
+
+.chrome-fluidity-spark-bar {
+  flex: 1 1 0;
+  min-width: 4px;
+  height: var(--h, 20%);
+  border-radius: 2px 2px 0 0;
+  background: #1a73e8;
+  opacity: 0.85;
+}
+
+.chrome-fluidity-spark-felt .chrome-fluidity-spark-bar {
+  background: #188038;
+}
+
+.chrome-fluidity-spark-hz .chrome-fluidity-spark-bar {
+  background: #1a73e8;
+}
+
 .chrome-fluidity-grid-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

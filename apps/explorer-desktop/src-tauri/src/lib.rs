@@ -4593,6 +4593,81 @@ fn cpf3_fluidity_field_ready_value(v: &serde_json::Value) -> bool {
     live >= 2 && fused >= intel_min
 }
 
+/// Son N saha export'u — `chrome://fluidity` trend (P3).
+pub(crate) const CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT: &str = "cpf3-fluidity-status-history-v1";
+const CPF3_FLUIDITY_STATUS_HISTORY_MAX: usize = 24;
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+struct FluidityStatusHistoryEntry {
+    ts_unix_ms: u128,
+    felt_fluidity_estimate_percent: u8,
+    fused_hz_estimate: f64,
+    live_frame_hz_estimate: f64,
+    scroll_jank_count_60s: usize,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+struct FluidityStatusHistoryFile {
+    contract: String,
+    entries: Vec<FluidityStatusHistoryEntry>,
+}
+
+impl Default for FluidityStatusHistoryFile {
+    fn default() -> Self {
+        Self {
+            contract: CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT.to_string(),
+            entries: Vec::new(),
+        }
+    }
+}
+
+fn fluidity_status_history_path(dir: &std::path::Path) -> std::path::PathBuf {
+    dir.join("cpf3-fluidity-status-history.json")
+}
+
+fn read_fluidity_status_history_file() -> Result<FluidityStatusHistoryFile, String> {
+    let dir = explorer_support_dir().ok_or("support dir missing")?;
+    let path = fluidity_status_history_path(&dir);
+    if !path.is_file() {
+        return Ok(FluidityStatusHistoryFile::default());
+    }
+    let body = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
+    serde_json::from_str(&body).map_err(|e| e.to_string())
+}
+
+fn append_fluidity_status_history(st: &OsrFluidityStatus) {
+    let Ok(dir) = explorer_support_dir() else {
+        return;
+    };
+    let _ = std::fs::create_dir_all(&dir);
+    let path = fluidity_status_history_path(&dir);
+    let ts_unix_ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let mut file = read_fluidity_status_history_file().unwrap_or_default();
+    file.contract = CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT.to_string();
+    file.entries.push(FluidityStatusHistoryEntry {
+        ts_unix_ms,
+        felt_fluidity_estimate_percent: st.felt_fluidity_estimate_percent,
+        fused_hz_estimate: st.fused_hz_estimate,
+        live_frame_hz_estimate: st.live_frame_hz_estimate,
+        scroll_jank_count_60s: st.scroll_jank_count_60s,
+    });
+    if file.entries.len() > CPF3_FLUIDITY_STATUS_HISTORY_MAX {
+        let drop = file.entries.len() - CPF3_FLUIDITY_STATUS_HISTORY_MAX;
+        file.entries.drain(0..drop);
+    }
+    if let Ok(json) = serde_json::to_string_pretty(&file) {
+        let tmp = path.with_extension("json.tmp");
+        if std::fs::write(&tmp, json).is_ok() {
+            let _ = std::fs::rename(&tmp, &path);
+        }
+    }
+}
+
 fn write_osr_fluidity_status_snapshot(
     st: &OsrFluidityStatus,
 ) -> Result<std::path::PathBuf, String> {
@@ -4603,7 +4678,13 @@ fn write_osr_fluidity_status_snapshot(
     let tmp = dir.join("cpf3-fluidity-status-last.json.tmp");
     std::fs::write(&tmp, &json).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())?;
+    append_fluidity_status_history(st);
     Ok(path)
+}
+
+#[tauri::command]
+fn shell_fluidity_status_history() -> Result<FluidityStatusHistoryFile, String> {
+    read_fluidity_status_history_file()
 }
 
 /// Hub yenile / headless export — saha ölçümünü sıfırlayan zayıf snapshot ile ezme.
@@ -12399,6 +12480,7 @@ pub fn run() {
             shell_devtools_page_targets,
             shell_devtools_lertiva_timeline_snapshot,
             shell_export_osr_fluidity_status_json,
+            shell_fluidity_status_history,
             shell_osr_scroll_jank_sample,
             shell_chrome_parity_status,
             shell_omnibox_parity_status,
@@ -13197,6 +13279,16 @@ mod ui_locale_tests {
         if let Ok(mut events) = super::OSR_SCROLL_JANK_EVENTS.lock() {
             events.clear();
         }
+    }
+
+    #[test]
+    fn cpf3_fluidity_status_history_contract_default() {
+        let file = super::FluidityStatusHistoryFile::default();
+        assert_eq!(
+            file.contract,
+            super::CPF3_FLUIDITY_STATUS_HISTORY_CONTRACT
+        );
+        assert!(file.entries.is_empty());
     }
 
     #[test]

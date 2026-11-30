@@ -29,6 +29,7 @@
   let lastStatus = null;
   let lastRuntime = null;
   let lastBaseline = null;
+  let lastHistory = null;
   let lastRawText = "";
 
   const TIER_LABEL = {
@@ -335,6 +336,61 @@
     rawWrap?.classList.add("hidden");
   }
 
+  function historyEntries(data) {
+    if (!data || !Array.isArray(data.entries)) return [];
+    return data.entries;
+  }
+
+  function sparkBars(values, maxVal, barClass) {
+    if (!values.length) {
+      return '<p class="chrome-fluidity-muted">Henüz export yok — Durum yenileyince trend dolacak.</p>';
+    }
+    const max = Math.max(maxVal, ...values.filter((v) => Number.isFinite(v)), 1);
+    return `<div class="chrome-fluidity-spark ${barClass}" role="img" aria-hidden="true">${values
+      .map((v) => {
+        const n = Number(v);
+        const pct = Number.isFinite(n) ? Math.min(100, Math.max(4, (n / max) * 100)) : 4;
+        return `<span class="chrome-fluidity-spark-bar" style="--h:${pct}%"></span>`;
+      })
+      .join("")}</div>`;
+  }
+
+  function renderTrend(data) {
+    const entries = historyEntries(data);
+    if (!entries.length) {
+      return "";
+    }
+    const felt = entries.map((e) => e.felt_fluidity_estimate_percent);
+    const fused = entries.map((e) => e.fused_hz_estimate);
+    const newest = entries[entries.length - 1];
+  const oldest = entries[0];
+    return `
+      <section class="chrome-fluidity-trend" aria-label="Son export trendi">
+        <h2 class="chrome-fluidity-section-title">Trend (son ${entries.length} export)</h2>
+        <p class="chrome-fluidity-trend-meta">${fmtTs(oldest.ts_unix_ms)} → ${fmtTs(newest.ts_unix_ms)}</p>
+        <div class="chrome-fluidity-trend-grid">
+          <div class="chrome-fluidity-trend-block">
+            <span class="chrome-fluidity-trend-label">Hissedilen %</span>
+            ${sparkBars(felt, 100, "chrome-fluidity-spark-felt")}
+          </div>
+          <div class="chrome-fluidity-trend-block">
+            <span class="chrome-fluidity-trend-label">Birleşik Hz</span>
+            ${sparkBars(fused, 60, "chrome-fluidity-spark-hz")}
+          </div>
+        </div>
+      </section>`;
+  }
+
+  function mountTrendInPanel() {
+    const host = richEl?.querySelector("[data-fluidity-trend-host]");
+    if (!host) return;
+    host.innerHTML = renderTrend(lastHistory);
+  }
+
+  function postTrendFetch() {
+    postRun("history");
+  }
+
   function renderMeasureGuide() {
     return `
       <div class="chrome-fluidity-guide">
@@ -386,6 +442,7 @@
     ].join("");
 
     return `
+      <div data-fluidity-trend-host class="chrome-fluidity-trend-host">${renderTrend(lastHistory)}</div>
       ${renderPerformanceCallouts(data)}
       <div class="chrome-fluidity-grid-metrics">${hzCards}</div>
       <p class="chrome-fluidity-chips" aria-label="Bütçe">${chips}</p>
@@ -488,6 +545,12 @@
     if (paneId === "status" && kind.includes("osr_fluidity")) {
       richEl.innerHTML = renderPerformance(json, tail);
       showRaw(text, true);
+      postTrendFetch();
+      return;
+    }
+    if (paneId === "history" && kind.includes("fluidity_status_history")) {
+      lastHistory = json;
+      mountTrendInPanel();
       return;
     }
     if (paneId === "runtime" && kind.includes("runtime_diag")) {
@@ -587,8 +650,14 @@
           lastStatus = json;
           applySummary();
           refreshComparePanel();
+          postTrendFetch();
         }
         if (activePane !== "status") return;
+      }
+      if (paneId === "history" && diagKind(text).includes("fluidity_status_history")) {
+        lastHistory = parseLeadingJson(text);
+        mountTrendInPanel();
+        return;
       }
       if (paneId === "baseline" && diagKind(text).includes("baseline")) {
         const json = parseLeadingJson(text);

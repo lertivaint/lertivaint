@@ -74,7 +74,6 @@ export function syncProductShellConsumerChrome() {
   };
 
   hideUnlessOperator("chrome-multi-window-golden-roster");
-  hideUnlessOperator("shell-fluidity-diag-overflow");
   hideUnlessOperator("shell-fluidity-diag-toolbar");
 
   const chip = document.getElementById("chrome-a11y-audit-chip");

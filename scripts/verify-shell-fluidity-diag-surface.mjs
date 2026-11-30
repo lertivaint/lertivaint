@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyExplorerShellFixWaveInLib } from "./lib/explorer-shell-fix-wave.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -69,6 +70,15 @@ if (!boot.includes("INSPECTOR_CONSOLE_READONLY_HINT")) {
 }
 if (!html.includes("id=\"shell-fluidity-diag-overflow\"")) {
   errors.push("index.html: overflow Hz entry");
+}
+if (!html.includes("id=\"chrome-overflow-fluidity-flyout\"")) {
+  errors.push("index.html: Akıcılık overflow flyout");
+}
+verifyExplorerShellFixWaveInLib(lib, errors);
+const uiQuery = lib.match(/SHELL_UI_MAIN_CACHE_QUERY:\s*&str\s*=\s*"([^"]+)"/s)?.[1];
+const mainJsV = html.match(/main\.js\?v=([^"]+)/)?.[1];
+if (uiQuery && mainJsV && mainJsV !== uiQuery) {
+  errors.push(`index.html main.js?v=${mainJsV} != SHELL_UI_MAIN_CACHE_QUERY ${uiQuery}`);
 }
 if (!lib.includes("fn shell_export_osr_fluidity_status_json")) {
   errors.push("lib.rs: shell_export_osr_fluidity_status_json");

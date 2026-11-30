@@ -60,6 +60,7 @@ probe "boot flag" "shellBootComplete" || FAIL=1
 probe "i18n defer" "const i18nReady = initI18n()" || FAIL=1
 probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
 probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
+probe "CPF-3 Akıcılık flyout" "chrome-overflow-fluidity-flyout" || FAIL=1
 probe "CPF-3 shm blit cache" "presentOsrLiveFrameFromCachedShmFast" || FAIL=1
 probe "S1 progressive nav" "shell-progressive-nav-paint-v1" || FAIL=1
 probe "S2 nav pending pump" "shell-nav-pending-paint-s2-v1" || FAIL=1

@@ -743,12 +743,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str =
-    "0.0.179-fix-osr-signoff-stale-cross-tab-input-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.180-shell-nav-pending-paint-s2-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str =
-    "0.0.179-fix-osr-signoff-stale-cross-tab-input-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.180-shell-nav-pending-paint-s2-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -4094,9 +4092,7 @@ fn shell_osr_runtime_tab_sync(
         shm_matches,
         input_raw.as_ref().map(|d| d.tab_id),
         input_raw.as_ref().map(|d| d.accepted),
-        input_raw
-            .as_ref()
-            .map(|d| d.tab_id == shell.active_tab_id),
+        input_raw.as_ref().map(|d| d.tab_id == shell.active_tab_id),
         line,
     )
 }

@@ -2087,6 +2087,13 @@ html[data-product-shell="premium-v2"][data-shell-progressive-nav-dim="1"] #osr-c
   transition: opacity 0.1s ease-out;
 }
 
+html[data-product-shell="premium-v2"][data-shell-nav-pending-paint-s2="shell-nav-pending-paint-s2-v1"]
+  #osr-canvas.osr-canvas--preview {
+  opacity: 0.82;
+  filter: saturate(0.92);
+  transition: opacity 0.08s ease-out;
+}
+
 html[data-product-shell="premium-v2"][data-shell-progressive-nav-paint="shell-progressive-nav-paint-v1"]
   #osr-stage:not(.hidden) {
   background: #181b24;

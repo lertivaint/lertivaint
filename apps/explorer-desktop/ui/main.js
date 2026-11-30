@@ -668,6 +668,9 @@ const OSR_VIEWPORT_QUANTUM = 4;
 const OSR_VIEWPORT_SYNC_MS = 200;
 /** S1 — rakip seviye algı: nav sırasında tam siyah yerine NTP/son kare + dim (Madde 3 boş kare yok). */
 const SHELL_PROGRESSIVE_NAV_PAINT_CONTRACT = "shell-progressive-nav-paint-v1";
+/** S2 — navPending LVOS probe + ~60Hz pump (motor→ekran gecikmesi). */
+const SHELL_NAV_PENDING_PAINT_S2_CONTRACT = "shell-nav-pending-paint-s2-v1";
+const OSR_NAV_PENDING_PUMP_MS = 16;
 const CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT = "cpf1-motor-early-cef-prewarm-v1";
 /** CPF-2R-1 — debounced viewport sync only after boot / first paint (cold nav race). */
 let osrViewportPeriodicSyncEnabled = false;
@@ -985,6 +988,23 @@ function endShellProgressiveNavPaint() {
   if (root.dataset.osrLoading === "1") {
     setOsrLoading(false);
   }
+}
+
+function markShellNavPendingPaintS2() {
+  document.documentElement.dataset.shellNavPendingPaintS2 =
+    SHELL_NAV_PENDING_PAINT_S2_CONTRACT;
+}
+
+/** S2 — ilk geçerli kare gelince NTP hold’u bırak, OSR’yi göster (dim S1 ile). */
+function revealProgressiveNavOsrSurface() {
+  if (!shellProgressiveNavHoldFrameActive()) {
+    return;
+  }
+  frame?.classList.add("hidden");
+  osrStage?.classList.remove("hidden");
+  osrCanvas?.classList.remove("hidden");
+  document.documentElement.dataset.shellProgressiveNavDim = "1";
+  delete document.documentElement.dataset.shellProgressiveNavHoldFrame;
 }
 
 const chromeNavAnnouncer = document.getElementById("chrome-side-panel-announcer");
@@ -1597,47 +1617,111 @@ function updateOsrChainHud({
   hud.removeAttribute("hidden");
 }
 
-function startNavPendingPaintPump() {
-  stopNavPendingPaintPump();
-  navPaintPump = setInterval(async () => {
-    const pending =
-      document.documentElement.dataset.navPending === "1" ||
-      document.documentElement.dataset.osrBlackFrameGate === "1";
-    if (!pending) {
+async function tryNavPendingActiveShmFastPaint() {
+  if (document.documentElement.dataset.navPending !== "1") {
+    return false;
+  }
+  let probe;
+  try {
+    probe = await invoke("shell_active_osr_shm_probe");
+  } catch {
+    return false;
+  }
+  if (!probe?.readable || !probe.path) {
+    return false;
+  }
+  const blank = probe.blank_ratio ?? 1;
+  if (blank > OSR_BLANK_FRAME_MAX_RATIO) {
+    return false;
+  }
+  const renderMeta = {
+    osr_full_shm_path: probe.path,
+    frame_width: probe.width,
+    frame_height: probe.height,
+    paint_backend: "cef-embed",
+    osr_frame_ready: true,
+  };
+  if (!renderMatchesActiveShellTab(renderMeta)) {
+    return false;
+  }
+  try {
+    const { w, h } = osrShmReadCaps(renderMeta);
+    const shmFrame = await invoke("read_osr_shm_display", {
+      path: probe.path,
+      maxWidth: w,
+      maxHeight: h,
+      frameWidth: probe.width,
+      frameHeight: probe.height,
+    });
+    revealProgressiveNavOsrSurface();
+    if (await paintShmFrameOntoCanvas(renderMeta, shmFrame)) {
+      notifyOsrFluidityLiveFrame();
+      return true;
+    }
+  } catch (err) {
+    console.warn("tryNavPendingActiveShmFastPaint", err);
+  }
+  return false;
+}
+
+async function navPendingPaintPumpTick() {
+  const pending =
+    document.documentElement.dataset.navPending === "1" ||
+    document.documentElement.dataset.osrBlackFrameGate === "1";
+  if (!pending) {
+    stopNavPendingPaintPump();
+    return;
+  }
+  try {
+    if (await tryNavPendingActiveShmFastPaint()) {
+      markOsrBlackFrameGate(false);
+      setOsrLoading(false);
+      if (document.documentElement.dataset.navPending === "1") {
+        delete document.documentElement.dataset.navPending;
+        syncShellNavLoadingChrome(false);
+      }
       stopNavPendingPaintPump();
       return;
     }
-    try {
-      const render = await invokeOsrPaintTick();
-      if (render && (await paintOsrFromRender(render))) {
+    const render = await invokeOsrPaintTick();
+    if (render && (await paintOsrFromRender(render))) {
+      revealProgressiveNavOsrSurface();
+      markOsrBlackFrameGate(false);
+      setOsrLoading(false);
+      if (document.documentElement.dataset.navPending === "1") {
+        delete document.documentElement.dataset.navPending;
+        syncShellNavLoadingChrome(false);
+      }
+      stopNavPendingPaintPump();
+      return;
+    }
+    const view = await invoke("shell_current_navigate_view");
+    if (view?.render && renderMetaReadyForDisplay(view.render)) {
+      await applyNavigateView(view);
+      if (
+        document.documentElement.dataset.osrBlackFrameGate !== "1" &&
+        !osrStage.classList.contains("hidden") &&
+        osrCanvas.width > 0
+      ) {
         markOsrBlackFrameGate(false);
         setOsrLoading(false);
-        if (document.documentElement.dataset.navPending === "1") {
-          delete document.documentElement.dataset.navPending;
-          syncShellNavLoadingChrome(false);
-        }
+        delete document.documentElement.dataset.navPending;
+        syncShellNavLoadingChrome(false);
         stopNavPendingPaintPump();
-        return;
       }
-      const view = await invoke("shell_current_navigate_view");
-      if (view?.render && renderMetaReadyForDisplay(view.render)) {
-        await applyNavigateView(view);
-        if (
-          document.documentElement.dataset.osrBlackFrameGate !== "1" &&
-          !osrStage.classList.contains("hidden") &&
-          osrCanvas.width > 0
-        ) {
-          markOsrBlackFrameGate(false);
-          setOsrLoading(false);
-          delete document.documentElement.dataset.navPending;
-          syncShellNavLoadingChrome(false);
-          stopNavPendingPaintPump();
-        }
-      }
-    } catch (err) {
-      console.warn("navPaintPump", err);
     }
-  }, 50);
+  } catch (err) {
+    console.warn("navPaintPump", err);
+  }
+}
+
+function startNavPendingPaintPump() {
+  stopNavPendingPaintPump();
+  markShellNavPendingPaintS2();
+  void navPendingPaintPumpTick();
+  navPaintPump = setInterval(() => {
+    void navPendingPaintPumpTick();
+  }, OSR_NAV_PENDING_PUMP_MS);
 }
 
 async function reportWheelScrollJankSample(durationMs) {
@@ -2181,6 +2265,13 @@ function osrMustUseFullShmDisplay(r) {
 }
 
 function osrPreviewTooBlockyForFrame(r) {
+  if (
+    document.documentElement.dataset.navPending === "1" &&
+    r?.osr_preview_bgra_base64 &&
+    osrMustUseFullShmDisplay(r)
+  ) {
+    return false;
+  }
   if (osrMustUseFullShmDisplay(r)) {
     return true;
   }
@@ -2198,6 +2289,7 @@ function osrPreviewTooBlockyForFrame(r) {
 }
 
 async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
+  revealProgressiveNavOsrSurface();
   const b64 = shmFrame.bgra_base64 ?? shmFrame.bgra;
   if (!b64) {
     return false;
@@ -2385,7 +2477,7 @@ const OSR_REFRESH_PAINT_BURST_TICKS = 56;
 const OSR_REFRESH_PAINT_BURST_INTERVAL_MS = 16;
 /** CPF-3R-2 — wheel paint slower than this counts as scroll jank (60 s window). */
 const OSR_JANK_FRAME_BUDGET_MS = 33;
-const OSR_LIVE_FAST_INTERVAL_MS = 50;
+const OSR_LIVE_FAST_INTERVAL_MS = 16;
 
 function osrLiveIntervalMs() {
   if (

@@ -869,6 +869,24 @@ body {
   letter-spacing: 0.02em;
 }
 
+.chrome-overflow-flyout-host {
+  position: relative;
+}
+
+.chrome-overflow-flyout {
+  display: none;
+  position: absolute;
+  top: 0;
+  right: calc(100% + 2px);
+  z-index: 2;
+  min-width: 220px;
+  max-width: 300px;
+}
+
+.chrome-overflow-flyout-host[data-flyout-open="1"] > .chrome-overflow-flyout {
+  display: block;
+}
+
 .shell-fluidity-diag-overlay {
   position: fixed;
   inset: 0;

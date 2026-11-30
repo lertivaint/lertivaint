@@ -31,6 +31,7 @@
   }
 
   function closeChromeOverflowMenu() {
+    window.__lertivaCloseAllChromeOverflowFlyouts?.();
     const menu = document.getElementById("chrome-overflow-menu");
     const toggle = document.getElementById("chrome-overflow-toggle");
     menu?.classList.add("hidden");
@@ -250,47 +251,6 @@
     }
   }
 
-  function initChromeOverflowFluidityFlyout() {
-    const host = document.querySelector('[data-chrome-overflow-flyout="fluidity"]');
-    const flyout = document.getElementById("chrome-overflow-fluidity-flyout");
-    const trigger = document.getElementById("shell-fluidity-diag-overflow");
-    if (!host || !flyout || host.dataset.bound === "1") return;
-    host.dataset.bound = "1";
-    flyout.removeAttribute("hidden");
-    const show = () => {
-      flyout.style.display = "block";
-      trigger?.setAttribute("aria-expanded", "true");
-    };
-    const hide = () => {
-      flyout.style.display = "";
-      trigger?.setAttribute("aria-expanded", "false");
-    };
-    host.addEventListener("mouseenter", show);
-    host.addEventListener("mouseleave", hide);
-    host.addEventListener("focusin", show);
-    host.addEventListener("focusout", (ev) => {
-      if (host.contains(ev.relatedTarget)) return;
-      hide();
-    });
-    flyout.querySelectorAll("[data-fluidity-pane]").forEach((btn) => {
-      btn.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const pane = btn.getAttribute("data-fluidity-pane");
-        closeChromeOverflowMenu();
-        hide();
-        if (pane) openOverlay({ pane });
-      });
-    });
-    trigger?.addEventListener("click", (ev) => {
-      if (ev.target?.closest?.("#chrome-overflow-fluidity-flyout")) return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      closeChromeOverflowMenu();
-      openOverlay();
-    });
-  }
-
   function operatorSurfaceEnabled() {
     return document.documentElement.dataset.shellDeveloperSurface === "1";
   }
@@ -332,7 +292,6 @@
     wire(document.getElementById("shell-fluidity-diag-toolbar"));
     syncToolbarVisibility(document.getElementById("shell-fluidity-diag-toolbar"));
     syncOverflowFluidityVisibility();
-    initChromeOverflowFluidityFlyout();
   }
 
   document.documentElement.dataset.shellFluidityDiagContract = CONTRACT;

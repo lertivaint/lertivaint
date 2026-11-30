@@ -757,10 +757,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.185-fluidity-premium-ship-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.186-fluidity-premium-program-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.185-fluidity-premium-ship-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.186-fluidity-premium-program-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -1846,6 +1846,7 @@ struct ShellCpf2OsrProgramParityStatus {
 struct ShellCpf3FluidityProgramParityStatus {
     shell_fix_wave: String,
     cpf3_fluidity_program_complete_contract: String,
+    cpf3_fluidity_chrome_premium_contract: String,
     program_complete_ready: bool,
     aggregates_r0_through_r3_ready: bool,
     b5_osr_competitor_ready: bool,
@@ -7567,6 +7568,7 @@ fn shell_cpf3_fluidity_program_parity_status() -> ShellCpf3FluidityProgramParity
     ShellCpf3FluidityProgramParityStatus {
         shell_fix_wave: EXPLORER_SHELL_FIX_WAVE.to_string(),
         cpf3_fluidity_program_complete_contract: SHELL_CPF3_FLUIDITY_PROGRAM_CONTRACT.to_string(),
+        cpf3_fluidity_chrome_premium_contract: CPF3_FLUIDITY_CHROME_PREMIUM_CONTRACT.to_string(),
         program_complete_ready: st.program_complete_ready,
         aggregates_r0_through_r3_ready: st.aggregates_r0_through_r3_ready,
         b5_osr_competitor_ready: st.b5_osr_competitor_ready,

@@ -82,7 +82,7 @@ bash scripts/mac-explorer-osr-fluidity-fusion-smoke.sh "/Applications/Lertivaint
 
 1. Ship doğrula: `bash scripts/mac-explorer-quick-strings.sh` → `CPF-3 shm blit cache` OK · `strings …/explorer-desktop | grep presentOsrLiveFrameFromCachedShmFast`
 2. **Hub kapalı** → `https://example.com/` → **30 sn scroll** (imleç sayfa üzerinde)
-3. **⌥⌘F** → **Akıcılık** (Baseline değil) — `cpf3-fluidity-status-last.json` güncellenir
+3. **⌥⌘F** → **Akıcılık** veya `chrome://fluidity` (premium özet + Performans; Baseline değil) — `cpf3-fluidity-status-last.json` güncellenir
 4. Hedef (2 sn pencere): `live_frame_sample_count` ≥ **24**, `fused_hz_estimate` ≥ **12**
 5. Signoff: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh "/Applications/Lertivaint Explorer.app"`
 
@@ -134,6 +134,6 @@ bash scripts/mac-explorer-cpf3-field-100-signoff.sh
 node scripts/verify-cpf3-field-100-signoff.mjs
 ```
 
-**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5.
+**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5 + `cpf3-fluidity-chrome-premium-v1` (`verify-shell-fluidity-diag-surface.mjs`).
 
-Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).
+Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-chrome-premium-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).

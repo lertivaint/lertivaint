@@ -55,6 +55,8 @@ fn fluidity_plan_documented() -> bool {
     DOC.contains("verify-cpf3-fluidity-100-program-complete.mjs")
         && DOC.contains("verify-cpf3-fluidity-100-r7.mjs")
         && DOC.contains("data-cpf3-fluidity-program-ready")
+        && DOC.contains("cpf3-fluidity-chrome-premium-v1")
+        && DOC.contains("data-cpf3-fluidity-chrome-premium-contract")
 }
 
 fn program_complete_script_documented() -> bool {
@@ -64,6 +66,7 @@ fn program_complete_script_documented() -> bool {
     ));
     SCRIPT.contains("verify-b5-osr-product.mjs")
         && SCRIPT.contains("verify-cpf3-fluidity-100-r7.mjs")
+        && SCRIPT.contains("verify-shell-fluidity-diag-surface.mjs")
 }
 
 fn aggregates_r0_through_r7_fixture(fx: &Cpf3FluidityProgramCompleteFixture) -> bool {

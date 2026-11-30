@@ -32,6 +32,11 @@ if [[ ! -d "${PACK}" ]]; then
   exit 3
 fi
 
+PIN_UI="${ROOT}/scripts/pin-shell-ui-cache-query.mjs"
+if [[ -f "${PIN_UI}" ]]; then
+  node "${PIN_UI}" || exit 2
+fi
+
 PACK_BIN="${PACK}/Contents/MacOS/explorer-desktop"
 PACK_UI="${PACK}/Contents/Resources/_up_/ui/index.html"
 UI_QUERY="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs" 2>/dev/null || true)"
@@ -116,6 +121,18 @@ else
   echo "[apply-local-build] UYARI: mac-explorer-sync-ui-to-app.sh yok — gömülü UI güncellenmedi"
 fi
 
+if [[ -n "${LIB_QUERY}" && -f "${PACK_UI}" ]]; then
+  if ! grep -q "main.js?v=${LIB_QUERY}" "${PACK_UI}"; then
+    echo "[apply-local-build] HATA: pack UI main.js?v= dalga uyumsuz (beklenen ${LIB_QUERY})"
+    grep 'main.js?v=' "${PACK_UI}" || true
+    exit 4
+  fi
+  if ! grep -q 'id="chrome-overflow-fluidity-flyout"' "${PACK_UI}"; then
+    echo "[apply-local-build] HATA: pack UI'da Akıcılık flyout yok — git pull origin main sonra tekrar deneyin"
+    exit 4
+  fi
+fi
+
 if [[ -x "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh" ]]; then
   bash "${ROOT}/scripts/mac-explorer-clear-webkit-cache.sh"
 else
@@ -193,4 +210,14 @@ if [[ -f "${APP_UI}" ]]; then
   echo "[apply-local-build] dalga doğrula (Applications bundle UI):"
   echo "  grep 'main.js?v=' \"${APP_UI}\""
   grep 'main.js?v=' "${APP_UI}" || true
+  if [[ -n "${LIB_QUERY}" ]]; then
+    if ! grep -q "main.js?v=${LIB_QUERY}" "${APP_UI}"; then
+      echo "[apply-local-build] HATA: Applications bundle UI dalga hâlâ eski"
+      exit 4
+    fi
+    if ! grep -q 'id="chrome-overflow-fluidity-flyout"' "${APP_UI}"; then
+      echo "[apply-local-build] HATA: Applications bundle'da Akıcılık menüsü yok"
+      exit 4
+    fi
+  fi
 fi

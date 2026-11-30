@@ -118,6 +118,7 @@ export function syncProductShellConsumerChrome() {
     ? "0"
     : "cpf12-mobile-consumer-surface-v1";
   syncToolbarTrailingChromeLayout();
+  window.__lertivaWireFluidityDiagToolbar?.();
 }
 
 let tabsEl;

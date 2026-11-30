@@ -61,6 +61,8 @@ probe "i18n defer" "const i18nReady = initI18n()" || FAIL=1
 probe "CPF-3 diag boot" "shell-fluidity-diag-boot.js" || FAIL=1
 probe "CPF-3 Hz toolbar" "shell-fluidity-diag-toolbar" || FAIL=1
 probe "CPF-3 shm blit cache" "presentOsrLiveFrameFromCachedShmFast" || FAIL=1
+probe "S1 progressive nav" "shell-progressive-nav-paint-v1" || FAIL=1
+probe "S2 nav pending pump" "shell-nav-pending-paint-s2-v1" || FAIL=1
 probe "vitrin IPC" "vitrin_latest_release_version" || FAIL=1
 probe "overflow default browser" "chrome-overflow-default-browser-promo" || FAIL=1
 probe "overflow menu delegate" "overflowActionsBoot" || FAIL=1

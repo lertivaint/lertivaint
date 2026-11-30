@@ -112,6 +112,7 @@ LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.
 | 2.5b | NTP boot: CEF promote **omnibox nav öncesi** (runNavigate yok) | `cpf1-motor-early-cef-prewarm-v1` (`prewarmCefOnNewTabBoot`) |
 | 2.5c | Nav algısı: NTP hold + dim (`shell-progressive-nav-paint-v1`) | `verify-shell-progressive-nav-paint-v1.mjs` |
 | 2.5d | S2: navPending 16ms pump + LVOS probe (`shell-nav-pending-paint-s2-v1`) | `verify-shell-nav-pending-paint-s2-v1.mjs` |
+| 2.5e | Saha: NTP→HTTPS algısı + trace signoff | `mac-explorer-nav-perception-s1s2-field.sh` |
 | 2.6 | `NoReply` sonrası otomatik `cef-recover` profili | CPF-0 + `renderer_navigate_tab_with_recovery` |
 
 **Kabul:** 10 ardışık soğuk açılış, 10/10 `navigation_committed` (HTTPS veya NTP kontratı).

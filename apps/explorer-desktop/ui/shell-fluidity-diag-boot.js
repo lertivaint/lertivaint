@@ -297,15 +297,23 @@
 
   function syncToolbarVisibility(btn) {
     if (!btn) return;
-    const host = btn.closest('[data-chrome-overflow-flyout="fluidity"]');
-    const target = host || btn;
     if (!operatorSurfaceEnabled()) {
-      target.classList.add("hidden");
-      target.setAttribute("aria-hidden", "true");
+      btn.classList.add("hidden");
+      btn.setAttribute("aria-hidden", "true");
       return;
     }
-    target.classList.remove("hidden");
-    target.removeAttribute("aria-hidden");
+    btn.classList.remove("hidden");
+    btn.removeAttribute("aria-hidden");
+  }
+
+  function syncOverflowFluidityVisibility() {
+    const host = document.querySelector('[data-chrome-overflow-flyout="fluidity"]');
+    const trigger = document.getElementById("shell-fluidity-diag-overflow");
+    if (!host || !trigger) return;
+    host.classList.remove("hidden");
+    host.removeAttribute("aria-hidden");
+    trigger.classList.remove("hidden");
+    trigger.removeAttribute("aria-hidden");
   }
 
   function wireToolbar() {
@@ -322,7 +330,8 @@
       syncToolbarVisibility(btn);
     };
     wire(document.getElementById("shell-fluidity-diag-toolbar"));
-    syncToolbarVisibility(document.getElementById("shell-fluidity-diag-overflow"));
+    syncToolbarVisibility(document.getElementById("shell-fluidity-diag-toolbar"));
+    syncOverflowFluidityVisibility();
     initChromeOverflowFluidityFlyout();
   }
 

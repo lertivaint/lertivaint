@@ -340,3 +340,105 @@ body {
   color: #80868b;
   text-align: center;
 }
+
+.chrome-fluidity-callouts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.chrome-fluidity-callout {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  background: #f8f9fa;
+}
+
+.chrome-fluidity-callout-info {
+  border-color: #d2e3fc;
+  background: #e8f0fe;
+}
+
+.chrome-fluidity-callout-warn {
+  border-color: #f5c7c5;
+  background: #fce8e6;
+}
+
+.chrome-fluidity-callout-title {
+  display: block;
+  font-size: 0.8125rem;
+  margin-bottom: 4px;
+  color: #202124;
+}
+
+.chrome-fluidity-callout-body {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #3c4043;
+}
+
+.chrome-fluidity-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 16px;
+}
+
+.chrome-fluidity-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.chrome-fluidity-compare-table th,
+.chrome-fluidity-compare-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e8eaed;
+  text-align: left;
+}
+
+.chrome-fluidity-compare-table thead th {
+  font-weight: 500;
+  color: #5f6368;
+  background: #f8f9fa;
+}
+
+.chrome-fluidity-td-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.chrome-fluidity-td-delta {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.delta-better {
+  color: #137333;
+}
+
+.delta-worse {
+  color: #c5221f;
+}
+
+.delta-neutral {
+  color: #5f6368;
+}
+
+.chrome-fluidity-compare-summary {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.chrome-fluidity-compare-better {
+  color: #137333;
+}
+
+.chrome-fluidity-compare-worse {
+  color: #c5221f;
+}
+
+.chrome-fluidity-compare-neutral {
+  color: #5f6368;
+}

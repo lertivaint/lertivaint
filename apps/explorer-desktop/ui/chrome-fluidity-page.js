@@ -28,6 +28,7 @@
   let runSeq = 0;
   let lastStatus = null;
   let lastRuntime = null;
+  let lastBaseline = null;
   let lastRawText = "";
 
   const TIER_LABEL = {
@@ -79,6 +80,204 @@
   function boolChip(ok, yes, no) {
     const cls = ok ? "chrome-fluidity-chip-ok" : "chrome-fluidity-chip-warn";
     return `<span class="chrome-fluidity-chip ${cls}">${ok ? yes : no}</span>`;
+  }
+
+  function fmtPct(n) {
+    const v = Number(n);
+    if (!Number.isFinite(v)) return "—";
+    return `${Math.round(v)}`;
+  }
+
+  function fmtTs(ms) {
+    const n = Number(ms);
+    if (!Number.isFinite(n) || n <= 0) return "—";
+    try {
+      return new Date(n).toLocaleString("tr-TR", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+    } catch {
+      return String(n);
+    }
+  }
+
+  function deltaCell(base, now, higherBetter = true) {
+    const b = Number(base);
+    const n = Number(now);
+    if (!Number.isFinite(b) || !Number.isFinite(n)) {
+      return { delta: "—", cls: "delta-neutral" };
+    }
+    const d = n - b;
+    const improved = higherBetter ? d >= 0 : d <= 0;
+    const cls = d === 0 ? "delta-neutral" : improved ? "delta-better" : "delta-worse";
+    const sign = d > 0 ? "+" : "";
+    const deltaText =
+      Math.abs(d) < 10 && d % 1 !== 0 ? `${sign}${d.toFixed(1)}` : `${sign}${Math.round(d)}`;
+    return { delta: deltaText, cls };
+  }
+
+  function renderCallout(tone, title, body) {
+    return `<aside class="chrome-fluidity-callout chrome-fluidity-callout-${tone}">
+      <strong class="chrome-fluidity-callout-title">${escapeHtml(title)}</strong>
+      <p class="chrome-fluidity-callout-body">${escapeHtml(body)}</p>
+    </aside>`;
+  }
+
+  function renderSystemCallouts(data) {
+    if (!data) return "";
+    const parts = [];
+    if (!data.cef_runtime_ready) {
+      parts.push(
+        renderCallout(
+          "info",
+          "Vitrin modu (normal)",
+          "Bu kurulumda CEF paketi yok; tarayıcı WebKit vitrin ile çalışır. OSR compositor kırmızı görünmesi hata değildir. Tam motor için CEF’li DMG: scripts/mac-vitrin-publish-cef-auto.sh",
+        ),
+      );
+    } else if (!data.osr_compositor_surface_live) {
+      parts.push(
+        renderCallout(
+          "info",
+          "Compositor henüz canlı değil",
+          "CEF motoru hazır ama OSR yüzeyi aktif değil. Web içeriği iframe ile; canlı Hz ölçümü CEF OSR sekmesinde anlamlıdır.",
+        ),
+      );
+    }
+    if (data.osr_shm_matches_active_tab === false && data.cef_runtime_ready) {
+      parts.push(
+        renderCallout(
+          "warn",
+          "SHM aktif sekme ile uyuşmuyor",
+          "Paylaşımlı bellek başka sekmeye ait olabilir. Aktif sekmeye geçin, sayfayı yenileyin veya yeni OSR sekmesi açın.",
+        ),
+      );
+    }
+    if (data.osr_active_matches_committed === false) {
+      parts.push(
+        renderCallout(
+          "warn",
+          "Renderer committed tab farklı",
+          "Kabuk ile renderer sekme kimliği eşleşmiyor. Bir kez nav yapın veya sekmeyi kapatıp açın.",
+        ),
+      );
+    }
+    if (data.last_renderer_nav_error) {
+      parts.push(
+        renderCallout(
+          "warn",
+          "Son renderer nav hatası",
+          String(data.last_renderer_nav_error),
+        ),
+      );
+    }
+    return parts.length ? `<div class="chrome-fluidity-callouts">${parts.join("")}</div>` : "";
+  }
+
+  function renderPerformanceCallouts(data) {
+    if (!data) return "";
+    const parts = [];
+    if (data.intel_arm64_present_field_waiver) {
+      parts.push(
+        renderCallout(
+          "info",
+          "Intel x86 saha muafiyeti",
+          "Bu makinede arm64 compositor Hz rubriği waiver ile işaretlenir; skor his ve paint/live Hz ile hesaplanır.",
+        ),
+      );
+    }
+    if (data.scroll_jank_within_budget === false) {
+      parts.push(
+        renderCallout(
+          "warn",
+          "Scroll jank yüksek",
+          `${data.scroll_jank_count_60s ?? "?"} olay / 60 sn (limit ${data.intel_scroll_jank_max ?? 24}). Yavaş scroll deneyin; coalesce ${data.wheel_coalesce_ms ?? 16} ms.`,
+        ),
+      );
+    }
+    return parts.length ? `<div class="chrome-fluidity-callouts">${parts.join("")}</div>` : "";
+  }
+
+  function renderCompare(baselineRoot, current) {
+    const snap = baselineRoot;
+    const base = snap?.fluidity ?? null;
+    if (!base) {
+      return `<p class="chrome-fluidity-muted">Baseline snapshot okunamadı.</p>`;
+    }
+  if (!current) {
+      return `<p class="chrome-fluidity-muted">Şimdiki ölçüm yükleniyor… Performans sekmesini açın veya bekleyin.</p>`;
+    }
+
+    const scenarios = Array.isArray(snap.rubric_scenario_ids)
+      ? snap.rubric_scenario_ids.join(", ")
+      : "—";
+
+    const metrics = [
+      {
+        label: "Hissedilen %",
+        base: base.felt_fluidity_estimate_percent,
+        now: current.felt_fluidity_estimate_percent,
+        fmt: fmtPct,
+        higher: true,
+      },
+      { label: "Birleşik Hz", base: base.fused_hz_estimate, now: current.fused_hz_estimate, fmt: fmtHz, higher: true },
+      { label: "Canlı Hz", base: base.live_frame_hz_estimate, now: current.live_frame_hz_estimate, fmt: fmtHz, higher: true },
+      { label: "Paint Hz", base: base.paint_tick_hz_estimate, now: current.paint_tick_hz_estimate, fmt: fmtHz, higher: true },
+      {
+        label: "Jank (60 sn)",
+        base: base.scroll_jank_count_60s,
+        now: current.scroll_jank_count_60s,
+        fmt: (v) => String(v ?? "—"),
+        higher: false,
+      },
+    ];
+
+    const rows = metrics
+      .map((m) => {
+        const cell = deltaCell(m.base, m.now, m.higher);
+        return `<tr>
+          <th scope="row">${escapeHtml(m.label)}</th>
+          <td class="chrome-fluidity-td-num">${escapeHtml(m.fmt(m.base))}</td>
+          <td class="chrome-fluidity-td-num">${escapeHtml(m.fmt(m.now))}</td>
+          <td class="chrome-fluidity-td-delta ${cell.cls}">${escapeHtml(cell.delta)}</td>
+        </tr>`;
+      })
+      .join("");
+
+    const feltDelta = Number(current.felt_fluidity_estimate_percent) - Number(base.felt_fluidity_estimate_percent);
+    const summaryTone =
+      feltDelta > 2 ? "better" : feltDelta < -2 ? "worse" : "neutral";
+    const summaryText =
+      feltDelta > 2
+        ? "Baseline’a göre hissedilen skor yükseldi."
+        : feltDelta < -2
+          ? "Baseline’a göre hissedilen skor düştü — son scroll ölçümünü tekrarlayın."
+          : "Baseline ile şimdiki ölçüm yakın.";
+
+    return `
+      <p class="chrome-fluidity-lead">
+        Baseline: <strong>${escapeHtml(fmtTs(snap.ts_unix_ms))}</strong>
+        · senaryolar: ${escapeHtml(scenarios)}
+      </p>
+      <p class="chrome-fluidity-compare-summary chrome-fluidity-compare-${summaryTone}">${escapeHtml(summaryText)}</p>
+      <div class="chrome-fluidity-table-wrap">
+        <table class="chrome-fluidity-compare-table">
+          <thead>
+            <tr>
+              <th scope="col">Metrik</th>
+              <th scope="col">Baseline</th>
+              <th scope="col">Şimdi</th>
+              <th scope="col">Δ</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <p class="chrome-fluidity-muted">Baseline almak: terminal <code>shell_osr_fluidity_baseline_snapshot</code> veya program snapshot adımı.</p>`;
+  }
+
+  function refreshComparePanel() {
+    if (activePane !== "baseline" || !lastBaseline || !richEl) return;
+    richEl.innerHTML = renderCompare(lastBaseline, lastStatus);
   }
 
   function deriveShellMode(runtime) {
@@ -187,6 +386,7 @@
     ].join("");
 
     return `
+      ${renderPerformanceCallouts(data)}
       <div class="chrome-fluidity-grid-metrics">${hzCards}</div>
       <p class="chrome-fluidity-chips" aria-label="Bütçe">${chips}</p>
       ${renderMeasureGuide()}
@@ -238,6 +438,7 @@
     ];
 
     return `
+      ${renderSystemCallouts(data)}
       <p class="chrome-fluidity-lead">${escapeHtml(mode.hint)}</p>
       <div class="chrome-fluidity-card-grid">
         ${cards
@@ -291,6 +492,15 @@
     }
     if (paneId === "runtime" && kind.includes("runtime_diag")) {
       richEl.innerHTML = renderSystem(json);
+      showRaw(text, true);
+      return;
+    }
+    if (paneId === "baseline" && kind.includes("baseline")) {
+      lastBaseline = json;
+      if (!lastStatus) {
+        postRun("status");
+      }
+      richEl.innerHTML = renderCompare(lastBaseline, lastStatus);
       showRaw(text, true);
       return;
     }
@@ -376,8 +586,16 @@
         if (json) {
           lastStatus = json;
           applySummary();
+          refreshComparePanel();
         }
         if (activePane !== "status") return;
+      }
+      if (paneId === "baseline" && diagKind(text).includes("baseline")) {
+        const json = parseLeadingJson(text);
+        if (json) {
+          lastBaseline = json;
+        }
+        if (activePane !== "baseline") return;
       }
 
       if (paneId !== activePane) return;

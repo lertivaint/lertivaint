@@ -55,6 +55,12 @@ if (!mainJs.includes("bootstrapShellChromeMinimal")) {
 if (!mainJs.includes("cpf1-motor-early-cef-promote-v1")) {
   errors.push("main.js: cpf1-motor-early-cef-promote-v1");
 }
+if (!mainJs.includes("cpf1-motor-early-cef-prewarm-v1")) {
+  errors.push("main.js: cpf1-motor-early-cef-prewarm-v1");
+}
+if (!mainJs.includes("shell-progressive-nav-paint-v1")) {
+  errors.push("main.js: shell-progressive-nav-paint-v1 (S1 progressive nav)");
+}
 
 const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
 if (!ops.includes("mac-explorer-cold-boot-bundled-smoke.sh")) {

@@ -2061,6 +2061,43 @@ html[data-product-shell="premium-v2"][data-nav-pending="1"] #osr-stage {
   opacity: 1;
 }
 
+/* S1 progressive nav — NTP/son kare üzerinde dim; tam siyah flash yok */
+html[data-product-shell="premium-v2"][data-shell-progressive-nav-hold-frame="1"] #content:not(.hidden) {
+  opacity: 0.94;
+  transition: opacity 0.12s ease-out;
+}
+
+html[data-product-shell="premium-v2"][data-shell-progressive-nav-hold-frame="1"] .viewport-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(15 17 23 / 0.12) 0%,
+    rgb(15 17 23 / 0.28) 48%,
+    rgb(15 17 23 / 0.18) 100%
+  );
+}
+
+html[data-product-shell="premium-v2"][data-shell-progressive-nav-dim="1"] #osr-canvas {
+  opacity: 0.58;
+  filter: saturate(0.88);
+  transition: opacity 0.1s ease-out;
+}
+
+html[data-product-shell="premium-v2"][data-shell-progressive-nav-paint="shell-progressive-nav-paint-v1"]
+  #osr-stage:not(.hidden) {
+  background: #181b24;
+}
+
+html[data-product-shell="premium-v2"][data-shell-progressive-nav-paint="shell-progressive-nav-paint-v1"]
+  #osr-stage:not(.hidden)
+  .osr-canvas {
+  background: #181b24;
+}
+
 html[data-product-shell="premium-v2"][data-shell-ntp="1"] .viewport {
   padding-top: 4px;
 }

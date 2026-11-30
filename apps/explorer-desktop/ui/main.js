@@ -666,6 +666,9 @@ const OSR_DISPLAY_MAX_H = 1600;
 /** CPF-2: piksel titremesini birleştir — gereksiz set_view fırtınasını azaltır. */
 const OSR_VIEWPORT_QUANTUM = 4;
 const OSR_VIEWPORT_SYNC_MS = 200;
+/** S1 — rakip seviye algı: nav sırasında tam siyah yerine NTP/son kare + dim (Madde 3 boş kare yok). */
+const SHELL_PROGRESSIVE_NAV_PAINT_CONTRACT = "shell-progressive-nav-paint-v1";
+const CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT = "cpf1-motor-early-cef-prewarm-v1";
 /** CPF-2R-1 — debounced viewport sync only after boot / first paint (cold nav race). */
 let osrViewportPeriodicSyncEnabled = false;
 /** CPF-3R-1 — wheel coalesce + refresh burst after boot (paint_tick vs navigation_committed). */
@@ -957,6 +960,30 @@ function setOsrLoading(active) {
   } else {
     osrLoading.classList.add("hidden");
     delete document.documentElement.dataset.osrLoading;
+  }
+}
+
+function shellProgressiveNavHoldFrameActive() {
+  return document.documentElement.dataset.shellProgressiveNavHoldFrame === "1";
+}
+
+function markShellProgressiveNavPaint({ holdFrame = false, dimOsr = false } = {}) {
+  const root = document.documentElement;
+  root.dataset.shellProgressiveNavPaint = SHELL_PROGRESSIVE_NAV_PAINT_CONTRACT;
+  if (holdFrame) {
+    root.dataset.shellProgressiveNavHoldFrame = "1";
+  }
+  if (dimOsr) {
+    root.dataset.shellProgressiveNavDim = "1";
+  }
+}
+
+function endShellProgressiveNavPaint() {
+  const root = document.documentElement;
+  delete root.dataset.shellProgressiveNavHoldFrame;
+  delete root.dataset.shellProgressiveNavDim;
+  if (root.dataset.osrLoading === "1") {
+    setOsrLoading(false);
   }
 }
 
@@ -2204,6 +2231,7 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   osrStage.classList.remove("hidden");
   osrCanvas.classList.remove("hidden");
   frame.classList.add("hidden");
+  endShellProgressiveNavPaint();
   clearNavError();
   if (renderStatus) {
     renderStatus.classList.add("hidden");
@@ -3968,17 +3996,24 @@ async function applyNavigateView(view) {
       };
       frame.src = src;
     } else if (pending || awaitingOsrPaint) {
-      frame.classList.add("hidden");
+      const holdNtpFrame = shellProgressiveNavHoldFrameActive();
+      if (!holdNtpFrame) {
+        frame.classList.add("hidden");
+      }
       if (view?.render) {
         layoutOsrStage(view.render);
       }
-      osrStage.classList.remove("hidden");
-      osrCanvas.classList.remove("hidden");
-      clearNavError();
-      setOsrLoading(true);
-      if (renderStatus && document.documentElement.dataset.explorerDevpanels === "1") {
-        renderStatus.textContent = t("nav-loading-pending");
-        renderStatus.classList.remove("hidden");
+      if (!holdNtpFrame) {
+        osrStage.classList.remove("hidden");
+        osrCanvas.classList.remove("hidden");
+        clearNavError();
+        setOsrLoading(true);
+        if (renderStatus && document.documentElement.dataset.explorerDevpanels === "1") {
+          renderStatus.textContent = t("nav-loading-pending");
+          renderStatus.classList.remove("hidden");
+        }
+      } else {
+        clearNavError();
       }
       if (awaitingOsrPaint && view?.render) {
         void kickOsrPaintBurst(view, { force: true });
@@ -5218,19 +5253,29 @@ function runNavigate(fn, { hintUrl } = {}) {
       updateOmniboxPageInfo(hinted);
       syncShellNtpState(hinted);
     } else if (hinted && !usesLocalStartPage(hinted)) {
-      frame.classList.add("hidden");
+      const frameVisible = frame && !frame.classList.contains("hidden");
+      const holdNtpFrame = !keepOsrFrame && frameVisible;
       syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
       startNavPendingPaintPump();
+      markShellProgressiveNavPaint({ holdFrame: holdNtpFrame, dimOsr: keepOsrFrame });
       if (keepOsrFrame) {
         osrStage.classList.remove("hidden");
         osrCanvas.classList.remove("hidden");
-      } else if (renderStatus) {
-        clearNavError();
-        renderStatus.textContent = t("nav-loading-pending");
-        renderStatus.classList.remove("hidden");
-      } else {
         setOsrLoading(true);
+      } else if (holdNtpFrame) {
+        clearNavError();
+      } else {
+        frame.classList.add("hidden");
+        osrStage.classList.remove("hidden");
+        osrCanvas.classList.remove("hidden");
+        if (renderStatus && document.documentElement.dataset.explorerDevpanels === "1") {
+          clearNavError();
+          renderStatus.textContent = t("nav-loading-pending");
+          renderStatus.classList.remove("hidden");
+        } else {
+          setOsrLoading(true);
+        }
       }
     }
     try {
@@ -5265,6 +5310,7 @@ function runNavigate(fn, { hintUrl } = {}) {
       }
     } catch (err) {
       showNavError(String(err));
+      endShellProgressiveNavPaint();
       setOsrLoading(false);
     } finally {
       const blankStuck = document.documentElement.dataset.osrBlackFrameGate === "1";
@@ -5274,9 +5320,7 @@ function runNavigate(fn, { hintUrl } = {}) {
         syncShellNavLoadingChrome(false);
         if (!holdPending) {
           delete root.dataset.navPending;
-          if (document.documentElement.dataset.osrLoading === "1") {
-            setOsrLoading(false);
-          }
+          endShellProgressiveNavPaint();
         }
       } else {
         enableOsrProductionFluidity();
@@ -7244,6 +7288,33 @@ async function bootstrapShellSessionWithTimeout(ms) {
   ]);
 }
 
+/** NTP/boot: CEF helper’ı ilk omnibox nav’ından önce sıcak tut (UI’de runNavigate yok). */
+async function prewarmCefOnNewTabBoot() {
+  if (
+    document.documentElement.dataset.cpf1MotorEarlyCefPrewarm ===
+    CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT
+  ) {
+    return;
+  }
+  try {
+    const eng = await invoke("shell_engine_status");
+    const cefReady = eng.cef_runtime_ready === true || eng.cef_bundle_staged === true;
+    if (!cefReady) {
+      return;
+    }
+    const snap = cachedBootShellSnap || (await invoke("shell_snapshot"));
+    const loc = snap?.active_location || "";
+    if (!loc || !usesLocalStartPage(loc)) {
+      return;
+    }
+    document.documentElement.dataset.cpf1MotorEarlyCefPrewarm =
+      CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT;
+    await invoke("shell_promote_cef_osr");
+  } catch (err) {
+    console.warn("prewarmCefOnNewTabBoot", err);
+  }
+}
+
 /** Persist edilmiş https sekmesi: engine gate’ten önce bootstrap’ta CEF navigate tetikle. */
 async function promotePersistedWebTabAfterBoot() {
   if (engineGateCefPromoted) {
@@ -7280,6 +7351,7 @@ void (async () => {
     await syncOsrViewportToShell();
     await bootstrapShellChromeMinimal();
     syncProductShellConsumerChrome();
+    void prewarmCefOnNewTabBoot();
     await promotePersistedWebTabAfterBoot();
     await bootstrapShellSessionWithTimeout(25000);
     syncProductShellConsumerChrome();

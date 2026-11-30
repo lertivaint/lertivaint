@@ -1,4 +1,4 @@
-/* Chrome chrome://fluidity benzeri kabuk içi CPF-3 diagnostik sayfası */
+/* Chrome chrome://fluidity — premium P0 diagnostik */
 
 :root {
   color-scheme: light;
@@ -58,6 +58,53 @@ body {
   letter-spacing: -0.01em;
 }
 
+.chrome-fluidity-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 20px 28px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
+  border: 1px solid #dadce0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f8f9fa 0%, #fff 100%);
+}
+
+.chrome-fluidity-score-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  padding: 4px 8px;
+}
+
+.chrome-fluidity-score-value {
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1;
+  color: #1a73e8;
+  font-variant-numeric: tabular-nums;
+}
+
+.chrome-fluidity-score-caption {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: #5f6368;
+}
+
+.chrome-fluidity-summary-meta {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.chrome-fluidity-summary-line {
+  margin: 0 0 6px;
+  font-size: 0.875rem;
+  color: #3c4043;
+  line-height: 1.4;
+}
+
 .chrome-fluidity-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -90,7 +137,161 @@ body {
   font-weight: 500;
 }
 
-.chrome-fluidity-output {
+.chrome-fluidity-panel {
+  min-height: 200px;
+}
+
+.chrome-fluidity-muted {
+  margin: 0;
+  color: #5f6368;
+  font-size: 0.875rem;
+}
+
+.chrome-fluidity-lead {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+  color: #5f6368;
+  line-height: 1.45;
+}
+
+.chrome-fluidity-grid-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chrome-fluidity-metric {
+  position: relative;
+  padding: 14px 14px 18px;
+  border: 1px solid #dadce0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.chrome-fluidity-metric-label {
+  display: block;
+  font-size: 0.75rem;
+  color: #5f6368;
+  margin-bottom: 4px;
+}
+
+.chrome-fluidity-metric-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #202124;
+}
+
+.chrome-fluidity-metric-ref {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.7rem;
+  color: #80868b;
+}
+
+.chrome-fluidity-metric-bar {
+  display: block;
+  margin-top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: #e8eaed;
+  overflow: hidden;
+}
+
+.chrome-fluidity-metric-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--pct, 0) * 1%);
+  max-width: 100%;
+  background: rgb(calc(234 - var(--ok, 0) * 170), calc(67 + var(--ok, 0) * 86), 53);
+  border-radius: 2px;
+}
+
+.chrome-fluidity-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 20px;
+}
+
+.chrome-fluidity-chip {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+.chrome-fluidity-chip-ok {
+  background: #e6f4ea;
+  color: #137333;
+  border-color: #ceead6;
+}
+
+.chrome-fluidity-chip-warn {
+  background: #fce8e6;
+  color: #c5221f;
+  border-color: #f5c7c5;
+}
+
+.chrome-fluidity-section-title {
+  margin: 0 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: #202124;
+}
+
+.chrome-fluidity-steps {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+  color: #3c4043;
+  line-height: 1.5;
+}
+
+.chrome-fluidity-steps code {
+  font-size: 0.8em;
+  background: #f1f3f4;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.chrome-fluidity-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.chrome-fluidity-card {
+  border: 1px solid #dadce0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.chrome-fluidity-card-title {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.chrome-fluidity-card-line {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  color: #3c4043;
+  line-height: 1.4;
+}
+
+.chrome-fluidity-tail {
+  margin-top: 12px;
+  font-size: 0.8rem;
+}
+
+.chrome-fluidity-plain {
   margin: 0;
   padding: 16px 18px;
   border-radius: 8px;
@@ -101,8 +302,41 @@ body {
   line-height: 1.45;
   white-space: pre-wrap;
   word-break: break-word;
-  min-height: 200px;
-  max-height: calc(100vh - 220px);
   overflow: auto;
-  box-sizing: border-box;
+  max-height: calc(100vh - 280px);
+}
+
+.chrome-fluidity-raw-wrap {
+  margin-top: 16px;
+  border-top: 1px solid #e8eaed;
+  padding-top: 12px;
+}
+
+.chrome-fluidity-raw-wrap summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+  color: #5f6368;
+  user-select: none;
+}
+
+.chrome-fluidity-output {
+  margin: 12px 0 0;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid #dadce0;
+  background: #f8f9fa;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.chrome-fluidity-footer {
+  margin-top: 24px;
+  font-size: 0.75rem;
+  color: #80868b;
+  text-align: center;
 }

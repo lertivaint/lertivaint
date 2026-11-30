@@ -15,4 +15,7 @@ else
 fi
 WAVE="$(grep -m1 'SHELL_UI_MAIN_CACHE_QUERY:' apps/explorer-desktop/src-tauri/src/lib.rs | sed -n 's/.*"\([^"]*\)".*/\1/p')"
 echo "[pull-main] shell wave: ${WAVE:-?}"
+if [[ -f "${ROOT}/scripts/pin-shell-ui-cache-query.mjs" ]]; then
+  node "${ROOT}/scripts/pin-shell-ui-cache-query.mjs"
+fi
 echo "[pull-main] sonraki: bash scripts/mac-explorer-apply-local-build.sh"

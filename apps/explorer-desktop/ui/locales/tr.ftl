@@ -672,6 +672,7 @@ download-shelf-label = İndirmeler
 chrome-downloads-page-title = İndirme Geçmişi
 chrome-downloads-page-search = İndirme geçmişinde arayın
 chrome-downloads-page-empty = İndirdiğiniz dosyalar burada görünür
+chrome-fluidity-page-title = CPF-3 akıcılık
 chrome-history-page-title = Geçmiş
 chrome-history-page-search = Geçmişte ara
 chrome-history-page-empty = Ziyaret ettiğiniz sayfalar burada görünür

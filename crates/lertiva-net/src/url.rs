@@ -80,6 +80,21 @@ pub fn is_product_history_url(raw: &str) -> bool {
         .is_some_and(|u| u.host.eq_ignore_ascii_case("history.lertivaint"))
 }
 
+/// CPF-3 akıcılık diagnostik — yerel `fluidity.html` (Chrome `chrome://fluidity` benzeri).
+pub fn is_product_fluidity_url(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return false;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    if lower.contains("fluidity.lertivaint") || lower.starts_with("chrome://fluidity") {
+        return true;
+    }
+    parse_url(trimmed)
+        .ok()
+        .is_some_and(|u| u.host.eq_ignore_ascii_case("fluidity.lertivaint"))
+}
+
 /// Ürün indirmeler sayfası — yerel `downloads.html` (Chrome `chrome://downloads` benzeri).
 pub fn is_product_downloads_url(raw: &str) -> bool {
     let trimmed = raw.trim();
@@ -101,6 +116,7 @@ pub fn is_shell_embedded_page_url(raw: &str) -> bool {
         || is_product_downloads_url(raw)
         || is_product_history_url(raw)
         || is_product_permissions_url(raw)
+        || is_product_fluidity_url(raw)
 }
 
 /// Ürün yeni sekme URL’si — gerçek ağ yok; masaüstü kabuk yerel `start.html` gösterir.
@@ -150,6 +166,15 @@ mod tests {
         assert!(is_product_history_url("chrome://history"));
         assert!(is_shell_embedded_page_url("https://history.lertivaint/"));
         assert!(!is_product_history_url("https://example.com/"));
+    }
+
+    #[test]
+    fn product_fluidity_url_detection() {
+        assert!(is_product_fluidity_url("https://fluidity.lertivaint/"));
+        assert!(is_product_fluidity_url("chrome://fluidity"));
+        assert!(is_product_fluidity_url("https://fluidity.lertivaint/?pane=runtime"));
+        assert!(is_shell_embedded_page_url("https://fluidity.lertivaint/"));
+        assert!(!is_product_fluidity_url("https://example.com/"));
     }
 
     #[test]

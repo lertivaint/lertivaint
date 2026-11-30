@@ -139,6 +139,7 @@ function isProductNewtabLocation(location) {
 export const PRODUCT_DOWNLOADS_HOME = "https://downloads.lertivaint/";
 export const PRODUCT_HISTORY_HOME = "https://history.lertivaint/";
 export const PRODUCT_PERMISSIONS_HOME = "https://permissions.lertivaint/";
+export const PRODUCT_FLUIDITY_HOME = "https://fluidity.lertivaint/";
 
 export function isProductDownloadsLocation(location) {
   const lower = String(location ?? "").toLowerCase();
@@ -168,12 +169,37 @@ export function isProductPermissionsLocation(location) {
   );
 }
 
+export function isProductFluidityLocation(location) {
+  const lower = String(location ?? "").toLowerCase();
+  return (
+    lower.includes("fluidity.lertivaint") ||
+    lower.startsWith("chrome://fluidity") ||
+    lower.includes("fluidity.html")
+  );
+}
+
+export function fluidityPaneFromLocation(location) {
+  try {
+    const u = new URL(String(location ?? ""), window.location.href);
+    return u.searchParams.get("pane");
+  } catch {
+    return null;
+  }
+}
+
+export function buildFluidityPageUrl(pane) {
+  if (!pane) return PRODUCT_FLUIDITY_HOME;
+  const join = PRODUCT_FLUIDITY_HOME.includes("?") ? "&" : "?";
+  return `${PRODUCT_FLUIDITY_HOME}${join}pane=${encodeURIComponent(pane)}`;
+}
+
 /** Geçmiş / indirilenler / site izinleri tam sayfa (chrome://* gömülü). */
 export function isShellEmbeddedChromePageLocation(location) {
   return (
     isProductDownloadsLocation(location) ||
     isProductHistoryLocation(location) ||
-    isProductPermissionsLocation(location)
+    isProductPermissionsLocation(location) ||
+    isProductFluidityLocation(location)
   );
 }
 
@@ -199,6 +225,9 @@ export function permissionsSubjectOriginForShell() {
   if (isProductDownloadsLocation(active)) {
     return "https://downloads.lertivaint/";
   }
+  if (isProductFluidityLocation(active)) {
+    return "https://fluidity.lertivaint/";
+  }
   if (isProductNewtabLocation(active)) {
     return null;
   }
@@ -216,7 +245,8 @@ export function isShellEmbeddedPageLocation(location) {
     isProductNewtabLocation(location) ||
     isProductDownloadsLocation(location) ||
     isProductHistoryLocation(location) ||
-    isProductPermissionsLocation(location)
+    isProductPermissionsLocation(location) ||
+    isProductFluidityLocation(location)
   );
 }
 
@@ -1907,6 +1937,9 @@ function tabStripTitle(tab, tabList = []) {
   if (isProductDownloadsLocation(tab.location)) {
     return t("chrome-downloads-page-title");
   }
+  if (isProductFluidityLocation(tab.location)) {
+    return t("chrome-fluidity-page-title");
+  }
   if (isProductNewtabLocation(tab.location)) {
     const ntpTabs = tabList.filter((row) => isProductNewtabLocation(row.location));
     if (ntpTabs.length > 1) {
@@ -1931,6 +1964,7 @@ export const CPF4R2_MIDDLE_CLICK_CLOSE_BUTTON = 1;
 function tabFaviconGlyph(tab) {
   if (tab.pinned) return "📌";
   if (isProductDownloadsLocation(tab.location)) return "↓";
+  if (isProductFluidityLocation(tab.location)) return "Hz";
   if (isProductNewtabLocation(tab.location)) return "◆";
   const host = String(tab.location ?? "").replace(/^https?:\/\//i, "").split("/")[0];
   if (!host) return "⌁";
@@ -3239,6 +3273,9 @@ export function omniboxChipModeFromInput(raw) {
     return "secure";
   }
   if (isProductPermissionsLocation(t) || t.toLowerCase().startsWith("chrome://settings/content")) {
+    return "secure";
+  }
+  if (isProductFluidityLocation(t) || t.toLowerCase().startsWith("chrome://fluidity")) {
     return "secure";
   }
   if (t.toLowerCase().includes("newtab.lertivaint") || t.toLowerCase().includes("lertivault.xyz")) {
@@ -8353,6 +8390,21 @@ export function syncChromeDownloadsPageIframe(downloads) {
       labels: {
         clearCompleted: t("download-clear-completed"),
       },
+    },
+    "*",
+  );
+}
+
+export function syncChromeFluidityPageIframe() {
+  const active = String(window.__lertivaActiveTabUrl ?? "");
+  if (!isProductFluidityLocation(active)) return;
+  const frame = document.getElementById("content");
+  const win = frame?.contentWindow;
+  if (!win) return;
+  win.postMessage(
+    {
+      type: "lertivaint-fluidity-sync",
+      pane: fluidityPaneFromLocation(active),
     },
     "*",
   );

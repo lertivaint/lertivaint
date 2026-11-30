@@ -60,10 +60,13 @@ if (!html.includes("id=\"shell-fluidity-diag-toolbar\"")) {
   errors.push("index.html: Hz toolbar button");
 }
 if (!boot.includes("__lertivaOpenFluidityDiag")) {
-  errors.push("shell-fluidity-diag-boot.js: open overlay");
+  errors.push("shell-fluidity-diag-boot.js: open fluidity page");
 }
-if (!boot.includes("shell-fluidity-diag-overlay-copy")) {
-  errors.push("shell-fluidity-diag-boot.js: copy button");
+if (!boot.includes("__lertivaFluidityDiagRunPane")) {
+  errors.push("shell-fluidity-diag-boot.js: pane runner");
+}
+if (!fs.existsSync(path.join(root, "apps/explorer-desktop/ui/fluidity.html"))) {
+  errors.push("fluidity.html: chrome internal page");
 }
 if (!boot.includes("INSPECTOR_CONSOLE_READONLY_HINT")) {
   errors.push("shell-fluidity-diag-boot.js: inspector readonly hint");
@@ -92,8 +95,18 @@ if (!lib.includes("devtools_console_readonly")) {
 if (!boot.includes("shell_runtime_diag")) {
   errors.push("shell-fluidity-diag-boot.js: shell_runtime_diag");
 }
-if (!boot.includes("shell-fluidity-diag-overlay-runtime")) {
-  errors.push("shell-fluidity-diag-boot.js: runtime button");
+const fluidityPage = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/chrome-fluidity-page.js"),
+  "utf8",
+);
+if (!fluidityPage.includes('id: "runtime"')) {
+  errors.push("chrome-fluidity-page.js: runtime tab");
+}
+if (!fluidityPage.includes('id: "copy"')) {
+  errors.push("chrome-fluidity-page.js: copy tab");
+}
+if (!chrome.includes("isProductFluidityLocation")) {
+  errors.push("shell-chrome.js: isProductFluidityLocation");
 }
 if (!boot.includes("shell_export_developer_cursor_bundle_json")) {
   errors.push("shell-fluidity-diag-boot.js: cursor bundle");

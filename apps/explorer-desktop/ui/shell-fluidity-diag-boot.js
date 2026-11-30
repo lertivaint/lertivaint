@@ -140,6 +140,9 @@
         lastDiagClipboard += suffix;
         sink.append(suffix);
       },
+      history: async () => {
+        sink.showJson("shell_fluidity_status_history", await tauriInvoke("shell_fluidity_status_history"));
+      },
       baseline: async () => {
         sink.showJson(
           "shell_osr_fluidity_baseline_snapshot",

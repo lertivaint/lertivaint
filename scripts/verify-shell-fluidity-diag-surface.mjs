@@ -112,6 +112,12 @@ if (!fluidityPage.includes('id: "status"')) {
 if (!fluidityPage.includes("DEFAULT_PANE = \"status\"")) {
   errors.push("chrome-fluidity-page.js: default performans pane");
 }
+if (!fluidityPage.includes("renderCompare")) {
+  errors.push("chrome-fluidity-page.js: baseline compare");
+}
+if (!fluidityPage.includes("renderSystemCallouts")) {
+  errors.push("chrome-fluidity-page.js: system callouts P2");
+}
 if (!fluidityPage.includes('id: "copy"')) {
   errors.push("chrome-fluidity-page.js: copy tab");
 }

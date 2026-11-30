@@ -472,16 +472,61 @@
               <span class="chrome-overflow-icon" aria-hidden="true">🔒</span>
               <span class="chrome-overflow-label" data-i18n="site-permissions-toggle">Site izinleri</span>
             </button>
-            <button
-              type="button"
-              role="menuitem"
-              class="chrome-overflow-item chrome-overflow-lertiva-only"
-              id="shell-fluidity-diag-overflow"
-              data-i18n="shell-fluidity-diag-overflow"
+            <div
+              class="chrome-overflow-flyout-host chrome-overflow-lertiva-only"
+              data-chrome-overflow-flyout="fluidity"
             >
-              <span class="chrome-overflow-icon" aria-hidden="true">Hz</span>
-              <span class="chrome-overflow-label">Akıcılık diagnostik</span>
-            </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="chrome-overflow-item chrome-overflow-item-has-flyout"
+                id="shell-fluidity-diag-overflow"
+                data-i18n="shell-fluidity-diag-overflow"
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="chrome-overflow-fluidity-flyout"
+              >
+                <span class="chrome-overflow-icon" aria-hidden="true">Hz</span>
+                <span class="chrome-overflow-label" data-i18n="shell-fluidity-diag-overflow-menu">Akıcılık</span>
+                <span class="chrome-overflow-flyout-caret" aria-hidden="true">›</span>
+              </button>
+              <div
+                class="chrome-overflow-flyout"
+                id="chrome-overflow-fluidity-flyout"
+                role="menu"
+                data-chrome-overflow-fluidity-flyout="1"
+                hidden
+              >
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="runtime">
+                  Runtime
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="cursor">
+                  Cursor
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="devtools">
+                  DevTools %
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="engine">
+                  Motor
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="status">
+                  Akıcılık
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="baseline">
+                  Baseline
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="copy">
+                  Kopyala
+                </button>
+                <div class="chrome-overflow-flyout-sep" role="separator"></div>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="page-devtools">
+                  Sayfa DevTools
+                </button>
+                <button type="button" role="menuitem" class="chrome-overflow-flyout-row" data-fluidity-pane="shell-inspector">
+                  Kabuk inspector
+                </button>
+              </div>
+            </div>
             <button
               type="button"
               role="menuitem"
@@ -3331,7 +3376,7 @@
     ></div>
     <script src="shell-actions-registry.js?v=0.0.152-chrome-embedded-pages-exit-7ba5"></script>
     <script src="chrome-lite-dialog-boot.js?v=0.0.148-bookmark-folder-visibility-7ba5"></script>
-    <script src="shell-fluidity-diag-boot.js?v=cpf3-fluidity-saha-measure-v1-7ba5"></script>
+    <script src="shell-fluidity-diag-boot.js?v=cpf3-fluidity-menu-tabs-v1-7ba5"></script>
     <script src="chrome-omnibox-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
     <script src="chrome-toolbar-boot.js?v=0.0.144-chrome-downloads-page-7ba5"></script>
     <script src="chrome-overflow-menu-bind.js?v=0.0.144-chrome-downloads-page-7ba5"></script>

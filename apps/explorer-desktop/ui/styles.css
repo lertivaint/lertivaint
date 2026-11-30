@@ -909,6 +909,34 @@ body {
   margin-top: 8px;
 }
 
+.shell-fluidity-diag-overlay-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--chrome-border);
+}
+
+.shell-fluidity-diag-tab {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 999px;
+  opacity: 0.82;
+}
+
+.shell-fluidity-diag-tab.shell-fluidity-diag-tab-active {
+  opacity: 1;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 1px var(--chrome-border);
+}
+
+.shell-fluidity-diag-tab:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
 .shell-settings-field-label {
   font-size: 0.82rem;
   color: #9aa3b5;

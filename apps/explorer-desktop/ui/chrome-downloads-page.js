@@ -158,6 +158,15 @@
     }
   }
 
+  function applyEmbeddedChromeTheme(theme) {
+    const root = document.documentElement;
+    if (theme === "dark" || theme === "light") {
+      root.dataset.shellChromeTheme = theme;
+    } else {
+      delete root.dataset.shellChromeTheme;
+    }
+  }
+
   window.addEventListener("message", (ev) => {
     const data = ev.data;
     if (!data || data.type !== "lertivaint-downloads-sync") return;
@@ -166,6 +175,10 @@
       const lbl = data.labels.clearCompleted;
       if (lbl && clearCompletedBtn) clearCompletedBtn.textContent = lbl;
     }
+    if (data.locale) {
+      document.documentElement.lang = data.locale === "en" ? "en" : "tr";
+    }
+    applyEmbeddedChromeTheme(data.theme);
     render();
   });
 

@@ -24,6 +24,10 @@ const cargo = fs.readFileSync(
   path.join(root, "apps/explorer-desktop/src-tauri/Cargo.toml"),
   "utf8",
 );
+const trFtl = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/locales/tr.ftl"),
+  "utf8",
+);
 
 if (!html.includes('data-shell-fluidity-diag-contract="shell-fluidity-diag-v1"')) {
   errors.push("index.html: diag contract");
@@ -129,6 +133,18 @@ if (!fluidityPage.includes("renderSystemCallouts")) {
 }
 if (!fluidityPage.includes("renderTrend")) {
   errors.push("chrome-fluidity-page.js: export trend P3");
+}
+if (!fluidityPage.includes("mergeLabels")) {
+  errors.push("chrome-fluidity-page.js: embedded i18n P4");
+}
+if (!chrome.includes("buildChromeFluidityPageLabels")) {
+  errors.push("shell-chrome.js: fluidity embedded labels");
+}
+if (!fs.existsSync(path.join(root, "apps/explorer-desktop/ui/chrome-embedded-page-dark.css"))) {
+  errors.push("chrome-embedded-page-dark.css: downloads/fluidity dark parity");
+}
+if (!trFtl.includes("chrome-fluidity-tab-status")) {
+  errors.push("tr.ftl: chrome-fluidity tab labels");
 }
 if (!fluidityPage.includes('id: "copy"')) {
   errors.push("chrome-fluidity-page.js: copy tab");

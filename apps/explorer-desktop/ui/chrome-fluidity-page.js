@@ -1,17 +1,20 @@
 (function () {
   const DEFAULT_PANE = "status";
 
-  const PANES = [
-    { id: "status", label: "Performans" },
-    { id: "runtime", label: "Sistem özeti" },
-    { id: "baseline", label: "Karşılaştır" },
-    { id: "engine", label: "Motor" },
-    { id: "devtools", label: "DevTools %" },
-    { id: "cursor", label: "Cursor" },
-    { id: "copy", label: "Paylaş" },
-    { id: "page-devtools", label: "Sayfa DevTools" },
-    { id: "shell-inspector", label: "Kabuk inspector" },
+  const PANE_DEFS = [
+    { id: "status", labelKey: "chrome-fluidity-tab-status" },
+    { id: "runtime", labelKey: "chrome-fluidity-tab-runtime" },
+    { id: "baseline", labelKey: "chrome-fluidity-tab-baseline" },
+    { id: "engine", labelKey: "chrome-fluidity-tab-engine" },
+    { id: "devtools", labelKey: "chrome-fluidity-tab-devtools" },
+    { id: "cursor", labelKey: "chrome-fluidity-tab-cursor" },
+    { id: "copy", labelKey: "chrome-fluidity-tab-copy" },
+    { id: "page-devtools", labelKey: "chrome-fluidity-tab-page-devtools" },
+    { id: "shell-inspector", labelKey: "chrome-fluidity-tab-shell-inspector" },
   ];
+
+  let pageLabels = {};
+  let lastStatusTail = "";
 
   const tabsEl = document.getElementById("chrome-fluidity-tabs");
   const richEl = document.getElementById("chrome-fluidity-rich");
@@ -32,11 +35,72 @@
   let lastHistory = null;
   let lastRawText = "";
 
-  const TIER_LABEL = {
-    contract: "Kontrat",
-    mid: "Orta",
-    aspirational: "Üst",
-  };
+  function L(id, vars = {}) {
+    let msg = pageLabels[id] ?? id;
+    for (const [k, v] of Object.entries(vars)) {
+      msg = msg.replace(new RegExp(`\\{\\s*\\$${k}\\s*\\}`, "g"), String(v));
+    }
+    return msg;
+  }
+
+  function applyEmbeddedChromeTheme(theme) {
+    const root = document.documentElement;
+    if (theme === "dark" || theme === "light") {
+      root.dataset.shellChromeTheme = theme;
+    } else {
+      delete root.dataset.shellChromeTheme;
+    }
+  }
+
+  function mergeLabels(next) {
+    if (next && typeof next === "object") {
+      pageLabels = { ...pageLabels, ...next };
+    }
+  }
+
+  function tierLabelForKey(key) {
+    const k = String(key ?? "").toLowerCase();
+    if (k === "contract") return L("chrome-fluidity-tier-contract");
+    if (k === "mid") return L("chrome-fluidity-tier-mid");
+    if (k === "aspirational") return L("chrome-fluidity-tier-aspirational");
+    return key || "—";
+  }
+
+  function applyStaticDomLabels() {
+    const summary = document.getElementById("chrome-fluidity-summary");
+    if (summary) summary.setAttribute("aria-label", L("chrome-fluidity-summary-aria"));
+    const tabs = document.getElementById("chrome-fluidity-tabs");
+    if (tabs) tabs.setAttribute("aria-label", L("chrome-fluidity-tabs-aria"));
+    const caption = document.querySelector(".chrome-fluidity-score-caption");
+    if (caption) caption.textContent = L("chrome-fluidity-score-caption");
+    const rawSummary = document.querySelector("#chrome-fluidity-raw-wrap summary");
+    if (rawSummary) rawSummary.textContent = L("chrome-fluidity-raw-json");
+    const footer = document.getElementById("chrome-fluidity-footer");
+    if (footer) footer.setAttribute("aria-label", L("chrome-fluidity-footer-aria"));
+    document.title = L("chrome-fluidity-page-title");
+  }
+
+  function syncTabButtonLabels() {
+    tabsEl?.querySelectorAll("[data-fluidity-pane-tab]").forEach((btn) => {
+      const paneId = btn.getAttribute("data-fluidity-pane-tab");
+      const def = PANE_DEFS.find((p) => p.id === paneId);
+      if (def) btn.textContent = L(def.labelKey);
+    });
+  }
+
+  function refreshLocalizedViews() {
+    applyStaticDomLabels();
+    syncTabButtonLabels();
+    applySummary();
+    if (!richEl) return;
+    if (activePane === "baseline" && lastBaseline) {
+      richEl.innerHTML = renderCompare(lastBaseline, lastStatus);
+    } else if (activePane === "runtime" && lastRuntime) {
+      richEl.innerHTML = renderSystem(lastRuntime);
+    } else if (activePane === "status" && lastStatus) {
+      richEl.innerHTML = renderPerformance(lastStatus, lastStatusTail);
+    }
+  }
 
   function paneFromLocation() {
     try {
@@ -93,7 +157,8 @@
     const n = Number(ms);
     if (!Number.isFinite(n) || n <= 0) return "—";
     try {
-      return new Date(n).toLocaleString("tr-TR", {
+      const loc = document.documentElement.lang === "en" ? "en-US" : "tr-TR";
+      return new Date(n).toLocaleString(loc, {
         dateStyle: "medium",
         timeStyle: "short",
       });
@@ -131,16 +196,16 @@
       parts.push(
         renderCallout(
           "info",
-          "Vitrin modu (normal)",
-          "Bu kurulumda CEF paketi yok; tarayıcı WebKit vitrin ile çalışır. OSR compositor kırmızı görünmesi hata değildir. Tam motor için CEF’li DMG: scripts/mac-vitrin-publish-cef-auto.sh",
+          L("chrome-fluidity-callout-vitrin-title"),
+          L("chrome-fluidity-callout-vitrin-body"),
         ),
       );
     } else if (!data.osr_compositor_surface_live) {
       parts.push(
         renderCallout(
           "info",
-          "Compositor henüz canlı değil",
-          "CEF motoru hazır ama OSR yüzeyi aktif değil. Web içeriği iframe ile; canlı Hz ölçümü CEF OSR sekmesinde anlamlıdır.",
+          L("chrome-fluidity-callout-compositor-title"),
+          L("chrome-fluidity-callout-compositor-body"),
         ),
       );
     }
@@ -148,8 +213,8 @@
       parts.push(
         renderCallout(
           "warn",
-          "SHM aktif sekme ile uyuşmuyor",
-          "Paylaşımlı bellek başka sekmeye ait olabilir. Aktif sekmeye geçin, sayfayı yenileyin veya yeni OSR sekmesi açın.",
+          L("chrome-fluidity-callout-shm-title"),
+          L("chrome-fluidity-callout-shm-body"),
         ),
       );
     }
@@ -157,8 +222,8 @@
       parts.push(
         renderCallout(
           "warn",
-          "Renderer committed tab farklı",
-          "Kabuk ile renderer sekme kimliği eşleşmiyor. Bir kez nav yapın veya sekmeyi kapatıp açın.",
+          L("chrome-fluidity-callout-tab-title"),
+          L("chrome-fluidity-callout-tab-body"),
         ),
       );
     }
@@ -166,7 +231,7 @@
       parts.push(
         renderCallout(
           "warn",
-          "Son renderer nav hatası",
+          L("chrome-fluidity-callout-nav-title"),
           String(data.last_renderer_nav_error),
         ),
       );
@@ -181,8 +246,8 @@
       parts.push(
         renderCallout(
           "info",
-          "Intel x86 saha muafiyeti",
-          "Bu makinede arm64 compositor Hz rubriği waiver ile işaretlenir; skor his ve paint/live Hz ile hesaplanır.",
+          L("chrome-fluidity-callout-waiver-title"),
+          L("chrome-fluidity-callout-waiver-body"),
         ),
       );
     }
@@ -190,8 +255,12 @@
       parts.push(
         renderCallout(
           "warn",
-          "Scroll jank yüksek",
-          `${data.scroll_jank_count_60s ?? "?"} olay / 60 sn (limit ${data.intel_scroll_jank_max ?? 24}). Yavaş scroll deneyin; coalesce ${data.wheel_coalesce_ms ?? 16} ms.`,
+          L("chrome-fluidity-callout-jank-title"),
+          L("chrome-fluidity-callout-jank-body", {
+            count: data.scroll_jank_count_60s ?? "?",
+            max: data.intel_scroll_jank_max ?? 24,
+            coalesce: data.wheel_coalesce_ms ?? 16,
+          }),
         ),
       );
     }
@@ -202,10 +271,10 @@
     const snap = baselineRoot;
     const base = snap?.fluidity ?? null;
     if (!base) {
-      return `<p class="chrome-fluidity-muted">Baseline snapshot okunamadı.</p>`;
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-baseline-missing"))}</p>`;
     }
-  if (!current) {
-      return `<p class="chrome-fluidity-muted">Şimdiki ölçüm yükleniyor… Performans sekmesini açın veya bekleyin.</p>`;
+    if (!current) {
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-baseline-wait"))}</p>`;
     }
 
     const scenarios = Array.isArray(snap.rubric_scenario_ids)
@@ -214,17 +283,35 @@
 
     const metrics = [
       {
-        label: "Hissedilen %",
+        label: L("chrome-fluidity-compare-felt"),
         base: base.felt_fluidity_estimate_percent,
         now: current.felt_fluidity_estimate_percent,
         fmt: fmtPct,
         higher: true,
       },
-      { label: "Birleşik Hz", base: base.fused_hz_estimate, now: current.fused_hz_estimate, fmt: fmtHz, higher: true },
-      { label: "Canlı Hz", base: base.live_frame_hz_estimate, now: current.live_frame_hz_estimate, fmt: fmtHz, higher: true },
-      { label: "Paint Hz", base: base.paint_tick_hz_estimate, now: current.paint_tick_hz_estimate, fmt: fmtHz, higher: true },
       {
-        label: "Jank (60 sn)",
+        label: L("chrome-fluidity-metric-fused"),
+        base: base.fused_hz_estimate,
+        now: current.fused_hz_estimate,
+        fmt: fmtHz,
+        higher: true,
+      },
+      {
+        label: L("chrome-fluidity-metric-live"),
+        base: base.live_frame_hz_estimate,
+        now: current.live_frame_hz_estimate,
+        fmt: fmtHz,
+        higher: true,
+      },
+      {
+        label: L("chrome-fluidity-metric-paint"),
+        base: base.paint_tick_hz_estimate,
+        now: current.paint_tick_hz_estimate,
+        fmt: fmtHz,
+        higher: true,
+      },
+      {
+        label: L("chrome-fluidity-compare-jank"),
         base: base.scroll_jank_count_60s,
         now: current.scroll_jank_count_60s,
         fmt: (v) => String(v ?? "—"),
@@ -249,31 +336,35 @@
       feltDelta > 2 ? "better" : feltDelta < -2 ? "worse" : "neutral";
     const summaryText =
       feltDelta > 2
-        ? "Baseline’a göre hissedilen skor yükseldi."
+        ? L("chrome-fluidity-compare-summary-up")
         : feltDelta < -2
-          ? "Baseline’a göre hissedilen skor düştü — son scroll ölçümünü tekrarlayın."
-          : "Baseline ile şimdiki ölçüm yakın.";
+          ? L("chrome-fluidity-compare-summary-down")
+          : L("chrome-fluidity-compare-summary-neutral");
 
     return `
       <p class="chrome-fluidity-lead">
-        Baseline: <strong>${escapeHtml(fmtTs(snap.ts_unix_ms))}</strong>
-        · senaryolar: ${escapeHtml(scenarios)}
+        ${escapeHtml(
+          L("chrome-fluidity-compare-lead", {
+            ts: fmtTs(snap.ts_unix_ms),
+            scenarios,
+          }),
+        )}
       </p>
       <p class="chrome-fluidity-compare-summary chrome-fluidity-compare-${summaryTone}">${escapeHtml(summaryText)}</p>
       <div class="chrome-fluidity-table-wrap">
         <table class="chrome-fluidity-compare-table">
           <thead>
             <tr>
-              <th scope="col">Metrik</th>
-              <th scope="col">Baseline</th>
-              <th scope="col">Şimdi</th>
-              <th scope="col">Δ</th>
+              <th scope="col">${escapeHtml(L("chrome-fluidity-compare-col-metric"))}</th>
+              <th scope="col">${escapeHtml(L("chrome-fluidity-compare-col-baseline"))}</th>
+              <th scope="col">${escapeHtml(L("chrome-fluidity-compare-col-now"))}</th>
+              <th scope="col">${escapeHtml(L("chrome-fluidity-compare-col-delta"))}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
-      <p class="chrome-fluidity-muted">Baseline almak: terminal <code>shell_osr_fluidity_baseline_snapshot</code> veya program snapshot adımı.</p>`;
+      <p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-compare-hint"))}</p>`;
   }
 
   function refreshComparePanel() {
@@ -283,23 +374,23 @@
 
   function deriveShellMode(runtime) {
     if (!runtime) {
-      return { label: "—", hint: "Sistem özeti sekmesinden yükleyin." };
+      return { label: "—", hint: L("chrome-fluidity-mode-load-hint") };
     }
     if (runtime.cef_runtime_ready && runtime.osr_compositor_surface_live) {
       return {
-        label: "CEF OSR canlı",
-        hint: "Üretim hattı compositor + paylaşımlı bellek aktif.",
+        label: L("chrome-fluidity-mode-cef-osr"),
+        hint: L("chrome-fluidity-mode-cef-osr-hint"),
       };
     }
     if (runtime.cef_runtime_ready) {
       return {
-        label: "CEF gömülü",
-        hint: "Motor hazır; OSR yüzeyi henüz canlı değil.",
+        label: L("chrome-fluidity-mode-cef-embed"),
+        hint: L("chrome-fluidity-mode-cef-embed-hint"),
       };
     }
     return {
-      label: "WebKit vitrin",
-      hint: "Günlük sürüş vitrin modunda; CEF DMG ile tam motor.",
+      label: L("chrome-fluidity-mode-vitrin"),
+      hint: L("chrome-fluidity-mode-vitrin-hint"),
     };
   }
 
@@ -308,14 +399,20 @@
       const pct = lastStatus.felt_fluidity_estimate_percent;
       scoreEl.textContent = pct != null ? `${pct}` : "—";
       const tierKey = String(lastStatus.intel_felt_tier ?? "").toLowerCase();
-      const tierLabel = TIER_LABEL[tierKey] ?? lastStatus.intel_felt_tier ?? "—";
-      tierLine.textContent = `Katman: ${tierLabel} · ${lastStatus.arch ?? "—"} · ${lastStatus.matrix_profile ?? ""}`.trim();
-      hzLine.textContent = `Birleşik Hz: ${fmtHz(lastStatus.fused_hz_estimate)} (canlı ${fmtHz(
-        lastStatus.live_frame_hz_estimate,
-      )} · paint ${fmtHz(lastStatus.paint_tick_hz_estimate)})`;
+      const tierLabel = tierLabelForKey(tierKey) || lastStatus.intel_felt_tier || "—";
+      tierLine.textContent = L("chrome-fluidity-summary-tier", {
+        tier: tierLabel,
+        arch: lastStatus.arch ?? "—",
+        profile: lastStatus.matrix_profile ?? "",
+      }).trim();
+      hzLine.textContent = L("chrome-fluidity-summary-hz", {
+        fused: fmtHz(lastStatus.fused_hz_estimate),
+        live: fmtHz(lastStatus.live_frame_hz_estimate),
+        paint: fmtHz(lastStatus.paint_tick_hz_estimate),
+      });
     }
     const mode = deriveShellMode(lastRuntime);
-    modeLine.textContent = `Kurulum: ${mode.label}`;
+    modeLine.textContent = L("chrome-fluidity-summary-setup", { label: mode.label });
     modeLine.title = mode.hint;
 
     const wave = lastRuntime?.shell_fix_wave ?? lastStatus?.shell_fix_wave ?? "";
@@ -331,7 +428,7 @@
 
   function showLoading() {
     if (richEl) {
-      richEl.innerHTML = '<p class="chrome-fluidity-muted">Yükleniyor…</p>';
+      richEl.innerHTML = `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-loading"))}</p>`;
     }
     rawWrap?.classList.add("hidden");
   }
@@ -343,7 +440,7 @@
 
   function sparkBars(values, maxVal, barClass) {
     if (!values.length) {
-      return '<p class="chrome-fluidity-muted">Henüz export yok — Durum yenileyince trend dolacak.</p>';
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-trend-empty"))}</p>`;
     }
     const max = Math.max(maxVal, ...values.filter((v) => Number.isFinite(v)), 1);
     return `<div class="chrome-fluidity-spark ${barClass}" role="img" aria-hidden="true">${values
@@ -365,16 +462,16 @@
     const newest = entries[entries.length - 1];
   const oldest = entries[0];
     return `
-      <section class="chrome-fluidity-trend" aria-label="Son export trendi">
-        <h2 class="chrome-fluidity-section-title">Trend (son ${entries.length} export)</h2>
+      <section class="chrome-fluidity-trend" aria-label="${escapeHtml(L("chrome-fluidity-trend-aria"))}">
+        <h2 class="chrome-fluidity-section-title">${escapeHtml(L("chrome-fluidity-trend-title", { count: entries.length }))}</h2>
         <p class="chrome-fluidity-trend-meta">${fmtTs(oldest.ts_unix_ms)} → ${fmtTs(newest.ts_unix_ms)}</p>
         <div class="chrome-fluidity-trend-grid">
           <div class="chrome-fluidity-trend-block">
-            <span class="chrome-fluidity-trend-label">Hissedilen %</span>
+            <span class="chrome-fluidity-trend-label">${escapeHtml(L("chrome-fluidity-trend-felt"))}</span>
             ${sparkBars(felt, 100, "chrome-fluidity-spark-felt")}
           </div>
           <div class="chrome-fluidity-trend-block">
-            <span class="chrome-fluidity-trend-label">Birleşik Hz</span>
+            <span class="chrome-fluidity-trend-label">${escapeHtml(L("chrome-fluidity-trend-hz"))}</span>
             ${sparkBars(fused, 60, "chrome-fluidity-spark-hz")}
           </div>
         </div>
@@ -394,28 +491,28 @@
   function renderMeasureGuide() {
     return `
       <div class="chrome-fluidity-guide">
-        <h2 class="chrome-fluidity-section-title">Saha ölçümü</h2>
+        <h2 class="chrome-fluidity-section-title">${escapeHtml(L("chrome-fluidity-guide-title"))}</h2>
         <ol class="chrome-fluidity-steps">
-          <li>Developer Hub kapalıyken <strong>example.com</strong> sekmesinde 30 sn scroll yapın.</li>
-          <li>Bu sayfada <strong>Yenile</strong> (Akıcılık export) veya sekmeyi tekrar açın.</li>
-          <li>Terminal: <code>cpf3-fluidity-status-last.json</code> son export ile doğrulayın.</li>
+          <li>${escapeHtml(L("chrome-fluidity-guide-step-1"))}</li>
+          <li>${escapeHtml(L("chrome-fluidity-guide-step-2"))}</li>
+          <li>${escapeHtml(L("chrome-fluidity-guide-step-3"))}</li>
         </ol>
       </div>`;
   }
 
   function renderPerformance(data, rawTail) {
     if (!data) {
-      return `<p class="chrome-fluidity-muted">Performans verisi yok.</p>`;
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-perf-empty"))}</p>`;
     }
     lastStatus = data;
     applySummary();
 
   const chromeRef = Number(data.chrome_reference_hz) || 60;
     const rows = [
-      ["Birleşik Hz", data.fused_hz_estimate, chromeRef],
-      ["Canlı kare", data.live_frame_hz_estimate, chromeRef],
-      ["Paint tick", data.paint_tick_hz_estimate, chromeRef],
-      ["Compositor", data.compositor_present_hz_estimate, data.arm64_chrome_target_hz || 60],
+      [L("chrome-fluidity-metric-fused"), data.fused_hz_estimate, chromeRef],
+      [L("chrome-fluidity-metric-live"), data.live_frame_hz_estimate, chromeRef],
+      [L("chrome-fluidity-metric-paint"), data.paint_tick_hz_estimate, chromeRef],
+      [L("chrome-fluidity-metric-compositor"), data.compositor_present_hz_estimate, data.arm64_chrome_target_hz || 60],
     ];
 
     const hzCards = rows
@@ -425,19 +522,27 @@
         return `<div class="chrome-fluidity-metric">
           <span class="chrome-fluidity-metric-label">${label}</span>
           <span class="chrome-fluidity-metric-value">${fmtHz(val)}</span>
-          <span class="chrome-fluidity-metric-ref">ref ${fmtHz(ref)} Hz</span>
+          <span class="chrome-fluidity-metric-ref">${escapeHtml(L("chrome-fluidity-metric-ref", { hz: fmtHz(ref) }))}</span>
           <span class="chrome-fluidity-metric-bar" style="--pct:${Math.min(100, (v / ref) * 100) || 0}%; --ok:${ok ? 1 : 0}"></span>
         </div>`;
       })
       .join("");
 
     const chips = [
-      boolChip(data.scroll_jank_within_budget, "Jank bütçe OK", "Jank yüksek"),
-      boolChip(data.production_coalesce_ready, "Coalesce hazır", "Coalesce eksik"),
+      boolChip(
+        data.scroll_jank_within_budget,
+        L("chrome-fluidity-chip-jank-ok"),
+        L("chrome-fluidity-chip-jank-high"),
+      ),
+      boolChip(
+        data.production_coalesce_ready,
+        L("chrome-fluidity-chip-coalesce-ok"),
+        L("chrome-fluidity-chip-coalesce-miss"),
+      ),
       boolChip(
         data.arm64_chrome_hz_within_budget || data.intel_arm64_present_field_waiver,
-        "Arm64 Hz OK",
-        "Arm64 Hz düşük",
+        L("chrome-fluidity-chip-arm64-ok"),
+        L("chrome-fluidity-chip-arm64-low"),
       ),
     ].join("");
 
@@ -445,7 +550,7 @@
       <div data-fluidity-trend-host class="chrome-fluidity-trend-host">${renderTrend(lastHistory)}</div>
       ${renderPerformanceCallouts(data)}
       <div class="chrome-fluidity-grid-metrics">${hzCards}</div>
-      <p class="chrome-fluidity-chips" aria-label="Bütçe">${chips}</p>
+      <p class="chrome-fluidity-chips" aria-label="${escapeHtml(L("chrome-fluidity-budget-aria"))}">${chips}</p>
       ${renderMeasureGuide()}
       ${rawTail ? `<p class="chrome-fluidity-muted chrome-fluidity-tail">${escapeHtml(rawTail)}</p>` : ""}
     `;
@@ -453,43 +558,61 @@
 
   function renderSystem(data) {
     if (!data) {
-      return `<p class="chrome-fluidity-muted">Sistem verisi yok.</p>`;
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-system-empty"))}</p>`;
     }
     lastRuntime = data;
     applySummary();
 
     const mode = deriveShellMode(data);
+    const yes = L("chrome-fluidity-word-yes");
+    const no = L("chrome-fluidity-word-no");
     const cards = [
       {
-        title: "Motor",
+        title: L("chrome-fluidity-card-motor"),
         lines: [
-          `CEF runtime: ${data.cef_runtime_ready ? "hazır" : "yok"}`,
-          `Sekmeler: ${data.tab_count ?? "—"} (aktif ${data.active_tab_id ?? "—"})`,
+          L("chrome-fluidity-sys-cef", {
+            state: data.cef_runtime_ready
+              ? L("chrome-fluidity-sys-cef-ready")
+              : L("chrome-fluidity-sys-cef-missing"),
+          }),
+          L("chrome-fluidity-sys-tabs", {
+            count: data.tab_count ?? "—",
+            active: data.active_tab_id ?? "—",
+          }),
           data.last_renderer_nav_error
-            ? `Son nav hatası: ${data.last_renderer_nav_error}`
-            : "Son nav: sorunsuz",
+            ? L("chrome-fluidity-sys-nav-err", { err: data.last_renderer_nav_error })
+            : L("chrome-fluidity-sys-nav-ok"),
         ],
       },
       {
-        title: "Çizim yolu",
+        title: L("chrome-fluidity-card-paint"),
         lines: [
           mode.label,
           mode.hint,
-          `Compositor: ${data.osr_compositor_surface_live ? "canlı" : "kapalı"} · HW present: ${
-            data.osr_compositor_hw_present ? "evet" : "hayır"
-          }`,
+          L("chrome-fluidity-sys-compositor", {
+            live: data.osr_compositor_surface_live
+              ? L("chrome-fluidity-sys-compositor-live")
+              : L("chrome-fluidity-sys-compositor-off"),
+            hw: data.osr_compositor_hw_present ? yes : no,
+          }),
         ],
       },
       {
-        title: "Sekme & input",
+        title: L("chrome-fluidity-card-tab"),
         lines: [
-          `Committed tab: ${data.osr_renderer_committed_tab_id ?? "—"} · eşleşme: ${
-            data.osr_active_matches_committed ? "evet" : "hayır"
-          }`,
-          `SHM aktif tab: ${data.osr_shm_matches_active_tab ? "evet" : "hayır"}`,
-          `Son input: tab ${data.last_osr_input_tab_id ?? "—"} · ${
-            data.last_osr_input_accepted ? "kabul" : "red"
-          }`,
+          L("chrome-fluidity-sys-committed", {
+            id: data.osr_renderer_committed_tab_id ?? "—",
+            match: data.osr_active_matches_committed ? yes : no,
+          }),
+          L("chrome-fluidity-sys-shm", {
+            match: data.osr_shm_matches_active_tab ? yes : no,
+          }),
+          L("chrome-fluidity-sys-input", {
+            tab: data.last_osr_input_tab_id ?? "—",
+            accept: data.last_osr_input_accepted
+              ? L("chrome-fluidity-word-accept")
+              : L("chrome-fluidity-word-reject"),
+          }),
         ],
       },
     ];
@@ -543,6 +666,7 @@
     const { json, tail } = splitJsonTail(text);
 
     if (paneId === "status" && kind.includes("osr_fluidity")) {
+      lastStatusTail = tail;
       richEl.innerHTML = renderPerformance(json, tail);
       showRaw(text, true);
       postTrendFetch();
@@ -589,7 +713,7 @@
 
   function buildTabs() {
     if (!tabsEl) return;
-    for (const pane of PANES) {
+    for (const pane of PANE_DEFS) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "chrome-fluidity-tab";
@@ -597,7 +721,7 @@
       btn.setAttribute("data-fluidity-pane-tab", pane.id);
       btn.setAttribute("aria-selected", pane.id === DEFAULT_PANE ? "true" : "false");
       if (pane.id === DEFAULT_PANE) btn.classList.add("chrome-fluidity-tab-active");
-      btn.textContent = pane.label;
+      btn.textContent = L(pane.labelKey);
       btn.addEventListener("click", () => {
         setActiveTab(pane.id);
         showLoading();
@@ -609,7 +733,7 @@
 
   function bootstrap(pane) {
     const start = pane || paneFromLocation() || DEFAULT_PANE;
-    if (PANES.some((p) => p.id === start)) {
+    if (PANE_DEFS.some((p) => p.id === start)) {
       setActiveTab(start);
       showLoading();
       postRun(start);
@@ -624,6 +748,12 @@
 
   window.addEventListener("message", (ev) => {
     if (ev.data?.type === "lertivaint-fluidity-sync") {
+      mergeLabels(ev.data.labels);
+      if (ev.data.locale) {
+        document.documentElement.lang = ev.data.locale === "en" ? "en" : "tr";
+      }
+      applyEmbeddedChromeTheme(ev.data.theme);
+      refreshLocalizedViews();
       const pane = ev.data.pane;
       bootstrap(pane || null);
       return;
@@ -687,6 +817,7 @@
   });
 
   buildTabs();
+  applyStaticDomLabels();
   applySummary();
   window.parent?.postMessage?.({ type: "lertivaint-fluidity-ready" }, "*");
   bootstrap(null);

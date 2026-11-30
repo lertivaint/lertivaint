@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>CPF-3 akıcılık</title>
     <link rel="stylesheet" href="chrome-fluidity-page.css" />
+    <link rel="stylesheet" href="chrome-embedded-page-dark.css" />
   </head>
   <body>
     <div class="chrome-fluidity-page" data-chrome-fluidity-page="1">
@@ -18,11 +19,14 @@
       <section
         id="chrome-fluidity-summary"
         class="chrome-fluidity-summary"
-        aria-label="Akıcılık özeti"
+        data-i18n-attr="aria-label"
+        data-i18n="chrome-fluidity-summary-aria"
       >
         <div class="chrome-fluidity-score-block">
           <span id="chrome-fluidity-score-value" class="chrome-fluidity-score-value">—</span>
-          <span class="chrome-fluidity-score-caption">Hissedilen skor</span>
+          <span class="chrome-fluidity-score-caption" data-i18n="chrome-fluidity-score-caption"
+            >Hissedilen skor</span
+          >
         </div>
         <div class="chrome-fluidity-summary-meta">
           <p id="chrome-fluidity-tier-line" class="chrome-fluidity-summary-line">Katman: —</p>
@@ -34,20 +38,30 @@
       <nav
         class="chrome-fluidity-tabs"
         role="tablist"
-        aria-label="Akıcılık diagnostik sekmeleri"
+        data-i18n="chrome-fluidity-tabs-aria"
+        data-i18n-attr="aria-label"
         id="chrome-fluidity-tabs"
       ></nav>
 
       <section class="chrome-fluidity-panel" role="tabpanel" id="chrome-fluidity-panel">
         <div id="chrome-fluidity-rich" class="chrome-fluidity-rich"></div>
         <details id="chrome-fluidity-raw-wrap" class="chrome-fluidity-raw-wrap hidden">
-          <summary>Ham JSON</summary>
+          <summary data-i18n="chrome-fluidity-raw-json">Ham JSON</summary>
           <pre id="chrome-fluidity-output" class="chrome-fluidity-output" aria-live="polite"></pre>
         </details>
       </section>
 
-      <footer id="chrome-fluidity-footer" class="chrome-fluidity-footer" aria-label="Sürüm"></footer>
+      <footer
+        id="chrome-fluidity-footer"
+        class="chrome-fluidity-footer"
+        data-i18n="chrome-fluidity-footer-aria"
+        data-i18n-attr="aria-label"
+      ></footer>
     </div>
+    <script type="module">
+      import { initI18n } from "./i18n.js";
+      void initI18n();
+    </script>
     <script src="chrome-fluidity-page.js" defer></script>
   </body>
 </html>

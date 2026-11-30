@@ -11,6 +11,7 @@
     { id: "engine", labelKey: "chrome-fluidity-tab-engine" },
     { id: "devtools", labelKey: "chrome-fluidity-tab-devtools" },
     { id: "cursor", labelKey: "chrome-fluidity-tab-cursor" },
+    { id: "agent", labelKey: "chrome-fluidity-tab-agent" },
     { id: "copy", labelKey: "chrome-fluidity-tab-copy" },
     { id: "page-devtools", labelKey: "chrome-fluidity-tab-page-devtools" },
     { id: "shell-inspector", labelKey: "chrome-fluidity-tab-shell-inspector" },
@@ -39,6 +40,8 @@
   let lastBaseline = null;
   let lastHistory = null;
   let lastRawText = "";
+  let lastAgentReport = null;
+  let agentTemplate = "cursor";
 
   function L(id, vars = {}) {
     let msg = pageLabels[id] ?? id;
@@ -534,6 +537,91 @@
     postRun("history");
   }
 
+  const AGENT_TEMPLATE_IDS = ["cursor", "markdown", "github_issue", "json"];
+
+  function agentTemplateLabel(id) {
+    const key = `chrome-fluidity-agent-tpl-${id.replace(/_/g, "-")}`;
+    return L(key);
+  }
+
+  function renderAgentReport(data, tail) {
+    if (!data || typeof data !== "object") {
+      return `<p class="chrome-fluidity-muted">${escapeHtml(L("chrome-fluidity-agent-empty"))}</p>`;
+    }
+    const channels = Array.isArray(data.cursor_channels) ? data.cursor_channels : [];
+    const verifies = Array.isArray(data.verify_commands) ? data.verify_commands : [];
+    const exports = Array.isArray(data.support_export_filenames) ? data.support_export_filenames : [];
+    const body = String(data.body ?? "");
+    const preview = body.length > 6000 ? `${body.slice(0, 6000)}\n\n…` : body;
+    const tplButtons = AGENT_TEMPLATE_IDS.map((tid) => {
+      const active = tid === agentTemplate ? " chrome-fluidity-agent-tpl-active" : "";
+      return `<button type="button" class="chrome-fluidity-agent-tpl${active}" data-agent-template="${escapeHtml(tid)}">${escapeHtml(agentTemplateLabel(tid))}</button>`;
+    }).join("");
+    return `
+      <section class="chrome-fluidity-agent" aria-label="${escapeHtml(L("chrome-fluidity-agent-aria"))}">
+        <p class="chrome-fluidity-lead">${escapeHtml(L("chrome-fluidity-agent-lead"))}</p>
+        <dl class="chrome-fluidity-agent-meta">
+          <div><dt>${escapeHtml(L("chrome-fluidity-agent-meta-felt"))}</dt><dd>${fmtPct(data.fluidity_felt_percent)}%</dd></div>
+          <div><dt>${escapeHtml(L("chrome-fluidity-agent-meta-gaps"))}</dt><dd>${escapeHtml(String(data.parity_gap_count ?? "—"))}</dd></div>
+          <div><dt>${escapeHtml(L("chrome-fluidity-agent-meta-wave"))}</dt><dd>${escapeHtml(String(data.shell_fix_wave ?? "—"))}</dd></div>
+          <div><dt>${escapeHtml(L("chrome-fluidity-agent-meta-template"))}</dt><dd>${escapeHtml(String(data.template_id ?? agentTemplate))}</dd></div>
+        </dl>
+        <div class="chrome-fluidity-agent-tpl-row" role="group" aria-label="${escapeHtml(L("chrome-fluidity-agent-tpl-aria"))}">
+          ${tplButtons}
+        </div>
+        <div class="chrome-fluidity-agent-cols">
+          <article class="chrome-fluidity-agent-card">
+            <h2 class="chrome-fluidity-section-title">${escapeHtml(L("chrome-fluidity-agent-channels-title"))}</h2>
+            <ul class="chrome-fluidity-agent-list">${channels.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+          </article>
+          <article class="chrome-fluidity-agent-card">
+            <h2 class="chrome-fluidity-section-title">${escapeHtml(L("chrome-fluidity-agent-verify-title"))}</h2>
+            <ul class="chrome-fluidity-agent-list chrome-fluidity-agent-mono">${verifies.slice(0, 8).map((c) => `<li><code>${escapeHtml(c)}</code></li>`).join("")}</ul>
+          </article>
+        </div>
+        <details class="chrome-fluidity-agent-exports">
+          <summary>${escapeHtml(L("chrome-fluidity-agent-exports-title"))}</summary>
+          <ul class="chrome-fluidity-agent-list">${exports.map((f) => `<li><code>${escapeHtml(f)}</code></li>`).join("")}</ul>
+        </details>
+        <div class="chrome-fluidity-agent-actions">
+          <button type="button" class="chrome-fluidity-agent-btn" data-agent-action="copy">${escapeHtml(L("chrome-fluidity-agent-copy"))}</button>
+          <button type="button" class="chrome-fluidity-agent-btn chrome-fluidity-agent-btn-secondary" data-agent-action="refresh">${escapeHtml(L("chrome-fluidity-agent-refresh"))}</button>
+        </div>
+        <pre class="chrome-fluidity-agent-body" data-agent-body="1">${escapeHtml(preview)}</pre>
+        ${
+          tail
+            ? `<p class="chrome-fluidity-muted chrome-fluidity-tail">${escapeHtml(tail)}</p>`
+            : ""
+        }
+      </section>`;
+  }
+
+  function wireAgentPanelActions() {
+    if (!richEl) return;
+    richEl.querySelectorAll("[data-agent-template]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-agent-template");
+        if (!tid || tid === agentTemplate) return;
+        agentTemplate = tid;
+        showLoading();
+        postRun("agent");
+      });
+    });
+    richEl.querySelector("[data-agent-action='copy']")?.addEventListener("click", async () => {
+      const text = lastAgentReport?.body ?? richEl.querySelector("[data-agent-body]")?.textContent ?? "";
+      if (!text) return;
+      try {
+        await navigator.clipboard?.writeText?.(text);
+      } catch {
+        /* ignore */
+      }
+    });
+    richEl.querySelector("[data-agent-action='refresh']")?.addEventListener("click", () => {
+      showLoading();
+      postRun("agent");
+    });
+  }
+
   function renderMeasureGuide() {
     if (!isOperatorSurface()) {
       return "";
@@ -744,6 +832,16 @@
       showRaw(text, true);
       return;
     }
+    if (paneId === "agent" && kind.includes("shell_operator_agent_report")) {
+      lastAgentReport = json;
+      if (json?.template_id) {
+        agentTemplate = String(json.template_id);
+      }
+      richEl.innerHTML = renderAgentReport(json, tail);
+      wireAgentPanelActions();
+      showRaw(text, true);
+      return;
+    }
 
     richEl.innerHTML = `<pre class="chrome-fluidity-plain">${escapeHtml(text)}</pre>`;
     showRaw(text, false);
@@ -752,7 +850,11 @@
   function postRun(paneId) {
     const requestId = `fluidity-${++runSeq}`;
     pendingRuns.set(requestId, paneId);
-    window.parent?.postMessage?.({ type: "lertivaint-fluidity-run-pane", paneId, requestId }, "*");
+    const payload = { type: "lertivaint-fluidity-run-pane", paneId, requestId };
+    if (paneId === "agent") {
+      payload.template = agentTemplate;
+    }
+    window.parent?.postMessage?.(payload, "*");
   }
 
   function setActiveTab(paneId) {

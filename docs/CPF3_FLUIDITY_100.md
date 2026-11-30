@@ -54,7 +54,11 @@ bash scripts/mac-explorer-osr-spa-scroll-golden-smoke.sh "/Applications/Lertivai
 
 **Kontrat:** `cpf3-fluidity-intel-felt-tier-v1` — kontrat **12 Hz**, his **mid 30** / **aspirational 45**; `intel_felt_tier` (`contract` | `mid` | `aspirational`). SPA: `cpf3-fluidity-spa-scroll-golden-v1` → `https://developer.mozilla.org/` 60s scroll + jank bütçesi.
 
-**Kabuk diagnostik:** Explorer → **⋮ Ayarlar** (`⌃,`) → **Motor ve güvenlik** → **Akıcılık durumu** / **Geliştirici konsolu** (`⌥⌘I`). Safari Geliştir menüsü isteğe bağlıdır (`shell-fluidity-diag-v1`).
+**Kabuk diagnostik:** `chrome://fluidity` (omnibox veya **⌥⌘F** → **Akıcılık**). Premium gömülü yüzey: his özeti, Performans/Karşılaştır sekmeleri, koyu tema (`cpf3-fluidity-chrome-premium-v1`). Tüketici: yalnız durum + çalışma zamanı; operatör: tüm sekmeler + ham JSON (`shellSettingsShowOperatorDiag`). Eski kabuk paneli: **⋮** → **Motor ve güvenlik** (`shell-fluidity-diag-v1`); Geliştirici konsolu `⌥⌘I` (Safari Geliştir isteğe bağlı).
+
+```bash
+node scripts/verify-shell-fluidity-diag-surface.mjs
+```
 
 ## R-6 — arm64 Chrome 60 Hz + Intel waiver
 

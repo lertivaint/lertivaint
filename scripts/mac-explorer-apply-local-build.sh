@@ -19,6 +19,13 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+TRUST_CALL="$(grep -m1 'deferred_navigation_trusted(&nav' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null || true)"
+if [[ -n "${TRUST_CALL}" && "${TRUST_CALL}" != *'&mut host'* ]]; then
+  echo "[apply-local-build] HATA: lib.rs E0308 — önce origin/main alın (git komutunda # yorum kullanmayın):"
+  echo "  bash scripts/mac-explorer-pull-main.sh"
+  exit 5
+fi
+
 PACK="${ROOT}/pack/Lertivaint Explorer.app"
 if [[ ! -d "${PACK}" ]]; then
   echo "[apply-local-build] HATA: ${PACK} yok — önce publish çalıştırın."

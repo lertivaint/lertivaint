@@ -5254,7 +5254,10 @@ function runNavigate(fn, { hintUrl } = {}) {
       syncShellNtpState(hinted);
     } else if (hinted && !usesLocalStartPage(hinted)) {
       const frameVisible = frame && !frame.classList.contains("hidden");
-      const holdNtpFrame = !keepOsrFrame && frameVisible;
+      const onNtpSurface =
+        document.documentElement.dataset.shellNtp === "1" ||
+        usesLocalStartPage(String(omnibox?.value ?? "").trim());
+      const holdNtpFrame = !keepOsrFrame && (frameVisible || onNtpSurface);
       syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
       startNavPendingPaintPump();
@@ -5264,6 +5267,9 @@ function runNavigate(fn, { hintUrl } = {}) {
         osrCanvas.classList.remove("hidden");
         setOsrLoading(true);
       } else if (holdNtpFrame) {
+        osrStage.classList.add("hidden");
+        osrCanvas.classList.add("hidden");
+        frame?.classList.remove("hidden");
         clearNavError();
       } else {
         frame.classList.add("hidden");
@@ -5424,6 +5430,10 @@ function initShellRendererNavigateEvents() {
 async function navigate(raw) {
   window.__lertivaDismissChromeSidePanel?.();
   window.__lertivaEnsureChromeSettingsEmbedReleased?.();
+  const url = String(raw ?? "").trim();
+  if (url && !usesLocalStartPage(url)) {
+    void prewarmCefAfterFirstWebNavIntent();
+  }
   await runNavigate(() => invoke("navigate", { url: raw }), { hintUrl: raw });
 }
 
@@ -7288,12 +7298,22 @@ async function bootstrapShellSessionWithTimeout(ms) {
   ]);
 }
 
-/** NTP/boot: CEF helper’ı ilk omnibox nav’ından önce sıcak tut (UI’de runNavigate yok). */
+/** NTP/boot: CEF sıcaklığı — `shell_promote_cef_osr` NTP’yi siyah OSR’ye çevirir (S1 regres); ertelenir. */
 async function prewarmCefOnNewTabBoot() {
   if (
     document.documentElement.dataset.cpf1MotorEarlyCefPrewarm ===
     CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT
   ) {
+    return;
+  }
+  document.documentElement.dataset.cpf1MotorEarlyCefPrewarm =
+    CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT;
+  document.documentElement.dataset.cpf1MotorEarlyCefPrewarmDeferred =
+    "cpf1-motor-early-cef-prewarm-deferred-v1";
+}
+
+async function prewarmCefAfterFirstWebNavIntent() {
+  if (document.documentElement.dataset.cpf1MotorEarlyCefPrewarmRan === "1") {
     return;
   }
   try {
@@ -7302,16 +7322,11 @@ async function prewarmCefOnNewTabBoot() {
     if (!cefReady) {
       return;
     }
-    const snap = cachedBootShellSnap || (await invoke("shell_snapshot"));
-    const loc = snap?.active_location || "";
-    if (!loc || !usesLocalStartPage(loc)) {
-      return;
-    }
-    document.documentElement.dataset.cpf1MotorEarlyCefPrewarm =
-      CPF1_MOTOR_EARLY_CEF_PREWARM_CONTRACT;
+    document.documentElement.dataset.cpf1MotorEarlyCefPrewarmRan = "1";
     await invoke("shell_promote_cef_osr");
   } catch (err) {
-    console.warn("prewarmCefOnNewTabBoot", err);
+    document.documentElement.dataset.cpf1MotorEarlyCefPrewarmRan = "0";
+    console.warn("prewarmCefAfterFirstWebNavIntent", err);
   }
 }
 

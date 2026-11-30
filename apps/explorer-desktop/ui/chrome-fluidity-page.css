@@ -105,6 +105,22 @@ body {
   line-height: 1.4;
 }
 
+.chrome-fluidity-consumer-hint {
+  margin: 0 0 14px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: #5f6368;
+}
+
+.chrome-fluidity-operator-badge {
+  margin: 0 0 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: #1967d2;
+}
+
 .chrome-fluidity-tabs {
   display: flex;
   flex-wrap: wrap;

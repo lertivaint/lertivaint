@@ -32,6 +32,7 @@ export function setShellDeveloperSurface(enabled) {
   }
   syncProductShellConsumerChrome();
   window.__lertivaWireFluidityDiagToolbar?.();
+  syncChromeFluidityPageIframe();
 }
 
 export async function bootstrapShellDeveloperSurface(invokeFn) {
@@ -53,6 +54,7 @@ export function syncShellDeveloperSurfaceFromStorage() {
     ? "1"
     : "0";
   syncProductShellConsumerChrome();
+  syncChromeFluidityPageIframe();
 }
 
 /** CPF-4R-5 / günlük sürücü — Chrome gibi tüketici kabuk (operatör diagnostik kapalı). */
@@ -8385,6 +8387,8 @@ function chromeEmbeddedThemeFromShell() {
 
 const CHROME_FLUIDITY_LABEL_IDS = [
   "chrome-fluidity-page-title",
+  "chrome-fluidity-consumer-hint",
+  "chrome-fluidity-operator-badge",
   "chrome-fluidity-summary-aria",
   "chrome-fluidity-tabs-aria",
   "chrome-fluidity-score-caption",
@@ -8525,6 +8529,7 @@ export function syncChromeFluidityPageIframe() {
       labels: buildChromeFluidityPageLabels(),
       theme: chromeEmbeddedThemeFromShell(),
       locale: document.documentElement.lang || "tr",
+      operator: shellSettingsShowOperatorDiag(),
     },
     "*",
   );

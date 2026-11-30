@@ -140,6 +140,21 @@ if (!fluidityPage.includes("mergeLabels")) {
 if (!chrome.includes("buildChromeFluidityPageLabels")) {
   errors.push("shell-chrome.js: fluidity embedded labels");
 }
+if (!chrome.includes("operator: shellSettingsShowOperatorDiag()")) {
+  errors.push("shell-chrome.js: fluidity operator sync P5/P6");
+}
+if (!fluidityPage.includes("CONSUMER_PANE_IDS")) {
+  errors.push("chrome-fluidity-page.js: consumer pane gate P5");
+}
+if (!fluidityPage.includes("fluidityOperatorSurface")) {
+  errors.push("chrome-fluidity-page.js: operator surface P6");
+}
+if (!trFtl.includes("chrome-fluidity-consumer-hint")) {
+  errors.push("tr.ftl: fluidity consumer hint");
+}
+if (!html.includes("data-fluidity-pane-consumer")) {
+  errors.push("index.html: overflow consumer fluidity panes");
+}
 if (!fs.existsSync(path.join(root, "apps/explorer-desktop/ui/chrome-embedded-page-dark.css"))) {
   errors.push("chrome-embedded-page-dark.css: downloads/fluidity dark parity");
 }

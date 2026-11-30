@@ -99,4 +99,5 @@ execSync("cargo test -p lertiva-shell cpf4r0_", { stdio: "inherit", cwd: root })
 execSync("node scripts/verify-cpf4-shell-parity.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-cpf4r0-golden-eight.mjs", { stdio: "inherit", cwd: root });
 execSync("node scripts/verify-shell-progressive-nav-paint-v1.mjs", { stdio: "inherit", cwd: root });
+execSync("node scripts/verify-shell-nav-pending-paint-s2-v1.mjs", { stdio: "inherit", cwd: root });
 console.log("verify-cpf4r0-shell-mac-daily: ok");

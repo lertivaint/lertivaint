@@ -32,7 +32,13 @@ if [[ -z "${BIN}" ]]; then
 fi
 
 CARGO_VER="$(grep '^version' "${ROOT}/apps/explorer-desktop/src-tauri/Cargo.toml" 2>/dev/null | head -1 | sed 's/.*"\(.*\)".*/\1/' || echo '?')"
-WANT_WAVE="$(grep 'EXPLORER_SHELL_FIX_WAVE' "${ROOT}/apps/explorer-desktop/src-tauri/src/lib.rs" 2>/dev/null | sed 's/.*"\(.*\)".*/\1/' | head -1 || true)"
+WANT_WAVE="$(
+  node --input-type=module -e "
+    import { readExplorerShellFixWave } from '${ROOT}/scripts/lib/explorer-shell-fix-wave.mjs';
+    const w = readExplorerShellFixWave();
+    if (w) process.stdout.write(w);
+  " 2>/dev/null || true
+)"
 echo "=== mac-explorer-launch-trace ==="
 echo "ikili: ${BIN}"
 echo "sürüm (kaynak ağacı): ${CARGO_VER}"

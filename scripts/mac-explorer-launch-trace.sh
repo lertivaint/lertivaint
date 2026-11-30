@@ -45,10 +45,10 @@ echo "sürüm (kaynak ağacı): ${CARGO_VER}"
 if [[ -n "${WANT_WAVE}" ]]; then
   echo "dalga (kaynak ağacı): ${WANT_WAVE}"
 fi
-APP_DIR="$(dirname "$(dirname "${BIN}")")"
+APP_BUNDLE="$(dirname "$(dirname "$(dirname "${BIN}")")")"
 UI_MAIN=""
 if [[ -n "${WANT_WAVE}" ]]; then
-  UI_MAIN="$(find "${APP_DIR}/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
+  UI_MAIN="$(find "${APP_BUNDLE}/Contents/Resources" -name 'main.js' -path '*ui/main.js' 2>/dev/null | head -1)"
 fi
 BIN_WAVE_OK=0
 UI_WAVE_OK=0
@@ -63,8 +63,8 @@ if [[ -n "${WANT_WAVE}" && -n "${UI_MAIN}" ]] && grep -q "${WANT_WAVE}" "${UI_MA
 fi
 INDEX_HTML=""
 if [[ -n "${WANT_WAVE}" ]]; then
-  INDEX_HTML="${APP_DIR}/Contents/Resources/_up_/ui/index.html"
-  [[ -f "${INDEX_HTML}" ]] || INDEX_HTML="${APP_DIR}/Contents/Resources/ui/index.html"
+  INDEX_HTML="${APP_BUNDLE}/Contents/Resources/_up_/ui/index.html"
+  [[ -f "${INDEX_HTML}" ]] || INDEX_HTML="${APP_BUNDLE}/Contents/Resources/ui/index.html"
 fi
 if [[ -n "${WANT_WAVE}" && -n "${INDEX_HTML}" && -f "${INDEX_HTML}" ]] &&
   grep -q "main.js?v=${WANT_WAVE}" "${INDEX_HTML}" 2>/dev/null; then

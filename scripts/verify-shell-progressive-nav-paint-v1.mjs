@@ -16,9 +16,12 @@ const css = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/product-pr
 for (const needle of [
   STAMP,
   PREWARM,
+  "cpf1-motor-early-cef-prewarm-deferred-v1",
+  "prewarmCefAfterFirstWebNavIntent",
   "shellProgressiveNavHoldFrameActive",
   "markShellProgressiveNavPaint",
   "prewarmCefOnNewTabBoot",
+  "onNtpSurface",
 ]) {
   if (!mainJs.includes(needle)) {
     errors.push(`main.js: ${needle}`);

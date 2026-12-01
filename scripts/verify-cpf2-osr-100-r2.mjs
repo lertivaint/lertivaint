@@ -34,6 +34,12 @@ if (!mainJs.includes("keepOsrFrame")) {
 if (!mainJs.includes("compositorVisibleFallbackIfNeeded")) {
   errors.push("main.js: compositorVisibleFallbackIfNeeded");
 }
+if (!mainJs.includes("cpf2-osr-resize-ghost-v1")) {
+  errors.push("main.js: cpf2-osr-resize-ghost-v1 resize ghost hold");
+}
+if (!mainJs.includes("markOsrResizeGhostHold")) {
+  errors.push("main.js: markOsrResizeGhostHold");
+}
 
 const p100 = fs.readFileSync(path.join(root, "docs/EXPLORER_OSR_COMPETITOR_PARITY.md"), "utf8");
 if (!p100.includes("wave8-last-frame")) {

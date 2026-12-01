@@ -22,6 +22,15 @@ bash scripts/mac-explorer-field-baseline.sh
 
 Kopyala-yapıştır: `BEGIN_AGENT_BASELINE_REPORT` … `END_AGENT_BASELINE_REPORT`. Repo kapısı: `node scripts/verify-mac-explorer-field-baseline.mjs`.
 
+**AR-0 mimari & güvenilirlik (tek tur):** dalga + baseline + tab sync SIGNOFF + nav JSON + G1–G6 özeti — Explorer açıkken çalıştırılabilir.
+
+```bash
+bash scripts/mac-explorer-intel-ar0-reliability-baseline.sh
+# veya: bash scripts/mac-explorer-intel-ar0-reliability-baseline.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Kopyala-yapıştır: `BEGIN_AGENT_INTEL_AR0_REPORT` … `END_AGENT_INTEL_AR0_REPORT` · kayıt: `~/Library/Application Support/lertivaint/intel-ar0-reliability-last.json` · repo: `node scripts/verify-mac-explorer-intel-ar0-reliability.mjs`.
+
 Faz planı (0→9): bu dosyada Faz 0–9; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 
 **Shell yorumu:** Komut satırının sonuna `# not` eklemeyin — zsh bazen `#`’yi argüman sayar (`app: #`, `NEED_APPLY_LOCAL_BUILD` sahte alarmı). Her komutu **ayrı satırda**, yorumsuz çalıştırın.

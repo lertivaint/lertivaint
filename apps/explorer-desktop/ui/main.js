@@ -187,6 +187,8 @@ export const CPF2_OSR_DPR_STRESS_CONTRACT = "cpf2-osr-dpr-stress-v1";
 export const CPF2_OSR_INTEL_LVOS_CONTRACT = "cpf2-osr-intel-lvos-v1";
 /** CPF-2R-5 — arm64 compositor attach + surface-visible signoff. */
 export const CPF2_OSR_ARM64_COMPOSITOR_CONTRACT = "cpf2-osr-arm64-compositor-v1";
+/** CPF-2R-6 — çoklu sekme: sekme başına LVOS, stale layout reddi. */
+export const CPF2_OSR_MULTI_TAB_LVOS_CONTRACT = "cpf2-osr-multi-tab-lvos-v1";
 /** CPF-3 akıcılık program kapanışı — verify-cpf3-fluidity-100-program-complete.mjs */
 export const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
@@ -780,6 +782,20 @@ function updateCpf3OsrShmDisplayCache(r, shmFrame, raw) {
 
 function clearCpf3OsrShmDisplayCache() {
   cpf3OsrShmDisplayCache = null;
+}
+
+function discardStaleOsrLayoutForTab(activeTabId) {
+  if (!activeTabId) {
+    return;
+  }
+  if (
+    lastOsrLayoutRender &&
+    !osrShmMatchesActiveTab(lastOsrLayoutRender, activeTabId)
+  ) {
+    lastOsrLayoutRender = null;
+    lastOsrChainHud = "";
+    clearCpf3OsrShmDisplayCache();
+  }
 }
 
 function osrShmMatchesActiveTab(render, activeTabId) {
@@ -2470,6 +2486,8 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
   setOsrLoading(false);
   focusOsrSurface();
   document.documentElement.dataset.cpf2OsrIntelLvos = CPF2_OSR_INTEL_LVOS_CONTRACT;
+  document.documentElement.dataset.cpf2OsrMultiTabLvos =
+    CPF2_OSR_MULTI_TAB_LVOS_CONTRACT;
   void maybeResolutionChainProbe({
     ...r,
     frame_width: shmFrame.width || r.frame_width,
@@ -3060,6 +3078,9 @@ async function applyNavigateView(view) {
       r.osr_full_shm_path,
       activeTabId,
     );
+    discardStaleOsrLayoutForTab(activeTabId);
+    document.documentElement.dataset.cpf2OsrMultiTabLvos =
+      CPF2_OSR_MULTI_TAB_LVOS_CONTRACT;
     r = null;
   }
   if (r?.paint_backend?.startsWith("cef-embed-error:")) {
@@ -5634,6 +5655,11 @@ function initShellRendererNavigateEvents() {
         view = { ...view, render: null };
       }
       if (!navigateViewMatchesActiveShell(view)) {
+        const snap =
+          view?.shell?.active_tab_id ?? view?.shell?.activeTabId ?? null;
+        discardStaleOsrLayoutForTab(snap);
+        document.documentElement.dataset.cpf2OsrMultiTabLvos =
+          CPF2_OSR_MULTI_TAB_LVOS_CONTRACT;
         const viewWin =
           view?.viewport_window_label ?? view?.viewportWindowLabel ?? "?";
         console.warn(

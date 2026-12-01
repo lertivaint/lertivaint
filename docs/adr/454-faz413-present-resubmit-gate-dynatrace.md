@@ -12,4 +12,4 @@ Kabul — spike.
 
 ## Sonraki
 
-Vulkan present queue compositor yield stretch; audit checksum manifest stale notify; drift VictorOps timeline tag sync (tur 37 başlangıç, Faz 414).
+Faz 414 tamamlandı (ADR-468). Sonraki: Faz 415 submit throttle stretch.

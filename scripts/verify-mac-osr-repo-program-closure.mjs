@@ -28,6 +28,7 @@ if (!fs.existsSync(closureSh)) {
     "verify-mac-osr-holistic-program-complete.mjs",
     "verify-mac-osr-strict-three-layer-gate.mjs",
     "verify-cpf2-cpf3-tab-sync-bridge.mjs",
+    "verify-shell-chrome-program-repo.mjs",
     "mac-explorer-runtime-probe.sh",
     "mac-explorer-quick-strings.sh",
     "cpf0-ship-lock-verify.sh",

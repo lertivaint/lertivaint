@@ -803,6 +803,8 @@ pub(crate) const SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellprogramkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT: &str =
     "cpfshellchromeprogramcomplete-signoff-v1";
+/// Kabuk Chrome repo program kapanışı; `verify-shell-chrome-program-repo.mjs`.
+pub(crate) const SHELL_CHROME_PROGRAM_REPO_CONTRACT: &str = "shell-chrome-program-repo-v1";
 pub(crate) const SHELL_CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT: &str =
     "cpfshellrealcompetitorprogram-signoff-v1";
 pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =

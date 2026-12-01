@@ -89,6 +89,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-osr-repo-program-closure.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-shell-chrome-program-repo.mjs", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-mac-osr-holistic-program-complete.mjs", {
     stdio: "inherit",
   });

@@ -13,7 +13,8 @@ for v in \
   verify-mac-osr-three-layer-program-signoff.mjs \
   verify-mac-osr-holistic-program-complete.mjs \
   verify-mac-osr-strict-three-layer-gate.mjs \
-  verify-cpf2-cpf3-tab-sync-bridge.mjs; do
+  verify-cpf2-cpf3-tab-sync-bridge.mjs \
+  verify-shell-chrome-program-repo.mjs; do
   node "${ROOT}/scripts/${v}"
 done
 

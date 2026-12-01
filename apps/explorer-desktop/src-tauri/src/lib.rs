@@ -868,6 +868,9 @@ pub(crate) const MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT: &str =
 /// P22 holistik program kapanışı; `verify-mac-osr-holistic-program-complete.mjs`.
 pub(crate) const MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT: &str =
     "mac-osr-holistic-program-complete-p22-v1";
+/// P22 sıkı saha kapısı; `verify-mac-osr-strict-three-layer-gate.mjs`.
+pub(crate) const MAC_OSR_STRICT_THREE_LAYER_GATE_CONTRACT: &str =
+    "mac-osr-strict-three-layer-gate-p22-v1";
 
 /// Terminal `verify-mac-osr-*.mjs` kontratları — Rust çağrı grafiğinde tutulur.
 #[allow(dead_code)]
@@ -891,6 +894,7 @@ const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
     MAC_OSR_INTEL_PASTE_PROGRAM_BRIDGE_CONTRACT,
     MAC_OSR_PROGRAM_SIGNOFF_CHAIN_CONTRACT,
     MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT,
+    MAC_OSR_STRICT_THREE_LAYER_GATE_CONTRACT,
 ];
 
 fn explorer_trace(msg: &str) {

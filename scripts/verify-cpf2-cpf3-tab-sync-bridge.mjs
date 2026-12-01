@@ -93,6 +93,14 @@ if (!shipLock.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
   errors.push("cpf0-ship-lock-verify.sh: bridge verify");
 }
 
+const strictGate = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh"),
+  "utf8",
+);
+if (!strictGate.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("mac-explorer-osr-strict-three-layer-gate.sh: bridge verify");
+}
+
 if (errors.length) {
   console.error("verify-cpf2-cpf3-tab-sync-bridge: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

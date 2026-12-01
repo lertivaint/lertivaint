@@ -111,7 +111,8 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - CPF-2/CPF-3 program köprüsü: `verify-cpf2-cpf3-tab-sync-bridge.mjs` (P17 ile aynı sözleşmeler)
 - Saha: `bash scripts/mac-explorer-osr-holistic-program-complete.sh --mac-field`
 - Günlük Intel kapısı: `LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT=1` → `mac-explorer-osr-strict-three-layer-gate.sh`
-- Sözleşme: `mac-osr-holistic-program-complete-p22-v1`
+- Sıkı repo kapısı: `verify-mac-osr-strict-three-layer-gate.mjs` + holistik verify + `verify-cpf2-cpf3-tab-sync-bridge.mjs`
+- Sözleşme: `mac-osr-holistic-program-complete-p22-v1` · sıkı kapı: `mac-osr-strict-three-layer-gate-p22-v1`
 
 ## P21 program sign-off zinciri
 

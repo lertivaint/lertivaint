@@ -64,6 +64,30 @@ if (!p17.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
   errors.push("mac-explorer-osr-tab-sync-program-complete.sh: bridge verify");
 }
 
+const p22 = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-osr-holistic-program-complete.sh"),
+  "utf8",
+);
+if (!p22.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("mac-explorer-osr-holistic-program-complete.sh: bridge verify");
+}
+
+const shellProgram = fs.readFileSync(
+  path.join(root, "scripts/verify-shell-chrome-program-complete.mjs"),
+  "utf8",
+);
+if (!shellProgram.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("verify-shell-chrome-program-complete.mjs: bridge verify");
+}
+
+const p10 = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-osr-daily-driver-program-complete.sh"),
+  "utf8",
+);
+if (!p10.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("mac-explorer-osr-daily-driver-program-complete.sh: bridge verify");
+}
+
 if (errors.length) {
   console.error("verify-cpf2-cpf3-tab-sync-bridge: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

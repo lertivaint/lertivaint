@@ -74,6 +74,7 @@ if (!fs.existsSync(completeSh)) {
     "verify-mac-osr-tab-sync-program-complete.mjs",
     "verify-mac-osr-three-layer-program-signoff.mjs",
     "mac-explorer-osr-program-complete-smoke.sh",
+    "verify-cpf2-cpf3-tab-sync-bridge.mjs",
     "mac-explorer-osr-daily-driver-signoff-chain.sh",
     "--mac-field",
   ]) {

@@ -66,6 +66,9 @@ const doc = fs.readFileSync(
 if (!doc.includes("P18")) {
   errors.push("osr-three-layer-tab-sync.md: P18 section");
 }
+if (!doc.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("osr-three-layer-tab-sync.md: CPF-2/CPF-3 tab-sync bridge");
+}
 
 const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");
 if (!fs.readFileSync(ops, "utf8").includes("mac-explorer-osr-three-layer-program-signoff")) {

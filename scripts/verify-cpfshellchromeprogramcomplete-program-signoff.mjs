@@ -63,6 +63,9 @@ if (!programComplete.includes("verify-shell-chrome-p50-merge.mjs")) {
 if (!programComplete.includes("verify-cpf4-shell-chrome-100-wave14.mjs")) {
   errors.push("verify-shell-chrome-program-complete.mjs: CPF-4 Chrome 100 W14 chain missing");
 }
+if (!programComplete.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("verify-shell-chrome-program-complete.mjs: CPF-2/CPF-3 tab-sync bridge missing");
+}
 
 const shellDoc = path.join(root, "docs/SHELL_COMPETITOR_PARITY.md");
 const parity = fs.readFileSync(shellDoc, "utf8");

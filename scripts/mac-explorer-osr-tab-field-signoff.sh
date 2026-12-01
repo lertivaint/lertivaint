@@ -26,26 +26,26 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
-if [[ -d "${APP}/Contents/MacOS/explorer-desktop" ]]; then
-  BIN="${APP}/Contents/MacOS/explorer-desktop"
-elif [[ -d "${APP}" ]]; then
-  BIN="${APP}/Contents/MacOS/explorer-desktop"
-else
-  echo "WARN: .app yok: ${APP}"
+BIN="${APP}/Contents/MacOS/explorer-desktop"
+if [[ ! -f "${BIN}" ]]; then
+  echo "WARN: .app ikilisi yok: ${BIN}"
   if [[ "${STRICT}" == "1" ]]; then
     exit 2
   fi
   exit 0
 fi
 
-if [[ -x "${BIN}" ]] && strings "${BIN}" 2>/dev/null | grep -Fq "${WAVE_REPO}"; then
-  echo "OK: kurulu ikili wave eşleşiyor"
+WAVE_STR_TMP="$(mktemp)"
+strings "${BIN}" >"${WAVE_STR_TMP}" 2>/dev/null || true
+if [[ -n "${WAVE_REPO}" ]] && grep -Fq "${WAVE_REPO}" "${WAVE_STR_TMP}"; then
+  echo "OK: kurulu ikili wave eşleşiyor (${WAVE_REPO})"
 else
   echo "WARN: kurulu ikili eski dalga — bash scripts/mac-explorer-apply-local-build.sh"
   if [[ "${STRICT}" == "1" ]]; then
     exit 2
   fi
 fi
+rm -f "${WAVE_STR_TMP}"
 
 if [[ -f "${NAV_JSON}" ]] && grep -q 'deferred-navigate-in-progress' "${NAV_JSON}" 2>/dev/null; then
   echo "HATA: deferred navigate devam ediyor — sayfa yüklenene kadar bekleyin (veya Explorer'ı yeniden başlatın)"

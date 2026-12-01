@@ -179,6 +179,8 @@ export const CPF9_SYNC_PWA_CONTRACT = "cpf9-sync-pwa-v1";
 export const CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT = "cpf1-motor-program-complete-v1";
 /** CPF-2 OSR program kapanışı — verify-cpf2-osr-100-program-complete.mjs */
 export const CPF2_OSR_PROGRAM_COMPLETE_CONTRACT = "cpf2-osr-program-complete-v1";
+/** CPF-2R-2 — pencere resize sırasında son kare + dim (boş loading yok). */
+export const CPF2_OSR_RESIZE_GHOST_CONTRACT = "cpf2-osr-resize-ghost-v1";
 /** CPF-3 akıcılık program kapanışı — verify-cpf3-fluidity-100-program-complete.mjs */
 export const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
@@ -1056,6 +1058,41 @@ function endShellProgressiveNavPaint() {
   }
 }
 
+function markOsrResizeGhostHold() {
+  const root = document.documentElement;
+  if (root.dataset.navPending === "1") {
+    return;
+  }
+  if (osrStage?.classList.contains("hidden")) {
+    return;
+  }
+  if (!renderMatchesActiveShellTab(lastOsrLayoutRender)) {
+    return;
+  }
+  if (
+    !(osrCanvas?.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1")
+  ) {
+    return;
+  }
+  root.dataset.cpf2OsrResizeGhost = CPF2_OSR_RESIZE_GHOST_CONTRACT;
+  root.dataset.shellProgressiveNavPaint = SHELL_PROGRESSIVE_NAV_PAINT_CONTRACT;
+  root.dataset.shellProgressiveNavDim = "1";
+}
+
+function endOsrResizeGhostHold() {
+  const root = document.documentElement;
+  if (root.dataset.cpf2OsrResizeGhost !== CPF2_OSR_RESIZE_GHOST_CONTRACT) {
+    return;
+  }
+  delete root.dataset.cpf2OsrResizeGhost;
+  if (
+    root.dataset.shellProgressiveNavHoldFrame !== "1" &&
+    root.dataset.navPending !== "1"
+  ) {
+    delete root.dataset.shellProgressiveNavDim;
+  }
+}
+
 function markShellNavPendingPaintS2() {
   document.documentElement.dataset.shellNavPendingPaintS2 =
     SHELL_NAV_PENDING_PAINT_S2_CONTRACT;
@@ -1930,6 +1967,7 @@ async function syncOsrViewportToShell({ repaint = false } = {}) {
   const deviceScale = osrDeviceScale();
   const key = `${w}x${h}@${deviceScale}`;
   if (key === lastOsrViewportSyncKey) {
+    endOsrResizeGhostHold();
     return;
   }
   lastOsrViewportSyncKey = key;
@@ -1947,6 +1985,8 @@ async function syncOsrViewportToShell({ repaint = false } = {}) {
     }
   } catch (err) {
     console.warn("syncOsrViewportToShell", err);
+  } finally {
+    endOsrResizeGhostHold();
   }
 }
 
@@ -2011,6 +2051,7 @@ function layoutOsrStage(render, { fullRes = false, displayWidth = 0, displayHeig
 window.addEventListener(
   "resize",
   () => {
+    markOsrResizeGhostHold();
     scheduleOsrViewportSync({ repaint: true });
     if (lastOsrLayoutRender && !osrStage.classList.contains("hidden")) {
       layoutOsrStage();

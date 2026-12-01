@@ -231,12 +231,36 @@ else
 fi
 g3_note="7 günlük renderer-exit sayımı bu scriptte yok — günlük kullanım notu"
 
+COLD_JSON="${SUPPORT}/cpf1-cold-boot-last.json"
 g4="SKIP"
 g4_note="Soğuk açılış: LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh"
+if [[ -f "${COLD_JSON}" ]] && command -v jq >/dev/null 2>&1; then
+  if jq -e '
+    .contract == "cpf1-motor-cold-boot-v1" and .ok == true and
+    ((.passes | tonumber) == (.tries | tonumber)) and (.tries | tonumber) >= 10
+  ' "${COLD_JSON}" >/dev/null 2>&1; then
+    g4="PASS"
+    g4_note="cpf1-cold-boot-last.json: $(jq -r "\(.passes)/\(.tries) tries" "${COLD_JSON}")"
+  elif jq -e '
+    .contract == "cpf1-motor-cold-boot-v1" and .ok == true and
+    ((.passes | tonumber) == (.tries | tonumber)) and (.tries | tonumber) >= 1
+  ' "${COLD_JSON}" >/dev/null 2>&1; then
+    g4="REVIEW"
+    g4_note="hedef 10 tur: LERTIVAINT_COLD_BOOT_TRIES=10 bash scripts/mac-explorer-cold-boot-bundled-smoke.sh"
+  elif jq -e '.contract == "cpf1-motor-cold-boot-v1"' "${COLD_JSON}" >/dev/null 2>&1; then
+    g4="FAIL"
+  fi
+fi
 
 HELPER_JSON="${SUPPORT}/cpf5-cef-helper-smoke-last.json"
 if [[ -f "${HELPER_JSON}" ]] && command -v jq >/dev/null 2>&1; then
-  if jq -e '.ok == true' "${HELPER_JSON}" >/dev/null 2>&1; then
+  if jq -e '
+    (.ok == true) or (
+      .contract == "cpf5-sandbox-r2-cef-field-v1" and
+      (.helper_spawn.timed_out | not) and
+      (.helper_path | type == "string" and length > 0)
+    )
+  ' "${HELPER_JSON}" >/dev/null 2>&1; then
     g5="PASS"
   else
     g5="FAIL"

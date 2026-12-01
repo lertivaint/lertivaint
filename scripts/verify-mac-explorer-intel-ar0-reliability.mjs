@@ -17,6 +17,8 @@ else {
     "BEGIN_AGENT_INTEL_AR0_REPORT",
     "END_AGENT_INTEL_AR0_REPORT",
     "G1_sekme_sync",
+    "cpf5-sandbox-r2-cef-field-v1",
+    "cpf1-cold-boot-last.json",
     "mac-explorer-field-baseline.sh",
     "mac-explorer-intel-phase-next.sh",
     "intel-ar0-reliability-last.json",

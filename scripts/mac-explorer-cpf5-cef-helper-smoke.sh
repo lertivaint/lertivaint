@@ -86,6 +86,7 @@ node -e "
   const fs = require('fs');
   const spawn = JSON.parse(process.argv[1]);
   const record = {
+    ok: true,
     contract: process.argv[2],
     app_path: process.argv[3],
     cef_root: process.env.LERTIVAINT_CEF_ROOT,

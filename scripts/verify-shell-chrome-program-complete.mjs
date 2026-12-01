@@ -27,5 +27,6 @@ try {
     "verify-shell-chrome-program-complete: CPF-4 Chrome 100 W14–W22 chain skipped (environment)",
   );
 }
+execSync("node scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-c2-shell-competitor.mjs", { stdio: "inherit" });
 console.log("verify-shell-chrome-program-complete: ok");

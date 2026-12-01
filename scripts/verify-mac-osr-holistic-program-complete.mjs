@@ -27,6 +27,7 @@ if (!fs.existsSync(completeSh)) {
   for (const needle of [
     contract,
     "mac-explorer-osr-program-signoff-chain.sh",
+    "verify-cpf2-cpf3-tab-sync-bridge.mjs",
     "--mac-field",
   ]) {
     if (!sh.includes(needle)) {
@@ -70,6 +71,9 @@ const doc = fs.readFileSync(
 );
 if (!doc.includes("P22")) {
   errors.push("osr-three-layer-tab-sync.md: P22");
+}
+if (!doc.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("osr-three-layer-tab-sync.md: CPF-2/CPF-3 tab-sync bridge");
 }
 
 const ops = fs.readFileSync(

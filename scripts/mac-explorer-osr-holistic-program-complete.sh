@@ -24,6 +24,7 @@ echo "=== mac-explorer-osr-holistic-program-complete (P22) ==="
 echo "contract: mac-osr-holistic-program-complete-p22-v1"
 
 node "${ROOT}/scripts/verify-mac-osr-holistic-program-complete.mjs"
+node "${ROOT}/scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs"
 bash "${ROOT}/scripts/mac-explorer-osr-program-signoff-chain.sh"
 
 if [[ "${MAC_FIELD}" == "1" ]]; then

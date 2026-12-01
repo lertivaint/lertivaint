@@ -145,6 +145,7 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - `bash scripts/mac-explorer-osr-tab-sync-program-complete.sh` — P11–P16 repo verify zinciri
 - Saha: `bash scripts/mac-explorer-osr-tab-sync-program-complete.sh --mac-field`
 - P10 smoke zinciri `verify-mac-osr-tab-sync-program-complete.mjs` + P11–P16 verify’ları çalıştırır
+- CPF-2/CPF-3 program köprüsü: `verify-cpf2-cpf3-tab-sync-bridge.mjs` (`cpf2-osr-multi-tab-lvos-v1` ↔ `cpf3-fluidity-tab-sync-v1`)
 - Sözleşme: `mac-osr-tab-sync-program-complete-p17-v1`
 
 ## P10 program kapanış (P0–P9)

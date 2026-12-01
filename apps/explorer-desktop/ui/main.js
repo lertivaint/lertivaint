@@ -8452,6 +8452,7 @@ document.getElementById("bookmark-folder-add")?.addEventListener("click", () =>
 );
 
 document.addEventListener("keydown", (ev) => {
+  if (document.documentElement.dataset.shellChromeSettingsReady !== "1") return;
   const mod = ev.ctrlKey || ev.metaKey;
   const shift = ev.shiftKey;
   if (mod && shift && ev.key.toLowerCase() === "n") {

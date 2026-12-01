@@ -129,6 +129,18 @@ let chromeShellSettings = {};
 let reorderTabHandler;
 let tabsStripDnDBound = false;
 
+function resolvedChromeShellSettings() {
+  const snapSettings = window.__lertivaLastShellChrome?.settings;
+  if (snapSettings && typeof snapSettings === "object") {
+    return { ...snapSettings, ...chromeShellSettings };
+  }
+  return chromeShellSettings;
+}
+
+function chromeShellKeyboardShortcutReady() {
+  return document.documentElement.dataset.shellChromeSettingsReady === "1";
+}
+
 /** initShellChrome sonrası iframe’den yönlendirilen klavye kısayolları. */
 const shellChromeKeyHandlers = {
   onBack: null,
@@ -145,53 +157,55 @@ export const SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT = "shell-iframe-chrome-shortc
 
 export function handleShellChromeKeydown(ev) {
   if (ev.defaultPrevented) return;
+  if (!chromeShellKeyboardShortcutReady()) return;
+  const settings = resolvedChromeShellSettings();
   const mod = ev.ctrlKey || ev.metaKey;
   if (mod && ev.key === "ArrowLeft") {
-    if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
+    if (settings.history_navigation_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onBack?.();
   } else if (mod && ev.key === "ArrowRight") {
-    if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
+    if (settings.history_navigation_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onForward?.();
   } else if (mod && ev.key.toLowerCase() === "l") {
-    if (chromeShellSettings.omnibox_keyboard_shortcut === false) return;
+    if (settings.omnibox_keyboard_shortcut === false) return;
     ev.preventDefault();
     const omnibox = document.getElementById("omnibox");
     omnibox?.focus();
     omnibox?.select();
   } else if (mod && ev.key.toLowerCase() === "r") {
-    if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
+    if (settings.refresh_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onRefresh?.();
   } else if (mod && ev.key.toLowerCase() === "t") {
-    if (chromeShellSettings.new_tab_keyboard_shortcut === false) return;
+    if (settings.new_tab_keyboard_shortcut === false) return;
     ev.preventDefault();
     window.__lertivaRunShellAction?.("newTab");
   } else if (mod && ev.key.toLowerCase() === "w") {
-    if (chromeShellSettings.close_tab_keyboard_shortcut === false) return;
+    if (settings.close_tab_keyboard_shortcut === false) return;
     ev.preventDefault();
     const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
     const id = active?.dataset?.tabId;
     if (id) shellChromeKeyHandlers.onClose?.(Number(id));
   } else if (mod && ev.key.toLowerCase() === "f" && !ev.altKey) {
-    if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
+    if (settings.find_in_page_keyboard_shortcut === false) return;
     ev.preventDefault();
     window.__lertivaShellOpenFind?.();
   } else if (mod && (ev.key === "=" || ev.key === "+")) {
-    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    if (settings.zoom_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onZoomIn?.();
   } else if (mod && ev.key === "-") {
-    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    if (settings.zoom_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onZoomOut?.();
   } else if (mod && ev.key === "0") {
-    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    if (settings.zoom_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onZoomReset?.();
   } else if (ev.altKey && ev.key === "Home") {
-    if (chromeShellSettings.home_keyboard_shortcut === false) return;
+    if (settings.home_keyboard_shortcut === false) return;
     ev.preventDefault();
     shellChromeKeyHandlers.onHome?.();
   }
@@ -2682,55 +2696,67 @@ function downloadStateLabel(state) {
 }
 
 export function chromeDownloadsShelfShortcutEnabled() {
-  return chromeShellSettings.downloads_shelf_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().downloads_shelf_keyboard_shortcut !== false;
 }
 
 export function chromeHistoryKeyboardShortcutEnabled() {
-  return chromeShellSettings.history_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().history_keyboard_shortcut !== false;
 }
 
 export function chromeSitePermissionsKeyboardShortcutEnabled() {
-  return chromeShellSettings.site_permissions_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().site_permissions_keyboard_shortcut !== false;
 }
 
 export function chromeShellSettingsKeyboardShortcutEnabled() {
-  return chromeShellSettings.shell_settings_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().shell_settings_keyboard_shortcut !== false;
 }
 
 export function chromeDownloadFailedEnterRetryEnabled() {
-  return chromeShellSettings.download_failed_enter_retries !== false;
+  return resolvedChromeShellSettings().download_failed_enter_retries !== false;
 }
 
 export function chromeActiveDownloadKeyboardShortcutEnabled() {
-  return chromeShellSettings.active_download_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().active_download_keyboard_shortcut !== false;
 }
 
 export function chromeFindInPageKeyboardShortcutEnabled() {
-  return chromeShellSettings.find_in_page_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().find_in_page_keyboard_shortcut !== false;
 }
 
 export function chromeOmniboxKeyboardShortcutEnabled() {
-  return chromeShellSettings.omnibox_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().omnibox_keyboard_shortcut !== false;
 }
 
 export function chromeRefreshKeyboardShortcutEnabled() {
-  return chromeShellSettings.refresh_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().refresh_keyboard_shortcut !== false;
 }
 
 export function chromeCloseTabKeyboardShortcutEnabled() {
-  return chromeShellSettings.close_tab_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().close_tab_keyboard_shortcut !== false;
 }
 
 export function chromeHistoryNavigationKeyboardShortcutEnabled() {
-  return chromeShellSettings.history_navigation_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().history_navigation_keyboard_shortcut !== false;
 }
 
 export function chromeZoomKeyboardShortcutEnabled() {
-  return chromeShellSettings.zoom_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().zoom_keyboard_shortcut !== false;
 }
 
 export function chromeTabShiftChordKeyboardShortcutEnabled() {
-  return chromeShellSettings.tab_shift_chord_keyboard_shortcut !== false;
+  if (!chromeShellKeyboardShortcutReady()) return false;
+  return resolvedChromeShellSettings().tab_shift_chord_keyboard_shortcut !== false;
 }
 
 export function chromeMultiWindowKeyboardShortcutEnabled() {
@@ -3454,6 +3480,7 @@ export function renderShellChrome(shell) {
   window.__lertivaDevToolsDockOnTabChange?.(prepared.active_location ?? "");
   const tabList = prepared.tabs;
   chromeShellSettings = prepared?.settings ?? {};
+  document.documentElement.dataset.shellChromeSettingsReady = "1";
   syncChromeSidePanelToggleKeyShortcuts();
   bindSearchEngineSettingsUi();
   syncSearchEngineSettingsUi(prepared?.settings?.search_engine ?? "bing");
@@ -3921,7 +3948,12 @@ let chromeSettingsPanelMountParent = null;
 export function focusChromeSidePanelToggle(panelId) {
   const toggleId = CHROME_SIDE_PANEL_TOGGLE[panelId];
   if (!toggleId) return;
-  document.getElementById(toggleId)?.focus({ preventScroll: true });
+  const toggle = document.getElementById(toggleId);
+  if (!toggle) return;
+  if (!toggle.hasAttribute("tabindex")) {
+    toggle.tabIndex = 0;
+  }
+  toggle.focus({ preventScroll: true });
   window.__keyboardTourInvokeLog?.push("focus_side_panel_toggle");
 }
 
@@ -6656,6 +6688,10 @@ function toggleSidePanel(id, open) {
     syncChromeSidePanelA11y(id);
     focusChromeSidePanelClose(el);
   } else {
+    const focused = document.activeElement;
+    if (focused && el.contains(focused)) {
+      focused.blur();
+    }
     el.classList.add("hidden");
     if (id === "shell-settings-panel") {
       syncChromeVisualParitySettingsEmbed(null);
@@ -6668,7 +6704,9 @@ function toggleSidePanel(id, open) {
 export function dismissOpenChromeSidePanel() {
   const open = document.querySelector(".chrome-side-panel:not(.hidden)");
   if (!open?.id) return false;
-  toggleSidePanel(open.id, false);
+  const panelId = open.id;
+  toggleSidePanel(panelId, false);
+  focusChromeSidePanelToggle(panelId);
   return true;
 }
 
@@ -6774,15 +6812,19 @@ export async function refreshSitePermissionsPanel(origin) {
   const panel = await invoke("shell_site_permissions_panel", {
     origin: subject || null,
   });
+  const legacyPermissionsPanel = document.getElementById("site-permissions-panel");
+  const legacyPermissionsPanelOpen = Boolean(
+    legacyPermissionsPanel && !legacyPermissionsPanel.classList.contains("hidden"),
+  );
   const surfaces = [
-    ...(chromeSitePermissionsFullPageEnabled()
-      ? []
-      : [
+    ...(!chromeSitePermissionsFullPageEnabled() || legacyPermissionsPanelOpen
+      ? [
           {
             rows: "site-permissions-rows",
             origin: "site-permissions-origin",
           },
-        ]),
+        ]
+      : []),
     {
       rows: "settings-site-permissions-rows",
       origin: "settings-site-permissions-origin",

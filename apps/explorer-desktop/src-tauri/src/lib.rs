@@ -876,6 +876,9 @@ pub(crate) const MAC_OSR_STRICT_THREE_LAYER_GATE_CONTRACT: &str =
 /// Mac OSR repo program kapanışı; `verify-mac-osr-repo-program-closure.mjs`.
 pub(crate) const MAC_OSR_REPO_PROGRAM_CLOSURE_CONTRACT: &str =
     "mac-osr-repo-program-closure-v1";
+/// Mac pre-ship program kapanışı; `verify-mac-explorer-pre-ship-program-closure.mjs`.
+pub(crate) const MAC_EXPLORER_PRE_SHIP_PROGRAM_CLOSURE_CONTRACT: &str =
+    "mac-explorer-pre-ship-program-closure-v1";
 
 /// Terminal `verify-mac-osr-*.mjs` kontratları — Rust çağrı grafiğinde tutulur.
 #[allow(dead_code)]
@@ -901,6 +904,7 @@ const MAC_OSR_SIGNOFF_CONTRACT_CATALOG: &[&str] = &[
     MAC_OSR_HOLISTIC_PROGRAM_COMPLETE_CONTRACT,
     MAC_OSR_STRICT_THREE_LAYER_GATE_CONTRACT,
     MAC_OSR_REPO_PROGRAM_CLOSURE_CONTRACT,
+    MAC_EXPLORER_PRE_SHIP_PROGRAM_CLOSURE_CONTRACT,
 ];
 
 fn explorer_trace(msg: &str) {

@@ -276,18 +276,23 @@ bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.ap
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-## OSR repo program kapanışı (cpf0 öncesi)
+## Pre-ship program kapanışı (önerilen)
 
-Tam `cpf0-ship-lock-verify.sh` uzun sürebilir; yerel build sonrası OSR P17–P22 verify + köprü + `.app` iğne taraması:
+Tek komut: taze build + OSR/shell repo verify + probe (`cpf0-ship-lock` öncesi):
 
 ```bash
 git checkout main && git pull origin main
-bash scripts/mac-explorer-apply-local-build.sh
-bash scripts/mac-explorer-osr-repo-program-closure.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/mac-explorer-pre-ship-program-closure.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-Kabuk-only (OSR zinciri olmadan): `node scripts/verify-shell-chrome-program-repo.mjs` (`shell-chrome-program-repo-v1`).
+`--skip-build` yalnızca verify + repo zinciri (`.app` zaten güncelse). Sözleşme: `mac-explorer-pre-ship-program-closure-v1`.
+
+## OSR repo program kapanışı (cpf0 öncesi)
+
+Adım adım: `bash scripts/mac-explorer-osr-repo-program-closure.sh` — OSR P17–P22 verify + köprü + kabuk repo kapanış + `runtime-probe` / `quick-strings` (`mac-osr-repo-program-closure-v1`).
+
+Kabuk-only: `node scripts/verify-shell-chrome-program-repo.mjs` (`shell-chrome-program-repo-v1`).
 
 Saha (isteğe bağlı): `bash scripts/mac-explorer-osr-holistic-program-complete.sh --mac-field` · sıkı: `LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT=1 bash scripts/mac-explorer-osr-strict-three-layer-gate.sh`. Sözleşme: `mac-osr-repo-program-closure-v1` (`docs/osr-three-layer-tab-sync.md`).
 

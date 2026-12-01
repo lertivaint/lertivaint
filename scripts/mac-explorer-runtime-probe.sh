@@ -107,14 +107,19 @@ echo "strings örnek: ${VER_IN_BIN:-'(ribbon yok)'}"
 
 PERSIST="${HOME}/Library/Application Support/lertivaint/profiles/default/shell-state.json"
 if [[ -f "${PERSIST}" ]]; then
-  echo "persist: var — jq .tabs 2>/dev/null:"
+  echo "persist: var"
   if command -v jq >/dev/null 2>&1; then
-    jq '.tabs | length, .active_tab_id // .activeTabId // empty' "${PERSIST}" 2>/dev/null | sed 's/^/    /' || true
+    TC="$(jq '.tabs | length' "${PERSIST}" 2>/dev/null || echo '?')"
+    AT="$(jq '.active_tab_id // .activeTabId // empty' "${PERSIST}" 2>/dev/null | head -1)"
+    echo "    tabs=${TC} active_tab_id=${AT:-?} (bilgi — gate değil)"
+    if [[ "${TC}" == "1" ]]; then
+      echo "    not: tek sekme reset / yeni profil sonrası normal; çok sekme için + veya new_tab"
+    fi
   else
     echo "    (jq yok — brew install jq)"
   fi
 else
-  echo "persist: yok"
+  echo "persist: yok (ilk açılış — gate değil)"
 fi
 
 echo ""

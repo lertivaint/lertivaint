@@ -13085,7 +13085,7 @@ mod ui_locale_tests {
 
     #[test]
     fn tab_osr_shm_matches_tab_id_rejects_cross_tab_path() {
-        let mut shell = lertiva_shell::ShellState::new();
+        let shell = lertiva_shell::ShellState::new();
         let mut tab = shell.tabs[0].clone();
         tab.id = 3;
         tab.render_meta = Some(lertiva_shell::TabRenderMeta {

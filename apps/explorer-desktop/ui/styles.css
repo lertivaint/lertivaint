@@ -253,11 +253,11 @@ body {
 }
 
 .session-restore-banner.chrome-session-restore-prompt {
-  position: fixed;
-  top: 8.75rem;
-  right: 16px;
-  z-index: 55;
-  max-width: min(380px, calc(100vw - 32px));
+  /* Akış içi bant: fixed OSR/native katmanının altında kalarak tıklamaları yutmasın. */
+  position: relative;
+  z-index: 60;
+  margin: 0 12px 8px;
+  max-width: none;
   flex-direction: column;
   align-items: stretch;
   gap: 12px;
@@ -270,6 +270,7 @@ body {
     0 1px 2px rgb(60 64 67 / 0.3),
     0 2px 6px rgb(60 64 67 / 0.15);
   border-bottom: none;
+  pointer-events: auto;
 }
 
 .session-restore-prompt-title {

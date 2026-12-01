@@ -4312,6 +4312,7 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
   if (!restorePromptActive) {
     banner.classList.add("hidden");
     banner.removeAttribute("data-cpf4-shell-chrome-100-w4-banner");
+    delete document.documentElement.dataset.cpf4SessionRestoreBannerInFlow;
     return;
   }
   banner.classList.remove("hidden");
@@ -4332,6 +4333,7 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
   }
   document.documentElement.dataset.cpf4r3RestoreBannerVisible = "1";
   initSessionRestoreRestoreCta();
+  document.documentElement.dataset.cpf4SessionRestoreBannerInFlow = "1";
   const crashEvent = document.documentElement.dataset.cpf4r3SessionEventCrash ?? "";
   const chip = document.getElementById("session-kill-telemetry-chip");
   if (chip && crashEvent === "crash-prior-dirty-v1") {
@@ -4347,11 +4349,30 @@ export function applyChromeShellChrome100W4SessionBanner(restorePromptActive, me
   if (dismiss && dismiss.dataset.cpf4W4DismissBound !== "1") {
     dismiss.dataset.cpf4W4DismissBound = "1";
     dismiss.addEventListener("click", () => {
-      banner.classList.add("hidden");
-      document.documentElement.dataset.cpf4r3RestoreDismissed = "1";
-      banner.setAttribute("data-cpf4-shell-chrome-100-w4-dismissed", "1");
+      void finalizeSessionRestorePrompt({ confirmed: false });
     });
   }
+}
+
+/** Oturum geri yükleme bandı — IPC onayı + kabuk bayrakları (OSR üstü tıklama bug’ı fix sonrası). */
+export async function finalizeSessionRestorePrompt({ confirmed = false } = {}) {
+  const banner = document.getElementById("session-restore-banner");
+  try {
+    await invoke("shell_session_restore_acknowledge");
+  } catch (err) {
+    console.warn("shell_session_restore_acknowledge", err);
+  }
+  banner?.classList.add("hidden");
+  banner?.setAttribute("data-cpf4-shell-chrome-100-w4-dismissed", "1");
+  const root = document.documentElement;
+  root.dataset.cpf4r3RestoreDismissed = "1";
+  root.dataset.cpf4r3RestorePromptActive = "0";
+  delete root.dataset.cpf4SessionRestoreBannerInFlow;
+  if (confirmed) {
+    root.dataset.cpf4SessionRestoreConfirmed = "1";
+    root.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
+  }
+  window.__lertivaSyncChromeShellChrome100W17Markers?.();
 }
 
 function syncChromeShellChrome100W4ContractMarkers() {
@@ -5799,11 +5820,16 @@ export function initSessionRestoreRestoreCta() {
   if (!btn || btn.dataset.cpf4SessionRestoreCtaBound === "1") return;
   btn.dataset.cpf4SessionRestoreCtaBound = "1";
   btn.addEventListener("click", () => {
-    document.getElementById("session-restore-banner")?.classList.add("hidden");
-    document.documentElement.dataset.cpf4SessionRestoreConfirmed = "1";
-    document.documentElement.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
-    const active = document.querySelector('[role="tab"][aria-selected="true"]');
-    active?.focus();
+    void (async () => {
+      await finalizeSessionRestorePrompt({ confirmed: true });
+      try {
+        await invoke("refresh_tab");
+      } catch (err) {
+        console.warn("refresh_tab after session restore", err);
+      }
+      const active = document.querySelector('[role="tab"][aria-selected="true"]');
+      active?.focus();
+    })();
   });
   btn.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");
   document.documentElement.setAttribute("data-cpf4-shell-chrome-session-restore-cta-ready", "1");

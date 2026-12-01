@@ -240,7 +240,7 @@ if [[ -f "${COLD_JSON}" ]] && command -v jq >/dev/null 2>&1; then
     ((.passes | tonumber) == (.tries | tonumber)) and (.tries | tonumber) >= 10
   ' "${COLD_JSON}" >/dev/null 2>&1; then
     g4="PASS"
-    g4_note="cpf1-cold-boot-last.json: $(jq -r "\(.passes)/\(.tries) tries" "${COLD_JSON}")"
+    g4_note="cpf1-cold-boot-last.json: $(jq -r '[(.passes|tostring), (.tries|tostring)] | join("/")' "${COLD_JSON}") tries"
   elif jq -e '
     .contract == "cpf1-motor-cold-boot-v1" and .ok == true and
     ((.passes | tonumber) == (.tries | tonumber)) and (.tries | tonumber) >= 1

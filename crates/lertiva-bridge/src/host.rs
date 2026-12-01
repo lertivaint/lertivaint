@@ -135,6 +135,11 @@ impl RendererHost {
         }
     }
 
+    /// Sekme kapanınca canlı CEF eşlemesini düşür (aynı site kardeş sekme sonraki activate'te navigate eder).
+    pub fn clear_cef_live_tab_for_tab_id(&mut self, tab_id: u32) {
+        self.site_cef_live_tab.retain(|_, live| *live != tab_id);
+    }
+
     /// CEF subprocess bu `tab_id` belgesini mi boyuyor? (aynı `SiteKey` kardeş sekmeler için).
     pub fn cef_displays_tab(&self, tab_id: u32, raw_url: &str) -> bool {
         let Ok(url) = parse_url(raw_url) else {
@@ -1216,6 +1221,16 @@ mod tests {
         assert!(same_site_paint_tick_needs_navigate(Some(2), 1));
         assert!(!same_site_paint_tick_needs_navigate(Some(1), 1));
         assert!(same_site_paint_tick_needs_navigate(None, 1));
+    }
+
+    #[test]
+    fn clear_cef_live_tab_for_tab_id_drops_mapping() {
+        let mut host = RendererHost::with_defaults();
+        let site = SiteKey::from_host("example.com");
+        host.mark_cef_live_tab_for_test(&site, 2);
+        assert!(host.cef_displays_tab(2, "https://example.com/"));
+        host.clear_cef_live_tab_for_tab_id(2);
+        assert!(!host.cef_displays_tab(2, "https://example.com/"));
     }
 
     #[test]

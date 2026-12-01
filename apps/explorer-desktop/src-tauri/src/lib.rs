@@ -133,7 +133,40 @@ fn shell_apply_renderer_navigation_meta(
     tab_id: u32,
     nav: &lertiva_bridge::NavigationResult,
 ) {
-    let meta = TabRenderMeta::from_navigation(nav);
+    let mut meta = TabRenderMeta::from_navigation(nav);
+    let needle = format!("lertivaint-osr-{tab_id}");
+    if meta
+        .osr_full_shm_path
+        .as_deref()
+        .is_some_and(|p| !p.contains(&needle))
+    {
+        explorer_trace(&format!(
+            "render meta LVOS path tab mismatch tab={tab_id} path={:?}",
+            meta.osr_full_shm_path
+        ));
+        if let Some((fixed, w, h)) = lertiva_core::osr_shm::try_read_lvos_tab(tab_id) {
+            meta.osr_full_shm_path = Some(fixed);
+            if meta.frame_width == 0 {
+                meta.frame_width = w;
+            }
+            if meta.frame_height == 0 {
+                meta.frame_height = h;
+            }
+            meta.osr_byte_len = u64::from(w).saturating_mul(u64::from(h)).saturating_mul(4);
+        } else {
+            meta.osr_full_shm_path = None;
+        }
+    } else if meta.osr_full_shm_path.is_none() {
+        if let Some((path, w, h)) = lertiva_core::osr_shm::try_read_lvos_tab(tab_id) {
+            meta.osr_full_shm_path = Some(path);
+            if meta.frame_width == 0 {
+                meta.frame_width = w;
+            }
+            if meta.frame_height == 0 {
+                meta.frame_height = h;
+            }
+        }
+    }
     let _ = shell.set_tab_render_meta(tab_id, meta);
     record_osr_renderer_committed_tab(tab_id);
 }
@@ -4093,7 +4126,11 @@ fn close_tab(
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
-    shell.close_tab(tab_id).map_err(|e| e.to_string())?;
+    let closing_tab_id = tab_id;
+    shell.close_tab(closing_tab_id).map_err(|e| e.to_string())?;
+    if let Ok(mut host) = state.renderer.lock() {
+        host.clear_cef_live_tab_for_tab_id(closing_tab_id);
+    }
     let (view, defer) = build_shell_view_after_mutation(
         &state,
         &mut shell,

@@ -45,6 +45,17 @@ if (!libRs.includes("purge_closed_tab_renderer_assets")) {
   errors.push("explorer-desktop: purge_closed_tab_renderer_assets on close_tab");
 }
 
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+if (!mainJs.includes("cpf2-osr-multi-tab-lvos-v1")) {
+  errors.push("main.js: cpf2-osr-multi-tab-lvos-v1 contract");
+}
+if (!mainJs.includes("discardStaleOsrLayoutForTab")) {
+  errors.push("main.js: discardStaleOsrLayoutForTab on shm mismatch");
+}
+
 const fx = JSON.parse(
   fs.readFileSync(path.join(root, "testdata/osr/cpf2-osr-multi-tab-lvos-fixture.json"), "utf8"),
 );

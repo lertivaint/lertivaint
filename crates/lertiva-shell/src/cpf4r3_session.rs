@@ -137,6 +137,11 @@ pub fn session_dirty_armed(profile_id: &str) -> bool {
         .is_some_and(|t| t.trim() == SESSION_DIRTY_STAMP)
 }
 
+/// Kullanıcı restore bandını onayladı / kapattı — boot prompt bir daha gösterilmez.
+pub fn acknowledge_session_restore_prompt(shell: &mut ShellState) {
+    shell.session_unclean_shutdown = false;
+}
+
 pub fn cpf4r3_session_status(shell: &ShellState) -> Cpf4R3SessionStatus {
     let fixture = cpf4r3_session_fixture();
     let contract = fixture
@@ -234,6 +239,18 @@ mod tests {
     #[test]
     fn cpf4r3_competitor_contract_gate() {
         assert!(cpf4r3_competitor_contract_ready());
+    }
+
+    #[test]
+    #[test]
+    fn cpf4r3_acknowledge_clears_restore_prompt() {
+        let mut shell = ShellState {
+            session_unclean_shutdown: true,
+            ..Default::default()
+        };
+        assert!(cpf4r3_session_status(&shell).restore_prompt_active);
+        acknowledge_session_restore_prompt(&mut shell);
+        assert!(!cpf4r3_session_status(&shell).restore_prompt_active);
     }
 
     #[test]

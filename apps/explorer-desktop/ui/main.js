@@ -82,6 +82,10 @@ import {
   initIframeShellShortcutForward,
 } from "./shell-shortcut-dispatch.js";
 import { registerShellDevConsoleRouting } from "./shell-dev-console-routing.js";
+import {
+  evaluateViewportFieldIssues,
+  parseOsrShmTabId,
+} from "./shell-viewport-diagnostics.js";
 
 document.documentElement.dataset.shellMainModuleActive = "1";
 
@@ -637,6 +641,51 @@ function syncShellNtpState(location) {
     root.dataset.shellNtp = "1";
   } else {
     delete root.dataset.shellNtp;
+  }
+}
+
+/** Dış web sekmesi: NTP iframe veya progressive hold asla görünür kalmasın. */
+function enforceCommittedWebViewport(view) {
+  const loc = String(view?.location ?? "").trim();
+  if (view?.tab_kind !== "web" || view?.use_iframe || usesLocalStartPage(loc)) {
+    return;
+  }
+  endShellProgressiveNavPaint();
+  if (frame && !frame.classList.contains("hidden")) {
+    frame.classList.add("hidden");
+    console.warn("enforceCommittedWebViewport: stale iframe hidden", loc);
+  }
+  document.documentElement.dataset.shellViewportEnforce = "committed-web-v1";
+}
+
+/** Günlük sürücü: URL vs iframe/OSR/NTP hold uyumsuzluklarını html dataset’te yayınla. */
+function syncShellViewportFieldDiagnostics(view) {
+  const root = document.documentElement;
+  const shell = lastShellChromeSnapshot;
+  const committedUrl =
+    view?.location ?? shell?.active_location ?? omnibox?.value ?? "";
+  const frameVisible = frame && !frame.classList.contains("hidden");
+  const osrVisible = osrStage && !osrStage.classList.contains("hidden");
+  const banner = document.getElementById("session-restore-banner");
+  const bannerVisible = banner && !banner.classList.contains("hidden");
+  const report = evaluateViewportFieldIssues({
+    committedUrl: committedUrl || shell?.active_location,
+    frameVisible,
+    osrVisible,
+    progressiveHoldFrame: shellProgressiveNavHoldFrameActive(),
+    shellNtp: root.dataset.shellNtp === "1",
+    activeTabId: shell?.active_tab_id ?? shell?.activeTabId ?? null,
+    osrShmTabId: parseOsrShmTabId(
+      view?.render?.osr_full_shm_path ?? lastOsrLayoutRender?.osr_full_shm_path,
+    ),
+    restoreBannerVisible: bannerVisible,
+    restoreBannerFixedOverlay: false,
+  });
+  root.dataset.shellViewportFieldOk = report.ok ? "1" : "0";
+  root.dataset.shellViewportFieldIssues = report.issues.join(",") || "";
+  root.dataset.shellViewportFieldContract = "shell-viewport-field-v1";
+  if (report.issues.length > 0) {
+    console.warn("shell viewport field", report.issues.join(", "), committedUrl);
   }
 }
 
@@ -2870,6 +2919,7 @@ async function applyNavigateView(view) {
   updateOmniboxPageInfo(view.location);
   syncShellNtpState(view.location);
   applyDocumentTitle(view);
+  enforceCommittedWebViewport(view);
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
@@ -5123,6 +5173,7 @@ async function applyNavigateView(view) {
   if (view.tab_kind === "web" && view.render) {
     await appendMacosOsrProfileHint();
   }
+  syncShellViewportFieldDiagnostics(view);
 }
 
 let navigateQueue = Promise.resolve();
@@ -5335,9 +5386,12 @@ function runNavigate(fn, { hintUrl } = {}) {
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
     const isTabActivateOnly = !hinted;
+    // Sekme seçiminde eski OSR’yi tutma — aktif tab id henüz güncellenmeden yanlış kare kalıyordu.
     const keepOsrFrame =
+      !isTabActivateOnly &&
       !osrStage.classList.contains("hidden") &&
-      (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1");
+      (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1") &&
+      renderMatchesActiveShellTab(lastOsrLayoutRender);
     // P1 — sekme geçişi / geçiş sırasında son kareyi tut; gereksiz gri tam ekran yükleme azalır.
     if (!((isTabActivateOnly || hinted) && keepOsrFrame)) {
       clearCpf3OsrShmDisplayCache();
@@ -5360,7 +5414,10 @@ function runNavigate(fn, { hintUrl } = {}) {
       const onNtpSurface =
         document.documentElement.dataset.shellNtp === "1" ||
         usesLocalStartPage(String(omnibox?.value ?? "").trim());
-      const holdNtpFrame = !keepOsrFrame && (frameVisible || onNtpSurface);
+      const holdNtpFrame =
+        !keepOsrFrame &&
+        usesLocalStartPage(hinted) &&
+        (frameVisible || onNtpSurface);
       syncChromeLinkStatus(hinted);
       syncShellNavLoadingChrome(true, { urlHint: hintedDisplay });
       startNavPendingPaintPump();

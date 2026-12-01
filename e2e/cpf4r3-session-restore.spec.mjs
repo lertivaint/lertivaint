@@ -38,6 +38,9 @@ test.beforeEach(async ({ page }) => {
           if (cmd === "shell_session_restore_snapshot") {
             return { tab_count: shell.tabs.length, persist_version: 39 };
           }
+          if (cmd === "shell_session_restore_acknowledge") {
+            return null;
+          }
           if (cmd === "shell_session_restore_parity_status") {
             return {
               cpf4r3_session_contract: "cpf4r3-session-v1",

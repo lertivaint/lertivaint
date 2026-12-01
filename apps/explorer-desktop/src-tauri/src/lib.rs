@@ -764,10 +764,10 @@ pub(crate) const SHELL_CPFSHELLC2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellc2programkapanis-signoff-v1";
 pub(crate) const SHELL_CPFSHELLB2PROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
     "cpfshellb2programkapanis-signoff-v1";
-pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.187-operator-agent-terminal-7ba5";
+pub(crate) const EXPLORER_SHELL_FIX_WAVE: &str = "0.0.188-viewport-session-restore-7ba5";
 const PAGE_DEVTOOLS_WINDOW_LABEL: &str = "page-devtools";
 /// index.html `main.js?v=…` — WebKit önbellek anahtarı (terminal `strings` ile doğrulanır).
-pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.187-operator-agent-terminal-7ba5";
+pub(crate) const SHELL_UI_MAIN_CACHE_QUERY: &str = "0.0.188-viewport-session-restore-7ba5";
 /// Mac saha OSR tab/input sign-off; `verify-mac-osr-tab-sync-signoff.mjs` ile hizalı.
 pub(crate) const MAC_OSR_TAB_SYNC_SIGNOFF_CONTRACT: &str = "mac-osr-tab-sync-signoff-v1";
 /// P5 operatör zinciri; `verify-mac-osr-daily-driver-signoff-chain.mjs` ile hizalı.
@@ -7448,6 +7448,13 @@ fn shell_session_clean_shutdown(state: State<AppState>) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn shell_session_restore_acknowledge(state: State<AppState>) -> Result<(), String> {
+    let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
+    lertiva_shell::acknowledge_session_restore_prompt(&mut shell);
+    Ok(())
+}
+
+#[tauri::command]
 fn shell_session_restore_parity_status(
     state: State<AppState>,
 ) -> Result<ShellSessionRestoreParityStatus, String> {
@@ -12547,6 +12554,7 @@ pub fn run() {
             shell_downloads_bookmarks_advanced_status,
             shell_core_felt_w22_status,
             shell_tab_group_parity_status,
+            shell_session_restore_acknowledge,
             shell_session_restore_parity_status,
             shell_profiles_parity_status,
             shell_ui_parity_status,

@@ -81,6 +81,8 @@ test.beforeEach(async ({ page }) => {
             if (cmd === "shell_session_restore_snapshot") return restoreSnap;
             if (cmd === "shell_session_restore_parity_status") return sessionParity;
             if (cmd === "shell_session_advanced_status") return sessionAdvanced;
+            if (cmd === "shell_session_restore_acknowledge") return null;
+            if (cmd === "refresh_tab") return shell;
             if (cmd === "shell_current_window_label") return "main";
             return shell;
           },

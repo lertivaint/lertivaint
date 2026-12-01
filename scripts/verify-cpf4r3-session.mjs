@@ -26,14 +26,24 @@ const cpf4r3Rs = fs.readFileSync(
   path.join(root, "crates/lertiva-shell/src/cpf4r3_session.rs"),
   "utf8",
 );
+const shellChrome = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/shell-chrome.js"),
+  "utf8",
+);
+const stylesCss = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/styles.css"),
+  "utf8",
+);
 
 if (!lib.includes('SHELL_CPF4R3_SESSION_CONTRACT: &str = "cpf4r3-session-v1"')) {
   errors.push("lib.rs: SHELL_CPF4R3_SESSION_CONTRACT missing");
 }
 for (const needle of [
+  "shell_session_restore_acknowledge",
   "shell_session_restore_parity_status",
   "shell_session_clean_shutdown",
   "finish_clean_session_exit",
+  "acknowledge_session_restore_prompt",
 ]) {
   if (!lib.includes(needle)) {
     errors.push(`lib.rs: missing ${needle}`);
@@ -58,6 +68,7 @@ for (const needle of [
 }
 
 for (const needle of [
+  "acknowledge_session_restore_prompt",
   "cpf4r3_session_telemetry",
   "session_telemetry_ready",
   "SESSION_RESTORE_EVENT",
@@ -70,6 +81,16 @@ for (const needle of [
 
 if (!indexHtml.includes('id="session-restore-banner"')) {
   errors.push("index.html: session-restore-banner missing");
+}
+if (!shellChrome.includes("finalizeSessionRestorePrompt")) {
+  errors.push("shell-chrome.js: finalizeSessionRestorePrompt missing");
+}
+if (!shellChrome.includes("shell_session_restore_acknowledge")) {
+  errors.push("shell-chrome.js: shell_session_restore_acknowledge invoke missing");
+}
+if (stylesCss.includes(".session-restore-banner.chrome-session-restore-prompt") &&
+  /chrome-session-restore-prompt[\s\S]{0,400}position:\s*fixed/.test(stylesCss)) {
+  errors.push("styles.css: session restore banner must not use fixed overlay over OSR");
 }
 
 if (!cpf4r3Rs.includes("cpf4r3_competitor_contract_ready")) {

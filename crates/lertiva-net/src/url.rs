@@ -172,7 +172,9 @@ mod tests {
     fn product_fluidity_url_detection() {
         assert!(is_product_fluidity_url("https://fluidity.lertivaint/"));
         assert!(is_product_fluidity_url("chrome://fluidity"));
-        assert!(is_product_fluidity_url("https://fluidity.lertivaint/?pane=runtime"));
+        assert!(is_product_fluidity_url(
+            "https://fluidity.lertivaint/?pane=runtime"
+        ));
         assert!(is_shell_embedded_page_url("https://fluidity.lertivaint/"));
         assert!(!is_product_fluidity_url("https://example.com/"));
     }

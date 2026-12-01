@@ -31,6 +31,13 @@ fi
 # libfuzzer-sys uses $CXX; default `c++` may be clang without libstdc++ headers on minimal images.
 export CC="${CC:-gcc}"
 export CXX="${CXX:-g++}"
+# rust-lld does not always search gcc's libstdc++.a dir (minimal cloud images).
+if [ -z "${LIBRARY_PATH:-}" ] && [ -d /usr/lib/gcc/x86_64-linux-gnu ]; then
+  gcc_lib="$(ls -d /usr/lib/gcc/x86_64-linux-gnu/*/ 2>/dev/null | tail -1)"
+  if [ -n "$gcc_lib" ]; then
+    export LIBRARY_PATH="${gcc_lib%/}"
+  fi
+fi
 
 if ! command -v cargo-fuzz >/dev/null 2>&1; then
   echo "[fuzz-smoke] installing cargo-fuzz"

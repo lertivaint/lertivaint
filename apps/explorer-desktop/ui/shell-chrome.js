@@ -129,6 +129,89 @@ let chromeShellSettings = {};
 let reorderTabHandler;
 let tabsStripDnDBound = false;
 
+/** initShellChrome sonrası iframe’den yönlendirilen klavye kısayolları. */
+const shellChromeKeyHandlers = {
+  onBack: null,
+  onForward: null,
+  onRefresh: null,
+  onClose: null,
+  onHome: null,
+  onZoomIn: null,
+  onZoomOut: null,
+  onZoomReset: null,
+};
+
+export const SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT = "shell-iframe-chrome-shortcut-v1";
+
+export function handleShellChromeKeydown(ev) {
+  if (ev.defaultPrevented) return;
+  const mod = ev.ctrlKey || ev.metaKey;
+  if (mod && ev.key === "ArrowLeft") {
+    if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onBack?.();
+  } else if (mod && ev.key === "ArrowRight") {
+    if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onForward?.();
+  } else if (mod && ev.key.toLowerCase() === "l") {
+    if (chromeShellSettings.omnibox_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    const omnibox = document.getElementById("omnibox");
+    omnibox?.focus();
+    omnibox?.select();
+  } else if (mod && ev.key.toLowerCase() === "r") {
+    if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onRefresh?.();
+  } else if (mod && ev.key.toLowerCase() === "t") {
+    if (chromeShellSettings.new_tab_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    window.__lertivaRunShellAction?.("newTab");
+  } else if (mod && ev.key.toLowerCase() === "w") {
+    if (chromeShellSettings.close_tab_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
+    const id = active?.dataset?.tabId;
+    if (id) shellChromeKeyHandlers.onClose?.(Number(id));
+  } else if (mod && ev.key.toLowerCase() === "f" && !ev.altKey) {
+    if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    window.__lertivaShellOpenFind?.();
+  } else if (mod && (ev.key === "=" || ev.key === "+")) {
+    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onZoomIn?.();
+  } else if (mod && ev.key === "-") {
+    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onZoomOut?.();
+  } else if (mod && ev.key === "0") {
+    if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onZoomReset?.();
+  } else if (ev.altKey && ev.key === "Home") {
+    if (chromeShellSettings.home_keyboard_shortcut === false) return;
+    ev.preventDefault();
+    shellChromeKeyHandlers.onHome?.();
+  }
+}
+
+export function shellChromeKeydownFromIframeShortcut(detail) {
+  if (!detail) return;
+  document.dispatchEvent(
+    new KeyboardEvent("keydown", {
+      key: detail.key,
+      ctrlKey: !!detail.ctrlKey,
+      metaKey: !!detail.metaKey,
+      altKey: !!detail.altKey,
+      shiftKey: !!detail.shiftKey,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
+}
+
 function isProductNewtabLocation(location) {
   const lower = String(location ?? "").toLowerCase();
   return (
@@ -2537,59 +2620,15 @@ export function initShellChrome({
   document.getElementById("nav-home")?.addEventListener("click", () => onHome?.());
   window.__lertivaRegisterShellAction?.("home", () => onHome?.());
 
-  document.addEventListener("keydown", (ev) => {
-    if (ev.defaultPrevented) return;
-    const mod = ev.ctrlKey || ev.metaKey;
-    if (mod && ev.key === "ArrowLeft") {
-      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onBack?.();
-    } else if (mod && ev.key === "ArrowRight") {
-      if (chromeShellSettings.history_navigation_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onForward?.();
-    } else if (mod && ev.key.toLowerCase() === "l") {
-      if (chromeShellSettings.omnibox_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      const omnibox = document.getElementById("omnibox");
-      omnibox?.focus();
-      omnibox?.select();
-    } else if (mod && ev.key.toLowerCase() === "r") {
-      if (chromeShellSettings.refresh_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onRefresh();
-    } else if (mod && ev.key.toLowerCase() === "t") {
-      if (chromeShellSettings.new_tab_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      window.__lertivaRunShellAction?.("newTab");
-    } else if (mod && ev.key.toLowerCase() === "w") {
-      if (chromeShellSettings.close_tab_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      const active = tabsEl?.querySelector(".tab.active[data-tab-id]");
-      const id = active?.dataset?.tabId;
-      if (id) onClose(Number(id));
-    } else if (mod && ev.key.toLowerCase() === "f" && !ev.altKey) {
-      if (chromeShellSettings.find_in_page_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      window.__lertivaShellOpenFind?.();
-    } else if (mod && (ev.key === "=" || ev.key === "+")) {
-      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onZoomIn?.();
-    } else if (mod && ev.key === "-") {
-      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onZoomOut?.();
-    } else if (mod && ev.key === "0") {
-      if (chromeShellSettings.zoom_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onZoomReset?.();
-    } else if (ev.altKey && ev.key === "Home") {
-      if (chromeShellSettings.home_keyboard_shortcut === false) return;
-      ev.preventDefault();
-      onHome?.();
-    }
-  });
+  shellChromeKeyHandlers.onBack = onBack;
+  shellChromeKeyHandlers.onForward = onForward;
+  shellChromeKeyHandlers.onRefresh = onRefresh;
+  shellChromeKeyHandlers.onClose = onClose;
+  shellChromeKeyHandlers.onHome = onHome;
+  shellChromeKeyHandlers.onZoomIn = onZoomIn;
+  shellChromeKeyHandlers.onZoomOut = onZoomOut;
+  shellChromeKeyHandlers.onZoomReset = onZoomReset;
+  document.addEventListener("keydown", handleShellChromeKeydown);
 }
 
 export function initFindBar({ onFind, onClose }) {
@@ -7962,10 +8001,12 @@ export function initChromeSidePanels({
   }
 
   const openHistory = () => {
-    openChromeHistoryFromMenu();
+    revealChromeSidePanel("history-panel");
+    void refreshHistoryPanel();
   };
   const openSitePermissions = () => {
-    openChromeSitePermissionsFromMenu();
+    revealChromeSidePanel("site-permissions-panel");
+    void refreshSitePermissionsPanel();
   };
   const openShellSettings = async () => {
     toggleSidePanel("shell-settings-panel", true);
@@ -8385,6 +8426,17 @@ export function initChromeOverflowMenu() {
     closeChromeOverflowMenu();
     toggle.focus();
   });
+}
+
+export function revealChromeSidePanel(id) {
+  bindChromeSidePanelScrim();
+  const el = document.getElementById(id);
+  if (!el) return;
+  document.querySelectorAll(".chrome-side-panel").forEach((p) => p.classList.add("hidden"));
+  prepareChromeSettingsParityBeforeOpen(id);
+  el.classList.remove("hidden");
+  syncChromeSidePanelA11y(id);
+  focusChromeSidePanelClose(el);
 }
 
 export function openHistoryPanel() {

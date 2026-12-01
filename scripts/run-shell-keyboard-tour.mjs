@@ -54,7 +54,7 @@ execSync(
   },
 );
 if (process.env.LERTIVAINT_SHELL_KEYBOARD_TOUR_FULL === "1") {
-  execSync("npx playwright test e2e/shell-keyboard-tour.spec.mjs:151 --config playwright.config.mjs", {
+  execSync('npx playwright test e2e/shell-keyboard-tour.spec.mjs -g "S9 B2.1" --config playwright.config.mjs', {
     stdio: "inherit",
     cwd: root,
     env: { ...process.env, CI: process.env.CI || "1" },

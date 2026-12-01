@@ -3,6 +3,9 @@
 use serde::Deserialize;
 
 pub const CPF2_OSR_PROGRAM_COMPLETE_CONTRACT: &str = "cpf2-osr-program-complete-v1";
+/// CPF-2 R-6 çoklu sekme LVOS (CPF-3 R-7 ile köprü).
+pub const CPF2_OSR_MULTI_TAB_LVOS_CONTRACT: &str = "cpf2-osr-multi-tab-lvos-v1";
+pub const CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT: &str = "cpf3-fluidity-tab-sync-v1";
 /// R-0…R-9 dalga verify zinciri (R-10 bu kapı).
 pub const CPF2_OSR_PROGRAM_PHASES: usize = 10;
 pub const CPF2_OSR_P100_PARITY_PERCENT: u8 = 100;
@@ -21,6 +24,8 @@ pub struct Cpf2OsrProgramCompleteFixture {
     pub platform_roster_percent: u8,
     pub chain_contract_percent: u8,
     pub felt_chain_target_percent: u8,
+    pub cpf2_osr_multi_tab_lvos_contract: String,
+    pub cpf3_fluidity_tab_sync_bridge_contract: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -35,6 +40,9 @@ pub struct Cpf2OsrProgramStatus {
     pub felt_chain_target_percent: u8,
     pub cpf2_osr_program_ready: bool,
     pub cpf2_osr_phase_count: usize,
+    pub multi_tab_fluidity_bridge_ready: bool,
+    pub cpf2_osr_multi_tab_lvos_contract: String,
+    pub cpf3_fluidity_tab_sync_bridge_contract: String,
 }
 
 pub fn cpf2_osr_program_complete_fixture() -> Option<Cpf2OsrProgramCompleteFixture> {
@@ -53,6 +61,8 @@ fn osr_plan_documented() -> bool {
     DOC.contains("verify-cpf2-osr-100-program-complete.mjs")
         && DOC.contains("verify-cpf2-osr-100-r9.mjs")
         && DOC.contains("data-cpf2-osr-p100-parity-percent")
+        && DOC.contains(CPF2_OSR_MULTI_TAB_LVOS_CONTRACT)
+        && DOC.contains("data-cpf2-osr-multi-tab-lvos-contract")
 }
 
 fn program_complete_script_documented() -> bool {
@@ -62,6 +72,7 @@ fn program_complete_script_documented() -> bool {
     ));
     SCRIPT.contains("verify-c5-osr-competitor.mjs")
         && SCRIPT.contains("verify-osr-p100-parity-signoff.mjs")
+        && SCRIPT.contains(CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT)
 }
 
 fn c5_osr_competitor_documented() -> bool {
@@ -71,6 +82,23 @@ fn c5_osr_competitor_documented() -> bool {
     ));
     SCRIPT.contains("verify-b5-osr-product.mjs")
         && SCRIPT.contains("verify-product-finish-pf04-osr-platforms.mjs")
+}
+
+fn main_js_multi_tab_fluidity_bridge_ready() -> bool {
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    MAIN.contains(CPF2_OSR_MULTI_TAB_LVOS_CONTRACT)
+        && MAIN.contains(CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT)
+        && MAIN.contains("discardStaleOsrLayoutForTab")
+        && MAIN.contains("stopCpf3OsrLiveFrameRaf")
+        && MAIN.contains("renderMatchesActiveShellTab")
+}
+
+fn multi_tab_fluidity_fixture_valid(fx: &Cpf2OsrProgramCompleteFixture) -> bool {
+    fx.cpf2_osr_multi_tab_lvos_contract == CPF2_OSR_MULTI_TAB_LVOS_CONTRACT
+        && fx.cpf3_fluidity_tab_sync_bridge_contract == CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT
 }
 
 pub fn cpf2_osr_program_complete_ready() -> bool {
@@ -85,9 +113,11 @@ pub fn cpf2_osr_program_complete_ready() -> bool {
         && fx.platform_roster_percent == CPF2_OSR_PLATFORM_ROSTER_PERCENT
         && fx.chain_contract_percent == CPF2_OSR_CHAIN_CONTRACT_PERCENT
         && fx.felt_chain_target_percent == CPF2_OSR_FELT_CHAIN_TARGET_PERCENT
+        && multi_tab_fluidity_fixture_valid(&fx)
         && osr_plan_documented()
         && program_complete_script_documented()
         && c5_osr_competitor_documented()
+        && main_js_multi_tab_fluidity_bridge_ready()
 }
 
 pub fn cpf2_osr_program_status() -> Cpf2OsrProgramStatus {
@@ -114,8 +144,12 @@ pub fn cpf2_osr_program_status() -> Cpf2OsrProgramStatus {
         .as_ref()
         .map(|f| f.felt_chain_target_percent)
         .unwrap_or(0);
-    let cpf2_osr_program_ready =
-        program_complete_ready && aggregates_r0_through_r9_ready && c5_osr_competitor_ready;
+    let multi_tab_fluidity_bridge_ready = fixture.as_ref().is_some_and(multi_tab_fluidity_fixture_valid)
+        && main_js_multi_tab_fluidity_bridge_ready();
+    let cpf2_osr_program_ready = program_complete_ready
+        && aggregates_r0_through_r9_ready
+        && c5_osr_competitor_ready
+        && multi_tab_fluidity_bridge_ready;
     Cpf2OsrProgramStatus {
         contract,
         program_complete_ready,
@@ -127,6 +161,9 @@ pub fn cpf2_osr_program_status() -> Cpf2OsrProgramStatus {
         felt_chain_target_percent,
         cpf2_osr_program_ready,
         cpf2_osr_phase_count: CPF2_OSR_PROGRAM_PHASES,
+        multi_tab_fluidity_bridge_ready,
+        cpf2_osr_multi_tab_lvos_contract: CPF2_OSR_MULTI_TAB_LVOS_CONTRACT.to_string(),
+        cpf3_fluidity_tab_sync_bridge_contract: CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT.to_string(),
     }
 }
 
@@ -165,5 +202,6 @@ mod tests {
         assert_eq!(st.platform_roster_percent, 100);
         assert_eq!(st.chain_contract_percent, 100);
         assert!(st.cpf2_osr_program_ready);
+        assert!(st.multi_tab_fluidity_bridge_ready);
     }
 }

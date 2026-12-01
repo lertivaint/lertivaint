@@ -369,7 +369,8 @@ pub use cpf2_osr_signoff::{
     cpf2_osr_program_complete_ready, cpf2_osr_program_status, Cpf2OsrProgramStatus,
     CPF2_OSR_CHAIN_CONTRACT_PERCENT, CPF2_OSR_FELT_CHAIN_TARGET_PERCENT,
     CPF2_OSR_P100_PARITY_PERCENT, CPF2_OSR_PLATFORM_ROSTER_PERCENT,
-    CPF2_OSR_PROGRAM_COMPLETE_CONTRACT, CPF2_OSR_PROGRAM_PHASES,
+    CPF2_OSR_MULTI_TAB_LVOS_CONTRACT, CPF2_OSR_PROGRAM_COMPLETE_CONTRACT,
+    CPF2_OSR_PROGRAM_PHASES,
 };
 pub use cpf3_fluidity_signoff::{
     cpf3_fluidity_program_complete_ready, cpf3_fluidity_program_status, Cpf3FluidityProgramStatus,

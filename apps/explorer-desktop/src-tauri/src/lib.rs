@@ -1941,6 +1941,9 @@ struct ShellCpf2OsrProgramParityStatus {
     felt_chain_target_percent: u8,
     cpf2_osr_program_ready: bool,
     cpf2_osr_phase_count: usize,
+    multi_tab_fluidity_bridge_ready: bool,
+    cpf2_osr_multi_tab_lvos_contract: String,
+    cpf3_fluidity_tab_sync_bridge_contract: String,
 }
 
 #[derive(Serialize)]
@@ -7741,6 +7744,9 @@ fn shell_cpf2_osr_program_parity_status() -> ShellCpf2OsrProgramParityStatus {
         felt_chain_target_percent: st.felt_chain_target_percent,
         cpf2_osr_program_ready: st.cpf2_osr_program_ready,
         cpf2_osr_phase_count: st.cpf2_osr_phase_count,
+        multi_tab_fluidity_bridge_ready: st.multi_tab_fluidity_bridge_ready,
+        cpf2_osr_multi_tab_lvos_contract: st.cpf2_osr_multi_tab_lvos_contract,
+        cpf3_fluidity_tab_sync_bridge_contract: st.cpf3_fluidity_tab_sync_bridge_contract,
     }
 }
 

@@ -7100,6 +7100,12 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.c5OsrCompetitorReady = cpf2osr.c5_osr_competitor_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf2OsrMultiTabLvosContract =
+        cpf2osr.cpf2_osr_multi_tab_lvos_contract ?? CPF2_OSR_MULTI_TAB_LVOS_CONTRACT;
+      document.documentElement.dataset.cpf2OsrMultiTabLvosReady =
+        cpf2osr.multi_tab_fluidity_bridge_ready ? "1" : "0";
+      document.documentElement.dataset.cpf2OsrTabSyncBridgeContract =
+        cpf2osr.cpf3_fluidity_tab_sync_bridge_contract ?? "cpf3-fluidity-tab-sync-v1";
     } catch (cpf2osrErr) {
       console.warn("bootstrapShellSession cpf2 osr program", cpf2osrErr);
     }

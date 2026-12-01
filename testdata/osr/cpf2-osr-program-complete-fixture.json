@@ -6,5 +6,7 @@
   "p100_parity_percent": 100,
   "platform_roster_percent": 100,
   "chain_contract_percent": 100,
-  "felt_chain_target_percent": 98
+  "felt_chain_target_percent": 98,
+  "cpf2_osr_multi_tab_lvos_contract": "cpf2-osr-multi-tab-lvos-v1",
+  "cpf3_fluidity_tab_sync_bridge_contract": "cpf3-fluidity-tab-sync-v1"
 }

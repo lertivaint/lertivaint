@@ -147,6 +147,6 @@ node scripts/verify-cpf2-osr-100-program-complete.mjs
 bash scripts/mac-explorer-osr-program-complete-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Kontrat:** `cpf2-osr-program-complete-v1` — R-0…R-9 + `osr_competitor_gate` + C5/P100.
+**Kontrat:** `cpf2-osr-program-complete-v1` — R-0…R-9 + `osr_competitor_gate` + C5/P100. Çoklu sekme köprüsü: `cpf2-osr-multi-tab-lvos-v1` (R-6) + CPF-3 `cpf3-fluidity-tab-sync-v1` (R-7).
 
-Bootstrap: `data-cpf2-osr-program-complete-contract`, `data-cpf2-osr-program-ready`, `data-cpf2-osr-p100-parity-percent`, `data-cpf2-osr-platform-roster-percent`, `data-cpf2-osr-chain-contract-percent`, `data-cpf2-osr-felt-chain-target-percent` (hedef **98** his).
+Bootstrap: `data-cpf2-osr-program-complete-contract`, `data-cpf2-osr-program-ready`, `data-cpf2-osr-multi-tab-lvos-contract`, `data-cpf2-osr-multi-tab-lvos-ready`, `data-cpf2-osr-tab-sync-bridge-contract`, `data-cpf2-osr-p100-parity-percent`, `data-cpf2-osr-platform-roster-percent`, `data-cpf2-osr-chain-contract-percent`, `data-cpf2-osr-felt-chain-target-percent` (hedef **98** his).

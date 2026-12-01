@@ -181,6 +181,8 @@ export const CPF1_MOTOR_PROGRAM_COMPLETE_CONTRACT = "cpf1-motor-program-complete
 export const CPF2_OSR_PROGRAM_COMPLETE_CONTRACT = "cpf2-osr-program-complete-v1";
 /** CPF-2R-2 — pencere resize sırasında son kare + dim (boş loading yok). */
 export const CPF2_OSR_RESIZE_GHOST_CONTRACT = "cpf2-osr-resize-ghost-v1";
+/** CPF-2R-3 — DPR / visualViewport değişiminde viewport resync + son kare. */
+export const CPF2_OSR_DPR_STRESS_CONTRACT = "cpf2-osr-dpr-stress-v1";
 /** CPF-3 akıcılık program kapanışı — verify-cpf3-fluidity-100-program-complete.mjs */
 export const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
@@ -1888,10 +1890,16 @@ function osrDeviceScale() {
   return webDpr;
 }
 
+function markOsrDprStressViewportResync() {
+  document.documentElement.dataset.cpf2OsrDprStress = CPF2_OSR_DPR_STRESS_CONTRACT;
+  markOsrResizeGhostHold();
+}
+
 function watchOsrDprChanges() {
   const onDprStep = () => {
     lastOsrViewportSyncKey = "";
     cachedShellDeviceScale = null;
+    markOsrDprStressViewportResync();
     void refreshShellDeviceScale().then(() => scheduleOsrViewportSync({ repaint: true }));
     armDprMediaQuery();
   };
@@ -1910,7 +1918,10 @@ function watchOsrDprChanges() {
   if (window.visualViewport) {
     window.visualViewport.addEventListener(
       "resize",
-      () => scheduleOsrViewportSync({ repaint: true }),
+      () => {
+        markOsrDprStressViewportResync();
+        scheduleOsrViewportSync({ repaint: true });
+      },
       { passive: true },
     );
   }

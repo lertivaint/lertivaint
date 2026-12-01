@@ -31,6 +31,12 @@ const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js
 if (!mainJs.includes("watchOsrDprChanges")) {
   errors.push("main.js: watchOsrDprChanges");
 }
+if (!mainJs.includes("cpf2-osr-dpr-stress-v1")) {
+  errors.push("main.js: cpf2-osr-dpr-stress-v1 contract");
+}
+if (!mainJs.includes("markOsrDprStressViewportResync")) {
+  errors.push("main.js: markOsrDprStressViewportResync");
+}
 
 const resChain = fs.readFileSync(
   path.join(root, "scripts/verify-explorer-osr-resolution-chain.mjs"),

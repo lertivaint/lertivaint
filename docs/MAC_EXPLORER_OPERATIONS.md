@@ -70,6 +70,17 @@ bash scripts/mac-explorer-madde4-distribution-wave-100-field.sh --check --stamp
 
 Stamp: `mac-madde4-distribution-wave-100.ok`.
 
+## Intel Madde + Faz sırası
+
+Kurulu stamp dosyalarına göre bir sonraki saha adımı:
+
+```bash
+bash scripts/mac-explorer-intel-phase-next.sh
+bash scripts/mac-explorer-intel-phase-next.sh --list
+```
+
+P4–P6 OSR signoff sonrası tipik sıra: Madde 1–5 stamp → Faz 2–9 (`docs/MAC_EXPLORER_INTEL_GAP_100.md`).
+
 ## Madde 5 — nav meta guard (#1354+) %100
 
 Önkoşul: `mac-madde4-distribution-wave-100.ok`. Cross-tab stale input / committed tab meta.

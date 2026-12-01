@@ -2720,6 +2720,7 @@ function syncOsrLiveLoop(view) {
     view?.render?.paint_backend?.startsWith("paint-tick:skipped");
   const canPump =
     webCef &&
+    document.documentElement.dataset.shellNtp !== "1" &&
     !renderBlocked &&
     (hasPaintTarget ||
       (navPending && osrStaleVisible) ||

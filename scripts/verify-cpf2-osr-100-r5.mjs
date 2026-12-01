@@ -32,6 +32,12 @@ const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js
 if (!mainJs.includes("maybeCompositorAttachProbe")) {
   errors.push("main.js: maybeCompositorAttachProbe");
 }
+if (!mainJs.includes("cpf2-osr-arm64-compositor-v1")) {
+  errors.push("main.js: cpf2-osr-arm64-compositor-v1 contract");
+}
+if (!mainJs.includes("maybeArm64CompositorSignoffAfterLvosPaint")) {
+  errors.push("main.js: maybeArm64CompositorSignoffAfterLvosPaint");
+}
 
 const p100 = fs.readFileSync(path.join(root, "scripts/verify-osr-p100-parity-matrix.mjs"), "utf8");
 if (!p100.includes("apple_silicon_compositor")) {

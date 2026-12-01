@@ -185,6 +185,8 @@ export const CPF2_OSR_RESIZE_GHOST_CONTRACT = "cpf2-osr-resize-ghost-v1";
 export const CPF2_OSR_DPR_STRESS_CONTRACT = "cpf2-osr-dpr-stress-v1";
 /** CPF-2R-4 — Intel CPU-OSR: LVOS blit = görünen piksel + chain probe. */
 export const CPF2_OSR_INTEL_LVOS_CONTRACT = "cpf2-osr-intel-lvos-v1";
+/** CPF-2R-5 — arm64 compositor attach + surface-visible signoff. */
+export const CPF2_OSR_ARM64_COMPOSITOR_CONTRACT = "cpf2-osr-arm64-compositor-v1";
 /** CPF-3 akıcılık program kapanışı — verify-cpf3-fluidity-100-program-complete.mjs */
 export const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT = "cpf3-fluidity-program-complete-v1";
 /** CPF-10R-7 dağıtım program kapanışı — verify-cpf10r7-program-signoff.mjs */
@@ -1508,6 +1510,23 @@ async function maybeResolutionChainProbe(r) {
   }
 }
 
+async function maybeArm64CompositorSignoffAfterLvosPaint(r, shmPath) {
+  let gate;
+  try {
+    gate = await ensureMacosOsrCompositorGate();
+  } catch {
+    return;
+  }
+  if (!gate?.production_capable) {
+    return;
+  }
+  document.documentElement.dataset.cpf2OsrArm64Compositor =
+    CPF2_OSR_ARM64_COMPOSITOR_CONTRACT;
+  const meta = { ...r, osr_full_shm_path: shmPath ?? r.osr_full_shm_path };
+  void maybeCompositorAttachProbe(meta);
+  void confirmCompositorSurfaceVisible(meta);
+}
+
 async function confirmCompositorSurfaceVisible(r) {
   const path = r?.osr_full_shm_path;
   if (!path || osrStage?.dataset?.osrCompositorAttachWired !== "1") {
@@ -2457,6 +2476,7 @@ async function paintShmFrameOntoCanvas(r, shmFrame, { fullRes = true } = {}) {
     frame_height: shmFrame.height || r.frame_height,
     osr_full_shm_path: shmPath ?? r.osr_full_shm_path,
   });
+  void maybeArm64CompositorSignoffAfterLvosPaint(r, shmPath);
   return true;
 }
 

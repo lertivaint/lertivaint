@@ -795,6 +795,15 @@ function discardStaleOsrLayoutForTab(activeTabId) {
     lastOsrLayoutRender = null;
     lastOsrChainHud = "";
     clearCpf3OsrShmDisplayCache();
+    stopCpf3OsrLiveFrameRaf();
+    if (osrLiveTimer) {
+      clearTimeout(osrLiveTimer);
+      osrLiveTimer = null;
+    }
+    osrLiveGeneration += 1;
+    osrCefPaintTickCounter = 0;
+    document.documentElement.dataset.cpf3FluidityTabSync =
+      CPF3_FLUIDITY_TAB_SYNC_CONTRACT;
   }
 }
 
@@ -1651,6 +1660,11 @@ async function presentOsrLiveFrameFromCachedShm() {
 
 /** R-7: çoğu kare shm blit; arada CEF paint_tick ile güncel kare + pump. */
 async function invokeOsrLivePresentLoop() {
+  const liveRender = lastOsrLayoutRender;
+  if (liveRender && !renderMatchesActiveShellTab(liveRender)) {
+    discardStaleOsrLayoutForTab(shellActiveTabId());
+    return null;
+  }
   osrCefPaintTickCounter += 1;
   const forcePump =
     document.documentElement.dataset.osrBlackFrameGate === "1" ||
@@ -2509,6 +2523,8 @@ const CPF3_FLUIDITY_OSR_COMPOSITOR_FUSION_CONTRACT =
 /** CPF-3R-7 Intel x86 — LVOS shm blit Hz; tam `osr_paint_tick` IPC seyrek (CEF pump). */
 const CPF3_FLUIDITY_INTEL_SHM_LIVE_PRESENT_CONTRACT =
   "cpf3-fluidity-intel-shm-live-present-v1";
+/** CPF-3R-7 — çoklu sekme: stale LVOS cache / live loop Hz sıfırla. */
+const CPF3_FLUIDITY_TAB_SYNC_CONTRACT = "cpf3-fluidity-tab-sync-v1";
 /** Her N canlı present’te bir CEF `paint_tick` (IPC maliyeti). */
 const OSR_CEF_PAINT_TICK_INTERVAL = 3;
 /** `lertiva_core::osr_shm::blank_pixel_ratio` ile aynı eşik (siyah ilk kare). */

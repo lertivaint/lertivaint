@@ -49,10 +49,18 @@ for (const n of [
   "invokeOsrLivePresentLoop",
   "shell_osr_fluidity_live_frame",
   "notifyOsrFluidityLiveFrame",
+  "cpf3-fluidity-tab-sync-v1",
+  "discardStaleOsrLayoutForTab",
 ]) {
   if (!mainJs.includes(n)) {
     errors.push(`main.js: ${n}`);
   }
+}
+if (!mainJs.match(/discardStaleOsrLayoutForTab[\s\S]{0,500}stopCpf3OsrLiveFrameRaf/)) {
+  errors.push("main.js: discard stale tab stops CPF-3 live rAF");
+}
+if (!mainJs.match(/invokeOsrLivePresentLoop[\s\S]{0,350}renderMatchesActiveShellTab/)) {
+  errors.push("main.js: live present loop rejects stale tab render");
 }
 if (
   !mainJs.includes("await presentOsrLiveFrameFromCachedShm()") ||

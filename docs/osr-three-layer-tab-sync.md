@@ -47,7 +47,7 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 
 ## P7 CPF-0 ship-lock
 
-- `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs` + `verify-cpf2-cpf3-tab-sync-bridge.mjs` (CPF-2/CPF-3 program köprüsü)
+- `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs` + `verify-cpf2-cpf3-tab-sync-bridge.mjs` (CPF-2/CPF-3 program köprüsü) + `verify-mac-osr-strict-three-layer-gate.mjs`
 - `bash scripts/mac-explorer-osr-program-complete-smoke.sh` — CPF-2R-10 + P7 doğrulama
 - Sözleşme: `mac-osr-ship-lock-p7-v1`
 

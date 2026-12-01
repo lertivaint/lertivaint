@@ -36,6 +36,7 @@ for (const needle of [
   "mac-osr-intel-paste-program-bridge-p20-v1",
   "mac-osr-program-signoff-chain-p21-v1",
   "mac-osr-holistic-program-complete-p22-v1",
+  "mac-osr-strict-three-layer-gate-p22-v1",
   "cpf2-osr-multi-tab-lvos-v1",
   "cpf3-fluidity-tab-sync-v1",
 ]) {

@@ -579,7 +579,7 @@ bash scripts/mac-explorer-cpf3-field-100-signoff.sh "/Applications/Lertivaint Ex
 
 Beklenen: `p100_asserts` beşli OK; `verify-cpf3-fluidity-100-program-complete: ok`; `verify-cpf3-field-100-signoff: ok`; signoff → `cpf3-fluidity-field-100-signoff-last.json`. x86_64’te `mac-explorer-app-gui-osr-smoke` atlanır (arm64 zorunlu).
 
-Ship zinciri (`cpf0-ship-lock-verify.sh`) önce `verify-shell-cursor-operator-matrix.mjs` çalıştırır (A–E hub). OSR tab/viewport programı (P7): aynı script içinde `verify-mac-osr-*-signoff.mjs` trio + `verify-mac-osr-ship-lock-integration.mjs`; CPF-2/CPF-3 sekme köprüsü: `verify-cpf2-cpf3-tab-sync-bridge.mjs`. Mac saha `bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field`.
+Ship zinciri (`cpf0-ship-lock-verify.sh`) önce `verify-shell-cursor-operator-matrix.mjs` çalıştırır (A–E hub). OSR tab/viewport programı (P7): aynı script içinde `verify-mac-osr-*-signoff.mjs` trio + `verify-mac-osr-ship-lock-integration.mjs`; CPF-2/CPF-3 sekme köprüsü: `verify-cpf2-cpf3-tab-sync-bridge.mjs`; P22 sıkı repo kapısı: `verify-mac-osr-strict-three-layer-gate.mjs`. Mac saha `bash scripts/mac-explorer-osr-daily-driver-signoff-chain.sh --mac-field`.
 
 ## CPF-7 uzantılar (Intel, Playwright waiver)
 

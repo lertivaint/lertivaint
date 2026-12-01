@@ -33,17 +33,30 @@ for (const name of waveVerifies) {
   }
 }
 
+const shipLockHolistic = [
+  ...waveVerifies,
+  "verify-mac-osr-strict-three-layer-gate.mjs",
+];
 for (const file of [
   "scripts/cpf0-ship-lock-verify.sh",
   "scripts/mac-explorer-intel-daily-ship-gate.sh",
   "scripts/mac-explorer-osr-program-complete-smoke.sh",
 ]) {
   const body = fs.readFileSync(path.join(root, file), "utf8");
-  for (const name of waveVerifies) {
+  const hooks = file.endsWith("cpf0-ship-lock-verify.sh") ? shipLockHolistic : waveVerifies;
+  for (const name of hooks) {
     if (!body.includes(name)) {
       errors.push(`${file}: missing ${name}`);
     }
   }
+}
+
+const intelGate = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-intel-daily-ship-gate.sh"),
+  "utf8",
+);
+if (!intelGate.includes("mac-explorer-osr-strict-three-layer-gate.sh")) {
+  errors.push("intel-daily-ship-gate: strict three-layer gate script");
 }
 
 const test = fs.readFileSync(path.join(root, "scripts/test.mjs"), "utf8");

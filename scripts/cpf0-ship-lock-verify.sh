@@ -90,6 +90,7 @@ node scripts/verify-mac-osr-field-program-record.mjs
 node scripts/verify-mac-osr-intel-paste-program-bridge.mjs
 node scripts/verify-mac-osr-program-signoff-chain.mjs
 node scripts/verify-mac-osr-holistic-program-complete.mjs
+node scripts/verify-mac-osr-strict-three-layer-gate.mjs
 node scripts/verify-mac-osr-deferred-plan-queue.mjs
 node scripts/verify-mac-osr-renderer-mutex-scope.mjs
 node scripts/verify-mac-explorer-gui-osr-e2e-ci.mjs

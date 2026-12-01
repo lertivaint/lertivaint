@@ -28,6 +28,7 @@ for (const needle of [
   "verify-mac-osr-program-signoff-chain.mjs",
   "verify-mac-osr-intel-paste-program-bridge.mjs",
   "verify-mac-osr-holistic-program-complete.mjs",
+  "verify-mac-osr-strict-three-layer-gate.mjs",
   "verify-mac-osr-deferred-plan-queue.mjs",
   "verify-mac-osr-renderer-mutex-scope.mjs",
   "verify-mac-explorer-gui-osr-e2e-ci.mjs",

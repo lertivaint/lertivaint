@@ -60,6 +60,22 @@ if (!doc.includes("mac-osr-strict-three-layer-gate-p22-v1")) {
   errors.push("osr-three-layer-tab-sync.md: strict gate contract");
 }
 
+const shipLock = fs.readFileSync(
+  path.join(root, "scripts/cpf0-ship-lock-verify.sh"),
+  "utf8",
+);
+if (!shipLock.includes("verify-mac-osr-strict-three-layer-gate.mjs")) {
+  errors.push("cpf0-ship-lock-verify.sh: strict gate verify");
+}
+
+const waveVerify = fs.readFileSync(
+  path.join(root, "scripts/verify-mac-osr-daily-driver-holistic-wave.mjs"),
+  "utf8",
+);
+if (!waveVerify.includes("verify-mac-osr-strict-three-layer-gate.mjs")) {
+  errors.push("verify-mac-osr-daily-driver-holistic-wave: strict gate hook");
+}
+
 if (errors.length) {
   console.error("verify-mac-osr-strict-three-layer-gate: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

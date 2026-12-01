@@ -29,7 +29,7 @@ bash scripts/mac-explorer-intel-ar0-reliability-baseline.sh
 # veya: bash scripts/mac-explorer-intel-ar0-reliability-baseline.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-Kopyala-yapıştır: `BEGIN_AGENT_INTEL_AR0_REPORT` … `END_AGENT_INTEL_AR0_REPORT` · kayıt: `~/Library/Application Support/lertivaint/intel-ar0-reliability-last.json` · repo: `node scripts/verify-mac-explorer-intel-ar0-reliability.mjs`. G4/G5 için önce `mac-explorer-cold-boot-bundled-smoke.sh` (`cpf1-cold-boot-last.json`) ve `mac-explorer-cpf5-cef-helper-smoke.sh` (`cpf5-cef-helper-smoke-last.json`; helper `exit_code:1` beklenen).
+Kopyala-yapıştır: `BEGIN_AGENT_INTEL_AR0_REPORT` … `END_AGENT_INTEL_AR0_REPORT` · kayıt: `~/Library/Application Support/lertivaint/intel-ar0-reliability-last.json` · repo: `node scripts/verify-mac-explorer-intel-ar0-reliability.mjs`. G4/G5 için `mac-explorer-cold-boot-bundled-smoke.sh` (`cpf1-cold-boot-last.json`) ve `mac-explorer-cpf5-cef-helper-smoke.sh` (`cpf5-cef-helper-smoke-last.json`; helper `exit_code:1` beklenen). **Sıra:** cold-boot Explorer kapalıyken veya **hemen ardından** Explorer’da yeni HTTPS nav + OSR tık — aksi halde `explorer-osr-last-nav.json` `renderer exited` kalır, G1/G2 `nav_not_ok`.
 
 Faz planı (0→9): bu dosyada Faz 0–9; OSR üç katman P0–P23: `docs/osr-three-layer-tab-sync.md`.
 

@@ -174,6 +174,9 @@ if [[ -f "${NAV_JSON}" ]]; then
     grep -q 'deferred-navigate' "${NAV_JSON}" 2>/dev/null && nav_deferred="yes"
   fi
   echo "nav_summary: ok=${nav_ok} deferred=${nav_deferred} err=${nav_err:-none} frame_width=${nav_fw}"
+  if [[ "${nav_ok}" == "false" && "${nav_err}" == *"renderer exited"* && -f "${SUPPORT}/cpf1-cold-boot-last.json" ]]; then
+    echo "not_cold_boot: G4 bundled cold-boot CLI son canlı nav'ı sıfırlar — Explorer'da omnibox → https://example.com/ (web OSR), sayfa yüklensin, canvas tıkla, AR-0 tekrar."
+  fi
 else
   echo "YOK: ${NAV_JSON}"
 fi

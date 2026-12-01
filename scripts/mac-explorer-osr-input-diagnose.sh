@@ -10,9 +10,11 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 0
 fi
 
+REPO_WAVE="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
+
 echo "=== mac-explorer-osr-input-diagnose ==="
 echo "app: ${APP}"
-echo "repo wave: $(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
+echo "repo wave: ${REPO_WAVE}"
 node "${ROOT}/scripts/verify-mac-osr-runtime-probe.mjs"
 node "${ROOT}/scripts/verify-mac-osr-three-layer-program-signoff.mjs"
 echo ""
@@ -26,7 +28,6 @@ echo "--- 0) osr_tab_sync (tek satır: active / shm / input) ---"
 if [[ -f "${SYNC_JSON}" ]]; then
   grep -E '"osr_tab_sync_line"|field_signoff_ready|field_signoff_failures|paint_tick_hz_estimate|live_frame_hz_estimate|active_matches_committed|shm_matches_committed' "${SYNC_JSON}" || cat "${SYNC_JSON}"
   echo ""
-  REPO_WAVE="$(node "${ROOT}/scripts/read-shell-ui-cache-query.mjs")"
   node -e "
 const fs=require('fs');
 const p=process.argv[1];
@@ -95,13 +96,23 @@ else
     echo "HATA: send_input YOK — shim OSR boyar ama tıklama stub kalır."
     echo "  → node scripts/build-cef-osr-shim.mjs && bash scripts/mac-r3-cef-pipeline.sh"
   fi
-  strings "${APP}/Contents/MacOS/explorer-desktop" 2>/dev/null | grep -m1 '0.0.33-' || true
 fi
 echo ""
 
 echo "--- 4) kurulu dalga (strings) ---"
-if [[ -f "${APP}/Contents/MacOS/explorer-desktop" ]]; then
-  strings "${APP}/Contents/MacOS/explorer-desktop" | grep -E '0\.0\.33-(osr-input|cef-engine|osr-shm)' | head -5 || echo "wave string bulunamadı"
+BIN="${APP}/Contents/MacOS/explorer-desktop"
+if [[ -f "${BIN}" && -n "${REPO_WAVE}" ]]; then
+  WAVE_STR_TMP="$(mktemp)"
+  strings "${BIN}" >"${WAVE_STR_TMP}" 2>/dev/null || true
+  if grep -Fq "${REPO_WAVE}" "${WAVE_STR_TMP}"; then
+    echo "OK: kurulu ikili wave=${REPO_WAVE}"
+    grep -F "${REPO_WAVE}" "${WAVE_STR_TMP}" | head -3
+  else
+    echo "wave string bulunamadı (beklenen: ${REPO_WAVE})"
+  fi
+  rm -f "${WAVE_STR_TMP}"
+else
+  echo "skip: explorer-desktop yok veya repo wave okunamadı"
 fi
 echo ""
 

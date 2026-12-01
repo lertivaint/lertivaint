@@ -804,6 +804,7 @@ pub(crate) const SHELL_CPFSHELLPROGRAMKAPANIS_SIGNOFF_CONTRACT: &str =
 pub(crate) const SHELL_CPFSHELLCHROMEPROGRAMCOMPLETE_SIGNOFF_CONTRACT: &str =
     "cpfshellchromeprogramcomplete-signoff-v1";
 /// Kabuk Chrome repo program kapanışı; `verify-shell-chrome-program-repo.mjs`.
+#[allow(dead_code)]
 pub(crate) const SHELL_CHROME_PROGRAM_REPO_CONTRACT: &str = "shell-chrome-program-repo-v1";
 pub(crate) const SHELL_CPFSHELLREALCOMPETITORPROGRAM_SIGNOFF_CONTRACT: &str =
     "cpfshellrealcompetitorprogram-signoff-v1";
@@ -13496,6 +13497,7 @@ mod ui_locale_tests {
 
     #[test]
     fn shell_iframe_fallback_for_product_ntp_ignores_stale_render_meta() {
+        use lertiva_shell::TabKind;
         let mut shell = lertiva_shell::ShellState::new();
         shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
         let tab = shell.active_tab().expect("default tab");

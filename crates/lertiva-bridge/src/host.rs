@@ -153,8 +153,8 @@ impl RendererHost {
         self.site_cef_live_tab.insert(site.clone(), tab_id);
     }
 
-    /// Test hook — same-site multi-tab sign-off.
-    #[cfg(test)]
+    /// Integration / explorer-desktop sign-off hook (not a public product API).
+    #[doc(hidden)]
     pub fn mark_cef_live_tab_for_test(&mut self, site: &SiteKey, tab_id: u32) {
         self.mark_cef_live_tab(site, tab_id);
     }

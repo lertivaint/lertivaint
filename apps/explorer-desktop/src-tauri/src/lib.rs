@@ -863,6 +863,11 @@ fn cef_bundle_staged() -> bool {
 
 /// İmzasız Mac vitrin: CEF yokken her zaman iframe (persist OSR meta renderer bekletmesin).
 fn shell_iframe_fallback(tab: &lertiva_shell::Tab) -> bool {
+    if let TabKind::Web(url) = &tab.kind {
+        if lertiva_shell::is_shell_embedded_page_url(&url.to_string()) {
+            return true;
+        }
+    }
     if !cef_bundle_staged() {
         if let Ok(v) = std::env::var("LERTIVAINT_SHELL_IFRAME_FALLBACK") {
             if v == "0" || v.eq_ignore_ascii_case("false") {
@@ -896,6 +901,51 @@ fn clear_osr_cache_if_iframe_only(shell: &mut ShellState) {
 }
 
 /// Ürün NTP URL’si CEF’e gitmez; önceki oturumdan kalan OSR meta UI’yı bozar.
+fn active_tab_osr_input_target(tab: &lertiva_shell::Tab) -> Result<(u32, String), OsrInputAckView> {
+    let TabKind::Web(url) = &tab.kind else {
+        return Err(OsrInputAckView {
+            accepted: false,
+            echo: Some("active_tab_not_web".into()),
+            reject_reason: Some("active_tab_not_web".into()),
+            post_input_paint_committed: false,
+            cef_document_paint_lag_ms: None,
+            render: None,
+        });
+    };
+    let url_s = url.to_string();
+    if lertiva_shell::is_shell_embedded_page_url(&url_s) {
+        return Err(OsrInputAckView {
+            accepted: false,
+            echo: Some("embedded_page:no_osr_surface".into()),
+            reject_reason: Some("embedded_page:no_osr_surface".into()),
+            post_input_paint_committed: false,
+            cef_document_paint_lag_ms: None,
+            render: None,
+        });
+    }
+    if !cef_bundle_staged() {
+        return Err(OsrInputAckView {
+            accepted: false,
+            echo: Some("cef_not_staged".into()),
+            reject_reason: Some("cef_not_staged".into()),
+            post_input_paint_committed: false,
+            cef_document_paint_lag_ms: None,
+            render: None,
+        });
+    }
+    if shell_iframe_fallback(tab) {
+        return Err(OsrInputAckView {
+            accepted: false,
+            echo: Some("iframe_mode:no_osr_surface".into()),
+            reject_reason: Some("iframe_mode:no_osr_surface".into()),
+            post_input_paint_committed: false,
+            cef_document_paint_lag_ms: None,
+            render: None,
+        });
+    }
+    Ok((tab.id, url_s))
+}
+
 fn clear_ntp_osr_cache(shell: &mut ShellState) {
     let mut cleared = false;
     for tab in &mut shell.tabs {
@@ -3892,6 +3942,7 @@ fn new_tab(
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
+    clear_ntp_osr_cache(&mut shell);
     shell.new_tab(&url).map_err(|e| e.to_string())?;
     explorer_trace(&format!(
         "new_tab url={url} tabs={} active={}",
@@ -3947,6 +3998,7 @@ fn activate_tab(
     }
     let mut shell = state.shell.lock().map_err(|e| e.to_string())?;
     clear_osr_cache_if_iframe_only(&mut shell);
+    clear_ntp_osr_cache(&mut shell);
     shell.activate_tab(tab_id).map_err(|e| e.to_string())?;
     let active = shell.active_tab_id;
     let committed = osr_renderer_committed_tab_id_or_active(&shell);
@@ -8610,16 +8662,40 @@ fn osr_input(
         let tab = shell
             .active_tab()
             .ok_or_else(|| "no active tab".to_string())?;
-        let TabKind::Web(url) = &tab.kind else {
-            return Err("active tab is not web".into());
-        };
-        let tab_id = tab.id;
-        let url = url.to_string();
+        let active_tab_id = shell.active_tab_id;
         let osr_shm_hint = tab
             .render_meta
             .as_ref()
             .and_then(|m| m.osr_full_shm_path.clone());
-        (tab_id, url, osr_shm_hint, shell.active_tab_id)
+        match active_tab_osr_input_target(tab) {
+            Ok((tab_id, url)) => (tab_id, url, osr_shm_hint, active_tab_id),
+            Err(ack) => {
+                persist_explorer_osr_input_diag(
+                    tab.id,
+                    &tab.display_location(),
+                    &kind,
+                    x_permille.unwrap_or(0),
+                    y_permille.unwrap_or(0),
+                    false,
+                    ack.echo.as_deref(),
+                    ack.reject_reason.as_deref(),
+                    false,
+                    None,
+                );
+                let committed = osr_renderer_committed_tab_id();
+                let committed_for_snap = if committed > 0 {
+                    committed
+                } else {
+                    active_tab_id
+                };
+                persist_explorer_osr_tab_sync_snapshot(
+                    active_tab_id,
+                    committed_for_snap,
+                    osr_shm_hint.as_deref(),
+                );
+                return Ok(ack);
+            }
+        }
     };
     let mut host = state.renderer.lock().map_err(|e| e.to_string())?;
     let ack = host
@@ -13321,6 +13397,33 @@ mod ui_locale_tests {
                 "persisted OSR meta must not disable iframe when CEF is not staged"
             );
         }
+    }
+
+    #[test]
+    fn shell_iframe_fallback_for_product_ntp_ignores_stale_render_meta() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.tabs[0].render_meta = Some(lertiva_shell::TabRenderMeta::default());
+        let tab = shell.active_tab().expect("default tab");
+        let TabKind::Web(url) = &tab.kind else {
+            panic!("default tab must be web");
+        };
+        assert!(lertiva_shell::is_product_newtab_url(&url.to_string()));
+        assert!(
+            super::shell_iframe_fallback(tab),
+            "NTP must stay iframe even when persisted OSR meta remains"
+        );
+    }
+
+    #[test]
+    fn active_tab_osr_input_rejects_product_ntp() {
+        let shell = lertiva_shell::ShellState::new();
+        let tab = shell.active_tab().expect("default tab");
+        let err = super::active_tab_osr_input_target(tab).expect_err("ntp must reject osr");
+        assert!(!err.accepted);
+        assert_eq!(
+            err.reject_reason.as_deref(),
+            Some("embedded_page:no_osr_surface")
+        );
     }
 
     #[test]

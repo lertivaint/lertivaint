@@ -31,3 +31,20 @@ while [[ "${n}" -le "${TRIES}" ]]; do
 done
 
 echo "OK: cold boot bundled smoke ${TRIES}/${TRIES}"
+
+RECORD_DIR="${HOME}/Library/Application Support/lertivaint"
+RECORD_FILE="${RECORD_DIR}/cpf1-cold-boot-last.json"
+mkdir -p "${RECORD_DIR}"
+node -e "
+  const fs = require('fs');
+  fs.writeFileSync(process.argv[1], JSON.stringify({
+    ok: true,
+    contract: 'cpf1-motor-cold-boot-v1',
+    app_path: process.argv[2],
+    url: process.argv[3],
+    tries: Number(process.argv[4]),
+    passes: Number(process.argv[4]),
+    recorded_at: new Date().toISOString(),
+  }, null, 2) + '\\n');
+  console.log('record:', process.argv[1]);
+" "${RECORD_FILE}" "${APP}" "${URL}" "${TRIES}"

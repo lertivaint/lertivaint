@@ -77,6 +77,7 @@ fn program_complete_script_documented() -> bool {
         && SCRIPT.contains("verify-cpf3-fluidity-100-r7.mjs")
         && SCRIPT.contains("verify-shell-fluidity-diag-surface.mjs")
         && SCRIPT.contains("cpf3-fluidity-tab-sync-v1")
+        && SCRIPT.contains("verify-cpf2-cpf3-tab-sync-bridge.mjs")
 }
 
 fn aggregates_r0_through_r7_fixture(fx: &Cpf3FluidityProgramCompleteFixture) -> bool {

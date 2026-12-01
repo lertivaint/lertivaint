@@ -73,6 +73,7 @@ fn program_complete_script_documented() -> bool {
     SCRIPT.contains("verify-c5-osr-competitor.mjs")
         && SCRIPT.contains("verify-osr-p100-parity-signoff.mjs")
         && SCRIPT.contains(CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT)
+        && SCRIPT.contains("verify-cpf2-cpf3-tab-sync-bridge.mjs")
 }
 
 fn c5_osr_competitor_documented() -> bool {

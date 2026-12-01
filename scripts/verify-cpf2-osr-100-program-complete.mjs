@@ -155,4 +155,5 @@ try {
 
 execSync("node scripts/verify-c5-osr-competitor.mjs", { cwd: root, stdio: "inherit" });
 execSync("node scripts/verify-osr-p100-parity-signoff.mjs", { cwd: root, stdio: "inherit" });
+execSync("node scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs", { cwd: root, stdio: "inherit" });
 console.log("verify-cpf2-osr-100-program-complete: ok");

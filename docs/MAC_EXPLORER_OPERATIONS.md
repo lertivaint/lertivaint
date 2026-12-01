@@ -271,6 +271,8 @@ Motor/OSR bundled smoke’ları CEF stage ile geçebilir; kabuk hâlâ **eski g�
 
 ```bash
 bash scripts/mac-explorer-runtime-probe.sh "/Applications/Lertivaint Explorer.app"   # pack/ değil; arg zorunlu önerilir
+# İğne: cpf2-osr-multi-tab-lvos-v1 · cpf3-fluidity-tab-sync-v1 (CPF-2/CPF-3 program köprüsü)
+bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.app"
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 

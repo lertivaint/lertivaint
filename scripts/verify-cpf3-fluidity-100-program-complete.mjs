@@ -142,4 +142,5 @@ try {
 }
 
 execSync("node scripts/verify-b5-osr-product.mjs", { cwd: root, stdio: "inherit" });
+execSync("node scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs", { cwd: root, stdio: "inherit" });
 console.log("verify-cpf3-fluidity-100-program-complete: ok");

@@ -3448,7 +3448,25 @@ fn renderer_follow_up_paint_after_navigate(
                     break;
                 }
             }
-            Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => break,
+            Err(lertiva_bridge::BridgeError::PaintTickNeedsNavigate) => {
+                explorer_trace(&format!(
+                    "navigate paint resync: same-site navigate tab={tab_id} url={url}"
+                ));
+                match host.navigate_tab(tab_id, url) {
+                    Ok(n) => {
+                        nav = n;
+                        if navigation_display_ready(&nav) {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        explorer_trace(&format!(
+                            "navigate paint resync navigate err tab={tab_id}: {e}"
+                        ));
+                        break;
+                    }
+                }
+            }
             Err(lertiva_bridge::BridgeError::PaintTickSkipped) => {}
             Err(e) => {
                 explorer_trace(&format!(
@@ -13415,6 +13433,39 @@ mod ui_locale_tests {
         assert_eq!(
             err.reject_reason.as_deref(),
             Some("embedded_page:no_osr_surface")
+        );
+    }
+
+    #[test]
+    fn active_tab_wants_cef_navigate_when_cached_shm_sibling_live() {
+        let mut shell = lertiva_shell::ShellState::new();
+        shell.new_tab("https://example.com/b").unwrap();
+        let tab_id = shell.active_tab_id;
+        shell
+            .tabs
+            .iter_mut()
+            .find(|t| t.id == tab_id)
+            .unwrap()
+            .render_meta = Some(lertiva_shell::TabRenderMeta {
+            osr_full_shm_path: Some(format!("/tmp/lertivaint-osr-{tab_id}.bgra")),
+            ..Default::default()
+        });
+        let mut host = lertiva_bridge::RendererHost::with_defaults();
+        let site = lertiva_core::process_model::SiteKey::from_host("example.com");
+        let other_tab = shell
+            .tabs
+            .iter()
+            .map(|t| t.id)
+            .find(|id| *id != tab_id)
+            .unwrap_or(1);
+        host.mark_cef_live_tab_for_test(&site, other_tab);
+        assert!(
+            super::active_tab_wants_cef_navigate(
+                &shell,
+                super::SyncRendererPolicy::PreferCachedRender,
+                Some(&host),
+            ),
+            "sibling tab owns CEF — must navigate, not PreferCached paint_tick only"
         );
     }
 

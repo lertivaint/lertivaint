@@ -29,7 +29,7 @@
 | **R-4** | Rakip rubriği + baseline telemetri | `verify-cpf3-fluidity-100-r4.mjs` ✓ · `mac-explorer-osr-fluidity-competitor-baseline-smoke.sh` |
 | **R-5** | Intel Hz katmanı + SPA scroll golden | `verify-cpf3-fluidity-100-r5.mjs` ✓ · `mac-explorer-osr-spa-scroll-golden-smoke.sh` |
 | **R-6** | arm64 Chrome 60 Hz + Intel compositor waiver | `verify-cpf3-fluidity-100-r6.mjs` ✓ · `mac-explorer-osr-arm64-chrome-60-smoke.sh` |
-| **R-7** | OSR + compositor-live fused Hz | `verify-cpf3-fluidity-100-r7.mjs` · `mac-explorer-osr-fluidity-fusion-smoke.sh` |
+| **R-7** | OSR + compositor-live fused Hz + çoklu sekme stale guard | `verify-cpf3-fluidity-100-r7.mjs` ✓ · `mac-explorer-osr-fluidity-fusion-smoke.sh` |
 | **R-10** | Program-complete | `verify-cpf3-fluidity-100-program-complete.mjs` ✓ · Intel field |
 
 ---
@@ -76,7 +76,7 @@ node scripts/verify-cpf3-fluidity-100-r7.mjs
 bash scripts/mac-explorer-osr-fluidity-fusion-smoke.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + `requestAnimationFrame` live loop (`startCpf3OsrLiveFrameRaf`) + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Intel bellek önbelleği:** `presentOsrLiveFrameFromCachedShmFast` / `cpf3OsrShmDisplayCache` (IPC’siz ara kare). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
+**Kontrat:** `cpf3-fluidity-osr-compositor-fusion-v1` — `fused_hz_estimate = max(paint_tick_hz, live_frame_hz, compositor_present_hz)`; kabuk `shell_osr_fluidity_live_frame` (compositor-live / `applyRenderPreview`). **Intel canvas (x86):** `cpf3-fluidity-intel-shm-live-present-v1` — `presentOsrLiveFrameFromCachedShm` + `requestAnimationFrame` live loop (`startCpf3OsrLiveFrameRaf`) + seyrek `osr_paint_tick` (`invokeOsrLivePresentLoop`). **Çoklu sekme:** `cpf3-fluidity-tab-sync-v1` — sekme LVOS uyuşmazlığında live rAF/paint tick sıfırlanır; `invokeOsrLivePresentLoop` aktif sekme dışı render’da çalışmaz. **Intel bellek önbelleği:** `presentOsrLiveFrameFromCachedShmFast` / `cpf3OsrShmDisplayCache` (IPC’siz ara kare). **Hz paneli:** `hz_estimate` = `fused_hz_estimate`; ayrıca `paint_tick_hz_estimate`, `live_frame_sample_count`.
 
 ### Saha ölçüm protokolü (`cpf3-fluidity-saha-measure-v1`)
 

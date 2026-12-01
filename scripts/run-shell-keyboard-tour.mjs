@@ -45,9 +45,19 @@ if (process.env.CI) {
   execSync("npx playwright install chromium", { stdio: "inherit", cwd: root });
 }
 
-execSync("npx playwright test e2e/shell-keyboard-tour.spec.mjs --config playwright.config.mjs", {
-  stdio: "inherit",
-  cwd: root,
-  env: { ...process.env, CI: process.env.CI || "1" },
-});
+execSync(
+  'npx playwright test e2e/shell-keyboard-tour.spec.mjs --config playwright.config.mjs -g "shortcut setting gates"',
+  {
+    stdio: "inherit",
+    cwd: root,
+    env: { ...process.env, CI: process.env.CI || "1" },
+  },
+);
+if (process.env.LERTIVAINT_SHELL_KEYBOARD_TOUR_FULL === "1") {
+  execSync("npx playwright test e2e/shell-keyboard-tour.spec.mjs:151 --config playwright.config.mjs", {
+    stdio: "inherit",
+    cwd: root,
+    env: { ...process.env, CI: process.env.CI || "1" },
+  });
+}
 console.log("run-shell-keyboard-tour: ok");

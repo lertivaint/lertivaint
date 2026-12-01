@@ -185,6 +185,15 @@ if (!readFileSync("e2e/shell-keyboard-tour.spec.mjs", "utf8").includes("S9 B2.1"
   process.exit(1);
 }
 
+const shellChrome = readFileSync("apps/explorer-desktop/ui/shell-chrome.js", "utf8");
+if (
+  !shellChrome.includes("shellChromeSettingsReady") ||
+  !shellChrome.includes("resolvedChromeShellSettings")
+) {
+  console.error("verify-b2-shell-e2e: keyboard shortcut settings gate missing");
+  process.exit(1);
+}
+
 execSync("node scripts/verify-shell-product-s10.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p0.mjs", { stdio: "inherit" });
 execSync("node scripts/verify-shell-chrome-p1-s16.mjs", { stdio: "inherit" });

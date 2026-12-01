@@ -12,7 +12,7 @@ Plan: [SHELL_CHROME_P10.md](SHELL_CHROME_P10.md) · P9 merge: [SHELL_CHROME_P9_M
 #665 S86 P10 merge kapısı (bu belge)
 ```
 
-**Merge PR:** `cursor/shell-chrome-p10-merge-7ba5` → `main` (P10 yığını tamamlandıktan sonra).
+**Merge PR:** `cursor/shell-chrome-p10-merge-7ba5` → `main` (**#666**).
 
 **Tepede ürün diff:** `cursor/shell-chrome-p10-s85-7ba5` (persist v39).
 

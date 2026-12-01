@@ -134,6 +134,6 @@ bash scripts/mac-explorer-cpf3-field-100-signoff.sh
 node scripts/verify-cpf3-field-100-signoff.mjs
 ```
 
-**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5 + `cpf3-fluidity-chrome-premium-v1` (`verify-shell-fluidity-diag-surface.mjs`).
+**Kontrat:** `cpf3-fluidity-program-complete-v1` — R-0…R-7 (`verify-cpf3-fluidity-100-r7.mjs` zinciri) + `fluidity_competitor_gate` + B5 + `cpf3-fluidity-chrome-premium-v1` (`verify-shell-fluidity-diag-surface.mjs`). Çoklu sekme köprüsü: `cpf3-fluidity-tab-sync-v1` + CPF-2 `cpf2-osr-multi-tab-lvos-v1`.
 
-Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-chrome-premium-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).
+Bootstrap: `data-cpf3-fluidity-program-complete-contract`, `data-cpf3-fluidity-chrome-premium-contract`, `data-cpf3-fluidity-program-ready`, `data-cpf3-fluidity-tab-sync-contract`, `data-cpf3-fluidity-tab-sync-ready`, `data-cpf3-fluidity-intel-hz-percent`, `data-cpf3-fluidity-scroll-jank-percent`, `data-cpf3-fluidity-arm64-present-percent`, `data-cpf3-fluidity-felt-target-percent` (hedef **98** his).

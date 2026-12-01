@@ -3,6 +3,9 @@
 use serde::Deserialize;
 
 pub const CPF3_FLUIDITY_PROGRAM_COMPLETE_CONTRACT: &str = "cpf3-fluidity-program-complete-v1";
+/// CPF-2 R-6 + CPF-3 R-7 çoklu sekme akıcılık köprüsü.
+pub const CPF3_FLUIDITY_TAB_SYNC_CONTRACT: &str = "cpf3-fluidity-tab-sync-v1";
+pub const CPF2_OSR_MULTI_TAB_LVOS_CONTRACT: &str = "cpf2-osr-multi-tab-lvos-v1";
 /// R-0…R-7 dalga verify zinciri (R-10 bu kapı).
 pub const CPF3_FLUIDITY_PROGRAM_PHASES: usize = 8;
 pub const CPF3_FLUIDITY_INTEL_HZ_PERCENT: u8 = 100;
@@ -23,6 +26,8 @@ pub struct Cpf3FluidityProgramCompleteFixture {
     pub scroll_jank_percent: u8,
     pub arm64_present_percent: u8,
     pub felt_fluidity_target_percent: u8,
+    pub cpf3_fluidity_tab_sync_contract: String,
+    pub cpf2_osr_multi_tab_lvos_contract: String,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -37,6 +42,8 @@ pub struct Cpf3FluidityProgramStatus {
     pub felt_fluidity_target_percent: u8,
     pub cpf3_fluidity_program_ready: bool,
     pub cpf3_fluidity_phase_count: usize,
+    pub tab_sync_ready: bool,
+    pub cpf3_fluidity_tab_sync_contract: String,
 }
 
 pub fn cpf3_fluidity_program_complete_fixture() -> Option<Cpf3FluidityProgramCompleteFixture> {
@@ -57,6 +64,8 @@ fn fluidity_plan_documented() -> bool {
         && DOC.contains("data-cpf3-fluidity-program-ready")
         && DOC.contains("cpf3-fluidity-chrome-premium-v1")
         && DOC.contains("data-cpf3-fluidity-chrome-premium-contract")
+        && DOC.contains(CPF3_FLUIDITY_TAB_SYNC_CONTRACT)
+        && DOC.contains("data-cpf3-fluidity-tab-sync-contract")
 }
 
 fn program_complete_script_documented() -> bool {
@@ -67,10 +76,29 @@ fn program_complete_script_documented() -> bool {
     SCRIPT.contains("verify-b5-osr-product.mjs")
         && SCRIPT.contains("verify-cpf3-fluidity-100-r7.mjs")
         && SCRIPT.contains("verify-shell-fluidity-diag-surface.mjs")
+        && SCRIPT.contains("cpf3-fluidity-tab-sync-v1")
 }
 
 fn aggregates_r0_through_r7_fixture(fx: &Cpf3FluidityProgramCompleteFixture) -> bool {
     fx.aggregates_r0_through_r7 || fx.aggregates_r0_through_r3
+}
+
+fn main_js_multi_tab_fluidity_ready() -> bool {
+    const MAIN: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../apps/explorer-desktop/ui/main.js"
+    ));
+    MAIN.contains(CPF3_FLUIDITY_TAB_SYNC_CONTRACT)
+        && MAIN.contains(CPF2_OSR_MULTI_TAB_LVOS_CONTRACT)
+        && MAIN.contains("discardStaleOsrLayoutForTab")
+        && MAIN.contains("stopCpf3OsrLiveFrameRaf")
+        && MAIN.contains("dataset.cpf3FluidityTabSync")
+        && MAIN.contains("renderMatchesActiveShellTab")
+}
+
+fn tab_sync_fixture_valid(fx: &Cpf3FluidityProgramCompleteFixture) -> bool {
+    fx.cpf3_fluidity_tab_sync_contract == CPF3_FLUIDITY_TAB_SYNC_CONTRACT
+        && fx.cpf2_osr_multi_tab_lvos_contract == CPF2_OSR_MULTI_TAB_LVOS_CONTRACT
 }
 
 fn b5_osr_competitor_documented() -> bool {
@@ -94,9 +122,11 @@ pub fn cpf3_fluidity_program_complete_ready() -> bool {
         && fx.scroll_jank_percent == CPF3_FLUIDITY_SCROLL_JANK_PERCENT
         && fx.arm64_present_percent == CPF3_FLUIDITY_ARM64_PRESENT_PERCENT
         && fx.felt_fluidity_target_percent == CPF3_FLUIDITY_FELT_TARGET_PERCENT
+        && tab_sync_fixture_valid(&fx)
         && fluidity_plan_documented()
         && program_complete_script_documented()
         && b5_osr_competitor_documented()
+        && main_js_multi_tab_fluidity_ready()
 }
 
 pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
@@ -122,8 +152,12 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         .as_ref()
         .map(|f| f.felt_fluidity_target_percent)
         .unwrap_or(0);
-    let cpf3_fluidity_program_ready =
-        program_complete_ready && aggregates_r0_through_r3_ready && b5_osr_competitor_ready;
+    let tab_sync_ready = fixture.as_ref().is_some_and(tab_sync_fixture_valid)
+        && main_js_multi_tab_fluidity_ready();
+    let cpf3_fluidity_program_ready = program_complete_ready
+        && aggregates_r0_through_r3_ready
+        && b5_osr_competitor_ready
+        && tab_sync_ready;
     Cpf3FluidityProgramStatus {
         contract,
         program_complete_ready,
@@ -135,6 +169,8 @@ pub fn cpf3_fluidity_program_status() -> Cpf3FluidityProgramStatus {
         felt_fluidity_target_percent,
         cpf3_fluidity_program_ready,
         cpf3_fluidity_phase_count: CPF3_FLUIDITY_PROGRAM_PHASES,
+        tab_sync_ready,
+        cpf3_fluidity_tab_sync_contract: CPF3_FLUIDITY_TAB_SYNC_CONTRACT.to_string(),
     }
 }
 
@@ -171,5 +207,10 @@ mod tests {
         assert_eq!(st.scroll_jank_percent, 100);
         assert_eq!(st.arm64_present_percent, 100);
         assert!(st.cpf3_fluidity_program_ready);
+        assert!(st.tab_sync_ready);
+        assert_eq!(
+            st.cpf3_fluidity_tab_sync_contract,
+            CPF3_FLUIDITY_TAB_SYNC_CONTRACT
+        );
     }
 }

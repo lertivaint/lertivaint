@@ -1958,6 +1958,8 @@ struct ShellCpf3FluidityProgramParityStatus {
     felt_fluidity_target_percent: u8,
     cpf3_fluidity_program_ready: bool,
     cpf3_fluidity_phase_count: usize,
+    cpf3_fluidity_tab_sync_contract: String,
+    tab_sync_ready: bool,
 }
 
 #[derive(Serialize)]
@@ -7758,6 +7760,8 @@ fn shell_cpf3_fluidity_program_parity_status() -> ShellCpf3FluidityProgramParity
         felt_fluidity_target_percent: st.felt_fluidity_target_percent,
         cpf3_fluidity_program_ready: st.cpf3_fluidity_program_ready,
         cpf3_fluidity_phase_count: st.cpf3_fluidity_phase_count,
+        cpf3_fluidity_tab_sync_contract: st.cpf3_fluidity_tab_sync_contract,
+        tab_sync_ready: st.tab_sync_ready,
     }
 }
 

@@ -276,6 +276,19 @@ bash scripts/mac-explorer-quick-strings.sh "/Applications/Lertivaint Explorer.ap
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
+## OSR repo program kapanışı (cpf0 öncesi)
+
+Tam `cpf0-ship-lock-verify.sh` uzun sürebilir; yerel build sonrası OSR P17–P22 verify + köprü + `.app` iğne taraması:
+
+```bash
+git checkout main && git pull origin main
+bash scripts/mac-explorer-apply-local-build.sh
+bash scripts/mac-explorer-osr-repo-program-closure.sh "/Applications/Lertivaint Explorer.app"
+bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
+```
+
+Saha (isteğe bağlı): `bash scripts/mac-explorer-osr-holistic-program-complete.sh --mac-field` · sıkı: `LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT=1 bash scripts/mac-explorer-osr-strict-three-layer-gate.sh`. Sözleşme: `mac-osr-repo-program-closure-v1` (`docs/osr-three-layer-tab-sync.md`).
+
 **Geliştirici hub (Ayarlar):** **Ctrl+,** → **Sistem** → **Geliştirici ve operatör ayrıntıları** (ilk kez burada açılır; premium’da kapalıyken Motor/Hub gizli) → **Motor ve güvenlik** → **Developer hub** — parity listesi, **Cursor bundle dışa aktar**, **DevTools saha %**. Terminal yedek: `launchctl setenv LERTIVAINT_SHELL_DEVELOPER_SURFACE 1` → Explorer’ı tamamen kapatıp yeniden aç.
 
 **Runtime diag (önerilen — ship konsoluna yapıştırma yok):**

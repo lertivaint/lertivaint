@@ -105,6 +105,12 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - Kapı: `verify-mac-osr-daily-driver-holistic-wave.mjs` (`cpf0-ship-lock-verify.sh`, `mac-explorer-intel-daily-ship-gate.sh`)
 - Sözleşme: `mac-osr-daily-driver-holistic-wave-p23-v1`
 
+## OSR repo program kapanışı (cpf0 öncesi)
+
+- `bash scripts/mac-explorer-osr-repo-program-closure.sh` — P17–P22 verify + CPF-2/CPF-3 köprü + Mac `runtime-probe` / `quick-strings`
+- Sözleşme: `mac-osr-repo-program-closure-v1`
+- Tam üst kapı: `bash scripts/cpf0-ship-lock-verify.sh`
+
 ## P22 holistik program kapanışı
 
 - `bash scripts/mac-explorer-osr-holistic-program-complete.sh` — P21 repo zinciri

@@ -53,6 +53,19 @@ if (!inputDiag.includes("verify-mac-osr-runtime-probe.mjs")) {
   errors.push("osr-input-diagnose: should reference verify-mac-osr-runtime-probe for operators");
 }
 
+const quick = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-quick-strings.sh"),
+  "utf8",
+);
+for (const needle of [
+  "mac-osr-holistic-program-complete-p22-v1",
+  "mac-osr-strict-three-layer-gate-p22-v1",
+]) {
+  if (!quick.includes(needle)) {
+    errors.push(`quick-strings.sh: missing ${needle}`);
+  }
+}
+
 if (errors.length) {
   console.error("verify-mac-osr-runtime-probe: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

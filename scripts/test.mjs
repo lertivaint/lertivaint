@@ -101,6 +101,9 @@ if (existsSync("Cargo.toml")) {
   execSync("node scripts/verify-mac-explorer-madde5-nav-meta-guard-100.mjs", {
     stdio: "inherit",
   });
+  execSync("node scripts/verify-mac-explorer-intel-phase-next.mjs", {
+    stdio: "inherit",
+  });
   execSync("node scripts/verify-cpf1-motor-faz0.mjs", { stdio: "inherit" });
 } else {
   console.log("[test] no package tests yet — infrastructure smoke OK");

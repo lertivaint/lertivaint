@@ -644,6 +644,20 @@ function syncShellNtpState(location) {
   }
 }
 
+/** Dış web sekmesi: NTP iframe veya progressive hold asla görünür kalmasın. */
+function enforceCommittedWebViewport(view) {
+  const loc = String(view?.location ?? "").trim();
+  if (view?.tab_kind !== "web" || view?.use_iframe || usesLocalStartPage(loc)) {
+    return;
+  }
+  endShellProgressiveNavPaint();
+  if (frame && !frame.classList.contains("hidden")) {
+    frame.classList.add("hidden");
+    console.warn("enforceCommittedWebViewport: stale iframe hidden", loc);
+  }
+  document.documentElement.dataset.shellViewportEnforce = "committed-web-v1";
+}
+
 /** Günlük sürücü: URL vs iframe/OSR/NTP hold uyumsuzluklarını html dataset’te yayınla. */
 function syncShellViewportFieldDiagnostics(view) {
   const root = document.documentElement;
@@ -2905,6 +2919,7 @@ async function applyNavigateView(view) {
   updateOmniboxPageInfo(view.location);
   syncShellNtpState(view.location);
   applyDocumentTitle(view);
+  enforceCommittedWebViewport(view);
 
   if (view.tab_kind === "lertiva") {
     frame.classList.add("hidden");
@@ -5371,7 +5386,9 @@ function runNavigate(fn, { hintUrl } = {}) {
     const hinted = String(hintUrl ?? "").trim();
     const hintedDisplay = hinted ? omniboxDisplayLocation(hinted) || hinted : "";
     const isTabActivateOnly = !hinted;
+    // Sekme seçiminde eski OSR’yi tutma — aktif tab id henüz güncellenmeden yanlış kare kalıyordu.
     const keepOsrFrame =
+      !isTabActivateOnly &&
       !osrStage.classList.contains("hidden") &&
       (osrCanvas.width > 0 || osrStage?.dataset?.osrCompositorFallback === "1") &&
       renderMatchesActiveShellTab(lastOsrLayoutRender);

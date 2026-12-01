@@ -3,6 +3,11 @@
  * shell-viewport-diagnostics — URL/OSR/NTP hold uyumsuzluk kuralları.
  */
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 import {
   evaluateViewportFieldIssues,
   isLocalStartPageUrl,
@@ -44,5 +49,12 @@ const tabMismatch = evaluateViewportFieldIssues({
 assert.ok(tabMismatch.issues.includes("osr_shm_tab_id_mismatch"));
 
 assert.equal(parseOsrShmTabId("/tmp/lertivaint-osr-7-frame.bgra"), "7");
+
+const mainJs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/ui/main.js"),
+  "utf8",
+);
+assert.ok(mainJs.includes("enforceCommittedWebViewport"));
+assert.ok(mainJs.includes("!isTabActivateOnly"));
 
 console.log("verify-shell-viewport-diagnostics: ok");

@@ -36,6 +36,7 @@ for (const needle of [
   "mac-osr-intel-paste-program-bridge-p20-v1",
   "mac-osr-program-signoff-chain-p21-v1",
   "mac-osr-holistic-program-complete-p22-v1",
+  "mac-osr-strict-three-layer-gate-p22-v1",
   "cpf2-osr-multi-tab-lvos-v1",
   "cpf3-fluidity-tab-sync-v1",
 ]) {
@@ -50,6 +51,19 @@ const inputDiag = fs.readFileSync(
 );
 if (!inputDiag.includes("verify-mac-osr-runtime-probe.mjs")) {
   errors.push("osr-input-diagnose: should reference verify-mac-osr-runtime-probe for operators");
+}
+
+const quick = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-quick-strings.sh"),
+  "utf8",
+);
+for (const needle of [
+  "mac-osr-holistic-program-complete-p22-v1",
+  "mac-osr-strict-three-layer-gate-p22-v1",
+]) {
+  if (!quick.includes(needle)) {
+    errors.push(`quick-strings.sh: missing ${needle}`);
+  }
 }
 
 if (errors.length) {

@@ -47,7 +47,7 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 
 ## P7 CPF-0 ship-lock
 
-- `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs` + `verify-cpf2-cpf3-tab-sync-bridge.mjs` (CPF-2/CPF-3 program köprüsü)
+- `bash scripts/cpf0-ship-lock-verify.sh` — repo kapılarına OSR tab-sync verify trio + `verify-mac-osr-ship-lock-integration.mjs` + `verify-cpf2-cpf3-tab-sync-bridge.mjs` (CPF-2/CPF-3 program köprüsü) + `verify-mac-osr-strict-three-layer-gate.mjs`
 - `bash scripts/mac-explorer-osr-program-complete-smoke.sh` — CPF-2R-10 + P7 doğrulama
 - Sözleşme: `mac-osr-ship-lock-p7-v1`
 
@@ -104,6 +104,12 @@ Explorer macOS günlük sürücüde üç süreç katmanı vardır:
 - Ship-lock: `verify-mac-osr-deferred-plan-queue.mjs`, `verify-mac-osr-renderer-mutex-scope.mjs`, `verify-mac-explorer-gui-osr-e2e-ci.mjs`, `verify-mac-osr-nav-ipc-recovery.mjs`
 - Kapı: `verify-mac-osr-daily-driver-holistic-wave.mjs` (`cpf0-ship-lock-verify.sh`, `mac-explorer-intel-daily-ship-gate.sh`)
 - Sözleşme: `mac-osr-daily-driver-holistic-wave-p23-v1`
+
+## OSR repo program kapanışı (cpf0 öncesi)
+
+- `bash scripts/mac-explorer-osr-repo-program-closure.sh` — P17–P22 verify + CPF-2/CPF-3 köprü + Mac `runtime-probe` / `quick-strings`
+- Sözleşme: `mac-osr-repo-program-closure-v1`
+- Tam üst kapı: `bash scripts/cpf0-ship-lock-verify.sh`
 
 ## P22 holistik program kapanışı
 

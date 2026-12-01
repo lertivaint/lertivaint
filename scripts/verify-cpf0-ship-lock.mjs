@@ -153,6 +153,8 @@ const required = [
   path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh"),
   path.join(root, "scripts/verify-mac-osr-holistic-program-complete.mjs"),
   path.join(root, "scripts/verify-mac-osr-strict-three-layer-gate.mjs"),
+  path.join(root, "scripts/mac-explorer-osr-repo-program-closure.sh"),
+  path.join(root, "scripts/verify-mac-osr-repo-program-closure.mjs"),
   path.join(root, "scripts/verify-mac-osr-deferred-plan-queue.mjs"),
   path.join(root, "scripts/verify-mac-osr-renderer-mutex-scope.mjs"),
   path.join(root, "scripts/verify-mac-explorer-gui-osr-e2e-ci.mjs"),

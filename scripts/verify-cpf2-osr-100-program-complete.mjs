@@ -17,6 +17,11 @@ for (const marker of [
   "data-cpf2-osr-platform-roster-percent",
   "data-cpf2-osr-chain-contract-percent",
   "data-cpf2-osr-program-ready",
+  "data-cpf2-osr-multi-tab-lvos-contract",
+  "data-cpf2-osr-multi-tab-lvos-ready",
+  "data-cpf2-osr-tab-sync-bridge-contract",
+  "cpf2-osr-multi-tab-lvos-v1",
+  "cpf3-fluidity-tab-sync-v1",
 ]) {
   if (!plan.includes(marker)) {
     errors.push(`CPF2_OSR_GPU_100.md: ${marker}`);
@@ -39,6 +44,15 @@ if (!lib.includes('SHELL_CPF2_OSR_PROGRAM_CONTRACT: &str = "cpf2-osr-program-com
 if (!lib.includes("shell_cpf2_osr_program_parity_status")) {
   errors.push("lib.rs: shell_cpf2_osr_program_parity_status");
 }
+if (!lib.includes("multi_tab_fluidity_bridge_ready")) {
+  errors.push("lib.rs: multi_tab_fluidity_bridge_ready");
+}
+if (!lib.includes("cpf2_osr_multi_tab_lvos_contract")) {
+  errors.push("lib.rs: cpf2_osr_multi_tab_lvos_contract");
+}
+if (!lib.includes("cpf3_fluidity_tab_sync_bridge_contract")) {
+  errors.push("lib.rs: cpf3_fluidity_tab_sync_bridge_contract");
+}
 
 if (!mainJs.includes('CPF2_OSR_PROGRAM_COMPLETE_CONTRACT = "cpf2-osr-program-complete-v1"')) {
   errors.push("main.js: CPF2_OSR_PROGRAM_COMPLETE_CONTRACT");
@@ -51,6 +65,13 @@ for (const marker of [
   "dataset.cpf2OsrPlatformRosterPercent",
   "dataset.cpf2OsrChainContractPercent",
   "dataset.cpf2OsrProgramReady",
+  "dataset.cpf2OsrMultiTabLvosContract",
+  "dataset.cpf2OsrMultiTabLvosReady",
+  "dataset.cpf2OsrTabSyncBridgeContract",
+  "cpf2-osr-multi-tab-lvos-v1",
+  "cpf3-fluidity-tab-sync-v1",
+  "discardStaleOsrLayoutForTab",
+  "stopCpf3OsrLiveFrameRaf",
 ]) {
   if (!mainJs.includes(marker)) {
     errors.push(`main.js: missing ${marker}`);
@@ -59,6 +80,12 @@ for (const marker of [
 
 if (!signoffRs.includes("osr_competitor_gate")) {
   errors.push("cpf2_osr_signoff.rs: osr_competitor_gate");
+}
+if (!signoffRs.includes("multi_tab_fluidity_bridge_ready")) {
+  errors.push("cpf2_osr_signoff.rs: multi_tab_fluidity_bridge_ready");
+}
+if (!signoffRs.includes("CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT")) {
+  errors.push("cpf2_osr_signoff.rs: CPF3_FLUIDITY_TAB_SYNC_BRIDGE_CONTRACT");
 }
 
 const fixture = path.join(root, "testdata/osr/cpf2-osr-program-complete-fixture.json");
@@ -72,6 +99,12 @@ if (!fs.existsSync(fixture)) {
     "c5_osr_competitor",
   ]) {
     if (!fx[key]) errors.push(`fixture: ${key}`);
+  }
+  if (fx.cpf2_osr_multi_tab_lvos_contract !== "cpf2-osr-multi-tab-lvos-v1") {
+    errors.push("fixture: cpf2_osr_multi_tab_lvos_contract");
+  }
+  if (fx.cpf3_fluidity_tab_sync_bridge_contract !== "cpf3-fluidity-tab-sync-v1") {
+    errors.push("fixture: cpf3_fluidity_tab_sync_bridge_contract");
   }
 }
 

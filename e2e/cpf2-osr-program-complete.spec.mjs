@@ -47,6 +47,9 @@ test.beforeEach(async ({ page }) => {
               felt_chain_target_percent: 98,
               cpf2_osr_program_ready: true,
               cpf2_osr_phase_count: 10,
+              multi_tab_fluidity_bridge_ready: true,
+              cpf2_osr_multi_tab_lvos_contract: "cpf2-osr-multi-tab-lvos-v1",
+              cpf3_fluidity_tab_sync_bridge_contract: "cpf3-fluidity-tab-sync-v1",
             };
           }
           if (cmd === "shell_snapshot") return shell;
@@ -72,4 +75,13 @@ test("CPF-2 OSR program-complete markers", async ({ page }) => {
     "100",
   );
   await expect(page.locator("html")).toHaveAttribute("data-cpf2-osr-chain-contract-percent", "100");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf2-osr-multi-tab-lvos-contract",
+    "cpf2-osr-multi-tab-lvos-v1",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf2-osr-multi-tab-lvos-ready", "1");
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf2-osr-tab-sync-bridge-contract",
+    "cpf3-fluidity-tab-sync-v1",
+  );
 });

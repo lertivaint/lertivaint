@@ -223,6 +223,20 @@ pub fn try_read_lvos_tab(tab_id: u32) -> Option<(String, u32, u32)> {
     }
 }
 
+/// Sekme kapanınca disk LVOS kaldır (çoklu sekme bellek / yanlış path probe).
+pub fn remove_lvos_for_tab(tab_id: u32) -> std::io::Result<bool> {
+    if !enabled() {
+        return Ok(false);
+    }
+    let path = shm_dir().join(format!("lertivaint-osr-{tab_id}.bgra"));
+    if !path.exists() {
+        return Ok(false);
+    }
+    validate_shm_path(&path)?;
+    fs::remove_file(path)?;
+    Ok(true)
+}
+
 /// Write BGRA frame; returns absolute path.
 pub fn write_bgra(
     tab_id: u32,
@@ -461,6 +475,23 @@ mod tests {
         assert_eq!(got.1, 2);
         assert_eq!(got.2, 2);
         assert!(got.0.contains("lertivaint-osr-3.bgra"));
+        env::remove_var("LERTIVAINT_OSR_SHM");
+        env::remove_var("LERTIVAINT_OSR_SHM_DIR");
+        let _ = std::fs::remove_dir_all(tmp);
+    }
+
+    #[test]
+    fn remove_lvos_for_tab_deletes_file() {
+        let _lock = ENV_LOCK.lock().expect("env lock");
+        let tmp = env::temp_dir().join(format!("lertivaint-shm-rm-{}", std::process::id()));
+        let _ = std::fs::create_dir_all(&tmp);
+        env::set_var("LERTIVAINT_OSR_SHM", "1");
+        env::set_var("LERTIVAINT_OSR_SHM_DIR", tmp.display().to_string());
+        let bgra = vec![7u8; 4];
+        write_bgra(5, 1, 1, &bgra).expect("write");
+        assert!(remove_lvos_for_tab(5).expect("removed"));
+        assert!(try_read_lvos_tab(5).is_none());
+        assert!(!remove_lvos_for_tab(5).expect("noop"));
         env::remove_var("LERTIVAINT_OSR_SHM");
         env::remove_var("LERTIVAINT_OSR_SHM_DIR");
         let _ = std::fs::remove_dir_all(tmp);

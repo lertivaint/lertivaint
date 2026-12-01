@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/** Tam program kapanış; hafif repo: verify-shell-chrome-program-repo.mjs (Playwright yok). */
 import { existsSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 

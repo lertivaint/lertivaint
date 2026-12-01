@@ -215,4 +215,6 @@ cargo test -p lertiva-shell c2_shell_competitor_gate
 
 `verify-shell-chrome-program-complete.mjs` artık P50 merge + **wave22 (W1–22)** + `verify-cpf2-cpf3-tab-sync-bridge.mjs` + `verify-c2-shell-competitor.mjs` çalıştırır; `cpf4_shell_chrome_100_real_program_ready()` W22 kapısına bağlıdır.
 
+Hafif repo kapanış (Playwright / W14–W22 yok): `node scripts/verify-shell-chrome-program-repo.mjs` — `mac-explorer-osr-repo-program-closure.sh` ile birlikte; sözleşme `shell-chrome-program-repo-v1`.
+
 **İlgili:** [SHELL_DAILY_DRIVER_CHECKLIST.md](SHELL_DAILY_DRIVER_CHECKLIST.md) · [COMPETITOR_UX_100_PHASED_PLAN.md](COMPETITOR_UX_100_PHASED_PLAN.md) CPF-4.

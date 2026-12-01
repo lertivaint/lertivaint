@@ -49,6 +49,17 @@ fn verify_shell_chrome_program_complete_script_ready() -> bool {
         && SCRIPT.contains("verify-c2-shell-competitor.mjs")
 }
 
+fn verify_shell_chrome_program_repo_script_ready() -> bool {
+    const SCRIPT: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../scripts/verify-shell-chrome-program-repo.mjs"
+    ));
+    SCRIPT.contains("verify-shell-chrome-p50-merge.mjs")
+        && SCRIPT.contains("verify-cpf2-cpf3-tab-sync-bridge.mjs")
+        && SCRIPT.contains("verify-c2-shell-competitor.mjs")
+        && !SCRIPT.contains("verify-cpf4-shell-chrome-100-wave14.mjs")
+}
+
 fn chrome_100_real_program_gate_ready() -> bool {
     crate::cpf4_shell_chrome_100_real_program_ready()
 }
@@ -88,6 +99,7 @@ pub fn cpfshellchromeprogramcomplete_program_status() -> CpfShellChromeProgramCo
     let verify_shell_chrome_program_complete_ready =
         ready(|f| f.verify_shell_chrome_program_complete)
             && verify_shell_chrome_program_complete_script_ready()
+            && verify_shell_chrome_program_repo_script_ready()
             && shell_chrome_program_complete_parity_documented()
             && ship_lock_program_complete_documented()
             && chrome_100_real_program_gate_ready();

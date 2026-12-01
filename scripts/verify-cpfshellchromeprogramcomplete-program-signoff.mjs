@@ -67,6 +67,22 @@ if (!programComplete.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
   errors.push("verify-shell-chrome-program-complete.mjs: CPF-2/CPF-3 tab-sync bridge missing");
 }
 
+const programRepo = path.join(root, "scripts/verify-shell-chrome-program-repo.mjs");
+if (!fs.existsSync(programRepo)) {
+  errors.push("verify-shell-chrome-program-repo.mjs missing");
+} else {
+  const repoBody = fs.readFileSync(programRepo, "utf8");
+  for (const needle of [
+    "verify-shell-chrome-p50-merge.mjs",
+    "verify-cpf2-cpf3-tab-sync-bridge.mjs",
+    "verify-c2-shell-competitor.mjs",
+  ]) {
+    if (!repoBody.includes(needle)) {
+      errors.push(`verify-shell-chrome-program-repo.mjs: missing ${needle}`);
+    }
+  }
+}
+
 const shellDoc = path.join(root, "docs/SHELL_COMPETITOR_PARITY.md");
 const parity = fs.readFileSync(shellDoc, "utf8");
 if (!parity.includes("CPF-SHELL-CHROME-PROGRAM-COMPLETE")) {

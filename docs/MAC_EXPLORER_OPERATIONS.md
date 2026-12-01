@@ -287,6 +287,8 @@ bash scripts/mac-explorer-osr-repo-program-closure.sh "/Applications/Lertivaint 
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
+Kabuk-only (OSR zinciri olmadan): `node scripts/verify-shell-chrome-program-repo.mjs` (`shell-chrome-program-repo-v1`).
+
 Saha (isteğe bağlı): `bash scripts/mac-explorer-osr-holistic-program-complete.sh --mac-field` · sıkı: `LERTIVAINT_OSR_THREE_LAYER_PROGRAM_STRICT=1 bash scripts/mac-explorer-osr-strict-three-layer-gate.sh`. Sözleşme: `mac-osr-repo-program-closure-v1` (`docs/osr-three-layer-tab-sync.md`).
 
 **Geliştirici hub (Ayarlar):** **Ctrl+,** → **Sistem** → **Geliştirici ve operatör ayrıntıları** (ilk kez burada açılır; premium’da kapalıyken Motor/Hub gizli) → **Motor ve güvenlik** → **Developer hub** — parity listesi, **Cursor bundle dışa aktar**, **DevTools saha %**. Terminal yedek: `launchctl setenv LERTIVAINT_SHELL_DEVELOPER_SURFACE 1` → Explorer’ı tamamen kapatıp yeniden aç.

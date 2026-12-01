@@ -66,6 +66,24 @@ if (!soakSh.includes("mac-explorer-reset-shell-state.sh")) {
   errors.push("memory soak smoke: zombie runbook");
 }
 
+const libRs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+if (
+  !libRs.includes("cpf1-motor-close-tab-lvos-purge-v1") ||
+  !libRs.includes("remove_lvos_for_tab")
+) {
+  errors.push("explorer-desktop: close_tab LVOS purge (CPF-1R-6)");
+}
+const osrShm = fs.readFileSync(
+  path.join(root, "crates/lertiva-core/src/osr_shm.rs"),
+  "utf8",
+);
+if (!osrShm.includes("pub fn remove_lvos_for_tab")) {
+  errors.push("lertiva-core: remove_lvos_for_tab");
+}
+
 const ops = fs.readFileSync(path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md"), "utf8");
 if (!ops.includes("mac-explorer-cef-motor-memory-soak-smoke.sh")) {
   errors.push("MAC_EXPLORER_OPERATIONS.md: R-6 memory soak");

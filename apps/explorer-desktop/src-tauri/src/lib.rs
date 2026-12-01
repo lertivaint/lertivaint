@@ -171,6 +171,18 @@ fn shell_apply_renderer_navigation_meta(
     record_osr_renderer_committed_tab(tab_id);
 }
 
+/// CPF-1R-6 — kapanan sekmenin LVOS + `site_cef_live_tab` artıklarını düşür.
+const CPF1_MOTOR_CLOSE_TAB_LVOS_PURGE_CONTRACT: &str = "cpf1-motor-close-tab-lvos-purge-v1";
+
+fn purge_closed_tab_renderer_assets(host: &mut RendererHost, tab_id: u32) {
+    host.clear_cef_live_tab_for_tab_id(tab_id);
+    if let Err(e) = lertiva_core::osr_shm::remove_lvos_for_tab(tab_id) {
+        explorer_trace(&format!(
+            "close tab lvos purge tab={tab_id} err={e} contract={CPF1_MOTOR_CLOSE_TAB_LVOS_PURGE_CONTRACT}"
+        ));
+    }
+}
+
 fn shell_persist_for_window(shell: &mut ShellState, window_label: &str) {
     if lertiva_shell::is_secondary_window_label(window_label) {
         shell.persist_if_enabled_for_window(window_label);
@@ -4108,6 +4120,7 @@ fn close_tab(
 ) -> Result<NavigateView, String> {
     let label = shell_window_label(window_label);
     if lertiva_shell::is_secondary_window_label(&label) {
+        let closing_tab_id = tab_id;
         let (view, defer) = state.with_shell_mut(&label, |shell| {
             shell.close_tab(tab_id).map_err(|e| e.to_string())?;
             build_shell_view_after_mutation(
@@ -4117,6 +4130,9 @@ fn close_tab(
                 &label,
             )
         })?;
+        if let Ok(mut host) = state.renderer.lock() {
+            purge_closed_tab_renderer_assets(&mut host, closing_tab_id);
+        }
         if defer {
             spawn_renderer_sync_async(app, SyncRendererPolicy::ForceNavigate, &label);
         } else {
@@ -4129,7 +4145,7 @@ fn close_tab(
     let closing_tab_id = tab_id;
     shell.close_tab(closing_tab_id).map_err(|e| e.to_string())?;
     if let Ok(mut host) = state.renderer.lock() {
-        host.clear_cef_live_tab_for_tab_id(closing_tab_id);
+        purge_closed_tab_renderer_assets(&mut host, closing_tab_id);
     }
     let (view, defer) = build_shell_view_after_mutation(
         &state,

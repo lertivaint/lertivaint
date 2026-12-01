@@ -37,6 +37,14 @@ if (!chain.includes("cpf2OsrMultiTabLvosOk")) {
   errors.push("bundled-smoke-chain-nav: cpf2OsrMultiTabLvosOk");
 }
 
+const libRs = fs.readFileSync(
+  path.join(root, "apps/explorer-desktop/src-tauri/src/lib.rs"),
+  "utf8",
+);
+if (!libRs.includes("purge_closed_tab_renderer_assets")) {
+  errors.push("explorer-desktop: purge_closed_tab_renderer_assets on close_tab");
+}
+
 const fx = JSON.parse(
   fs.readFileSync(path.join(root, "testdata/osr/cpf2-osr-multi-tab-lvos-fixture.json"), "utf8"),
 );

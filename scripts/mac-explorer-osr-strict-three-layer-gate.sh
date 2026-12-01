@@ -8,8 +8,11 @@ STAMP="${SUPPORT}/mac-osr-three-layer-program-signoff.ok"
 RECORD="${SUPPORT}/explorer-osr-three-layer-program-record-last.json"
 
 echo "=== mac-explorer-osr-strict-three-layer-gate (P22) ==="
+echo "contract: mac-osr-strict-three-layer-gate-p22-v1"
 
+node "${ROOT}/scripts/verify-mac-osr-strict-three-layer-gate.mjs"
 node "${ROOT}/scripts/verify-mac-osr-holistic-program-complete.mjs"
+node "${ROOT}/scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "skip: strict gate (not macOS)"

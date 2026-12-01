@@ -24,6 +24,16 @@ if (!fs.existsSync(completeSh)) {
   errors.push("mac-explorer-osr-holistic-program-complete.sh missing");
 } else {
   const sh = fs.readFileSync(completeSh, "utf8");
+  const strictSh = fs.readFileSync(
+    path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh"),
+    "utf8",
+  );
+  if (!strictSh.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+    errors.push("strict-three-layer-gate.sh: CPF-2/CPF-3 bridge");
+  }
+  if (!strictSh.includes("verify-mac-osr-strict-three-layer-gate.mjs")) {
+    errors.push("strict-three-layer-gate.sh: repo verify");
+  }
   for (const needle of [
     contract,
     "mac-explorer-osr-program-signoff-chain.sh",
@@ -52,8 +62,8 @@ if (!gate.includes("mac-explorer-osr-strict-three-layer-gate.sh")) {
 if (!gate.includes("verify-mac-osr-daily-driver-holistic-wave.mjs")) {
   errors.push("intel-daily-ship-gate: P23 holistic wave verify");
 }
-const strictSh = path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh");
-if (!fs.existsSync(strictSh)) {
+const strictGatePath = path.join(root, "scripts/mac-explorer-osr-strict-three-layer-gate.sh");
+if (!fs.existsSync(strictGatePath)) {
   errors.push("mac-explorer-osr-strict-three-layer-gate.sh missing");
 }
 

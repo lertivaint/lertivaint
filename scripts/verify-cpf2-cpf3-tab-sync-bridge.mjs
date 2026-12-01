@@ -88,6 +88,11 @@ if (!p10.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
   errors.push("mac-explorer-osr-daily-driver-program-complete.sh: bridge verify");
 }
 
+const shipLock = fs.readFileSync(path.join(root, "scripts/cpf0-ship-lock-verify.sh"), "utf8");
+if (!shipLock.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("cpf0-ship-lock-verify.sh: bridge verify");
+}
+
 if (errors.length) {
   console.error("verify-cpf2-cpf3-tab-sync-bridge: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

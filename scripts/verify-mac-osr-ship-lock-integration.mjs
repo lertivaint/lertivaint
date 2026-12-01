@@ -33,6 +33,7 @@ for (const needle of [
   "verify-mac-explorer-gui-osr-e2e-ci.mjs",
   "verify-mac-osr-nav-ipc-recovery.mjs",
   "verify-mac-osr-daily-driver-holistic-wave.mjs",
+  "verify-cpf2-cpf3-tab-sync-bridge.mjs",
 ]) {
   if (!shipLock.includes(needle)) {
     errors.push(`cpf0-ship-lock-verify.sh: missing ${needle}`);

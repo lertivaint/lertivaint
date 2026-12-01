@@ -69,6 +69,7 @@ fn shell_chrome_program_complete_documented() -> bool {
         "/../../scripts/verify-shell-chrome-program-complete.mjs"
     ));
     SCRIPT.contains("verify-shell-chrome-p50-merge.mjs")
+        && SCRIPT.contains("verify-cpf2-cpf3-tab-sync-bridge.mjs")
         && SCRIPT.contains("verify-c2-shell-competitor.mjs")
 }
 

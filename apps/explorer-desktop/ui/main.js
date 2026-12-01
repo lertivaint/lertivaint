@@ -7131,6 +7131,11 @@ async function bootstrapShellSession() {
       document.documentElement.dataset.b5OsrCompetitorReady = cpf3fluid.b5_osr_competitor_ready
         ? "1"
         : "0";
+      document.documentElement.dataset.cpf3FluidityTabSyncContract =
+        cpf3fluid.cpf3_fluidity_tab_sync_contract ?? CPF3_FLUIDITY_TAB_SYNC_CONTRACT;
+      document.documentElement.dataset.cpf3FluidityTabSyncReady = cpf3fluid.tab_sync_ready
+        ? "1"
+        : "0";
     } catch (cpf3fluidErr) {
       console.warn("bootstrapShellSession cpf3 fluidity program", cpf3fluidErr);
     }

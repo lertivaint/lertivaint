@@ -19,6 +19,8 @@ for (const marker of [
   "data-cpf3-fluidity-program-ready",
   "cpf3-fluidity-chrome-premium-v1",
   "data-cpf3-fluidity-chrome-premium-contract",
+  "data-cpf3-fluidity-tab-sync-contract",
+  "cpf3-fluidity-tab-sync-v1",
 ]) {
   if (!plan.includes(marker)) {
     errors.push(`CPF3_FLUIDITY_100.md: ${marker}`);
@@ -64,6 +66,10 @@ for (const marker of [
   "dataset.cpf3FluidityArm64PresentPercent",
   "dataset.cpf3FluidityProgramReady",
   "dataset.cpf3FluidityChromePremiumContract",
+  "dataset.cpf3FluidityTabSyncContract",
+  "dataset.cpf3FluidityTabSyncReady",
+  "cpf3-fluidity-tab-sync-v1",
+  "cpf2-osr-multi-tab-lvos-v1",
 ]) {
   if (!mainJs.includes(marker)) {
     errors.push(`main.js: missing ${marker}`);
@@ -72,6 +78,12 @@ for (const marker of [
 
 if (!signoffRs.includes("fluidity_competitor_gate")) {
   errors.push("cpf3_fluidity_signoff.rs: fluidity_competitor_gate");
+}
+if (!signoffRs.includes("CPF3_FLUIDITY_TAB_SYNC_CONTRACT")) {
+  errors.push("cpf3_fluidity_signoff.rs: tab sync contract");
+}
+if (!lib.includes("tab_sync_ready")) {
+  errors.push("lib.rs: tab_sync_ready in cpf3 parity status");
 }
 
 const fixture = path.join(root, "testdata/osr/cpf3-fluidity-program-complete-fixture.json");
@@ -84,6 +96,8 @@ if (!fs.existsSync(fixture)) {
     "aggregates_r0_through_r7",
     "program_complete_gate",
     "b5_osr_competitor",
+    "cpf3_fluidity_tab_sync_contract",
+    "cpf2_osr_multi_tab_lvos_contract",
   ]) {
     if (!fx[key]) errors.push(`fixture: ${key}`);
   }

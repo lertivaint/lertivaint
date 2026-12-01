@@ -48,6 +48,8 @@ test.beforeEach(async ({ page }) => {
               felt_fluidity_target_percent: 98,
               cpf3_fluidity_program_ready: true,
               cpf3_fluidity_phase_count: 8,
+              cpf3_fluidity_tab_sync_contract: "cpf3-fluidity-tab-sync-v1",
+              tab_sync_ready: true,
             };
           }
           if (cmd === "shell_snapshot") return shell;
@@ -80,4 +82,9 @@ test("CPF-3 fluidity program-complete markers", async ({ page }) => {
     "data-cpf3-fluidity-arm64-present-percent",
     "100",
   );
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-cpf3-fluidity-tab-sync-contract",
+    "cpf3-fluidity-tab-sync-v1",
+  );
+  await expect(page.locator("html")).toHaveAttribute("data-cpf3-fluidity-tab-sync-ready", "1");
 });

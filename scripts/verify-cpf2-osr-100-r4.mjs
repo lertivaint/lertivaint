@@ -32,6 +32,12 @@ const mainJs = fs.readFileSync(path.join(root, "apps/explorer-desktop/ui/main.js
 if (!mainJs.includes("chain-1:1")) {
   errors.push("main.js: chain-1:1 HUD");
 }
+if (!mainJs.includes("cpf2-osr-intel-lvos-v1")) {
+  errors.push("main.js: cpf2-osr-intel-lvos-v1 contract");
+}
+if (!mainJs.includes("paintShmFrameOntoCanvas") || !mainJs.match(/paintShmFrameOntoCanvas[\s\S]{0,1200}maybeResolutionChainProbe/)) {
+  errors.push("main.js: LVOS blit triggers resolution chain probe");
+}
 
 const p100 = fs.readFileSync(path.join(root, "docs/EXPLORER_OSR_COMPETITOR_PARITY.md"), "utf8");
 if (!p100.includes("x86_64 (Big Sur Intel)")) {

@@ -26,6 +26,7 @@ node scripts/verify-cpf3-fluidity-100-r1.mjs
 node scripts/verify-cpf3-fluidity-100-r2.mjs
 node scripts/verify-cpf3-fluidity-100-r3.mjs
 node scripts/verify-cpf3-fluidity-100-program-complete.mjs
+node scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs
 node scripts/verify-cpf4-shell-parity.mjs
 node scripts/verify-cpf4r0-shell-mac-daily.mjs
 node scripts/verify-cpf4r1-omnibox.mjs

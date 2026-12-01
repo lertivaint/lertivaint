@@ -123,7 +123,11 @@ if (!fs.existsSync(programComplete)) {
   errors.push("verify-shell-chrome-program-complete.mjs missing");
 } else {
   const completeSrc = fs.readFileSync(programComplete, "utf8");
-  for (const needle of ["verify-shell-chrome-p50-merge.mjs", "verify-c2-shell-competitor.mjs"]) {
+  for (const needle of [
+    "verify-shell-chrome-p50-merge.mjs",
+    "verify-cpf2-cpf3-tab-sync-bridge.mjs",
+    "verify-c2-shell-competitor.mjs",
+  ]) {
     if (!completeSrc.includes(needle)) {
       errors.push(`verify-shell-chrome-program-complete.mjs: missing ${needle}`);
     }

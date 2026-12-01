@@ -39,6 +39,24 @@ if (fx3.cpf2_osr_multi_tab_lvos_contract !== "cpf2-osr-multi-tab-lvos-v1") {
   errors.push("cpf3 fixture: cpf2 bridge contract");
 }
 
+const probe = fs.readFileSync(path.join(root, "scripts/mac-explorer-runtime-probe.sh"), "utf8");
+const quick = fs.readFileSync(path.join(root, "scripts/mac-explorer-quick-strings.sh"), "utf8");
+for (const [file, body] of [
+  ["runtime-probe.sh", probe],
+  ["quick-strings.sh", quick],
+]) {
+  for (const needle of ["cpf2-osr-multi-tab-lvos-v1", "cpf3-fluidity-tab-sync-v1"]) {
+    if (!body.includes(needle)) errors.push(`${file}: ${needle}`);
+  }
+}
+const runtimeProbeVerify = fs.readFileSync(
+  path.join(root, "scripts/verify-mac-osr-runtime-probe.mjs"),
+  "utf8",
+);
+if (!runtimeProbeVerify.includes("cpf2-osr-multi-tab-lvos-v1")) {
+  errors.push("verify-mac-osr-runtime-probe.mjs: cpf2-osr-multi-tab-lvos-v1");
+}
+
 if (errors.length) {
   console.error("verify-cpf2-cpf3-tab-sync-bridge: FAIL");
   for (const e of errors) console.error(`  - ${e}`);

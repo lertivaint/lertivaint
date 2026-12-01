@@ -93,6 +93,8 @@ check_marker "osr field program record" "mac-osr-field-program-record-p19-v1" ||
 check_marker "osr intel paste bridge" "mac-osr-intel-paste-program-bridge-p20-v1" || FAIL=1
 check_marker "osr program signoff chain" "mac-osr-program-signoff-chain-p21-v1" || FAIL=1
 check_marker "osr holistic program" "mac-osr-holistic-program-complete-p22-v1" || FAIL=1
+check_marker "cpf2 multi-tab lvos" "cpf2-osr-multi-tab-lvos-v1" || FAIL=1
+check_marker "cpf3 tab-sync bridge" "cpf3-fluidity-tab-sync-v1" || FAIL=1
 
 if grep -Fq 'await initI18n()' "${STR_TMP}" && ! grep -Fq 'const i18nReady = initI18n()' "${STR_TMP}"; then
   echo "  UYARI: gömülü main.js hâlâ üst düzey await initI18n kullanıyor olabilir"

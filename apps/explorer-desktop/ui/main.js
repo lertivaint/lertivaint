@@ -623,6 +623,7 @@ async function applyIframeWebView(view) {
   clearCpf3OsrShmDisplayCache();
   stopNavPendingPaintPump();
   setOsrLoading(false);
+  lastOsrLayoutRender = null;
   osrStage.classList.add("hidden");
   osrCanvas.classList.add("hidden");
   frame.classList.remove("hidden");
@@ -2748,6 +2749,13 @@ function installOsrInputHandlers() {
   };
 
   const sendInput = async (payload) => {
+    if (
+      osrStage.classList.contains("hidden") ||
+      osrCanvas.classList.contains("hidden") ||
+      document.documentElement.dataset.shellNtp === "1"
+    ) {
+      return;
+    }
     try {
       const ack = await invoke("osr_input", payload);
       if (ack?.accepted) {
@@ -5479,7 +5487,13 @@ function initShellRendererNavigateEvents() {
   initShellRendererNavigateEvents._done = true;
   void listen("shell-navigate-rendered", (ev) => {
     void (async () => {
-      const view = ev.payload;
+      let view = ev.payload;
+      if (
+        view?.tab_kind === "web" &&
+        (view.use_iframe || usesLocalStartPage(view.location))
+      ) {
+        view = { ...view, render: null };
+      }
       if (!navigateViewMatchesActiveShell(view)) {
         const viewWin =
           view?.viewport_window_label ?? view?.viewportWindowLabel ?? "?";

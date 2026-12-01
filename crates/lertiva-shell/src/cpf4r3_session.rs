@@ -242,7 +242,6 @@ mod tests {
     }
 
     #[test]
-    #[test]
     fn cpf4r3_acknowledge_clears_restore_prompt() {
         let mut shell = ShellState {
             session_unclean_shutdown: true,

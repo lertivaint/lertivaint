@@ -852,7 +852,10 @@ pub fn remove_site_cef_user_data_for_url(raw_url: &str) -> bool {
     };
     match std::fs::remove_dir_all(&dir) {
         Ok(()) => {
-            eprintln!("[lertiva-bridge] removed site cef profile {}", dir.display());
+            eprintln!(
+                "[lertiva-bridge] removed site cef profile {}",
+                dir.display()
+            );
             true
         }
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => false,

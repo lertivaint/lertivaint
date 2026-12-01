@@ -9,7 +9,7 @@ import {
   refreshSitePermissionsPanel,
   refreshSettingsPanel,
   refreshProfileSettingsDepth,
-  openHistoryPanel,
+  revealChromeSidePanel,
   initOmniboxSuggestions,
   initFindBar,
   renderShellChrome,
@@ -72,12 +72,14 @@ import {
   initOmniboxPageInfoSitePermissions,
   ensureChromeSettingsEmbedReleased,
   initEmbeddedChromePageExitShortcut,
+  shellChromeKeydownFromIframeShortcut,
 } from "./shell-chrome.js?v=0.0.156-cpf8-dt8-application-privacy-7ba5";
 import { initDevToolsDock } from "./shell-devtools-dock.js";
 import { initPageDevToolsShortcuts } from "./shell-page-devtools-shortcuts.js";
 import { initDevToolsEntryHints } from "./shell-devtools-entry-hints.js";
 import {
   SHELL_IFRAME_SHORTCUT_CONTRACT,
+  SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT,
   dispatchShellShortcutKey,
   initIframeShellShortcutForward,
 } from "./shell-shortcut-dispatch.js";
@@ -606,6 +608,16 @@ async function loadNtpStartHtml() {
   return ntpStartHtmlCache;
 }
 
+function wireContentFrameShortcutBridge() {
+  try {
+    const childDoc = frame.contentWindow?.document;
+    if (!childDoc || childDoc.readyState === "loading") return;
+    initIframeShellShortcutForward(childDoc);
+  } catch (err) {
+    console.warn("content frame shortcut bridge", err);
+  }
+}
+
 async function applyIframeWebView(view) {
   stopCpf3OsrLiveFrameRaf();
   clearCpf3OsrShmDisplayCache();
@@ -616,12 +628,7 @@ async function applyIframeWebView(view) {
   frame.classList.remove("hidden");
   frame.removeAttribute("sandbox");
   const onFrameReady = () => {
-    try {
-      const childDoc = frame.contentWindow?.document;
-      if (childDoc) initIframeShellShortcutForward(childDoc);
-    } catch (err) {
-      console.warn("content frame shortcut bridge", err);
-    }
+    wireContentFrameShortcutBridge();
     void syncProductVersionLabels();
     void postNtpIframeMeta();
     void refreshEngineGateBanner();
@@ -5634,6 +5641,14 @@ window.addEventListener("message", (ev) => {
     dispatchShellShortcutKey(ev.data);
     return;
   }
+  if (ev.data?.type === "lertivaint-shell-chrome-shortcut") {
+    if (ev.source !== frame.contentWindow) return;
+    if (ev.data.contract !== SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT) return;
+    document.documentElement.dataset.shellIframeChromeShortcutBridge =
+      ev.data.contract ?? SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT;
+    shellChromeKeydownFromIframeShortcut(ev.data);
+    return;
+  }
   if (ev.data?.type === "lertivaint-history-action") {
     const action = String(ev.data.action ?? "");
     const url = ev.data.url != null ? String(ev.data.url) : "";
@@ -5915,6 +5930,9 @@ syncProductVersionLabels();
 void ensureMacosOsrR3Gate();
 
 installOsrInputHandlers();
+
+frame?.addEventListener("load", () => wireContentFrameShortcutBridge());
+wireContentFrameShortcutBridge();
 
 initShellChrome({
   tabs: document.getElementById("tabs"),
@@ -8280,19 +8298,21 @@ document.addEventListener("keydown", (ev) => {
   if (mod && !shift && ev.key.toLowerCase() === "j") {
     if (!chromeDownloadsShelfShortcutEnabled()) return;
     ev.preventDefault();
-    openChromeDownloadsFromMenu();
+    focusDownloadShelf();
     return;
   }
   if (mod && ev.key.toLowerCase() === "h") {
     if (!chromeHistoryKeyboardShortcutEnabled()) return;
     ev.preventDefault();
-    openChromeHistoryFromMenu();
+    revealChromeSidePanel("history-panel");
+    void refreshHistoryPanel();
     return;
   }
   if (mod && shift && ev.key.toLowerCase() === "e") {
     if (!chromeSitePermissionsKeyboardShortcutEnabled()) return;
     ev.preventDefault();
-    openSitePermissionsPanel();
+    revealChromeSidePanel("site-permissions-panel");
+    void refreshSitePermissionsPanel();
     return;
   }
   if (mod && !shift && ev.key === ",") {

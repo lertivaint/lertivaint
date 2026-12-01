@@ -530,8 +530,8 @@ fn looks_like_url(raw: &str) -> bool {
 }
 
 pub use lertiva_net::{
-    is_product_downloads_url, is_product_fluidity_url, is_product_history_url, is_product_newtab_url,
-    is_product_permissions_url, is_shell_embedded_page_url,
+    is_product_downloads_url, is_product_fluidity_url, is_product_history_url,
+    is_product_newtab_url, is_product_permissions_url, is_shell_embedded_page_url,
 };
 
 /// E7 F2.4 — yeni profil / varsayılan ayarlar (persist edilmiş profiller etkilenmez).

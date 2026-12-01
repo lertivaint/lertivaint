@@ -1,6 +1,7 @@
 /** NTP / gömülü iframe → kabuk DevTools ve diagnostik kısayol dağıtımı. */
 
 export const SHELL_IFRAME_SHORTCUT_CONTRACT = "shell-iframe-shortcut-v1";
+export const SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT = "shell-iframe-chrome-shortcut-v1";
 
 export function dispatchShellShortcutKey(detail) {
   if (!detail) return;
@@ -49,19 +50,38 @@ export function initIframeShellShortcutForward(doc = document) {
   doc.addEventListener("keydown", (ev) => {
     if (ev.defaultPrevented) return;
     const chord = ev.altKey && ev.metaKey;
-    if (ev.key !== "F12" && !chord) return;
-    ev.preventDefault();
-    window.parent?.postMessage?.(
-      {
-        type: "lertivaint-shell-shortcut",
-        contract: SHELL_IFRAME_SHORTCUT_CONTRACT,
-        key: ev.key,
-        altKey: ev.altKey,
-        metaKey: ev.metaKey,
-        ctrlKey: ev.ctrlKey,
-        shiftKey: ev.shiftKey,
-      },
-      "*",
-    );
+    const mod = ev.ctrlKey || ev.metaKey;
+    if (ev.key === "F12" || chord) {
+      ev.preventDefault();
+      window.parent?.postMessage?.(
+        {
+          type: "lertivaint-shell-shortcut",
+          contract: SHELL_IFRAME_SHORTCUT_CONTRACT,
+          key: ev.key,
+          altKey: ev.altKey,
+          metaKey: ev.metaKey,
+          ctrlKey: ev.ctrlKey,
+          shiftKey: ev.shiftKey,
+        },
+        "*",
+      );
+      return;
+    }
+    // Chrome: Ctrl+L vb. sayfa iframe odaktayken de omnibox’a gider (B2.1 / CPF-4).
+    if ((mod && !ev.altKey) || (ev.altKey && ev.key === "Home")) {
+      ev.preventDefault();
+      window.parent?.postMessage?.(
+        {
+          type: "lertivaint-shell-chrome-shortcut",
+          contract: SHELL_CHROME_SHORTCUT_IFRAME_CONTRACT,
+          key: ev.key,
+          altKey: ev.altKey,
+          metaKey: ev.metaKey,
+          ctrlKey: ev.ctrlKey,
+          shiftKey: ev.shiftKey,
+        },
+        "*",
+      );
+    }
   });
 }

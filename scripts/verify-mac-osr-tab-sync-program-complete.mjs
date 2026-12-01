@@ -33,6 +33,7 @@ if (!fs.existsSync(completeSh)) {
     "verify-mac-osr-committed-tab-telemetry.mjs",
     "verify-mac-osr-multi-window-routing.mjs",
     "verify-mac-osr-input-cef-lag.mjs",
+    "verify-cpf2-cpf3-tab-sync-bridge.mjs",
     "mac-explorer-osr-daily-driver-signoff-chain.sh",
   ]) {
     if (!sh.includes(needle)) {
@@ -58,6 +59,9 @@ const doc = fs.readFileSync(
 );
 if (!doc.includes("P17")) {
   errors.push("osr-three-layer-tab-sync.md: P17 section");
+}
+if (!doc.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("osr-three-layer-tab-sync.md: CPF-2/CPF-3 tab-sync bridge");
 }
 
 const smoke = path.join(root, "scripts/mac-explorer-osr-program-complete-smoke.sh");

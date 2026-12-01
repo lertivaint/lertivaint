@@ -31,6 +31,7 @@ for v in \
   verify-mac-osr-input-cef-lag.mjs; do
   node "${ROOT}/scripts/${v}"
 done
+node "${ROOT}/scripts/verify-cpf2-cpf3-tab-sync-bridge.mjs"
 
 if [[ "${MAC_FIELD}" == "1" ]]; then
   bash "${ROOT}/scripts/mac-explorer-osr-daily-driver-signoff-chain.sh" --mac-field "${APP}"

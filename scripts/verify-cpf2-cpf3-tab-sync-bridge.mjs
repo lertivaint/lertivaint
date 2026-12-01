@@ -56,6 +56,13 @@ const runtimeProbeVerify = fs.readFileSync(
 if (!runtimeProbeVerify.includes("cpf2-osr-multi-tab-lvos-v1")) {
   errors.push("verify-mac-osr-runtime-probe.mjs: cpf2-osr-multi-tab-lvos-v1");
 }
+const p17 = fs.readFileSync(
+  path.join(root, "scripts/mac-explorer-osr-tab-sync-program-complete.sh"),
+  "utf8",
+);
+if (!p17.includes("verify-cpf2-cpf3-tab-sync-bridge.mjs")) {
+  errors.push("mac-explorer-osr-tab-sync-program-complete.sh: bridge verify");
+}
 
 if (errors.length) {
   console.error("verify-cpf2-cpf3-tab-sync-bridge: FAIL");

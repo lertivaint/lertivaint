@@ -876,6 +876,22 @@ html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-sid
   background: rgb(32 33 36 / 42%);
 }
 
+/* Legacy toolbar side panels sit in header stacking; scrim must not steal clicks from close buttons */
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-side-panel-open="history-panel"]
+  .chrome-side-panel-scrim:not(.hidden),
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-side-panel-open="site-permissions-panel"]
+  .chrome-side-panel-scrim:not(.hidden) {
+  z-index: 11990;
+}
+
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-side-panel-open="history-panel"]
+  #history-panel:not(.hidden),
+html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"][data-chrome-side-panel-open="site-permissions-panel"]
+  #site-permissions-panel:not(.hidden) {
+  position: relative;
+  z-index: 12001;
+}
+
 html[data-product-shell="premium-v2"][data-chrome-visual-parity="1"] .chrome-settings-row-stack {
   align-items: flex-start;
   flex-direction: column;

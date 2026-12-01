@@ -4157,10 +4157,15 @@ export function chromeSitePermissionsFullPageEnabled() {
 function dismissLegacySitePermissionsSidePanel() {
   const panel = document.getElementById("site-permissions-panel");
   if (!panel || panel.classList.contains("hidden")) return;
+  const focused = document.activeElement;
+  if (focused && panel.contains(focused)) {
+    focused.blur();
+  }
   panel.classList.add("hidden");
   syncChromeSidePanelA11y(null);
   const toggle = document.getElementById("site-permissions-toggle");
   toggle?.setAttribute("aria-expanded", "false");
+  focusChromeSidePanelToggle("site-permissions-panel");
 }
 
 function ensureChromeSettingsEmbedResizeListener() {
@@ -4300,7 +4305,13 @@ export function syncChromeSettingsPaneChromeStyle() {
 function syncChromeSidePanelScrim(openPanelId) {
   const scrim = document.getElementById(CPF4R5_SIDE_PANEL_SCRIM_ID);
   if (!scrim) return;
-  const open = Boolean(openPanelId) && !chromeVisualParityFullPageSettings(openPanelId);
+  const legacyToolbarPanelOpen =
+    chromeSitePermissionsFullPageEnabled() &&
+    (openPanelId === "history-panel" || openPanelId === "site-permissions-panel");
+  const open =
+    Boolean(openPanelId) &&
+    !chromeVisualParityFullPageSettings(openPanelId) &&
+    !legacyToolbarPanelOpen;
   scrim.classList.toggle("hidden", !open);
   scrim.setAttribute("aria-hidden", open ? "false" : "true");
   document.documentElement.dataset.cpf4r5SidePanelScrim = open ? "1" : "0";

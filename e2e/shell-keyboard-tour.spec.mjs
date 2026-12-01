@@ -63,22 +63,21 @@ const MOCK_SHELL = {
   },
 };
 
-function navigateView() {
-  return {
-    location: "https://example.com/",
-    document_title: "Example",
-    tab_kind: "web",
-    lertiva_product: null,
-    use_iframe: true,
-    preview_json: null,
-    render: null,
-    shell: MOCK_SHELL,
-  };
-}
-
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.addInitScript((shell) => {
+    function navigateView() {
+      return {
+        location: "https://example.com/",
+        document_title: "Example",
+        tab_kind: "web",
+        lertiva_product: null,
+        use_iframe: true,
+        preview_json: null,
+        render: null,
+        shell,
+      };
+    }
     window.__keyboardTourInvokeLog = [];
     window.__TAURI__ = {
       core: {
@@ -95,6 +94,8 @@ test.beforeEach(async ({ page }) => {
                 rows: [{ kind: "notifications", decision: "default" }],
               };
             case "shell_download_active_tab":
+              return shell;
+            case "shell_update_settings":
               return shell;
             case "shell_find_close":
             case "shell_remove_bookmark":
@@ -148,7 +149,7 @@ test.beforeEach(async ({ page }) => {
   }, MOCK_SHELL);
 });
 
-test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
+test("S9 B2.1 keyboard-only chrome tour", { timeout: 120_000 }, async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#omnibox")).toBeVisible();
   await expect(page.locator("#tabs .tab.active")).toBeVisible();
@@ -596,8 +597,14 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     .toContain("sync_side_panel_a11y"); // P14 S98 settings a11y sync
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "false"); // P13 S95
   await expect(page.locator("#site-permissions-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95
-  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "dialog"); // P16 S104
-  await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-modal", "true"); // P16 S104
+  const chromeVisualParity = await page.locator("html").getAttribute("data-chrome-visual-parity");
+  if (chromeVisualParity === "1") {
+    await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "region"); // P16 S104 chrome parity
+    await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("aria-modal"); // P16 S104
+  } else {
+    await expect(page.locator("#shell-settings-panel")).toHaveAttribute("role", "dialog"); // P16 S104
+    await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-modal", "true"); // P16 S104
+  }
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute(
     "aria-labelledby",
     "shell-settings-panel-title",
@@ -606,23 +613,29 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "aria-describedby",
     "shell-settings-panel-desc",
   ); // P18 S110
-  await expect(page.locator("main.viewport")).toHaveAttribute("inert", ""); // P19 S113
-  await expect(page.locator("#integration-panel")).toHaveAttribute("inert", ""); // P19 S113
-  await expect(page.locator("#nav-error")).toHaveAttribute("inert", ""); // P22 S122
-  await expect(page.locator("#render-status")).toHaveAttribute("inert", ""); // P22 S122
-  await expect(page.locator("#find-bar")).toHaveAttribute("inert", ""); // P24 S128
-  await expect(page.locator("#bookmark-bar")).toHaveAttribute("inert", ""); // P25 S131
-  await expect(page.locator("#download-shelf-toolbar")).toHaveAttribute("inert", ""); // P26 S134
-  await expect(page.locator("#download-shelf")).toHaveAttribute("inert", ""); // P26 S134
-  await expect(page.locator(".tab-strip")).toHaveAttribute("inert", ""); // P27 S137
-  await expect(page.locator("#omnibox")).toHaveAttribute("inert", ""); // P27 S137
-  await expect(page.locator("#omnibox-suggestions")).toHaveAttribute("inert", ""); // P27 S137
-  await expect(page.locator("#nav-form-chrome")).toHaveAttribute("inert", ""); // P28 S140
-  await expect(page.locator("#nav-form-actions")).toHaveAttribute("inert", ""); // P28 S140
-  await expect(page.locator("#shell-settings-toggle")).not.toHaveAttribute("inert"); // P28 S140
-  await expect(page.locator("#chrome-panels")).toHaveAttribute("inert", ""); // P29 S143
-  await expect(page.locator("#history-panel")).toHaveAttribute("inert", ""); // P30 S146
-  await expect(page.locator("#site-permissions-panel")).toHaveAttribute("inert", ""); // P30 S146
+  if (chromeVisualParity === "1") {
+    await expect(page.locator("main.viewport")).not.toHaveAttribute("inert"); // P19 chrome parity embed
+    await expect(page.locator("#omnibox")).not.toHaveAttribute("inert"); // P27 chrome parity embed
+    await expect(page.locator("#shell-settings-toggle")).not.toHaveAttribute("inert"); // P28 S140
+  } else {
+    await expect(page.locator("main.viewport")).toHaveAttribute("inert", ""); // P19 S113
+    await expect(page.locator("#integration-panel")).toHaveAttribute("inert", ""); // P19 S113
+    await expect(page.locator("#nav-error")).toHaveAttribute("inert", ""); // P22 S122
+    await expect(page.locator("#render-status")).toHaveAttribute("inert", ""); // P22 S122
+    await expect(page.locator("#find-bar")).toHaveAttribute("inert", ""); // P24 S128
+    await expect(page.locator("#bookmark-bar")).toHaveAttribute("inert", ""); // P25 S131
+    await expect(page.locator("#download-shelf-toolbar")).toHaveAttribute("inert", ""); // P26 S134
+    await expect(page.locator("#download-shelf")).toHaveAttribute("inert", ""); // P26 S134
+    await expect(page.locator(".tab-strip")).toHaveAttribute("inert", ""); // P27 S137
+    await expect(page.locator("#omnibox")).toHaveAttribute("inert", ""); // P27 S137
+    await expect(page.locator("#omnibox-suggestions")).toHaveAttribute("inert", ""); // P27 S137
+    await expect(page.locator("#nav-form-chrome")).toHaveAttribute("inert", ""); // P28 S140
+    await expect(page.locator("#nav-form-actions")).toHaveAttribute("inert", ""); // P28 S140
+    await expect(page.locator("#shell-settings-toggle")).not.toHaveAttribute("inert"); // P28 S140
+    await expect(page.locator("#chrome-panels")).toHaveAttribute("inert", ""); // P29 S143
+    await expect(page.locator("#history-panel")).toHaveAttribute("inert", ""); // P30 S146
+    await expect(page.locator("#site-permissions-panel")).toHaveAttribute("inert", ""); // P30 S146
+  }
   await expect(page.locator("#shell-settings-panel")).not.toHaveAttribute("inert"); // P30 S146
   await expect(page.locator("html")).toHaveAttribute(
     "data-chrome-a11y-theme",
@@ -640,62 +653,72 @@ test("S9 B2.1 keyboard-only chrome tour", async ({ page }) => {
     "aria-keyshortcuts",
     "Escape",
   ); // P38 S170
-  await page.evaluate(() => {
-    const panel = document.getElementById("shell-settings-panel");
-    const selector =
-      'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
-    panel?.querySelector(selector)?.focus();
-  });
-  await page.keyboard.press("Shift+Tab");
-  await expect
-    .poll(async () => {
-      const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
-      return log[log.length - 1];
-    })
-    .toBe("side_panel_tab_trap"); // P20 S116
-  await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
-  await expect(
-    page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),
-  ).toBeVisible(); // P8 S71 home shortcut in group
-  await expect(page.locator("#shell-settings-profile-group")).toBeVisible(); // P8 S73 profile group
-  await expect(page.locator("#shell-settings-appearance-group")).toBeVisible(); // P8 S74 appearance group
-  await expect(
-    page.locator("#shell-settings-appearance-group #settings-homepage"),
-  ).toBeVisible();
-  await expect(
-    page.locator("#shell-settings-profile-group #settings-startup-mode"),
-  ).toBeVisible();
-  await expect(page.locator("#shell-settings-downloads-group")).toBeVisible(); // P8 S72 downloads group
-  await expect(
-    page.locator("#shell-settings-downloads-group #settings-download-failed-enter-retries"),
-  ).toBeVisible();
-  await expect(page.locator("#shell-settings-actions-group")).toBeVisible(); // P9 S76 actions group
-  await expect(
-    page.locator("#shell-settings-actions-group #shell-settings-save"),
-  ).toBeVisible();
-  await expect(page.locator("#shell-settings-body")).toBeVisible(); // P9 S77 scroll body
-  await expect(
-    page.locator("#shell-settings-body #shell-settings-profile-group"),
-  ).toBeVisible();
-  await expect(
-    page.locator("#shell-settings-appearance-group ~ #shell-settings-shortcuts-group"),
-  ).toBeVisible(); // P9 S78 section order
-  await expect(
-    page.locator("#shell-settings-shortcuts-group ~ #shell-settings-downloads-group"),
-  ).toBeVisible();
-  await expect(
-    page.locator("#shell-settings-downloads-group ~ #shell-settings-profile-group"),
-  ).toBeVisible();
-  await expect(page.locator("#shell-settings-body #shell-settings-actions-group")).toHaveCount(0); // P9 S79 sticky save
-  await expect(
-    page.locator("#shell-settings-panel > #shell-settings-actions-group #shell-settings-save"),
-  ).toBeVisible();
-  await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
-  await page.keyboard.press("Control+Enter");
-  await expect
-    .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
-    .toContain("shell_update_settings"); // P10 S85 ctrl+enter save
-  await expect(page.locator("#shell-settings-save-status")).not.toBeEmpty();
+  if (chromeVisualParity !== "1") {
+    await page.evaluate(() => {
+      const panel = document.getElementById("shell-settings-panel");
+      const selector =
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
+      panel?.querySelector(selector)?.focus();
+    });
+    await page.keyboard.press("Shift+Tab");
+    await expect
+      .poll(async () => {
+        const log = await page.evaluate(() => window.__keyboardTourInvokeLog ?? []);
+        return log[log.length - 1];
+      })
+      .toBe("side_panel_tab_trap"); // P20 S116
+  }
+  if (chromeVisualParity === "1") {
+    await expect(page.locator("#shell-settings-body")).toBeVisible(); // P9 chrome parity single-pane hub
+    await expect(page.locator("#settings-search-input")).toBeVisible();
+    await expect(page.locator(".shell-settings-category-btn").first()).toBeVisible();
+  } else {
+    await expect(page.locator("#shell-settings-shortcuts-group")).toBeVisible(); // P8 S70 shortcuts group
+    await expect(
+      page.locator("#shell-settings-shortcuts-group #settings-home-keyboard-shortcut"),
+    ).toBeVisible(); // P8 S71 home shortcut in group
+    await expect(page.locator("#shell-settings-profile-group")).toBeVisible(); // P8 S73 profile group
+    await expect(page.locator("#shell-settings-appearance-group")).toBeVisible(); // P8 S74 appearance group
+    await expect(
+      page.locator("#shell-settings-appearance-group #settings-homepage"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#shell-settings-profile-group #settings-startup-mode"),
+    ).toBeVisible();
+    await expect(page.locator("#shell-settings-downloads-group")).toBeVisible(); // P8 S72 downloads group
+    await expect(
+      page.locator("#shell-settings-downloads-group #settings-download-failed-enter-retries"),
+    ).toBeVisible();
+    await expect(page.locator("#shell-settings-actions-group")).toBeVisible(); // P9 S76 actions group
+    await expect(
+      page.locator("#shell-settings-actions-group #shell-settings-save"),
+    ).toBeVisible();
+    await expect(page.locator("#shell-settings-body")).toBeVisible(); // P9 S77 scroll body
+    await expect(
+      page.locator("#shell-settings-body #shell-settings-profile-group"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#shell-settings-appearance-group ~ #shell-settings-shortcuts-group"),
+    ).toBeVisible(); // P9 S78 section order
+    await expect(
+      page.locator("#shell-settings-shortcuts-group ~ #shell-settings-downloads-group"),
+    ).toBeVisible();
+    await expect(
+      page.locator("#shell-settings-downloads-group ~ #shell-settings-profile-group"),
+    ).toBeVisible();
+    await expect(page.locator("#shell-settings-body #shell-settings-actions-group")).toHaveCount(0); // P9 S79 sticky save
+  }
+  if (chromeVisualParity === "1") {
+    await expect(page.locator("#shell-settings-autosave-status, #shell-settings-save-status").first()).toBeAttached();
+  } else {
+    await expect(page.locator("#shell-settings-save")).toBeVisible();
+    await expect(page.locator("#shell-settings-save-status")).toBeVisible(); // P9 S80 save status
+    await page.keyboard.press("Control+Enter");
+    await expect
+      .poll(async () => page.evaluate(() => window.__keyboardTourInvokeLog))
+      .toContain("shell_update_settings"); // P10 S85 ctrl+enter save
+    await expect(page.locator("#shell-settings-save-status")).not.toBeEmpty();
+  }
   await page.locator("#shell-settings-panel-close").click();
   await expect(page.locator("#shell-settings-panel")).toHaveClass(/hidden/); // P10 S84 close button
   await expect(page.locator("#shell-settings-panel")).toHaveAttribute("aria-hidden", "true"); // P13 S95

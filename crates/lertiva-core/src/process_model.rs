@@ -16,6 +16,13 @@ impl SiteKey {
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
 pub struct RendererProcessId(u32);
 
+impl RendererProcessId {
+    /// Numeric identifier for IPC/status surfaces that need a stable renderer id.
+    pub fn get(self) -> u32 {
+        self.0
+    }
+}
+
 /// Lifecycle state of a logical renderer slot.
 ///
 /// This is bookkeeping only; it does not start or stop an operating-system process.
@@ -63,6 +70,13 @@ impl ProcessSupervisor {
         self.renderer_states
             .insert(id, RendererProcessState::Starting);
         id
+    }
+
+    /// Returns the renderer currently assigned to a site, if its slot is active.
+    /// Terminal (`Stopped`/`Failed`) slots are deliberately not returned so callers
+    /// can distinguish a live assignment from historical lifecycle state.
+    pub fn renderer_for_site(&self, site: &SiteKey) -> Option<RendererProcessId> {
+        self.site_to_process.get(site).copied()
     }
 
     /// Returns the last known lifecycle state, including for stopped/failed slots.
@@ -168,7 +182,7 @@ mod tests {
         let p1 = sup.ensure_renderer_for_site(&k);
         let p2 = sup.ensure_renderer_for_site(&k);
         assert_eq!(p1, p2);
-        assert_eq!(sup.process_count(), 1);
+        assert_eq!(sup.renderer_for_site(&k), Some(p1));
         assert_eq!(sup.renderer_state(p1), Some(RendererProcessState::Starting));
     }
 
@@ -184,6 +198,7 @@ mod tests {
         sup.mark_stopped(id).unwrap();
 
         assert_eq!(sup.renderer_state(id), Some(RendererProcessState::Stopped));
+        assert_eq!(sup.renderer_for_site(&site), None);
         assert_eq!(sup.process_count(), 0);
     }
 
@@ -196,10 +211,12 @@ mod tests {
         sup.mark_failed(crashed_id).unwrap();
 
         assert_eq!(sup.renderer_state(crashed_id), Some(RendererProcessState::Failed));
+        assert_eq!(sup.renderer_for_site(&site), None);
         assert_eq!(sup.process_count(), 0);
 
         let restarted_id = sup.ensure_renderer_for_site(&site);
         assert_ne!(crashed_id, restarted_id);
+        assert_eq!(sup.renderer_for_site(&site), Some(restarted_id));
         assert_eq!(sup.renderer_state(restarted_id), Some(RendererProcessState::Starting));
         assert_eq!(sup.process_count(), 1);
     }

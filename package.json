@@ -16,7 +16,8 @@
     "lint": "node scripts/lint.mjs",
     "check": "npm run lint && npm run test && npm run build",
     "verify-cpf3-fluidity-100-r0": "node scripts/verify-cpf3-fluidity-100-r0.mjs",
-    "verify-pre-ship-program-closure": "node scripts/verify-mac-explorer-pre-ship-program-closure.mjs"
+    "verify-pre-ship-program-closure": "node scripts/verify-mac-explorer-pre-ship-program-closure.mjs",
+    "intel-phase-next": "bash scripts/mac-explorer-intel-phase-next.sh"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.1"

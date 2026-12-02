@@ -6,7 +6,9 @@
   const PRODUCT_FLUIDITY_HOME = "https://fluidity.lertivaint/";
   /** Ship WKWebView — Inspector açılır ama konsol satırına yazı yok; invoke Hz panelinden. */
   const INSPECTOR_CONSOLE_READONLY_HINT =
-    "Inspector konsolu salt okunur (Tauri/WebKit ship). invoke kullanmak için Durum veya Kopyala.";
+    "Inspector konsolu salt okunur (Tauri/WebKit ship). Hz export için kabuk Durum/Yenile; invoke yalnızca kabuk sayfası Inspector’unda — zsh terminaline yapıştırmayın.";
+  const FLUIDITY_HZ_FIELD_HINT =
+    "Saha Hz: example.com OSR canlıyken scroll → export (≈2 sn pencere). fused<12 ise Motor sekmesine bakın.";
 
   let lastDiagClipboard = "";
 
@@ -136,7 +138,8 @@
         sink.showJson("shell_osr_fluidity_status", st);
         const suffix =
           `\n\n(dosya: ${ex.path})\n` +
-          `(yazılan live=${ex.live_frame_sample_count} fused=${ex.fused_hz_estimate})`;
+          `(yazılan live=${ex.live_frame_sample_count} fused=${ex.fused_hz_estimate})\n` +
+          FLUIDITY_HZ_FIELD_HINT;
         lastDiagClipboard += suffix;
         sink.append(suffix);
       },

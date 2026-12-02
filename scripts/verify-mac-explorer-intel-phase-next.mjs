@@ -12,7 +12,14 @@ const sh = path.join(root, "scripts/mac-explorer-intel-phase-next.sh");
 if (!fs.existsSync(sh)) errors.push("missing intel-phase-next script");
 else {
   const text = fs.readFileSync(sh, "utf8");
-  for (const needle of [contract, "BEGIN_AGENT_INTEL_PHASE_NEXT", "madde5", "faz9"]) {
+  for (const needle of [
+    contract,
+    "BEGIN_AGENT_INTEL_PHASE_NEXT",
+    "madde5",
+    "faz9",
+    "günlük rutin",
+    "pre-ship-program-closure.sh --mac-field",
+  ]) {
     if (!text.includes(needle)) errors.push(`script missing ${needle}`);
   }
 }

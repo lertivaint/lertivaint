@@ -75,6 +75,12 @@ if (!fs.existsSync(path.join(root, "apps/explorer-desktop/ui/fluidity.html"))) {
 if (!boot.includes("INSPECTOR_CONSOLE_READONLY_HINT")) {
   errors.push("shell-fluidity-diag-boot.js: inspector readonly hint");
 }
+if (!boot.includes("FLUIDITY_HZ_FIELD_HINT")) {
+  errors.push("shell-fluidity-diag-boot.js: fluidity hz field hint");
+}
+if (!boot.includes("zsh terminaline yapıştırmayın")) {
+  errors.push("shell-fluidity-diag-boot.js: zsh paste warning");
+}
 if (!html.includes("id=\"shell-fluidity-diag-overflow\"")) {
   errors.push("index.html: overflow Hz entry");
 }

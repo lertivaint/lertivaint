@@ -25,6 +25,9 @@ if (!fs.existsSync(script)) {
   if (!body.includes("mac-faz4-cpf3-fluidity-field.ok")) {
     errors.push("baseline should list faz4 fluidity stamp");
   }
+  if (!body.includes("Faz 4 CPF-3 Hz: TAMAM")) {
+    errors.push("baseline should report faz4 pass when stamp present");
+  }
 }
 
 const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");

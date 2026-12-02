@@ -117,6 +117,11 @@ if [[ -n "${next_id}" ]]; then
 else
   echo ""
   echo "sıradaki: yok (Madde 1–5 + Faz 2–9 tamam veya Darwin dışı liste)"
+  echo "günlük rutin:"
+  echo "  bash scripts/mac-explorer-field-baseline.sh"
+  echo "  bash scripts/mac-explorer-intel-daily-ship-gate.sh \"/Applications/Lertivaint Explorer.app\""
+  echo "  bash scripts/mac-explorer-intel-paste-report.sh --refresh"
+  echo "pre-ship (build sonrası): bash scripts/mac-explorer-pre-ship-program-closure.sh --mac-field \"/Applications/Lertivaint Explorer.app\""
   echo "verdict: COMPLETE_OR_NON_DARWIN"
 fi
 

@@ -137,6 +137,9 @@ echo ""
 echo "--- Sonraki (verdict'e göre) ---"
 case "${verdict}" in
   ALIGNED)
+    if [[ -f "${SUPPORT}/mac-faz4-cpf3-fluidity-field.ok" ]]; then
+      echo "  Faz 4 CPF-3 Hz: TAMAM (mac-faz4-cpf3-fluidity-field.ok)"
+    fi
     if [[ -f "${SUPPORT}/mac-faz9-intel-daily-ship-gate-field.ok" ]]; then
       echo "  Intel Faz 0→9: TAMAM — günlük: open-daily-driver + baseline + paste --refresh"
     elif [[ -f "${SUPPORT}/mac-faz8-intel-autopilot-field.ok" ]]; then

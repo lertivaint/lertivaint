@@ -81,20 +81,26 @@ fn validate_payload(envelope: &IpcEnvelope) -> Result<(), BrowserError> {
             view_height_dip,
             device_scale,
             ..
+        } => {
+            url.trim().is_empty()
+                || url.len() > MAX_IPC_URL_BYTES
+                || *view_width_dip > MAX_VIEWPORT_DIMENSION
+                || *view_height_dip > MAX_VIEWPORT_DIMENSION
+                || !device_scale.is_finite()
+                || *device_scale < 0.0
+                || *device_scale > 8.0
         }
-        | IpcPayload::PaintTick {
+        IpcPayload::PaintTick {
             view_width_dip,
             view_height_dip,
             device_scale,
             ..
         } => {
-            (*view_width_dip > MAX_VIEWPORT_DIMENSION)
-                || (*view_height_dip > MAX_VIEWPORT_DIMENSION)
+            *view_width_dip > MAX_VIEWPORT_DIMENSION
+                || *view_height_dip > MAX_VIEWPORT_DIMENSION
                 || !device_scale.is_finite()
                 || *device_scale < 0.0
                 || *device_scale > 8.0
-                || matches!(&envelope.payload, IpcPayload::Navigate { .. })
-                    && (url.trim().is_empty() || url.len() > MAX_IPC_URL_BYTES)
         }
         IpcPayload::SetZoomLevel { zoom_factor, .. }
         | IpcPayload::ZoomLevelAck { zoom_factor, .. } => {
@@ -202,7 +208,10 @@ mod tests {
     #[test]
     fn decode_rejects_oversized_frame_before_json_parse() {
         let bytes = vec![b' '; MAX_IPC_JSON_BYTES + 1];
-        assert!(matches!(decode_json(&bytes), Err(BrowserError::Codec { .. })));
+        assert!(matches!(
+            decode_json(&bytes),
+            Err(BrowserError::Codec { .. })
+        ));
     }
 
     #[test]
@@ -218,7 +227,10 @@ mod tests {
                 device_scale: 1.0,
             },
         };
-        assert!(matches!(encode_json(&message), Err(BrowserError::Codec { .. })));
+        assert!(matches!(
+            encode_json(&message),
+            Err(BrowserError::Codec { .. })
+        ));
     }
 
     #[test]
@@ -234,6 +246,9 @@ mod tests {
                 device_scale: 1.0,
             },
         };
-        assert!(matches!(encode_json(&message), Err(BrowserError::Codec { .. })));
+        assert!(matches!(
+            encode_json(&message),
+            Err(BrowserError::Codec { .. })
+        ));
     }
 }

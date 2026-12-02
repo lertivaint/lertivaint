@@ -286,7 +286,7 @@ bash scripts/mac-explorer-pre-ship-program-closure.sh "/Applications/Lertivaint 
 bash scripts/cpf0-ship-lock-verify.sh "/Applications/Lertivaint Explorer.app"
 ```
 
-`--skip-build` yalnızca verify + repo zinciri (`.app` zaten güncelse). Sözleşme: `mac-explorer-pre-ship-program-closure-v1`.
+`--skip-build` yalnızca verify + repo zinciri (`.app` zaten güncelse). Saha kapısını aynı turda almak için: `--mac-field` → `mac-explorer-intel-daily-ship-gate.sh` (Faz 9; birkaç dakika). Sonra isteğe bağlı `mac-explorer-faz9-intel-daily-ship-gate-field.sh --check --stamp`. Sözleşme: `mac-explorer-pre-ship-program-closure-v1`.
 
 ## OSR repo program kapanışı (cpf0 öncesi)
 

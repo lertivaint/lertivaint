@@ -25,8 +25,10 @@ if (!fs.existsSync(preShipSh)) {
     contract,
     "mac-explorer-apply-local-build.sh",
     "mac-explorer-osr-repo-program-closure.sh",
+    "mac-explorer-intel-daily-ship-gate.sh",
     "cpf0-ship-lock-verify.sh",
     "--skip-build",
+    "--mac-field",
   ]) {
     if (!sh.includes(needle)) {
       errors.push(`pre-ship-program-closure.sh: missing ${needle}`);

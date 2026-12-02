@@ -140,5 +140,6 @@ if [[ "${FAIL}" -ne 0 ]]; then
   exit 2
 fi
 echo ""
-echo "SONUÇ: ikili beklenen UI işaretlerini içeriyor. Hâlâ tek sekme ise WebKit eski main.js önbelleği — 0.0.27+ ve tam çıkış/yeniden aç."
+echo "SONUÇ: ikili beklenen UI işaretlerini içeriyor."
+echo "not: persist tabs=1 (yukarıdaki persist satırı) gate değil — eski WebKit main.js için dalga 0.0.27+ tam çıkış/yeniden aç."
 exit 0

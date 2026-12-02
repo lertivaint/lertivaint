@@ -22,6 +22,9 @@ if (!fs.existsSync(script)) {
   if (!body.includes("read-shell-ui-cache-query.mjs")) {
     errors.push("baseline must use read-shell-ui-cache-query");
   }
+  if (!body.includes("mac-faz4-cpf3-fluidity-field.ok")) {
+    errors.push("baseline should list faz4 fluidity stamp");
+  }
 }
 
 const ops = path.join(root, "docs/MAC_EXPLORER_OPERATIONS.md");

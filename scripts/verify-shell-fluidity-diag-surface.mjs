@@ -217,6 +217,18 @@ if (
 if (!trFtl.includes("chrome-fluidity-tab-agent")) {
   errors.push("tr.ftl: agent terminal tab label");
 }
+if (!trFtl.includes("chrome-fluidity-guide-step-4")) {
+  errors.push("tr.ftl: fluidity field guide step 4");
+}
+if (!trFtl.includes("chrome-fluidity-callout-measure-title")) {
+  errors.push("tr.ftl: fluidity measure callout");
+}
+if (!fluidityPage.includes("chrome-fluidity-guide-step-4")) {
+  errors.push("chrome-fluidity-page.js: four-step field guide");
+}
+if (!fluidityPage.includes("chrome-fluidity-callout-measure-title")) {
+  errors.push("chrome-fluidity-page.js: low Hz measure callout");
+}
 
 if (errors.length) {
   console.error("verify-shell-fluidity-diag-surface: FAIL");

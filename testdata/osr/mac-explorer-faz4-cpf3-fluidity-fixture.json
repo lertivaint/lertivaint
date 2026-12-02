@@ -10,7 +10,7 @@
     {
       "id": "F2",
       "title": "Saha Hz örnekleme",
-      "steps": "example.com — 30 sn scroll — Geliştirici Hub → Akıcılık; cpf3-fluidity-status-last.json güncellenir."
+      "steps": "Motor: OSR canlı + SHM evet → example.com’da 15–30 sn scroll (Hub kapalı) → scroll sırasında export (≈2 sn pencere); chrome-fluidity guide F1–F4."
     },
     {
       "id": "F3",

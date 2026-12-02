@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# E1 — short libFuzzer smoke for parse_url + redirect_chain (nightly + cargo-fuzz).
+# Short libFuzzer smoke for IPC JSON, URL parsing, and redirect handling.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -14,7 +14,7 @@ fuzz_smoke_is_windows() {
   return 1
 }
 
-echo "[fuzz-smoke] unit redirect tests"
+echo "[fuzz-smoke] unit redirect and IPC tests"
 cargo test -p lertiva-net redirect --quiet
 cargo test -p lertiva-core ipc_codec --quiet
 cargo test -p lertiva-net --test policy_integration production_path --quiet
@@ -49,8 +49,8 @@ if ! rustup toolchain list | grep -q '^nightly'; then
 fi
 
 cd "$ROOT/crates/lertiva-net/fuzz"
-echo "[fuzz-smoke] parse_url"
-cargo +nightly fuzz run parse_url -- -runs=512 -max_total_time=15
-echo "[fuzz-smoke] redirect_chain"
-cargo +nightly fuzz run redirect_chain -- -runs=512 -max_total_time=15
+for target in ipc_json parse_url redirect_chain; do
+  echo "[fuzz-smoke] $target"
+  cargo +nightly fuzz run "$target" -- -runs=512 -max_total_time=15
+ done
 echo "[fuzz-smoke] OK"

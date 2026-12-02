@@ -12,6 +12,7 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 lertiva-net = { path = ".." }
+lertiva-core = { path = "../../lertiva-core" }
 
 [[bin]]
 name = "parse_url"
@@ -22,5 +23,11 @@ doc = false
 [[bin]]
 name = "redirect_chain"
 path = "fuzz_targets/redirect_chain.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "ipc_json"
+path = "fuzz_targets/ipc_json.rs"
 test = false
 doc = false

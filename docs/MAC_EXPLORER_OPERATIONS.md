@@ -156,11 +156,11 @@ Repo: `node scripts/verify-mac-explorer-faz3-ui-canvas.mjs`
 
 ```bash
 bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh
-# F2 scroll + Hub Akıcılık, sonra:
+# F2: Motor OSR canlı + example.com scroll → export (≈2 sn Hz penceresi); kabuk Akıcılık rehberi F1–F4.
 bash scripts/mac-explorer-faz4-cpf3-fluidity-field.sh --check --stamp
 ```
 
-**Dual view:** `mac-explorer-intel-paste-report.sh` §4’te `CPF-3 fluidity: pct=null` günlük (Dock) modda beklenen olabilir; Faz 4 `--check` yalnızca `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json` içinde `live_frame_sample_count≥2` ve `fused_hz_estimate≥12` (Intel) ister. Tam program: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
+**Dual view:** `mac-explorer-intel-paste-report.sh` §4’te `CPF-3 fluidity: pct=null` günlük (Dock) modda beklenen olabilir; Faz 4 `--check` yalnızca `~/Library/Application Support/lertivaint/cpf3-fluidity-status-last.json` içinde `live_frame_sample_count≥2` ve `fused_hz_estimate≥12` (Intel) ister. Hz ölçümü **aktif HTTPS OSR sekmesinde** yapılır; Akıcılık gömülü sayfasında export tek başına 0 gösterebilir. Export: scroll sırasında Yenile veya kabuk konsol `shell_export_osr_fluidity_status_json`. Tam program: `bash scripts/mac-explorer-cpf3-field-100-signoff.sh`.
 
 Repo: `node scripts/verify-mac-explorer-faz4-cpf3-fluidity.mjs`
 

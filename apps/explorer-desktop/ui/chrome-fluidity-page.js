@@ -312,6 +312,21 @@
         ),
       );
     }
+    const fused = Number(data.fused_hz_estimate);
+    const live = Number(data.live_frame_sample_count);
+    const intelMin = Number(data.intel_min_hz) || 12;
+    if (
+      isOperatorSurface() &&
+      (live < 2 || !Number.isFinite(fused) || fused < intelMin)
+    ) {
+      parts.push(
+        renderCallout(
+          "warn",
+          L("chrome-fluidity-callout-measure-title"),
+          L("chrome-fluidity-callout-measure-body"),
+        ),
+      );
+    }
     return parts.length ? `<div class="chrome-fluidity-callouts">${parts.join("")}</div>` : "";
   }
 
@@ -633,6 +648,7 @@
           <li>${escapeHtml(L("chrome-fluidity-guide-step-1"))}</li>
           <li>${escapeHtml(L("chrome-fluidity-guide-step-2"))}</li>
           <li>${escapeHtml(L("chrome-fluidity-guide-step-3"))}</li>
+          <li>${escapeHtml(L("chrome-fluidity-guide-step-4"))}</li>
         </ol>
       </div>`;
   }

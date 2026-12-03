@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "20"
 
@@ -124,7 +124,7 @@ jobs:
             '</dict></plist>' > "$APP_ROOT/Contents/Info.plist"
           DMG="Lertivaint_Explorer_${VERSION}_unsigned_${ARCH_TAG}.dmg"
           hdiutil create -volname "Lertivaint Explorer" -srcfolder pack -ov -format UDZO -quiet "dist/${DMG}"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: "20"
       - name: CPF-5 SF-5 CEF helper release gate

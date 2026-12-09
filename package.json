@@ -20,6 +20,6 @@
     "intel-phase-next": "bash scripts/mac-explorer-intel-phase-next.sh"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.1"
+    "@playwright/test": "^1.65.2"
   }
 }
